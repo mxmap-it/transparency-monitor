@@ -12,12 +12,12 @@
 
 ## Passi
 1. [fatto] Bootstrap del repo (porting di tools/trasparenza 1.1.0-beta, struttura §8, licenze, test).
-2. [in corso] Diagnosi: `strumenti/diagnosi_beta.py campione|misura|confronta` su 223 enti; misure in
+2. [fatto] Diagnosi (DIAGNOSI-BETA.md, diagnosi/): `strumenti/diagnosi_beta.py campione|misura|confronta` su 223 enti; misure in
    `lavoro/diagnosi-beta/misure/<cf>.json` (ripartibile). Log `log/diagnosi-misura.log`.
    Ripresa: `cd ~/visibilita-pa && setsid nohup systemd-run --user --scope -q -p MemoryMax=6G nice -n 10 xvfb-run -a .venv/bin/python strumenti/diagnosi_beta.py misura --paralleli 6 >> log/diagnosi-misura.log 2>&1 < /dev/null &`
-3. Correzioni 1.2.0 (sonde/verifica, sonde/misura, sonde/trova, diagnosi/esito, profili/at/giro).
-4. Riesecuzione: `scripts/giro.sh` + `scripts/sorvegliante.sh`.
-5. Pilota sugli stessi enti: `ELENCO=lavoro/diagnosi-beta/enti.json scripts/giro.sh 2026-11-pilota`.
+3. [fatto] Correzioni 1.2.0 (sonde/verifica, sonde/misura, sonde/trova, diagnosi/esito, profili/at/giro).
+4. [fatto] Riesecuzione: `scripts/giro.sh` + `scripts/sorvegliante.sh`.
+5. [in corso dal 4/11 16:53 UTC] Pilota sugli stessi enti (log `log/giro-2026-11-pilota.log`, cron sorvegliante ogni 30 min, si ferma da solo a `lavoro/giro-2026-11-pilota.finito`); poi `.venv/bin/python -m visibilita_pa.profili.at.giro esporta --run 2026-11-pilota` e confronto con la beta in DIAGNOSI-BETA.md §Pilota: `ELENCO=lavoro/diagnosi-beta/enti.json scripts/giro.sh 2026-11-pilota`.
 
 ## Regole
 - Mai `git stash -u` o `git clean` sul server. Mai il giro completo senza il via di Fabio.
