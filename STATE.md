@@ -22,3 +22,9 @@
 ## Regole
 - Mai `git stash -u` o `git clean` sul server. Mai il giro completo senza il via di Fabio.
 - Nessuna PEC, nessuna comunicazione a terzi.
+
+## PUNTO DI RIPRESA (4/11/2026 ~17:12 UTC, portatile in spegnimento)
+- **Fatto:** bootstrap repo; diagnosi su 223 enti (`DIAGNOSI-BETA.md`, `diagnosi/`); metodo 1.2.0; `scripts/giro.sh` + `scripts/sorvegliante.sh`; test (40, senza rete, con invarianza su 22 fixture); commenti su #61 e #64.
+- **In corso sul server (indipendente dalla sessione):** pilota `RUN=2026-11-pilota` su `lavoro/pilota/enti.json` (223 enti), avviato con `setsid nohup scripts/giro.sh` (via `scripts/sorvegliante.sh`). Log `~/visibilita-pa/log/giro-2026-11-pilota.log`. Stato `lavoro/trasparenza/stato.sqlite` (tabella `misure`, giro 1 e 2). Watchdog: cron `*/30 * * * * ~/visibilita-pa/scripts/sorvegliante.sh 2026-11-pilota ~/visibilita-pa/lavoro/pilota/enti.json` (esce subito se in corso o finito). Il giro 2 di conferma parte ≥ 60 min dopo il giro 1; a fine giro `lavoro/giro-2026-11-pilota.finito` ed esiti in `pubblica/giri/2026-11-pilota/{enti.csv,riepilogo.json}`.
+- **Passi successivi:** 1) quando c'è `.finito`: `cd ~/visibilita-pa && .venv/bin/python strumenti/diagnosi_beta.py pilota --run 2026-11-pilota` → `diagnosi/pilota.json`; 2) commit sul server (`git add diagnosi && git commit`), dal portatile `git pull server main && git push origin main`; 3) scrivere i numeri in DIAGNOSI-BETA.md §Pilota e commentare #61; 4) togliere la riga cron del pilota.
+- **Da decidere (Fabio):** giro completo su 30.701 enti; repo dati; deploy key del server; origine residenziale (Boxxapps/Halley ~560 enti e Spaggiari bloccano l'IP del server).
