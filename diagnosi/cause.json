@@ -1,5 +1,5 @@
 {
- "generato": "2026-11-04T16:54:21Z",
+ "generato": "2026-11-04T16:55:43Z",
  "campione": 223,
  "cause_campione": [
   {
@@ -73,11 +73,6 @@
    "casi": 9
   },
   {
-   "problema": "sezione non individuata falsa",
-   "causa": "regola troppo rigida: testo o indirizzo del link non previsti",
-   "casi": 9
-  },
-  {
    "problema": "ricerca assente",
    "causa": "regola troppo rigida: campo dietro un pulsante o un menu",
    "casi": 8
@@ -101,6 +96,11 @@
    "problema": "TLS",
    "causa": "concorda: certificato non valido sull'host https raggiunto dopo il redirect (la 1.2.0 grezza lo scambiava per WAF: corretto)",
    "casi": 7
+  },
+  {
+   "problema": "sezione non individuata falsa",
+   "causa": "errore di rete sulla home dell'ente (carico) e ricerca ripiegata sul sito del fornitore del file L.190",
+   "casi": 6
   },
   {
    "problema": "ricerca assente",
@@ -155,6 +155,11 @@
   {
    "problema": "irraggiungibile",
    "causa": "concorda: home: errore del server (HTTP 500)",
+   "casi": 3
+  },
+  {
+   "problema": "sezione non individuata falsa",
+   "causa": "regola troppo rigida: testo o indirizzo del link non previsti",
    "casi": 3
   },
   {
