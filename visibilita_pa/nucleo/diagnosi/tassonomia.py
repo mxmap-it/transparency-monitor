@@ -12,7 +12,7 @@ import time
 from visibilita_pa.profili.robots import robots
 
 ROBOTS_IDENTITA = {
-    "tutti (*)": "*", "bot del progetto": "analisi-spesa-ict-trasparenza", "Googlebot": "Googlebot", "Bingbot": "bingbot",
+    "tutti (*)": "*", "bot del progetto": "visibilita-pa", "Googlebot": "Googlebot", "Bingbot": "bingbot",
     "GPTBot": "GPTBot", "ClaudeBot": "ClaudeBot", "CCBot": "CCBot", "Google-Extended": "Google-Extended",
     "PerplexityBot": "PerplexityBot", "curl": "curl", "Wget": "Wget", "python-requests": "python-requests",
 }

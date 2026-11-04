@@ -22,11 +22,16 @@ DB = Path(os.environ.get("TRASPARENZA_DB", LAVORO / "stato.sqlite"))
 
 PAGINA_PROGETTO = os.environ.get("VISIBILITA_PAGINA", "https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/")
 # Bot onesto: si dichiara come bot, con la pagina del progetto.
-UA_BOT = f"analisi-spesa-ict-trasparenza/1.0 (+{PAGINA_PROGETTO})"
+UA_BOT = f"visibilita-pa/1.2 (+{PAGINA_PROGETTO})"
+UA_BOT_BETA = f"analisi-spesa-ict-trasparenza/1.0 (+{PAGINA_PROGETTO})"
 # Client da browser identificato (ammesso sulle sezioni obbligatorie, AGENTS.md §3).
 # NON si usa mai uno User-Agent di Googlebot o Bingbot: non si impersonano i motori.
+CHROME_VERSIONE = os.environ.get("VISIBILITA_CHROME", "154")  # versione del Chrome installato (UA coerente con un browser vero)
 UA_BROWSER = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-              f"Chrome/140.0 Safari/537.36 analisi-spesa-ict (+{PAGINA_PROGETTO})")
+              f"Chrome/{CHROME_VERSIONE}.0.0.0 Safari/537.36 visibilita-pa (+{PAGINA_PROGETTO})")
+# UA della beta 1.1.0: versione malformata e vecchia («Chrome/140.0»), tenuto solo per la diagnosi
+UA_BROWSER_BETA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                   f"Chrome/140.0 Safari/537.36 analisi-spesa-ict (+{PAGINA_PROGETTO})")
 UA_ANAC = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
            "Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://github.com/mxmap-it/analisi-spesa-ict)")
 
