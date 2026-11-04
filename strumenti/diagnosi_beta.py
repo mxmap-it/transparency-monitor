@@ -236,7 +236,10 @@ def causa(r: dict, m: dict, k: dict) -> list[tuple[str, str]]:
                     "concorda: errore del server" if es2 == "irraggiungibile" else "transitorio: errore 5xx non riprodotto"))
     if esf == "tls invalido" or es1 == "tls invalido":
         t = ((m.get("rete") or {}).get("tls") or {}).get("tipo", "")
-        out.append(("TLS", f"concorda: {t}" if t and t != "valido" else "TLS: errore non riprodotto (archivio CA di python/certifi diverso dal sistema)"))
+        ssl_redir = any(re.search(r"SSL|certificate|dh key", (x or {}).get("errore") or "", re.I) for x in (i.get("bot"), i.get("browser-ua")))
+        out.append(("TLS", f"concorda: {t}" if t and t != "valido" else
+                    "concorda: certificato non valido sull'host https raggiunto dopo il redirect (la 1.2.0 grezza lo scambiava per WAF: corretto)" if ssl_redir
+                    else "TLS: non riprodotto oggi (certificato rinnovato o errore transitorio)"))
     if esf == "sezione non individuata":
         if home.get("esito") == "trovata":
             via = home.get("via", "")
@@ -250,6 +253,10 @@ def causa(r: dict, m: dict, k: dict) -> list[tuple[str, str]]:
             out.append(("sezione non individuata", f"home oggi non leggibile ({home.get('errore_home', '')[:50]})"))
         else:
             out.append(("sezione non individuata", "concorda: nessun link nemmeno nel DOM renderizzato"))
+    if esf == "accessibile" and es2 == "irraggiungibile":
+        out.append(("regressione", "blocco per IP del datacenter comparso dopo la beta (TCP accettato, nessuna risposta HTTP; "
+                    "dal portatile risponde): hosting Boxxapps/Halley" if k.get("meccanismo") == "TCP accettato, nessuna risposta HTTP"
+                    else f"sito oggi non raggiungibile ({(k.get('dettaglio') or '')[:60]})"))
     # caratterizzazione
     car = r.get("_car")
     if car:
