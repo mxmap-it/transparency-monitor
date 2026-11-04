@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+archivio/
+lavoro/
+pubblica/
+esiti/
+dati/
+log/
+*.sqlite
+*.sqlite-*
