@@ -105,11 +105,14 @@ def classifica(m: dict) -> dict:
         return out | {"esito": "accesso negato a tutti i client", "dettaglio": f"bot {_s(bot)}, UA browser {_s(bua)}, headless {_s(pw)}, Chrome reale {_s(uc)}"}
     # 2. il bot dichiarato è respinto, il browser no
     if not a["bot"] and a["browser-ua"]:
-        if bot.get("status"):
+        if bot.get("status") in (429, 503, 509):
+            out["segnali"].append("limite-bot")  # limite di traffico o servizio occupato: non è un filtro per identità
+        elif bot.get("status"):
             out["segnali"].append("waf")
             return out | {"esito": "bloccato da WAF/anti-bot", "meccanismo": "per User-Agent (bot dichiarato respinto due volte)",
                           "dettaglio": f"bot {_s(i.get('bot'))} e {_s(i.get('bot-ripetuto'))}, UA browser {_s(bua)}"}
-        out["segnali"].append("rete-bot")  # errore di rete solo sul bot: non è un rifiuto
+        else:
+            out["segnali"].append("rete-bot")  # errore di rete solo sul bot: non è un rifiuto
     rb = m.get("robots") or {}
     if rb.get("blocchi"):
         out["segnali"].append("robots")
