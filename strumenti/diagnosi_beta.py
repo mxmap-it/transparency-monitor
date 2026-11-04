@@ -377,14 +377,40 @@ def cmd_confronta(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("comando", choices=["campione", "misura", "confronta"])
+    ap.add_argument("comando", choices=["campione", "misura", "confronta", "pilota"])
+    ap.add_argument("--run", default="2026-11-pilota")
     ap.add_argument("--beta-dir", default=str(RADICE / "lavoro" / "beta"))
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--paralleli", type=int, default=6)
     ap.add_argument("--senza-uc", action="store_true")
     a = ap.parse_args()
-    {"campione": cmd_campione, "misura": cmd_misura, "confronta": cmd_confronta}[a.comando](a)
+    {"campione": cmd_campione, "misura": cmd_misura, "confronta": cmd_confronta, "pilota": cmd_pilota}[a.comando](a)
 
 
 if __name__ == "__main__":
     main()
+
+
+def cmd_pilota(a):
+    """Beta contro 1.2.0 sugli enti del pilota: matrice degli esiti e conteggi per indizio -> diagnosi/pilota.json."""
+    beta = leggi_beta(Path(a.beta_dir))
+    p = RADICE / "pubblica" / "giri" / a.run / "enti.csv"
+    nuovi = {r["cf"]: r for r in csv.DictReader(p.open(encoding="utf-8"))}
+    cf = sorted(nuovi)
+    def conta(f):
+        return {"beta": sum(1 for c in cf if f(beta[c]["esito"])), "1.2.0": sum(1 for c in cf if f(nuovi[c]["esito"]))}
+    out = {"generato": adesso(), "run": a.run, "enti": len(cf),
+           "esiti_beta": Counter(beta[c]["esito"] for c in cf).most_common(),
+           "esiti_1_2": Counter(nuovi[c]["esito"] for c in cf).most_common(),
+           "matrice": Counter(f"{beta[c]['esito']} -> {nuovi[c]['esito']}" for c in cf).most_common(),
+           "waf": conta(lambda e: e == "bloccato da WAF/anti-bot"),
+           "irraggiungibili": conta(lambda e: e == "irraggiungibile"),
+           "sezione_non_individuata": conta(lambda e: e == "sezione non individuata"),
+           "violazioni_art9": conta(lambda e: e in ("bloccato da WAF/anti-bot", "bloccato da robots.txt", "noindex")),
+           "conferma_1_2": Counter(nuovi[c]["conferma"].split(" (")[0] for c in cf if nuovi[c]["conferma"]).most_common(),
+           "conferma_beta": Counter(beta[c].get("conferma_blocco") for c in cf if beta[c].get("conferma_blocco")).most_common(),
+           "meccanismi_1_2": Counter(nuovi[c]["meccanismo"] for c in cf if nuovi[c]["meccanismo"]).most_common(),
+           "via_browser_normale": Counter(nuovi[c]["via_browser_normale"] for c in cf if nuovi[c]["via_browser_normale"]).most_common(),
+           "ricerca_1_2": Counter(nuovi[c]["ricerca"] for c in cf if nuovi[c]["ricerca"]).most_common()}
+    (OUT / "pilota.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(out, ensure_ascii=False, indent=1))
