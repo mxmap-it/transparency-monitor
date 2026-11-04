@@ -244,7 +244,10 @@ def causa(r: dict, m: dict, k: dict) -> list[tuple[str, str]]:
         if home.get("esito") == "trovata":
             via = home.get("via", "")
             mot = (home.get("link") or {}).get("motivo", "")
-            cau = ("JS: menu generato via JavaScript" if "JavaScript" in via else
+            he = son.get("home_errori") or []
+            cau = ("errore di rete sulla home dell'ente (carico) e ricerca ripiegata sul sito del fornitore del file L.190"
+                   if he and he[0] != "home letta, nessun link" else
+                   "JS: menu generato via JavaScript" if "JavaScript" in via else
                    "redirect: home con meta refresh, JavaScript o frameset" if any(p.get("rimando") for p in home.get("passi", [])) else
                    "regola troppo rigida: testo del link solo in alt/title/aria-label (banner, icona)" if "alt" in mot else
                    "regola troppo rigida: testo o indirizzo del link non previsti" if mot else "la home è il portale")
