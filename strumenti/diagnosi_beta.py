@@ -256,21 +256,30 @@ def causa(r: dict, m: dict, k: dict) -> list[tuple[str, str]]:
         if not (car.get("via_anac") and car.get("via_home")):
             out.append(("vie ANAC/home", "bug di codice: denominatore con enti senza una delle due vie"))
         else:
-            pw = i.get("playwright") or {}
-            fin_anac = pw.get("finale") or ""
-            fin_home = (home.get("passi") or [{}])[-1].get("finale") or home.get("url", "")
-            conf = trova.confronta_vie(fin_anac, home.get("url", ""), "", "", m.get("impronta_at", ""), "")
+            an = i.get("browser-ua") or i.get("playwright") or {}
+            hs = m.get("home_sezione") or {}
+            if not hs and m.get("at_via") == "anac" and not home.get("url"):
+                hs = {}
+            conf = trova.confronta_vie(an.get("finale") or "", hs.get("finale") or home.get("url", ""), an.get("titolo") or "",
+                                       hs.get("titolo") or "", m.get("impronta_at", ""), hs.get("impronta", ""))
             if car.get("coincidono"):
                 out.append(("vie ANAC/home", "concorda: coincidono"))
+            elif conf == "non confrontabili":
+                out.append(("vie ANAC/home", "non confrontabile oggi (una via non risponde)"))
             elif conf != "diverse":
                 out.append(("vie ANAC/home", f"regola troppo rigida: confronto su URL non seguiti e normalizzazione esatta ({conf})"))
             else:
                 out.append(("vie ANAC/home", "concorda: vie diverse"))
         if car.get("ricercabilita") == "ricerca assente":
-            pres = [trova.classifica_presenza_ricerca((i.get(x) or {}).get("ricerca") or {}) for x in ("playwright", "chrome-uc")]
-            p = next((x for x in pres if x not in ("assente", "non verificata")), pres[0])
-            out.append(("ricerca assente", "regola troppo rigida: " + p if p not in ("assente", "non verificata")
-                        else "concorda: nessun campo di ricerca" if p == "assente" else "non verificata"))
+            pagine = [i.get(x) or {} for x in ("chrome-uc", "playwright")]
+            if not any(esito12._acc(pg) for pg in pagine if pg):
+                out.append(("ricerca assente", "regola troppo rigida: ricerca valutata su una pagina di errore o di blocco "
+                            f"({pagine[0].get('status') or pagine[1].get('status')} {(pagine[0].get('titolo') or pagine[1].get('titolo') or '')[:40]})"))
+            else:
+                pres = [trova.classifica_presenza_ricerca(pg.get("ricerca") or {}) for pg in pagine]
+                p = next((x for x in pres if x not in ("assente", "non verificata")), pres[0])
+                out.append(("ricerca assente", "regola troppo rigida: " + p if p not in ("assente", "non verificata")
+                            else "concorda: nessun campo di ricerca" if p == "assente" else "non verificata"))
     # identità e UA
     bu, bb = i.get("browser-ua") or {}, i.get("browser-ua-beta") or {}
     if bu.get("status") and bb.get("status") and (bu["status"] < 400) != (bb["status"] < 400):

@@ -133,7 +133,13 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
     sito = ente.get("sito_ipa") or _radice(ente.get("url_l190") or "")
     m["home_fonte"] = "sito IndicePA" if ente.get("sito_ipa") else ("radice host L.190" if sito else "")
     m["home"] = trova_sezione(ritmo, pw, sito) if (sito and (completa or not anac)) else {}
-    at = anac or m["home"].get("url") or ""
+    hu = m["home"].get("url") or ""
+    if anac and hu and completa:
+        # seconda via (navigazione dalla home) seguita fino all'URL finale, per confrontarla con la via ANAC
+        r = _con_ritmo(ritmo, hu, v.curl, hu, UA_BROWSER)
+        m["home_sezione"] = {"finale": r.get("finale"), "status": r.get("status"), "titolo": r.get("titolo"),
+                             "impronta": v.impronta(r.pop("_html", "")), "traccia_sha256": r.get("traccia_sha256")}
+    at = anac or hu
     m["at_url"], m["at_via"] = at, ("anac" if anac else ("home" if at else ""))
     if not at:
         return m

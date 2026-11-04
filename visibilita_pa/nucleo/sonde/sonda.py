@@ -37,6 +37,7 @@ FIRME = [
     ("AWS WAF", "corpo", r"awswaf|aws-waf-token"),
     ("Radware/ShieldSquare", "corpo", r"shieldsquare|perfdrive\.com|radware"),
     ("DDoS-Guard", "corpo", r"ddos-guard"),
+    ("Seeweb authentic user check", "corpo", r"Seeweb authentic user check"),  # 1.2.0: sfida di Seeweb (HTTP 428)
     ("JS-challenge generica", "corpo", r"(?s)^.{0,3000}(enable javascript|abilita(re)? javascript).{0,2000}(challenge|verif|captcha)"),
     ("CAPTCHA", "corpo", r"g-recaptcha|hcaptcha\.com|turnstile|captcha-delivery"),
 ]
