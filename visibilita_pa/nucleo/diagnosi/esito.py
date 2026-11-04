@@ -52,6 +52,8 @@ def classifica(m: dict) -> dict:
             return out | {"esito": "sezione non individuata", "dettaglio": "home letta (anche renderizzata) senza link alla sezione"}
         err = h.get("errore_home", "")
         tipo = _rete({"errore": err})
+        if err in ("HTTP 429", "HTTP 509"):
+            return out | {"esito": "limite di traffico", "dettaglio": f"home: {err} anche dopo l'attesa"}
         if err.startswith("HTTP 4"):
             return out | {"esito": "url non valido", "dettaglio": f"home: {err}"}
         if err.startswith("HTTP 5"):

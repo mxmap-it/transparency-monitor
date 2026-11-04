@@ -95,6 +95,9 @@ def trova_sezione(ritmo, pw, sito: str) -> dict:
     url = sito
     for _ in range(3):
         r = https_o_http(ritmo, url, UA_BROWSER)
+        if r.get("status") in (429, 509):
+            time.sleep(60)  # limite di traffico del provider (es. 509 di Spaggiari per IP): si riprova una volta, più piano
+            r = https_o_http(ritmo, url, UA_BROWSER)
         html = r.pop("_html", "")
         out["passi"].append({k: r.get(k) for k in ("url", "status", "finale", "errore", "traccia_sha256", "titolo", "byte", "ip")})
         if not v.accettato(r):
