@@ -129,7 +129,10 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
     completa=True (diagnosi): tutte le identità e i browser su tutti gli enti; altrimenti i browser solo dove servono."""
     m = {"cf": ente["cf"], "ts": adesso(), "versione": v.VERSIONE, "ua_bot": UA_BOT, "ua_browser": UA_BROWSER}
     anac = ente.get("at_url_anac") or ""
-    m["home"] = trova_sezione(ritmo, pw, ente.get("sito_ipa") or "") if (ente.get("sito_ipa") and (completa or not anac)) else {}
+    # home: sito IndicePA, altrimenti la radice dell'host del file L.190 (come la beta: «home-host-l190»)
+    sito = ente.get("sito_ipa") or _radice(ente.get("url_l190") or "")
+    m["home_fonte"] = "sito IndicePA" if ente.get("sito_ipa") else ("radice host L.190" if sito else "")
+    m["home"] = trova_sezione(ritmo, pw, sito) if (sito and (completa or not anac)) else {}
     at = anac or m["home"].get("url") or ""
     m["at_url"], m["at_via"] = at, ("anac" if anac else ("home" if at else ""))
     if not at:
@@ -172,3 +175,10 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
             ident["chrome-uc"] = v.browser_uc(at, f"visibilita-pa (+{PAGINA_PROGETTO})", ricerca=True)
     m["identita"] = v.senza_html(ident)
     return m
+
+
+def _radice(url: str) -> str:
+    if not re.match(r"^\s*https?://", url or "", re.I):
+        return ""
+    p = urlsplit(url.strip())
+    return f"{p.scheme}://{p.netloc}/"
