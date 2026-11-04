@@ -1,4 +1,4 @@
-# Metodo — versione 1.1.0-beta (4/11/2026)
+# Metodo — versione 1.2.0 (4/11/2026; la 1.1.0-beta resta descritta sotto)
 
 ## Base normativa
 - Art. 9 c. 1 d.lgs. 33/2013: le amministrazioni «non possono disporre filtri e altre soluzioni tecniche atte ad
@@ -78,3 +78,38 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 |---|---|---|
 | 1.0.0 | 2026-11-03 | prima versione (pilota 2 × 200 enti, censimento completo) |
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
+
+## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
+
+Nasce dalla diagnosi della beta su un campione stratificato di 223 enti (`DIAGNOSI-BETA.md`). Codice:
+`nucleo/sonde/{verifica,misura,trova}.py`, `nucleo/diagnosi/esito.py`, `profili/at/giro.py`.
+
+**Misura per ente** (log completi: traccia `curl -v` con intestazioni e corpo nell'archivio sha256):
+1. home (sito IndicePA o radice dell'host L.190), `https` e, se non si connette, `http`; si seguono meta refresh,
+   `location.href` in pagine piccole e frameset; il link alla sezione si cerca nel testo, in `alt`/`title`/`aria-label`
+   e nell'indirizzo, poi nel DOM renderizzato (Chromium) se l'HTML statico non lo ha;
+2. per l'host della sezione: DNS dal resolver di sistema e da due resolver pubblici (NXDOMAIN solo se tutti concordano),
+   TCP IPv4/IPv6, TLS con SNI e verifica, senza verifica, senza SNI, SECLEVEL=0 (tipo di errore), robots.txt;
+3. identità: bot dichiarato `visibilita-pa/1.2 (+URL)`, UA del Chrome installato + URL del progetto (curl, IPv4);
+   se il bot è respinto e il browser no, il bot si ripete dopo 30 s (un rifiuto isolato non basta); con 429/509
+   si attende 60 s e si riprova;
+4. browser: Chromium headless (Playwright) se un client HTTP è respinto; **Chrome reale con undetected-chromedriver**
+   («browser normale», con finestra su Xvfb) se anche Chromium è respinto. La via «browser normale» si registra a parte.
+
+**Classificazione** (funzione pura, test di invarianza): TLS non valido non è mai un blocco; un errore di rete del bot non
+è un rifiuto; 509/429 = «limite di traffico»; 5xx a tutti = errore del server; «WAF/anti-bot» con meccanismo:
+per User-Agent (bot respinto due volte, browser accettato), solo browser reale (client HTTP respinti, Chromium accettato),
+solo browser normale (anche Chromium headless respinto, Chrome reale accettato), pagina di blocco riconosciuta;
+«accesso negato a tutti i client» se nessuno passa senza firma.
+
+**Ritmo:** un filo per indirizzo IP (non per nome host: un hosting serve centinaia di siti dallo stesso IP) e ≥ 5 s fra
+due richieste allo stesso host. **Conferma:** gli enti non accessibili si rimisurano ≥ 60 minuti dopo; l'esito
+finale è quello del secondo giro, con `conferma` = confermato / non riprodotto (esito1 -> esito2).
+
+**Scelta del plugin anti-rilevamento: undetected-chromedriver 3.5.5** (non selenium-stealth). Motivi: modifica il
+binario di chromedriver (toglie le tracce `cdc_`) e avvia il Chrome installato come un processo normale, quindi
+l'impronta TLS/HTTP2 è quella di Chrome vero; selenium-stealth applica solo ritocchi JavaScript (navigator, WebGL) ed è
+fermo dal 2022. uc scarica da sé il chromedriver della versione giusta nella cartella dell'utente (nessun sudo).
+User-Agent: uc non lo cambia; il suffisso del progetto si aggiunge con `Network.setUserAgentOverride` (CDP), quindi
+l'URL del progetto è dichiarato anche in questa via. `navigator.webdriver` resta falso (è lo scopo del plugin): lo si
+dichiara qui come limite di trasparenza. Nessun CAPTCHA si risolve: se compare, si registra.

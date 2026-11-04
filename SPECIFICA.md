@@ -1,6 +1,6 @@
-# Visibilità della PA: specifica funzionale e tecnica (bozza 0.2, 4/11/2026)
+# Visibilità della PA: specifica funzionale e tecnica (bozza 0.3, 4/11/2026)
 
-Nome provvisorio: **Visibilità PA** (repo futuro dedicato; per ora vive qui in `progetti/visibilita-pa/`).
+Nome provvisorio: **Visibilità PA**. Repository dedicato (privato): <https://github.com/mxmap-it/visibilita-pa> (§12).
 Stato: **proposta da approvare** (Fabio). Le decisioni aperte sono in §10. Nulla è implementato.
 
 ## 0. In una pagina
@@ -380,6 +380,23 @@ Ticket: uno per rilascio; il monitor #61 e la campagna #63 diventano figli di R2
 - Carico sul server condiviso → giri notturni, `nice`, memoria limitata; R3 su macchina propria.
 - R3 legale/privacy → pilota piccolo, perimetro AT, parere preventivo.
 
+## 12. Repository e separazione da analisi-spesa-ict (4/11/2026)
+
+- **Codice:** <https://github.com/mxmap-it/visibilita-pa> (privato). Nucleo portato da `analisi-spesa-ict/tools/trasparenza/`
+  (commit `778c8d31`, 1.1.0-beta) nella struttura del §8: `visibilita_pa/nucleo/{sonde,diagnosi,export,fonti}`, profili
+  `visibilita_pa/profili/{robots,at}`. Corrispondenza file per file nel README del repo.
+- **Dati:** nessun dato pesante nel repo del codice. Archivio content-addressed, stato SQLite e open data stanno fuori da git
+  (`archivio/`, `lavoro/`, `pubblica/`) e andranno in un **repository dati separato** (decisione di Fabio: nome,
+  pubblico/privato, GitHub Pages o altro hosting; l'open data della beta pesa ~150 MB a giro).
+- **Licenze:** codice EUPL-1.2, dati CC BY 4.0.
+- **Coesistenza:** `analisi-spesa-ict/tools/trasparenza/` resta intatto e funzionante finché Fabio non decide lo split;
+  la pagina `/progetto/trasparenza-accessibilita/` di analisi-spesa-ict resta l'URL dichiarato negli User-Agent
+  (`VISIBILITA_PAGINA`) finché il progetto non ha una pagina propria.
+- **Server:** clone separato `~/visibilita-pa` (mai il clone di analisi-spesa-ict); un solo comando `scripts/giro.sh`.
+- **Metodo 1.2.0:** correzioni dalla diagnosi della beta (`DIAGNOSI-BETA.md`); via «browser normale» (Chrome reale con
+  undetected-chromedriver) registrata a parte e confrontata con Chromium headless.
+
 ## Registro delle revisioni
 - 0.1 (4/11/2026): prima stesura.
 - 0.2 (4/11/2026, Fabio): matrice dei blocchi per User-Agent (§5.1.7); mappatura dell'albo pretorio per ente (§6.1-bis); R3 con regole di esclusione esplicite, impostazioni per sito e header User-Agent sostituibile solo manualmente su prova (§7.4, §10).
+- 0.3 (4/11/2026): §12 repository dedicato, separazione dei dati, metodo 1.2.0.
