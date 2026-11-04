@@ -20,8 +20,10 @@ def _acc(r: dict | None) -> bool | None:
     if not r:
         return None
     if r.get("status") is None:
-        return False
-    return r["status"] < 400 and not r.get("firme") and not _titolo_blocco(r)
+        # Chrome via WebDriver: se il Performance API non espone lo stato, conta il contenuto (senza firme né titolo di blocco)
+        return bool(not r.get("errore") and (r.get("byte") or 0) > 2000 and not r.get("firme") and not _titolo_blocco(r))
+    # 3xx come stato FINALE (dopo -L) = redirect non seguibile (ciclo, Location assente o non valida): nessun contenuto
+    return 200 <= r["status"] < 300 and not r.get("firme") and not _titolo_blocco(r)
 
 
 def _titolo_blocco(r: dict) -> bool:

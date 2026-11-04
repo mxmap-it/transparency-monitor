@@ -207,7 +207,7 @@ def _ultime_intestazioni(traccia: str) -> dict:
 
 
 def accettato(r: dict) -> bool:
-    return bool(r) and bool(r.get("status")) and r["status"] < 400 and not r.get("firme")
+    return bool(r) and bool(r.get("status")) and 200 <= r["status"] < 300 and not r.get("firme")
 
 
 # --- browser --------------------------------------------------------------------------------------
