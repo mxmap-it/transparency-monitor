@@ -348,6 +348,12 @@ def cmd_confronta(a):
             pop["enti su sigeg.giustizia.it"] += 1
         if re.search(r"(connessione|dns|timeout): HTTPS?ConnectionPool", det) and not re.search(r"Errno|NameResolution|timed out|Remote|reset|refused", det):
             pop["errore di rete troncato a 200 caratteri (causa illeggibile)"] += 1
+        if r["esito"] == "sezione non individuata" and len(((r.get("_sonda") or {}).get("richieste") or [])) >= 2 and \n                ((r.get("_sonda") or {}).get("home_errori") or ["x"])[0] != "home letta, nessun link":
+            pop["sezione non individuata: home dell'ente in errore, cercata sul sito del fornitore del file L.190"] += 1
+        if not (r.get("sito_ipa") or "").strip() and not (r.get("at_provenienza") or "").startswith("anac") and r["esito"] != "accessibile":
+            pop["senza sito IndicePA né URL ANAC: esito dedotto dalla radice dell'host L.190"] += 1
+        if r["esito"] == "irraggiungibile" and "sigeg.giustizia.it" in (r.get("url_l190") or ""):
+            pop["irraggiungibili su sigeg.giustizia.it (tribunali: host del file L.190)"] += 1
         car = r.get("_car")
         if car:
             pop["caratterizzati"] += 1

@@ -48,6 +48,11 @@ def classifica(m: dict) -> dict:
         h = m.get("home") or {}
         if not h or h.get("esito") == "nessun sito":
             return out | {"esito": "url non valido", "dettaglio": "nessun URL: né registro ANAC né sito IndicePA"}
+        if m.get("home_fonte") == "radice host L.190" and h.get("esito") != "trovata":
+            # l'host del file L.190 è spesso un servizio o un fornitore (sigeg.giustizia.it, siscom.eu, urbi.it…), non il sito
+            # dell'ente: la beta ne deduceva «irraggiungibile» o «sezione non individuata» (568 tribunali su sigeg)
+            return out | {"esito": "url non valido", "dettaglio": "nessun sito dell'ente in IndicePA e l'host del file L.190 non porta "
+                          f"alla sezione ({h.get('esito')}{(': ' + h.get('errore_home', '')) if h.get('errore_home') else ''})"[:300]}
         if h.get("esito") == "nessun link riconoscibile":
             return out | {"esito": "sezione non individuata", "dettaglio": "home letta (anche renderizzata) senza link alla sezione"}
         err = h.get("errore_home", "")
