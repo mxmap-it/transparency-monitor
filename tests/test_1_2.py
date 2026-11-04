@@ -134,3 +134,19 @@ def test_invarianza_su_fixture():
         assert k1["esito"] == atteso[f.stem]["esito"], f.stem
         h = hashlib.sha256(json.dumps(k1, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         assert h == atteso[f.stem]["sha256"], f"{f.stem}: classificazione cambiata (aggiornare attesi.json SOLO con un cambio di metodo)"
+
+
+def test_tls_dopo_redirect_non_e_waf():
+    # http -> https con catena incompleta: curl si ferma al 302 con errore SSL, il browser accede (beta e 1.2.0 grezza: «WAF»)
+    m = _m(bot=302, bua=302, pw=200, uc=200)
+    for k in ("bot", "browser-ua"):
+        m["identita"][k]["errore"] = "SSL certificate problem: unable to get local issuer certificate"
+    k = esito.classifica(m)
+    assert k["esito"] == "tls invalido" and "waf" not in k["segnali"]
+
+
+def test_timeout_con_tcp_accettato():
+    m = _m(bot="Operation timed out after 60005 milliseconds", bua="Operation timed out after 60005 milliseconds",
+           pw="net::ERR_TIMED_OUT", uc="TimeoutException")
+    k = esito.classifica(m)
+    assert k["esito"] == "irraggiungibile" and k["meccanismo"] == "TCP accettato, nessuna risposta HTTP"

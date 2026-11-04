@@ -67,6 +67,9 @@ def classifica(m: dict) -> dict:
         e = "; ".join(sorted({re.sub(r"\[Errno \d+\] ", "", x.get("errore", "")) for x in rete["tcp"].values()}))
         return out | {"esito": "irraggiungibile", "dettaglio": f"TCP: {e}"[:300]}
     tls = (rete.get("tls") or {}).get("tipo", "valido")
+    if m.get("tls_finale"):  # certificato non valido sull'host finale dopo un redirect
+        tls = m["tls_finale"].get("tipo") or "certificato non valido dopo il redirect"
+        tls = tls if tls != "valido" else "errore TLS dopo il redirect"
     if tls != "valido":
         out["segnali"].append("tls")
     i = m.get("identita") or {}
@@ -83,6 +86,9 @@ def classifica(m: dict) -> dict:
         out["firme"] = firme
     # 1. nessun client HTTP accettato
     if not a["bot"] and not a["browser-ua"]:
+        http_tls = all(re.search(r"SSL|TLS|certificate|dh key", (r or {}).get("errore") or "", re.I) for r in (bot, bua))
+        if http_tls and (a["playwright"] or a["chrome-uc"]):
+            return out | {"esito": "tls invalido", "dettaglio": f"{tls}: i client HTTP falliscono la negoziazione TLS, i browser accedono"}
         if a["playwright"]:
             out["segnali"].append("waf")
             return out | {"esito": "bloccato da WAF/anti-bot", "meccanismo": "solo browser reale (i client HTTP sono respinti)",
@@ -97,6 +103,10 @@ def classifica(m: dict) -> dict:
             tipo = _rete(bua) or _rete(bot)
             if tipo == "TLS" or (tls != "valido" and not stati):
                 return out | {"esito": "tls invalido", "dettaglio": f"{tls}; nessun client riceve risposta"}
+            if tipo == "timeout" and any(x.get("ok") for x in (rete.get("tcp") or {}).values()):
+                return out | {"esito": "irraggiungibile", "meccanismo": "TCP accettato, nessuna risposta HTTP",
+                              "dettaglio": "connessione TCP accettata ma nessuna risposta HTTP entro 60 s: possibile blocco dell'IP del "
+                                           "datacenter (da verificare da IP residenziale)"}
             return out | {"esito": "irraggiungibile", "dettaglio": f"{tipo}: {(bua or {}).get('errore', '')}"[:300]}
         if firme:
             out["segnali"].append("waf")

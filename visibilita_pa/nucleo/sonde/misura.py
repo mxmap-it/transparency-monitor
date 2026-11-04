@@ -14,6 +14,7 @@ from visibilita_pa.nucleo.sonde import trova, verifica as v
 from visibilita_pa.profili.robots import robots
 
 MOTORI = {"*": "*", "Googlebot": "Googlebot", "Bingbot": "bingbot"}
+RX_ERR_TLS = re.compile(r"SSL|TLS|certificate|dh key", re.I)
 _CACHE_HOST: dict[str, dict] = {}
 
 
@@ -155,6 +156,17 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
     ident = {}
     ident["bot"] = _con_ritmo(ritmo, at, v.curl, at, UA_BOT, verifica=tls_ok)
     ident["browser-ua"] = _con_ritmo(ritmo, at, v.curl, at, UA_BROWSER, verifica=tls_ok)
+    # TLS non valido DOPO un redirect (es. http -> https con catena incompleta): il certificato si misura sull'host
+    # finale e i client HTTP si ripetono senza verifica, così l'esito non diventa un falso «WAF»
+    err_tls = next((r.get("errore") for r in (ident["bot"], ident["browser-ua"]) if RX_ERR_TLS.search(r.get("errore") or "")), "")
+    if err_tls and tls_ok:
+        fin = urlsplit(ident["browser-ua"].get("finale") or ident["bot"].get("finale") or at)
+        m["tls_finale"] = {"host": fin.hostname, "errore": err_tls[:300],
+                           "tipo": v.tls_completo(fin.hostname, fin.port or 443).get("tipo") if fin.hostname else ""}
+        tls_ok = False
+        ident["bot-tls-errore"], ident["browser-ua-tls-errore"] = ident["bot"], ident["browser-ua"]
+        ident["bot"] = _con_ritmo(ritmo, at, v.curl, at, UA_BOT, verifica=False)
+        ident["browser-ua"] = _con_ritmo(ritmo, at, v.curl, at, UA_BROWSER, verifica=False)
     if completa:  # UA da browser della beta (Chrome/140, versione vecchia): l'età dell'UA conta per alcuni WAF?
         from visibilita_pa.nucleo.comune import UA_BROWSER_BETA
         ident["browser-ua-beta"] = _con_ritmo(ritmo, at, v.curl, at, UA_BROWSER_BETA, verifica=tls_ok)
