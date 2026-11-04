@@ -1,0 +1,225 @@
+{
+ "at_url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+ "at_via": "anac",
+ "cf": "00097780142",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione trasparente",
+   "url": "https://www.comune.delebio.so.it/amministrazione/trasparenza/trasparenza.html"
+  },
+  "passi": [
+   {
+    "byte": 78513,
+    "errore": "",
+    "finale": "https://www.comune.delebio.so.it/",
+    "ip": "185.199.48.101",
+    "status": 200,
+    "titolo": "Comune di Delebio - Homepage",
+    "traccia_sha256": "72466963fefa7d9f96050e029b4fd2467448bbd5e8dd8f5009e50d4a1ed6116d",
+    "url": "https://www.comune.delebio.so.it"
+   }
+  ],
+  "sito": "https://www.comune.delebio.so.it",
+  "url": "https://www.comune.delebio.so.it/amministrazione/trasparenza/trasparenza.html",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 103,
+   "codice_curl": 0,
+   "connect": 0.046554,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html; charset=ISO-8859-1",
+    "server": "HBL-FW/07.08.34"
+   },
+   "ip": "185.199.48.101",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.238939,
+   "sha256_corpo": "0842f95a506a842e951697c38e006fd77cc4eb3a98b7eda3d708461c3721ba32",
+   "status": 200,
+   "titolo": "",
+   "tls_ms": 0.073343,
+   "traccia_sha256": "ab4b1ab2dc4a24b0994687c7de689a2de97689579f1cfc3ff3059233c28fa283",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 103,
+   "codice_curl": 0,
+   "connect": 0.0458,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html; charset=ISO-8859-1",
+    "server": "HBL-FW/07.08.34"
+   },
+   "ip": "185.199.48.101",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.537642,
+   "sha256_corpo": "0842f95a506a842e951697c38e006fd77cc4eb3a98b7eda3d708461c3721ba32",
+   "status": 200,
+   "titolo": "",
+   "tls_ms": 0.071714,
+   "traccia_sha256": "8114fce8853c309eed04943324d2006a7b306a7a42b5a11816125ee6bb49ce2a",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 103,
+   "codice_curl": 0,
+   "connect": 0.04598,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html; charset=ISO-8859-1",
+    "server": "HBL-FW/07.08.34"
+   },
+   "ip": "185.199.48.101",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.260004,
+   "sha256_corpo": "0842f95a506a842e951697c38e006fd77cc4eb3a98b7eda3d708461c3721ba32",
+   "status": 200,
+   "titolo": "",
+   "tls_ms": 0.073274,
+   "traccia_sha256": "6691ce674f7d6e10b22f252bc0b5310fdcbfeb500c1e0bcfe6466b66792812fb",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 113,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 26.3,
+   "status": 200,
+   "titolo": "",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 113,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.6,
+   "sha256_corpo": "3f0c5f7b0b8b5c6eda698dca80fded9a218bb1cc1b61f31d4cee7c0a4390871f",
+   "status": 200,
+   "titolo": "",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://www.comune.delebio.so.it/c014026/zf/index.php/trasparenza/index/index"
+  }
+ },
+ "impronta_at": "",
+ "noindex": [],
+ "piattaforma_html_sha": "0842f95a506a842e951697c38e006fd77cc4eb3a98b7eda3d708461c3721ba32",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.comune.delebio.so.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "185.199.48.101"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "185.199.48.101"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "185.199.48.101"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "www.comune.delebio.so.it",
+  "robots": {
+   "byte": 1414,
+   "errore": "",
+   "finale": "https://www.comune.delebio.so.it/robots.txt",
+   "sha256_corpo": "dc1dbe14168d35421e08270b51bafcddb7e9a1b33e7fa5dd90017a820c556a7e",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "a31ea1f53d85d3fc289a0ebc847d624573f340260588dc614b5fceed5a59dcd9"
+  },
+  "schema": "http",
+  "tcp": {
+   "185.199.48.101": {
+    "ms": 23,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [
+   {
+    "agente": "*",
+    "percorso": "/c014026/zf/index.php/trasparenza/index/index",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "*",
+    "percorso": "/c014026/zf/index.php/dataset/appalti-2022.xml",
+    "regola": "Disallow: / [*]"
+   }
+  ],
+  "sha256": "dc1dbe14168d35421e08270b51bafcddb7e9a1b33e7fa5dd90017a820c556a7e",
+  "stato": "presente"
+ },
+ "secondi": 64.6,
+ "ts": "2026-11-04T16:24:48Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

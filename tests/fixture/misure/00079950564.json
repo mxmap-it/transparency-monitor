@@ -1,0 +1,225 @@
+{
+ "at_url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+ "at_via": "home",
+ "cf": "00079950564",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680"
+  },
+  "passi": [
+   {
+    "byte": 137554,
+    "errore": "",
+    "finale": "https://www.comune.vignanello.vt.it/",
+    "ip": "185.77.32.197",
+    "status": 200,
+    "titolo": "Comune di Vignanello - Home Page",
+    "traccia_sha256": "533074789d874f4507ec2dafd333a8fdf3a41248a509804b3deb19564e27b261",
+    "url": "https://www.comune.vignanello.vt.it"
+   }
+  ],
+  "sito": "https://www.comune.vignanello.vt.it",
+  "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 120877,
+   "codice_curl": 0,
+   "connect": 0.020553,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=t9oIogwBHap7fU9RX6W9T7EB8iI8/EV8EKhF6vSGG3K6ulxid+FtAWWb6Z3b2fZKL3CFre78UoRA4/s3RzTKPVTo2BW0gZSfe49S3Ne3HvM=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.695893,
+   "sha256_corpo": "1ef6503b5f3605698ff83c5f56821dd6d19dff0b8b3c7715401c01ebe1f7ef45",
+   "status": 200,
+   "titolo": "Comune di Vignanello - Amministrazione Trasparente",
+   "tls_ms": 0.058296,
+   "traccia_sha256": "cfa229d9b5014b8caa9e322f62f0a27ec40f563d54e8d5f45c36e08eabef5b0e",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 124660,
+   "codice_curl": 0,
+   "connect": 0.020171,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=UpzhyYRESvnJRoFcKWpU5kmj493sLgpsYo/wZ07/NP/ECXWf00Usbge42FL8wcJMcSZtsF3DKjfz3gy9tT7s2+/ohE9iEkFT8RaMkFiybdA=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.921741,
+   "sha256_corpo": "824a783502ced7be11963b8be04082164ef03d274a791261ccfc6c343b9a3df8",
+   "status": 200,
+   "titolo": "Comune di Vignanello - Amministrazione Trasparente",
+   "tls_ms": 0.073794,
+   "traccia_sha256": "cee21164c2f2da1724f0fa30fc19821e2f73b1caf2b554d6af08ffd848956a4b",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 124044,
+   "codice_curl": 0,
+   "connect": 0.01971,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=moRCQxeWW1BGefON8/kt+qyKgQMUqf9RH5z1xM2f0MHcdTh+GAh693DEhBc5Hom8eWjxgNszE20MQaJqIfTJlWDNrT62IynUlMVlUD1O29c=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.197856,
+   "sha256_corpo": "c611b3bc219b9fc4a4ca23403c28e8c5131b85e435488d63ae301c44b10bf144",
+   "status": 200,
+   "titolo": "Comune di Vignanello - Amministrazione Trasparente",
+   "tls_ms": 0.057683,
+   "traccia_sha256": "32e302cc8842f85b4d9a4c49a3da86d03734dbefa33a377f78301eed72e82d36",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 156831,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "firme": [],
+   "impronta": "084fa770e3ad4409",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 42.0,
+   "status": 200,
+   "titolo": "Comune di Vignanello - Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 157378,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680",
+   "firme": [],
+   "impronta": "084fa770e3ad4409",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 6.9,
+   "sha256_corpo": "e877f636a2b2cee33dde33dac61745dc977bf3f56d6f6d7a077e1417a0a0d51e",
+   "status": 200,
+   "titolo": "Comune di Vignanello - Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://www.comune.vignanello.vt.it/Menu?IDVoceMenu=181680"
+  }
+ },
+ "impronta_at": "77353ca46e8476bf",
+ "noindex": [],
+ "piattaforma_html_sha": "824a783502ced7be11963b8be04082164ef03d274a791261ccfc6c343b9a3df8",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.comune.vignanello.vt.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "185.77.32.197"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "185.77.32.197"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "185.77.32.197"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "www.comune.vignanello.vt.it",
+  "robots": {
+   "byte": 69037,
+   "errore": "",
+   "finale": "https://www.comune.vignanello.vt.it/robots.txt",
+   "sha256_corpo": "65ebc7852ed2ff3e8cfdfee7550cf1431471d857555f95c9f9da712f6a384ee0",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "d200575c8738294145380182ed3c8841282295da432bd4ae57caf12033256b8a"
+  },
+  "schema": "https",
+  "tcp": {
+   "185.77.32.197": {
+    "ms": 19,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "Let's Encrypt / YR1",
+    "ms": 52,
+    "ok": true,
+    "scadenza": "Jan  9 23:29:12 2027 GMT",
+    "sha256_cert": "d3caea34868ee8fe3fbd6c2d3e032a801970de016fbdfbc9449c7c83864ba104",
+    "versione": "TLSv1.3"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "65ebc7852ed2ff3e8cfdfee7550cf1431471d857555f95c9f9da712f6a384ee0",
+  "stato": "presente"
+ },
+ "secondi": 81.5,
+ "ts": "2026-11-04T16:19:48Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

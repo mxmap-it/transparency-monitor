@@ -1,0 +1,242 @@
+{
+ "at_url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+ "at_via": "home",
+ "cf": "00067530709",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione trasparente Amministrazione trasparente",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S"
+  },
+  "passi": [
+   {
+    "byte": 190444,
+    "errore": "",
+    "finale": "https://www.comune.termoli.cb.it/",
+    "ip": "89.46.110.73",
+    "status": 200,
+    "titolo": "Comune di Termoli",
+    "traccia_sha256": "bbdc7321ba2bae8ffe649ec702c2f5953b63a918982d9b9520534a660a6c3784",
+    "url": "https://www.comune.termoli.cb.it"
+   }
+  ],
+  "sito": "https://www.comune.termoli.cb.it",
+  "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 81396,
+   "codice_curl": 0,
+   "connect": 0.035026,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "89.31.52.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 1.751039,
+   "sha256_corpo": "549b3634e74df8a0622c5d29ed7234bb943d3554ef1cde93ebf6b1267c674a60",
+   "status": 200,
+   "titolo": "Amministrazione Trasparente",
+   "tls_ms": 0.077315,
+   "traccia_sha256": "703c6fefbf50c917448f8100b17aa2e5e8b867445a1a48621ac7259e016043fa",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 81396,
+   "codice_curl": 0,
+   "connect": 0.030511,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "89.31.52.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 2.010252,
+   "sha256_corpo": "549b3634e74df8a0622c5d29ed7234bb943d3554ef1cde93ebf6b1267c674a60",
+   "status": 200,
+   "titolo": "Amministrazione Trasparente",
+   "tls_ms": 0.072599,
+   "traccia_sha256": "09ad29affc4b6ad8b11a56377e60e49ad3f719c44909e0f7968744e62e8fd0bf",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 81396,
+   "codice_curl": 0,
+   "connect": 0.033021,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "89.31.52.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 2.065443,
+   "sha256_corpo": "549b3634e74df8a0622c5d29ed7234bb943d3554ef1cde93ebf6b1267c674a60",
+   "status": 200,
+   "titolo": "Amministrazione Trasparente",
+   "tls_ms": 0.071124,
+   "traccia_sha256": "e71d42dc10d6731449f704981849e107a3b0dcdb47556eaff0dcff36d9203d43",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 97705,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "firme": [],
+   "impronta": "e517950ac96d4faa",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 1,
+    "esempio": [
+     "URCORETestoRicercaGlobale idForm1URCORETestoRicercaGlobale    form-control"
+    ],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 33.7,
+   "status": 200,
+   "titolo": "Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 97720,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+   "firme": [],
+   "impronta": "e517950ac96d4faa",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 1,
+    "esempio": [
+     "URCORETestoRicercaGlobale idForm1URCORETestoRicercaGlobale    form-control"
+    ],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 8.1,
+   "sha256_corpo": "aa63386372517cc9b7ee03500a44270d4805e85118a6f1c65e8da2b7763f6570",
+   "status": 200,
+   "titolo": "Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://servizionline.comune.termoli.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S"
+  }
+ },
+ "impronta_at": "e517950ac96d4faa",
+ "noindex": [],
+ "piattaforma_html_sha": "549b3634e74df8a0622c5d29ed7234bb943d3554ef1cde93ebf6b1267c674a60",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "servizionline.comune.termoli.cb.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "89.31.52.104"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "89.31.52.104"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "89.31.52.104"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "servizionline.comune.termoli.cb.it",
+  "robots": {
+   "byte": 26,
+   "errore": "",
+   "finale": "https://servizionline.comune.termoli.cb.it/robots.txt",
+   "sha256_corpo": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "104660b1f4779a5eed2dd5465be1700ace810c3073a7570bceb0eacf885fcc02"
+  },
+  "schema": "https",
+  "tcp": {
+   "89.31.52.104": {
+    "ms": 33,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "Actalis S.p.A. / Actalis Domain Validation Server CA G3",
+    "ms": 70,
+    "ok": true,
+    "scadenza": "Mar  3 09:56:33 2027 GMT",
+    "sha256_cert": "ab7fd2522f43156255ade8acf6a6323de1c24e91bc533b7d100878f88d047d4e",
+    "versione": "TLSv1.3"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [
+   {
+    "agente": "*",
+    "percorso": "/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Googlebot",
+    "percorso": "/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Bingbot",
+    "percorso": "/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1039084&w3cbt=S",
+    "regola": "Disallow: / [*]"
+   }
+  ],
+  "sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+  "stato": "presente"
+ },
+ "secondi": 74.7,
+ "ts": "2026-11-04T16:23:55Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

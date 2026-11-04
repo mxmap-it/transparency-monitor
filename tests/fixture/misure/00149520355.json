@@ -1,0 +1,232 @@
+{
+ "at_url": "http://acire.portaleamministrazionetrasparente.it/",
+ "at_via": "anac",
+ "cf": "00149520355",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione trasparente",
+   "url": "https://acire.portaleamministrazionetrasparente.it"
+  },
+  "passi": [
+   {
+    "byte": 156890,
+    "errore": "",
+    "finale": "https://acireggio.it/",
+    "ip": "81.88.53.105",
+    "status": 200,
+    "titolo": "Homepage - AciReggio",
+    "traccia_sha256": "44c986ded8432e09efe3aa1a5e28e5ade9e055d825de28feec30c7901ae478fc",
+    "url": "https://www.acireggio.it"
+   }
+  ],
+  "sito": "https://www.acireggio.it",
+  "url": "https://acire.portaleamministrazionetrasparente.it",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "home_sezione": {
+  "finale": "https://acire.portaleamministrazionetrasparente.it/",
+  "impronta": "2aa1889de73b28f8",
+  "status": 403,
+  "titolo": "Accesso non consentito - Access forbidden",
+  "traccia_sha256": "f5ba044630a526e714b58f7cfaa4793091170cc700354099d5cd28ccee7dee3d"
+ },
+ "identita": {
+  "bot": {
+   "byte": 71492,
+   "codice_curl": 0,
+   "connect": 0.074154,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://acire.portaleamministrazionetrasparente.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html; charset=iso-8859-1",
+    "server": "nginx",
+    "set-cookie": "trasp_acire_sid=e8c78d4d1b3db529058256866e5c413a; path=/; domain=acire.portaleamministrazionetrasparente.it; HttpOnly; SameSite=Lax"
+   },
+   "ip": "213.171.161.193",
+   "noindex": [
+    "<meta name=\"robots\" content=\"noindex,nofollow\" />"
+   ],
+   "redirect": 1,
+   "secondi": 0.31594,
+   "sha256_corpo": "1729ba236502847982e0d276801973b5ddc82bab6cf52b42dfe04299908c8d76",
+   "status": 200,
+   "titolo": "Portale Trasparenza ACI Automobile Club Reggio Emilia - Amministrazione Trasparente",
+   "tls_ms": 0.084978,
+   "traccia_sha256": "817d36302b691e2d3c5f2ba913e8c80a0ff577168680b184c2b27f2fb2bc17ac",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://acire.portaleamministrazionetrasparente.it/",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 2093,
+   "codice_curl": 0,
+   "connect": 0.074056,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://acire.portaleamministrazionetrasparente.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html; charset=utf-8",
+    "server": "nginx"
+   },
+   "ip": "213.171.161.193",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.206071,
+   "sha256_corpo": "acfbf24192a0c06af665742717ff00504f9968e39047564c32476828a87fcfc6",
+   "status": 403,
+   "titolo": "Accesso non consentito - Access forbidden",
+   "tls_ms": 0.093563,
+   "traccia_sha256": "de02b86c85627f9fa32e0acc8b732f90780bfbe2d20a8ad4e78b74f420c60775",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://acire.portaleamministrazionetrasparente.it/",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 2093,
+   "codice_curl": 0,
+   "connect": 0.078518,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://acire.portaleamministrazionetrasparente.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html; charset=utf-8",
+    "server": "nginx"
+   },
+   "ip": "213.171.161.193",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.208787,
+   "sha256_corpo": "172cf71e8893a653c38221f6a237fa41e49696c69c364cc8b490dc321cdaf227",
+   "status": 403,
+   "titolo": "Accesso non consentito - Access forbidden",
+   "tls_ms": 0.090113,
+   "traccia_sha256": "99eb4e6ecc4fc42c44c9ed67449f671f40619265386e14e69e260cc21a7a2749",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://acire.portaleamministrazionetrasparente.it/",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 3342,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "386f2f4e2d1ac2937c60cc9fc12f34012d517a78d799d15b65ad749be749b0c3",
+   "errore": "",
+   "finale": "https://acire.portaleamministrazionetrasparente.it/",
+   "firme": [
+    "Seeweb authentic user check"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 31.8,
+   "status": 428,
+   "titolo": "Seeweb authentic user check",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://acire.portaleamministrazionetrasparente.it/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 3357,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "ef9495d3a4467870858f1a4a139cc3b74e0131877dbf7873dff4fcc0b0cdd6fe",
+   "errore": "",
+   "finale": "https://acire.portaleamministrazionetrasparente.it/",
+   "firme": [
+    "Seeweb authentic user check"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.6,
+   "sha256_corpo": "ef9495d3a4467870858f1a4a139cc3b74e0131877dbf7873dff4fcc0b0cdd6fe",
+   "status": 428,
+   "titolo": "Seeweb authentic user check",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://acire.portaleamministrazionetrasparente.it/"
+  }
+ },
+ "impronta_at": "6b99b539cdb7aa04",
+ "noindex": [
+  "<meta name=\"robots\" content=\"noindex,nofollow\" />"
+ ],
+ "piattaforma_html_sha": "1729ba236502847982e0d276801973b5ddc82bab6cf52b42dfe04299908c8d76",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "acire.portaleamministrazionetrasparente.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "213.171.161.193"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "213.171.161.193"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "213.171.161.193"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "acire.portaleamministrazionetrasparente.it",
+  "robots": {
+   "byte": 21895,
+   "errore": "",
+   "finale": "https://acire.portaleamministrazionetrasparente.it/robots.txt",
+   "sha256_corpo": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "e1b6b9775b42fbac7b0a6facd4ad29b79862b94e4d9821d19ecf9f99a6df5999"
+  },
+  "schema": "http",
+  "tcp": {
+   "213.171.161.193": {
+    "ms": 38,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+  "stato": "presente"
+ },
+ "secondi": 71.5,
+ "ts": "2026-11-04T16:50:23Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

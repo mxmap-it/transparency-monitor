@@ -1,0 +1,232 @@
+{
+ "at_url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+ "at_via": "home",
+ "cf": "80006100434",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione trasparente",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001"
+  },
+  "passi": [
+   {
+    "byte": 78593,
+    "errore": "",
+    "finale": "https://www.lamc.edu.it/",
+    "ip": "89.46.107.242",
+    "status": 200,
+    "titolo": "Liceo Artistico Macerata Giulio Cantalamessa - Liceo Artistico Macerata",
+    "traccia_sha256": "29e08eb678b9fb032919b2d759964b59690d320e076154df0ece205cbe249bf1",
+    "url": "https://lamc.edu.it/"
+   }
+  ],
+  "sito": "https://lamc.edu.it/",
+  "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 403,
+   "codice_curl": 0,
+   "connect": 0.00121,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.6",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.050675,
+   "sha256_corpo": "166de010bd279b3ab352c7e4b1362f9de2ad1d18ef8705901764d0f9191e6598",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.033861,
+   "traccia_sha256": "57425afd248b0d8581cdbbaf3ba8b4b4cb611a02ca0914181312622870251443",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 403,
+   "codice_curl": 0,
+   "connect": 0.001057,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.13",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.03831,
+   "sha256_corpo": "faba25fc95ff7550dff72608c74542b62981024246beb9681424a49dee5e2f41",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.031589,
+   "traccia_sha256": "153f2cd58882c67a91e14db9071a88bbeb2f82706a08df1e2eb7e42c2179f918",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 403,
+   "codice_curl": 0,
+   "connect": 0.001192,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.13",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.040732,
+   "sha256_corpo": "102615d52f02ca1419adc31c3bfb5128e8d023bc46fbc46d139c1d4a40e7991c",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.034843,
+   "traccia_sha256": "ac3914825ddf8dca9c547f27c315982ea2e70e52805c427722b14c5e2e98a3f1",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 319,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "14adc5a4cec7923901117e969da799488750f8b04e012f6ae76df40c54ced44e",
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "firme": [
+    "Akamai"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 32.9,
+   "status": 403,
+   "titolo": "Access Denied",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 319,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "677d7c58ad138dc441fe723e59b66ba23e989fcee4b1433a8b0a0aa69ed49784",
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001",
+   "firme": [
+    "Akamai"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.3,
+   "sha256_corpo": "677d7c58ad138dc441fe723e59b66ba23e989fcee4b1433a8b0a0aa69ed49784",
+   "status": 403,
+   "titolo": "Access Denied",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://web.spaggiari.eu/sdg2/Trasparenza/MCIA0001"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "web.spaggiari.eu",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "96.17.193.43",
+      "96.17.193.51"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "prod-mi.spaggiaridns.com."
+     ],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "2.22.250.143",
+      "2.22.250.151"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "prod-mi.spaggiaridns.com."
+     ],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "23.222.250.13",
+     "23.222.250.6"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: Name or service not known (-2); "
+   }
+  },
+  "host": "web.spaggiari.eu",
+  "robots": {
+   "byte": 384,
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/robots.txt",
+   "sha256_corpo": "5d5ec4701222795193156d865a0c4291b21abf0e94ed8dcb210ec4afb4c532d2",
+   "stato": "assente (4xx: tutto consentito)",
+   "status": 403,
+   "traccia_sha256": "673c9b7c567bb7859d547e29145a7e8d221a7929dd27b166dd86132bad1f30cf"
+  },
+  "schema": "https",
+  "tcp": {
+   "23.222.250.13": {
+    "ms": 0,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "DigiCert Inc / DigiCert Global G3 TLS ECC SHA384 2020 CA1",
+    "ms": 431,
+    "ok": true,
+    "scadenza": "Jan 13 23:59:59 2027 GMT",
+    "sha256_cert": "0576fcd58660dad4adc7b747ab0580a8df9260cdd896fabd9f2cf6410a1bc0fa",
+    "versione": "TLSv1.3"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "stato": "assente (4xx: tutto consentito)"
+ },
+ "secondi": 66.1,
+ "ts": "2026-11-04T15:49:01Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

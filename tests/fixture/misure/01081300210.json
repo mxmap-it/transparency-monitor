@@ -1,0 +1,36 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "01081300210",
+ "home": {
+  "esito": "nessun link riconoscibile",
+  "passi": [
+   {
+    "byte": 80387,
+    "errore": "",
+    "finale": "https://www.sudpla.it/it/home-it/",
+    "ip": "195.254.235.81",
+    "status": 200,
+    "titolo": "Südpla S.r.l.",
+    "traccia_sha256": "7063f23d731d4b9dc00264d56a3ef303e5bcaaa5c9e82a36f054658575d0b4d1",
+    "url": "https://www.sudpla.it"
+   },
+   {
+    "byte": 111883,
+    "client": "playwright",
+    "errore": "",
+    "finale": "https://www.sudpla.it/it/home-it/",
+    "status": 200,
+    "titolo": "Südpla S.r.l.",
+    "url": "https://www.sudpla.it"
+   }
+  ],
+  "sito": "https://www.sudpla.it"
+ },
+ "home_fonte": "sito IndicePA",
+ "secondi": 14.9,
+ "ts": "2026-11-04T16:19:35Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

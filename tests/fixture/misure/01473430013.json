@@ -1,0 +1,28 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "01473430013",
+ "home": {
+  "errore_home": "HTTP 404",
+  "esito": "home non leggibile",
+  "passi": [
+   {
+    "byte": 57561,
+    "errore": "",
+    "finale": "https://www.comune.santantoninodisusa.to.it/it-it/default.asp",
+    "ip": "151.11.50.116",
+    "status": 404,
+    "titolo": "Pagina non trovata - Comune di Sant&#39;Antonino di Susa",
+    "traccia_sha256": "b6bbc77dfb67d29c96ce89e5cd601b4a234f36c868dc3b970567fd4c8313e89a",
+    "url": "https://www.comune.santantoninodisusa.to.it/default.asp"
+   }
+  ],
+  "sito": "https://www.comune.santantoninodisusa.to.it/default.asp"
+ },
+ "home_fonte": "sito IndicePA",
+ "secondi": 0.6,
+ "ts": "2026-11-04T16:20:24Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

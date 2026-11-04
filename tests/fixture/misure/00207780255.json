@@ -1,0 +1,241 @@
+{
+ "at_url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+ "at_via": "anac",
+ "cf": "00207780255",
+ "home": {
+  "errore_home": "Failed to connect to www.comune.arsie.bl.it port 443 after 15005 ms: Timeout was reached",
+  "esito": "home non leggibile",
+  "passi": [
+   {
+    "byte": 0,
+    "errore": "Failed to connect to www.comune.arsie.bl.it port 443 after 15005 ms: Timeout was reached",
+    "finale": "https://www.comune.arsie.bl.it/",
+    "ip": "",
+    "status": null,
+    "titolo": "",
+    "traccia_sha256": "85e97d204adb36a931ecd63ef502ce2c5ccc2015320c8a51bfc1f05d56234192",
+    "url": "https://www.comune.arsie.bl.it/"
+   }
+  ],
+  "sito": "https://www.comune.arsie.bl.it/"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.027832,
+   "errore": "SSL connection timeout",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "37.186.221.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 15.005675,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "45886e0830c415c6331db6e564f9f4208d72259ba87b25dbdb581dab971bc63c",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "verifica": false
+  },
+  "bot-ripetuto": {
+   "byte": 93967,
+   "codice_curl": 0,
+   "connect": 5.165512,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=ISO-8859-1",
+    "Server": "Apache",
+    "Set-Cookie": "PHPSESSID=b4dab3c62433542de3be4bba6eb104c3; path=/;HttpOnly;SameSite=None;Secure"
+   },
+   "ip": "37.186.221.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 20.535467,
+   "sha256_corpo": "bef5b7f0b2b17889987f619cab3f1b2e2bf01d72962b89a4328da0319ea96760",
+   "status": 200,
+   "titolo": "Comune di Arsi�",
+   "tls_ms": 13.963152,
+   "traccia_sha256": "ee671e2c12d7185d71aa7e1afbb24bda47bf81c74e3d89fd70443511e955bd96",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "verifica": false
+  },
+  "browser-ua": {
+   "byte": 93967,
+   "codice_curl": 0,
+   "connect": 0.027987,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=ISO-8859-1",
+    "Server": "Apache",
+    "Set-Cookie": "PHPSESSID=5213b278931c8516d8ba55564c8387f3; path=/;HttpOnly;SameSite=None;Secure"
+   },
+   "ip": "37.186.221.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 17.426059,
+   "sha256_corpo": "5b5461e052b234f213c97d047e0aa831950453a515501c677d7623d8edd97e77",
+   "status": 200,
+   "titolo": "Comune di Arsi�",
+   "tls_ms": 10.354031,
+   "traccia_sha256": "130d71b8f32a3897ff70e140d6065c5aaa1aa486c3d709bdfec3a19fbff0ee70",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "verifica": false
+  },
+  "browser-ua-beta": {
+   "byte": 93967,
+   "codice_curl": 0,
+   "connect": 1.047577,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=ISO-8859-1",
+    "Server": "Apache",
+    "Set-Cookie": "PHPSESSID=a18bf89363b86355ad99e723b60c69f2; path=/;HttpOnly;SameSite=None;Secure"
+   },
+   "ip": "37.186.221.104",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 7.381916,
+   "sha256_corpo": "3dcefec48d2a0a76daad470f50ae05131349e07633ebc264d5c4494c2450ecfd",
+   "status": 200,
+   "titolo": "Comune di Arsi�",
+   "tls_ms": 7.232076,
+   "traccia_sha256": "2b344ab3e747a4e67e96d945691fe55561555448f5aa96775f712a0cf7f9aa71",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "verifica": false
+  },
+  "chrome-uc": {
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "TimeoutException: Message: timeout: Timed out receiving message from renderer: 13.607\n  (Session info: chrome=154.0.8037.92)\nStacktrace:\n#0 0x56f87e9dbaaa <unknown>\n#1 0x56f87e309aa9 <unknown>\n#2 0x56f87e2f149b <unknown>\n#3 0x56f87e2f1116 <unknown>\n#4 0x56f87e2eed40 <unknown>\n#5 0x56f87e2ef69f <unknown>\n#6 0x56f87e2fe890 <unknown>\n#7 0x56f87e3187f6 <unknown>\n#8 0x56f87e3202eb <unknown>\n#9 0x56f87e2efdf9 <unknown>\n#10 0x56f87e31855d <unknown>\n#11 0x56f87e3aa502 <unknown>\n#12 0x56f87e353148 <unknown>\n#13 0x56f87e353f11 <unknown>\n#14 0x56f87e99e5ac <unknown>\n#15 0x56f87e99cdc5 <unknown>\n#16 0x56f87e987e95 <unknown>\n#17 0x56f87e99da1a <unknown>\n#18 0x56f87e9705c9 <unknown>\n#19 0x56f87e9c60f8 <unknown>\n#20 0x56f87e9c6295 <unknown>\n#21 0x56f87e9da3f3 <unknown>\n#22 0x7e4ba649cb84 <unknown>\n#23 0x7e4ba6529ecc <unknown>\n",
+   "secondi": 45.7,
+   "status": null,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 109340,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "impronta": "261474bf1fd884d2",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 29.8,
+   "sha256_corpo": "f413e241dbd7084a5d51a33fe005bb9bc39f3097ed955db1212afbe55e4e5c58",
+   "status": 200,
+   "titolo": "Comune di Arsiè",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://servizionline.comune.arsie.bl.it/c025004/zf/index.php/trasparenza/index/index"
+  }
+ },
+ "impronta_at": "3d8f016757b2f1e2",
+ "noindex": [],
+ "piattaforma_html_sha": "5b5461e052b234f213c97d047e0aa831950453a515501c677d7623d8edd97e77",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "servizionline.comune.arsie.bl.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "37.186.221.104"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "37.186.221.104"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "37.186.221.104"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "servizionline.comune.arsie.bl.it",
+  "robots": {
+   "byte": 0,
+   "errore": "SSL connection timeout",
+   "finale": "https://servizionline.comune.arsie.bl.it/robots.txt",
+   "sha256_corpo": "",
+   "stato": "irraggiungibile (5xx/errore)",
+   "status": null,
+   "traccia_sha256": "45886e0830c415c6331db6e564f9f4208d72259ba87b25dbdb581dab971bc63c"
+  },
+  "schema": "https",
+  "tcp": {
+   "37.186.221.104": {
+    "ms": 30,
+    "ok": true
+   }
+  },
+  "tls": {
+   "senza_sni": {
+    "errore": "ConnectionResetError: [Errno 104] Connection reset by peer",
+    "ms": 71,
+    "ok": false
+   },
+   "sni_senza_verifica": {
+    "emittente": "",
+    "ms": 1195,
+    "ok": true,
+    "scadenza": "",
+    "sha256_cert": "e6efd52db792cbbc36ac36efc68a2c4f7a6366a270c99a4f99950cb3ba468535",
+    "versione": "TLSv1.2"
+   },
+   "sni_verifica": {
+    "errore": "TimeoutError: _ssl.c:983: The handshake operation timed out",
+    "ms": 15107,
+    "ok": false
+   },
+   "tipo": "connessione assente"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "stato": "irraggiungibile (5xx/errore)"
+ },
+ "secondi": 302.8,
+ "ts": "2026-11-04T16:29:13Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

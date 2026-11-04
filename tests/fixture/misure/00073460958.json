@@ -1,0 +1,225 @@
+{
+ "at_url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+ "at_via": "home",
+ "cf": "00073460958",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880"
+  },
+  "passi": [
+   {
+    "byte": 123933,
+    "errore": "",
+    "finale": "https://www.comune.ruinas.or.it/",
+    "ip": "185.77.32.197",
+    "status": 200,
+    "titolo": "Comune di Ruinas - Home Page",
+    "traccia_sha256": "1037a928b365ae1611c39cf7bb35141a20b073f55f7021c6996c083b4ea976a4",
+    "url": "https://www.comune.ruinas.or.it"
+   }
+  ],
+  "sito": "https://www.comune.ruinas.or.it",
+  "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 107323,
+   "codice_curl": 0,
+   "connect": 0.020178,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=j+aXIDLBH0Gv7bD7fgTU4iV3LZxgOqTRHbsB7Jvu8hd0w1U+d5M4msqhznMWaZ6/IpfzjK1qvLftOQegabkTDw6M69MY2sMO3w8LrsHjeBM=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.265075,
+   "sha256_corpo": "e1783c56ca4451dfc5f460038558d9766a8c98b6f742b9fa69ee0eb98cce4ca4",
+   "status": 200,
+   "titolo": "Comune di Ruinas - Amministrazione trasparente",
+   "tls_ms": 0.059875,
+   "traccia_sha256": "e44d52d2148bd54a17d45f0e57048337895f707591c8301e649f468f5e4bedd0",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 110050,
+   "codice_curl": 0,
+   "connect": 0.019856,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=ZjujWFRd9P6S5mCjOFGBO7/wHya6tQrrNolPJ3j5Rnq/canr6IR1ULxMsomheTvRDF9WgLBmWvSYNvKXe5UvkF7C9yfKNkKJGlg+qqjUEP4=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.191823,
+   "sha256_corpo": "c190f29f3274fb584243b3578bef65f6063ccaeb27c488d8669b74d09ea11912",
+   "status": 200,
+   "titolo": "Comune di Ruinas - Amministrazione trasparente",
+   "tls_ms": 0.060087,
+   "traccia_sha256": "74a013f892fede21ea9b79c283fd56def2819cdfd515dab19a430b0b873d154e",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 108746,
+   "codice_curl": 0,
+   "connect": 0.020259,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Set-Cookie": "BNES_ASP.NET_SessionId=n0C/jfdPY8NiEWowXCRE1FVs6kJ5eZ+ePJQ1Q0CLWVJ++E/yS2AKhHiFJLIru5zU153EjnloggkAJX59JbwPh3G8lbXLR+SViNJ+Mr5eNjY=; path=/; secure; HttpOnly; SameSite=Lax"
+   },
+   "ip": "185.77.32.197",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.293993,
+   "sha256_corpo": "3398a4fbba81947ef51b6cf162099b4c7a0e42fd480ce64364fee3e4080c0592",
+   "status": 200,
+   "titolo": "Comune di Ruinas - Amministrazione trasparente",
+   "tls_ms": 0.065046,
+   "traccia_sha256": "a4f71932ec5f603256b5f6ca0ff6ebd531f57dfcfa46d95fdf92641f1aa7d38b",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 138829,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "firme": [],
+   "impronta": "a422fdde1d34fe77",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 16.2,
+   "status": 200,
+   "titolo": "Comune di Ruinas - Amministrazione trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 139796,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880",
+   "firme": [],
+   "impronta": "a422fdde1d34fe77",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 1
+   },
+   "secondi": 6.8,
+   "sha256_corpo": "09101dd7e5abff5e272edd387be356816a3539a38f2e7420041fc488dd1ca8f6",
+   "status": 200,
+   "titolo": "Comune di Ruinas - Amministrazione trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://www.comune.ruinas.or.it/Menu?IDVoceMenu=220880"
+  }
+ },
+ "impronta_at": "16443e9711ffc3d2",
+ "noindex": [],
+ "piattaforma_html_sha": "c190f29f3274fb584243b3578bef65f6063ccaeb27c488d8669b74d09ea11912",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.comune.ruinas.or.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "185.77.32.197"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "185.77.32.197"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "185.77.32.197"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "www.comune.ruinas.or.it",
+  "robots": {
+   "byte": 69037,
+   "errore": "",
+   "finale": "https://www.comune.ruinas.or.it/robots.txt",
+   "sha256_corpo": "65ebc7852ed2ff3e8cfdfee7550cf1431471d857555f95c9f9da712f6a384ee0",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "93f0b166e72a27da771731d3ca531c78c0b31a9638c892333cc5fb43f0699845"
+  },
+  "schema": "https",
+  "tcp": {
+   "185.77.32.197": {
+    "ms": 19,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "Let's Encrypt / YR1",
+    "ms": 51,
+    "ok": true,
+    "scadenza": "Dec  9 00:08:46 2026 GMT",
+    "sha256_cert": "9ba4eec165c6135decebf7288654026761774602fa7ec21e1c2f21834495bff8",
+    "versione": "TLSv1.3"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "65ebc7852ed2ff3e8cfdfee7550cf1431471d857555f95c9f9da712f6a384ee0",
+  "stato": "presente"
+ },
+ "secondi": 54.5,
+ "ts": "2026-11-04T16:18:34Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

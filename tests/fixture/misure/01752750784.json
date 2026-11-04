@@ -1,0 +1,36 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "01752750784",
+ "home": {
+  "esito": "nessun link riconoscibile",
+  "passi": [
+   {
+    "byte": 5204,
+    "errore": "",
+    "finale": "https://albocampana.asmenet.it/index.php?sez=22",
+    "ip": "156.54.202.248",
+    "status": 200,
+    "titolo": "Albo pretorio on-line Comune di Campana",
+    "traccia_sha256": "3bca42d5dd1ee67d6cc122f84636bb2704d0b461d34560692f1496a15ecb7bae",
+    "url": "https://albocampana.asmenet.it/index.php?sez=22"
+   },
+   {
+    "byte": 4881,
+    "client": "playwright",
+    "errore": "",
+    "finale": "https://albocampana.asmenet.it/index.php?sez=22",
+    "status": 200,
+    "titolo": "Albo pretorio on-line Comune di Campana",
+    "url": "https://albocampana.asmenet.it/index.php?sez=22"
+   }
+  ],
+  "sito": "https://albocampana.asmenet.it/index.php?sez=22"
+ },
+ "home_fonte": "sito IndicePA",
+ "secondi": 11.8,
+ "ts": "2026-11-04T16:19:36Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

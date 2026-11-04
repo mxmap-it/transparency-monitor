@@ -1,0 +1,28 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "00092580075",
+ "home": {
+  "errore_home": "Failed to connect to www.comune.emarese.ao.it port 443 after 15005 ms: Timeout was reached",
+  "esito": "home non leggibile",
+  "passi": [
+   {
+    "byte": 0,
+    "errore": "Failed to connect to www.comune.emarese.ao.it port 443 after 15005 ms: Timeout was reached",
+    "finale": "https://www.comune.emarese.ao.it/",
+    "ip": "",
+    "status": null,
+    "titolo": "",
+    "traccia_sha256": "e99a5d8fd8fbe0c6a9dd372c99e74e3e21bba3dd8b416c6404b741f82638b523",
+    "url": "https://www.comune.emarese.ao.it"
+   }
+  ],
+  "sito": "https://www.comune.emarese.ao.it"
+ },
+ "home_fonte": "sito IndicePA",
+ "secondi": 35.0,
+ "ts": "2026-11-04T16:20:21Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

@@ -1,0 +1,175 @@
+{
+ "at_url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+ "at_via": "anac",
+ "cf": "00073870958",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://egov4.halleysardegna.com/villaverde/zf/index.php/trasparenza"
+  },
+  "passi": [
+   {
+    "byte": 92894,
+    "errore": "",
+    "finale": "https://www.comune.villaverde.oristano.it/",
+    "ip": "99.81.25.153",
+    "status": 200,
+    "titolo": "Comune di Villa Verde",
+    "traccia_sha256": "c0060c074e56efa365766caf214b7aa00c19d1afb2e54ebd735fbb47b3d329a3",
+    "url": "https://www.comune.villaverde.oristano.it"
+   }
+  ],
+  "sito": "https://www.comune.villaverde.oristano.it",
+  "url": "https://egov4.halleysardegna.com/villaverde/zf/index.php/trasparenza",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.02666,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "37.186.221.115",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005332,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "97c60f7a554f4e052e2d48e28d7b2679c0dcb6e8598a8517effcbb9ca5fc1799",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.056726,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "37.186.221.115",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005221,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "9eb183ffca5892e38064ba0916a9b038f8307fb2358105e347eaee283f4e247c",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.030547,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "37.186.221.115",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005842,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "f1898fe2efc97e3835899ee0353a7a4f956c0ecb9b012b9bfe7b43d4c2cbeac3",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "TimeoutException: Message: timeout: Timed out receiving message from renderer: -0.001\n  (Session info: chrome=154.0.8037.92)\nStacktrace:\n#0 0x5c035ea56aaa <unknown>\n#1 0x5c035e384aa9 <unknown>\n#2 0x5c035e36c49b <unknown>\n#3 0x5c035e36c116 <unknown>\n#4 0x5c035e369d40 <unknown>\n#5 0x5c035e36a69f <unknown>\n#6 0x5c035e379890 <unknown>\n#7 0x5c035e3937f6 <unknown>\n#8 0x5c035e39b2eb <unknown>\n#9 0x5c035e36adf9 <unknown>\n#10 0x5c035e39355d <unknown>\n#11 0x5c035e4250a2 <unknown>\n#12 0x5c035e3ce148 <unknown>\n#13 0x5c035e3cef11 <unknown>\n#14 0x5c035ea195ac <unknown>\n#15 0x5c035ea17dc5 <unknown>\n#16 0x5c035ea02e95 <unknown>\n#17 0x5c035ea18a1a <unknown>\n#18 0x5c035e9eb5c9 <unknown>\n#19 0x5c035ea410f8 <unknown>\n#20 0x5c035ea41295 <unknown>\n#21 0x5c035ea553f3 <unknown>\n#22 0x77f04969cb84 <unknown>\n#23 0x77f049729ecc <unknown>\n",
+   "secondi": 45.7,
+   "status": null,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index",
+   "webdriver": false
+  },
+  "playwright": {
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "TimeoutError: Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index\", waiting until \"domcontentloaded\"\n",
+   "secondi": 45.2,
+   "status": null,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://egov.halleysardegna.com/villaverde/zf/index.php/trasparenza/index/index"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "egov.halleysardegna.com",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "37.186.221.115"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "37.186.221.115"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "37.186.221.115"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "egov.halleysardegna.com",
+  "robots": {
+   "byte": 0,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "finale": "http://egov.halleysardegna.com/robots.txt",
+   "sha256_corpo": "",
+   "stato": "irraggiungibile (5xx/errore)",
+   "status": null,
+   "traccia_sha256": "669c543cc352cceee515b88d58103bdf33496036741cbbb094c4aef383795e11"
+  },
+  "schema": "http",
+  "tcp": {
+   "37.186.221.115": {
+    "ms": 30,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "stato": "irraggiungibile (5xx/errore)"
+ },
+ "secondi": 356.3,
+ "ts": "2026-11-04T15:49:01Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

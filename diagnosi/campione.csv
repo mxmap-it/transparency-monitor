@@ -1,0 +1,224 @@
+cf,strati,denominazione,esito_beta,esito_sonda_beta,host
+80006100434,WAF controllo falsi positivi 3/11,ISTITUTO D'ARTE - 'CANTALAMESSA',bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,web.spaggiari.eu
+81000710699,WAF controllo falsi positivi 3/11,,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,studiok.it
+80005890605,WAF controllo falsi positivi 3/11,ISTITUTO TECNICO INDUSTRIALE - I.T.I.S. M.O.V.M. DON MOROSINI,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,web.spaggiari.eu
+80004550952,WAF controllo falsi positivi 3/11,Comune di Arborea,accesso negato a tutti i client,bloccato da WAF/anti-bot,albo.comune.it
+00665740072,WAF controllo falsi positivi 3/11,CONSORZIO DEGLI ENTI LOCALI DELLA VALLE D'AOSTA SOC. COOP. CONSORTIUM DES COLLECTIVITES LOCALES DE LA VALLEE D'AOSTE SOC. COOP.,accesso negato a tutti i client,bloccato da WAF/anti-bot,dgegovpa.it
+81001590926,WAF controllo falsi positivi 3/11,Comune di Tratalias,accesso negato a tutti i client,bloccato da WAF/anti-bot,albo.comune.it
+91015770380,WAF controllo falsi positivi 3/11,Ente di Gestione per I Parchi e La Biodiversita' - Delta del Po,accesso negato a tutti i client,bloccato da WAF/anti-bot,dgegovpa.it
+00451490064,WAF controllo falsi positivi 3/11,Comune di Camagna Monferrato,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,studiok.it
+00855780177,WAF controllo falsi positivi 3/11,Comune di Padenghe sul Garda,tls invalido,bloccato da WAF/anti-bot,comune.padenghesulgarda.bs.it
+97160960585,WAF controllo falsi positivi 3/11,MINISTERO DELLA DIFESA - DIREZ. GEN.LE PERSONALE MILITARE,accesso negato a tutti i client,bloccato da WAF/anti-bot,difesa.it
+01650720970,vie: entrambe,Automobile Club Prato,accesso negato a tutti i client,bloccato da WAF/anti-bot,prato.aci.it
+05656701009,vie: entrambe,Ales Arte Lavoro e Servizi Spa,noindex,noindex,alesspa.portaleamministrazionetrasparente.it
+00162140024,vie: entrambe,Automobile Club Vercelli,accesso negato a tutti i client,bloccato da WAF/anti-bot,vercelli.aci.it
+02447070349,vie: entrambe,Azienda di Servizi alla Persona del Distretto di Parma,accesso negato a tutti i client,bloccato da WAF/anti-bot,asp.parma.it
+15376371009,vie: entrambe,PagoPA S.p.A.,accessibile,accessibile,pagopa.portaleamministrazionetrasparente.it
+01960070926,vie: entrambe,SOCIETA' GESTIONE AEROPORTO S.P.A.,accessibile,accessibile,sogaer.portaletrasparenza.net
+00901100347,vie: entrambe,Sogeap Aeroporto di Parma Societa' per La Gestione Spa,accesso negato a tutti i client,bloccato da WAF/anti-bot,sogeap.info
+80012500239,vie: entrambe | ricerca assente,Conservatorio Statale di Musica E.F. Dall'Abaco di Verona,accessibile,accessibile,conservatorioverona.it
+00166140707,vie: entrambe,Comune di Matrice,accessibile,accessibile,halleyweb.com
+90171460273,vie: entrambe,Cpia - Centro Provinciale Istruzione Adulti di Venezia,bloccato da robots.txt,bloccato da robots.txt,avcp.trasparenza-pa.net
+83008280139,vie: entrambe,Parco Monte Barro,accessibile,accessibile,halleyweb.com
+80003290675,vie: entrambe,Ordine dei Medici Chirurghi e degli Odontoiatri della Provincia di Teramo,bloccato da robots.txt,bloccato da robots.txt,trasparenza.omceoteramo.it
+00296580798,vie: entrambe,Comune di San Pietro Apostolo,accessibile,accessibile,sanpietroapostolotrasparente.asmenet.it
+80001210469,vie: entrambe,Provincia di Lucca,accessibile,accessibile,provincialucca.trasparenza-valutazione-merito.it
+00050830850,vie: entrambe,Automobile Club Caltanissetta,accesso negato a tutti i client,bloccato da WAF/anti-bot,caltanissetta.aci.it
+91252510374,vie: entrambe,Intercent-er Agenzia Regionale per Lo Sviluppo Dei Mercati Telematici,accessibile,accessibile,wwwservizi.regione.emilia-romagna.it
+80008130470,vie: entrambe,ISTITUTO COMPRENSIVO - ' G. MARCONI - A.FROSINI',bloccato da robots.txt,bloccato da robots.txt,avcp.trasparenza-pa.net
+97035160791,vie: entrambe,ISTITUTO COMPRENSIVO - IC CROPANI,accessibile,accessibile,trasparenzascuole.it
+00149520355,vie: entrambe | ricerca assente,Automobile Club Reggio Emilia,noindex,noindex,acire.portaleamministrazionetrasparente.it
+90002090653,vie: entrambe,Comunita' Montana Zona Alento e Monte Stella,accessibile,accessibile,alento-montestella.sa.it
+91003730925,vie: una mancante,"SCUOLA MILITARE ""AGENTI DI CUSTODIA""  MONASTIR",accessibile,accessibile,giustizia.it
+00143280337,vie: una mancante,PIACENZA EXPO S.P.A.,accessibile,accessibile,piacenzaexpo.it
+01856920309,vie: una mancante,EXE SPA,accessibile,accessibile,patrasparente.it
+02492140203,vie: una mancante,UNIONE DI COMUNI LOMBARDA SAN GIORGIO E BIGARELLO,accessibile,accessibile,unionesangiorgiobigarello.trasparenza-valutazione-merito.it
+04733471009,vie: una mancante,Azienda Sanitaria Locale Roma 5,accessibile,accessibile,aslroma5.it
+83004140188,vie: una mancante,Consorzio Intercomunale per Un Piano di Sviluppo Alta Lomellina,accessibile,accessibile,cipal.it
+10381250017,vie: una mancante,ACEA SERVIZI STRUMENTALI TERRITORIALI S.R.L.,accessibile,accessibile,asst.it
+01850560184,vie: una mancante,Unione Lombarda Dei Comuni Oltrepadani,accessibile,accessibile,unionecomunioltrepadani.it
+02798850273,vie: una mancante,azienda ULSS n. 3 Serenissima,sezione non individuata,sezione non individuata,aulss3.veneto.it
+80009530405,vie: una mancante,UFFICIO SCOLASTICO PROVINCIALE DI FORLI'-CESENA,sezione non individuata,sezione non individuata,?
+03309030652,ricerca assente,SALERNO SOLIDALE SPA,accessibile,accessibile,salernosolidale.it
+81002470524,ricerca assente,Consorzio Bonifica Val di Chiana Romana e Val di Paglia,accessibile,accessibile,bonificachiana.it
+95220960637,ricerca assente,PALAZZO REALE DI NAPOLI,accessibile,accessibile,authorityonline.it
+05058230961,ricerca assente,Ricerca sul Sistema Energetico - Rse S.P.A.,accessibile,accessibile,rse-web.it
+95000120063,ricerca assente,Ente di gestione delle aree protette del Po Piemontese,bloccato da robots.txt,bloccato da robots.txt,parcopopiemontese.it
+80001390576,ricerca assente,MINISTERO GRAZIA E GIUSTIZIA CASA CIRCONDARIALE DI RIETI,accessibile,accessibile,giustizia.it
+92041680056,ricerca assente,Unione di Comuni Comunita' Collinare Via Fulvia,sezione non individuata,sezione non individuata,unioneviafulvia.at.it
+07063880962,ricerca assente,Lereti S.p.A.,sezione non individuata,sezione non individuata,leretispa.it
+01075590255,ricerca assente,BELLUNUM SRL,accessibile,accessibile,bellunumholding.com
+00586190217,ricerca assente,Sta - Strutture Trasporto Alto Adige Spa,accessibile,accessibile,sta.bz.it
+96551720582,ricerca assente,FEDERAZIONE NAZIONALE ORDINI DELLA PROFESSIONE SANITARIA DI FISIOTERAPISTA,accessibile,accessibile,fnofi.it
+02093350516,ricerca assente,Ente Acque Umbre - Toscane,noindex,noindex,eaut.it
+03122560927,ricerca assente,Laore Sardegna,accessibile,accessibile,sitod.regione.sardegna.it
+81001560119,ricerca assente,STAZIONE ELICOTTERI MARINA MILITARE,accessibile,accessibile,marina.difesa.it
+00374900165,ricerca assente,Comune di Aviatico,accessibile,accessibile,comune.aviatico.bg.it
+01594270207,ricerca assente,FONDAZIONE PALAZZO TE,accessibile,accessibile,centropalazzote.it
+02413180213,ricerca assente,ALPERIA ECOPLUS SRL,sezione non individuata,sezione non individuata,?
+80014360038,ricerca assente,U.S.R. PER IL PIEMONTE - UFFICIO VII - AMBITO TERRITORIALE DI NOVARA,bloccato da robots.txt,bloccato da robots.txt,istruzionepiemonte.it
+00796760239,WAF tls-bot,Comune di Sant'anna D'Alfaedo,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.santannadalfaedo.verona.it
+80010370304,WAF tls-bot,Comune di Majano,irraggiungibile,bloccato da WAF/anti-bot,servizionline.comune.majano.ud.it
+80007390265,WAF tls-bot,Comune di Zero Branco,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comunezerobranco.it
+96077760229,WAF tls-bot,Fondazione Trentina Alcide De Gasperi,tls invalido,bloccato da WAF/anti-bot,degasperitn.it
+00660940230,WAF tls-bot,Comune di Isola Rizza,accessibile,bloccato da WAF/anti-bot,servizionline.comune.isolarizza.vr.it
+03287480820,WAF tls-bot,,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizi.comune.sancipirello.pa.it
+80005630290,WAF tls-bot,Comune di Pontecchio Polesine,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.pontecchio.ro.it
+83002830038,WAF tls-bot,Comune di Trasquera,tls invalido,bloccato da WAF/anti-bot,comune.trasquera.vb.it
+01063800153,WAF tls-bot,Comune di Giussano,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,albo.comune.giussano.mb.it
+03881450401,WAF tls-bot,RIMINI HOLDING SPA,tls invalido,bloccato da WAF/anti-bot,riminiholding.it
+00160520912,WAF rete-bot,Comune di Sadali,bloccato da robots.txt,bloccato da WAF/anti-bot,comune.sadali.ca.it
+80016460224,WAF rete-bot,Istituto Comprensivo Trento 5,accessibile,bloccato da WAF/anti-bot,aprilascuola.provincia.tn.it
+90038780442,WAF rete-bot,Provincia di Fermo,accessibile,bloccato da WAF/anti-bot,provincia.fm.it
+00073870958,WAF rete-bot,Comune di Villa Verde,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,egov.halleysardegna.com
+05135710480,WAF rete-bot,START SRL,accessibile,bloccato da WAF/anti-bot,gal-start.it
+81000750851,WAF rete-bot,Comune di Sutera,accessibile,bloccato da WAF/anti-bot,comune.sutera.cl.it
+00617710272,WAF rete-bot,Comune di Campagna Lupia,accessibile,bloccato da WAF/anti-bot,comune.campagnalupia.ve.it
+81003020526,WAF rete-bot,Asp Istituto Casa Famiglia,accessibile,bloccato da WAF/anti-bot,casafamigliacetona.it
+80009080385,irr 509,ISTRUZIONE SECONDARIA SUPERIORE - LICEO SOCIALE 'G.CARDUCCI',irraggiungibile,irraggiungibile,carduccife.edu.it
+93423440721,irr 509,ISTITUTO COMPRENSIVO - 4 CD 'C. BREGANTE'- SM 'VOLTA',irraggiungibile,irraggiungibile,scuolacarolinabregante.edu.it
+92005070146,irr 509,Istituto di Istruzione Secondaria Alberti,irraggiungibile,irraggiungibile,iisalbertibormio.edu.it
+93177750754,irr 509,LICEO SCIENTIFICO STATALE LEONARDO DA VINCI,accessibile,irraggiungibile,liceodavincimaglie.edu.it
+80029110485,irr 509,Istituto Comprensivo Statale Altiero Spinelli,irraggiungibile,irraggiungibile,spinelliscandicci.it
+91014190176,irr 509,ISTITUTO COMPRENSIVO - IC'G. BEVILACQUA' CAZZAGO,irraggiungibile,irraggiungibile,comprensivocazzago.edu.it
+82000180800,irr 509,Istituto Comprensivo F. Jerace,irraggiungibile,irraggiungibile,icfjeracepolistena.edu.it
+91043920676,irr 509,ISTITUTO COMPRENSIVO - I.C. ROSETO 2,irraggiungibile,irraggiungibile,icroseto2.edu.it
+91040660077,irr 509,Istituzione Scolastica Valdigne Mont-Blanc,irraggiungibile,irraggiungibile,valdignemb.edu.it
+83003810427,irr 509,ISTITUTO SUPERIORE -  A. PANZINI,irraggiungibile,irraggiungibile,panzini-senigallia.edu.it
+80060990639,irr 509,DIREZIONE DIDATTICA - NA 3 - DE AMICIS,irraggiungibile,irraggiungibile,deamicisnapoli.it
+97666910159,irr 509,ISTITUTO COMPRENSIVO V.DELLE FORZE ARMATE MILANO,irraggiungibile,irraggiungibile,icscabrini.edu.it
+80005850955,irr RemoteDisconnected | non riprodotto: irraggiungibile -> accessibile,Comune di Nughedu Santa Vittoria,accessibile,irraggiungibile,amministrazionetrasparente.comune.nughedusantavittoria.or.it
+01958350041,irr RemoteDisconnected,Azienda Consortile Ecologica del Monregalese,irraggiungibile,irraggiungibile,consorzioacem.it
+00390580025,irr RemoteDisconnected,Comune di Rosazza,irraggiungibile,irraggiungibile,comune.rosazza.bi.it
+80010030049,irr RemoteDisconnected,Consorzio B.I.M. del Maira,irraggiungibile,irraggiungibile,bimdelmaira.it
+84000010060,irr RemoteDisconnected,Consorzio Acquedotto Madonna della Rocchetta,irraggiungibile,irraggiungibile,comune.mornese.al.it
+02558080061,irr RemoteDisconnected,Comune Alluvioni Piovera,irraggiungibile,irraggiungibile,comune.alluvionipiovera.al.it
+92018260882,irr DNS,Ordine dei Chimici della Provincia di Ragusa,irraggiungibile,irraggiungibile,ordinechimiciragusa.it
+86000110832,irr DNS,Centro Socio Assistenziale Anziani Sciacca Baratta,irraggiungibile,irraggiungibile,casadiriposopatti.it
+82002820676,irr DNS,Comune di Corropoli,irraggiungibile,irraggiungibile,comune.corropoli.entetrasparente.it
+12314450151,irr DNS,AZIENDA OSPEDALIERA G. SALVINI,irraggiungibile,irraggiungibile,aogarbagnate.lombardia.it
+80011430487,irr DNS,Comune di Impruneta,irraggiungibile,irraggiungibile,trasparenza.comune.impruneta.fi.it
+96092640042,irr DNS,ISTITUTO TECNICO SUPERIORE AGROALIMENTARE PER IL PIEMONTE,irraggiungibile,irraggiungibile,agroalimetarepiemonte.it
+80000250250,irr DNS,Ordine Degli Ingegneri della Provincia di Belluno,irraggiungibile,irraggiungibile,belluno.ordineingegneri.it
+83002770879,irr DNS,Ipab Casa di Riposo Leonardo Marano,irraggiungibile,irraggiungibile,casadiriposoleonardomarano.it
+95170130637,irr DNS,ISTITUTO COMPRENSIVO - ERCOLANO IC 5 IOVINO SCOTELLARO,irraggiungibile,irraggiungibile,iovinoscotellaro.gov.it
+00297830796,irr DNS,Comune di Marcellinara,irraggiungibile,irraggiungibile,marcellinara.portaletrasparenza.net
+92003680631,irr DNS,Collegio Interprovinciale Degli Agrotecnici e Degli Agrotecnici Laureati di Napoli e Caserta,irraggiungibile,irraggiungibile,agrotecnici-napolicaserta.com
+80003030782,irr DNS,I.P.S.I.A.- L. DA VINCI - SAN GIOVANNI IN FIORE,irraggiungibile,irraggiungibile,csis03900l.gov.it
+93047950618,irr DNS,Unione Dei Comuni Area Caserta Sud-ovest,irraggiungibile,irraggiungibile,unionecso.gov.it
+80011870336,irr DNS,ISTITUTO COMPRENSIVO DI BETTOLA,irraggiungibile,irraggiungibile,istitutocomprensivobettola.it
+03379050713,irr HTTP 5xx,Unione di Comuni Tavoliere Meridionale,irraggiungibile,irraggiungibile,unionedeicomunitavolieremeridionale.bt.it
+80035910712,irr HTTP 5xx,Comune di Candela,irraggiungibile,irraggiungibile,egov.hseweb.it
+80000740920,irr HTTP 5xx,ISTITUTO SECONDARIO DI I GRADO - V.ALFIERI (CAGLIARI),irraggiungibile,irraggiungibile,scuolaalfieri.edu.it
+01151150867,irr HTTP 5xx,Azienda Sanitaria Provinciale di Enna,irraggiungibile,irraggiungibile,aspenna.it
+80004290831,irr HTTP 5xx,Ente Regionale per il Diritto allo Studio Universitario di Messina,irraggiungibile,irraggiungibile,ersu.me.it
+80019570920,irr HTTP 5xx,Comune di Barrali,irraggiungibile,irraggiungibile,egov.halleysardegna.com
+80006390241,irr connessione,Comune di Sossano,irraggiungibile,irraggiungibile,portale.comune.sossano.vi.it
+81001550078,irr connessione,Comune di Champorcher,irraggiungibile,irraggiungibile,trasparenza.partout.it
+97228320582,irr connessione,MINISTERO PER I BENI E LE ATTIVITA'CULTURALI DIREZIONE GENERALE BENI ARCHEOLOGICI,irraggiungibile,irraggiungibile,151.12.58.154
+01178540777,irr connessione,Azienda Sanitaria Locale di Matera,irraggiungibile,irraggiungibile,asmbasilicata.it
+80015350368,irr connessione,UFFICIO PROVINCIALE MOTORIZZAZIONE CIVILE DI MODENA,irraggiungibile,irraggiungibile,trasparenza.mit.gov.it
+03908900586,irr connessione,Consorzio Acquedotto Medio Tirreno in Liquidazione,irraggiungibile,irraggiungibile,acquemediotirreno.it
+97004100588,irr connessione,Consiglio Nazionale Attuari,irraggiungibile,irraggiungibile,consiglionazionaleattuari.it
+80013450046,irr connessione,COMANDO PROVINCIALE VIGILI DEL FUOCO CUNEO MINISTERO INTERNI,irraggiungibile,irraggiungibile,vigilfuoco.it
+00577500101,irr connessione,Istituto Giannina Gaslini,irraggiungibile,irraggiungibile,amministrazionetrasparente.gaslini.org
+00214710113,irr connessione,Comune di Lerici,irraggiungibile,irraggiungibile,comune.lerici.sp.it
+00127790608,irr connessione,Comune di Fiuggi,irraggiungibile,irraggiungibile,servizi.comune.fiuggi.fr.it
+00115070336,irr connessione,Comune di Fiorenzuola D'Arda,irraggiungibile,irraggiungibile,servizi-fiorenzuola.e-pal.it
+00880000153,irr connessione,Comune di Corsico,irraggiungibile,irraggiungibile,corsico.e-pal.it
+81001430552,irr connessione,Comune di Castel Giorgio,irraggiungibile,irraggiungibile,comune.castelgiorgio.tr.it
+81065100026,sezione non individuata,Comune di Zimone,sezione non individuata,sezione non individuata,comune.zimone.bi.it
+00454320045,sezione non individuata,Comune di Magliano Alpi,sezione non individuata,sezione non individuata,comune.maglianoalpi.cn.it
+81000750935,sezione non individuata,Azienda di Servizi alla Persona di Spilimbergo,sezione non individuata,sezione non individuata,aspspilimbergo.it
+00073460958,sezione non individuata,Comune di Ruinas,sezione non individuata,sezione non individuata,comune.ruinas.or.it
+93007980894,sezione non individuata,Arcidiocesi di Siracusa,sezione non individuata,sezione non individuata,arcidiocesi.siracusa.it
+97516290588,sezione non individuata,Fondo Formazione Italia - FondItalia,sezione non individuata,sezione non individuata,fonditalia.org
+91011030607,sezione non individuata,ISTITUTO COMPRENSIVO - I.C. EVAN GORGA BROCCOSTELLA,sezione non individuata,sezione non individuata,comprensivobroccostella.edu.it
+00092850577,sezione non individuata,Consorzio Bassa Sabina Acqua Peschiera,sezione non individuata,sezione non individuata,consorzioacquapeschiera.it
+80003510254,sezione non individuata,Unione Montana Cadore Longaronese Zoldo,sezione non individuata,sezione non individuata,clz.bl.it
+01081300210,sezione non individuata,Suedpla S.R.L.,sezione non individuata,sezione non individuata,sudpla.it
+01752750784,sezione non individuata,Consorzio Ca.Ve.Sa.,sezione non individuata,sezione non individuata,albocampana.asmenet.it
+80008090054,sezione non individuata,Ordine degli Architetti Pianificatori Paesaggisti e Conservatori della Provincia di Asti,sezione non individuata,sezione non individuata,ordinearchitettiasti.it
+80049030176,sezione non individuata,ISTITUTO SUPERIORE - SRAFFA - BRESCIA,sezione non individuata,sezione non individuata,sraffa.edu.it
+00079950564,sezione non individuata,Comune di Vignanello,sezione non individuata,sezione non individuata,comune.vignanello.vt.it
+91020550769,sezione non individuata,COMMISSARIO DELEGATO OCDPC 977/2023,sezione non individuata,sezione non individuata,marateawelcome.it
+92012580244,sezione non individuata,ISTITUTO COMPRENSIVO - IC SANTORSO 'G.B.CIPANI',sezione non individuata,sezione non individuata,ics-santorso.edu.it
+03120341205,sezione non individuata,VELOCE' INDUSTRY SRL,sezione non individuata,sezione non individuata,veloceindustry.it
+80023870423,sezione non individuata,Ordine Regionale della Professione Ostetrica delle Marche,sezione non individuata,sezione non individuata,ordineostetricheancona.it
+00092580075,sezione non individuata,Comune di Emarese,sezione non individuata,sezione non individuata,comune.emarese.ao.it
+01473430013,sezione non individuata,Comune di Sant'Antonino di Susa,sezione non individuata,sezione non individuata,comune.santantoninodisusa.to.it
+91003900189,sezione non individuata,Unione di Comuni Lombarda di Lomello e Galliavola,sezione non individuata,sezione non individuata,unionelomellogalliavola.gov.it
+04599340967,sezione non individuata,Telecom Italia Trust Technologies S.r.l.,sezione non individuata,sezione non individuata,trusttechnologies.it
+01875940023,sezione non individuata,Consorzio per La Attivita Socio Assistenziale,sezione non individuata,sezione non individuata,consorziocasa.it
+80006620084,sezione non individuata,Consiglio Provinciale Consulenti del Lavoro di Imperia,sezione non individuata,sezione non individuata,consulentidellavoro.im.it
+09314320962,sezione non individuata,Azienda Socio Sanitaria Territoriale della Brianza,sezione non individuata,sezione non individuata,asst-brianza.it
+80004470649,tls invalido,ENTE PROVINCIALE TURISMO,tls invalido,tls invalido,ww2.gazzettaamministrativa.it
+90047940581,tls invalido,COMANDO BRIGATA INFORMAZIONI TATTICHE,tls invalido,tls invalido,esercito.difesa.it
+02071990424,tls invalido,OSIMO SERVIZI SPA,tls invalido,tls invalido,ww2.gazzettaamministrativa.it
+80400910586,tls invalido,8 REGGIMENTO TRASPORTI CASILINA,tls invalido,tls invalido,esercito.difesa.it
+00226360527,tls invalido | non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Comune di San Casciano Dei Bagni,tls invalido,bloccato da WAF/anti-bot,comune.sancascianodeibagni.si.it
+94016060488,tls invalido,Ordine Dei Medici Veterinari Delle Province di Firenze e Prato,tls invalido,tls invalido,gazzettaamministrativa.it
+92024900422,tls invalido,Asp Ambito 9,tls invalido,tls invalido,aspambitonove.it
+02224640603,tls invalido,Unione Dei Comuni Degli Ernici,tls invalido,bloccato da WAF/anti-bot,old-comune.guarcino.fr.it
+97713560585,controllo: accessibile,ISTITUTO COMPRENSIVO - PIAZZA DE CUPIS,accessibile,accessibile,trasparenzascuole.it
+80014110359,controllo: accessibile,ISTITUTO COMPRENSIVO - GALILEO GALILEI R.E.,accessibile,accessibile,icgalilei-re.edu.it
+00518460019,controllo: accessibile,Politecnico di Torino,accessibile,accessibile,polito.it
+80014590352,controllo: accessibile,Comune di Castellarano,accessibile,accessibile,castellarano.trasparenza-valutazione-merito.it
+93173050753,controllo: accessibile,I.C. E. DE AMICIS,accessibile,accessibile,nuvola.madisoft.it
+00301260048,controllo: accessibile,Comune di Castellinaldo,accessibile,accessibile,comune.castellinaldo.cn.it
+80078850155,controllo: accessibile,Fondo Nazionale di Previdenza per I Lavoratori di Spedizione Corrieri e Delle Agenzie Marittime Racc. e Mediatori Maritt.,accessibile,accessibile,fasc.it
+97022490789,controllo: accessibile,Liceo Classico San Demetrio Corone,accessibile,accessibile,iosandemetrio.edu.it
+86004180229,controllo: accessibile,Istituto di istruzione Lorenzo Guetti,accessibile,accessibile,aprilascuola.provincia.tn.it
+00249220690,controllo: accessibile,Comune di San Giovanni Lipioni,accessibile,accessibile,servizionline.hspromilaprod.hypersicapp.net
+00067530709,controllo: bloccato da robots.txt,Comune di Termoli,bloccato da robots.txt,bloccato da robots.txt,servizionline.comune.termoli.cb.it
+92012940794,controllo: bloccato da robots.txt,ISTITUTO COMPRENSIVO - IC CURINGA,bloccato da robots.txt,bloccato da robots.txt,trasparenza-pa.net
+00097780142,controllo: bloccato da robots.txt,Comune di Delebio,bloccato da robots.txt,bloccato da robots.txt,comune.delebio.so.it
+03258720923,controllo: bloccato da robots.txt,IGLESIAS SERVIZI S.R.L.,bloccato da robots.txt,bloccato da robots.txt,iglesiasservizisrl.it
+08420060017,controllo: noindex,ACI INFOMOBILITY S.P.A.,noindex,noindex,acinfomobility.portaleamministrazionetrasparente.it
+02052940851,controllo: noindex,Impianti S.R.R Ato 4 Caltanissetta Provincia Sud,noindex,noindex,impiantisrrato4clsud.portaleamministrazionetrasparente.it
+03836450407,controllo: noindex,START ROMAGNA S.P.A.,noindex,noindex,startromagna.it
+84009280037,controllo: url non valido,ISTRUZIONE SECONDARIA SUPERIORE - IIS 'DALLA CHIESA-SPINELLI',url non valido,url non valido,dallachiesaspinelli.edu.it
+92139400920,controllo: url non valido,LICEO SCIENTIFICO - ' EUCLIDE ',url non valido,url non valido,liceoeuclidecagliari.edu.it
+91049590705,controllo: url non valido,ISTITUTO ISTRUZIONE SUPERIORE E. MAJORANA,url non valido,url non valido,majorana-cb.registroelettronico.com
+80010670307,controllo: url non valido,ISTITUTO TECNICO PER GEOMETRI - ITG 'G.G. MARINONI' UDINE,url non valido,url non valido,itmarinoni.edu.it
+92013700270,controllo: url non valido,Fondazione Musicale Santa Cecilia,url non valido,url non valido,fmsantacecilia.it
+00095730768,controllo: accesso negato a tutti i client,Automobile Club Potenza,accesso negato a tutti i client,bloccato da WAF/anti-bot,potenza.aci.it
+00503620015,controllo: accesso negato a tutti i client,AUTOMOBILE CLUB IVREA,accesso negato a tutti i client,bloccato da WAF/anti-bot,ivrea.aci.it
+91014340805,controllo: accesso negato a tutti i client,Ordine dei Dottori Commercialisti e degli Esperti Contabili di Palmi,accesso negato a tutti i client,bloccato da WAF/anti-bot,odcecpalmi.it
+84000910244,controllo: accesso negato a tutti i client,Comune di Caltrano,accesso negato a tutti i client,bloccato da WAF/anti-bot,cdrcaltrano.it
+01295640914,controllo: accesso negato a tutti i client,Unione di Comuni della Planargia e del Montiferru Occidentale,accesso negato a tutti i client,bloccato da WAF/anti-bot,albopretorio.comune.it
+80009410244,controllo: accesso negato a tutti i client,COMUNE SAN GERMANO DEI BERICI,accesso negato a tutti i client,bloccato da WAF/anti-bot,sac2.halleysac.it
+81000290296,non riprodotto: irraggiungibile -> irraggiungibile,Comune di Corbola,irraggiungibile,irraggiungibile,servizionline.comune.corbola.ro.it
+03225240286,non riprodotto: irraggiungibile -> irraggiungibile,Consorzio Obbligatorio per Lo Smaltimento Dei Rifiuti Solidi Urbani- Bacino Padova Tre,irraggiungibile,irraggiungibile,bacinopd3.it
+00136780855,non riprodotto: irraggiungibile -> irraggiungibile,Comune di Serradifalco,irraggiungibile,irraggiungibile,185.56.8.32
+02227590441,non riprodotto: irraggiungibile -> irraggiungibile,Unione Montana del Tronto e Valfluvione,irraggiungibile,irraggiungibile,unione.trontovalfluvione.it
+93023510873,non riprodotto: irraggiungibile -> irraggiungibile,Ordine della Professione di Ostetrica della Provincia di Catania,irraggiungibile,irraggiungibile,collegio-ostetriche-ct.it
+95156810657,non riprodotto: irraggiungibile -> irraggiungibile,Istituto Comprensivo Picentia,irraggiungibile,irraggiungibile,icpicentia.gov.it
+80016630040,non riprodotto: tls invalido -> tls invalido,DIREZIONE DIDATTICA DI DRONERO,tls invalido,tls invalido,gazzettaamministrativa.it
+94149560362,non riprodotto: tls invalido -> tls invalido,Consorzio della Bonifica Burana,tls invalido,tls invalido,consorzioburana.it
+00207780255,non riprodotto: tls invalido -> tls invalido,Comune di Arsie',tls invalido,tls invalido,servizionline.comune.arsie.bl.it
+97684720580,non riprodotto: tls invalido -> tls invalido,Struttura Commissariale Straord.Delegata alla Realizzazione Degli Interventi di Mitigazione del Rischio Idrogeologico per La Reg. Molise,tls invalido,tls invalido,regione.molise.it
+80006410072,non riprodotto: tls invalido -> tls invalido,Ordine dei Medici Veterinari della Regione Valle d'Aosta,tls invalido,tls invalido,veterinari.vda.it
+85004760014,non riprodotto: tls invalido -> tls invalido,Consiglio dell'Ordine Degli Avvocati di Pinerolo,tls invalido,tls invalido,ordineavvocatipinerolo.it
+00229080338,non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Comune di Piacenza,tls invalido,bloccato da WAF/anti-bot,trasparenza.comune.piacenza.it
+00212310254,non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Comune di Ospitale di Cadore,tls invalido,bloccato da WAF/anti-bot,servizionline.comune.ospitaledicadore.bl.it
+00129520797,non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Comune di Catanzaro,tls invalido,bloccato da WAF/anti-bot,old.comune.catanzaro.it
+80020660223,non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Consiglio Notarile di Trento e Rovereto,tls invalido,bloccato da WAF/anti-bot,notariato.it
+95089930630,non riprodotto: bloccato da WAF/anti-bot -> tls invalido,Commissione Regionale di Disciplina Campania e Basilicata,tls invalido,bloccato da WAF/anti-bot,notariato.it
+80013490927,non riprodotto: irraggiungibile -> accessibile,Comune di Sant'Andrea Frius,accessibile,irraggiungibile,comune.santandreafrius.ca.it
+84000470835,non riprodotto: irraggiungibile -> accessibile,Comune di Sant'Agata di Militello,accessibile,irraggiungibile,comune.santagatadimilitello.me.it
+94077800038,non riprodotto: irraggiungibile -> accessibile,SOPRINTENDENZA ABAP NOVARA,accessibile,irraggiungibile,sabap-no.beniculturali.it
+00341180099,non riprodotto: irraggiungibile -> accessibile,Comune di Ortovero,accessibile,irraggiungibile,amministrazionetrasparente.comune.ortovero.sv.it
+00284720356,non riprodotto: irraggiungibile -> accessibile,Comune di Casalgrande,accessibile,irraggiungibile,190.comune.casalgrande.re.it
+00202660296,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Comune di Ficarolo,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.ficarolo.ro.it
+82000710259,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Consorzio dei Comuni del Bacino Imbrifero Montano del Brenta Appartenenti alla Provincia di Belluno,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,bimbrentabelluno.it
+82003290234,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Comune di Angiari,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.angiari.vr.it
+83003890262,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Comune di Farra di Soligo,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,farra.it
+80007930268,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Comune di Maserada sul Piave,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.maserada.tv.it
+00663220234,non riprodotto: bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot,Comune di Pressana,bloccato da WAF/anti-bot,bloccato da WAF/anti-bot,servizionline.comune.pressana.vr.it
+96020630768,non riprodotto: bloccato da WAF/anti-bot -> accessibile,Ordine dei Giornalisti della Regione Basilicata,accessibile,bloccato da WAF/anti-bot,odg.basilicata.it
+80005510674,non riprodotto: bloccato da WAF/anti-bot -> accessibile,Comune di Rocca Santa Maria,accessibile,bloccato da WAF/anti-bot,roccasm.accessocivico.it
+00548040302,non riprodotto: bloccato da WAF/anti-bot -> accessibile,Comune di Manzano,accessibile,bloccato da WAF/anti-bot,comune.manzano.ud.it
+00192730299,non riprodotto: bloccato da WAF/anti-bot -> accessibile,Comune di Castelmassa,accessibile,bloccato da WAF/anti-bot,comune.castelmassa.ro.it
+80092690017,non riprodotto: bloccato da WAF/anti-bot -> accessibile,Consiglio Provinciale Ordine dei Consulenti del Lavoro di Torino,accessibile,bloccato da WAF/anti-bot,cdltorino.it
+80010320515,non riprodotto: bloccato da WAF/anti-bot -> accessibile,ISTITUTO COMPRENSIVO - VASARI,accessibile,bloccato da WAF/anti-bot,icvasari.edu.it

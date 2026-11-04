@@ -1,0 +1,227 @@
+{
+ "at_url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+ "at_via": "home",
+ "cf": "00451490064",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/"
+  },
+  "passi": [
+   {
+    "byte": 181875,
+    "errore": "Failed writing received data to disk/application",
+    "finale": "https://comune.camagnamonferrato.al.it/",
+    "ip": "35.186.216.151",
+    "status": 200,
+    "titolo": "Comune di Camagna Monferrato - Portale istituzionale",
+    "traccia_sha256": "9667f95add5b70a3e5d64475c4b4ab42698df9272a37951616b925946550a69e",
+    "url": "https://www.comune.camagnamonferrato.al.it"
+   }
+  ],
+  "sito": "https://www.comune.camagnamonferrato.al.it",
+  "url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 11,
+   "codice_curl": 0,
+   "connect": 0.05758,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "http://trasparenza.apkappa.it/camagnamonferrato/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=\"utf-8\""
+   },
+   "ip": "185.68.190.56",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.114561,
+   "sha256_corpo": "91268711f43361e9d094089486492db986d6413020b6763903eb4c3b473216b4",
+   "status": 403,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "07d0856e68996cd6e6aebc7b7247e6b01b65c3704bb525575da2e388dd9ceb15",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 11,
+   "codice_curl": 0,
+   "connect": 0.052843,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "http://trasparenza.apkappa.it/camagnamonferrato/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=\"utf-8\""
+   },
+   "ip": "185.68.190.56",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.106859,
+   "sha256_corpo": "91268711f43361e9d094089486492db986d6413020b6763903eb4c3b473216b4",
+   "status": 403,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "99d0b28fe0811482c9660f3e3be0674b2e22ac30209aeb62cae0db6ae5cec601",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 11,
+   "codice_curl": 0,
+   "connect": 0.05621,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "http://trasparenza.apkappa.it/camagnamonferrato/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=\"utf-8\""
+   },
+   "ip": "185.68.190.56",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.113784,
+   "sha256_corpo": "91268711f43361e9d094089486492db986d6413020b6763903eb4c3b473216b4",
+   "status": 403,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "6ebc3a12787377b7a33a307c1b35f3e75d7ee3e0df1dc20049a5f751d7ac0e34",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 49,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "ec4fac43806fdec75308a543b41aa2bb4ccea576179de5cbb37f76d6678ae8fa",
+   "errore": "",
+   "finale": "http://trasparenza.apkappa.it/camagnamonferrato/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 34.8,
+   "status": 403,
+   "titolo": "",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 49,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "ec4fac43806fdec75308a543b41aa2bb4ccea576179de5cbb37f76d6678ae8fa",
+   "errore": "",
+   "finale": "http://trasparenza.apkappa.it/camagnamonferrato/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.4,
+   "sha256_corpo": "ec4fac43806fdec75308a543b41aa2bb4ccea576179de5cbb37f76d6678ae8fa",
+   "status": 403,
+   "titolo": "",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://www.studiok.it/trasparenza/camagnamonferrato/"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.studiok.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "89.97.244.162"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "89.97.244.162"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "89.97.244.162"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "www.studiok.it",
+  "robots": {
+   "byte": 26,
+   "errore": "",
+   "finale": "http://www.studiok.it/robots.txt",
+   "sha256_corpo": "133e4db054e73a10017a1f429c80c35cd5bfa9c3a1aba581b364ecc459c48a4b",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "1d6f7faddfc7eb7cfd55428e379bd911b79b4039c46ab714b454632cd765c133"
+  },
+  "schema": "http",
+  "tcp": {
+   "89.97.244.162": {
+    "ms": 31,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [
+   {
+    "agente": "*",
+    "percorso": "/trasparenza/camagnamonferrato/",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Googlebot",
+    "percorso": "/trasparenza/camagnamonferrato/",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Bingbot",
+    "percorso": "/trasparenza/camagnamonferrato/",
+    "regola": "Disallow: / [*]"
+   }
+  ],
+  "sha256": "133e4db054e73a10017a1f429c80c35cd5bfa9c3a1aba581b364ecc459c48a4b",
+  "stato": "presente"
+ },
+ "secondi": 66.1,
+ "ts": "2026-11-04T15:50:14Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

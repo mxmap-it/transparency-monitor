@@ -1,0 +1,169 @@
+{
+ "at_url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+ "at_via": "anac",
+ "cf": "00192730299",
+ "home": {
+  "errore_home": "Failed to connect to www.comune.castelmassa.ro.it port 443 after 15004 ms: Timeout was reached",
+  "esito": "home non leggibile",
+  "passi": [
+   {
+    "byte": 0,
+    "errore": "Failed to connect to www.comune.castelmassa.ro.it port 443 after 15004 ms: Timeout was reached",
+    "finale": "https://www.comune.castelmassa.ro.it/",
+    "ip": "",
+    "status": null,
+    "titolo": "",
+    "traccia_sha256": "a56c6cfad405191ba57f5ebedc920de3721b651384364ba3b36f023f81584b3e",
+    "url": "https://www.comune.castelmassa.ro.it"
+   }
+  ],
+  "sito": "https://www.comune.castelmassa.ro.it"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.030001,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "93.56.55.248",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005225,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "70a72e3fbdb4b14f56ded6391c78999bedbbd58232a15a775706ee0703fe41f9",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.031265,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "93.56.55.248",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005265,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "6e25dfaf46801d513a04bf6b63af812968b082e4b62732bbb17f7ffc512733aa",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 0,
+   "codice_curl": 28,
+   "connect": 0.027684,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "famiglia": 4,
+   "finale": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "firme": [],
+   "http": "0",
+   "intest": {},
+   "ip": "93.56.55.248",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 60.005373,
+   "sha256_corpo": "",
+   "status": null,
+   "titolo": "",
+   "tls_ms": 0.0,
+   "traccia_sha256": "8e27d579801cad279ec702965bb68c84da858f79ef7e3b5ca3a72f6933f7f4a6",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "TimeoutException: Message: timeout: Timed out receiving message from renderer: -0.007\n  (Session info: chrome=154.0.8037.92)\nStacktrace:\n#0 0x61570e5f9aaa <unknown>\n#1 0x61570df27aa9 <unknown>\n#2 0x61570df0f49b <unknown>\n#3 0x61570df0f116 <unknown>\n#4 0x61570df0cd40 <unknown>\n#5 0x61570df0d69f <unknown>\n#6 0x61570df1c890 <unknown>\n#7 0x61570df367f6 <unknown>\n#8 0x61570df3e2eb <unknown>\n#9 0x61570df0ddf9 <unknown>\n#10 0x61570df3655d <unknown>\n#11 0x61570dfc80a2 <unknown>\n#12 0x61570df71148 <unknown>\n#13 0x61570df71f11 <unknown>\n#14 0x61570e5bc5ac <unknown>\n#15 0x61570e5badc5 <unknown>\n#16 0x61570e5a5e95 <unknown>\n#17 0x61570e5bba1a <unknown>\n#18 0x61570e58e5c9 <unknown>\n#19 0x61570e5e40f8 <unknown>\n#20 0x61570e5e4295 <unknown>\n#21 0x61570e5f83f3 <unknown>\n#22 0x7b757a69cb84 <unknown>\n#23 0x7b757a729ecc <unknown>\n",
+   "secondi": 45.7,
+   "status": null,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index",
+   "webdriver": false
+  },
+  "playwright": {
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "TimeoutError: Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index\", waiting until \"domcontentloaded\"\n",
+   "secondi": 45.1,
+   "status": null,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://www.comune.castelmassa.ro.it/c029012/zf/index.php/trasparenza/index/index"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.comune.castelmassa.ro.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "93.56.55.248"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "93.56.55.248"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "93.56.55.248"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "www.comune.castelmassa.ro.it",
+  "robots": {
+   "byte": 0,
+   "errore": "Operation timed out after 60005 milliseconds with 0 bytes received",
+   "finale": "http://www.comune.castelmassa.ro.it/robots.txt",
+   "sha256_corpo": "",
+   "stato": "irraggiungibile (5xx/errore)",
+   "status": null,
+   "traccia_sha256": "a9bbe731104eed41c9d7082794bcee72dcb57d6dedb6b59f82f39cc903571e2c"
+  },
+  "schema": "http",
+  "tcp": {
+   "93.56.55.248": {
+    "ms": 26,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "stato": "irraggiungibile (5xx/errore)"
+ },
+ "secondi": 441.0,
+ "ts": "2026-11-04T16:38:16Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

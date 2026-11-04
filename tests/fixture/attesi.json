@@ -1,1 +1,90 @@
-{}
+{
+ "00050830850": {
+  "esito": "irraggiungibile",
+  "sha256": "e1de31501c31c771b09d5dd9390f3fdfc97e4d19b6e55cf1f1165cac6ba3f268"
+ },
+ "00067530709": {
+  "esito": "bloccato da robots.txt",
+  "sha256": "43e3390d4221a49276c1fb916327b3f99d41184697156ba217161214b36e73ef"
+ },
+ "00073460958": {
+  "esito": "accessibile",
+  "sha256": "4934cf92350734e6ac3580b46630d71ba72eefe2ed30088184cea0444ac94420"
+ },
+ "00073870958": {
+  "esito": "irraggiungibile",
+  "sha256": "5d0aec2da2cfe0ac8fe41979967004565eeebddd1d9db5edc81b542e1942a4ab"
+ },
+ "00079950564": {
+  "esito": "accessibile",
+  "sha256": "4934cf92350734e6ac3580b46630d71ba72eefe2ed30088184cea0444ac94420"
+ },
+ "00092580075": {
+  "esito": "irraggiungibile",
+  "sha256": "4b41bc093edc8df05a7eff1dc6062e694528859406c2628df641a28a0f2dffc9"
+ },
+ "00097780142": {
+  "esito": "bloccato da robots.txt",
+  "sha256": "2733f525a70e81062df2c03105b701019d6b21d60b4155b080d3cae7dd810e9b"
+ },
+ "00129520797": {
+  "esito": "noindex",
+  "sha256": "56b9f9650e323391f9c8d05b41418e94e6c8ce806a6fadce0254e6411794e818"
+ },
+ "00149520355": {
+  "esito": "noindex",
+  "sha256": "6df5f60c1890441595394245b9b07298eb558269a3da728f39368a23301e4b83"
+ },
+ "00192730299": {
+  "esito": "irraggiungibile",
+  "sha256": "5d0aec2da2cfe0ac8fe41979967004565eeebddd1d9db5edc81b542e1942a4ab"
+ },
+ "00207780255": {
+  "esito": "tls invalido",
+  "sha256": "fc4ac523610c86ddf9f5fbae5178259a42ec62ac158b9cc44d3730fb901a28f5"
+ },
+ "00226360527": {
+  "esito": "tls invalido",
+  "sha256": "51fd303f90aba7dbc19123868db1c61a6b9f57544a212cdce5908c087a766a97"
+ },
+ "00451490064": {
+  "esito": "accesso negato a tutti i client",
+  "sha256": "ab672e1580a444ccd1c044fba8395a2af2659264d87370e49796c962589df769"
+ },
+ "00665740072": {
+  "esito": "accesso negato a tutti i client",
+  "sha256": "ab672e1580a444ccd1c044fba8395a2af2659264d87370e49796c962589df769"
+ },
+ "01081300210": {
+  "esito": "sezione non individuata",
+  "sha256": "482d4a631975b63e3a8ccb2b93f36e6b22a298a2311a1be448b03bab209b3871"
+ },
+ "01473430013": {
+  "esito": "url non valido",
+  "sha256": "c8e77babf8b1b037e9b5a07675e3f9b2cad62bc0e8e59a0be3a84a556f103edd"
+ },
+ "01752750784": {
+  "esito": "sezione non individuata",
+  "sha256": "482d4a631975b63e3a8ccb2b93f36e6b22a298a2311a1be448b03bab209b3871"
+ },
+ "02413180213": {
+  "esito": "url non valido",
+  "sha256": "a2f020362eb7c6dfb5630cb5b102cfb230dc532d51d7ef4de518155182f6ad57"
+ },
+ "80005890605": {
+  "esito": "bloccato da WAF/anti-bot",
+  "sha256": "5f3c190df1ad13eaa01dcca207a98ab3c348faf7aa481690ecbfb65815b9906a"
+ },
+ "80006100434": {
+  "esito": "bloccato da WAF/anti-bot",
+  "sha256": "5f3c190df1ad13eaa01dcca207a98ab3c348faf7aa481690ecbfb65815b9906a"
+ },
+ "82000180800": {
+  "esito": "limite di traffico",
+  "sha256": "b0e8e5c9ddf948c857174986151fbc81a6e531ba27326bec6b3284419a254283"
+ },
+ "83003810427": {
+  "esito": "limite di traffico",
+  "sha256": "b0e8e5c9ddf948c857174986151fbc81a6e531ba27326bec6b3284419a254283"
+ }
+}

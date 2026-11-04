@@ -1,0 +1,222 @@
+{
+ "at_url": "http://dgegovpa.it/Celva/Trasparenza/",
+ "at_via": "anac",
+ "cf": "00665740072",
+ "home": {},
+ "identita": {
+  "bot": {
+   "byte": 1220,
+   "codice_curl": 0,
+   "connect": 0.049524,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://dgegovpa.it/Celva/Trasparenza/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html",
+    "server": "nginx"
+   },
+   "ip": "217.59.34.137",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.164573,
+   "sha256_corpo": "52d5da5c7d1f862a9ab1cda39408b3e687463874478ac7a28284ed99b0489e90",
+   "status": 403,
+   "titolo": "403 - Accesso negato.",
+   "tls_ms": 0.070231,
+   "traccia_sha256": "b063e019b50c5a4d63f83e89692124f301a6dd23f68ab0665eecd91436d543b9",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://dgegovpa.it/Celva/Trasparenza/",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 1220,
+   "codice_curl": 0,
+   "connect": 0.054258,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://dgegovpa.it/Celva/Trasparenza/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html",
+    "server": "nginx"
+   },
+   "ip": "217.59.34.137",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.158122,
+   "sha256_corpo": "52d5da5c7d1f862a9ab1cda39408b3e687463874478ac7a28284ed99b0489e90",
+   "status": 403,
+   "titolo": "403 - Accesso negato.",
+   "tls_ms": 0.061302,
+   "traccia_sha256": "74d8285d4839f634ba7f376b4bd611fb194bfc5568b992d88e41ce5c82b1ee74",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://dgegovpa.it/Celva/Trasparenza/",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 1220,
+   "codice_curl": 0,
+   "connect": 0.048901,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://dgegovpa.it/Celva/Trasparenza/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html",
+    "server": "nginx"
+   },
+   "ip": "217.59.34.137",
+   "noindex": [],
+   "redirect": 1,
+   "secondi": 0.158264,
+   "sha256_corpo": "52d5da5c7d1f862a9ab1cda39408b3e687463874478ac7a28284ed99b0489e90",
+   "status": 403,
+   "titolo": "403 - Accesso negato.",
+   "tls_ms": 0.07131,
+   "traccia_sha256": "6a6a8beb27dcd8296b66aebff96fecf889efe0b3858ad31a3a3406c8160e9369",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://dgegovpa.it/Celva/Trasparenza/",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 1079,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "6ca2ce6112ae95e6d0ca9bcabdd4fe221aa087b2d9f3d0251796263024f35e61",
+   "errore": "",
+   "finale": "https://dgegovpa.it/Celva/Trasparenza/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 30.1,
+   "status": 403,
+   "titolo": "403 - Accesso negato.",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "http://dgegovpa.it/Celva/Trasparenza/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 1188,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "ae508d43407914f0ade2660d019d95521890da5fd3847e3628ca50c3f685ab14",
+   "errore": "",
+   "finale": "https://dgegovpa.it/Celva/Trasparenza/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.4,
+   "sha256_corpo": "ae508d43407914f0ade2660d019d95521890da5fd3847e3628ca50c3f685ab14",
+   "status": 403,
+   "titolo": "403 - Accesso negato.",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "http://dgegovpa.it/Celva/Trasparenza/"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "dgegovpa.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "217.59.34.137"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "217.59.34.137"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "217.59.34.137"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "dgegovpa.it",
+  "robots": {
+   "byte": 3461,
+   "errore": "",
+   "finale": "https://dgegovpa.it/robots.txt",
+   "sha256_corpo": "c884d50cda53d8bbd7c3153efb7676a25cb3b7e3b2501ba0392be85dfe4c8f85",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "7d7431b10e4e666bd3f2a7006cb10adb715da1e85c96525abc5d413e4cb70c29"
+  },
+  "schema": "http",
+  "tcp": {
+   "217.59.34.137": {
+    "ms": 24,
+    "ok": true
+   }
+  }
+ },
+ "robots": {
+  "blocchi": [
+   {
+    "agente": "*",
+    "percorso": "/Celva/Trasparenza/",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "*",
+    "percorso": "/Celva/Trasparenza/dati/celva-2022.xml",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Googlebot",
+    "percorso": "/Celva/Trasparenza/",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Googlebot",
+    "percorso": "/Celva/Trasparenza/dati/celva-2022.xml",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Bingbot",
+    "percorso": "/Celva/Trasparenza/",
+    "regola": "Disallow: / [*]"
+   },
+   {
+    "agente": "Bingbot",
+    "percorso": "/Celva/Trasparenza/dati/celva-2022.xml",
+    "regola": "Disallow: / [*]"
+   }
+  ],
+  "sha256": "c884d50cda53d8bbd7c3153efb7676a25cb3b7e3b2501ba0392be85dfe4c8f85",
+  "stato": "presente"
+ },
+ "secondi": 62.7,
+ "ts": "2026-11-04T15:46:06Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

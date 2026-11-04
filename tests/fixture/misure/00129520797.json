@@ -1,0 +1,258 @@
+{
+ "at_url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+ "at_via": "home",
+ "cf": "00129520797",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/"
+  },
+  "passi": [
+   {
+    "byte": 236640,
+    "errore": "",
+    "finale": "https://www.comune.catanzaro.it/",
+    "ip": "81.126.91.110",
+    "status": 200,
+    "titolo": "Comune di Catanzaro &#8211; Capoluogo delle Regione Calabria",
+    "traccia_sha256": "ce84ff363c46bee765db8e2b91c6a17a02e8f411d91730cd24b0e3df6bd45738",
+    "url": "https://www.comune.catanzaro.it"
+   }
+  ],
+  "sito": "https://www.comune.catanzaro.it",
+  "url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 109589,
+   "codice_curl": 0,
+   "connect": 0.028715,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Server": "Apache/2.4.62 (Oracle Linux Server) OpenSSL/3.2.2",
+    "Set-Cookie": "PHPSESSID=3vblt3bsi1jmktknhtibe7qb5o; path=/",
+    "X-Powered-By": "PHP/8.2.35"
+   },
+   "ip": "81.126.91.101",
+   "noindex": [
+    "<meta name='robots' content='noindex, nofollow' />"
+   ],
+   "redirect": 0,
+   "secondi": 2.161704,
+   "sha256_corpo": "0eb4908130e0b0c48593c2fce17ed1254030ab8a5e986a6e6bed87b72d90e854",
+   "status": 200,
+   "titolo": "Comune di CatanzaroAmministrazione Trasparente - Comune di Catanzaro",
+   "tls_ms": 0.062114,
+   "traccia_sha256": "6127bf400f4a41ca6b8b7f1897550582fe4865461e324057da396748eb218371",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "verifica": false
+  },
+  "browser-ua": {
+   "byte": 109589,
+   "codice_curl": 0,
+   "connect": 0.03223,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Server": "Apache/2.4.62 (Oracle Linux Server) OpenSSL/3.2.2",
+    "Set-Cookie": "PHPSESSID=nrei20jpgrtgqa8khc2cp1q4qe; path=/",
+    "X-Powered-By": "PHP/8.2.35"
+   },
+   "ip": "81.126.91.101",
+   "noindex": [
+    "<meta name='robots' content='noindex, nofollow' />"
+   ],
+   "redirect": 0,
+   "secondi": 1.500715,
+   "sha256_corpo": "0eb4908130e0b0c48593c2fce17ed1254030ab8a5e986a6e6bed87b72d90e854",
+   "status": 200,
+   "titolo": "Comune di CatanzaroAmministrazione Trasparente - Comune di Catanzaro",
+   "tls_ms": 0.069816,
+   "traccia_sha256": "e4bb0f9027f0df84c0e141cb0519c359140ac47dc565e5defc446e2cdf4e9559",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "verifica": false
+  },
+  "browser-ua-beta": {
+   "byte": 109589,
+   "codice_curl": 0,
+   "connect": 0.029248,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Server": "Apache/2.4.62 (Oracle Linux Server) OpenSSL/3.2.2",
+    "Set-Cookie": "PHPSESSID=po7dgfo2urla6k32kpgm9soj9a; path=/",
+    "X-Powered-By": "PHP/8.2.35"
+   },
+   "ip": "81.126.91.101",
+   "noindex": [
+    "<meta name='robots' content='noindex, nofollow' />"
+   ],
+   "redirect": 0,
+   "secondi": 1.555523,
+   "sha256_corpo": "0eb4908130e0b0c48593c2fce17ed1254030ab8a5e986a6e6bed87b72d90e854",
+   "status": 200,
+   "titolo": "Comune di CatanzaroAmministrazione Trasparente - Comune di Catanzaro",
+   "tls_ms": 0.065471,
+   "traccia_sha256": "2348134a5e9dd77b6208f28d011eebdfebe30212c7ba7eb9e02426c951e36548",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "verifica": false
+  },
+  "chrome-uc": {
+   "byte": 120730,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "firme": [],
+   "impronta": "18cbc0ad4d3db182",
+   "ricerca": {
+    "campi_nascosti": 2,
+    "campi_visibili": 0,
+    "esempio": [
+     "s  Cerca...   ",
+     " searchsubmit    "
+    ],
+    "moduli": 2,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 33.8,
+   "status": 200,
+   "titolo": "Comune di CatanzaroAmministrazione Trasparente - Comune di Catanzaro",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 120745,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://old.comune.catanzaro.it/amm-trasparenza/",
+   "firme": [],
+   "impronta": "18cbc0ad4d3db182",
+   "ricerca": {
+    "campi_nascosti": 2,
+    "campi_visibili": 0,
+    "esempio": [
+     "s  Cerca...   ",
+     " searchsubmit    "
+    ],
+    "moduli": 2,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 8.6,
+   "sha256_corpo": "0a0ba47f0946ef8240db8d9f4822d80a04dc907a174e30f652d8edb61b62b3d2",
+   "status": 200,
+   "titolo": "Comune di CatanzaroAmministrazione Trasparente - Comune di Catanzaro",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://old.comune.catanzaro.it/amm-trasparenza/"
+  }
+ },
+ "impronta_at": "613c1dee2baa4a8e",
+ "noindex": [
+  "<meta name='robots' content='noindex, nofollow' />"
+ ],
+ "piattaforma_html_sha": "0eb4908130e0b0c48593c2fce17ed1254030ab8a5e986a6e6bed87b72d90e854",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "old.comune.catanzaro.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "81.126.91.101"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "81.126.91.101"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "81.126.91.101"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "old.comune.catanzaro.it",
+  "robots": {
+   "byte": 302,
+   "errore": "",
+   "finale": "https://old.comune.catanzaro.it/robots.txt",
+   "sha256_corpo": "7e7d6c05f3d8c44ec451eb83703ff33d9c8362e4b733ba007d06016e859c43a2",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "0570a400acb3c5b853b844b44297a6d3826b591806f6f7608bdbcaf69dc005a3"
+  },
+  "schema": "https",
+  "tcp": {
+   "81.126.91.101": {
+    "ms": 28,
+    "ok": true
+   }
+  },
+  "tls": {
+   "senza_sni": {
+    "emittente": "",
+    "ms": 62,
+    "ok": true,
+    "scadenza": "",
+    "sha256_cert": "c70cdfcc404985ca37cd2344a0245c5055391657cf42c753dd9c3cec25d8f8b0",
+    "versione": "TLSv1.3"
+   },
+   "sni_senza_verifica": {
+    "emittente": "",
+    "ms": 72,
+    "ok": true,
+    "scadenza": "",
+    "sha256_cert": "c70cdfcc404985ca37cd2344a0245c5055391657cf42c753dd9c3cec25d8f8b0",
+    "versione": "TLSv1.3"
+   },
+   "sni_verifica": {
+    "errore": "verifica: unable to get local issuer certificate (20)",
+    "ms": 62,
+    "ok": false
+   },
+   "tipo": "catena incompleta o CA sconosciuta"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "7e7d6c05f3d8c44ec451eb83703ff33d9c8362e4b733ba007d06016e859c43a2",
+  "stato": "presente"
+ },
+ "secondi": 74.6,
+ "ts": "2026-11-04T16:31:12Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

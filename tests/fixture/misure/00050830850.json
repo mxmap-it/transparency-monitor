@@ -1,0 +1,235 @@
+{
+ "at_url": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+ "at_via": "anac",
+ "cf": "00050830850",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://caltanissetta.aci.it/Amministrazione-Trasparente"
+  },
+  "passi": [
+   {
+    "byte": 31959,
+    "errore": "",
+    "finale": "https://caltanissetta.aci.it/",
+    "ip": "77.73.61.92",
+    "status": 200,
+    "titolo": "Automobile Club Caltanissetta",
+    "traccia_sha256": "20848b08a675f09da274826345f7fe8782ca9507633e955c5690c5833d93764b",
+    "url": "https://www.caltanissetta.aci.it"
+   }
+  ],
+  "sito": "https://www.caltanissetta.aci.it",
+  "url": "https://caltanissetta.aci.it/Amministrazione-Trasparente",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "home_sezione": {
+  "finale": "https://trasparenza.aci.it/caltanissetta",
+  "impronta": "63b05fc467c1b97e",
+  "status": 200,
+  "titolo": "Amministrazione trasparente - Automobile Club Caltanissetta",
+  "traccia_sha256": "699a3d4d56a3f5ce1f5d92e0fa3343ba9b9b31c8802a08994abd1f230646f5ab"
+ },
+ "identita": {
+  "bot": {
+   "byte": 299,
+   "codice_curl": 0,
+   "connect": 0.039308,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=iso-8859-1",
+    "Server": "Apache",
+    "X-Cache": "MISS"
+   },
+   "ip": "77.73.61.92",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 1.814071,
+   "sha256_corpo": "5764fed31b533e202f88d735a531f70a4ee3f66bb856afa4277872a758e6b578",
+   "status": 503,
+   "titolo": "503 Service Unavailable",
+   "tls_ms": 0.122477,
+   "traccia_sha256": "5485ccc7ff98f4018fba824e14ed4fc92a2b9f799d2a8950937de0b8f0081202",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 299,
+   "codice_curl": 0,
+   "connect": 0.038793,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=iso-8859-1",
+    "Server": "Apache",
+    "X-Cache": "MISS"
+   },
+   "ip": "77.73.61.92",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 3.155084,
+   "sha256_corpo": "5764fed31b533e202f88d735a531f70a4ee3f66bb856afa4277872a758e6b578",
+   "status": 503,
+   "titolo": "503 Service Unavailable",
+   "tls_ms": 0.119058,
+   "traccia_sha256": "9db0fd731a65dd33bbebeb6ee347cbf5da9d312734f2bdce199dc53705a24ee7",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 299,
+   "codice_curl": 0,
+   "connect": 0.033633,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=iso-8859-1",
+    "Server": "Apache",
+    "X-Cache": "MISS"
+   },
+   "ip": "77.73.61.92",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 3.129654,
+   "sha256_corpo": "5764fed31b533e202f88d735a531f70a4ee3f66bb856afa4277872a758e6b578",
+   "status": 503,
+   "titolo": "503 Service Unavailable",
+   "tls_ms": 0.104631,
+   "traccia_sha256": "ef6eec6cd29978a8a7293b6b5fa79cf691eae30219541b959f41b07d3a25f8d3",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 248,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "389f3fed3f47d4a3a6a0e8daa28ddc227b0e3f568f31b8e8feb35644bfc5b107",
+   "errore": "",
+   "finale": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 34.8,
+   "status": 503,
+   "titolo": "503 Service Unavailable",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 298,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "4d68e1c99b9f7a7109965532be6cc92cbf363810037bdf422eff3ee93d8c1dff",
+   "errore": "",
+   "finale": "https://caltanissetta.aci.it/amministrazione-trasparente/",
+   "firme": [],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 7.2,
+   "sha256_corpo": "4d68e1c99b9f7a7109965532be6cc92cbf363810037bdf422eff3ee93d8c1dff",
+   "status": 503,
+   "titolo": "503 Service Unavailable",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://caltanissetta.aci.it/amministrazione-trasparente/"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "caltanissetta.aci.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "77.73.61.92"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "77.73.61.92"
+     ],
+     "AAAA": [],
+     "CNAME": [],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "77.73.61.92"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: No address associated with hostname (-5); "
+   }
+  },
+  "host": "caltanissetta.aci.it",
+  "robots": {
+   "byte": 422,
+   "errore": "",
+   "finale": "https://caltanissetta.aci.it/robots.txt",
+   "sha256_corpo": "3f08ddc9294efc15def0f76c6a7637ff52058ecb37303b380df507600187eecd",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "4df8518987e4eb7f5a6db4e19b56445b10bbe30b1a9e3fdf7e447444a3674d2b"
+  },
+  "schema": "https",
+  "tcp": {
+   "77.73.61.92": {
+    "ms": 34,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "DigiCert Inc / GeoTrust TLS RSA CA G1",
+    "ms": 103,
+    "ok": true,
+    "scadenza": "Feb 26 23:59:59 2027 GMT",
+    "sha256_cert": "15cfc5a18c325d850ba7a0c4ade082e74cb8d08e7c911c2fc4d1c5903d6748b4",
+    "versione": "TLSv1.2"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "3f08ddc9294efc15def0f76c6a7637ff52058ecb37303b380df507600187eecd",
+  "stato": "presente"
+ },
+ "secondi": 83.0,
+ "ts": "2026-11-04T16:49:25Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

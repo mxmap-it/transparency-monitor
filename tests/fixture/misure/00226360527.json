@@ -1,0 +1,258 @@
+{
+ "at_url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+ "at_via": "home",
+ "cf": "00226360527",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente"
+  },
+  "passi": [
+   {
+    "byte": 0,
+    "errore": "SSL certificate problem: unable to get local issuer certificate",
+    "finale": "https://www.comune.sancascianodeibagni.si.it/",
+    "ip": "93.187.27.132",
+    "status": 302,
+    "titolo": "",
+    "traccia_sha256": "9db4699d942db861208b24f789ecc913e16901535af80bfe5cd31c3a8456f714",
+    "url": "http://www.comune.sancascianodeibagni.si.it"
+   },
+   {
+    "byte": 59179,
+    "client": "playwright",
+    "errore": "",
+    "finale": "https://www.comune.sancascianodeibagni.si.it/",
+    "status": 200,
+    "titolo": "Comune di San Casciano dei Bagni - Home",
+    "url": "https://www.comune.sancascianodeibagni.si.it"
+   }
+  ],
+  "sito": "https://www.comune.sancascianodeibagni.si.it",
+  "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+  "via": "DOM renderizzato (JavaScript)"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 31503,
+   "codice_curl": 0,
+   "connect": 0.042671,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Server": "Apache/2.4.29 (Ubuntu)",
+    "Set-Cookie": "f22f4d0c19bed55bf0734cdf6cf9c2fb=ikc54lina1mq2ivv3babm8bm3s; path=/; HttpOnly"
+   },
+   "ip": "93.187.27.132",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.396091,
+   "sha256_corpo": "eabd09c85a6ff8d3abf3556b24d79dc2fe631b38fbd31ab59bf813d642e5bba4",
+   "status": 200,
+   "titolo": "Comune di San Casciano dei Bagni - Amministrazione Trasparente",
+   "tls_ms": 0.098998,
+   "traccia_sha256": "e3f0932f6f38cb1baf71d46a66332606037c9939b6f887a8d1fb7d77a935dc13",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "verifica": false
+  },
+  "browser-ua": {
+   "byte": 31503,
+   "codice_curl": 0,
+   "connect": 0.049872,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Server": "Apache/2.4.29 (Ubuntu)",
+    "Set-Cookie": "f22f4d0c19bed55bf0734cdf6cf9c2fb=17daf02ngoplc9ltgoqq28p5dn; path=/; HttpOnly"
+   },
+   "ip": "93.187.27.132",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.32497,
+   "sha256_corpo": "eabd09c85a6ff8d3abf3556b24d79dc2fe631b38fbd31ab59bf813d642e5bba4",
+   "status": 200,
+   "titolo": "Comune di San Casciano dei Bagni - Amministrazione Trasparente",
+   "tls_ms": 0.113375,
+   "traccia_sha256": "fd7b485069a0edcb2e21bd53e31806fb19008cb0dad1adcb38e50ef81b52aa5d",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "verifica": false
+  },
+  "browser-ua-beta": {
+   "byte": 31503,
+   "codice_curl": 0,
+   "connect": 0.039634,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "firme": [],
+   "http": "1.1",
+   "intest": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Server": "Apache/2.4.29 (Ubuntu)",
+    "Set-Cookie": "f22f4d0c19bed55bf0734cdf6cf9c2fb=mhgg40ojpv6t0e6vnj6n3shroq; path=/; HttpOnly"
+   },
+   "ip": "93.187.27.132",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.337441,
+   "sha256_corpo": "eabd09c85a6ff8d3abf3556b24d79dc2fe631b38fbd31ab59bf813d642e5bba4",
+   "status": 200,
+   "titolo": "Comune di San Casciano dei Bagni - Amministrazione Trasparente",
+   "tls_ms": 0.094604,
+   "traccia_sha256": "58ecd55455a9055d80994a1a4caefb759e081504b6cdbfec2978134cf788d222",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "verifica": false
+  },
+  "chrome-uc": {
+   "byte": 31797,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "errore": "",
+   "finale": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "firme": [],
+   "impronta": "cb304587052bf189",
+   "ricerca": {
+    "campi_nascosti": 1,
+    "campi_visibili": 0,
+    "esempio": [
+     "searchword mod-search-searchword Cerca...   form-control search-query"
+    ],
+    "moduli": 1,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 34.0,
+   "status": 200,
+   "titolo": "Comune di San Casciano dei Bagni - Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 31811,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "errore": "",
+   "finale": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente",
+   "firme": [],
+   "impronta": "cb304587052bf189",
+   "ricerca": {
+    "campi_nascosti": 1,
+    "campi_visibili": 0,
+    "esempio": [
+     "searchword mod-search-searchword Cerca...   form-control search-query"
+    ],
+    "moduli": 1,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 7.0,
+   "sha256_corpo": "cb1b7fe593b9e545b87572f47647e23971987714787e1cff39ff41a02f02c89e",
+   "status": 200,
+   "titolo": "Comune di San Casciano dei Bagni - Amministrazione Trasparente",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://www.comune.sancascianodeibagni.si.it/amministrazione-trasparente"
+  }
+ },
+ "impronta_at": "cb304587052bf189",
+ "noindex": [],
+ "piattaforma_html_sha": "eabd09c85a6ff8d3abf3556b24d79dc2fe631b38fbd31ab59bf813d642e5bba4",
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "www.comune.sancascianodeibagni.si.it",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "93.187.27.132"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "www2.ctcnet.it."
+     ],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "93.187.27.132"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "www2.ctcnet.it."
+     ],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "93.187.27.132"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: Name or service not known (-2); "
+   }
+  },
+  "host": "www.comune.sancascianodeibagni.si.it",
+  "robots": {
+   "byte": 836,
+   "errore": "",
+   "finale": "https://www.comune.sancascianodeibagni.si.it/robots.txt",
+   "sha256_corpo": "d974f42f070bb96d4601c706c54f883b73a2e8334117a270682608e58c6f8cc4",
+   "stato": "presente",
+   "status": 200,
+   "traccia_sha256": "053ae7371572906e8d44bedc6814d2570933eb0b2db7be8062e059af12a253ab"
+  },
+  "schema": "https",
+  "tcp": {
+   "93.187.27.132": {
+    "ms": 47,
+    "ok": true
+   }
+  },
+  "tls": {
+   "senza_sni": {
+    "emittente": "",
+    "ms": 105,
+    "ok": true,
+    "scadenza": "",
+    "sha256_cert": "76a3d8106d7efcf971a4163b9790ac7d439ee1702fe34de4b5bdff7d42a92ae3",
+    "versione": "TLSv1.3"
+   },
+   "sni_senza_verifica": {
+    "emittente": "",
+    "ms": 117,
+    "ok": true,
+    "scadenza": "",
+    "sha256_cert": "9344312e74a2bde64d831f0141a090e6a9750c206c75d3c51374207a5fdfff3c",
+    "versione": "TLSv1.3"
+   },
+   "sni_verifica": {
+    "errore": "verifica: unable to get local issuer certificate (20)",
+    "ms": 105,
+    "ok": false
+   },
+   "tipo": "catena incompleta o CA sconosciuta"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "sha256": "d974f42f070bb96d4601c706c54f883b73a2e8334117a270682608e58c6f8cc4",
+  "stato": "presente"
+ },
+ "secondi": 91.6,
+ "ts": "2026-11-04T16:21:10Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

@@ -1,0 +1,232 @@
+{
+ "at_url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+ "at_via": "home",
+ "cf": "80005890605",
+ "home": {
+  "esito": "trovata",
+  "link": {
+   "motivo": "testo del link",
+   "testo": "Amministrazione Trasparente",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/"
+  },
+  "passi": [
+   {
+    "byte": 158310,
+    "errore": "",
+    "finale": "https://www.itismorosini.edu.it/",
+    "ip": "89.46.108.25",
+    "status": 200,
+    "titolo": "ITIS Morosini &ndash; ISTITUZIONE SCOLASTICA STATALE \"M.O.V.M. don Giuseppe Morosini\" di Ferentino (FR)",
+    "traccia_sha256": "6cea3af32c1d75b91ba799f1b4f217d560a1cfea4a77cf99a7d27ef517c22200",
+    "url": "https://www.itismorosini.edu.it/"
+   }
+  ],
+  "sito": "https://www.itismorosini.edu.it/",
+  "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+  "via": "html statico"
+ },
+ "home_fonte": "sito IndicePA",
+ "identita": {
+  "bot": {
+   "byte": 422,
+   "codice_curl": 0,
+   "connect": 0.001181,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.6",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.102786,
+   "sha256_corpo": "9912a02a313f7b0e68b982f77b752e92b4e5e4fc5e589fd042fbf98bd9cfe958",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.034753,
+   "traccia_sha256": "f773913b307fad9ea70d71adf35336bbc23b52421c01ee2ef6fd1a86d2d0a7d5",
+   "ua": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "verifica": true
+  },
+  "browser-ua": {
+   "byte": 422,
+   "codice_curl": 0,
+   "connect": 0.030714,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.6",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.080247,
+   "sha256_corpo": "530d9e2caf514e3faad28b9b8b4495f86d353ce4092d3aca4c8e89668161e5a0",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.072661,
+   "traccia_sha256": "04d8c53864fadc33164e3bc77e9a8f73d54504e5a0a42efe38c0a28784ba7f97",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "verifica": true
+  },
+  "browser-ua-beta": {
+   "byte": 422,
+   "codice_curl": 0,
+   "connect": 0.000939,
+   "errore": "",
+   "famiglia": 4,
+   "finale": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "firme": [],
+   "http": "2",
+   "intest": {
+    "content-type": "text/html"
+   },
+   "ip": "23.222.250.6",
+   "noindex": [],
+   "redirect": 0,
+   "secondi": 0.042073,
+   "sha256_corpo": "4d8867bcc127669f373953b6bc7d48355b563cec6c1f9bc122632dc7e2eeccfd",
+   "status": 403,
+   "titolo": "Access Denied",
+   "tls_ms": 0.029501,
+   "traccia_sha256": "beb3ba92da7e581eccf3662043d28744d9d93fe3152cb20790ea60bd94e90d45",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "verifica": true
+  },
+  "chrome-uc": {
+   "byte": 326,
+   "client": "chrome/154.0.8037.92 undetected-chromedriver/3.5.5",
+   "corpo_sha256": "956653ae9172ec9c3900c8da9f58091fb4d0308bd415ed50e9fcab47d5007995",
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "firme": [
+    "Akamai"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 31.7,
+   "status": 403,
+   "titolo": "Access Denied",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "webdriver": false
+  },
+  "playwright": {
+   "byte": 326,
+   "client": "playwright-chromium/156.0.8078.4 headless",
+   "corpo_sha256": "05f8eac0777097f1d82b1052be623bdc788d98829ff594afb7268ea81e8ea604",
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/",
+   "firme": [
+    "Akamai"
+   ],
+   "impronta": "",
+   "ricerca": {
+    "campi_nascosti": 0,
+    "campi_visibili": 0,
+    "esempio": [],
+    "moduli": 0,
+    "pagine_ricerca": [],
+    "pulsanti": 0
+   },
+   "secondi": 6.3,
+   "sha256_corpo": "05f8eac0777097f1d82b1052be623bdc788d98829ff594afb7268ea81e8ea604",
+   "status": 403,
+   "titolo": "Access Denied",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "url": "https://web.spaggiari.eu/sdg/app/default/trasparenza.php?sede_codice=FRIT0011&referer=https://www.itismorosini.edu.it/"
+  }
+ },
+ "noindex": [],
+ "rete": {
+  "dns": {
+   "esito": "risolve",
+   "host": "web.spaggiari.eu",
+   "pubblici": {
+    "1.1.1.1": {
+     "A": [
+      "96.17.193.43",
+      "96.17.193.51"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "prod-mi.spaggiaridns.com."
+     ],
+     "rcode": "NOERROR"
+    },
+    "9.9.9.9": {
+     "A": [
+      "2.22.250.143",
+      "2.22.250.151"
+     ],
+     "AAAA": [],
+     "CNAME": [
+      "prod-mi.spaggiaridns.com."
+     ],
+     "rcode": "NOERROR"
+    }
+   },
+   "sistema": {
+    "a": [
+     "23.222.250.13",
+     "23.222.250.6"
+    ],
+    "aaaa": [],
+    "errore": "aaaa: Name or service not known (-2); "
+   }
+  },
+  "host": "web.spaggiari.eu",
+  "robots": {
+   "byte": 384,
+   "errore": "",
+   "finale": "https://web.spaggiari.eu/robots.txt",
+   "sha256_corpo": "5d5ec4701222795193156d865a0c4291b21abf0e94ed8dcb210ec4afb4c532d2",
+   "stato": "assente (4xx: tutto consentito)",
+   "status": 403,
+   "traccia_sha256": "673c9b7c567bb7859d547e29145a7e8d221a7929dd27b166dd86132bad1f30cf"
+  },
+  "schema": "https",
+  "tcp": {
+   "23.222.250.13": {
+    "ms": 0,
+    "ok": true
+   }
+  },
+  "tls": {
+   "sni_verifica": {
+    "emittente": "DigiCert Inc / DigiCert Global G3 TLS ECC SHA384 2020 CA1",
+    "ms": 431,
+    "ok": true,
+    "scadenza": "Jan 13 23:59:59 2027 GMT",
+    "sha256_cert": "0576fcd58660dad4adc7b747ab0580a8df9260cdd896fabd9f2cf6410a1bc0fa",
+    "versione": "TLSv1.3"
+   },
+   "tipo": "valido"
+  }
+ },
+ "robots": {
+  "blocchi": [],
+  "stato": "assente (4xx: tutto consentito)"
+ },
+ "secondi": 62.8,
+ "ts": "2026-11-04T15:50:07Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

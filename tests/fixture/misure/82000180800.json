@@ -1,0 +1,28 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "82000180800",
+ "home": {
+  "errore_home": "HTTP 509",
+  "esito": "home non leggibile",
+  "passi": [
+   {
+    "byte": 0,
+    "errore": "",
+    "finale": "https://www.icfjeracepolistena.edu.it/",
+    "ip": "217.27.72.228",
+    "status": 509,
+    "titolo": "",
+    "traccia_sha256": "a551550cc07b23b8a0bd6435d3fb986ac1c69f580b3fcbfa99e69b2a030d5954",
+    "url": "https://www.icfjeracepolistena.edu.it/"
+   }
+  ],
+  "sito": "https://www.icfjeracepolistena.edu.it/"
+ },
+ "home_fonte": "sito IndicePA",
+ "secondi": 0.2,
+ "ts": "2026-11-04T16:08:58Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}

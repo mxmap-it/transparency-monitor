@@ -1,0 +1,423 @@
+{
+ "generato": "2026-11-04T16:54:21Z",
+ "campione": 223,
+ "cause_campione": [
+  {
+   "problema": "vie ANAC/home",
+   "causa": "bug di codice: denominatore con enti senza una delle due vie",
+   "casi": 31
+  },
+  {
+   "problema": "WAF falso",
+   "causa": "bug di codice: errore TLS del bot contato come blocco WAF",
+   "casi": 23
+  },
+  {
+   "problema": "DNS",
+   "causa": "concorda: dominio inesistente o senza risposta",
+   "casi": 19
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "ritmo/transitorio: connessione chiusa sotto carico (24 host in parallelo)",
+   "casi": 17
+  },
+  {
+   "problema": "vie ANAC/home",
+   "causa": "concorda: vie diverse",
+   "casi": 14
+  },
+  {
+   "problema": "WAF falso",
+   "causa": "regola troppo rigida: errore di rete del bot contato come rifiuto",
+   "casi": 14
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "concorda: nessun campo di ricerca",
+   "casi": 13
+  },
+  {
+   "problema": "WAF falso",
+   "causa": "regola troppo rigida: 403 a entrambi i client senza firma = WAF (1.2.0: accesso negato a tutti i client)",
+   "casi": 12
+  },
+  {
+   "problema": "IPv6",
+   "causa": "IPv6 del server senza instradamento: la via IPv6 fallisce (curl/requests ripiegano su IPv4)",
+   "casi": 12
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "concorda: nessun link nemmeno nel DOM renderizzato",
+   "casi": 12
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "ritmo: limite di traffico 509 del provider di hosting (per IP, non per host)",
+   "casi": 11
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "transitorio: errore 5xx non riprodotto",
+   "casi": 11
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "concorda: TCP: TimeoutError: timed out",
+   "casi": 10
+  },
+  {
+   "problema": "TLS",
+   "causa": "concorda: catena incompleta o CA sconosciuta",
+   "casi": 9
+  },
+  {
+   "problema": "sezione non individuata falsa",
+   "causa": "regola troppo rigida: testo o indirizzo del link non previsti",
+   "casi": 9
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: campo dietro un pulsante o un menu",
+   "casi": 8
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: campo visibile",
+   "casi": 8
+  },
+  {
+   "problema": "nessuna discrepanza",
+   "causa": "beta accessibile / 1.2.0 accessibile",
+   "casi": 8
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "concorda: errore del server",
+   "casi": 7
+  },
+  {
+   "problema": "TLS",
+   "causa": "concorda: certificato non valido sull'host https raggiunto dopo il redirect (la 1.2.0 grezza lo scambiava per WAF: corretto)",
+   "casi": 7
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: ricerca valutata su una pagina di errore o di blocco (None )",
+   "casi": 5
+  },
+  {
+   "problema": "nessuna discrepanza",
+   "causa": "beta url non valido / 1.2.0 url non valido",
+   "casi": 5
+  },
+  {
+   "problema": "vie ANAC/home",
+   "causa": "concorda: coincidono",
+   "casi": 4
+  },
+  {
+   "problema": "regressione",
+   "causa": "blocco per IP del datacenter comparso dopo la beta (TCP accettato, nessuna risposta HTTP; dal portatile risponde): hosting Boxxapps/Halley",
+   "casi": 4
+  },
+  {
+   "problema": "TLS",
+   "causa": "TLS: non riprodotto oggi (certificato rinnovato o errore transitorio)",
+   "casi": 4
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "concorda: connessione TCP accettata ma nessuna risposta HTTP entro 60 ",
+   "casi": 4
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "concorda: home: timeout",
+   "casi": 4
+  },
+  {
+   "problema": "nessuna discrepanza",
+   "causa": "beta bloccato da robots.txt / 1.2.0 bloccato da robots.txt",
+   "casi": 4
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: ricerca valutata su una pagina di errore o di blocco (503 503 Service Unavailable)",
+   "casi": 3
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: ricerca valutata su una pagina di errore o di blocco (428 Seeweb authentic user check)",
+   "casi": 3
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "concorda: home: errore del server (HTTP 500)",
+   "casi": 3
+  },
+  {
+   "problema": "nessuna discrepanza",
+   "causa": "beta noindex / 1.2.0 noindex",
+   "casi": 3
+  },
+  {
+   "problema": "WAF confermato",
+   "causa": "concorda (pagina di blocco riconosciuta, nessun client accettato)",
+   "casi": 2
+  },
+  {
+   "problema": "vie ANAC/home",
+   "causa": "regola troppo rigida: confronto su URL non seguiti e normalizzazione esatta (stessa sezione (indirizzi diversi))",
+   "casi": 2
+  },
+  {
+   "problema": "irraggiungibile",
+   "causa": "509 persistente ([])",
+   "casi": 2
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "schema: https imposto a un sito solo http (IndicePA senza schema)",
+   "casi": 2
+  },
+  {
+   "problema": "sezione non individuata falsa",
+   "causa": "JS: menu generato via JavaScript",
+   "casi": 2
+  },
+  {
+   "problema": "discrepanza da esaminare",
+   "causa": "beta accesso negato a tutti i client / 1.2.0 irraggiungibile",
+   "casi": 2
+  },
+  {
+   "problema": "regressione",
+   "causa": "sito oggi non raggiungibile (home: errore del server (HTTP 500))",
+   "casi": 2
+  },
+  {
+   "problema": "ricerca assente",
+   "causa": "regola troppo rigida: ricerca valutata su una pagina di errore o di blocco (403 403 Forbidden)",
+   "casi": 1
+  },
+  {
+   "problema": "vie ANAC/home",
+   "causa": "regola troppo rigida: confronto su URL non seguiti e normalizzazione esatta (una contiene l'altra)",
+   "casi": 1
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "DNS: errore transitorio del resolver locale (ora risolve)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (HTTP 403)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (Could not resolve host: www.consorzioacquapeschier)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (Could not resolve host: www.ics-santorso.edu.it)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (Failed to connect to www.comune.emarese.ao.it port)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (HTTP 404)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata",
+   "causa": "home oggi non leggibile (Could not resolve host: www.unionelomellogalliavol)",
+   "casi": 1
+  },
+  {
+   "problema": "sezione non individuata falsa",
+   "causa": "redirect: home con meta refresh, JavaScript o frameset",
+   "casi": 1
+  },
+  {
+   "problema": "WAF falso",
+   "causa": "regola troppo rigida: 403 a entrambi i client senza firma = WAF (1.2.0: irraggiungibile)",
+   "casi": 1
+  },
+  {
+   "problema": "nessuna discrepanza",
+   "causa": "beta irraggiungibile / 1.2.0 irraggiungibile",
+   "casi": 1
+  },
+  {
+   "problema": "TLS",
+   "causa": "concorda: solo crittografia obsoleta (DH corto/TLS vecchio)",
+   "casi": 1
+  },
+  {
+   "problema": "TLS",
+   "causa": "concorda: connessione assente",
+   "casi": 1
+  },
+  {
+   "problema": "TLS",
+   "causa": "concorda: nome non corrispondente",
+   "casi": 1
+  },
+  {
+   "problema": "irraggiungibile falso",
+   "causa": "transitorio: errore di connessione non riprodotto",
+   "casi": 1
+  }
+ ],
+ "popolazione_beta": {
+  "senza sito IndicePA né URL ANAC: esito dedotto dalla radice dell'host L.190": 4164,
+  "non riprodotto: totale": 2231,
+  "non riprodotto ma esito finale «irraggiungibile» (etichetta senza senso)": 1515,
+  "errore di rete troncato a 200 caratteri (causa illeggibile)": 1240,
+  "HTTP 509 (limite di traffico) nel dettaglio": 1028,
+  "sezione non individuata: home dell'ente in errore, cercata sul sito del fornitore del file L.190": 913,
+  "WAF della sonda per 403/403 senza firma": 828,
+  "RemoteDisconnected nel dettaglio": 740,
+  "irraggiungibili su sigeg.giustizia.it (tribunali: host del file L.190)": 568,
+  "non riprodotto ma esito finale «tls invalido» (etichetta senza senso)": 405,
+  "caratterizzati": 300,
+  "WAF della sonda per errore TLS del bot": 176,
+  "ricerca assente": 158,
+  "WAF della sonda per errore di rete del bot": 75,
+  "non riprodotto ma esito finale «bloccato da WAF/anti-bot» (etichetta senza senso)": 67,
+  "non riprodotto ma esito finale «bloccato da robots.txt» (etichetta senza senso)": 60,
+  "caratterizzati con entrambe le vie": 47,
+  "non riprodotto ma esito finale «sezione non individuata» (etichetta senza senso)": 31,
+  "non riprodotto ma esito finale «accesso negato a tutti i client» (etichetta senza senso)": 9,
+  "non riprodotto ma esito finale «noindex» (etichetta senza senso)": 2
+ },
+ "esiti_beta_vs_1_2": [
+  [
+   "accessibile -> accessibile",
+   54
+  ],
+  [
+   "irraggiungibile -> irraggiungibile",
+   41
+  ],
+  [
+   "tls invalido -> tls invalido",
+   13
+  ],
+  [
+   "sezione non individuata -> accessibile",
+   12
+  ],
+  [
+   "accesso negato a tutti i client -> accesso negato a tutti i client",
+   10
+  ],
+  [
+   "bloccato da robots.txt -> bloccato da robots.txt",
+   10
+  ],
+  [
+   "sezione non individuata -> sezione non individuata",
+   10
+  ],
+  [
+   "bloccato da WAF/anti-bot -> irraggiungibile",
+   9
+  ],
+  [
+   "irraggiungibile -> accessibile",
+   7
+  ],
+  [
+   "accesso negato a tutti i client -> irraggiungibile",
+   6
+  ],
+  [
+   "noindex -> noindex",
+   6
+  ],
+  [
+   "accessibile -> irraggiungibile",
+   6
+  ],
+  [
+   "url non valido -> url non valido",
+   5
+  ],
+  [
+   "sezione non individuata -> url non valido",
+   4
+  ],
+  [
+   "tls invalido -> noindex",
+   4
+  ],
+  [
+   "irraggiungibile -> bloccato da robots.txt",
+   4
+  ],
+  [
+   "irraggiungibile -> limite di traffico",
+   4
+  ],
+  [
+   "sezione non individuata -> irraggiungibile",
+   4
+  ],
+  [
+   "bloccato da WAF/anti-bot -> tls invalido",
+   3
+  ],
+  [
+   "bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot",
+   2
+  ],
+  [
+   "bloccato da WAF/anti-bot -> accesso negato a tutti i client",
+   2
+  ],
+  [
+   "tls invalido -> accesso negato a tutti i client",
+   2
+  ],
+  [
+   "tls invalido -> irraggiungibile",
+   2
+  ],
+  [
+   "tls invalido -> sezione non individuata",
+   1
+  ],
+  [
+   "irraggiungibile -> sezione non individuata",
+   1
+  ],
+  [
+   "tls invalido -> accessibile",
+   1
+  ]
+ ],
+ "via_browser_normale": [
+  [
+   "accessibile",
+   103
+  ],
+  [
+   "",
+   67
+  ],
+  [
+   "bloccato",
+   53
+  ]
+ ]
+}

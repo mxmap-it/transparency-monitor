@@ -1,0 +1,36 @@
+{
+ "at_url": "",
+ "at_via": "",
+ "cf": "02413180213",
+ "home": {
+  "esito": "nessun link riconoscibile",
+  "passi": [
+   {
+    "byte": 342045,
+    "errore": "",
+    "finale": "https://www.alperia.eu/",
+    "ip": "104.26.15.49",
+    "status": 200,
+    "titolo": "Alperia | Fornitura Luce, Gas e altre soluzioni energetiche",
+    "traccia_sha256": "3679296862415b41366c3c0bbb30b5db45b680150076444d790bdc1d4d379188",
+    "url": "http://www.alperia.eu/"
+   },
+   {
+    "byte": 613243,
+    "client": "playwright",
+    "errore": "",
+    "finale": "https://www.alperia.eu/",
+    "status": 200,
+    "titolo": "Alperia | Fornitura Luce, Gas e altre soluzioni energetiche",
+    "url": "http://www.alperia.eu/"
+   }
+  ],
+  "sito": "http://www.alperia.eu/"
+ },
+ "home_fonte": "radice host L.190",
+ "secondi": 12.1,
+ "ts": "2026-11-04T15:57:25Z",
+ "ua_bot": "visibilita-pa/1.2 (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "ua_browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 visibilita-pa (+https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/)",
+ "versione": "1.2.0"
+}
