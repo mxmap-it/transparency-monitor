@@ -1,6 +1,9 @@
 # Decisioni aperte — metodo PVL pvl-0.2 (esenzioni di C1-bis e C1)
 
-**Stato: proposte, nessuna applicata.** Da rivedere con Fabio il 6/11/2026. Le decisioni prese entrano in
+**Stato: proposte, nessuna applicata.** Decisione di Fabio (5/11/2026): la **validazione giuridica** di queste analisi
+(D1-D9 e le righe [I] di ESENZIONI-PVL.md e PVL.md) si fa **alla fine delle nostre analisi**, in un unico passaggio con
+il giurista (ROADMAP R2.5). Fino ad allora gli stati restano proposti e nessun numero di C1-bis o C1 si usa verso
+un ente o in pubblico. Le decisioni prese entrano in
 METODO.md, con una riga nel registro, nello stesso commit del codice che le applica. Gli stati proposti
 sono già visibili, marcati come proposte, nella dashboard «exemptions»
 (`visibilita_pa/dashboards/exemptions.py`).

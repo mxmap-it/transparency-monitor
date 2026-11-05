@@ -34,6 +34,7 @@ Si chiude quando: Fabio approva le pagine. Da qui in poi le pipeline riempiono p
 | R2.1 | scheda normativa completa | **fatto 6/11** → `normativa/PVL.md`: del. 529 verificata (non riguarda il link: CIG non perfezionato → C1-bis), base primaria art. 85 c.4 + art. 50 c.8-9; righe [I] da validare con un giurista ⛔; proposta di aggiornamento della scheda di analisi-spesa-ict ⛔ |
 | R2.2 | perimetro esatto dell'obbligo **[fatto 6/11: pvl-0.1, regole R1-R8, esiti/pvl-level0/2026-11-05]** | dal mirror: procedure dal 1/1/2024 per tipo di scheda, finestra di obbligo per CIG (C7), schede senza campo link (R30) separate |
 | R2.3 | irregolarità di primo livello **[fatto 6/11: C1-bis 649.925 (484.818 aggiudicati), C1 146.901; validazione ⛔]** | CIG che dovevano avere il link e non lo hanno: regole di riconciliazione PVL↔BDNCP documentate e rieseguibili; conteggi per scheda/anno/ente/regione; lista esplicita dei non decidibili dal mirror |
+| R2.5 | validazione giuridica ⛔ **a fine analisi** (decisione di Fabio 5/11) | un unico passaggio con il giurista su `decisions/pvl-0.2.md` (D1-D9), righe [I] di `normativa/PVL.md` e `normativa/ESENZIONI-PVL.md`; fino ad allora stati «proposti», nessun uso esterno di C1-bis/C1 | parere scritto archiviato; METODO pvl-0.2 |
 | R2.4 | feed `pvl-level0` | primo feed versionato nel repo dati; numeri nelle pagine ente/violazione (ancora non pubbliche) |
 
 Si chiude quando: i conteggi del livello 0 sono rieseguibili e quadrano con `pvl_copertura`; ⛔ Fabio valida
