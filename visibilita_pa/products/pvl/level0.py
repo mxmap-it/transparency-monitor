@@ -97,7 +97,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
         WHEN upper(procedure) = 'AFFIDAMENTO DIRETTO' AND amount < 5000 AND NOT in_pvl THEN 'to_verify_direct_award_under_5k'
         WHEN NOT in_pvl THEN 'C1bis_no_pvl_notice'
         WHEN has_link THEN 'ok_has_link'
-        WHEN len(list_filter(string_split(schemas, ','), s -> NOT list_contains({nf_list}, s))) = 0
+        WHEN len(list_filter(string_split(schemas, ','), lambda s: NOT list_contains({nf_list}, s))) = 0
           THEN 'not_applicable_schema_without_link'
         ELSE 'C1_no_link' END""")
     c.execute(f"COPY (SELECT * FROM u) TO '{out / 'cig_level0.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
