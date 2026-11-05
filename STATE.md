@@ -74,3 +74,11 @@
 - **SPECIFICA §5 riscritta**: osservatorio AT autonomo (norma propria, universo proprio, ciclo PEC proprio,
   at_map §5.2, scala di client §5.3, tassonomia a due livelli §5.4, vigilanza AT §5.5); `at_map` aggiunto a R0.6.
 - Prossimi: R0.5 pacchetti inglesi, R0.6 schemi, R0.7 repo dati (⛔ nome), R1 dashboard dummy.
+
+## 5/11 notte — R0.1b chiusa (decisione di Fabio)
+- «home: TLS» = **tls invalido** (mai «irraggiungibile»); la home si ripete **senza verifica** e se si legge la
+  navigazione continua (sezione trovata → misurata per intero, dati compresi); `tls_home` nella misura,
+  `leggibile_senza_verifica` nel dettaglio. Codice: misura.trova_sezione, esito.classifica. 49 test verdi.
+- Ricalcolo sul pilota (in memoria, run intatto): 18 misure home-TLS → «tls invalido», 2 → «url non valido»
+  (host L.190). DIAGNOSI-BETA §Pilota aggiornata: difetto residuo n. 2 chiuso; resta aperto solo R0.4 Tor.
+- R0.1 ora completa. Prossimi: R0.5 pacchetti inglesi, R0.6 schemi, R0.7 repo dati (⛔ nome), R1 dashboard dummy.

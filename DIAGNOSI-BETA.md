@@ -157,7 +157,7 @@ classificati. I 15 casi «TCP accettato» vanno rimisurati da un'origine residen
 1. **Ricerca interna valutata sulle pagine sbagliate.** È valorizzata in 39 enti, di cui 36 «assente», e quasi solo dove la
    sezione **non** è accettata (14 accesso negato, 8 irraggiungibili, 6 TLS, 4 noindex); è vuota in 76 enti accessibili su
    78. È l'opposto della correzione della riga 17: la metrica «ricerca» del pilota non è utilizzabile.
-2. **«home: TLS» classificato «irraggiungibile»** (9 enti; 10 «tls invalido» della beta → irraggiungibile). Va deciso se un
+2. **[corretto il 5/11 sera, decisione di Fabio]** «home: TLS» ora classifica **«tls invalido»**; la home si ripete **senza verifica** e, se il contenuto si legge, la navigazione continua (sezione trovata = misurata per intero); il dettaglio dice se il contenuto c'è. Ricalcolo sulle misure del pilota: 18 diventano «tls invalido» (10 catena incompleta, 4 certificato scaduto, 2 DH corto, 2 errore di negoziazione), 2 restano «url non valido» per la regola dell'host L.190. Testo originale del difetto: un
    errore TLS sulla home, senza URL ANAC, è «tls invalido» (riga 10) o «irraggiungibile»; oggi l'esito è incoerente con
    la riga 10.
 3. **Via browser normale**: 47 enti «bloccato», nessun «accettato»: conferma dal pilota che dal datacenter Chrome reale
