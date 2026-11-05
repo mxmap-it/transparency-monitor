@@ -1,4 +1,4 @@
-# Analisi di architettura: quattro osservatori, un'officina comune (bozza 0.1, 5/11/2026)
+# Analisi di architettura: quattro osservatori, un'officina comune (bozza 0.2, 5/11/2026)
 
 Risponde alla richiesta di Fabio del 5/11/2026 (quattro obiettivi: PVL, AT, re-indicizzatore, robots UE) e
 sostituisce l'impianto R1/R2/R3 di `SPECIFICA.md` 0.3 per quanto riguarda il **taglio dei progetti**. Stato:
@@ -195,3 +195,117 @@ con configurazione esplicita, ma non qualifica violazioni.
 6. Nodo di misura **residenziale** (es. piccolo computer a casa o in sede) come seconda origine (A1).
 7. Server e dominio del re-indicizzatore.
 8. Ordine dei lavori §9.
+
+---
+
+# Revisione 0.2 (5/11/2026): decisioni di Fabio, riuso del software, origini di misura, proxy
+
+## 11. Decisioni prese il 5/11 (Fabio)
+- **Officina unica**, con attenzione a non dividere troppo; si divide quando serve.
+- **IA = sistemi di ricerca**: si trattano come i motori. Nota avversariale, a verbale: la tassonomia distingue
+  i crawler IA **di ricerca** (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot…) da quelli **di
+  addestramento** (GPTBot, CCBot, Google-Extended, Bytespider…). Si misurano e si qualificano entrambi; il
+  distinguo serve a rispondere all'obiezione «l'art. 9 parla di motori di ricerca».
+- **RUP**: è un ruolo pubblico (BDNCP, dati di spesa), quindi si tiene. Nelle pagine pubbliche **nome e
+  iniziale del cognome**, come per gli RPCT.
+- **Due PEC per ente per ciclo**: una per la PVL (CIG e documenti), una per l'AT (navigabilità e
+  indicizzabilità). Un **unico sito** per PVL e AT, con cruscotti specifici e integrati.
+- Classificazione LLM del link «generico»: sì.
+- **Origini di misura multiple** (VPNGate, Tor): §13.
+- **Proxy**: banner senza riscrittura; valutare Tor2web come base (§14).
+
+## 12. Riuso del software (stato dei progetti verificato su GitHub il 5/11/2026)
+
+| livello | bisogno | candidato | uso proposto |
+|---|---|---|---|
+| **rete, basso livello** | perché non è accessibile: DNS, TCP, TLS, HTTP, interferenza | **OONI probe-cli** (Go, GPL-3.0, attivo, commit del 3/11/2026), test `web_connectivity` con una lista di URL nostra | **non è overkill come diagnostica dei soli casi falliti**. Confronta la nostra misura con quella dei «test helper» OONI e restituisce una classe di blocco standard (`dns`, `tcp_ip`, `http-failure`, `http-diff`). Va lanciato **senza invio pubblico** (`upload_results=false`): l'invio pubblicherebbe i risultati su OONI Explorer, da decidere. Limiti: una sola pagina, niente JS, niente navigazione |
+| rete | sonda HTTP massiva, tecnologie, TLS, CDN | **httpx** (ProjectDiscovery, Go, MIT, attivo) | primo passaggio veloce su centinaia di migliaia di host (stato, titolo, tecnologie, CDN, TLS, catena dei redirect); poi le nostre sonde sui casi interessanti |
+| rete | WAF | **wafw00f** (BSD, attivo) | **solo** impronta passiva (header, cookie, pagine di sfida). La modalità attiva invia richieste simili ad attacchi: **vietata** |
+| piattaforma | CMS e software | **webappanalyzer** (fork aperto di Wappalyzer, GPL-3.0, attivo) | impronte dei software; le regole per le piattaforme PA (Halley, trasparenza-pa.net…) restano in un file nostro |
+| **navigazione AT** | seguire link, menu, ricerca interna, JS, code, ripartenza | **Crawlee per Python** (Apify, Apache-2.0, attivo): Playwright integrato, code persistenti, retry, sessioni | motore di navigazione delle sezioni AT e della ricerca interna con CIG campione. Alternativa: Scrapy + scrapy-playwright |
+| **prova** | catturare la violazione con valore probatorio | **Browsertrix crawler** (Webrecorder, AGPL-3.0, attivo), produce **WACZ firmati** | cattura WARC/WACZ della pagina che mostra il problema, con firma e marca temporale; si rigioca con ReplayWeb.page. Solo per i **casi notificati** |
+| documenti PVL | scaricare atti e allegati | **warcio** + il nostro client | ogni download salvato anche in WARC, oltre all'archivio sha256 |
+| **robots** | parsing | **Protego** (Scrapy, BSD) + **google/robotstxt** (C++, Apache-2.0) | doppio parser, le discordanze si pubblicano |
+| robots | identità dei crawler IA | **ai.robots.txt** (MIT, ~4.200 stelle, aggiornato il 5/11/2026) | fonte dell'elenco versionato delle identità IA; la categoria ricerca/addestramento è nostra |
+| robots, storico | serie longitudinale **senza** scaricare | **Common Crawl**: ogni crawl pubblica i `robots.txt` scaricati (`robotstxt.paths.gz`, verificato) più l'indice `cc-index-table` | **retro-storico** dei robots.txt di tutti gli host PA visti da Common Crawl, anni indietro, senza carico sui siti. Fondamentale per il prodotto 4 |
+| robots, metodo | confronto con la ricerca | **Data Provenance Initiative**, «Consent in Crisis» (Apache-2.0, fermo da 3/2025) | metodo e codice di riferimento su robots e termini d'uso verso l'IA |
+| **anagrafe estera** | enti e siti fuori Italia | **Wikidata** (P856 sito ufficiale, tipo di ente, paese) + **govdirectory.org** (CC0, basato su Wikidata, attivo) + registri nazionali (es. FR annuaire, ES DIR3, NL organisaties.overheid.nl) + domini governativi per TLD (CT logs, Common Crawl) | §12.1 |
+| re-indicizzazione | invio ai motori | **IndexNow**, sitemap standard | nel prodotto 3 |
+
+### 12.1 Anagrafe: Italia ricca, estero povero
+- **Italia**: IndicePA (enti, UO, siti), L.190, BDNCP (SA, RUP), PVL. Dettaglio **ente → ufficio → RUP → sito**.
+- **Estero**: per ogni paese una fase 0 che misura **che cosa esiste**, in quest'ordine:
+  1. registro ufficiale aperto, se c'è;
+  2. dataset già costruiti da altri (Wikidata, govdirectory, liste di domini governativi pubblicate da enti o
+     ricercatori);
+  3. solo per i buchi, scoperta nostra (CT logs, TLD governativi, link).
+
+  Ogni ente estero ha un campo **livello dell'anagrafe** (registro ufficiale / dataset terzo / scoperto) e la
+  copertura si pubblica per paese. **Non si costruisce un'anagrafe con lo scraping se qualcuno l'ha già fatta.**
+- `registro_pa` ha adattatori per paese con lo stesso contratto (`ente`, `sito`) e campi opzionali diversi.
+
+## 13. Origini di misura multiple (VPNGate, Tor): analisi avversariale
+
+**Cosa cambia.** AGENTS.md §3 oggi vieta di «ruotare IP o proxy per eludere blocchi». Qui lo scopo è diverso:
+**caratterizzare** il blocco da più punti di osservazione, come fa OONI, non scavalcarlo per prendere il
+contenuto. La regola va riscritta così, con decisione in DECISIONI.md: *più origini sono ammesse per misurare e
+diagnosticare; il contenuto ottenuto da un'origine non controllata non è una prova e non si usa per servire o
+archiviare documenti.*
+
+| origine | cosa dice | pro | contro |
+|---|---|---|---|
+| server (datacenter, Scaleway) | come vede il sito un motore di ricerca | controllata, stabile | molti siti bloccano i datacenter |
+| **nodo residenziale italiano nostro** (piccolo computer a casa o in sede) | come lo vede un cittadino | controllata, **prova valida** | un solo IP, ritmo basso |
+| VPS in Italia di un altro fornitore | blocco del singolo datacenter o di tutti | controllata, costo minimo | resta un datacenter |
+| **OONI test helper** | controllo indipendente | riconosciuto, standard | solo pagina singola; invio pubblico da evitare o decidere |
+| **Tor** | accessibilità da Tor | gratuito, molti paesi | uscite note e spesso bloccate: indicatore a sé, non misura del cittadino |
+| **VPNGate** (Università di Tsukuba, server di volontari) | blocchi geografici, IP residenziali esteri | gratuito, molti paesi | **origine non fidata**: gli operatori sono volontari e, secondo VPNGate stessa [R], si conservano registri delle connessioni; il traffico in chiaro può essere manomesso; disponibilità instabile; usare in modo sistematico le connessioni di privati è discutibile e può violare i termini |
+
+**Proposta.**
+1. Le **prove** (ciò che va nelle PEC e nei rendiconti) vengono solo da origini **controllate**: server, nodo
+   residenziale nostro, VPS secondario.
+2. Tor e VPNGate solo come **diagnostica** della classe del blocco (geografico, reputazione dell'IP,
+   datacenter). Vincoli: solo HTTPS con verifica rigorosa del certificato, nessun dato personale, nessun login,
+   ritmo basso, origine registrata in ogni misura (IP, ASN, paese).
+3. Prima dell'uso su larga scala: leggere e archiviare i termini d'uso di VPNGate e decidere (Fabio).
+
+## 14. Re-indicizzatore: banner senza riscrittura, e Tor2web
+
+### 14.1 Iframe o banner iniettato?
+| | iframe con banner sull'indice | banner iniettato in ogni pagina HTML (metodo Tor2web) |
+|---|---|---|
+| funziona con i siti? | **spesso no**: `X-Frame-Options` e `CSP frame-ancestors` vietano l'incorniciatura | sì |
+| i motori indicizzano? | male: il contenuto dell'iframe viene attribuito all'origine | sì |
+| riscrittura del contenuto | nessuna | solo un frammento HTML in testa al `<body>` |
+| documenti (PDF ecc.) | non toccati | **non toccati**: passano byte per byte, con header `Link: <originale>; rel="canonical"` |
+
+**Proposta:**
+- Il banner si inietta **solo nelle pagine HTML**. I documenti restano intatti: lo sha256 coincide con
+  l'origine ed è verificabile.
+- Nessun'altra riscrittura, **tranne** i link assoluti allo stesso host originale dentro il perimetro. Senza,
+  il crawler esce dal proxy e torna sul sito bloccato.
+- Con la mappatura per sottodominio (`<host>.<dominio-proxy>`) i link relativi funzionano senza toccarli.
+- Fuori perimetro (tutto ciò che non è AT o documento PVL): **redirect all'originale**, come deciso.
+
+### 14.2 Tor2web come base?
+Verificato su GitHub (5/11/2026): `tor2web/Tor2web`, AGPL-3.0, 760 stelle, **ultimo commit di codice
+1/10/2019** (versione 3.2.0), dipendenze bloccate a Twisted 18.9, pyOpenSSL 19 ed `enum34` (era Python 2).
+
+| | fork di Tor2web | nuovo su base moderna (OpenResty/nginx o Caddy + piccola app Python) |
+|---|---|---|
+| già fatto | mappatura host → proxy, **iniezione del banner**, **blocklist** (perfetta per esclusioni e rimozioni), gestione degli header, log | `sub_filter` (nginx) o `replace-response` (Caddy) per il banner, `map` per la configurazione per sito, log d'accesso standard |
+| da togliere | tutta la parte onion/Tor | — |
+| costo | porting a Python 3 e Twisted attuale, togliere Tor, aggiungere perimetro, redirect, verifica dei crawler, sitemap | poco codice nostro: configurazione + app per sitemap, IndexNow, registro e cruscotto |
+| rischio | codice fermo da 6 anni, sicurezza delle dipendenze, manutenzione tutta su di noi | componenti mantenuti da altri |
+
+**Proposta:** prendere da Tor2web **il disegno**, che conosci e hai già pensato: mappatura per host, banner,
+blocklist, politiche sugli header. Implementarlo su **OpenResty o Caddy**, più una piccola app Python per
+sitemap, IndexNow, verifica dei crawler e registro: meno codice nostro e meno manutenzione. Se preferisci la
+continuità, un **fork «Tor2web-PA»** portato a Python 3: lo valuterei con una prova di porting di un giorno
+prima di decidere.
+
+## 15. Decisioni ancora aperte
+1. Riscrittura della regola su IP e proxy (§13) e uso di VPNGate dopo la lettura dei termini.
+2. OONI: invio pubblico dei risultati sì o no.
+3. Proxy: base moderna (proposta) o fork di Tor2web.
+4. Nomi pubblici; server e dominio del re-indicizzatore; nodo residenziale.
