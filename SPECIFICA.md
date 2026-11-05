@@ -14,6 +14,21 @@ Le decisioni sono di Fabio: questa specifica è **approvata nei principi, da riv
 - Il codice attuale (1.2.0, nomi italiani) migra all'inglese durante la ristrutturazione a pacchetti (R2 della
   roadmap): il codice nuovo nasce in inglese; i moduli esistenti si rinominano al momento dello spostamento
   nel pacchetto di destinazione, mai con un rinomina-tutto cieco.
+- **Stato al 6/11/2026 (R0.5):** fatto lo spostamento di tutti i moduli nei percorsi inglesi (`core/`,
+  `core/probes/`, `registry/`, `products/at/`), con alias nei vecchi percorsi `nucleo/` e `profili/` per
+  comandi, cron e script; fatte anche le costanti e le funzioni di `core/common`. **Restano in italiano, per
+  scelta:**
+  1. i nomi interni dei moduli della 1.2.x (funzioni, variabili locali): si traducono quando il modulo
+     viene riscritto sul nucleo nuovo (R3 per le sonde, R4 per l'AT), con le fixture di invarianza a fare
+     da rete;
+  2. **chiavi dei dati e colonne** (`esito`, `dettaglio`, tabelle `enti`/`misure` di `stato.sqlite`, colonne
+     del CSV pubblicato): sono un formato pubblicato. Si passa all'inglese solo con un cambio dichiarato di
+     schema (major), una tabella di corrispondenza in METODO.md e una migrazione del database; mai in
+     silenzio;
+  3. i valori della tassonomia (`accessibile`, `tls invalido`, …): sono testi per il pubblico italiano;
+     nello schema 1.0 avranno un codice inglese stabile accanto all'etichetta italiana.
+- **User-Agent:** dichiarano ancora `visibilita-pa/1.2` e la pagina di analisi-spesa-ict. Cambiarli è una
+  decisione di comunicazione verso i siti misurati, quindi spetta a Fabio (§7).
 
 ## 0-bis. Il metodo è documentato, sempre (Fabio, 5/11)
 
@@ -240,3 +255,4 @@ Due livelli, entrambi deterministici (`core/outcomes`, evoluzione di `diagnosi/e
 4. Flusso di approvazione degli articoli (§6).
 5. Dominio e server del re-indicizzatore, testi PEC, nomi pubblici dei prodotti (PIANO §5).
 6. Commento su #61 con i numeri del pilota.
+7. User-Agent dei client (oggi `visibilita-pa/1.2` + pagina di analisi-spesa-ict): nuovo nome e nuova pagina del progetto (§0).
