@@ -24,6 +24,7 @@ from urllib.parse import parse_qsl, urlsplit, urlunsplit
 RX_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 RX_HEX = re.compile(r"\b[0-9a-fA-F]{16,}\b")
 RX_NUM = re.compile(r"\d+")
+INVALID = "invalid:"
 
 
 def normalise(url: str) -> str:
@@ -32,9 +33,14 @@ def normalise(url: str) -> str:
         return ""
     if "://" not in u:
         u = "http://" + u
-    p = urlsplit(u)
-    host = (p.hostname or "").lower()
-    port = p.port
+    try:
+        p = urlsplit(u)
+        host = (p.hostname or "").lower()
+        port = p.port
+    except ValueError:  # e.g. "https://www.x.it:asst-rhodense.it/": an invalid URL is a finding (C2), not noise
+        return INVALID + u
+    if not host:
+        return INVALID + u
     netloc = host if port in (None, 80 if p.scheme.lower() == "http" else 443) else f"{host}:{port}"
     return urlunsplit((p.scheme.lower(), netloc, p.path or "/", p.query, ""))
 
@@ -47,6 +53,8 @@ def url_model(url: str) -> str:
     n = normalise(url)
     if not n:
         return ""
+    if n.startswith(INVALID):
+        return "invalid-url"
     p = urlsplit(n)
     path = RX_NUM.sub("{n}", RX_HEX.sub("{id}", RX_UUID.sub("{id}", p.path)))
     q = "&".join(f"{k}={{v}}" for k in sorted({k for k, _ in parse_qsl(p.query, keep_blank_values=True)}))
@@ -77,7 +85,8 @@ def run(level0: Path, pvl: Path, out: Path, threads: int = 2, memory: str = "4GB
         while rows := cur.fetchmany(50_000):
             for link, n in rows:
                 u = normalise(link)
-                w.writerow([u, url_model(u), (urlsplit(u).hostname or "") if u else "", n])
+                valid = bool(u) and not u.startswith(INVALID)
+                w.writerow([u, url_model(u), (urlsplit(u).hostname or "") if valid else "", n])
     c.execute(f"""CREATE TABLE d AS SELECT url, any_value(model) model, any_value(host) host, sum(cigs::BIGINT) cigs
       FROM read_csv('{tmpcsv}', header=true, all_varchar=true) GROUP BY url""")
     tmpcsv.unlink()
@@ -91,7 +100,9 @@ def run(level0: Path, pvl: Path, out: Path, threads: int = 2, memory: str = "4GB
     top = c.execute("""WITH m AS (SELECT model, sum(cigs) n FROM d WHERE url <> '' GROUP BY 1),
         r AS (SELECT n, sum(n) OVER (ORDER BY n DESC ROWS UNBOUNDED PRECEDING) acc, sum(n) OVER () t FROM m)
       SELECT count(*) FILTER (WHERE acc - n < t * 0.5), count(*) FILTER (WHERE acc - n < t * 0.9) FROM r""").fetchone()
+    inv = c.execute("SELECT count(*), coalesce(sum(cigs), 0) FROM d WHERE model = 'invalid-url'").fetchone()
     s = {"schema": "visibilita-pa.pvl.dedup/0.1", "cigs_with_link": tot[0], "distinct_urls": tot[1],
+         "invalid_urls": inv[0], "cigs_with_invalid_url": inv[1],
          "url_models": tot[2], "hosts": tot[3],
          "models_covering_50pct_cigs": top[0], "models_covering_90pct_cigs": top[1]}
     (out / "summary.json").write_text(json.dumps(s, indent=1), encoding="utf-8")

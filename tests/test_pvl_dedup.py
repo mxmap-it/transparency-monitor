@@ -30,3 +30,11 @@ def test_modello_di_url():
     assert u == "https://p.example/doc/{id}/view"
     # host diversi = modelli diversi, anche con lo stesso percorso
     assert url_model("https://a.example/gara/1") != url_model("https://b.example/gara/1")
+
+
+def test_url_malformati_sono_un_esito():
+    # dato reale: «porta» che è un dominio. Non va scartato: è un URL non valido (C2)
+    n = normalise("https://www.x.it:asst-rhodense.it/bandi")
+    assert n.startswith("invalid:")
+    assert url_model("https://www.x.it:asst-rhodense.it/bandi") == "invalid-url"
+    assert url_model("http://") == "invalid-url"
