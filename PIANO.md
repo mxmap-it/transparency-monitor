@@ -1,5 +1,7 @@
 # Piano di lavoro (5/11/2026)
 
+> **5/11 sera:** la tabella delle fasi del §1 è superata da [`ROADMAP.md`](ROADMAP.md) (R0-R9); restano validi §0 e §2-§5. Le direttive nuove sono in [`SPECIFICA.md`](SPECIFICA.md) 1.0.
+
 Piano operativo per la prossima sessione, che lavorerà su questo repository. Architettura, alternative e
 motivazioni sono in [`ANALISI-ARCHITETTURA.md`](ANALISI-ARCHITETTURA.md), bozza 0.3. Lo stato corrente è in
 [`STATE.md`](STATE.md). Le decisioni sono di Fabio: chi lavora propone e non decide perimetro, metodo o

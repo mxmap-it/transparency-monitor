@@ -48,3 +48,17 @@
   classificato irraggiungibile; 15 enti «TCP accettato, nessuna risposta» da rimisurare da origine residenziale.
 - Commento su #61 con i numeri del pilota: **non fatto**, in attesa del via di Fabio (comunicazione).
 - **Prossimo passo:** piano di dettaglio F0b-F0f proposto a Fabio, in attesa del via.
+
+## PUNTO DI RIPRESA 5/11/2026 sera — direttive recepite, SPECIFICA 1.0 + ROADMAP
+- Direttive di Fabio (5/11 sera) scritte in **SPECIFICA.md 1.0**: codice in inglese; feed open data
+  versionati (runs immutabili, manifest, schemi semver, serie longitudinali); **prima le dashboard con dati
+  dummy** da rivedere con Fabio; caratteristiche C1-C9 del link PVL con norme; pipeline PVL a livelli 0-3
+  (livello 0 dal mirror: CIG senza link = prima irregolarità); origini Tor/VPNGate + verifica blacklist;
+  base dati at_map per ente; vigilanza proattiva con ri-notifica mensile; articoli generati.
+- **ROADMAP.md** nuova (R0-R9) sostituisce PIANO §1. Prossimo passo: **R0** (R0.1 difetti pilota ⛔ regola
+  home-TLS, R0.2 ritmo per IP, R0.4 blacklist, R0.5 pacchetti inglesi, R0.6 schemi, R0.7 repo dati ⛔ nome).
+- **R0.3 fatta**: deploy key `~/.ssh/id_ed25519_visibilita` sul server, scrittura su GitHub; sul server
+  `origin` = git@github-visibilita:… (alias in ~/.ssh/config), push/pull verificati. Il remote `server` del
+  portatile resta come ripiego.
+- Gate aperti per Fabio: regola home-TLS; nome repo dati; revisione dashboard dummy (R1.4); prove da
+  Tor/VPNGate (conferma); flusso articoli; commento #61.

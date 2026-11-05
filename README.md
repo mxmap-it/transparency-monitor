@@ -13,8 +13,8 @@ dati CC BY 4.0 ([`LICENSE-DATI`](LICENSE-DATI)).
 **Per chi riprende il lavoro (persona o agente):** leggi in quest'ordine [`STATE.md`](STATE.md) (punto di
 ripresa), [`PIANO.md`](PIANO.md) (piano di lavoro), [`ANALISI-ARCHITETTURA.md`](ANALISI-ARCHITETTURA.md)
 (architettura e decisioni, bozza 0.3), [`DIAGNOSI-BETA.md`](DIAGNOSI-BETA.md) (errori della beta e correzioni),
-[`METODO.md`](METODO.md), [`SPECIFICA.md`](SPECIFICA.md) (0.3, impianto precedente R1/R2/R3, superato nel taglio
-dei progetti dall'analisi). La conversazione di lavoro da cui nasce tutto è in [`sessioni/`](sessioni/).
+[`METODO.md`](METODO.md), [`SPECIFICA.md`](SPECIFICA.md) (1.0, direttive del 5/11) e [`ROADMAP.md`](ROADMAP.md) (la 0.3 è nella storia git).
+La conversazione di lavoro da cui nasce tutto è in [`sessioni/`](sessioni/).
 
 ## Gli obiettivi
 

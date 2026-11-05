@@ -1,0 +1,92 @@
+# Roadmap di dettaglio (5/11/2026)
+
+Attua la [`SPECIFICA.md`](SPECIFICA.md) 1.0. Sostituisce la tabella delle fasi di PIANO.md §1 (F0a è chiusa,
+v. DIAGNOSI-BETA.md §Pilota). Ordine pensato per le dipendenze; ogni tappa si chiude con test verdi, STATE.md
+aggiornato, commit e push. ⛔ = gate: serve una decisione o una revisione di Fabio prima di proseguire.
+
+## R0 — Fondamenta (ex F0b-F0f, allargata)
+
+| # | compito | dettaglio | si chiude quando |
+|---|---|---|---|
+| R0.1 | difetti del pilota | ricerca interna valutata solo su pagine accettate; regola per «home: TLS» ⛔ (irraggiungibile o tls invalido?); test su fixture per entrambi | test verdi; §Pilota aggiornata |
+| R0.2 | ritmo per IP nel nucleo | `core/pacing.py` unico (cache DNS, chiave IP o /64, ≥ 5 s, un filo per IP, attesa su 429/509, budget per host/giorno); censimento, diagnosi e giro lo usano | test con resolver finto: due host sullo stesso IP serializzati |
+| R0.3 | GitHub dal server | deploy key ed25519 dedicata sul server, push/pull diretti con origin; il remote `server` del portatile resta come ripiego | `git pull && git push` dal server senza il portatile |
+| R0.4 | verifica blacklist | rimisura dei 15 «TCP accettato, nessuna risposta» (Boxxapps) e dei 509 Spaggiari da portatile e da Tor; confronto con il server | esito scritto in DIAGNOSI-BETA.md: l'IP del server è/non è in lista nera, per quali hoster |
+| R0.5 | pacchetti in inglese | nuova struttura `core/`, `registry/`, `campaigns/`, `dashboards/`, `products/{pvl,at,robots}/`, `reindexer/`; migrazione modulo per modulo con rinomina all'inglese (identificatori compresi), shim temporanei, commit piccoli; test AST dei confini (es. `core` non importa `products`) | 40+ test verdi; test dei confini attivo; niente nomi italiani nei moduli migrati |
+| R0.6 | schemi e contratti | `schemas/` in inglese: `entity`, `site`, `url_to_measure`, `measurement`, `outcome`, `case`, `notice`, `run_export`, `perimeter`, `proxy_log` (ultimi due bozza fino a R8); validatore; versioni 0.x | export del pilota valido contro `run_export` 0.1 |
+| R0.7 | repo dati | repo `…-dati` (nome ⛔), layout §1 della specifica (`runs/`, `schemas/`, `series/`, `changes/`, `LATEST`), `scripts/publish.sh` manuale; primo contenuto: il run del pilota | pilota pubblicato nel repo dati con manifest sha256 |
+
+## R1 — Dashboard esterne con dati dummy ⛔ (revisione con Fabio prima di ogni pipeline)
+
+| # | compito | dettaglio |
+|---|---|---|
+| R1.1 | generatore dati finti | `tools/make_dummy_data.py`: un run sintetico con distribuzioni realistiche dal pilota (esiti, hoster, regioni, categorie) |
+| R1.2 | generatore sito | `dashboards/`: statico, nessun backend; build da `runs/<id>/` |
+| R1.3 | le 7 pagine | panoramica; **pagina ente**; pagina RUP (bozza non pubblica); piattaforma/hoster; violazione; registro cambiamenti + trend; articoli (2 esempi finti) |
+| R1.4 | revisione ⛔ | giro di revisione con Fabio su grafica, contenuti, naming; si itera finché approvate |
+
+Si chiude quando: Fabio approva le pagine. Da qui in poi le pipeline riempiono pagine già decise.
+
+## R2 — PVL livello 0: norma e mirror (senza rete)
+
+| # | compito | dettaglio |
+|---|---|---|
+| R2.1 | scheda normativa completa | scaricare e verificare **del. ANAC 529/2025** e **artt. 83-85** (oggi [R]); aggiornare la scheda in analisi-spesa-ict; tabella C1-C9 definitiva con [V] |
+| R2.2 | perimetro esatto dell'obbligo | dal mirror: procedure dal 1/1/2024 per tipo di scheda, finestra di obbligo per CIG (C7), schede senza campo link (R30) separate |
+| R2.3 | irregolarità di primo livello | CIG che dovevano avere il link e non lo hanno: regole di riconciliazione PVL↔BDNCP documentate e rieseguibili; conteggi per scheda/anno/ente/regione; lista esplicita dei non decidibili dal mirror |
+| R2.4 | feed `pvl-level0` | primo feed versionato nel repo dati; numeri nelle pagine ente/violazione (ancora non pubbliche) |
+
+Si chiude quando: i conteggi del livello 0 sono rieseguibili e quadrano con `pvl_copertura`; ⛔ Fabio valida
+il metodo di riconciliazione prima di qualunque uso esterno.
+
+## R3 — PVL livello 1: raggiungibilità multi-origine
+
+| # | compito | dettaglio |
+|---|---|---|
+| R3.1 | dedup | per URL esatto e per modello di URL di piattaforma (2,43 M link → molti meno URL distinti); censimento mensile |
+| R3.2 | origini Tor/VPNGate | `core/origins.py`: exit Tor per paese, VPNGate, `origin_id` su ogni misura, rotazione, stesso ritmo per IP da ogni origine; prove solo da origini controllate |
+| R3.3 | scanner C2-C4 | DNS/TLS/HTTP, login/CAPTCHA/WAF, soft-404, stabilità (redirect e cambi fra run); riuso sonde 1.2.0 migrate in `core/probes/` |
+| R3.4 | primo giro PVL | su un campione stratificato ⛔ (dimensione decisa da Fabio), poi sull'universo deduplicato |
+
+Si chiude quando: giro campione confermato (2 passaggi ≥ 60 min), feed `pvl-level1`, pagine piattaforma con dati veri.
+
+## R4 — AT: censimento risorse, tre accessi, pagina ente
+
+| # | compito | dettaglio |
+|---|---|---|
+| R4.1 | `at_map` | per ente: siti, sezioni AT (dominio/sottodominio/terzo), host dei PDF di bandi/affidamenti incrociati con i domini PVL, fonti multiple (AT, albo [solo rilevazione], e-procurement, portale regionale) |
+| R4.2 | tre accessi | dalla home (link, DOM renderizzato), dalla ricerca interna, dagli URL diretti; Playwright in massa + Chrome reale anti-scraping sui respinti |
+| R4.3 | tassonomia | `core/outcomes/`: esito per risorsa × origine × client, deterministico, con prove e norma; porting di `diagnosi/esito.py` |
+| R4.4 | origine residenziale | attività pianificata sul computer di Fabio (01-06, lista firmata, sha256, no TLS) per ciò che dal server e da Tor resta inaccessibile |
+| R4.5 | giro AT + diff | giro completo ⛔ (via di Fabio, ~30.700 enti), pagina ente con dati veri, `changes/` fra run |
+
+## R5 — PVL livelli 2-3: qualità e indicizzazione
+
+R5.1 classificatore «porta all'atto?» (regole: CIG/oggetto in pagina, PDF; LLM sul residuo; campione umano con
+tasso d'errore dichiarato) · R5.2 documenti presenti/completi (All. 1 per gli AD), sha256+WARC · R5.3
+indicizzabilità (robots/meta/header) e **indicizzazione effettiva** (metodo da ANALISI §5.4) · R5.4 feed
+`pvl-level2/3` e pagine violazione complete.
+
+## R6 — Vigilanza proattiva (ciclo mensile) ⛔ testi approvati da Fabio
+
+R6.1 casi (violazione persistente: ≥ 3 misure in giorni diversi, origini concordi) · R6.2 due PEC per ente per
+ciclo preparate (PVL; AT), RUP tramite l'ente; **invia solo Fabio** · R6.3 registro invii/risposte; alla
+scansione successiva: migliorati → archivio con merito in pagina; invariati → **ri-notifica mensile** che cita
+la precedente · R6.4 rendiconto ANAC per ciclo · R6.5 metriche del ciclo (tasso di correzione per ente,
+categoria, hoster).
+
+## R7 — Articoli generati
+
+R7.1 template «top hoster PVL invalide», «hoster AT che sbloccherebbero N enti in un colpo» (motori, IA, IP
+datacenter, UA automatici), «violazioni del mese» · R7.2 generazione da `runs/`, ogni numero linka la misura ·
+R7.3 flusso di approvazione ⛔ (nessuna pubblicazione automatica).
+
+## R8 — Re-indicizzatore (pilota) e R9 — Robots Italia → UE
+
+Come PIANO.md §2 e F4/F5: partono dopo R4; R8 richiede dominio e server dedicati ⛔; R9 riusa `at_map` e il
+profilo robots su tutta la PA, poi i paesi UE pilota.
+
+## Sequenza e parallelismi
+
+R0 → R1 (⛔ revisione) → R2 (in parallelo a R1 dopo R0) → R3 → R4 → R5 → R6 (⛔) → R7; R8/R9 a valle di R4.
+Il lavoro di codice da qui in avanti nasce in inglese (specifica §0).
