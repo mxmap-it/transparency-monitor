@@ -43,7 +43,7 @@ il metodo di riconciliazione prima di qualunque uso esterno.
 
 | # | compito | dettaglio |
 |---|---|---|
-| R3.1 | dedup | per URL esatto e per modello di URL di piattaforma (2,43 M link → molti meno URL distinti); censimento mensile |
+| R3.1 | dedup **[fatto 6/11: 790.436 URL, 38.877 host, 107.413 modelli; 995 modelli = 50% dei CIG; esiti/pvl-dedup/2026-11-05]** | per URL esatto e per modello di URL di piattaforma; censimento mensile; ⛔ regola di campionamento per modello sugli host grandi e regola «C5 statica» (63.885 CIG con lo stesso link alla dashboard ANAC) da validare |
 | R3.2 | origini Tor/VPNGate | `core/origins.py`: exit Tor per paese, VPNGate, `origin_id` su ogni misura, rotazione, stesso ritmo per IP da ogni origine; prove solo da origini controllate |
 | R3.3 | scanner C2-C4 | DNS/TLS/HTTP, login/CAPTCHA/WAF, soft-404, stabilità (redirect e cambi fra run); riuso sonde 1.2.0 migrate in `core/probes/` |
 | R3.4 | primo giro PVL | su un campione stratificato ⛔ (dimensione decisa da Fabio), poi sull'universo deduplicato |

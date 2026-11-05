@@ -130,3 +130,9 @@
   Rapporto: `esiti/pvl-level0/2026-11-05/RAPPORTO.md`. Dati per ente/CIG solo sul server
   (`lavoro/pvl-level0/`). ⛔ Fabio: validare R1-R8 prima di pubblicare in transparency-monitor.
 - 59 test verdi sul server. GitHub ha dato errori 500 intermittenti sui push (ripetuti fino al successo).
+- **R3.1 fatta**: `products/pvl/dedup.py` + test. 2.228.449 CIG con link → 790.436 URL, 38.877 host,
+  107.413 modelli (995 = 50% dei CIG); 477 URL malformati (2.981 CIG, esito C2). **Scoperta: 63.885 CIG con lo
+  stesso link alla dashboard generica di ANAC** (+ segnaposto `?cig=CODICECIG`): proposta regola «C5 statica»
+  (URL condiviso da gare diverse) ⛔ da validare. Rapporto: `esiti/pvl-dedup/2026-11-05/RAPPORTO.md`.
+  Host grandi (asmecomm ~43 h a 5 s/URL) → serve campionamento per modello, da scrivere in METODO prima dell'uso.
+- **Prossimo passo tecnico (R3.2-R3.3)**: origini (bloccato su Tor/VPNGate: niente sudo) e scanner C2-C4 sul nucleo.
