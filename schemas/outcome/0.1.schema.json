@@ -1,0 +1,12 @@
+{"$id": "outcome/0.1", "title": "Esito classificato (deterministico) di una misura", "type": "object",
+ "required": ["esito", "versione"],
+ "properties": {
+  "esito": {"type": "string", "enum": ["accessibile", "irraggiungibile", "tls invalido", "accesso negato a tutti i client",
+            "bloccato da WAF/anti-bot", "bloccato da robots.txt", "noindex", "sezione non individuata",
+            "url non valido", "limite di traffico", "errore dello strumento"]},
+  "versione": {"type": "string", "description": "versione del metodo (METODO.md, Registro delle revisioni)"},
+  "dettaglio": {"type": "string"}, "meccanismo": {"type": "string"},
+  "segnali": {"type": "array", "items": {"type": "string"}},
+  "via_browser_normale": {"type": "string", "enum": ["", "accessibile", "bloccato", "CAPTCHA"]},
+  "accettati": {"type": "object"}, "firme": {"type": "array", "items": {"type": "string"}}
+ }}

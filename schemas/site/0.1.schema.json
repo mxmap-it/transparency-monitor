@@ -1,0 +1,12 @@
+{"$id": "site/0.1", "title": "Sito o risorsa web di un ente", "type": "object",
+ "required": ["site_id", "entity_id", "host"],
+ "properties": {
+  "site_id": {"type": "string", "description": "host normalizzato (minuscolo, senza porta standard)"},
+  "entity_id": {"type": "string"},
+  "host": {"type": "string"},
+  "kind": {"type": "string", "enum": ["institutional_site", "at_section", "at_subsection", "doc_host",
+           "procurement_platform", "regional_portal", "albo", "other"]},
+  "relation": {"type": "string", "enum": ["same_domain", "subdomain", "third_party", ""]},
+  "platform": {"type": "string", "description": "famiglia di piattaforma (Halley, urbi, trasparenza-pa.net, ...)"},
+  "first_seen": {"type": "string"}, "last_seen": {"type": "string"}
+ }}

@@ -1,0 +1,11 @@
+{"$id": "measurement/0.1", "title": "Misura grezza di un URL da un'origine con più client", "type": "object",
+ "required": ["url_id", "entity_id", "run_id", "origin_id", "ts", "method_version"],
+ "properties": {
+  "url_id": {"type": "string"}, "entity_id": {"type": "string"}, "run_id": {"type": "string"},
+  "origin_id": {"type": "string", "description": "server | tor-<exit> | vpngate-<id> | fabio-browser"},
+  "ts": {"type": "string"}, "method_version": {"type": "string"},
+  "dns": {"type": "object"}, "tcp": {"type": "object"}, "tls": {"type": "object"}, "robots": {"type": "object"},
+  "clients": {"type": "object", "description": "per client (declared_bot, browser_ua, playwright, real_chrome): status, redirect, errori, sha256, traccia"},
+  "evidence": {"type": "array", "items": {"type": "object", "required": ["sha256"],
+   "properties": {"sha256": {"type": "string"}, "kind": {"type": "string"}, "path": {"type": "string"}}}}
+ }}

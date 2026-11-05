@@ -1,0 +1,1 @@
+{"$id": "case/0.1", "title": "BOZZA (si consolida in R6/R8): case", "type": "object", "required": [], "properties": {}, "description": "Bozza dichiarata: lo schema si definisce quando il contratto entra in uso (case/notice in R6, perimeter/proxy_log in R8). Tenere la bozza evita import impliciti senza contratto."}

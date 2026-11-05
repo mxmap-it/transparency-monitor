@@ -1,0 +1,12 @@
+{"$id": "entity/0.1", "title": "Ente (anagrafica minima del registro)", "type": "object",
+ "required": ["entity_id", "name"],
+ "properties": {
+  "entity_id": {"type": "string", "description": "codice fiscale dell'ente (chiave stabile)"},
+  "name": {"type": "string"},
+  "ipa_code": {"type": "string"},
+  "category": {"type": "string", "description": "categoria IndicePA o natura giuridica ANAC"},
+  "region": {"type": "string"},
+  "istat_municipality": {"type": "string"},
+  "pec": {"type": "string"},
+  "sites": {"type": "array", "items": {"type": "string", "description": "site_id"}}
+ }}

@@ -1,0 +1,19 @@
+{"$id": "at_map/0.1", "title": "Mappa delle risorse Amministrazione trasparente di un ente (SPECIFICA §5.2)", "type": "object",
+ "required": ["entity_id", "resources"],
+ "properties": {
+  "entity_id": {"type": "string"},
+  "updated": {"type": "string"},
+  "resources": {"type": "array", "items": {"type": "object",
+   "required": ["resource_id", "kind", "host"],
+   "properties": {
+    "resource_id": {"type": "string"},
+    "kind": {"type": "string", "enum": ["institutional_site", "at_section", "at_subsection", "doc_host",
+             "procurement_platform", "regional_portal", "albo"]},
+    "host": {"type": "string"}, "url": {"type": "string"},
+    "relation": {"type": "string", "enum": ["same_domain", "subdomain", "third_party", ""]},
+    "discovered_via": {"type": "string", "enum": ["home_link", "internal_search", "anac_l190", "pvl_link", "redirect", "manual"]},
+    "platform": {"type": "string"},
+    "subsection": {"type": "string", "description": "es. bandi-di-gara-e-contratti (Allegato A)"},
+    "first_seen": {"type": "string"}, "last_seen": {"type": "string"}
+   }}}
+ }}

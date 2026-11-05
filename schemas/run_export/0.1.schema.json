@@ -1,0 +1,8 @@
+{"$id": "run_export/0.1", "title": "Riepilogo di un giro AT (oggi visibilita-pa.at.riepilogo/1)", "type": "object",
+ "required": ["schema", "run", "metodo", "generato", "enti", "esiti"],
+ "properties": {
+  "schema": {"type": "string"}, "run": {"type": "string"}, "metodo": {"type": "string"},
+  "generato": {"type": "string"}, "enti": {"type": "integer"},
+  "esiti": {"type": "object"}, "conferma": {"type": "object"},
+  "via_browser_normale": {"type": "object"}, "meccanismi": {"type": "object"}
+ }}

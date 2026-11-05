@@ -1,0 +1,12 @@
+{"$id": "url_to_measure/0.1", "title": "URL in coda di misura", "type": "object",
+ "required": ["url_id", "url", "entity_id", "product"],
+ "properties": {
+  "url_id": {"type": "string", "description": "sha256 dell'URL normalizzato"},
+  "url": {"type": "string"},
+  "entity_id": {"type": "string"},
+  "cig": {"type": "string", "description": "solo per il prodotto pvl"},
+  "product": {"type": "string", "enum": ["pvl", "at", "robots"]},
+  "source": {"type": "string", "description": "provenienza (bdncp-notice, anac-l190, home-link, search, pvl-link, redirect)"},
+  "obligation_window": {"type": "object", "properties": {"from": {"type": "string"}, "to": {"type": "string"}},
+   "description": "finestra di obbligo (C7); fuori finestra la misura è solo un dato"}
+ }}

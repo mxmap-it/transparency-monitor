@@ -1,0 +1,14 @@
+{"$id": "run_manifest/0.1", "title": "Manifest di un run pubblicato in transparency-monitor (immutabile)", "type": "object",
+ "required": ["schema", "run_id", "generated", "method_version", "files", "license"],
+ "properties": {
+  "schema": {"const": "transparency-monitor.run-manifest/0.1"},
+  "run_id": {"type": "string"}, "generated": {"type": "string"}, "published": {"type": "string"},
+  "method_version": {"type": "string"},
+  "code": {"type": "object", "required": ["repo", "commit"],
+   "properties": {"repo": {"type": "string"}, "commit": {"type": "string"}, "note": {"type": "string"}}},
+  "entities": {"type": "integer"},
+  "files": {"type": "object"},
+  "immutable": {"const": true},
+  "license": {"const": "CC BY 4.0"},
+  "notes": {"type": "string"}
+ }}
