@@ -28,3 +28,4 @@ urllib3==2.8.0
 websocket-client==1.9.2
 websockets==17.4
 wsproto==1.3.2
+duckdb==2.0.0
