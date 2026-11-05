@@ -106,3 +106,20 @@
   violazioni, cambiamenti, articoli, metodo da METODO.md, RUP non pubblica). **Anteprima pubblicata per
   la revisione di Fabio (R1.4 ⛔)**: https://claude.ai/artifact/KTyfX9JakVxiqCgbVBHnBK
 - 56 test verdi sul server. Prossimi: revisione dashboard con Fabio; migrazione moduli (R0.5); R2.
+
+## 6/11 — Fabio in giro, «procedi con tutto» (modello Opus)
+- **Promemoria**: quando Fabio è al computer, ricordargli la revisione delle dashboard dummy (R1.4 ⛔):
+  https://claude.ai/artifact/KTyfX9JakVxiqCgbVBHnBK (anche nella memoria di Claude).
+- **R0.5 fatta (spostamento)**: tutti i moduli nei percorsi inglesi con `git mv` (core/common, core/probes/{basic,
+  extended,checks,locate}, core/{taxonomy,platforms,robots}, registry/sources_it, products/at/{measure,outcome,
+  export_beta,run,census_beta,pec_beta}); alias nei vecchi percorsi (`python -m visibilita_pa.profili.at.giro`
+  funziona ancora); debiti dei confini pagati; test che vieta di importare gli alias. **R0.5b**: nomi inglesi
+  in core/common e in tutti i chiamanti, alias italiani dichiarati. Restano in italiano per scelta (SPECIFICA
+  §0): nomi interni della 1.2.x, chiavi dei dati pubblicati, etichette della tassonomia. 57 test verdi.
+- **R0.4b bloccata**: Tor non è installato sul server e l'account non ha sudo. ⛔ Fabio: `sudo apt install tor`,
+  oppure il via a scaricare il Tor Expert Bundle ufficiale (torproject.org, firma verificata) nella home.
+- **R2.1 fatta**: `normativa/PVL.md` + `normativa/prove/` (sha256). **Correzione**: la del. ANAC 529/2025 non
+  riguarda il link (è un CIG mai pubblicato, Telese Terme → nuova caratteristica C1-bis); «pubblicità solo
+  apparente» è di dsgaonline. Base primaria del link: **art. 85 c.4** (accessibilità fino all'esecuzione) +
+  art. 50 c.8-9 per il sotto soglia. Righe [I] (C2, C5, C8, C1 per gli AD) da validare con un giurista ⛔.
+  SPECIFICA §3.1, ROADMAP, ANALISI A6 corrette.

@@ -108,23 +108,22 @@ ciascuna):
 
 | # | caratteristica | norma | misura |
 |---|---|---|---|
-| C1 | il campo `documenti_di_gara_link` **esiste** nell'avviso | art. 88 c.1; art. 27 c.3; del. 263 art. 6.2; del. 264 All. 1 | dal mirror BDNCP/PVL, senza rete (livello 0) |
-| C2 | l'URL è **valido, https, pubblico**: niente credenziali, login, registrazione, CAPTCHA | del. 263 art. 6.2 («rendono accessibili»); del. 529/2025 [R] | sintassi + scansione |
+| C1 | il campo `documenti_di_gara_link` **esiste** nell'avviso | art. 85 c.4 (art. 50 c.8-9 sotto soglia; AD [I]); art. 88 c.1; del. 263 art. 6.2; del. 264 All. 1 | dal mirror BDNCP/PVL, senza rete (livello 0) |
+| C1-bis | la **procedura è pubblicata** in BDNCP (CIG perfezionato) | art. 27 c.1-2; artt. 84-85; precedente **del. ANAC 529/2025** (CIG non perfezionato, Telese Terme) [V] | dal mirror (CIG senza pubblicazione) |
+| C2 | l'URL è **valido, https, pubblico**: niente credenziali, login, registrazione, CAPTCHA | **art. 85 c.4** (art. 50 c.8-9 sotto soglia); del. 263 art. 6.2 [V]; «senza credenziali» [I]; https buona pratica, non obbligo | sintassi + scansione |
 | C3 | è **raggiungibile**: DNS, TLS, HTTP 200 reale (non soft-404) | art. 27 c.3 («costantemente accessibile attraverso il collegamento») | scansione multi-origine |
-| C4 | è **stabile nel tempo** (permalink) | art. 27 c.3 («costantemente»); del. 529/2025 [R] | stesso URL rimisurato ogni mese; redirect e cambi registrati |
-| C5 | porta **all'atto della specifica procedura**, non a una home o a un elenco generico (altrimenti pubblicità «solo apparente») | del. 529/2025 [R]; art. 88 c.1 | classificatore: regole (CIG/oggetto in pagina, PDF presenti) + LLM sul residuo + campione umano |
+| C4 | è **stabile nel tempo** (permalink) | art. 85 c.4 («disponibilità fino a…»); art. 27 c.3 [V]; «permalink» [I] | stesso URL rimisurato ogni mese; redirect e cambi registrati |
+| C5 | porta **all'atto della specifica procedura**, non a una home o a un elenco generico | art. 85 c.4 (documenti accessibili «attraverso il collegamento») **[I]**; art. 88 c.1. «Pubblicità solo apparente» è di dsgaonline [R], NON della del. 529 | classificatore: regole (CIG/oggetto in pagina, PDF presenti) + LLM sul residuo + campione umano |
 | C6 | i **documenti ci sono e sono completi** (per gli AD: gli atti dell'All. 1, delibera a contrarre compresa) | art. 88 c.1; del. 264 All. 1; d.lgs. 33/2013 art. 6 | documenti scaricabili; sha256 e WARC |
-| C7 | resta disponibile **fino al completamento della procedura e all'esecuzione del contratto** (e 5 anni ex art. 8 c.3 d.lgs. 33/2013) | del. 263 art. 6.2 | finestra di obbligo per CIG; fuori finestra = dato, non violazione |
+| C7 | resta disponibile **fino al completamento della procedura e all'esecuzione del contratto** (e 5 anni ex art. 8 c.3 d.lgs. 33/2013) | **art. 85 c.4** [V]; del. 263 art. 6.2 [V] | finestra di obbligo per CIG; fuori finestra = dato, non violazione |
 | C8 | la pagina è **indicizzabile** (robots, meta, X-Robots-Tag) e, come esito, **indicizzata** | art. 9 d.lgs. 33/2013 (sezioni AT); per la PVL è **indicatore** finché la qualificazione non è verificata | profilo robots + verifica di indicizzazione effettiva |
 | C9 | gli **effetti legali decorrono dalla pubblicazione in BDNCP**: un link rotto mina la decorrenza | art. 27 c.1-2 | derivata da C1-C7 per CIG con le date |
 
-Compiti normativi aperti (livello 0): scaricare e verificare la **del. ANAC 529/2025** e gli **artt. 83-85**
-citati da dsgaonline (14/2/2026, <https://dsgaonline.it/2026/02/14/pubblicita-legale-bdncp-link-anac-form-scuole/>),
-oggi [R]; aggiornare la scheda normativa in analisi-spesa-ict.
+**Verifica del 6/11 (R2.1):** base di ogni riga, livelli [V]/[I]/[R] e prove in [`normativa/PVL.md`](normativa/PVL.md). La del. ANAC 529/2025 **non** parla del link: è un caso di CIG mai pubblicato (C1-bis); la norma primaria sul link è l'**art. 85 c.4** (e art. 50 c.8-9 per il sotto soglia). Le righe [I] vanno validate da un giurista prima delle PEC.
 
 ### 3.2 Pipeline a livelli (dal mirror alla scansione)
 
-- **Livello 0 — dal mirror ANAC, senza rete** (`analisi-spesa-ict`, `lavoro/pvl/*.csv` + mirror BDNCP):
+- **Livello 0 — dal mirror ANAC, senza rete** (`analisi-spesa-ict`, `lavoro/pvl/*.csv` + mirror BDNCP): **due** irregolarità: C1-bis (procedura con CIG mai pubblicata, il caso della del. 529) e C1 (link assente);
   perimetro esatto dell'obbligo (procedure dal 1/1/2024, per tipo di scheda); **prima irregolarità: i CIG che
   dovevano avere il link e non lo hanno** (campo vuoto, o procedura senza avviso PVL), con la riserva R30 per
   le schede senza campo. Base esistente: 2.786.223 CIG con avviso PVL, 174.834 non riconciliati in BDNCP 2024
