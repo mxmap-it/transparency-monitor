@@ -23,6 +23,16 @@
 - Mai `git stash -u` o `git clean` sul server. Mai il giro completo senza il via di Fabio.
 - Nessuna PEC, nessuna comunicazione a terzi.
 
+## PUNTO DI RIPRESA 5/11/2026 (cambio di sessione Claude Code)
+- Repo rinominato in **mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente**, ancora privato. Il clone locale
+  resta in `C:/Users/admin/Claude/visibilita-pa`, quello sul server in `~/visibilita-pa`.
+- Documenti da leggere: `README.md` per gli obiettivi 1-4; `PIANO.md` per fasi F0-F5, requisiti del proxy e
+  scambio dati; `ANALISI-ARCHITETTURA.md` 0.3; conversazione in
+  `sessioni/2026-11-03_05-robots-pvl-trasparenza.md`.
+- **Prossimo passo: F0a.** Il pilota 1.2.0 è finito sul server il 4/11 alle 18:41 UTC e va confrontato con la
+  beta (comandi qui sotto); poi F0b-f.
+- Decisioni aperte: `PIANO.md` §5.
+
 ## PUNTO DI RIPRESA (4/11/2026 ~17:12 UTC, portatile in spegnimento)
 - **Fatto:** bootstrap repo; diagnosi su 223 enti (`DIAGNOSI-BETA.md`, `diagnosi/`); metodo 1.2.0; `scripts/giro.sh` + `scripts/sorvegliante.sh`; test (40, senza rete, con invarianza su 22 fixture); commenti su #61 e #64.
 - **In corso sul server (indipendente dalla sessione):** pilota `RUN=2026-11-pilota` su `lavoro/pilota/enti.json` (223 enti), avviato con `setsid nohup scripts/giro.sh` (via `scripts/sorvegliante.sh`). Log `~/visibilita-pa/log/giro-2026-11-pilota.log`. Stato `lavoro/trasparenza/stato.sqlite` (tabella `misure`, giro 1 e 2). Watchdog: cron `*/30 * * * * ~/visibilita-pa/scripts/sorvegliante.sh 2026-11-pilota ~/visibilita-pa/lavoro/pilota/enti.json` (esce subito se in corso o finito). Il giro 2 di conferma parte ≥ 60 min dopo il giro 1; a fine giro `lavoro/giro-2026-11-pilota.finito` ed esiti in `pubblica/giri/2026-11-pilota/{enti.csv,riepilogo.json}`.
