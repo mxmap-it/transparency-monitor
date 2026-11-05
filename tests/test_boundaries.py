@@ -26,6 +26,12 @@ ALLOWED = {
 # debiti di migrazione dichiarati: (modulo, import) -> motivo
 EXCEPTIONS = {
     ("core/pacing.py", "visibilita_pa.nucleo.comune"): "INTERVALLO_HOST resta in comune finché comune non migra in core",
+    # dipendenza invertita ereditata dalla beta: il parser robots sta in profili/ ma è del nucleo;
+    # si risolve spostandolo in core (R0.5), non allargando la regola
+    ("nucleo/sonde/sonda.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
+    ("nucleo/sonde/misura.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
+    ("nucleo/diagnosi/tassonomia.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
+    ("nucleo/export/esporta.py", "visibilita_pa.profili.at"): "export della beta accoppiato al profilo at: migra in products/at",
 }
 
 
