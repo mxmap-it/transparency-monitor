@@ -108,7 +108,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
     piv = ("count(*) cigs, " + ", ".join(
         f"count(*) FILTER (WHERE outcome = '{o}') {o}" for o in OUTCOMES))
     csv("by_procedure.csv", f"SELECT procedure, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC")
-    csv("by_month.csv", f"SELECT strftime(published, '%Y-%m') month, {piv} FROM u GROUP BY 1 ORDER BY 1")
+    csv("by_month.csv", f"SELECT strftime(published, '%Y-%m') pub_month, {piv} FROM u GROUP BY 1 ORDER BY 1")
     csv("by_amount.csv", f"""SELECT CASE WHEN amount IS NULL THEN 'n.d.' WHEN amount < 5000 THEN 'a <5k'
         WHEN amount < 40000 THEN 'b 5-40k' WHEN amount < 140000 THEN 'c 40-140k' WHEN amount < 221000 THEN 'd 140-221k'
         WHEN amount < 1000000 THEN 'e 221k-1M' WHEN amount < 5538000 THEN 'f 1-5.5M' ELSE 'g >5.5M' END amount_class,
