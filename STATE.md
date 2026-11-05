@@ -1,6 +1,6 @@
 # STATE — punto di ripresa (visibilita-pa)
 
-**Ultimo aggiornamento:** 2026-11-04 (agente Claude, compito «beta non funziona → esecuzione raffinata», ticket #61/#64 di analisi-spesa-ict)
+**Ultimo aggiornamento:** 2026-11-05 (agente Claude, F0a chiusa)
 
 ## Dove sono le cose
 - Repo privato: https://github.com/mxmap-it/visibilita-pa (clone locale `C:\Users\admin\Claude\visibilita-pa`).
@@ -17,7 +17,7 @@
    Ripresa: `cd ~/visibilita-pa && setsid nohup systemd-run --user --scope -q -p MemoryMax=6G nice -n 10 xvfb-run -a .venv/bin/python strumenti/diagnosi_beta.py misura --paralleli 6 >> log/diagnosi-misura.log 2>&1 < /dev/null &`
 3. [fatto] Correzioni 1.2.0 (sonde/verifica, sonde/misura, sonde/trova, diagnosi/esito, profili/at/giro).
 4. [fatto] Riesecuzione: `scripts/giro.sh` + `scripts/sorvegliante.sh`.
-5. [in corso dal 4/11 16:53 UTC] Pilota sugli stessi enti (log `log/giro-2026-11-pilota.log`, cron sorvegliante ogni 30 min, si ferma da solo a `lavoro/giro-2026-11-pilota.finito`); poi `.venv/bin/python -m visibilita_pa.profili.at.giro esporta --run 2026-11-pilota` e confronto con la beta in DIAGNOSI-BETA.md §Pilota: `ELENCO=lavoro/diagnosi-beta/enti.json scripts/giro.sh 2026-11-pilota`.
+5. [fatto 5/11] Pilota sugli stessi enti (log `log/giro-2026-11-pilota.log`, cron sorvegliante ogni 30 min, si ferma da solo a `lavoro/giro-2026-11-pilota.finito`); poi `.venv/bin/python -m visibilita_pa.profili.at.giro esporta --run 2026-11-pilota` e confronto con la beta in DIAGNOSI-BETA.md §Pilota: `ELENCO=lavoro/diagnosi-beta/enti.json scripts/giro.sh 2026-11-pilota`.
 
 ## Regole
 - Mai `git stash -u` o `git clean` sul server. Mai il giro completo senza il via di Fabio.
@@ -39,3 +39,12 @@
 - **Passi successivi:** 1) quando c'è `.finito`: `cd ~/visibilita-pa && .venv/bin/python strumenti/diagnosi_beta.py pilota --run 2026-11-pilota` → `diagnosi/pilota.json`; 2) commit sul server (`git add diagnosi && git commit`), dal portatile `git pull server main && git push origin main`; 3) scrivere i numeri in DIAGNOSI-BETA.md §Pilota e commentare #61; 4) togliere la riga cron del pilota.
 - **5/11:** pilota finito sul server (`.finito` 4/11 18:41 UTC), da esportare e confrontare. Nuova analisi di architettura dei 4 prodotti in `ANALISI-ARCHITETTURA.md`, in attesa di decisioni.
 - **Da decidere (Fabio):** giro completo su 30.701 enti; repo dati; deploy key del server; origine residenziale (Boxxapps/Halley ~560 enti e Spaggiari bloccano l'IP del server).
+
+## PUNTO DI RIPRESA 5/11/2026 ~13:00 UTC — F0a chiusa
+- `strumenti/diagnosi_beta.py pilota` riparato (la funzione era definita dopo `main()`), eseguito sul server:
+  `diagnosi/pilota.json`; numeri e difetti residui in `DIAGNOSI-BETA.md` §Pilota.
+- Riga cron del sorvegliante del pilota **tolta** (crontab del server senza righe visibilita-pa).
+- Difetti residui aperti (prima del giro completo): ricerca interna valutata sulle pagine non accettate; «home: TLS»
+  classificato irraggiungibile; 15 enti «TCP accettato, nessuna risposta» da rimisurare da origine residenziale.
+- Commento su #61 con i numeri del pilota: **non fatto**, in attesa del via di Fabio (comunicazione).
+- **Prossimo passo:** piano di dettaglio F0b-F0f proposto a Fabio, in attesa del via.

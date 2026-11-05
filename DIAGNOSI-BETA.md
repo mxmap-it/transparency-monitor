@@ -124,4 +124,43 @@ Matrice degli accessi sui 167 enti con URL della sezione e tutte le identità mi
 
 ## Pilota 1.2.0 sugli stessi enti
 
-(sezione aggiornata a fine pilota: vedi sotto)
+Giro `2026-11-pilota`, metodo 1.2.0, 223 enti del campione, dal server (4/11 16:53-18:41 UTC, giro 2 di conferma ≥ 60 min
+dopo il giro 1). Esiti in `pubblica/giri/2026-11-pilota/{enti.csv,riepilogo.json}` sul server; confronto in
+`diagnosi/pilota.json` (`strumenti/diagnosi_beta.py pilota --run 2026-11-pilota`, 5/11).
+
+| esito | beta | 1.2.0 |
+|---|---:|---:|
+| accessibile | 60 | **78** |
+| irraggiungibile | 57 | **72** |
+| sezione non individuata | 30 | **10** |
+| tls invalido | 23 | 11 |
+| accesso negato a tutti i client | 16 | 14 |
+| bloccato da WAF/anti-bot | 16 | **2** |
+| bloccato da robots.txt | 10 | 16 |
+| url non valido | 5 | 13 |
+| noindex | 6 | 7 |
+| violazioni art. 9 (WAF + robots + noindex) | 32 | 25 |
+
+**Conferma.** 1.2.0: 98 confermati, 3 non riprodotti (giro 2 a ≥ 60 min, stesso esito). Beta sugli stessi enti:
+35 confermati, 92 «non riprodotti», 3 da confermare. Il difetto della riga 3 non si ripresenta.
+
+**Transizioni principali** (beta → 1.2.0): 55 accessibili restano tali; 12 «sezione non individuata» → accessibile e 10
+irraggiungibili → accessibile (righe 1, 5, 6); 14 WAF su 16 cambiano (9 → irraggiungibile, 3 → TLS, 2 → accesso
+negato a tutti; righe 7-9); 5 irraggiungibili → robots.txt (sito ora raggiunto); 4 accessibili → irraggiungibile.
+
+**Perché salgono gli irraggiungibili (+15).** 72 = 15 «TCP accettato, nessuna risposta HTTP» (blocco per IP del datacenter,
+riga 18, Boxxapps/Halley), 15 DNS della home, 9 TCP in timeout, 9 TLS della home, 7 home in timeout, 7 NXDOMAIN, 8 errori
+del server a tutti i client. Non è un peggioramento del metodo: sono cause leggibili al posto di WAF e TLS mal
+classificati. I 15 casi «TCP accettato» vanno rimisurati da un'origine residenziale (F2) prima di qualunque uso.
+
+**Difetti residui trovati nel pilota (da correggere prima del giro completo, non ancora corretti):**
+1. **Ricerca interna valutata sulle pagine sbagliate.** È valorizzata in 39 enti, di cui 36 «assente», e quasi solo dove la
+   sezione **non** è accettata (14 accesso negato, 8 irraggiungibili, 6 TLS, 4 noindex); è vuota in 76 enti accessibili su
+   78. È l'opposto della correzione della riga 17: la metrica «ricerca» del pilota non è utilizzabile.
+2. **«home: TLS» classificato «irraggiungibile»** (9 enti; 10 «tls invalido» della beta → irraggiungibile). Va deciso se un
+   errore TLS sulla home, senza URL ANAC, è «tls invalido» (riga 10) o «irraggiungibile»; oggi l'esito è incoerente con
+   la riga 10.
+3. **Via browser normale**: 47 enti «bloccato», nessun «accettato»: conferma dal pilota che dal datacenter Chrome reale
+   non aggiunge accessi (v. sopra).
+
+Il cron del sorvegliante del pilota è stato tolto il 5/11.
