@@ -62,3 +62,15 @@
   portatile resta come ripiego.
 - Gate aperti per Fabio: regola home-TLS; nome repo dati; revisione dashboard dummy (R1.4); prove da
   Tor/VPNGate (conferma); flusso articoli; commento #61.
+
+## PUNTO DI RIPRESA 5/11/2026 notte — R0 avviata
+- **R0.1a fatta**: ricerca interna valutata solo su pagine accettate (misura.py: Playwright sempre;
+  giro.riga: classifica solo da browser accettato); test in tests/test_pacing.py. **R0.1b aperta ⛔**: regola
+  «home: TLS» (proposta: «tls invalido» con tipo, coerente con riga 10) — aspetta Fabio.
+- **R0.2 fatta**: `visibilita_pa/core/pacing.py` (Pacer per IP, /64 per IPv6, backoff, resolver iniettabile);
+  giro, censimento e diagnosi_beta lo usano; `comune.Ritmo` resta solo per compatibilità. 46 test verdi sul server.
+- **R0.4 metà**: blacklist Boxxapps dell'IP del server **confermata** dal portatile (DIAGNOSI-BETA §Pilota);
+  resta la controprova da Tor e l'integrazione origini (R3.2).
+- **SPECIFICA §5 riscritta**: osservatorio AT autonomo (norma propria, universo proprio, ciclo PEC proprio,
+  at_map §5.2, scala di client §5.3, tassonomia a due livelli §5.4, vigilanza AT §5.5); `at_map` aggiunto a R0.6.
+- Prossimi: R0.5 pacchetti inglesi, R0.6 schemi, R0.7 repo dati (⛔ nome), R1 dashboard dummy.

@@ -164,3 +164,18 @@ classificati. I 15 casi «TCP accettato» vanno rimisurati da un'origine residen
    non aggiunge accessi (v. sopra).
 
 Il cron del sorvegliante del pilota è stato tolto il 5/11.
+
+### Verifica blacklist (R0.4, 5/11 sera, prima parte: dal portatile)
+
+8 URL del pilota rimisurati dal portatile (IP residenziale, curl con UA browser + progetto, 5 s di distanza):
+
+- **Boxxapps/Halley confermata la lista nera dell'IP del server**: 5 host su 7 con «TCP accettato, nessuna
+  risposta HTTP» dal server rispondono dal portatile **HTTP 200 in 0,8-4,2 s** (egov.halleysardegna.com,
+  castelmassa, ficarolo, manzano, farra). Gli altri 2 non sono silenzio: sac2.halleysac.it risponde subito 403,
+  barrali/halleysardegna 500 (errori reali, non blocco dell'origine).
+- **Spaggiari**: web.spaggiari.eu risponde subito (403 Akamai al client curl) anche dal portatile: lì il blocco
+  è per client/WAF e il 509 è il limite di banda, non una lista nera silenziosa dell'IP.
+
+Conseguenza per il metodo: per gli host Boxxapps l'esito dal solo server non è pubblicabile; serve la conferma
+da origine residenziale o Tor (SPECIFICA §4). **Da fare (seconda parte)**: stessa rimisura via Tor, e da Tor/
+VPNGate integrati nel nucleo (R3.2).
