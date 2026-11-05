@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import socket
 import sys
 import threading
 import time
@@ -26,7 +25,8 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from visibilita_pa.nucleo.comune import LAVORO, RADICE, Ritmo, adesso, connetti, jdump  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.nucleo.comune import LAVORO, RADICE, adesso, connetti, jdump  # noqa: E402
 from visibilita_pa.nucleo.diagnosi import esito as esito12  # noqa: E402
 
 PUBBLICA = Path(os.environ.get("VISIBILITA_PUBBLICA", RADICE / "pubblica"))
@@ -57,27 +57,24 @@ def enti_del_giro(c, elenco: str) -> list[dict]:
     return out
 
 
-def ip_di(e: dict) -> str:
+def ip_di(e: dict, pacer: Pacer) -> str:
+    """Chiave di raggruppamento del lavoro: stessa chiave del pacing (IP, o host se il DNS non risolve)."""
     u = e.get("at_url_anac") or e.get("sito_ipa") or e.get("url_l190") or ""
     h = (urlsplit(u).hostname or "").lower()
-    if not h:
-        return "?"
-    try:
-        return socket.getaddrinfo(h, 443, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
-    except OSError:
-        return "host:" + h
+    return pacer.key_for(h) if h else "?"
 
 
 def esegui(c, run: str, enti: list[dict], giro: int, paralleli: int, uc: bool, completa: bool = False):
     from visibilita_pa.nucleo.sonde import misura
     fatti = {cf for (cf,) in c.execute("SELECT cf FROM misure WHERE run=? AND giro=?", (run, giro))}
     da_fare = [e for e in enti if e["cf"] not in fatti]
+    ritmo = Pacer()
     gruppi = defaultdict(list)
     with ThreadPoolExecutor(32) as ex:
-        for e, ip in zip(da_fare, ex.map(ip_di, da_fare)):
+        for e, ip in zip(da_fare, ex.map(lambda e: ip_di(e, ritmo), da_fare)):
             gruppi[ip].append(e)
     print(f"{adesso()} run={run} giro={giro} enti={len(enti)} fatti={len(fatti)} da fare={len(da_fare)} IP={len(gruppi)}", flush=True)
-    ritmo, lk, cont = Ritmo(), threading.Lock(), [0]
+    lk, cont = threading.Lock(), [0]
     t0 = time.monotonic()
     in_corso: dict[int, tuple[str, float]] = {}
 
@@ -168,10 +165,13 @@ CAMPI = ["cf", "esito", "dettaglio", "meccanismo", "segnali", "via_browser_norma
 
 def riga(f: dict) -> dict:
     from visibilita_pa.nucleo.sonde import trova
+    from visibilita_pa.nucleo.sonde import verifica as v
     m, k = f["m"], f["k"]
     i = m.get("identita") or {}
     rete = m.get("rete") or {}
-    ric = (i.get("chrome-uc") or {}).get("ricerca") or (i.get("playwright") or {}).get("ricerca")
+    # la ricerca interna conta solo se valutata su una pagina ACCETTATA (non su pagine di errore o di blocco)
+    ric = next(((i.get(c) or {}).get("ricerca") for c in ("chrome-uc", "playwright")
+                if v.accettato(i.get(c) or {}) and (i.get(c) or {}).get("ricerca") is not None), None)
     return {"cf": f["cf"], "esito": k.get("esito"), "dettaglio": k.get("dettaglio", ""), "meccanismo": k.get("meccanismo", ""),
             "segnali": ";".join(k.get("segnali", [])), "via_browser_normale": k.get("via_browser_normale", ""),
             "conferma": f.get("conferma", ""), "esito_giro1": f.get("esito_giro1", ""), "esito_giro2": f.get("esito_giro2", ""),

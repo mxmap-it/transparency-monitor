@@ -27,7 +27,8 @@ from urllib.parse import urlsplit
 RADICE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RADICE))
 
-from visibilita_pa.nucleo.comune import Ritmo, adesso  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.nucleo.comune import adesso  # noqa: E402
 from visibilita_pa.nucleo.diagnosi import esito as esito12  # noqa: E402
 from visibilita_pa.nucleo.sonde import trova  # noqa: E402
 
@@ -157,7 +158,7 @@ def cmd_misura(a):
     for e in da_fare:
         gruppi[(urlsplit(e["at_url_anac"] or e["sito_ipa"]).hostname or "?").lower()].append(e)
     print(f"{adesso()} da misurare {len(da_fare)} su {len(enti)}, host {len(gruppi)}", flush=True)
-    ritmo, lk, cont = Ritmo(), threading.Lock(), [0]
+    ritmo, lk, cont = Pacer(), threading.Lock(), [0]
 
     def lavora(gr):
         from playwright.sync_api import sync_playwright

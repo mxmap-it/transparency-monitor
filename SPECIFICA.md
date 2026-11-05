@@ -121,23 +121,87 @@ Ogni livello produce il suo feed (§1) e alimenta le pagine ente/piattaforma/vio
 - **Prove**: la regola del 5/11 resta — le prove delle violazioni vengono **solo da origini controllate**
   (server, portatile/browser di Fabio); Tor e VPNGate servono a misurare e diagnosticare. [? confermare]
 
-## 5. Prodotto AT: base dati per ente, tassonomia, pagina e cambiamenti
+## 5. Prodotto AT: osservatorio autonomo, integrato con la PVL
 
-- **Base dati per ente** (`at_map`, nel registro): per ogni ente, **tutte le risorse che ospitano
-  l'Amministrazione trasparente**: sito istituzionale; sezione AT (stesso dominio / sottodominio / dominio
-  terzo); host terzi che servono i **PDF** di bandi e affidamenti (incrociati con i domini dei link PVL); le
-  **fonti multiple** in cui compaiono bandi e affidamenti (sezione AT, albo [solo rilevazione], piattaforma di
-  e-procurement, portale regionale), con l'annotazione che **non tutte sono accessibili allo stesso modo**:
-  ogni risorsa ha i propri esiti.
-- **Tre accessi misurati**: dalla home cliccando i link, dalla ricerca interna, dagli URL diretti (L.190/
-  ANAC). Motore: Playwright per la massa + **Chrome reale (Selenium/undetected-chromedriver) con mitigazioni
-  anti-scraping** per i casi respinti; tre origini: server, Tor/VPNGate, browser di Fabio per ciò che resta
-  inaccessibile.
-- **Tassonomia delle condizioni effettive**: riproducibile e deterministica (`core/outcomes`), un esito per
-  risorsa × origine × client, con meccanismo, prove (sha256, tracce) e norma collegata. È l'evoluzione di
-  `diagnosi/esito.py` della 1.2.0.
-- **Pagina ente** (§2.2) e **cambiamenti**: ogni run produce il diff per ente rispetto al precedente
-  (migliorato / peggiorato / invariato), mostrato nella pagina e nel registro dei cambiamenti.
+L'osservatorio AT è **integrato con la PVL ma autonomo nella sua vita e nel rapporto con gli enti** (Fabio,
+5/11 sera): universo proprio (tutti gli enti, anche quelli senza CIG recenti), norma propria, ciclo di
+notifica proprio, metriche proprie. Con la PVL condivide il nucleo tecnico, il registro degli enti, la
+pagina ente e il sito.
+
+### 5.1 Autonomia: norma, universo, ciclo
+
+- **Norma propria**: d.lgs. 33/2013 — art. 9 c.1 (vietati «filtri e altre soluzioni tecniche» che impediscono
+  ai motori di indicizzare e cercare nella sezione), artt. 6-8 (qualità, completezza, aggiornamento), art. 8
+  c.3 (durata), art. 5 (accesso civico come leva), art. 43 (RPCT); Allegato A (struttura delle sottosezioni);
+  delibera ANAC 1310/2016 e griglie OIV [R, da schedare in R4]; linee guida AgID per i siti PA. La scheda
+  normativa AT è un deliverable di R4, come quella PVL lo è di R2.
+- **Universo proprio**: tutti gli ~30.700 enti (IndicePA + L.190 + anagrafica ANAC), vivano o no appalti
+  recenti; portali regionali di acquisto compresi.
+- **Ciclo proprio con l'ente**: scansione mensile → esiti per risorsa → casi → **PEC AT** (la seconda delle
+  due per ente per ciclo, separata da quella PVL) → scansione successiva → verifica del cambiamento →
+  ri-notifica. Un ente può essere perfettamente in regola sulla PVL e gravemente fuori sull'AT, o viceversa:
+  le due vite non si mescolano mai negli esiti, nelle PEC e nelle metriche.
+- **Punti di integrazione con la PVL** (soli): registro enti comune; `at_map` incrocia gli host dei PDF con i
+  domini dei link PVL (§5.2); pagina ente unica con le due viste; rendiconto ANAC unico per ciclo con le due
+  sezioni.
+
+### 5.2 `at_map`: la base dati delle risorse AT per ente
+
+Per ogni ente, **tutte le risorse che ospitano l'Amministrazione trasparente**, ciascuna con i propri esiti
+(perché **non tutte sono accessibili allo stesso modo**):
+
+- `entity_id`; elenco di `resource` con: `resource_id`, `kind` (`institutional_site` | `at_section` |
+  `at_subsection` | `doc_host` | `procurement_platform` | `regional_portal` | `albo` [solo rilevazione, mai
+  re-esposto]), `host`, `url`, `relation` (stesso dominio / sottodominio / dominio terzo),
+  `discovered_via` (link dalla home | ricerca interna | URL L.190/ANAC | link PVL | redirect), `platform`
+  (famiglia di piattaforma), `first_seen`, `last_seen`.
+- **Sottosezioni**: almeno «Bandi di gara e contratti» (All. A) mappata sempre; le altre a campione finché il
+  costo non è noto. Se la sottosezione vive su un **host diverso** dalla sezione (frequente: trasparenza su
+  dominio terzo, PDF su un altro), ogni host è una risorsa con i suoi esiti.
+- **Host dei documenti**: dove stanno fisicamente i **PDF di bandi e affidamenti**, scoperti sia dai link
+  della sezione sia dai domini dei link PVL dell'ente: l'incrocio dice se le **fonti multiple** (sezione AT,
+  piattaforma e-procurement, portale regionale, albo) pubblicano le stesse cose e se sono accessibili allo
+  stesso modo.
+- Lo schema JSON (`at_map`) si aggiunge ai contratti di R0.6.
+
+### 5.3 Misure: tre accessi, scala di client, tre origini
+
+- **Tre accessi** per ogni sezione: dalla **home cliccando i link** (testo, alt/title/aria, menu JS, DOM
+  renderizzato), dalla **ricerca interna** (presenza e funzionamento, con un CIG o un oggetto campione),
+  dagli **URL diretti** (L.190/ANAC). Il confronto delle vie (coincidono / stessa sezione / diverse) è un
+  esito, come nel 1.2.0.
+- **Scala di client** (si sale solo se il precedente è respinto; il costo si ferma al primo accettato):
+  bot dichiarato → curl con UA browser → Playwright headless → **Chrome reale (Selenium/
+  undetected-chromedriver) con mitigazioni anti-scraping**, su Xvfb. Mai CAPTCHA risolti, mai login, UA
+  sostituito solo manualmente per sito (AGENTS §3). La ricerca interna si valuta **solo su pagine accettate**
+  (lezione del pilota).
+- **Tre origini**: server (base) → Tor/VPNGate (conferma e diagnosi, `origin_id` registrato) → **browser di
+  Fabio** (residenziale, notturno, solo per ciò che dalle altre due resta inaccessibile). La matrice
+  risorsa × origine × client è il dato; le prove da origini controllate.
+
+### 5.4 Tassonomia delle condizioni effettive (riproducibile)
+
+Due livelli, entrambi deterministici (`core/outcomes`, evoluzione di `diagnosi/esito.py`):
+
+1. **Per risorsa**: esito tecnico (accessibile / irraggiungibile / tls invalido / accesso negato a tutti /
+   WAF-anti-bot / bloccato da robots / noindex / sezione non individuata / url non valido / limite di
+   traffico), con meccanismo, segnali, prove (sha256, tracce), origine e client; più gli attributi
+   di indicizzabilità (robots, meta, header) e, come esito, l'indicizzazione effettiva.
+2. **Per ente** (aggregato per la pagina e per le PEC): pienamente accessibile e indicizzabile ·
+   accessibile ma non indicizzabile (motori esclusi: violazione art. 9) · accessibile solo a browser
+   (bot e crawler respinti) · bloccato dal datacenter (accessibile solo da residenziale) · sezione
+   introvabile dalla home (navigabilità) · sezione assente o irraggiungibile · fonti discordanti (le
+   fonti multiple non pubblicano le stesse cose). Ogni classe ha definizione, norma e misura nella pagina
+   violazione (§2.5); le soglie di persistenza (≥ 3 misure, giorni diversi) valgono per tutte.
+
+### 5.5 Pagina ente, cambiamenti, vigilanza AT
+
+- **Pagina ente** (§2.2): la vista AT mostra `at_map` (che cosa è ospitato dove), la matrice degli esiti, lo
+  stato aggregato, le prove, e lo **storico**: ogni run successivo produce il diff per risorsa e per ente
+  (migliorato / peggiorato / invariato), alimenta il registro dei cambiamenti e il trend.
+- **Vigilanza AT**: i casi AT generano la PEC AT del ciclo (§6); al ciclo successivo la scansione verifica il
+  cambiamento: migliorato → registrato con merito in pagina; invariato → **ri-notifica** che cita la
+  precedente. Metriche proprie: tasso di correzione AT per ente, categoria, hoster e classe di violazione.
 
 ## 6. Vigilanza proattiva e articoli
 

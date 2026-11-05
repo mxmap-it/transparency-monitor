@@ -36,7 +36,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import requests  # noqa: E402
 
-from visibilita_pa.nucleo.comune import Ritmo, adesso, connetti, jdump  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.nucleo.comune import adesso, connetti, jdump  # noqa: E402
 
 
 def campione_stratificato(righe: list[dict], n: int, seme: int = 20261103) -> list[dict]:
@@ -79,7 +80,7 @@ def cmd_sonda(a) -> int:
         per_host[host_di(r)].append(r)
     gruppi = sorted(per_host.values(), key=len, reverse=True)  # gli host grossi partono per primi
     print(f"{adesso()} run={a.run} enti={len(tutti)} già fatti={len(fatti)} da fare={len(da_fare)} host={len(gruppi)}", flush=True)
-    ritmo, lk, cont = Ritmo(), threading.Lock(), [0]
+    ritmo, lk, cont = Pacer(), threading.Lock(), [0]
     t0 = time.monotonic()
 
     def lavora(gruppo):

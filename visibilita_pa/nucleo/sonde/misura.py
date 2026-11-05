@@ -187,8 +187,10 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
             m["impronta_at"] = v.impronta(h)
             break
     m["noindex"] = noindex
-    serve_browser = completa or not all(v.accettato(ident[k]) for k in ("bot", "browser-ua"))
-    if pw is not None and serve_browser:
+    # Il browser serve sempre: dove la sezione è respinta (per la via «solo browser») e dove è accettata,
+    # perché la ricerca interna si valuta solo sulla pagina renderizzata e accettata (DIAGNOSI righe 16-17;
+    # nel pilota era valutata quasi solo sulle pagine respinte: difetto residuo n. 1 del §Pilota).
+    if pw is not None:
         with ritmo(_host(at)):
             ident["playwright"] = v.browser_playwright(pw, at, ricerca=True)
     if uc and (completa or not v.accettato(ident.get("playwright") or ident["browser-ua"])):
