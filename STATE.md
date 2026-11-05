@@ -116,8 +116,7 @@
   funziona ancora); debiti dei confini pagati; test che vieta di importare gli alias. **R0.5b**: nomi inglesi
   in core/common e in tutti i chiamanti, alias italiani dichiarati. Restano in italiano per scelta (SPECIFICA
   §0): nomi interni della 1.2.x, chiavi dei dati pubblicati, etichette della tassonomia. 57 test verdi.
-- **R0.4b bloccata**: Tor non è installato sul server e l'account non ha sudo. ⛔ Fabio: `sudo apt install tor`,
-  oppure il via a scaricare il Tor Expert Bundle ufficiale (torproject.org, firma verificata) nella home.
+- **R0.4b sbloccata (5/11)**: Fabio ha installato Tor sul server (`/usr/sbin/tor`, servizio attivo). Prossimo: controprova blacklist Boxxapps via Tor.
 - **R2.1 fatta**: `normativa/PVL.md` + `normativa/prove/` (sha256). **Correzione**: la del. ANAC 529/2025 non
   riguarda il link (è un CIG mai pubblicato, Telese Terme → nuova caratteristica C1-bis); «pubblicità solo
   apparente» è di dsgaonline. Base primaria del link: **art. 85 c.4** (accessibilità fino all'esecuzione) +
@@ -134,5 +133,5 @@
   107.413 modelli (995 = 50% dei CIG); 477 URL malformati (2.981 CIG, esito C2). **Scoperta: 63.885 CIG con lo
   stesso link alla dashboard generica di ANAC** (+ segnaposto `?cig=CODICECIG`): proposta regola «C5 statica»
   (URL condiviso da gare diverse) ⛔ da validare. Rapporto: `esiti/pvl-dedup/2026-11-05/RAPPORTO.md`.
-  Host grandi (asmecomm ~43 h a 5 s/URL) → serve campionamento per modello, da scrivere in METODO prima dell'uso.
+  Host grandi (asmecomm ~43 h a 5 s/URL) → campionamento per modello: regola scritta in METODO.md (≥ 1 URL per mese di copertura, decisione di Fabio 5/11), esempio asmecomm 31 URL.
 - **Prossimo passo tecnico (R3.2-R3.3)**: origini (bloccato su Tor/VPNGate: niente sudo) e scanner C2-C4 sul nucleo.

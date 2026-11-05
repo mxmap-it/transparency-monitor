@@ -168,7 +168,61 @@ porta fuori dall'universo.
 - Le regole R4, R5 e R8 tolgono dal conteggio intere famiglie di CIG finché la norma o la natura del CIG non
   sono verificate: i numeri di C1/C1-bis sono quindi **per difetto**.
 
+## Avviso e link: che cosa misuriamo
+- L'**avviso** è la scheda che la stazione appaltante trasmette alla BDNCP tramite la piattaforma di
+  approvvigionamento (PCP). ANAC la pubblica sulla PVL e ne dà data, CIG, importo, tipo di procedura
+  (`codice_scheda`). Senza avviso la procedura non ha pubblicità legale: è C1-bis.
+- Il **link** è un campo dentro l'avviso: `documenti_di_gara_link`, l'indirizzo dove leggere bando,
+  disciplinare e capitolato. Per l'art. 85 c.4 i documenti devono essere accessibili attraverso quel
+  collegamento fino all'esecuzione del contratto. L'avviso c'è, ma se il campo è vuoto non porta ai documenti:
+  è C1.
+- Perché un avviso può non avere il link [I]: il campo non è bloccante in tutte le schede, alcune schede non lo
+  prevedono affatto (R7, ad es. A3_6) e alcune piattaforme non lo compilano. Le cause per singolo caso vanno
+  accertate al livello 1 e non si presumono.
+- Il link presente non dimostra nulla da solo: può essere irraggiungibile, generico (la stessa pagina per
+  migliaia di gare) o privo dei documenti. Questo è il livello 1 (C2-C9).
+
+# Metodo PVL — livello 1, campionamento per modello (regola, 5/11/2026)
+
+Si applica **solo** dove misurare tutti gli URL di un host non è fattibile nel giro mensile al ritmo di
+≥ 5 s per richiesta. La soglia è un host con più di 2.000 URL distinti, circa 2,8 ore. Sotto soglia si
+misura tutto.
+
+1. **Unità di campionamento: il modello di URL** (`url_model` in `products/pvl/dedup.py`): l'URL con le parti
+   variabili sostituite, cioè lo stesso «stampo» della piattaforma.
+2. **Copertura temporale (regola fissa):** per ogni modello si misura **almeno 1 URL per ogni mese di
+   pubblicazione** in cui il modello ha CIG, con un minimo di 5 URL per modello. Il motivo: una piattaforma può
+   cambiare indirizzi, migrare o togliere i documenti vecchi. Senza un URL per mese, un difetto limitato
+   a un periodo non si vede.
+3. **Scelta deterministica e ripetibile:** dentro ogni mese si prende l'URL con il valore minimo di
+   sha256(`url_id` + seme). Il seme è scritto nel manifesto del run. Chiunque, con gli stessi dati e lo
+   stesso seme, ottiene lo stesso campione: niente scelta a mano.
+4. **Estensione al modello:**
+   - se tutti gli URL del campione hanno lo stesso esito, l'esito vale per l'intero modello. Nei dati è
+     marcato `inferito_da_campione` con l'elenco degli URL misurati.
+   - se gli esiti differiscono, il modello non è omogeneo: si misurano per intero i mesi discordanti; se resta
+     incoerente, si misura tutto il modello nei giri successivi.
+5. **Verso un ente** (PEC, articolo, pagina ente) non si usa mai un esito inferito. Il CIG citato deve avere
+   la propria misura diretta.
+
+**Esempio (dati reali del 5/11/2026, `esiti/pvl-dedup/2026-11-05/`).**
+- Modello `https://piattaforma.asmecomm.it/gare/dettaglio.php?codice={v}`: 30.847 URL distinti, 31.391 CIG.
+- Misurarli tutti costa 30.847 × 5 s ≈ 43 ore, su un solo host.
+- I CIG del modello sono pubblicati dal 4/1/2024 al 3/7/2026: 31 mesi, tutti con almeno un CIG (verificato
+  sul mirror).
+- Il campione è quindi di 31 URL, uno per mese: per marzo 2025, ad esempio, l'URL di quel mese con
+  sha256 minimo. Costo: 31 × 5 s ≈ 2,6 minuti.
+- Se i 31 URL rispondono tutti con una pagina di gara che contiene i documenti, il modello è «ok inferito»
+  per 31.391 CIG.
+- Se invece i mesi fino al 2024 rispondono 404 e quelli del 2025 no, il modello è discorde. Si misurano per
+  intero i mesi del 2024. Il risultato, ad esempio «documenti rimossi per le gare chiuse», è esso stesso un
+  esito C8 da documentare.
+- Lo stesso vale per i due modelli halleyweb: 9.393 e 3.777 URL, ma su centinaia di comuni diversi.
+  Lì il campione per mese si stratifica anche per ente (il segmento `c{n}` è il codice ISTAT del comune).
+  Questa estensione va validata prima dell'uso.
+
 ## Registro delle revisioni (pvl)
 | versione | data | cambiamento |
 |---|---|---|
 | pvl-0.1 | 2026-11-06 | prima versione: regole R1-R8, riconciliazione con pvl_analisi |
+| pvl-L1-campione | 2026-11-05 | regola di campionamento per modello: almeno 1 URL per mese di copertura (decisione di Fabio), minimo 5, scelta per sha256 con seme, mai inferenze verso enti |
