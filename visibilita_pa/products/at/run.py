@@ -165,7 +165,7 @@ def measure_series(c, run: str) -> dict[str, list[tuple[int, str, dict, dict]]]:
 def finale(c, run: str) -> dict[str, dict]:
     """Esito finale per ente.
     - esiti di rete al giro 1 (irraggiungibile, tls invalido): regola dei 3 giorni su tutti i giri (core/confirmation);
-      finché non è confermato l'ente è «ko_provvisorio» con i giorni già misurati;
+      finché non è confermato l'ente è «ko_provisional» con i giorni già misurati;
     - altri esiti da confermare (WAF, accesso negato, limite di traffico): giro 2 a >= 60 min, come nella 1.2.0."""
     out: dict[str, dict] = {}
     for cf, s in measure_series(c, run).items():

@@ -77,6 +77,6 @@ def test_finale_usa_la_regola_dei_3_giorni(monkeypatch):
     monkeypatch.setattr(run, "measure_series", fake_series)
     f = run.finale(c, "R")
     assert f["A"]["conferma"] == "confermato (3 giorni)" and f["A"]["ko_days"] == "2026-11-05,2026-11-06,2026-11-07"
-    assert f["B"]["conferma"] == "ko_provvisorio (1/3 giorni)"           # due giri nello stesso giorno: un giorno solo
+    assert f["B"]["conferma"] == "ko_provisional (1/3 giorni)"           # due giri nello stesso giorno: un giorno solo
     assert f["C"]["conferma"].startswith("non riprodotto") and f["C"]["k"]["esito"] == "accessibile"
     assert f["D"]["conferma"] == "confermato" and "ko_days" not in f["D"]  # WAF: resta la conferma a 60 min

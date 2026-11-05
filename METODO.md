@@ -56,7 +56,7 @@ Tutti i segnali presenti finiscono in `segnali`. **Violazioni art. 9** = robots,
 Un esito negativo dovuto alla rete non diventa mai un KO alla prima misura. Rientrano in questa regola
 `irraggiungibile` (DNS, connessione, timeout, «TCP accettato e nessuna risposta», 5xx), `tls invalido` e i blocchi
 per IP/ASN, sia AT sia PVL livello 1. Diventa **KO** solo se si ripete in **almeno 3 giorni di calendario diversi**,
-con origini e meccanismo registrati per ogni giorno. Fino a quel momento resta **«provvisorio»** (`ko_provvisorio`,
+con origini e meccanismo registrati per ogni giorno. Fino a quel momento resta **«provvisorio»** (`ko_provisional`,
 con le date già misurate). Basta un solo giorno con esito positivo per chiudere il caso come «non riprodotto».
 - Motivo: la controprova del 5/11 (DIAGNOSI-BETA §blacklist, seconda parte) ha mostrato blocchi dell'IP che
   spariscono nel giro di un giorno. 13 casi su 15 rispondevano il giorno dopo.
@@ -64,7 +64,7 @@ con le date già misurate). Basta un solo giorno con esito positivo per chiudere
   Per gli esiti di rete non basta.
 - Verso un ente (PEC, pagina ente, articolo) si usano solo KO confermati con la regola dei 3 giorni.
 - Implementazione (1.3.0): `core/confirmation.py` (funzioni pure, condivise con PVL livello 1); nel giro AT `run.finale`
-  applica la regola e scrive `conferma` = «confermato (N giorni)» / «ko_provvisorio (n/3 giorni)» / «non riprodotto» e
+  applica la regola e scrive `conferma` = «confermato (N giorni)» / «ko_provisional (n/3 giorni)» / «non riprodotto» e
   `ko_days`; `run recheck` (da `scripts/recheck.sh`, una volta al giorno da cron) rimisura i provvisori non
   ancora misurati oggi (giorno UTC). Test: `tests/test_confirmation.py`.
 
@@ -105,7 +105,7 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
 | 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |
 | 1.2.1 | 2026-11-05 | ricerca interna valutata solo su pagine accettate (Playwright anche dove la sezione è accettata); home con certificato non valido = «tls invalido» con rilettura senza verifica e navigazione se il contenuto si legge (decisione di Fabio); pacing per IP unificato (core/pacing.py, /64 per IPv6, backoff 429/509); attesi.json rigenerato, nessun esito di fixture cambiato |
-| 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provvisorio»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
+| 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 

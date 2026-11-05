@@ -1,16 +1,16 @@
 """Regola dei 3 giorni per gli esiti di rete (METODO.md, 1.3.0; decisione di Fabio 5/11/2026). Funzioni pure.
 
 Un esito negativo di rete (irraggiungibile, tls invalido, blocco per IP) diventa KO solo se si ripete in almeno
-MIN_DAYS giorni di calendario UTC diversi. Prima è «ko_provvisorio». Basta un giorno con esito diverso (la pagina
+MIN_DAYS giorni di calendario UTC diversi. Prima è «ko_provisional». Basta un giorno con esito diverso (la pagina
 risponde) per chiudere il caso come «non riprodotto». Vale per AT e per PVL livello 1: chi chiama decide quali esiti
 sono «di rete» passando `is_network`.
 """
 from __future__ import annotations
 
 MIN_DAYS = 3
-CONFIRMED = "confermato"
-PROVISIONAL = "ko_provvisorio"
-NOT_REPRODUCED = "non riprodotto"
+CONFIRMED = "confirmed"
+PROVISIONAL = "ko_provisional"
+NOT_REPRODUCED = "not_reproduced"
 
 
 def day_of(ts: str) -> str:
