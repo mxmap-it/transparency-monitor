@@ -351,15 +351,15 @@ def cmd_sample(a):
     import duckdb
     d = duckdb.connect()
     d.execute("SET threads=2; SET memory_limit='4GB'")
-    rows = d.execute(f"""SELECT trim(split_part(p.documenti_di_gara_link, ' | ', 1)) link, strftime(o.published, '%Y-%m') month,
+    rows = d.execute(f"""SELECT trim(split_part(p.documenti_di_gara_link, ' | ', 1)) link, strftime(o.published, '%Y-%m') pub_month,
         count(*) cigs FROM read_csv('{a.pvl}', header=true, all_varchar=true) p
         JOIN (SELECT cig, published FROM read_parquet('{a.level0}') WHERE outcome='ok_has_link') o USING (cig)
         WHERE coalesce(p.documenti_di_gara_link,'') <> '' GROUP BY 1, 2""").fetchall()
     norm = []
-    for link, month, cigs in rows:
+    for link, pub_month, cigs in rows:
         u = normalise(link)
         if u and not u.startswith(INVALID):
-            norm.append({"url": u, "model": url_model(u), "host": urlsplit(u).hostname or "", "month": month, "cigs": cigs})
+            norm.append({"url": u, "model": url_model(u), "host": urlsplit(u).hostname or "", "month": pub_month, "cigs": cigs})
     chosen = choose_sample(norm, a.seed, a.host_threshold)
     c = db(a.run)
     c.executemany("INSERT OR IGNORE INTO urls VALUES(?,?,?,?,?)",
