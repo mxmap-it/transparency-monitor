@@ -92,6 +92,7 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--chip)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
 code,pre{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:12.5px}
+code{overflow-wrap:anywhere}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}
 </style>
 <div class="wrap">
@@ -119,7 +120,8 @@ const D = __DATA__;
 const L = D.labels, DI = Object.fromEntries(D.dims.map((d,i)=>[d,i])), MI = Object.fromEntries(D.measures.map((m,i)=>[m,D.dims.length+i]));
 const STATUS_ORDER = ["exempt_verified","exempt_interpretation","system_defect","not_decidable","candidate_non_compliance"];
 let filters = {}, groupBy = "family", measure = "cigs";
-const fmt = n => n.toLocaleString("it-IT");
+const fmt = n => n.toLocaleString("it-IT", {useGrouping: "always"});
+const pct = (a, b) => (b ? 100 * a / b : 0).toLocaleString("it-IT", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const lab = (d,v) => (L[d] && L[d][v]) || v || "(vuoto)";
 const val = (r,d) => D.dict[d][r[DI[d]]];
 function rows(){ return D.rows.filter(r => Object.entries(filters).every(([d,v]) => val(r,d) === v)); }
@@ -133,7 +135,7 @@ function render(){
   const bys = sumBy(rs,"status");
   document.getElementById("cards").innerHTML = `<div class="card" onclick="filters={};render()"><div class="n">${fmt(tot)}</div><div class="l">totale nella selezione</div></div>` +
     STATUS_ORDER.map(s => { const x = (bys.get(s)||{t:0}).t; return `<div class="card" onclick='setFilter("status","${s}")'><div class="n">${fmt(x)}</div>
-    <div class="l"><i style="background:var(--s-${s})"></i>${lab("status",s)} · ${tot?(100*x/tot).toFixed(1):0}%</div></div>`; }).join("");
+    <div class="l"><i style="background:var(--s-${s})"></i>${lab("status",s)} · ${pct(x,tot)}%</div></div>`; }).join("");
   document.getElementById("legend").innerHTML = STATUS_ORDER.map(s => `<span><i style="background:var(--s-${s})"></i>${lab("status",s)}</span>`).join("");
   const bm = sumBy(rs,"pub_month"), months = [...bm.keys()].sort(), mx = Math.max(1,...[...bm.values()].map(x=>x.t));
   document.getElementById("months").innerHTML = months.map(m => { const s = bm.get(m); return `<div title="${m}: ${fmt(s.t)}" onclick='setFilter("pub_month","${m}")'>` +
@@ -147,13 +149,13 @@ function render(){
   const basis = groupBy === "family";
   document.getElementById("thead").innerHTML = `<th>${L.dims[groupBy]}</th>${basis?"<th>ipotesi</th>":""}<th class="num">${document.getElementById("measure").selectedOptions[0].text}</th><th class="num">%</th><th>composizione per stato</th>`;
   document.getElementById("tbody").innerHTML = keys.map(k => { const s = g.get(k); return `<tr class="row" onclick='setFilter("${groupBy}",${JSON.stringify(k)})'>
-    <td>${lab(groupBy,k)}</td>${basis?`<td class="small muted">${L.basis[k]||""}</td>`:""}<td class="num">${fmt(s.t)}</td><td class="num">${tot?(100*s.t/tot).toFixed(1):0}</td><td>${stack(s.st,s.t)}</td></tr>`; }).join("");
+    <td>${lab(groupBy,k)}</td>${basis?`<td class="small muted">${L.basis[k]||""}</td>`:""}<td class="num">${fmt(s.t)}</td><td class="num">${pct(s.t,tot)}</td><td>${stack(s.st,s.t)}</td></tr>`; }).join("");
 }
 document.getElementById("dim").onchange = e => { groupBy = e.target.value; render(); };
 document.getElementById("measure").onchange = e => { measure = e.target.value; render(); };
 const S = D.summary;
 document.getElementById("repro").innerHTML = `<p>Metodo <code>${S.method_version}</code> · schema <code>${S.schema}</code> ·
- codice <code>__COMMIT__</code> · ${D.rows.length.toLocaleString("it-IT")} celle del cubo.<br>
+ codice <code>__COMMIT__</code> · ${fmt(D.rows.length)} celle del cubo.<br>
  Ingresso livello 0: <code>${S.inputs.level0.sha256}</code> · file CIG: ${S.inputs.cig_files} · avvisi PVL: ${fmt(S.inputs.pvl.bytes)} byte.<br>
  Totali: C1-bis ${fmt(S.totals.C1bis_no_pvl_notice)}, C1 ${fmt(S.totals.C1_no_link)}; CIG senza famiglia: ${S.unassigned}.</p>
  <pre>.venv/bin/python -m visibilita_pa.products.pvl.level0
