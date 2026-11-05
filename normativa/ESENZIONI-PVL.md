@@ -2,7 +2,7 @@
 
 Obiettivo: separare, dentro `C1bis_no_pvl_notice` (649.925 CIG) e `C1_no_link` (146.901 CIG) del livello 0
 (`METODO.md`, pvl-0.1), le **esenzioni legittime** o le **assenze spiegate dal sistema** dalle **non
-conformità candidate**. Numeri e query: [`esiti/pvl-exemptions/2026-11-05/RAPPORTO.md`](../esiti/pvl-exemptions/2026-11-05/RAPPORTO.md),
+conformità candidate**. Numeri e query: [`esiti/pvl-exemptions/2026-11-05/README.md`](../esiti/pvl-exemptions/2026-11-05/README.md),
 modulo `visibilita_pa/products/pvl/exemptions.py`.
 
 Livelli (come `PVL.md`): **[V]** letto da noi nel testo ufficiale archiviato in [`prove/`](prove/SHA256SUMS);
