@@ -1,4 +1,4 @@
-"""Test senza rete della regola dei 3 giorni (METODO.md, 1.3.0): core/confirmation e finale/ricontrolla del giro AT."""
+"""Test senza rete della regola dei 3 giorni (METODO.md, 1.3.0): core/confirmation e finale/recheck del giro AT."""
 import json
 import sqlite3
 import sys
@@ -63,20 +63,20 @@ def test_finale_usa_la_regola_dei_3_giorni(monkeypatch):
              ("C", 1, "2026-11-05T08:00:00Z"), ("C", 2, "2026-11-06T08:00:00Z"),
              ("D", 1, "2026-11-05T08:00:00Z"), ("D", 2, "2026-11-05T10:00:00Z")])
 
-    def finto(m):
+    def fake_classify(m):
         return {"esito": esiti[(m["cf"], m["_giro"])]}
 
 
-    def serie(c_, run_):
+    def fake_series(c_, run_):
         out = {}
         for cf, giro, ts, dati in c_.execute("SELECT cf, giro, ts, dati FROM misure WHERE run=? ORDER BY cf, giro", (run_,)):
             m = json.loads(dati) | {"_giro": giro}
-            out.setdefault(cf, []).append((giro, ts, m, finto(m)))
+            out.setdefault(cf, []).append((giro, ts, m, fake_classify(m)))
         return out
 
-    monkeypatch.setattr(run, "serie", serie)
+    monkeypatch.setattr(run, "measure_series", fake_series)
     f = run.finale(c, "R")
-    assert f["A"]["conferma"] == "confermato (3 giorni)" and f["A"]["giorni_ko"] == "2026-11-05,2026-11-06,2026-11-07"
+    assert f["A"]["conferma"] == "confermato (3 giorni)" and f["A"]["ko_days"] == "2026-11-05,2026-11-06,2026-11-07"
     assert f["B"]["conferma"] == "ko_provvisorio (1/3 giorni)"           # due giri nello stesso giorno: un giorno solo
     assert f["C"]["conferma"].startswith("non riprodotto") and f["C"]["k"]["esito"] == "accessibile"
-    assert f["D"]["conferma"] == "confermato" and "giorni_ko" not in f["D"]  # WAF: resta la conferma a 60 min
+    assert f["D"]["conferma"] == "confermato" and "ko_days" not in f["D"]  # WAF: resta la conferma a 60 min

@@ -183,7 +183,7 @@ VPNGate integrati nel nucleo (R3.2).
 ### Verifica blacklist (R0.4, 5/11, seconda parte: server e Tor a confronto)
 
 I 15 URL con «TCP accettato, nessuna risposta HTTP» della 1.2, rimisurati dal server diretto e da Tor
-(curl, UA browser + progetto, 6 s tra richieste, timeout 45 s). Script `strumenti/blacklist_tor.py`, dati
+(curl, UA browser + progetto, 6 s tra richieste, timeout 45 s). Script `tools/blacklist_tor.py`, dati
 `diagnosi/blacklist-tor-2026-11-05.jsonl`. Exit Tor verificato (`IsTor: true`), e un sito di controllo risponde via Tor in 1 s.
 
 | | dal server (oggi) | da Tor |

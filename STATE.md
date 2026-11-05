@@ -117,7 +117,7 @@
   in core/common e in tutti i chiamanti, alias italiani dichiarati. Restano in italiano per scelta (SPECIFICA
   §0): nomi interni della 1.2.x, chiavi dei dati pubblicati, etichette della tassonomia. 57 test verdi.
 - **R0.4b fatta (5/11)**: Tor installato da Fabio. Controprova: Halley/Boxxapps blocca gli exit Tor (0/15), mentre il blocco dell'IP del server è quasi cessato (13/15 rispondono, resta egov.halleysardegna.com). Tor non serve per Halley: residenziale/VPNGate. DIAGNOSI-BETA §blacklist seconda parte.
-- **Regola dei 3 giorni fatta (5/11, metodo 1.3.0)**: core/confirmation.py, run.finale + comando `ricontrolla`, scripts/ricontrolla.sh (da mettere in cron dopo il prossimo giro). 67 test verdi. Da collegare al livello 1 PVL quando esisterà lo scanner (R3.3).
+- **Regola dei 3 giorni fatta (5/11, metodo 1.3.0)**: core/confirmation.py, run.finale + comando `recheck`, scripts/recheck.sh (da mettere in cron dopo il prossimo giro). 67 test verdi. Da collegare al livello 1 PVL quando esisterà lo scanner (R3.3).
 - **A1-A2 esenzioni fatte (5/11)**: `normativa/ESENZIONI-PVL.md` (E1-E15, 27 fonti in prove/), `esiti/pvl-esenzioni/2026-11-05/`, `strumenti/pvl_esenzioni.py`. 72% dei C1-bis = contratti discendenti da AQ (468.980); 52% dei C1 = avvio PCP gen-feb 2024. Candidati robusti ~100k. ⛔ Fabio: proposte pvl-0.2 (R4 su cig_accordo_quadro, R5 esenzione [V], NAG in R7, separare avvio PCP e «senza esito»); giurista su «fuori Allegato I = nessun obbligo» [I]. Poi A3-A5.
 - **R2.1 fatta**: `normativa/PVL.md` + `normativa/prove/` (sha256). **Correzione**: la del. ANAC 529/2025 non
   riguarda il link (è un CIG mai pubblicato, Telese Terme → nuova caratteristica C1-bis); «pubblicità solo
