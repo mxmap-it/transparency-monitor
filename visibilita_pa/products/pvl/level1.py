@@ -137,6 +137,8 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
         return out | {"outcome": "invalid_url", "detail": "URL non valido o vuoto"}
     if not n.startswith("https://"):
         out["signals"].append("not_https")
+    if r.get("meta_refresh"):
+        out["signals"].append(f"meta_refresh:{len(r['meta_refresh'])}")
     rc, status = r.get("curl_rc"), r.get("status")
     if rc in CURL_TLS or (rc and "SSL" in (r.get("error") or "")):
         readable = bool(r_noverify and r_noverify.get("status") and 200 <= r_noverify["status"] < 300)
@@ -184,8 +186,6 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
         if RX_LOGIN.search(title) or RX_LOGIN.search(urlsplit(final).path):
             return out | {"outcome": "login_required", "detail": "pagina di accesso (campo password, titolo o percorso di login)"}
         out["signals"].append("login_form_present")
-    if r.get("meta_refresh"):
-        out["signals"].append(f"meta_refresh:{len(r['meta_refresh'])}")
     if RX_SOFT_404.search(title):
         return out | {"outcome": "soft_404", "detail": f"HTTP 200 con titolo di errore: {title[:100]}"}
     if (r.get("bytes") or 0) < 512 and "pdf" not in (r.get("content_type") or "").lower():

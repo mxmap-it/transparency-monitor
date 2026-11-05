@@ -199,6 +199,66 @@ porta fuori dall'universo.
 - Il link presente non dimostra nulla da solo: può essere irraggiungibile, generico (la stessa pagina per
   migliaia di gare) o privo dei documenti. Questo è il livello 1 (C2-C9).
 
+# Metodo PVL — livello 1, raggiungibilità C2-C4, versione pvl-L1-0.1 (5/11/2026)
+
+Misura in rete i `documenti_di_gara_link` dei CIG `ok_has_link` del livello 0. Codice:
+`visibilita_pa/products/pvl/level1.py`; origini: `visibilita_pa/core/origins.py`; test: `tests/test_pvl_level1.py`.
+Stato: **scritto e provato su 8 URL**. Il primo giro su campione (ROADMAP R3.4) parte solo con il via di Fabio
+sulla dimensione del campione.
+
+**Come si misura**
+- Una GET con curl per URL e per origine, con lo User-Agent del browser più l'URL del progetto.
+- Redirect seguiti fino a 10. Seguito anche il *meta refresh* delle pagine piccole (al massimo 3 salti), che
+  curl non segue ma un browser sì.
+- Timeout 15 s per la connessione e 45 s in totale.
+- Dopo un errore di certificato, una seconda lettura senza verifica dice se il contenuto è comunque leggibile.
+- Ritmo unico per IP di destinazione, qualunque sia l'origine: ≥ 5 s, un filo per IP, attesa dopo 429/509.
+
+**Origini**
+- `server`.
+- `tor/<slot>`: circuito isolato per slot. Il paese dell'uscita non si può scegliere senza root. Halley/Boxxapps
+  scarta in silenzio le uscite Tor (DIAGNOSI-BETA, 5/11).
+- Un errore del proxy (curl 5/97) è `origin_error`. Si riprova una volta su un circuito nuovo e non dice nulla
+  del sito.
+
+**Esiti** (funzione pura `classify`, uno per misura):
+
+| esito | caratteristica | regola |
+|---|---|---|
+| `invalid_url` | C2 | URL non normalizzabile (`products/pvl/dedup.py`) |
+| `login_required` | C2 | HTTP 401/407, oppure pagina con campo password **e** titolo o percorso di accesso. Un riquadro di login su una pagina pubblica è solo il segnale `login_form_present` (caso bandi-altoadige.it, 5/11) |
+| `captcha` | C2 | firma CAPTCHA su una pagina di blocco |
+| `dns_error`, `connect_error`, `timeout`, `connection_closed` | C3 | errore di rete, nessuna risposta HTTP |
+| `tls_invalid` | C3 | certificato non valido; `tls_content_readable` dice se il contenuto c'è |
+| `http_5xx`, `rate_limited` | C3 | 5xx; 429/509 |
+| `waf_blocked` | C3 | firma WAF/anti-bot (403/405/406/428/503 o pagina di blocco) |
+| `http_not_found`, `http_4xx` | C3 | 404/410; altri 4xx |
+| `soft_404` | C3 | HTTP 200 con titolo d'errore («pagina non trovata», «bando non disponibile»…) |
+| `empty_page` | C3 | HTTP 200 sotto i 512 byte, non PDF, senza meta refresh |
+| `redirect_loop` | C3 | più di 10 redirect, o 3xx come stato finale |
+| `ok_reachable` | — | raggiungibile; passa al livello 2 (C5-C6) |
+
+- Segnali, che non sono esiti:
+  - `not_https`: buona pratica, non obbligo;
+  - `redirect_to_home`: indizio di link generico, per C5;
+  - `redirects:n`, `meta_refresh:n`, `login_form_present`.
+- **Regola dei 3 giorni** (1.3.0) per `dns_error`, `connect_error`, `timeout`, `connection_closed`, `tls_invalid`,
+  `http_5xx` e `rate_limited`: KO solo dopo 3 giorni diversi; il comando `recheck` va lanciato una volta al giorno.
+- **C4, stabilità:** `export --previous <run>` confronta per URL e origine l'esito, l'URL finale e lo sha256 del
+  corpo. I valori sono `first_measure`, `stable`, `outcome:a->b`, `final_url_changed` e `content_changed`.
+  Un cambio di contenuto non è una violazione: è un dato per il livello 2.
+- **Campionamento** (sezione seguente): comando `sample --seed S`; seme, soglia e conteggi vanno nel manifesto
+  del run.
+
+**Prova di fumo (5/11, 8 URL, server e Tor)**
+- Dal server: 7 raggiungibili. sintel.regione.lombardia.it rimanda con meta refresh ad arca e poi ad ariaspa.it,
+  che va in timeout: resta provvisorio.
+- Da Tor sono emerse risposte diverse da quelle del server:
+  - dati.anticorruzione.it risponde con F5 ASM (WAF);
+  - acquistinretepa.it e start.toscana.it non rispondono.
+- Conseguenza: un esito negativo che compare **solo da Tor** è un dato sull'origine, non sul sito. L'esito
+  verso un ente si basa sull'origine `server`, più la conferma di un'origine che il sito non blocca.
+
 # Metodo PVL — livello 1, campionamento per modello (regola, 5/11/2026)
 
 Si applica **solo** dove misurare tutti gli URL di un host non è fattibile nel giro mensile al ritmo di
@@ -243,3 +303,4 @@ misura tutto.
 |---|---|---|
 | pvl-0.1 | 2026-11-06 | prima versione: regole R1-R8, riconciliazione con pvl_analisi |
 | pvl-L1-campione | 2026-11-05 | regola di campionamento per modello: almeno 1 URL per mese di copertura (decisione di Fabio), minimo 5, scelta per sha256 con seme, mai inferenze verso enti |
+| pvl-L1-0.1 | 2026-11-05 | livello 1 C2-C4: esiti e segnali, origini server/Tor, meta refresh, `origin_error`, regola dei 3 giorni, stabilità C4, comando `sample`; provato su 8 URL |

@@ -137,4 +137,4 @@
   stesso link alla dashboard generica di ANAC** (+ segnaposto `?cig=CODICECIG`): proposta regola «C5 statica»
   (URL condiviso da gare diverse) ⛔ da validare. Rapporto: `esiti/pvl-dedup/2026-11-05/RAPPORTO.md`.
   Host grandi (asmecomm ~43 h a 5 s/URL) → campionamento per modello: regola scritta in METODO.md (≥ 1 URL per mese di copertura, decisione di Fabio 5/11), esempio asmecomm 31 URL.
-- **Prossimo passo tecnico (R3.2-R3.3)**: origini (bloccato su Tor/VPNGate: niente sudo) e scanner C2-C4 sul nucleo.
+- **R3.2-R3.3 fatte (5/11)**: `core/origins.py` (server, tor/<slot>), `products/pvl/level1.py` (C2-C4, pvl-L1-0.1: sample, measure, recheck, export con stabilità C4). Prova di fumo su 8 URL server+Tor: da Tor WAF/silenzi che dal server non ci sono, quindi Tor serve come conferma, non come base. 79 test verdi. ⛔ R3.4: Fabio decide la dimensione del primo campione (seme e soglia nel manifesto).
