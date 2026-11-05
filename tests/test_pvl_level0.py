@@ -11,7 +11,7 @@ duckdb = pytest.importorskip("duckdb")
 from visibilita_pa.products.pvl import level0  # noqa: E402
 
 HDR = ("cig;tipo_scelta_contraente;cf_amministrazione_appaltante;denominazione_amministrazione_appaltante;"
-       "sezione_regionale;data_pubblicazione;importo_lotto;stato;DATA_CANCELLAZIONE")
+       "sezione_regionale;data_pubblicazione;importo_lotto;stato;DATA_CANCELLAZIONE;ESITO")
 
 
 def _write(p: Path, rows):
@@ -23,28 +23,29 @@ def esito(tmp_path):
     cig = tmp_path / "cig"
     cig.mkdir()
     _write(cig / "cig_csv_2024_03.csv", [
-        ("OK1", "PROCEDURA APERTA", "E1", "Ente uno", "LAZIO", "2024-03-01", "100000", "ATTIVO", ""),
-        ("NOPVL", "PROCEDURA APERTA", "E1", "Ente uno", "LAZIO", "2024-03-02", "100000", "ATTIVO", ""),
-        ("NOLINK", "PROCEDURA APERTA", "E2", "Ente due", "LAZIO", "2024-03-03", "100000", "ATTIVO", ""),
-        ("INHOUSE", "AFFIDAMENTO DIRETTO A SOCIETA' IN HOUSE", "E2", "Ente due", "LAZIO", "2024-03-04", "100000", "ATTIVO", ""),
-        ("ADES", "AFFIDAMENTO DIRETTO IN ADESIONE AD ACCORDO QUADRO/CONVENZIONE", "E2", "Ente due", "LAZIO", "2024-03-05", "100000", "ATTIVO", ""),
-        ("AD4K", "AFFIDAMENTO DIRETTO", "E3", "Ente tre", "LAZIO", "2024-03-06", "4000", "ATTIVO", ""),
-        ("AD4KPVL", "AFFIDAMENTO DIRETTO", "E3", "Ente tre", "LAZIO", "2024-03-06", "4000", "ATTIVO", ""),
-        ("BATCH", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2024-03-07", "100000", "ATTIVO", ""),
-        ("OLD", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2023-12-31", "100000", "ATTIVO", ""),
+        ("BOK1", "PROCEDURA APERTA", "E1", "Ente uno", "LAZIO", "2024-03-01", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BNOPVL", "PROCEDURA APERTA", "E1", "Ente uno", "LAZIO", "2024-03-02", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BNOLINK", "PROCEDURA APERTA", "E2", "Ente due", "LAZIO", "2024-03-03", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BINHOUSE", "AFFIDAMENTO DIRETTO A SOCIETA' IN HOUSE", "E2", "Ente due", "LAZIO", "2024-03-04", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BADES", "AFFIDAMENTO DIRETTO IN ADESIONE AD ACCORDO QUADRO/CONVENZIONE", "E2", "Ente due", "LAZIO", "2024-03-05", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BAD4K", "AFFIDAMENTO DIRETTO", "E3", "Ente tre", "LAZIO", "2024-03-06", "4000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BAD4KPVL", "AFFIDAMENTO DIRETTO", "E3", "Ente tre", "LAZIO", "2024-03-06", "4000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BBATCH", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2024-03-07", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("A0001", "PROCEDURA NEGOZIATA PER AFFIDAMENTI SOTTO SOGLIA", "E3", "Ente tre", "LAZIO", "2024-03-08", "100000", "ATTIVO", "", ""),
+        ("BOLD", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2023-12-31", "100000", "ATTIVO", "", "AGGIUDICATA"),
     ])
     # lotto di aggiornamento 2026: rivede BATCH (cancellato) e porta un CIG recente (data massima del mirror)
     _write(cig / "20261001-cig_csv.csv", [
-        ("BATCH", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2024-03-07", "100000", "CANCELLATO", "2026-09-01"),
-        ("RECENT", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2026-10-01", "100000", "ATTIVO", ""),
+        ("BBATCH", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2024-03-07", "100000", "CANCELLATO", "2026-09-01", "AGGIUDICATA"),
+        ("BRECENT", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2026-10-01", "100000", "ATTIVO", "", "AGGIUDICATA"),
     ])
     pvl = tmp_path / "link_cig.csv"
     rows = ["cig,id_avviso,codice_scheda,documenti_di_gara_link",
-            "OK1,a1,P1_16,https://x.example/gara/1",
-            "NOLINK,a2,P1_16,",
-            "AD4KPVL,a3,AD3,https://x.example/ad/3"]
+            "BOK1,a1,P1_16,https://x.example/gara/1",
+            "BNOLINK,a2,P1_16,",
+            "BAD4KPVL,a3,AD3,https://x.example/ad/3"]
     # A3_6: schema senza campo link (>= 1.000 CIG, 0% con link) -> R7 «non applicabile»
-    rows += [f"H{i},h{i},A3_6," for i in range(1000)] + ["INHOUSE,h-x,A3_6,"]
+    rows += [f"H{i},h{i},A3_6," for i in range(1000)] + ["BINHOUSE,h-x,A3_6,"]
     pvl.write_text("\n".join(rows) + "\n", encoding="utf-8")
     s = level0.run(cig, pvl, tmp_path / "out", lag_days=90, threads=1, memory="512MB")
     con = duckdb.connect()
@@ -54,16 +55,17 @@ def esito(tmp_path):
 
 def test_regole(esito):
     s, res, _ = esito
-    assert res["OK1"] == "ok_has_link"
-    assert res["NOPVL"] == "C1bis_no_pvl_notice"                      # R6
-    assert res["NOLINK"] == "C1_no_link"                               # R7
-    assert res["INHOUSE"] == "not_applicable_schema_without_link"      # R7, schema senza campo
-    assert res["ADES"] == "not_decidable_framework_adhesion"           # R4
-    assert res["AD4K"] == "to_verify_direct_award_under_5k"            # R5
-    assert res["AD4KPVL"] == "ok_has_link"                             # R5 solo se manca l'avviso
-    assert res["BATCH"] == "excluded_cancelled"                        # R1: il lotto 2026 vince sul mensile
-    assert res["RECENT"] == "not_decidable_too_recent"                 # R3
-    assert "OLD" not in res                                            # R2: prima del 1/1/2024
+    assert res["BOK1"] == "ok_has_link"
+    assert res["BNOPVL"] == "C1bis_no_pvl_notice"                      # R6
+    assert res["BNOLINK"] == "C1_no_link"                               # R7
+    assert res["BINHOUSE"] == "not_applicable_schema_without_link"      # R7, schema senza campo
+    assert res["BADES"] == "not_decidable_framework_adhesion"           # R4
+    assert res["BAD4K"] == "to_verify_direct_award_under_5k"            # R5
+    assert res["BAD4KPVL"] == "ok_has_link"                             # R5 solo se manca l'avviso
+    assert res["BBATCH"] == "excluded_cancelled"                        # R1: il lotto 2026 vince sul mensile
+    assert res["BRECENT"] == "not_decidable_too_recent"                 # R3
+    assert "BOLD" not in res                                            # R2: prima del 1/1/2024
+    assert res["A0001"] == "not_decidable_non_pcp_series"              # R8: serie diversa da B
     assert s["schemas_without_link_field"] == ["A3_6"]
     assert s["method_version"] == level0.METHOD
 

@@ -13,6 +13,8 @@ Rules (method pvl-0.1, documented in METODO.md, legal basis in normativa/PVL.md)
       (the result notice may legitimately not exist yet)
   R4  procedures "in adesione ad accordo quadro/convenzione" -> not decidable: in the mirror they have no PVL
       notice at all, the obligation for this kind of CIG must be verified first (R30 of the analisi-spesa-ict sheet)
+  R8  CIG series other than the PCP "B" series (e.g. "A": 7,017 «procedura negoziata per affidamenti sotto
+      soglia», never in PVL) -> not decidable until the nature of the series is verified
   R5  direct awards under 5,000 EUR -> separate bucket "to verify": transitional regime of the PCP web
       interface, not yet verified
   R6  C1-bis = in universe, decidable, no PVL notice at all (the del. ANAC 529/2025 case)
@@ -82,7 +84,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
 
     c.execute(f"""CREATE TABLE u AS
       SELECT l.cig, l.cf_amministrazione_appaltante entity_id, l.denominazione_amministrazione_appaltante entity_name,
-        l.tipo_scelta_contraente procedure, l.sezione_regionale region,
+        l.tipo_scelta_contraente procedure, l.sezione_regionale region, coalesce(l.ESITO, '') result,
         TRY_CAST(l.data_pubblicazione AS DATE) published,
         TRY_CAST(replace(l.importo_lotto, ',', '.') AS DOUBLE) amount,
         coalesce(l.stato, '') status, coalesce(l.DATA_CANCELLAZIONE, '') cancelled_on,
@@ -94,6 +96,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
         WHEN upper(status) = 'CANCELLATO' OR cancelled_on <> '' THEN 'excluded_cancelled'
         WHEN published > DATE '{snapshot}' - INTERVAL {int(lag_days)} DAY THEN 'not_decidable_too_recent'
         WHEN upper(procedure) LIKE '%ADESIONE%' THEN 'not_decidable_framework_adhesion'
+        WHEN cig NOT LIKE 'B%' THEN 'not_decidable_non_pcp_series'
         WHEN upper(procedure) = 'AFFIDAMENTO DIRETTO' AND amount < 5000 AND NOT in_pvl THEN 'to_verify_direct_award_under_5k'
         WHEN NOT in_pvl THEN 'C1bis_no_pvl_notice'
         WHEN has_link THEN 'ok_has_link'
@@ -115,6 +118,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
         {piv} FROM u GROUP BY 1 ORDER BY 1""")
     csv("by_entity.csv", f"SELECT entity_id, any_value(entity_name) entity_name, any_value(region) region, {piv} "
                          "FROM u GROUP BY 1 ORDER BY C1bis_no_pvl_notice + C1_no_link DESC")
+    csv("by_result.csv", f"SELECT result, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC")
     csv("schema_link.csv", "SELECT *, round(100.0*with_link/cigs, 1) pct_link FROM schema_link ORDER BY cigs DESC")
 
     tot = dict(zip(["cigs", *OUTCOMES], c.execute(f"SELECT {piv} FROM u").fetchone()))
@@ -139,7 +143,8 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
 
 
 OUTCOMES = ["ok_has_link", "C1bis_no_pvl_notice", "C1_no_link", "not_applicable_schema_without_link",
-            "to_verify_direct_award_under_5k", "not_decidable_framework_adhesion", "not_decidable_too_recent",
+            "to_verify_direct_award_under_5k", "not_decidable_framework_adhesion", "not_decidable_non_pcp_series",
+            "not_decidable_too_recent",
             "excluded_cancelled"]
 
 
