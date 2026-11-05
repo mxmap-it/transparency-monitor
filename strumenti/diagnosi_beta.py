@@ -387,9 +387,6 @@ def main():
     {"campione": cmd_campione, "misura": cmd_misura, "confronta": cmd_confronta, "pilota": cmd_pilota}[a.comando](a)
 
 
-if __name__ == "__main__":
-    main()
-
 
 def cmd_pilota(a):
     """Beta contro 1.2.0 sugli enti del pilota: matrice degli esiti e conteggi per indizio -> diagnosi/pilota.json."""
@@ -414,3 +411,7 @@ def cmd_pilota(a):
            "ricerca_1_2": Counter(nuovi[c]["ricerca"] for c in cf if nuovi[c]["ricerca"]).most_common()}
     (OUT / "pilota.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
