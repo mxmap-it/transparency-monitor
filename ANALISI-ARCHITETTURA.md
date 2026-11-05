@@ -1,4 +1,4 @@
-# Analisi di architettura: quattro osservatori, un'officina comune (bozza 0.2, 5/11/2026)
+# Analisi di architettura: quattro osservatori, un'officina comune (bozza 0.3, 5/11/2026)
 
 Risponde alla richiesta di Fabio del 5/11/2026 (quattro obiettivi: PVL, AT, re-indicizzatore, robots UE) e
 sostituisce l'impianto R1/R2/R3 di `SPECIFICA.md` 0.3 per quanto riguarda il **taglio dei progetti**. Stato:
@@ -309,3 +309,104 @@ prima di decidere.
 2. OONI: invio pubblico dei risultati sì o no.
 3. Proxy: base moderna (proposta) o fork di Tor2web.
 4. Nomi pubblici; server e dominio del re-indicizzatore; nodo residenziale.
+
+---
+
+# Revisione 0.3 (5/11/2026): decisioni, lezione di SenzaFiltri, disegno del proxy
+
+## 16. Decisioni prese il 5/11, secondo giro (Fabio)
+1. **Più origini IP: sì**, come fonti di misura (VPNGate, Tor, altre). Restano valide le cautele del §13 su
+   HTTPS e certificati. Nota tecnica: con Tor si può scegliere il **paese** di uscita (`ExitNodes {it}`), ma i
+   relay di uscita stanno quasi tutti in datacenter e sono elencati pubblicamente. Tor **non** dà IP residenziali
+   e fa da origine a sé.
+2. **OONI: nessuna pubblicazione** dei risultati (`upload_results=false`, verificato a ogni esecuzione).
+3. **Proxy: app ad hoc** (§17), ispirata a SenzaFiltri/rproxy.
+4. **Dominio e server dedicato**: da scegliere (Fabio). **Nessun nodo residenziale**. Si può usare il computer
+   di Fabio **solo per le sezioni AT**, **solo di notte**, con software dedicato e carico minimo (§18).
+
+## 17. Lezione di SenzaFiltri (2016)
+Fonte [R]: articolo di Fabio Natalucci, 2/1/2017, sul talk di Fabio Pietrosanti al 33c3 (Hermes Center).
+- Funzionamento:
+  - partenza da ~23.000 siti di IndicePA;
+  - dai robots.txt si estraevano le righe `Disallow`, con 1.160 percorsi nascosti;
+  - un reverse proxy (pacchetto `rproxy` su PyPI) esponeva `http://<sito-originale>.senzafiltri.org/<percorso>`.
+- Esito: circa 45.500 risultati su Google con `site:senzafiltri.org`. Il metodo funziona.
+- **Lato negativo, dichiarato allora:** alcuni documenti esposti **non erano destinati alla pubblicazione**.
+  Conferma la scelta attuale: perimetro limitato ad **AT e documenti dei link PVL**, albo escluso, tutto il resto
+  in redirect all'originale, regole di esclusione e rimozione su richiesta.
+- Differenze rispetto ad allora:
+  - si parte da **ciò che è obbligatorio pubblicare e risulta bloccato** (misurato dai prodotti 1 e 2), non da
+    tutti i `Disallow`;
+  - HTTPS ovunque;
+  - registro completo e cruscotto pubblico.
+
+## 18. Il computer di Fabio come origine residenziale (solo AT, notturna)
+- Esecutore dedicato e leggero, con attività pianificata di Windows. Attivo solo fra le 01:00 e le 06:00, se
+  il computer è acceso e collegato alla corrente.
+- Parametri:
+  - **un solo host alla volta**, ≥ 5 s fra richieste, un solo browser;
+  - priorità bassa del processo, tetto di CPU e memoria;
+  - si sospende se l'utente usa il computer.
+- Lavoro: solo URL di sezioni AT forniti dal server, come lista firmata. Risultati inviati al server con
+  sha256. Nessun documento PVL, nessun'altra misura.
+- Ripartibile: stato su file, coda locale, ripresa la notte successiva.
+- Problema noto: l'antivirus (Bitdefender) intercetta HTTPS. Le misure TLS dal portatile vanno **escluse**
+  o fatte con l'eccezione per il processo; l'esito HTTP resta valido.
+
+## 19. Il proxy (app ad hoc): disegno
+
+### 19.1 Nomi e certificati: il punto critico
+- La forma di SenzaFiltri (`www.comune.x.it.<dominio>`) ha **più etichette**. Un certificato wildcard
+  `*.<dominio>` ne copre **una sola**, quindi non funziona.
+- Le alternative:
+  - **un certificato per host** con Let's Encrypt: impossibile con decine di migliaia di host (limite di 50
+    certificati a settimana per dominio registrato);
+  - wildcard **multilivello**: non esiste.
+- **Proposta:** codificare l'host originale in **una sola etichetta**, come le cache AMP di Google:
+  `www--comune--x--it.<dominio>`, con `-` → `--`, `.` → `-` e Punycode per gli IDN, più una tabella di
+  corrispondenza per i nomi > 63 caratteri. Così bastano **un solo certificato wildcard** Let's Encrypt
+  (`*.<dominio>` + `<dominio>`) via **DNS-01** e un record DNS wildcard.
+- Il fornitore DNS deve avere un'API per DNS-01. In alternativa si delega solo `_acme-challenge` a un DNS che
+  la offre (acme-dns). Da verificare col dominio scelto.
+
+### 19.2 Componenti
+| componente | scelta proposta | perché |
+|---|---|---|
+| proxy | **app in Go** (`net/http` + `httputil.ReverseProxy`), un solo binario | alte prestazioni con poca memoria; streaming dei documenti senza caricarli; TLS nativo; manutenzione semplice |
+| TLS | certificato wildcard rinnovato da `lego` o `certmagic` (DNS-01) | automatico, uno solo |
+| configurazione | file YAML versionato (perimetro per sito, esclusioni, header UA manuale, redirect), ricaricato senza riavvio | §7.4 della specifica |
+| perimetro | elenco dei prefissi ammessi per host, dal catalogo dei prodotti 1-2 (AT, documenti PVL); **albo sempre escluso**; tutto il resto in 302 all'originale | lezione SenzaFiltri |
+| HTML | banner iniettato dopo `<body>`; riscritti solo i link assoluti allo stesso host dentro il perimetro | nessuna riscrittura del contenuto |
+| documenti | passano intatti (streaming), header `Link: <originale>; rel="canonical"`, sha256 calcolato al volo e registrato | integrità verificabile |
+| robots del proxy | `robots.txt` senza `Disallow` per il perimetro, con le sitemap | — |
+| cache | facoltativa, content-addressed, solo documenti serviti ai crawler, con limiti | §7.3 opzione B |
+| verso le origini | ritmo per IP di origine, cache breve, UA dichiarato (sostituibile per sito solo su prova) | non amplificare il carico |
+| **registro** | **ogni richiesta** in JSONL: ora, host e path, UA, IP client, **crawler verificato** (DNS inverso + diretto per Googlebot, Bingbot, Applebot; elenchi IP pubblicati per i crawler IA che li forniscono), esito (servito / redirect / escluso / errore origine), byte, sha256, latenza | base di tutte le statistiche |
+| analisi | caricamento orario del registro in **DuckDB/Parquet** (o ClickHouse oltre i 100 M righe) | interrogazioni dei cruscotti |
+
+### 19.3 Il sito «ciò che era sottratto ai motori»
+Sito statico generato ogni giorno dal catalogo e dal registro, pensato per i terzi:
+- **per ente**: documenti e pagine re-esposti; per ciascuno link originale, link re-esposto, data della prima
+  scansione e da quale motore o IA, stato di indicizzazione (verifica a campione, §5.4);
+- **per piattaforma** e **per categoria di ente**; ricerca per CIG, ente, testo del titolo;
+- **«Chiedi a un'IA»**: per ogni documento, link a ChatGPT, Perplexity e Claude con la domanda già scritta,
+  per esempio «Riassumi il documento a questo indirizzo: <URL re-esposto>; indica ente, oggetto, importi,
+  date». Da precisare (Fabio): quali servizi, il testo della domanda, e che l'URL sia raggiungibile dal crawler
+  dell'IA (lo verifica il registro);
+- **cruscotto dei passaggi**: crawler per giorno, per motore o IA, verificati e no; documenti visti e mai
+  visti; quota rimandata alle origini; tempo fra sitemap e prima scansione;
+- sitemap per ente e per data, `llms.txt` del dominio, IndexNow a ogni aggiornamento.
+
+### 19.4 Prestazioni e dimensioni (prime stime, da misurare nel pilota)
+- Traffico atteso dominato dai crawler: decine o centinaia di migliaia di richieste al giorno a regime.
+- Go su un piccolo VPS (2-4 vCPU, 4-8 GB) regge migliaia di richieste al secondo. Il collo di bottiglia saranno
+  le **origini PA**, protette dal ritmo per IP.
+- Registro: ~300-500 byte per richiesta, quindi ~150 MB al giorno a 500k richieste, compressi ~20 MB. Parquet
+  giornaliero, con conservazione da decidere (le prove si tengono).
+
+## 20. Decisioni ancora aperte
+1. Dominio (con un fornitore DNS che abbia API per DNS-01) e server dedicato.
+2. «Chiedi a un'IA»: servizi e testo della domanda.
+3. Conservazione del registro grezzo (proposta: 12 mesi grezzo, aggregati per sempre).
+4. Riscrittura della regola su IP e proxy in AGENTS.md di analisi-spesa-ict, con il testo del §13 aggiornato
+   dal §16.1.
