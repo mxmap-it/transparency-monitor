@@ -60,18 +60,27 @@ def run(level0: Path, pvl: Path, out: Path, threads: int = 2, memory: str = "4GB
     c = duckdb.connect()
     c.execute(f"SET memory_limit='{memory}'; SET threads={threads}; SET preserve_insertion_order=false; "
               f"SET temp_directory='{out / 'tmp'}'")
-    c.create_function("normalise", normalise, ["VARCHAR"], "VARCHAR")
-    c.create_function("url_model", url_model, ["VARCHAR"], "VARCHAR")
     c.execute(f"""CREATE TABLE links AS
       SELECT p.cig, any_value(trim(split_part(p.documenti_di_gara_link, ' | ', 1))) link
       FROM read_csv('{pvl}', header=true, all_varchar=true) p
       JOIN (SELECT cig FROM '{level0}' WHERE outcome = 'ok_has_link') o USING (cig)
       WHERE coalesce(p.documenti_di_gara_link, '') <> '' GROUP BY p.cig""")
-    c.execute("CREATE TABLE distinct_links AS SELECT link, count(*) cigs FROM links GROUP BY link")
-    c.execute("""CREATE TABLE d AS SELECT normalise(link) url, sum(cigs) cigs FROM distinct_links GROUP BY 1""")
-    c.execute("""ALTER TABLE d ADD COLUMN model VARCHAR; UPDATE d SET model = url_model(url);
-                 ALTER TABLE d ADD COLUMN host VARCHAR;
-                 UPDATE d SET host = lower(regexp_extract(url, '^[a-z]+://([^/:?#]+)', 1))""")
+    # normalise/url_model in Python (the tested functions), in batches, through a temporary CSV:
+    # DuckDB Python UDFs would need numpy, not worth a dependency
+    import csv
+    tmpcsv = out / "tmp" / "normalised.csv"
+    tmpcsv.parent.mkdir(parents=True, exist_ok=True)
+    cur = c.execute("SELECT link, count(*) cigs FROM links GROUP BY link")
+    with tmpcsv.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["url", "model", "host", "cigs"])
+        while rows := cur.fetchmany(50_000):
+            for link, n in rows:
+                u = normalise(link)
+                w.writerow([u, url_model(u), (urlsplit(u).hostname or "") if u else "", n])
+    c.execute(f"""CREATE TABLE d AS SELECT url, any_value(model) model, any_value(host) host, sum(cigs::BIGINT) cigs
+      FROM read_csv('{tmpcsv}', header=true, all_varchar=true) GROUP BY url""")
+    tmpcsv.unlink()
     tot = c.execute("""SELECT (SELECT count(*) FROM links), count(*), count(DISTINCT model), count(DISTINCT host)
                        FROM d WHERE url <> ''""").fetchone()
     c.execute(f"""COPY (SELECT host, sum(cigs) cigs, count(*) urls, count(DISTINCT model) models
