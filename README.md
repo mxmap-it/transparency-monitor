@@ -1,13 +1,69 @@
-# Visibilità PA
+# Monitoraggio PVL e Amministrazione trasparente
 
-Misura se i siti della pubblica amministrazione italiana sono **accessibili e indicizzabili** da motori di ricerca
-e bot, a partire dalle sezioni «Amministrazione trasparente» (art. 9 c. 1 d.lgs. 33/2013: vietati «filtri e altre
-soluzioni tecniche» che impediscano l'indicizzazione). Specifica: [`SPECIFICA.md`](SPECIFICA.md) (bozza 0.3).
-Stato e punto di ripresa: [`STATE.md`](STATE.md). Diagnosi della beta: [`DIAGNOSI-BETA.md`](DIAGNOSI-BETA.md).
+Osservatorio nazionale della **Pubblicità a valore legale (PVL)** dei contratti pubblici e dell'**accessibilità e
+indicizzabilità delle sezioni «Amministrazione trasparente»** di tutte le pubbliche amministrazioni italiane.
+Comprende un servizio di **re-indicizzazione** di ciò che risulta bloccato e, come progetto figlio, un osservatorio
+dei **robots.txt / llms.txt** delle PA italiane ed europee.
 
-Repository **privato** finché Fabio Pietrosanti non decide altrimenti. Codice: EUPL-1.2 ([`LICENSE`](LICENSE));
-dati pubblicati: CC BY 4.0 ([`LICENSE-DATI`](LICENSE-DATI)). **Nessun dato pesante qui**: archivio, stato e open
-data stanno in `archivio/`, `lavoro/`, `pubblica/` (ignorati da git) e andranno in un repository dati separato (da decidere).
+Repository **privato** finché Fabio Pietrosanti non decide altrimenti. Nato come modulo `tools/trasparenza/` di
+[analisi-spesa-ict](https://github.com/mxmap-it/analisi-spesa-ict) (ticket #57, #61, #63, #64), già chiamato
+`visibilita-pa` (il pacchetto Python si chiama ancora `visibilita_pa`). Codice EUPL-1.2 ([`LICENSE`](LICENSE)),
+dati CC BY 4.0 ([`LICENSE-DATI`](LICENSE-DATI)).
+
+**Per chi riprende il lavoro (persona o agente):** leggi in quest'ordine [`STATE.md`](STATE.md) (punto di
+ripresa), [`PIANO.md`](PIANO.md) (piano di lavoro), [`ANALISI-ARCHITETTURA.md`](ANALISI-ARCHITETTURA.md)
+(architettura e decisioni, bozza 0.3), [`DIAGNOSI-BETA.md`](DIAGNOSI-BETA.md) (errori della beta e correzioni),
+[`METODO.md`](METODO.md), [`SPECIFICA.md`](SPECIFICA.md) (0.3, impianto precedente R1/R2/R3, superato nel taglio
+dei progetti dall'analisi). La conversazione di lavoro da cui nasce tutto è in [`sessioni/`](sessioni/).
+
+## Gli obiettivi
+
+| # | prodotto | che cosa misura | per chi |
+|---|---|---|---|
+| **1** | **Osservatorio nazionale della PVL** | per **ogni CIG** dal 2024 con avviso PVL (2,75 M avvisi, 2,43 M CIG con link): il link ai documenti di gara **c'è**? porta **all'atto** e non a una pagina generica? i documenti sono **accessibili** senza credenziali? la pagina è **indicizzabile e indicizzata** da motori di ricerca e IA? Perché no (tassonomia tecnica con prove). Analisi delle **piattaforme** di pubblicazione (per CIG, per enti, violazioni proprie della piattaforma) | cruscotto pubblico per ente, per **RUP** (nome e iniziale del cognome), per categoria di ente, per piattaforma, **pagina per violazione**; rendiconto e relazione per **ANAC**; **PEC all'ente** (RPCT/RT, con i RUP); comunicazione ai **gestori delle piattaforme** |
+| **2** | **Osservatorio delle sezioni «Amministrazione trasparente»** (e dei portali regionali di acquisto) | per ogni ente, tutte le sue sezioni AT, sul suo dominio, su un sottodominio o su un dominio terzo: raggiungibili **dalla home**? accessibili **seguendo i link** e dagli **URL diretti**? **indicizzate e indicizzabili** da motori e IA? Qualunque impedimento = non compliance registrata con prova | stesso sito del prodotto 1 con cruscotti dedicati; rendiconti ANAC e RPCT/RT; **seconda PEC per ente**, separata da quella PVL |
+| **3** | **Re-indicizzatore** | rimette a disposizione di motori e IA ciò che 1 e 2 misurano come bloccato (sezioni AT e documenti PVL; **albo pretorio sempre escluso**; tutto il resto in redirect all'originale), su un dominio dedicato; registra ogni passaggio di crawler (verificato) | sito pubblico «ciò che era sottratto ai motori» per ente, con link «chiedi a un'IA»; cruscotto dei passaggi; sitemap e IndexNow continui |
+| **4** | **Osservatorio robots.txt / llms.txt delle PA (Italia → UE)** | tutti i siti e sottositi di tutte le PA italiane, delle istituzioni UE, degli Stati membri e delle loro agenzie: che cosa escludono, per quali crawler (motori, IA), come cambia nel tempo | cruscotto per paese, ente, sito; serie longitudinale (anche retro-storica da Common Crawl). Può vivere di vita propria e usare il re-indicizzatore |
+
+Principi comuni (decisi da Fabio, 4-5/11/2026):
+- **Le IA sono sistemi di ricerca**: si misurano e si qualificano come i motori (la tassonomia distingue IA di
+  ricerca e IA di addestramento, per rispondere alle obiezioni).
+- **Due PEC per ente per ciclo** (PVL; AT), mai una per CIG; ai RUP tramite l'ente; nessun invio parte dal
+  codice: le invia Fabio.
+- Ogni violazione richiede **prova** (sha256, log grezzi, misure ripetute in giorni diversi) e **norma**
+  (scheda normativa in analisi-spesa-ict, `/progetto/normativa-documenti-gara/`).
+- Verifiche **mensili** con **registro dei cambiamenti** e trend per ente e per categoria di ente.
+
+## Architettura in breve (dettagli in `ANALISI-ARCHITETTURA.md`)
+
+Un'**officina unica** a pacchetti con confini rigidi; i **dati** di ogni osservatorio in repository dati separati.
+
+| componente | ruolo |
+|---|---|
+| `nucleo` | coda dei giri, ritmo **per IP**, sonde HTTP/TLS/DNS, robots/llms (doppio parser), browser (Playwright, Chrome reale), matrice degli User-Agent, **origini multiple**, archivio sha256 + WARC, tassonomia tecnica, serie storica, export |
+| `registro_pa` | anagrafe enti e siti: Italia (IndicePA, L.190, BDNCP, PVL) ricca; estero per paese (registri ufficiali → dataset terzi come Wikidata/govdirectory → scoperta nostra) |
+| `campagne` | casi di violazione, PEC e rendiconti, registro degli invii e delle risposte |
+| `cruscotti` | sito statico per ente, sito, piattaforma, violazione, trend, registro dei cambiamenti |
+| `prodotti/pvl`, `prodotti/at`, `prodotti/robots` | universo, sonde specifiche e qualificazione normativa di ciascun osservatorio |
+| `reindicizzatore` | app proxy in Go su server separato (§ seguente) |
+
+Software riusato (stato verificato il 5/11/2026): OONI probe-cli (`web_connectivity`, diagnostica dei soli casi
+falliti, **mai pubblicata su OONI**), httpx, wafw00f (solo passivo), webappanalyzer, Crawlee per Python,
+Browsertrix (WACZ firmati per le prove), warcio, Protego + google/robotstxt, ai.robots.txt, Common Crawl (robots
+storici), Wikidata e govdirectory.
+
+## Dove gira
+
+- **Scansioni (prodotti 1, 2, 4)**: sul server attuale `mxmap.it@51.158.36.151`, clone `~/visibilita-pa`
+  (stessi accessi di analisi-spesa-ict; `nice`, memoria limitata, niente `/tmp`). Origini aggiuntive per la
+  diagnostica: Tor (scelta del paese di uscita), VPNGate, altri IP; il **computer di Fabio** solo per le sezioni
+  AT, solo di notte e con carico minimo. Le **prove** vengono solo da origini controllate.
+- **Re-indicizzatore (prodotto 3)**: su un **server dedicato** e un **dominio dedicato**, da scegliere. Nomi
+  host in una sola etichetta (`www-comune-x-it.<dominio>`) e **un solo certificato wildcard** Let's Encrypt via
+  DNS-01.
+- **Scambio dati fra le due componenti**: contratto in [`PIANO.md`](PIANO.md) §4.
+
+## Codice attuale (nucleo 1.2.0, ex visibilita-pa)
 
 ## Struttura (specifica §8)
 
@@ -38,7 +94,7 @@ tests/                       test senza rete (fixture) e di invarianza
 ## Uso
 
 ```sh
-git clone <repo> visibilita-pa && cd visibilita-pa
+git clone https://github.com/mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente.git visibilita-pa && cd visibilita-pa
 ELENCO=lavoro/pilota/enti.json scripts/giro.sh 2026-11-pilota   # pilota su un elenco di enti
 scripts/giro.sh 2026-11                                          # giro completo (~30.700 enti): solo con il via di Fabio
 .venv/bin/python -m pytest -q tests                              # test senza rete
@@ -55,7 +111,7 @@ chromedriver si scarica da solo nella cartella dell'utente (nessun sudo).
 ## Regole (AGENTS.md §3 di analisi-spesa-ict, eccezione «Amministrazione trasparente»)
 
 Solo sezioni AT e atti obbligatori; ≥ 5 s fra due richieste allo stesso host e un filo per **indirizzo IP**;
-mai CAPTCHA risolti, mai rotazione di IP o proxy, mai login; User-Agent dichiarati con l'URL del progetto
+mai CAPTCHA risolti, mai login; origini IP multiple solo per misura e diagnostica, prove solo da origini controllate (decisione 5/11/2026); User-Agent dichiarati con l'URL del progetto
 (`visibilita-pa/1.2 (+URL)` per il bot; UA del Chrome installato + ` visibilita-pa (+URL)` per il browser e anche
 per il Chrome reale pilotato da undetected-chromedriver). Mai impersonare Googlebot, Bingbot o crawler AI.
 Nessuna PEC o comunicazione a terzi parte dal codice.
