@@ -1,6 +1,6 @@
 """Misura per ente con log completi (metodo 1.2.0): la stessa sonda serve alla diagnosi della beta e al giro.
 
-Per ogni ente, con un solo osservatore e in sequenza (>= INTERVALLO_HOST secondi fra due richieste allo stesso host):
+Per ogni ente, con un solo osservatore e in sequenza (>= HOST_INTERVAL secondi fra due richieste allo stesso host):
   1. DNS: resolver di sistema (A/AAAA) e due resolver pubblici (1.1.1.1, 9.9.9.9) con codice di risposta;
   2. TCP verso IPv4 e IPv6 (porta dello schema), con tempi ed errno;
   3. TLS: con SNI e verifica; senza verifica; senza SNI; con SECLEVEL=0 (chiavi DH corte): si distingue il tipo di errore;
@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from visibilita_pa.core.common import INTERVALLO_HOST, UA_BOT, UA_BROWSER, adesso, salva_blob
+from visibilita_pa.core.common import HOST_INTERVAL, UA_BOT, UA_BROWSER, now_utc, store_blob
 from visibilita_pa.core.probes import basic as sonda, locate as trova
 
 VERSIONE = "1.2.1"
@@ -35,7 +35,7 @@ TIMEOUT_TOTALE = 60
 class Passo:
     """Rispetta il ritmo per host dentro la misura di un ente (gli enti dello stesso host sono in serie)."""
 
-    def __init__(self, intervallo: float = INTERVALLO_HOST):
+    def __init__(self, intervallo: float = HOST_INTERVAL):
         self.intervallo, self.ultimo = intervallo, {}
 
     def __call__(self, url: str):
@@ -190,7 +190,7 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True) -> 
     d["firme"] = sonda.firme(status, intest, testo) if status else []
     d["noindex"] = sonda.noindex(intest, testo) if status and status < 400 else []
     d["titolo"] = (re.search(r"<title[^>]*>(.*?)</title>", testo, re.I | re.S) or [None, ""])[1].strip()[:160]
-    d["traccia_sha256"] = salva_blob((traccia + "\n\n@@CORPO@@\n").encode() + corpo[:3_000_000])
+    d["traccia_sha256"] = store_blob((traccia + "\n\n@@CORPO@@\n").encode() + corpo[:3_000_000])
     d["_html"] = testo
     return d
 
@@ -231,7 +231,7 @@ def browser_playwright(pw, url: str, ua: str | None = None, ricerca: bool = Fals
             d["ricerca"] = pg.evaluate(trova.JS_RICERCA)
         d["_html"] = html
         if not accettato(d):
-            d["corpo_sha256"] = salva_blob(html.encode())
+            d["corpo_sha256"] = store_blob(html.encode())
     except Exception as e:  # noqa: BLE001
         d |= {"status": None, "errore": f"{type(e).__name__}: {e}"[:1000]}
     finally:
@@ -250,13 +250,13 @@ def chromedriver_per_filo() -> str:
     per ogni filo: undetected-chromedriver modifica il binario e due processi non devono farlo sullo stesso file."""
     import threading
     import undetected_chromedriver as uc
-    from visibilita_pa.core.common import RADICE
+    from visibilita_pa.core.common import ROOT
     with _UC_LK:
         if "base" not in _UC:
             p = uc.Patcher(version_main=chrome_reale_versione() or 0)
             p.auto()
             _UC["base"] = p.executable_path
-    dest = RADICE / "lavoro" / "chromedriver" / f"chromedriver-{os.getpid()}-{threading.get_ident()}"
+    dest = ROOT / "lavoro" / "chromedriver" / f"chromedriver-{os.getpid()}-{threading.get_ident()}"
     if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(_UC["base"], dest)
@@ -304,7 +304,7 @@ def browser_uc(url: str, suffisso_ua: str, ricerca: bool = False) -> dict:
             d["ricerca"] = drv.execute_script("return (" + trova.JS_RICERCA + ")()")
         d["_html"] = html
         if not accettato(d) or blocco_nel_titolo(d):
-            d["corpo_sha256"] = salva_blob(html.encode())
+            d["corpo_sha256"] = store_blob(html.encode())
     except Exception as e:  # noqa: BLE001
         d |= {"status": None, "errore": f"{type(e).__name__}: {e}"[:1000]}
     finally:

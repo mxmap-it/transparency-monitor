@@ -11,11 +11,11 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-RADICE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RADICE))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from visibilita_pa.products.at import outcome as esito  # noqa: E402
 
-FIX = RADICE / "tests" / "fixture"
+FIX = ROOT / "tests" / "fixture"
 
 
 def main():

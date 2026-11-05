@@ -19,17 +19,17 @@ import json
 import shutil
 from pathlib import Path
 
-from visibilita_pa.core.common import ARCHIVIO, DATI, LAVORO, VERSIONE_METODO, adesso, salva_blob
+from visibilita_pa.core.common import ARCHIVE_DIR, DATA_DIR, WORK_DIR, METHOD_VERSION_BETA, now_utc, store_blob
 
-REGISTRO = DATI / "invii.csv"
+REGISTRO = DATA_DIR / "invii.csv"
 CAMPI_INVII = ["ts_registrazione", "data_evento", "cf", "giro", "destinatario", "evento", "indirizzo", "modello",
                "id_messaggio", "sha256_file", "sha256_allegati", "nota"]
 EVENTI = ["invio", "accettazione", "consegna", "mancata-consegna", "risposta"]
-MODELLO = f"trasparenza-art9/{VERSIONE_METODO}"
+MODELLO = f"trasparenza-art9/{METHOD_VERSION_BETA}"
 
 
 def _blob(sha: str) -> Path:
-    return ARCHIVIO / "blobs" / "sha256" / sha[:2] / sha[2:4] / sha
+    return ARCHIVE_DIR / "blobs" / "sha256" / sha[:2] / sha[2:4] / sha
 
 
 def evidenze(r: dict) -> str:
@@ -96,10 +96,10 @@ def prepara(c, run: str, giro: str, solo: list[str] | None = None) -> int:
     """PEC solo per violazioni pubblicate nel giro e, per i blocchi WAF/anti-bot, solo se confermati
     (due giri a >= 60 minuti). Si leggono i dati pubblicati, così la PEC dice esattamente ciò che è online."""
     import gzip
-    from esporta import PUBBLICA, VIOLAZIONI
-    base = LAVORO / "pec" / giro
+    from esporta import PUBLIC_DIR, VIOLAZIONI
+    base = WORK_DIR / "pec" / giro
     pec_ipa = dict(c.execute("SELECT cf, pec_ipa FROM enti"))
-    enti = json.loads(gzip.decompress((PUBBLICA / "giri" / giro / "enti.json.gz").read_bytes()))["enti"]
+    enti = json.loads(gzip.decompress((PUBLIC_DIR / "giri" / giro / "enti.json.gz").read_bytes()))["enti"]
     n = 0
     for r in enti:
         r["pec_ipa"] = pec_ipa.get(r["cf"], "")
@@ -129,10 +129,10 @@ def prepara(c, run: str, giro: str, solo: list[str] | None = None) -> int:
 def registra(cf: str, giro: str, destinatario: str, evento: str, indirizzo: str = "", id_messaggio: str = "",
              file: str = "", nota: str = "", data: str = "") -> dict:
     assert destinatario in ("ente", "anac") and evento in EVENTI
-    sha_file = salva_blob(Path(file).read_bytes()) if file else ""
-    sums = LAVORO / "pec" / giro / cf / "SHA256SUMS"
+    sha_file = store_blob(Path(file).read_bytes()) if file else ""
+    sums = WORK_DIR / "pec" / giro / cf / "SHA256SUMS"
     sha_all = hashlib.sha256(sums.read_bytes()).hexdigest() if (evento == "invio" and sums.exists()) else ""
-    rec = {"ts_registrazione": adesso(), "data_evento": data or adesso()[:10], "cf": cf, "giro": giro,
+    rec = {"ts_registrazione": now_utc(), "data_evento": data or now_utc()[:10], "cf": cf, "giro": giro,
            "destinatario": destinatario, "evento": evento, "indirizzo": indirizzo, "modello": MODELLO if evento == "invio" else "",
            "id_messaggio": id_messaggio, "sha256_file": sha_file, "sha256_allegati": sha_all, "nota": nota}
     REGISTRO.parent.mkdir(parents=True, exist_ok=True)
@@ -160,5 +160,5 @@ def stato_invii() -> dict:
 
 
 def esporta_stato_invii(dest: Path):
-    dest.write_text(json.dumps({"schema": "trasparenza.invii/1", "generato": adesso(), "invii": stato_invii()},
+    dest.write_text(json.dumps({"schema": "trasparenza.invii/1", "generato": now_utc(), "invii": stato_invii()},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

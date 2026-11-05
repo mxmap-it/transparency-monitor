@@ -21,13 +21,13 @@ from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
-from visibilita_pa.core.common import ARCHIVIO, LAVORO, UA_ANAC, adesso, connetti, jdump, salva_blob
+from visibilita_pa.core.common import ARCHIVE_DIR, WORK_DIR, UA_ANAC, now_utc, connect_db, json_dump, store_blob
 
 L190 = "https://dati.anticorruzione.it/rest/legge190"
 IPA = "https://indicepa.gov.it/ipa-dati/api/3/action/datastore_search"
 IPA_ENTI = "d09adf99-dc10-4349-8c53-27b1e5aa97b6"
 IPA_CATEGORIE = "84ebb2e7-0e61-427b-a1dd-ab8bb2a84f07"  # datastore JSON della risorsa categorie
-SA_ZIP = ARCHIVIO / "mirror/dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_csv.zip"
+SA_ZIP = ARCHIVE_DIR / "mirror/dati.anticorruzione.it/opendata/download/dataset/stazioni-appaltanti/filesystem/stazioni-appaltanti_csv.zip"
 
 # Codice ISTAT della provincia (prime 3 cifre del comune) -> regione.
 _REG = {
@@ -89,17 +89,17 @@ def _get(sess, url):
 
 
 def _registra(c, url, dati: bytes, nota: str):
-    sha = salva_blob(dati)
-    c.execute("INSERT INTO fonti_scaricate VALUES(?,?,?,?,?)", (url, adesso(), sha, len(dati), nota))
+    sha = store_blob(dati)
+    c.execute("INSERT INTO fonti_scaricate VALUES(?,?,?,?,?)", (url, now_utc(), sha, len(dati), nota))
     return sha
 
 
 def scarica_l190(c, sess) -> dict[str, dict]:
-    cache = LAVORO / f"l190-{adesso()[:10]}.json"  # stesso giorno: non si riscarica
+    cache = WORK_DIR / f"l190-{now_utc()[:10]}.json"  # stesso giorno: non si riscarica
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
     anni = sess.get(f"{L190}/anni", timeout=60).json()
-    _registra(c, f"{L190}/anni", jdump(anni).encode(), "anni disponibili")
+    _registra(c, f"{L190}/anni", json_dump(anni).encode(), "anni disponibili")
     per_cf: dict[str, dict] = {}
     for anno in sorted(anni, key=int):  # l'anno più recente sovrascrive i precedenti
         start, tot = 0, None
@@ -124,7 +124,7 @@ def scarica_l190(c, sess) -> dict[str, dict]:
             start += 1000
             time.sleep(2)
         c.commit()
-    cache.write_text(jdump(per_cf), encoding="utf-8")
+    cache.write_text(json_dump(per_cf), encoding="utf-8")
     return per_cf
 
 
@@ -170,7 +170,7 @@ def normalizza_sito(s: str | None) -> str:
 
 
 def costruisci() -> int:
-    c = connetti()
+    c = connect_db()
     sess = requests.Session()
     sess.headers["User-Agent"] = UA_ANAC
     l190 = scarica_l190(c, sess)
@@ -212,13 +212,13 @@ def costruisci() -> int:
     return 0
 
 
-CIG_DIR = ARCHIVIO / "mirror/dati.anticorruzione.it/opendata/download/dataset"
+CIG_DIR = ARCHIVE_DIR / "mirror/dati.anticorruzione.it/opendata/download/dataset"
 
 
 def indice_cig(anni=("2024", "2025"), soglia=40000.0) -> int:
     """Un CIG di test per ente, dai file CIG ANAC archiviati: il più recente con importo del lotto >= soglia
     (atto atteso in AT > Bandi di gara e contratti), altrimenti il più recente. Lettura in streaming."""
-    c = connetti()
+    c = connect_db()
     cfs = {r[0] for r in c.execute("SELECT cf FROM enti")}
     migliore: dict[str, tuple] = {}
     for anno in anni:

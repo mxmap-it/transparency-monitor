@@ -15,37 +15,37 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-RADICE = Path(os.environ.get("TRASPARENZA_RADICE", Path(__file__).resolve().parent.parent.parent))
-ARCHIVIO = Path(os.environ.get("ARCHIVIO_ROOT", RADICE / "archivio"))
-LAVORO = RADICE / "lavoro" / "trasparenza"
-DB = Path(os.environ.get("TRASPARENZA_DB", LAVORO / "stato.sqlite"))
+ROOT = Path(os.environ.get("TRASPARENZA_RADICE", Path(__file__).resolve().parent.parent.parent))
+ARCHIVE_DIR = Path(os.environ.get("ARCHIVIO_ROOT", ROOT / "archivio"))
+WORK_DIR = ROOT / "lavoro" / "trasparenza"
+DB = Path(os.environ.get("TRASPARENZA_DB", WORK_DIR / "stato.sqlite"))
 
-PAGINA_PROGETTO = os.environ.get("VISIBILITA_PAGINA", "https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/")
+PROJECT_PAGE = os.environ.get("VISIBILITA_PAGINA", "https://analisi-spesa-ict.mxmap.it/progetto/trasparenza-accessibilita/")
 # Bot onesto: si dichiara come bot, con la pagina del progetto.
-UA_BOT = f"visibilita-pa/1.2 (+{PAGINA_PROGETTO})"
-UA_BOT_BETA = f"analisi-spesa-ict-trasparenza/1.0 (+{PAGINA_PROGETTO})"
+UA_BOT = f"visibilita-pa/1.2 (+{PROJECT_PAGE})"
+UA_BOT_BETA = f"analisi-spesa-ict-trasparenza/1.0 (+{PROJECT_PAGE})"
 # Client da browser identificato (ammesso sulle sezioni obbligatorie, AGENTS.md §3).
 # NON si usa mai uno User-Agent di Googlebot o Bingbot: non si impersonano i motori.
-CHROME_VERSIONE = os.environ.get("VISIBILITA_CHROME", "154")  # versione del Chrome installato (UA coerente con un browser vero)
+CHROME_VERSION = os.environ.get("VISIBILITA_CHROME", "154")  # versione del Chrome installato (UA coerente con un browser vero)
 UA_BROWSER = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-              f"Chrome/{CHROME_VERSIONE}.0.0.0 Safari/537.36 visibilita-pa (+{PAGINA_PROGETTO})")
+              f"Chrome/{CHROME_VERSION}.0.0.0 Safari/537.36 visibilita-pa (+{PROJECT_PAGE})")
 # UA della beta 1.1.0: versione malformata e vecchia («Chrome/140.0»), tenuto solo per la diagnosi
 UA_BROWSER_BETA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                   f"Chrome/140.0 Safari/537.36 analisi-spesa-ict (+{PAGINA_PROGETTO})")
+                   f"Chrome/140.0 Safari/537.36 analisi-spesa-ict (+{PROJECT_PAGE})")
 UA_ANAC = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
            "Chrome/140.0 Safari/537.36 analisi-spesa-ict (+https://github.com/mxmap-it/analisi-spesa-ict)")
 
-INTERVALLO_HOST = float(os.environ.get("TRASPARENZA_INTERVALLO", "5"))
+HOST_INTERVAL = float(os.environ.get("TRASPARENZA_INTERVALLO", "5"))
 
 
-def adesso() -> str:
+def now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def salva_blob(dati: bytes) -> str:
+def store_blob(dati: bytes) -> str:
     """Scrive il contenuto nell'archivio (blobs/sha256/ab/cd/<hash>), mai sovrascritto."""
     sha = hashlib.sha256(dati).hexdigest()
-    p = ARCHIVIO / "blobs" / "sha256" / sha[:2] / sha[2:4] / sha
+    p = ARCHIVE_DIR / "blobs" / "sha256" / sha[:2] / sha[2:4] / sha
     if not p.exists():
         p.parent.mkdir(parents=True, exist_ok=True)
         tmp = p.with_name(f"{sha}.{os.getpid()}.{threading.get_ident()}.part")
@@ -54,7 +54,7 @@ def salva_blob(dati: bytes) -> str:
     return sha
 
 
-def connetti() -> sqlite3.Connection:
+def connect_db() -> sqlite3.Connection:
     DB.parent.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(DB, timeout=60, check_same_thread=False)
     c.execute("PRAGMA journal_mode=WAL")
@@ -81,9 +81,9 @@ def connetti() -> sqlite3.Connection:
 
 
 class Ritmo:
-    """Una richiesta alla volta per host e almeno INTERVALLO_HOST secondi fra due richieste."""
+    """Una richiesta alla volta per host e almeno HOST_INTERVAL secondi fra due richieste."""
 
-    def __init__(self, intervallo: float = INTERVALLO_HOST):
+    def __init__(self, intervallo: float = HOST_INTERVAL):
         self.intervallo = intervallo
         self._lock = threading.Lock()
         self._host: dict[str, tuple[threading.Lock, list[float]]] = {}
@@ -111,9 +111,18 @@ class _Turno:
         self.lk.release()
 
 
-def jdump(o) -> str:
+def json_dump(o) -> str:
     return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 
 # Versione del metodo: si incrementa a ogni cambio di regole (registro in METODO.md).
-VERSIONE_METODO = "1.1.0-beta"
-DATI = Path(os.environ.get("TRASPARENZA_DATI", RADICE / "dati" / "trasparenza"))
+METHOD_VERSION_BETA = "1.1.0-beta"
+DATA_DIR = Path(os.environ.get("TRASPARENZA_DATI", ROOT / "dati" / "trasparenza"))
+
+
+# --- alias italiani (R0.5b, 6/11/2026) ----------------------------------------------------------------
+# I nomi canonici sono quelli inglesi qui sopra (SPECIFICA §0). Questi alias restano solo per codice e
+# notebook esterni che importano i nomi della 1.2.0; nessun modulo del repository li usa (test_boundaries).
+adesso, salva_blob, connetti, jdump = now_utc, store_blob, connect_db, json_dump
+RADICE, ARCHIVIO, LAVORO, DATI = ROOT, ARCHIVE_DIR, WORK_DIR, DATA_DIR
+VERSIONE_METODO, INTERVALLO_HOST, PAGINA_PROGETTO, CHROME_VERSIONE = (METHOD_VERSION_BETA, HOST_INTERVAL,
+                                                                       PROJECT_PAGE, CHROME_VERSION)

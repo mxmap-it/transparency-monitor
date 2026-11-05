@@ -26,9 +26,9 @@ from urllib.parse import urlsplit
 
 from visibilita_pa.core import taxonomy as tassonomia
 from visibilita_pa.core.taxonomy import fallito as fallito_t
-from visibilita_pa.core.common import LAVORO, RADICE, VERSIONE_METODO, adesso, connetti
+from visibilita_pa.core.common import WORK_DIR, ROOT, METHOD_VERSION_BETA, now_utc, connect_db
 
-PUBBLICA = Path(os.environ.get("TRASPARENZA_PUBBLICA", RADICE / "pubblica"))
+PUBLIC_DIR = Path(os.environ.get("TRASPARENZA_PUBBLICA", ROOT / "pubblica"))
 ESITI = ["accessibile", "bloccato da robots.txt", "noindex", "bloccato da WAF/anti-bot",
          "irraggiungibile", "tls invalido", "url non valido", "sezione non individuata", "accesso negato a tutti i client",
          "errore dello strumento"]
@@ -112,7 +112,7 @@ def _sintesi(ts: list[dict]) -> str:
     return "accessibile" if ok else "bloccato o irraggiungibile"
 
 
-PVL = Path(os.environ.get("TRASPARENZA_PVL", RADICE / "lavoro" / "pvl"))
+PVL = Path(os.environ.get("TRASPARENZA_PVL", ROOT / "lavoro" / "pvl"))
 
 
 def _parti(u: str):
@@ -158,7 +158,7 @@ def leggi_pvl() -> dict:
 def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
     """Aggiunge a ogni ente la diagnostica estesa (due origini) e la caratterizzazione; pubblica i tentativi
     e i log grezzi dei tentativi falliti (prove/<sha256>.<tipo>.gz)."""
-    from visibilita_pa.core.common import ARCHIVIO
+    from visibilita_pa.core.common import ARCHIVE_DIR
     per_cf = defaultdict(list)
     for (dati,) in c.execute("SELECT dati FROM tentativi WHERE run=? ORDER BY ts", (run,)):
         t = json.loads(dati)
@@ -166,9 +166,9 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
     car = {cf: json.loads(d) for cf, d in c.execute("SELECT cf, dati FROM caratteri WHERE run=?", (run,))}
     pvl = leggi_pvl()
     cig = {cf: g for cf, g in c.execute("SELECT cf, cig FROM cig_test")}
-    prove_dir = (pub / "prove") if pub.is_relative_to(LAVORO) else PUBBLICA / "prove"  # content-addressed, condivisa fra giri
+    prove_dir = (pub / "prove") if pub.is_relative_to(WORK_DIR) else PUBLIC_DIR / "prove"  # content-addressed, condivisa fra giri
     prove_dir.mkdir(parents=True, exist_ok=True)
-    base_url = "prove/" if pub.is_relative_to(LAVORO) else "/dati/trasparenza/prove/"
+    base_url = "prove/" if pub.is_relative_to(WORK_DIR) else "/dati/trasparenza/prove/"
     piatti = []
     for r in righe:
         ts = per_cf.get(r["cf"], [])
@@ -189,7 +189,7 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
         # tassonomia per identità e conferma del blocco
         testo_rb = None
         if r.get("robots_sha256") and (r.get("robots_stato") or "").startswith("presente"):
-            f = ARCHIVIO / "blobs" / "sha256" / r["robots_sha256"][:2] / r["robots_sha256"][2:4] / r["robots_sha256"]
+            f = ARCHIVE_DIR / "blobs" / "sha256" / r["robots_sha256"][:2] / r["robots_sha256"][2:4] / r["robots_sha256"]
             testo_rb = f.read_text(encoding="utf-8", errors="replace") if f.exists() else None
         tx = tassonomia.classifica(srv, dsk, tassonomia.robots_negati(testo_rb, _parti(r.get("at_url") or "/").path))
         r["meccanismi_blocco"] = ";".join(tx["meccanismi"])
@@ -235,7 +235,7 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
                 t["grezzo_url"] = f"archivio sha256:{s}"
             elif s:
                 nome = f"{s}.{'har-ridotto.json' if t.get('grezzo_tipo') == 'har' else 'txt'}.gz"
-                src = ARCHIVIO / "blobs" / "sha256" / s[:2] / s[2:4] / s
+                src = ARCHIVE_DIR / "blobs" / "sha256" / s[:2] / s[2:4] / s
                 if src.exists() and not (prove_dir / nome).exists():
                     _gzb(prove_dir / nome, _prova_pubblicabile(src.read_bytes(), t.get("grezzo_tipo")))
                 t["grezzo_url"] = f"{base_url}{nome}" if (prove_dir / nome).exists() else f"archivio sha256:{s}"
@@ -279,10 +279,10 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
 
 def cambiamenti(righe: list[dict], pub: Path, data: str) -> list[dict]:
     """Confronto con il giro precedente pubblicato: cosa è cambiato per ente."""
-    giri = sorted(p.name for p in (PUBBLICA / "giri").iterdir() if p.name < data and (p / "enti.json.gz").exists()) if (PUBBLICA / "giri").exists() else []
+    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if p.name < data and (p / "enti.json.gz").exists()) if (PUBLIC_DIR / "giri").exists() else []
     if not giri:
         return []
-    prima = {e["cf"]: e for e in json.loads(gzip.decompress((PUBBLICA / "giri" / giri[-1] / "enti.json.gz").read_bytes()))["enti"]}
+    prima = {e["cf"]: e for e in json.loads(gzip.decompress((PUBLIC_DIR / "giri" / giri[-1] / "enti.json.gz").read_bytes()))["enti"]}
     out = []
     for r in righe:
         p = prima.get(r["cf"])
@@ -332,11 +332,11 @@ def _piatto(t: dict) -> dict:
 
 
 def esporta(run: str, data: str = "", forza: bool = False) -> Path:
-    c = connetti()
+    c = connect_db()
     if not data:
-        data = (c.execute("SELECT min(ts) FROM esiti WHERE run=?", (run,)).fetchone()[0] or adesso())[:10]
+        data = (c.execute("SELECT min(ts) FROM esiti WHERE run=?", (run,)).fetchone()[0] or now_utc())[:10]
     pilota = not (run[:2] == "20" and len(run) == 7)
-    pub = (LAVORO / "pilota" / run) if pilota else PUBBLICA / "giri" / data
+    pub = (WORK_DIR / "pilota" / run) if pilota else PUBLIC_DIR / "giri" / data
     if (pub / "enti.csv.gz").exists() and not forza and not pilota:
         raise SystemExit(f"giro {data} già pubblicato in {pub}: non si sovrascrive (--forza solo per correzioni documentate)")
     pub.mkdir(parents=True, exist_ok=True)
@@ -348,7 +348,7 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
     w.writeheader()
     w.writerows(righe)
     _gz(pub / "enti.csv.gz", buf.getvalue())
-    _gz(pub / "enti.json.gz", json.dumps({"schema": "trasparenza.enti/1", "metodo": VERSIONE_METODO, "giro": data, "run": run,
+    _gz(pub / "enti.json.gz", json.dumps({"schema": "trasparenza.enti/1", "metodo": METHOD_VERSION_BETA, "giro": data, "run": run,
                                           "licenza": "CC BY 4.0", "enti": [{k: r.get(k) for k in CAMPI + CAMPI_DIAG} for r in righe]},
                                          ensure_ascii=False, separators=(",", ":")))
     # file leggero per la dashboard: una lista per ente
@@ -358,8 +358,8 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
     for k in ("esito", "categoria", "regione", "piattaforma"):
         _tabella(pub / f"per-{k}.csv", k, righe)
     seg = Counter(s for r in righe for s in (r["segnali"].split(";") if r["segnali"] else []))
-    riep = {"schema": "trasparenza.riepilogo/1", "run": run, "giro": data, "metodo": VERSIONE_METODO,
-            "generato": adesso(), "enti": len(righe),
+    riep = {"schema": "trasparenza.riepilogo/1", "run": run, "giro": data, "metodo": METHOD_VERSION_BETA,
+            "generato": now_utc(), "enti": len(righe),
             "esiti": dict(Counter(r["esito"] for r in righe).most_common()),
             "segnali": dict(seg), "violazioni_art9": sum(r["esito"] in VIOLAZIONI for r in righe),
             "piattaforme": dict(Counter(r["piattaforma"] or "(non provata)" for r in righe).most_common()),
@@ -379,7 +379,7 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
     riep["stato"] = "beta"
     (pub / "riepilogo.json").write_text(json.dumps(riep, ensure_ascii=False, indent=1), encoding="utf-8")
     if not pilota:
-        agg = RADICE / "esiti" / data / "trasparenza"
+        agg = ROOT / "esiti" / data / "trasparenza"
         agg.mkdir(parents=True, exist_ok=True)
         for f in ("riepilogo.json", "per-esito.csv", "per-categoria.csv", "per-regione.csv", "per-piattaforma.csv"):
             shutil.copy2(pub / f, agg / f)
@@ -390,24 +390,24 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
 
 def aggiorna_indici():
     """indice.json, storico.json, ultimo/ e invii.json nella cartella pubblica."""
-    giri = sorted(p.name for p in (PUBBLICA / "giri").iterdir() if (p / "enti.json.gz").exists())
+    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if (p / "enti.json.gz").exists())
     indice, storico = [], defaultdict(list)
     for g in giri:
-        rp = json.loads((PUBBLICA / "giri" / g / "riepilogo.json").read_text(encoding="utf-8"))
+        rp = json.loads((PUBLIC_DIR / "giri" / g / "riepilogo.json").read_text(encoding="utf-8"))
         indice.append({"giro": g, "enti": rp["enti"], "esiti": rp["esiti"], "metodo": rp.get("metodo"),
                        "violazioni_art9": rp["violazioni_art9"]})
-        for e in json.loads(gzip.decompress((PUBBLICA / "giri" / g / "enti.json.gz").read_bytes()))["enti"]:
+        for e in json.loads(gzip.decompress((PUBLIC_DIR / "giri" / g / "enti.json.gz").read_bytes()))["enti"]:
             storico[e["cf"]].append([g, e["esito"]])
-    (PUBBLICA / "indice.json").write_text(json.dumps({"giri": indice}, ensure_ascii=False, indent=1), encoding="utf-8")
-    (PUBBLICA / "storico.json").write_text(json.dumps(storico, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    ult = PUBBLICA / "ultimo"
+    (PUBLIC_DIR / "indice.json").write_text(json.dumps({"giri": indice}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (PUBLIC_DIR / "storico.json").write_text(json.dumps(storico, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    ult = PUBLIC_DIR / "ultimo"
     shutil.rmtree(ult, ignore_errors=True)
     # «ultimo» = copia dei file dell'ultimo giro senza le schede (la dashboard le legge da giri/<giro>/schede/)
-    shutil.copytree(PUBBLICA / "giri" / giri[-1], ult, ignore=shutil.ignore_patterns("schede", "dashboard.json"))
-    if (PUBBLICA / "giri" / giri[-1] / "dashboard.json").exists():
-        shutil.move(PUBBLICA / "giri" / giri[-1] / "dashboard.json", ult / "dashboard.json")
+    shutil.copytree(PUBLIC_DIR / "giri" / giri[-1], ult, ignore=shutil.ignore_patterns("schede", "dashboard.json"))
+    if (PUBLIC_DIR / "giri" / giri[-1] / "dashboard.json").exists():
+        shutil.move(PUBLIC_DIR / "giri" / giri[-1] / "dashboard.json", ult / "dashboard.json")
     (ult / "GIRO").write_text(giri[-1] + "\n", encoding="utf-8")
     for g in giri:  # il file della dashboard sta solo in «ultimo»
-        (PUBBLICA / "giri" / g / "dashboard.json").unlink(missing_ok=True)
+        (PUBLIC_DIR / "giri" / g / "dashboard.json").unlink(missing_ok=True)
     from visibilita_pa.products.at import pec_beta as pec
-    pec.esporta_stato_invii(PUBBLICA / "invii.json")
+    pec.esporta_stato_invii(PUBLIC_DIR / "invii.json")

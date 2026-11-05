@@ -26,16 +26,16 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
-from visibilita_pa.core.common import LAVORO, RADICE, adesso, connetti, jdump  # noqa: E402
+from visibilita_pa.core.common import WORK_DIR, ROOT, now_utc, connect_db, json_dump  # noqa: E402
 from visibilita_pa.products.at import outcome as esito12  # noqa: E402
 
-PUBBLICA = Path(os.environ.get("VISIBILITA_PUBBLICA", RADICE / "pubblica"))
+PUBLIC_DIR = Path(os.environ.get("VISIBILITA_PUBBLICA", ROOT / "pubblica"))
 TETTO = int(os.environ.get("VISIBILITA_TETTO", "900"))
 DA_CONFERMARE = ("bloccato da WAF/anti-bot", "accesso negato a tutti i client", "irraggiungibile", "limite di traffico", "tls invalido")
 
 
 def db():
-    c = connetti()
+    c = connect_db()
     c.executescript("""
     CREATE TABLE IF NOT EXISTS misure(run TEXT, cf TEXT, giro INTEGER, ts TEXT, esito TEXT, dati TEXT, PRIMARY KEY(run, cf, giro));
     """)
@@ -73,7 +73,7 @@ def esegui(c, run: str, enti: list[dict], giro: int, paralleli: int, uc: bool, c
     with ThreadPoolExecutor(32) as ex:
         for e, ip in zip(da_fare, ex.map(lambda e: ip_di(e, ritmo), da_fare)):
             gruppi[ip].append(e)
-    print(f"{adesso()} run={run} giro={giro} enti={len(enti)} fatti={len(fatti)} da fare={len(da_fare)} IP={len(gruppi)}", flush=True)
+    print(f"{now_utc()} run={run} giro={giro} enti={len(enti)} fatti={len(fatti)} da fare={len(da_fare)} IP={len(gruppi)}", flush=True)
     lk, cont = threading.Lock(), [0]
     t0 = time.monotonic()
     in_corso: dict[int, tuple[str, float]] = {}
@@ -86,10 +86,10 @@ def esegui(c, run: str, enti: list[dict], giro: int, paralleli: int, uc: bool, c
             for cf, ti in list(in_corso.values()):
                 if time.monotonic() - ti > TETTO:
                     with lk:
-                        c.execute("INSERT OR REPLACE INTO misure VALUES(?,?,?,?,?,?)", (run, cf, giro, adesso(), "errore dello strumento",
-                                  jdump({"cf": cf, "ts": adesso(), "errore_strumento": f"fermo oltre {TETTO} s"})))
+                        c.execute("INSERT OR REPLACE INTO misure VALUES(?,?,?,?,?,?)", (run, cf, giro, now_utc(), "errore dello strumento",
+                                  json_dump({"cf": cf, "ts": now_utc(), "errore_strumento": f"fermo oltre {TETTO} s"})))
                         c.commit()
-                    print(f"{adesso()} ente {cf} fermo oltre {TETTO} s: registrato, uscita per riavvio", flush=True)
+                    print(f"{now_utc()} ente {cf} fermo oltre {TETTO} s: registrato, uscita per riavvio", flush=True)
                     os._exit(3)
 
     threading.Thread(target=sorvegliante, daemon=True).start()
@@ -102,16 +102,16 @@ def esegui(c, run: str, enti: list[dict], giro: int, paralleli: int, uc: bool, c
                 try:
                     m = misura.misura_ente(e, ritmo, pw=pw, uc=uc, completa=completa)
                 except Exception as ex:  # noqa: BLE001
-                    m = {"cf": e["cf"], "ts": adesso(), "errore_strumento": f"{type(ex).__name__}: {ex}"[:1000]}
+                    m = {"cf": e["cf"], "ts": now_utc(), "errore_strumento": f"{type(ex).__name__}: {ex}"[:1000]}
                 m["giro"] = giro
                 k = esito12.classifica(m) if "errore_strumento" not in m else {"esito": "errore dello strumento"}
                 with lk:
-                    c.execute("INSERT OR REPLACE INTO misure VALUES(?,?,?,?,?,?)", (run, e["cf"], giro, m["ts"], k["esito"], jdump(m)))
+                    c.execute("INSERT OR REPLACE INTO misure VALUES(?,?,?,?,?,?)", (run, e["cf"], giro, m["ts"], k["esito"], json_dump(m)))
                     c.commit()
                     cont[0] += 1
                     if cont[0] % 25 == 0 or cont[0] == len(da_fare):
                         v = cont[0] / max(1, time.monotonic() - t0)
-                        print(f"{adesso()} {cont[0]}/{len(da_fare)} ({v * 3600:.0f}/h)", flush=True)
+                        print(f"{now_utc()} {cont[0]}/{len(da_fare)} ({v * 3600:.0f}/h)", flush=True)
                 in_corso.pop(threading.get_ident(), None)
 
     with ThreadPoolExecutor(paralleli) as ex:
@@ -137,7 +137,7 @@ def cmd_conferma(a):
             attesa += 1
             continue
         pronti.append(enti[cf])
-    print(f"{adesso()} conferma run={a.run}: pronti {len(pronti)}, in attesa della distanza {attesa}", flush=True)
+    print(f"{now_utc()} conferma run={a.run}: pronti {len(pronti)}, in attesa della distanza {attesa}", flush=True)
     if pronti:
         esegui(c, a.run, pronti, 2, a.paralleli, True)
     return 4 if attesa else 0
@@ -191,13 +191,13 @@ def cmd_esporta(a):
     c = db()
     fin = finale(c, a.run)
     righe = [riga(f) for f in fin.values()]
-    dest = PUBBLICA / "giri" / a.run
+    dest = PUBLIC_DIR / "giri" / a.run
     dest.mkdir(parents=True, exist_ok=True)
     with (dest / "enti.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=CAMPI)
         w.writeheader()
         w.writerows(sorted(righe, key=lambda r: r["cf"]))
-    riep = {"schema": "visibilita-pa.at.riepilogo/1", "run": a.run, "metodo": esito12.VERSIONE, "generato": adesso(), "enti": len(righe),
+    riep = {"schema": "visibilita-pa.at.riepilogo/1", "run": a.run, "metodo": esito12.VERSIONE, "generato": now_utc(), "enti": len(righe),
             "esiti": dict(Counter(r["esito"] for r in righe).most_common()),
             "conferma": dict(Counter(r["conferma"].split(" (")[0] for r in righe if r["conferma"]).most_common()),
             "via_browser_normale": dict(Counter(r["via_browser_normale"] for r in righe if r["via_browser_normale"]).most_common()),

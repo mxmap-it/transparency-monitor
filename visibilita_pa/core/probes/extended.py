@@ -27,7 +27,7 @@ import requests
 import urllib3
 
 from visibilita_pa.core.probes import basic as sonda
-from visibilita_pa.core.common import LAVORO, UA_BOT, UA_BROWSER, adesso, salva_blob
+from visibilita_pa.core.common import WORK_DIR, UA_BOT, UA_BROWSER, now_utc, store_blob
 
 urllib3.disable_warnings()
 PRIMI_KB = 2048
@@ -187,20 +187,20 @@ def tentativo_http(url: str, ua: str | None, alias: list[str], verify=True, max_
         err = f"{type(e).__name__}: {e}"[:300]
     testo = corpo.decode("utf-8", "replace")
     ultimo = catena[-1] if catena else {"status": None, "intestazioni": {}}
-    d = {"ts_locale": adesso(), "client": f"python-requests/{requests.__version__}", "user_agent": ua, "url": url, "catena": catena,
+    d = {"ts_locale": now_utc(), "client": f"python-requests/{requests.__version__}", "user_agent": ua, "url": url, "catena": catena,
          "url_finale": catena[-1]["url"] if catena else "", "status": ultimo["status"], "errore": err,
          "byte": len(corpo), "sha256_corpo": hashlib.sha256(corpo).hexdigest() if corpo else "",
          "primi_kb": testo[:PRIMI_KB], "secondi": round(time.monotonic() - t0, 2)}
     d |= riconosci_blocco(ultimo["status"], ultimo["intestazioni"], testo, alias)
     if err or (ultimo["status"] or 0) >= 400 or d["vendor_blocco"]:
-        dump = [f"# origine {_ORIGINE.get('origine')} ip {_ORIGINE.get('ip')} {_ORIGINE.get('asn')} — {adesso()}",
+        dump = [f"# origine {_ORIGINE.get('origine')} ip {_ORIGINE.get('ip')} {_ORIGINE.get('asn')} — {now_utc()}",
                 f"# User-Agent: {ua}"]
         for h in catena:
             dump += [f"\n>>> GET {h['url']}", f"<<< {h['http']} {h['status']}"] + [f"{k}: {v}" for k, v in h["intestazioni"].items()]
         if err:
             dump.append(f"\n!!! errore: {err}")
         grezzo = ("\n".join(dump) + "\n\n" + testo).encode("utf-8")
-        d["grezzo_sha256"], d["grezzo_tipo"] = salva_blob(grezzo), "dump-http"
+        d["grezzo_sha256"], d["grezzo_tipo"] = store_blob(grezzo), "dump-http"
     return d
 
 
@@ -211,13 +211,13 @@ def tentativo_curl(url: str, alias: list[str], verify=True) -> dict:
     exe = shutil.which("curl")
     t0 = time.monotonic()
     if not exe:
-        return {"ts_locale": adesso(), "client": "curl (assente)", "url": url, "status": None, "errore": "curl non installato", "secondi": 0}
+        return {"ts_locale": now_utc(), "client": "curl (assente)", "url": url, "status": None, "errore": "curl non installato", "secondi": 0}
     ver = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.split("\n")[0][:80]
     try:
         p = subprocess.run([exe, "-sS", "-L"] + ([] if verify else ["-k"]) + [ "--max-redirs", "10", "-m", "40", "-D", "-", "-o", "-", "--compressed",
                             "-w", "\n@@CURL@@%{http_code} %{url_effective}", url], capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
-        return {"ts_locale": adesso(), "client": ver, "user_agent": "curl (default)", "url": url, "status": None,
+        return {"ts_locale": now_utc(), "client": ver, "user_agent": "curl (default)", "url": url, "status": None,
                 "errore": "timeout (60 s)", "secondi": round(time.monotonic() - t0, 2)}
     out = p.stdout
     testo = out.decode("utf-8", "replace")
@@ -233,28 +233,28 @@ def tentativo_curl(url: str, alias: list[str], verify=True) -> dict:
     corpo = "\n\n".join(b for b in blocchi if b not in intest_blocchi)
     status = int(meta[0]) if meta[0].isdigit() and meta[0] != "000" else None
     ult = catena[-1]["intestazioni"] if catena else {}
-    d = {"ts_locale": adesso(), "client": ver, "user_agent": "curl (default)", "url": url, "catena": catena,
+    d = {"ts_locale": now_utc(), "client": ver, "user_agent": "curl (default)", "url": url, "catena": catena,
          "url_finale": meta[1] if len(meta) > 1 else "", "status": status,
          "errore": p.stderr.decode("utf-8", "replace").strip()[:300] if p.returncode else "",
          "byte": len(corpo), "sha256_corpo": hashlib.sha256(corpo.encode()).hexdigest() if corpo else "",
          "primi_kb": corpo[:PRIMI_KB], "secondi": round(time.monotonic() - t0, 2)}
     d |= riconosci_blocco(status, ult, corpo, alias)
     if d["errore"] or (status or 0) >= 400 or d["vendor_blocco"]:
-        grezzo = (f"# {ver} - {_ORIGINE.get('origine')} {_ORIGINE.get('ip')} {_ORIGINE.get('asn')} {adesso()}\n"
+        grezzo = (f"# {ver} - {_ORIGINE.get('origine')} {_ORIGINE.get('ip')} {_ORIGINE.get('asn')} {now_utc()}\n"
                   f"# {url}\n# exit {p.returncode} {d['errore']}\n\n").encode() + out
-        d["grezzo_sha256"], d["grezzo_tipo"] = salva_blob(grezzo), "dump-http"
+        d["grezzo_sha256"], d["grezzo_tipo"] = store_blob(grezzo), "dump-http"
     return d
 
 
 def tentativo_browser(pw, url: str, headed: bool, canale: str | None = None) -> dict:
-    har = LAVORO / "har" / f"{hashlib.sha1((url + adesso()).encode()).hexdigest()}.har"
+    har = WORK_DIR / "har" / f"{hashlib.sha1((url + now_utc()).encode()).hexdigest()}.har"
     har.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
     br = pw.chromium.launch(headless=not headed, channel=canale) if canale else pw.chromium.launch(headless=not headed)
     ctx = br.new_context(user_agent=None, locale="it-IT", record_har_path=str(har), record_har_content="embed")
     ctx.set_default_timeout(45000)
     ua_reale = ""
-    d = {"ts_locale": adesso(), "client": f"playwright-chromium/{br.version}" + (" (headed)" if headed else " (headless)") + (f" canale {canale}" if canale else ""), "url": url}
+    d = {"ts_locale": now_utc(), "client": f"playwright-chromium/{br.version}" + (" (headed)" if headed else " (headless)") + (f" canale {canale}" if canale else ""), "url": url}
     try:
         pg = ctx.new_page()
         ua_reale = pg.evaluate("navigator.userAgent")
@@ -275,7 +275,7 @@ def tentativo_browser(pw, url: str, headed: bool, canale: str | None = None) -> 
     d["secondi"] = round(time.monotonic() - t0, 2)
     if har.exists():
         if d.get("errore") or (d.get("status") or 0) >= 400 or d.get("vendor_blocco"):
-            d["grezzo_sha256"], d["grezzo_tipo"] = salva_blob(har.read_bytes()), "har"
+            d["grezzo_sha256"], d["grezzo_tipo"] = store_blob(har.read_bytes()), "har"
         har.unlink()
     return d
 
@@ -317,7 +317,7 @@ def diagnostica(ente: dict, nome_origine: str, browser=True, headed=False, canal
             d = tentativo_browser(pw, at, headed, canale)
         else:
             continue
-        out.append(comune | {"ts": adesso(), "tipo": tipo, "identita": nome} | d)
+        out.append(comune | {"ts": now_utc(), "tipo": tipo, "identita": nome} | d)
         time.sleep(5)
     return out
 
@@ -349,7 +349,7 @@ def _cerca(pg, termine: str) -> dict:
             html = pg.content()
             return {"selettore": sel, "query": termine, "url_risultati": pg.url, "url_partenza": prima,
                     "trovato": termine.lower() in re.sub(r"<[^>]+>", " ", html).lower().replace(f'value="{termine.lower()}"', ""),
-                    "byte": len(html), "sha256": salva_blob(html.encode()), "estratto": _intorno(html, termine)}
+                    "byte": len(html), "sha256": store_blob(html.encode()), "estratto": _intorno(html, termine)}
     return {}
 
 
@@ -368,7 +368,7 @@ def classifica_ricerca(r_cig: dict, r_banale: dict) -> str:
 
 
 def caratterizza(pw, ente: dict, cig: str, headed=False) -> dict:
-    out = {"cf": ente["cf"], "ts": adesso(), "via_anac": ente.get("at_url_anac") or "", "via_home": "", "percorso_home": [],
+    out = {"cf": ente["cf"], "ts": now_utc(), "via_anac": ente.get("at_url_anac") or "", "via_home": "", "percorso_home": [],
            "cig_test": cig}
     br = pw.chromium.launch(headless=not headed)
     ctx = br.new_context(locale="it-IT")
@@ -410,7 +410,7 @@ def caratterizza(pw, ente: dict, cig: str, headed=False) -> dict:
 
 def esporta_pacchetto(righe: list[dict], dest: Path):
     """Pacchetto portabile dal desktop al server: tentativi.jsonl + blobs/ dei log grezzi."""
-    from visibilita_pa.core.common import ARCHIVIO
+    from visibilita_pa.core.common import ARCHIVE_DIR
     (dest / "blobs").mkdir(parents=True, exist_ok=True)
     with (dest / "tentativi.jsonl").open("a", encoding="utf-8") as fh:
         for r in righe:
@@ -418,7 +418,7 @@ def esporta_pacchetto(righe: list[dict], dest: Path):
             for k in ("grezzo_sha256",):
                 s = r.get(k)
                 if s:
-                    src = ARCHIVIO / "blobs" / "sha256" / s[:2] / s[2:4] / s
+                    src = ARCHIVE_DIR / "blobs" / "sha256" / s[:2] / s[2:4] / s
                     if src.exists():
                         (dest / "blobs" / s).write_bytes(src.read_bytes())
 

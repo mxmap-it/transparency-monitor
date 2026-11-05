@@ -9,7 +9,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
-from visibilita_pa.core.common import UA_BOT, UA_BROWSER, PAGINA_PROGETTO, adesso
+from visibilita_pa.core.common import UA_BOT, UA_BROWSER, PROJECT_PAGE, now_utc
 from visibilita_pa.core.probes import locate as trova, checks as v
 from visibilita_pa.core import robots
 
@@ -144,7 +144,7 @@ def trova_sezione(ritmo, pw, sito: str) -> dict:
 def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = False) -> dict:
     """ente: cf, sito_ipa, url_l190, at_url_anac (URL derivato dal registro ANAC, se c'è).
     completa=True (diagnosi): tutte le identità e i browser su tutti gli enti; altrimenti i browser solo dove servono."""
-    m = {"cf": ente["cf"], "ts": adesso(), "versione": v.VERSIONE, "ua_bot": UA_BOT, "ua_browser": UA_BROWSER}
+    m = {"cf": ente["cf"], "ts": now_utc(), "versione": v.VERSIONE, "ua_bot": UA_BOT, "ua_browser": UA_BROWSER}
     anac = ente.get("at_url_anac") or ""
     # home: sito IndicePA, altrimenti la radice dell'host del file L.190 (come la beta: «home-host-l190»)
     sito = ente.get("sito_ipa") or _radice(ente.get("url_l190") or "")
@@ -208,7 +208,7 @@ def misura_ente(ente: dict, ritmo, pw=None, uc: bool = False, completa: bool = F
             ident["playwright"] = v.browser_playwright(pw, at, ricerca=True)
     if uc and (completa or not v.accettato(ident.get("playwright") or ident["browser-ua"])):
         with ritmo(_host(at)):
-            ident["chrome-uc"] = v.browser_uc(at, f"visibilita-pa (+{PAGINA_PROGETTO})", ricerca=True)
+            ident["chrome-uc"] = v.browser_uc(at, f"visibilita-pa (+{PROJECT_PAGE})", ricerca=True)
     m["identita"] = v.senza_html(ident)
     return m
 

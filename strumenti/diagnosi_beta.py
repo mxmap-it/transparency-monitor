@@ -24,17 +24,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
-RADICE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RADICE))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
-from visibilita_pa.core.common import adesso  # noqa: E402
+from visibilita_pa.core.common import now_utc  # noqa: E402
 from visibilita_pa.products.at import outcome as esito12  # noqa: E402
 from visibilita_pa.core.probes import locate as trova  # noqa: E402
 
-LAV = RADICE / "lavoro" / "diagnosi-beta"
+LAV = ROOT / "lavoro" / "diagnosi-beta"
 MIS = LAV / "misure"
-OUT = RADICE / "diagnosi"
+OUT = ROOT / "diagnosi"
 SEME = 20261104
 
 
@@ -157,7 +157,7 @@ def cmd_misura(a):
     gruppi = defaultdict(list)
     for e in da_fare:
         gruppi[(urlsplit(e["at_url_anac"] or e["sito_ipa"]).hostname or "?").lower()].append(e)
-    print(f"{adesso()} da misurare {len(da_fare)} su {len(enti)}, host {len(gruppi)}", flush=True)
+    print(f"{now_utc()} da misurare {len(da_fare)} su {len(enti)}, host {len(gruppi)}", flush=True)
     ritmo, lk, cont = Pacer(), threading.Lock(), [0]
 
     def lavora(gr):
@@ -168,7 +168,7 @@ def cmd_misura(a):
                 try:
                     m = misura.misura_ente(e, ritmo, pw=pw, uc=not a.senza_uc, completa=True)
                 except Exception as ex:  # noqa: BLE001
-                    m = {"cf": e["cf"], "errore_strumento": f"{type(ex).__name__}: {ex}"[:1000], "ts": adesso()}
+                    m = {"cf": e["cf"], "errore_strumento": f"{type(ex).__name__}: {ex}"[:1000], "ts": now_utc()}
                 m["secondi"] = round(time.monotonic() - t0, 1)
                 p = MIS / f"{e['cf']}.json"
                 tmp = p.with_suffix(".part")
@@ -176,11 +176,11 @@ def cmd_misura(a):
                 tmp.replace(p)
                 with lk:
                     cont[0] += 1
-                    print(f"{adesso()} {cont[0]}/{len(da_fare)} {e['cf']} {m.get('secondi')} s", flush=True)
+                    print(f"{now_utc()} {cont[0]}/{len(da_fare)} {e['cf']} {m.get('secondi')} s", flush=True)
 
     with ThreadPoolExecutor(a.paralleli) as ex:
         list(ex.map(lavora, sorted(gruppi.values(), key=len, reverse=True)))
-    print(f"{adesso()} fine misura", flush=True)
+    print(f"{now_utc()} fine misura", flush=True)
 
 
 # --- confronto e cause ----------------------------------------------------------------------------
@@ -367,7 +367,7 @@ def cmd_confronta(a):
                 pop["caratterizzati con entrambe le vie"] += 1
             if car.get("ricercabilita") == "ricerca assente":
                 pop["ricerca assente"] += 1
-    rip = {"generato": adesso(), "campione": len(righe),
+    rip = {"generato": now_utc(), "campione": len(righe),
            "cause_campione": [{"problema": p, "causa": c2, "casi": n} for (p, c2), n in cause.most_common()],
            "popolazione_beta": dict(pop.most_common()),
            "esiti_beta_vs_1_2": Counter(f"{x['esito_beta']} -> {x['esito_1_2']}" for x in righe).most_common(),
@@ -380,7 +380,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("comando", choices=["campione", "misura", "confronta", "pilota"])
     ap.add_argument("--run", default="2026-11-pilota")
-    ap.add_argument("--beta-dir", default=str(RADICE / "lavoro" / "beta"))
+    ap.add_argument("--beta-dir", default=str(ROOT / "lavoro" / "beta"))
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--paralleli", type=int, default=6)
     ap.add_argument("--senza-uc", action="store_true")
@@ -392,12 +392,12 @@ def main():
 def cmd_pilota(a):
     """Beta contro 1.2.0 sugli enti del pilota: matrice degli esiti e conteggi per indizio -> diagnosi/pilota.json."""
     beta = leggi_beta(Path(a.beta_dir))
-    p = RADICE / "pubblica" / "giri" / a.run / "enti.csv"
+    p = ROOT / "pubblica" / "giri" / a.run / "enti.csv"
     nuovi = {r["cf"]: r for r in csv.DictReader(p.open(encoding="utf-8"))}
     cf = sorted(nuovi)
     def conta(f):
         return {"beta": sum(1 for c in cf if f(beta[c]["esito"])), "1.2.0": sum(1 for c in cf if f(nuovi[c]["esito"]))}
-    out = {"generato": adesso(), "run": a.run, "enti": len(cf),
+    out = {"generato": now_utc(), "run": a.run, "enti": len(cf),
            "esiti_beta": Counter(beta[c]["esito"] for c in cf).most_common(),
            "esiti_1_2": Counter(nuovi[c]["esito"] for c in cf).most_common(),
            "matrice": Counter(f"{beta[c]['esito']} -> {nuovi[c]['esito']}" for c in cf).most_common(),

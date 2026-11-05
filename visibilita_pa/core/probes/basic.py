@@ -17,7 +17,7 @@ import urllib3
 
 from visibilita_pa.core import platforms as piattaforme
 from visibilita_pa.core import robots
-from visibilita_pa.core.common import UA_BOT, UA_BROWSER, salva_blob
+from visibilita_pa.core.common import UA_BOT, UA_BROWSER, store_blob
 
 urllib3.disable_warnings()
 MAX_CORPO = 3_000_000
@@ -151,7 +151,7 @@ def leggi_robots(sess, ritmo, base: str) -> dict:
         r = richiesta(sess, ritmo, u, UA_BOT, verify=False)
     out = {"url": u, "status": r["status"], "errore": r["errore"], "sha256": "", "byte": len(r["corpo"])}
     if r["corpo"]:
-        out["sha256"] = salva_blob(r["corpo"])
+        out["sha256"] = store_blob(r["corpo"])
     if r["status"] and r["status"] < 300 and r["corpo"] and "html" not in r["intest"].get("Content-Type", "").lower():
         out["gruppi"] = robots.analizza(testo(r))
         out["stato"] = "presente"
@@ -293,7 +293,7 @@ def _fine(d, ev, princ):
     for r, rec in zip(ev, d["richieste"]):
         if r["corpo"]:
             import hashlib
-            rec["sha256"] = salva_blob(r["corpo"]) if tieni else hashlib.sha256(r["corpo"]).hexdigest()
+            rec["sha256"] = store_blob(r["corpo"]) if tieni else hashlib.sha256(r["corpo"]).hexdigest()
             rec["archiviato"] = tieni
             rec["byte"] = len(r["corpo"])
     return d
