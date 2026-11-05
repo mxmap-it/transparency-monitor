@@ -1,4 +1,4 @@
-"""Classificazione 1.2.0 di una misura (`sonde.misura.misura_ente`). Funzione pura e deterministica.
+"""Classificazione (1.3.0: invariata rispetto alla 1.2.1; cambia solo la conferma degli esiti di rete in run.finale) di una misura (`sonde.misura.misura_ente`). Funzione pura e deterministica.
 
 Correzioni rispetto alla 1.1.0-beta (vedi DIAGNOSI-BETA.md):
 - un certificato non valido non è mai un «blocco WAF» (nella beta: bot con errore TLS + browser senza verifica = WAF);
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-VERSIONE = "1.2.1"
+VERSIONE = "1.3.0"
 
 
 def _acc(r: dict | None) -> bool | None:

@@ -4,6 +4,7 @@
     python -m visibilita_pa.products.at.run fonti                       # registro ANAC L.190 + IndicePA -> enti
     python -m visibilita_pa.products.at.run misura   --run R [--elenco F.json] [--paralleli 12] [--uc]
     python -m visibilita_pa.products.at.run conferma --run R [--distanza 60]   # giro 2 sui non accessibili, >= 60 min dopo
+    python -m visibilita_pa.products.at.run ricontrolla --run R   # una volta al giorno: esiti di rete, KO dopo 3 giorni
     python -m visibilita_pa.products.at.run esporta  --run R            # pubblica/giri/R/ (CSV + JSON + riepilogo)
     python -m visibilita_pa.products.at.run stato    --run R            # avanzamento (per il sorvegliante)
 
@@ -27,11 +28,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.common import WORK_DIR, ROOT, now_utc, connect_db, json_dump  # noqa: E402
+from visibilita_pa.core import confirmation as conf  # noqa: E402
 from visibilita_pa.products.at import outcome as esito12  # noqa: E402
 
 PUBLIC_DIR = Path(os.environ.get("VISIBILITA_PUBBLICA", ROOT / "pubblica"))
 TETTO = int(os.environ.get("VISIBILITA_TETTO", "900"))
 DA_CONFERMARE = ("bloccato da WAF/anti-bot", "accesso negato a tutti i client", "irraggiungibile", "limite di traffico", "tls invalido")
+# esiti di rete: KO solo dopo >= 3 giorni diversi (METODO.md, regola dei 3 giorni, 1.3.0). Il blocco silenzioso per IP
+# («TCP accettato, nessuna risposta HTTP») è già classificato «irraggiungibile»
+ESITI_RETE = ("irraggiungibile", "tls invalido")
+
+
+def di_rete(esito: str) -> bool:
+    return esito in ESITI_RETE
 
 
 def db():
@@ -143,22 +152,76 @@ def cmd_conferma(a):
     return 4 if attesa else 0
 
 
-def finale(c, run: str) -> dict[str, dict]:
-    """Esito finale per ente: giro 2 se c'è (il blocco si conferma solo se si ripete a >= 60 min), altrimenti giro 1."""
-    out: dict[str, dict] = {}
-    for cf, giro, es, dati in c.execute("SELECT cf, giro, esito, dati FROM misure WHERE run=? ORDER BY giro", (run,)):
+def serie(c, run: str) -> dict[str, list[tuple[int, str, dict, dict]]]:
+    """Tutte le misure di un run per ente, in ordine di giro: [(giro, ts, misura, classificazione)]."""
+    out: dict[str, list] = defaultdict(list)
+    for cf, giro, ts, dati in c.execute("SELECT cf, giro, ts, dati FROM misure WHERE run=? ORDER BY giro", (run,)):
         m = json.loads(dati)
         k = esito12.classifica(m) if "errore_strumento" not in m else {"esito": "errore dello strumento"}
-        if giro == 1:
-            out[cf] = {"cf": cf, "esito_giro1": k["esito"], "k": k, "m": m, "conferma": ""}
-        elif cf in out:
-            prima = out[cf]["esito_giro1"]
-            out[cf] |= {"k": k, "m": m, "esito_giro2": k["esito"],
-                        "conferma": "confermato" if k["esito"] == prima else f"non riprodotto ({prima} -> {k['esito']})"}
+        out[cf].append((giro, ts, m, k))
     return out
 
 
-CAMPI = ["cf", "esito", "dettaglio", "meccanismo", "segnali", "via_browser_normale", "conferma", "esito_giro1", "esito_giro2",
+def finale(c, run: str) -> dict[str, dict]:
+    """Esito finale per ente.
+    - esiti di rete al giro 1 (irraggiungibile, tls invalido): regola dei 3 giorni su tutti i giri (core/confirmation);
+      finché non è confermato l'ente è «ko_provvisorio» con i giorni già misurati;
+    - altri esiti da confermare (WAF, accesso negato, limite di traffico): giro 2 a >= 60 min, come nella 1.2.0."""
+    out: dict[str, dict] = {}
+    for cf, s in serie(c, run).items():
+        if s[0][0] != 1:
+            continue
+        _, _, m1, k1 = s[0]
+        prima = k1["esito"]
+        f = {"cf": cf, "esito_giro1": prima, "k": k1, "m": m1, "conferma": ""}
+        if len(s) > 1:
+            f["esito_giro2"] = s[1][3]["esito"]
+        if di_rete(prima):
+            r = conf.three_day([(ts, k["esito"]) for _, ts, _, k in s], di_rete)
+            ultimo = next(x for x in reversed(s) if x[3]["esito"] == r["outcome"])
+            f |= {"k": ultimo[3], "m": ultimo[2], "giorni_ko": ",".join(r["ko_days"])}
+            if r["status"] == conf.NOT_REPRODUCED:
+                f["conferma"] = f"non riprodotto ({prima} -> {r['outcome']})"
+            elif r["status"] == conf.CONFIRMED:
+                f["conferma"] = f"confermato ({len(r['ko_days'])} giorni)"
+            else:
+                f["conferma"] = f"{conf.PROVISIONAL} ({len(r['ko_days'])}/{conf.MIN_DAYS} giorni)"
+        elif len(s) > 1:
+            _, _, m2, k2 = s[1]
+            f |= {"k": k2, "m": m2,
+                  "conferma": "confermato" if k2["esito"] == prima else f"non riprodotto ({prima} -> {k2['esito']})"}
+        out[cf] = f
+    return out
+
+
+def cmd_ricontrolla(a):
+    """Rimisura giornaliera della regola dei 3 giorni: ogni ente con esito di rete ancora provvisorio e non misurato oggi
+    (giorno UTC) viene rimisurato a un nuovo giro. Da cron una volta al giorno; idempotente nello stesso giorno.
+    Esce con 4 se restano casi provvisori (serviranno altri giorni), 0 quando sono tutti chiusi."""
+    c = db()
+    enti = {e["cf"]: e for e in enti_del_giro(c, a.elenco)}
+    oggi = conf.day_of(now_utc())
+    per_giro: dict[int, list[dict]] = defaultdict(list)
+    provvisori = 0
+    for cf, s in serie(c, a.run).items():
+        if s[0][0] != 1 or not di_rete(s[0][3]["esito"]) or cf not in enti:
+            continue
+        sr = [(ts, k["esito"]) for _, ts, _, k in s]
+        if conf.three_day(sr, di_rete)["status"] != conf.PROVISIONAL:
+            continue
+        provvisori += 1
+        if conf.needs_measure_today(sr, di_rete, oggi):
+            per_giro[max(g for g, *_ in s) + 1].append(enti[cf])
+    print(f"{now_utc()} ricontrolla run={a.run}: provvisori {provvisori}, da misurare oggi "
+          f"{sum(len(v) for v in per_giro.values())}", flush=True)
+    for giro, gr in sorted(per_giro.items()):
+        esegui(c, a.run, gr, giro, a.paralleli, True)
+    resto = sum(1 for s in serie(c, a.run).values() if s[0][0] == 1 and di_rete(s[0][3]["esito"])
+                and conf.three_day([(ts, k["esito"]) for _, ts, _, k in s], di_rete)["status"] == conf.PROVISIONAL)
+    return 4 if resto else 0
+
+
+CAMPI = ["cf", "esito", "dettaglio", "meccanismo", "segnali", "via_browser_normale", "conferma", "giorni_ko", "esito_giro1", "esito_giro2",
          "at_url", "at_via", "home", "home_via", "dns", "tls", "robots_stato", "robots_blocchi", "stato_bot", "stato_browser_ua",
          "stato_playwright", "stato_chrome_uc", "ricerca", "traccia_bot", "traccia_browser_ua", "ts", "versione"]
 
@@ -174,7 +237,7 @@ def riga(f: dict) -> dict:
                 if v.accettato(i.get(c) or {}) and (i.get(c) or {}).get("ricerca") is not None), None)
     return {"cf": f["cf"], "esito": k.get("esito"), "dettaglio": k.get("dettaglio", ""), "meccanismo": k.get("meccanismo", ""),
             "segnali": ";".join(k.get("segnali", [])), "via_browser_normale": k.get("via_browser_normale", ""),
-            "conferma": f.get("conferma", ""), "esito_giro1": f.get("esito_giro1", ""), "esito_giro2": f.get("esito_giro2", ""),
+            "conferma": f.get("conferma", ""), "giorni_ko": f.get("giorni_ko", ""), "esito_giro1": f.get("esito_giro1", ""), "esito_giro2": f.get("esito_giro2", ""),
             "at_url": m.get("at_url", ""), "at_via": m.get("at_via", ""), "home": (m.get("home") or {}).get("esito", ""),
             "home_via": (m.get("home") or {}).get("via", ""), "dns": (rete.get("dns") or {}).get("esito", ""),
             "tls": (rete.get("tls") or {}).get("tipo", ""), "robots_stato": (m.get("robots") or {}).get("stato", ""),
@@ -214,7 +277,7 @@ def cmd_stato(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("comando", choices=["fonti", "misura", "conferma", "esporta", "stato"])
+    ap.add_argument("comando", choices=["fonti", "misura", "conferma", "ricontrolla", "esporta", "stato"])
     ap.add_argument("--run", default=time.strftime("%Y-%m"))
     ap.add_argument("--elenco", default="")
     ap.add_argument("--paralleli", type=int, default=12)
@@ -225,7 +288,7 @@ def main():
     if a.comando == "fonti":
         from visibilita_pa.registry import sources_it as fonti
         return fonti.costruisci()
-    return {"misura": cmd_misura, "conferma": cmd_conferma, "esporta": cmd_esporta, "stato": cmd_stato}[a.comando](a) or 0
+    return {"misura": cmd_misura, "conferma": cmd_conferma, "ricontrolla": cmd_ricontrolla, "esporta": cmd_esporta, "stato": cmd_stato}[a.comando](a) or 0
 
 
 if __name__ == "__main__":
