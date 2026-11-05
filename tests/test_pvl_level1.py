@@ -93,3 +93,17 @@ def test_origini():
     t = origins.by_id("tor/3")
     assert t.kind == "tor" and "socks5h://3:x@127.0.0.1:9050" in t.curl_args
     assert origins.tor("a").curl_args != origins.tor("b").curl_args   # circuiti isolati per slot
+
+
+def test_casi_della_prova_di_fumo():
+    # portale pubblico con un riquadro di accesso: non è C2 (bandi-altoadige.it, 5/11)
+    k = l1.classify(U, r(has_password_field=True, title="Provincia Autonoma di Bolzano"))
+    assert k["outcome"] == "ok_reachable" and "login_form_present" in k["signals"]
+    assert l1.classify("https://x.example/login", r(has_password_field=True, final_url="https://x.example/login",
+                                                     title="Portale"))["outcome"] == "login_required"
+    # meta refresh in una pagina piccola (sintel -> arca, 5/11): curl non lo segue, lo segue measure_one
+    page = {"bytes": 311, "_text": '<meta http-equiv="refresh" content="0; URL=http://www.arca.regione.lombardia.it" />'}
+    assert l1.meta_refresh_target(page, "https://www.sintel.regione.lombardia.it/") == "http://www.arca.regione.lombardia.it"
+    assert l1.meta_refresh_target(page | {"bytes": 50_000}, "https://a/") == ""
+    # uscita Tor che non riesce a connettersi: errore dell'origine, non del sito
+    assert l1.classify(U, r(curl_rc=97, status=None, error="Can't complete SOCKS5 connection"))["outcome"] == "origin_error"

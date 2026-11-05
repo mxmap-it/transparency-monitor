@@ -50,7 +50,7 @@ OUTCOMES = {
     "invalid_url": "C2", "login_required": "C2", "captcha": "C2",
     "dns_error": "C3", "connect_error": "C3", "timeout": "C3", "connection_closed": "C3", "tls_invalid": "C3",
     "http_5xx": "C3", "http_not_found": "C3", "http_4xx": "C3", "waf_blocked": "C3", "rate_limited": "C3",
-    "soft_404": "C3", "empty_page": "C3", "redirect_loop": "C3", "tool_error": "",
+    "soft_404": "C3", "empty_page": "C3", "redirect_loop": "C3", "tool_error": "", "origin_error": "",
 }
 # 3-day rule (METODO 1.3.0): outcomes that depend on the network or on the origin
 NETWORK_OUTCOMES = {"dns_error", "connect_error", "timeout", "connection_closed", "tls_invalid", "http_5xx", "rate_limited"}
@@ -63,6 +63,8 @@ RX_PASSWORD = re.compile(r"<input[^>]+type=[\"']?password", re.I)
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT, CURL_CLOSED = {6}, {7}, {28}, {52, 56}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
 CURL_REDIRECTS = {47}
+CURL_ORIGIN = {5, 97}  # proxy failures: the origin, not the site (Tor exit could not connect)
+RX_META_REFRESH = re.compile(r"<meta[^>]+http-equiv=[\"']?refresh[^>]+content=[\"']?\s*\d+\s*;\s*url=([^\"'>]+)", re.I)
 
 
 def is_network_outcome(outcome: str) -> bool:
@@ -140,6 +142,8 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
         readable = bool(r_noverify and r_noverify.get("status") and 200 <= r_noverify["status"] < 300)
         return out | {"outcome": "tls_invalid", "tls_content_readable": readable,
                       "detail": "certificato non valido" + ("; il contenuto si legge ignorando il certificato" if readable else "")}
+    if rc in CURL_ORIGIN:
+        return out | {"outcome": "origin_error", "detail": f"errore dell'origine (proxy), non del sito: {r.get('error', '')[:150]}"}
     if rc in CURL_REDIRECTS:
         return out | {"outcome": "redirect_loop", "detail": "più di 10 redirect"}
     if not status:
@@ -175,8 +179,13 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
         return out | {"outcome": "http_4xx", "detail": f"HTTP {status}"}
     if status >= 300:
         return out | {"outcome": "redirect_loop", "detail": f"HTTP {status} come stato finale"}
-    if r.get("has_password_field") and (RX_LOGIN.search(title) or (r.get("bytes") or 0) < 60_000):
-        return out | {"outcome": "login_required", "detail": "pagina con modulo di accesso (campo password)"}
+    if r.get("has_password_field"):
+        # a login box on a public portal page is not a C2 failure: only a page that IS a login page counts
+        if RX_LOGIN.search(title) or RX_LOGIN.search(urlsplit(final).path):
+            return out | {"outcome": "login_required", "detail": "pagina di accesso (campo password, titolo o percorso di login)"}
+        out["signals"].append("login_form_present")
+    if r.get("meta_refresh"):
+        out["signals"].append(f"meta_refresh:{len(r['meta_refresh'])}")
     if RX_SOFT_404.search(title):
         return out | {"outcome": "soft_404", "detail": f"HTTP 200 con titolo di errore: {title[:100]}"}
     if (r.get("bytes") or 0) < 512 and "pdf" not in (r.get("content_type") or "").lower():
@@ -246,10 +255,31 @@ def db(run: str) -> sqlite3.Connection:
     return c
 
 
+def meta_refresh_target(r: dict, base: str) -> str:
+    """Target of an HTML meta refresh in a small page (curl does not follow it; a browser does)."""
+    from urllib.parse import urljoin
+    if (r.get("bytes") or 0) > 20_000:
+        return ""
+    m = RX_META_REFRESH.search(r.get("_text") or "")
+    return urljoin(base, m.group(1).strip()) if m else ""
+
+
 def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
     host = urlsplit(normalise(url)).hostname or ""
     with pacer(host):
         r = fetch(url, origin)
+    if r.get("curl_rc") in CURL_ORIGIN:
+        # the origin failed (e.g. the Tor exit could not connect): one retry on a fresh circuit, then origin_error
+        retry = origins.tor(f"{origin.id.replace('/', '-')}-retry") if origin.kind == "tor" else origin
+        with pacer(host):
+            r = fetch(url, retry)
+    hops = []
+    while len(hops) < 3 and (target := meta_refresh_target(r, r.get("final_url") or url)):
+        hops.append(target)
+        with pacer(urlsplit(target).hostname or ""):
+            r = fetch(target, origin)
+    if hops:
+        r["meta_refresh"] = hops
     r2 = None
     if r.get("curl_rc") in CURL_TLS:
         with pacer(host):
