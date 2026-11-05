@@ -89,3 +89,20 @@
   di ogni tappa), pagina «Metodo» aggiunta alle dashboard (§2.8).
 - **Metodo 1.2.1**: VERSIONE aggiornata in verifica.py/esito.py, registro con 1.2.0 e 1.2.1, attesi.json
   rigenerato sul server (nessun esito cambiato). 49 test verdi.
+
+## 5/11 notte (3) — R0.5-R0.7 e R1 (fino all'anteprima)
+- **Repo dati deciso da Fabio: `mxmap-it/transparency-monitor`** (privato), «il riferimento». Creato e
+  popolato: runs/2026-11-pilot (entities.csv, summary.json, beta-comparison.json, manifest sha256 con metodo
+  e commit), LATEST, README, licenza CC BY 4.0. Deploy key di scrittura sul server (~/.ssh/id_ed25519_tm,
+  alias github-tm; clone in ~/transparency-monitor). `scripts/publish_run.sh` SOLO manuale.
+- **R0.6**: 12 schemi 0.1 in `schemas/` (entity, site, url_to_measure, measurement, outcome, at_map,
+  run_manifest, run_export + 4 bozze dichiarate case/notice/perimeter/proxy_log); `core/contracts.py`
+  (validatore senza dipendenze); test (gli esiti reali validano `outcome`).
+- **R0.5 avviata**: pacchetti inglesi creati (registry, campaigns, dashboards, products/{pvl,at,robots},
+  reindexer); `tests/test_boundaries.py` (AST) con 6 debiti di migrazione dichiarati (4 veri trovati subito:
+  nucleo→profili.robots ×3, export→profili.at). Migrazione dei moduli: prossimo passo.
+- **R1.1-R1.3**: `tools/make_dummy_data.py` (60 enti finti, distribuzioni dal pilota) e
+  `visibilita_pa/dashboards/build.py` (solo stdlib, 68 pagine: panoramica, enti/<id>, piattaforme,
+  violazioni, cambiamenti, articoli, metodo da METODO.md, RUP non pubblica). **Anteprima pubblicata per
+  la revisione di Fabio (R1.4 ⛔)**: https://claude.ai/artifact/KTyfX9JakVxiqCgbVBHnBK
+- 56 test verdi sul server. Prossimi: revisione dashboard con Fabio; migrazione moduli (R0.5); R2.
