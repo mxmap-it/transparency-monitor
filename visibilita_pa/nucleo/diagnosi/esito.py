@@ -53,10 +53,25 @@ def classifica(m: dict) -> dict:
             # dell'ente: la beta ne deduceva «irraggiungibile» o «sezione non individuata» (568 tribunali su sigeg)
             return out | {"esito": "url non valido", "dettaglio": "nessun sito dell'ente in IndicePA e l'host del file L.190 non porta "
                           f"alla sezione ({h.get('esito')}{(': ' + h.get('errore_home', '')) if h.get('errore_home') else ''})"[:300]}
+        th = h.get("tls_home")
+        if th:
+            # decisione di Fabio (5/11 sera): certificato della home non valido = «tls invalido» (non «irraggiungibile»),
+            # con la verifica se il contenuto c'è comunque. Se la sezione è stata trovata senza verifica, at_url esiste
+            # e questo ramo non si applica: la sezione viene misurata per intero.
+            out["segnali"].append("tls")
+            det = th.get("tipo") or _rete({"errore": th.get("errore", "")}) or "certificato non valido"
+            if th.get("leggibile_senza_verifica"):
+                return out | {"esito": "tls invalido",
+                              "dettaglio": f"home: {det}; il contenuto si legge ignorando il certificato ma non porta alla sezione"[:300]}
+            return out | {"esito": "tls invalido",
+                          "dettaglio": f"home: {det}; nessun contenuto neppure ignorando il certificato"[:300]}
         if h.get("esito") == "nessun link riconoscibile":
             return out | {"esito": "sezione non individuata", "dettaglio": "home letta (anche renderizzata) senza link alla sezione"}
         err = h.get("errore_home", "")
         tipo = _rete({"errore": err})
+        if tipo == "TLS":  # misure vecchie, senza la ripetizione senza verifica
+            out["segnali"].append("tls")
+            return out | {"esito": "tls invalido", "dettaglio": f"home: {err}"[:300]}
         if err in ("HTTP 429", "HTTP 509"):
             return out | {"esito": "limite di traffico", "dettaglio": f"home: {err} anche dopo l'attesa"}
         if err.startswith("HTTP 4"):

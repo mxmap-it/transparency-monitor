@@ -150,3 +150,32 @@ def test_timeout_con_tcp_accettato():
            pw="net::ERR_TIMED_OUT", uc="TimeoutException")
     k = esito.classifica(m)
     assert k["esito"] == "irraggiungibile" and k["meccanismo"] == "TCP accettato, nessuna risposta HTTP"
+
+
+# --- home con certificato non valido (decisione 5/11 sera: «tls invalido», con verifica del contenuto) ---
+
+def test_home_tls_invalido_senza_contenuto():
+    m = {"cf": "x", "home_fonte": "sito IndicePA",
+         "home": {"esito": "home non leggibile", "errore_home": "SSL certificate problem: self-signed certificate",
+                  "tls_home": {"errore": "SSL certificate problem: self-signed certificate",
+                               "tipo": "autofirmato", "leggibile_senza_verifica": False}}}
+    k = esito.classifica(m)
+    assert k["esito"] == "tls invalido"
+    assert "nessun contenuto" in k["dettaglio"] and "tls" in k["segnali"]
+
+
+def test_home_tls_invalido_ma_contenuto_leggibile_senza_sezione():
+    m = {"cf": "x", "home_fonte": "sito IndicePA",
+         "home": {"esito": "nessun link riconoscibile",
+                  "tls_home": {"errore": "SSL certificate problem: certificate has expired",
+                               "tipo": "scaduto", "leggibile_senza_verifica": True}}}
+    k = esito.classifica(m)
+    assert k["esito"] == "tls invalido"
+    assert "si legge ignorando il certificato" in k["dettaglio"]
+
+
+def test_home_tls_misura_vecchia_senza_ripetizione():
+    m = {"cf": "x", "home_fonte": "sito IndicePA",
+         "home": {"esito": "home non leggibile", "errore_home": "SSL: unable to get local issuer certificate"}}
+    k = esito.classifica(m)
+    assert k["esito"] == "tls invalido" and k["dettaglio"].startswith("home:")

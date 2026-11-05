@@ -99,8 +99,21 @@ def trova_sezione(ritmo, pw, sito: str) -> dict:
         if r.get("status") in (429, 509):
             time.sleep(60)  # limite di traffico del provider (es. 509 di Spaggiari per IP): si riprova una volta, più piano
             r = https_o_http(ritmo, url, UA_BROWSER)
+        if not v.accettato(r) and RX_ERR_TLS.search(r.get("errore") or "") and "tls_home" not in out:
+            # decisione di Fabio (5/11 sera): certificato della home non valido -> l'esito sarà «tls invalido»,
+            # ma si verifica comunque se il contenuto c'è: si ripete senza verifica e, se si legge, la
+            # navigazione continua (e un'eventuale sezione trovata viene misurata per intero)
+            host = urlsplit(url).hostname or ""
+            out["tls_home"] = {"errore": (r.get("errore") or "")[:300],
+                               "tipo": (v.tls_completo(host, urlsplit(url).port or 443).get("tipo") or "") if host else ""}
+            r2 = _con_ritmo(ritmo, url, v.curl, url, UA_BROWSER, verifica=False)
+            out["tls_home"]["leggibile_senza_verifica"] = bool(v.accettato(r2))
+            if v.accettato(r2):
+                r2["senza_verifica"] = True
+                r = r2
         html = r.pop("_html", "")
-        out["passi"].append({k: r.get(k) for k in ("url", "status", "finale", "errore", "traccia_sha256", "titolo", "byte", "ip")})
+        out["passi"].append({k: r.get(k) for k in ("url", "status", "finale", "errore", "traccia_sha256", "titolo", "byte", "ip")}
+                            | ({"senza_verifica": True} if r.get("senza_verifica") else {}))
         if not v.accettato(r):
             out["esito"] = "home non leggibile"
             out["errore_home"] = r.get("errore") or f"HTTP {r.get('status')}"
