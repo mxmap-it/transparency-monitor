@@ -123,3 +123,10 @@
   apparente» è di dsgaonline. Base primaria del link: **art. 85 c.4** (accessibilità fino all'esecuzione) +
   art. 50 c.8-9 per il sotto soglia. Righe [I] (C2, C5, C8, C1 per gli AD) da validare con un giurista ⛔.
   SPECIFICA §3.1, ROADMAP, ANALISI A6 corrette.
+- **R2.2-R2.3 fatte (metodo pvl-0.1)**: `visibilita_pa/products/pvl/level0.py` + test + METODO.md §PVL livello 0.
+  Primo calcolo: universo 3.734.844 CIG dal 2024; **C1-bis (nessun avviso PVL) 649.925, di cui 484.818
+  aggiudicati**; **C1 (avviso senza link) 146.901**; non decidibili/da verificare dichiarati (R3-R5, R8).
+  Riconciliazione esatta con pvl_analisi; estrazione PVL completa (1.038/1.038 giorni). 150 enti = 50% dei C1-bis.
+  Rapporto: `esiti/pvl-level0/2026-11-05/RAPPORTO.md`. Dati per ente/CIG solo sul server
+  (`lavoro/pvl-level0/`). ⛔ Fabio: validare R1-R8 prima di pubblicare in transparency-monitor.
+- 59 test verdi sul server. GitHub ha dato errori 500 intermittenti sui push (ripetuti fino al successo).
