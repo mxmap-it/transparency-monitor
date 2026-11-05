@@ -124,3 +124,51 @@ fermo dal 2022. uc scarica da sé il chromedriver della versione giusta nella ca
 User-Agent: uc non lo cambia; il suffisso del progetto si aggiunge con `Network.setUserAgentOverride` (CDP), quindi
 l'URL del progetto è dichiarato anche in questa via. `navigator.webdriver` resta falso (è lo scopo del plugin): lo si
 dichiara qui come limite di trasparenza. Nessun CAPTCHA si risolve: se compare, si registra.
+
+---
+
+# Metodo PVL — livello 0, versione pvl-0.1 (6/11/2026)
+
+Misura **senza rete**, dal mirror degli open data ANAC, quali CIG dovevano avere un avviso di pubblicità legale
+(PVL) con il link ai documenti di gara, e quali non lo hanno. Codice: `visibilita_pa/products/pvl/level0.py`;
+test: `tests/test_pvl_level0.py` (un caso per regola); base giuridica: [`normativa/PVL.md`](normativa/PVL.md).
+Versione del metodo nel campo `method_version` di ogni output.
+
+## Fonti
+- **CIG BDNCP** (`analisi-spesa-ict/lavoro/cig_completo/`): file mensili `cig_csv_AAAA_MM.csv` (2024-2025) e
+  **lotti di aggiornamento** `AAAAMMGG-cig_csv.csv` (dal 2026), che contengono anche CIG vecchi rivisti.
+- **Avvisi PVL** (`analisi-spesa-ict/lavoro/pvl/link_cig.csv`, da `pvl_avvisi.py estrai`): una riga per avviso
+  × CIG, con la scheda (`codice_scheda`) e il campo `documenti_di_gara_link`.
+
+## Regole (in ordine di applicazione: ogni CIG riceve un solo esito)
+| regola | che cosa | perché |
+|---|---|---|
+| R1 | per ogni CIG vale la **versione più recente**: i lotti di aggiornamento vincono sui mensili, i file più recenti sui più vecchi (ordine esplicito, non alfabetico) | i lotti 2026 rivedono CIG già pubblicati |
+| R2 | universo = data di pubblicazione ≥ 1/1/2024 | regime BDNCP (art. 225 c.2, da archiviare: v. `normativa/PVL.md` §4) |
+| — | `excluded_cancelled`: stato «CANCELLATO» o data di cancellazione | un CIG cancellato non ha obblighi |
+| R3 | `not_decidable_too_recent`: pubblicato meno di 90 giorni prima della data più recente del mirror | l'avviso di esito può legittimamente non esserci ancora |
+| R4 | `not_decidable_framework_adhesion`: procedure «in adesione ad accordo quadro/convenzione» | nel mirror non hanno mai un avviso PVL: l'obbligo per questi CIG va verificato prima (R30) |
+| R8 | `not_decidable_non_pcp_series`: CIG che non inizia con «B» | la serie «A» (es. 7.017 «procedura negoziata per affidamenti sotto soglia», mai in PVL) è di natura non verificata |
+| R5 | `to_verify_direct_award_under_5k`: affidamento diretto < 5.000 € senza avviso | regime transitorio dell'interfaccia web PCP, non ancora verificato |
+| R6 | **`C1bis_no_pvl_notice`**: nessun avviso PVL | caratteristica C1-bis (il caso della del. ANAC 529/2025) |
+| R7 | `not_applicable_schema_without_link`: tutti gli avvisi su schede **senza campo link** (regola empirica: 0% con link su ≥ 1.000 CIG; oggi solo A3_6, in house) | il link non si può pretendere dove la scheda ANAC non lo prevede (raccomandazione ad ANAC, R30) |
+| R7 | **`C1_no_link`**: avvisi presenti, nessuno con il link | caratteristica C1 |
+| — | `ok_has_link`: almeno un avviso con il link | passa al livello 1 (raggiungibilità) |
+
+## Riconciliazione
+Con `pvl_analisi.py` di analisi-spesa-ict (4/11/2026): stessi CIG «in PVL» (2.611.389) e «con link» (2.431.252);
+universo 3.734.844 contro 3.734.845. Lo scarto di 1 CIG nasce da R1: pvl_analisi tiene una versione
+qualunque del CIG (`any_value`), qui vale l'ultima, e per un CIG l'ultima versione ha una data che lo
+porta fuori dall'universo.
+
+## Limiti dichiarati
+- Il mirror è degli **open data**: un CIG che non vi compare non è misurabile.
+- C1-bis dice che **nel mirror** non c'è un avviso PVL per quel CIG. Prima di ogni uso verso un ente, il caso
+  va confermato sulla PVL stessa (livello 1) e con l'esito della procedura (`by_result.csv`).
+- Le regole R4, R5 e R8 tolgono dal conteggio intere famiglie di CIG finché la norma o la natura del CIG non
+  sono verificate: i numeri di C1/C1-bis sono quindi **per difetto**.
+
+## Registro delle revisioni (pvl)
+| versione | data | cambiamento |
+|---|---|---|
+| pvl-0.1 | 2026-11-06 | prima versione: regole R1-R8, riconciliazione con pvl_analisi |
