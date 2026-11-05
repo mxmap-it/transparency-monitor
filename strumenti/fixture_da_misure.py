@@ -13,7 +13,7 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RADICE))
-from visibilita_pa.nucleo.diagnosi import esito  # noqa: E402
+from visibilita_pa.products.at import outcome as esito  # noqa: E402
 
 FIX = RADICE / "tests" / "fixture"
 

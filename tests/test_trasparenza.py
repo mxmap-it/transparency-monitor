@@ -4,11 +4,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from visibilita_pa.nucleo.diagnosi import piattaforme  # noqa: E402
-from visibilita_pa.profili.robots import robots  # noqa: E402
-from visibilita_pa.nucleo.sonde import sonda  # noqa: E402
-from visibilita_pa.profili.at.censimento import campione_stratificato  # noqa: E402
-from visibilita_pa.nucleo.fonti.it import deriva_at, regione_da_istat  # noqa: E402
+from visibilita_pa.core import platforms as piattaforme  # noqa: E402
+from visibilita_pa.core import robots  # noqa: E402
+from visibilita_pa.core.probes import basic as sonda  # noqa: E402
+from visibilita_pa.products.at.census_beta import campione_stratificato  # noqa: E402
+from visibilita_pa.registry.sources_it import deriva_at, regione_da_istat  # noqa: E402
 
 ROBOTS = """
 User-agent: *
@@ -85,7 +85,7 @@ def test_campione_stratificato():
 
 
 # --- catalogo delle problematiche (README §Catalogo): un test per voce ---
-from visibilita_pa.nucleo.sonde import estesa as diagnosi  # noqa: E402
+from visibilita_pa.core.probes import extended as diagnosi  # noqa: E402
 
 
 def test_cat_waf_cloudflare():
@@ -140,7 +140,7 @@ def test_cat_sezione_non_individuata_e_url_anac_rotto():
     assert deriva_at("ftp://x") == ("", "")
 
 
-from visibilita_pa.nucleo.diagnosi import tassonomia  # noqa: E402
+from visibilita_pa.core import taxonomy as tassonomia  # noqa: E402
 
 
 def _t(identita, status, giro=1, ts="2026-11-03T20:00:00Z", origine="server", **k):

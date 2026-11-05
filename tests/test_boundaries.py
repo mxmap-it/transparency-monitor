@@ -15,24 +15,19 @@ PKG = "visibilita_pa"
 ALLOWED = {
     "core": {"core"},
     "registry": {"core", "registry"},
-    "nucleo": {"core", "nucleo"},                      # legacy: migra in core/registry (R0.5)
-    "profili": {"core", "nucleo", "profili"},          # legacy: migra in products/* (R0.5)
+    # nucleo/ e profili/ contengono SOLO alias di compatibilità verso i percorsi inglesi (R0.5, 6/11):
+    # possono puntare ovunque, ma nessun modulo nuovo deve importarli (test_nessuno_importa_gli_alias)
+    "nucleo": {"core", "registry", "products", "nucleo"},
+    "profili": {"core", "registry", "products", "profili"},
     "products": {"core", "registry", "products"},
     "campaigns": {"core", "registry", "products", "campaigns"},
     "dashboards": {"core", "registry", "products", "campaigns", "dashboards"},
     "reindexer": {"core", "reindexer"},
 }
 
-# debiti di migrazione dichiarati: (modulo, import) -> motivo
-EXCEPTIONS = {
-    ("core/pacing.py", "visibilita_pa.nucleo.comune"): "INTERVALLO_HOST resta in comune finché comune non migra in core",
-    # dipendenza invertita ereditata dalla beta: il parser robots sta in profili/ ma è del nucleo;
-    # si risolve spostandolo in core (R0.5), non allargando la regola
-    ("nucleo/sonde/sonda.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
-    ("nucleo/sonde/misura.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
-    ("nucleo/diagnosi/tassonomia.py", "visibilita_pa.profili.robots"): "parser robots da migrare in core",
-    ("nucleo/export/esporta.py", "visibilita_pa.profili.at"): "export della beta accoppiato al profilo at: migra in products/at",
-}
+# debiti di migrazione dichiarati: (modulo, import) -> motivo. Il 6/11 sono stati tutti pagati
+# spostando i moduli (robots in core, export e pec in products/at, comune in core/common).
+EXCEPTIONS: dict = {}
 
 
 def _imports(tree):
@@ -67,3 +62,18 @@ def test_eccezioni_ancora_necessarie():
         assert f.exists(), f"{rel}: il file dell'eccezione non esiste più"
         assert any(m == mod or m.startswith(mod + ".") for m in _imports(ast.parse(f.read_text(encoding="utf-8")))), \
             f"{rel}: l'eccezione per {mod} non serve più, toglierla"
+
+
+def test_nessuno_importa_gli_alias():
+    """I moduli in percorso inglese, gli strumenti e i test non importano mai nucleo/ o profili/ (solo alias)."""
+    base = ROOT.parent
+    errori = []
+    for f in sorted([*ROOT.rglob("*.py"), *(base / "strumenti").glob("*.py"), *(base / "tools").glob("*.py"),
+                     *(base / "tests").glob("*.py")]):
+        rel = f.relative_to(base).as_posix()
+        if rel.startswith(("visibilita_pa/nucleo/", "visibilita_pa/profili/")) or rel == "tests/test_boundaries.py":
+            continue
+        for mod in _imports(ast.parse(f.read_text(encoding="utf-8"))):
+            if mod.startswith(("visibilita_pa.nucleo", "visibilita_pa.profili")):
+                errori.append(f"{rel}: import {mod}")
+    assert not errori, "\n".join(errori)

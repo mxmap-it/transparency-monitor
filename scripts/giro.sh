@@ -19,7 +19,7 @@ echo "$(date -u +%FT%TZ) giro $RUN: inizio o ripresa"
 if [ ! -x .venv/bin/python ]; then python3 -m venv .venv || exit 1; fi
 .venv/bin/pip -q install -r requirements.lock || exit 1
 .venv/bin/python -m playwright install chromium >/dev/null || exit 1
-PY=(nice -n 10 .venv/bin/python -m visibilita_pa.profili.at.giro)
+PY=(nice -n 10 .venv/bin/python -m visibilita_pa.products.at.run)
 LIM=()
 systemd-run --user --scope -q -p MemoryMax="$MEMORIA" true 2>/dev/null && LIM=(systemd-run --user --scope -q -p MemoryMax="$MEMORIA")
 X=()

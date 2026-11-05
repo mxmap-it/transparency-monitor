@@ -70,7 +70,7 @@ def test_backoff():
 # --- R0.1: la ricerca interna conta solo se valutata su una pagina accettata ------------------------
 
 def _riga(identita):
-    from visibilita_pa.profili.at import giro
+    from visibilita_pa.products.at import run as giro
     return giro.riga({"cf": "x", "m": {"identita": identita}, "k": {"esito": "accessibile"}})
 
 

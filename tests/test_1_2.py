@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from visibilita_pa.nucleo.diagnosi import esito  # noqa: E402
-from visibilita_pa.nucleo.sonde import trova  # noqa: E402
+from visibilita_pa.products.at import outcome as esito  # noqa: E402
+from visibilita_pa.core.probes import locate as trova  # noqa: E402
 
 FIX = Path(__file__).parent / "fixture"
 

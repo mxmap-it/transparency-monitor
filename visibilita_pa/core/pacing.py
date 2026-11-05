@@ -33,7 +33,7 @@ def _resolve(host: str) -> str:
 class Pacer:
     def __init__(self, interval: float | None = None, resolver=None):
         if interval is None:
-            from visibilita_pa.nucleo.comune import INTERVALLO_HOST
+            from visibilita_pa.core.common import INTERVALLO_HOST
             interval = INTERVALLO_HOST
         self.interval = float(interval)
         self._resolver = resolver or _resolve

@@ -28,9 +28,9 @@ RADICE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RADICE))
 
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
-from visibilita_pa.nucleo.comune import adesso  # noqa: E402
-from visibilita_pa.nucleo.diagnosi import esito as esito12  # noqa: E402
-from visibilita_pa.nucleo.sonde import trova  # noqa: E402
+from visibilita_pa.core.common import adesso  # noqa: E402
+from visibilita_pa.products.at import outcome as esito12  # noqa: E402
+from visibilita_pa.core.probes import locate as trova  # noqa: E402
 
 LAV = RADICE / "lavoro" / "diagnosi-beta"
 MIS = LAV / "misure"
@@ -149,7 +149,7 @@ def cmd_campione(a):
 
 
 def cmd_misura(a):
-    from visibilita_pa.nucleo.sonde import misura
+    from visibilita_pa.products.at import measure as misura
     enti = json.loads((LAV / "enti.json").read_text(encoding="utf-8"))
     MIS.mkdir(parents=True, exist_ok=True)
     fatti = {p.stem for p in MIS.glob("*.json")}
