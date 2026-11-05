@@ -19,6 +19,7 @@ comunicazioni verso terzi.
 - **Origini multiple** (decisione del 5/11): sono ammesse per **misurare e diagnosticare** (Tor, VPNGate, altri
   IP, computer di Fabio di notte per le sole sezioni AT). Le **prove** delle violazioni vengono solo da origini
   controllate.
+- Il metodo è documentato e versionato in METODO.md a ogni cambiamento, nello stesso commit (SPECIFICA §0-bis).
 - Distinguere sempre «verificato» da «riferito». Ogni numero pubblicato deve venire da una verifica
   rieseguibile.
 

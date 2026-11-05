@@ -15,6 +15,22 @@ Le decisioni sono di Fabio: questa specifica è **approvata nei principi, da riv
   roadmap): il codice nuovo nasce in inglese; i moduli esistenti si rinominano al momento dello spostamento
   nel pacchetto di destinazione, mai con un rinomina-tutto cieco.
 
+## 0-bis. Il metodo è documentato, sempre (Fabio, 5/11)
+
+Tutta la metodologia è **documentata religiosamente e tenuta aggiornata**, per rigorosa valenza scientifica e
+amministrativa: ogni stakeholder (ente, ANAC, gestore di piattaforma, pubblico, un giudice) deve poter vedere
+**quale controllo è stato fatto** per dimostrare l'eventuale incoerenza. Attuazione:
+
+- [`METODO.md`](METODO.md) è la fonte canonica, **versionata** (Registro delle revisioni): ogni cambiamento di
+  misura o di classificazione arriva nello stesso commit con l'aggiornamento del metodo; la versione viaggia
+  in ogni esito e in ogni export; le fixture di invarianza bloccano i cambi silenziosi.
+- Ogni run cita versione del metodo e commit del codice (`git tag run/<run_id>`); ogni numero pubblicato è
+  rigenerabile (§1).
+- Il sito pubblico ha una pagina **«Metodo»** generata da METODO.md, e ogni pagina di violazione (§2.5) spiega
+  definizione, norma, **come si misura e con quali prove**; ogni esito in pagina linka le sue prove (sha256,
+  tracce, origine, client, data).
+- Le schede normative (PVL in R2, AT in R4) distinguono sempre **[V] verificato** da **[R] riferito**.
+
 ## 1. Open data: criteri di erogazione e versionamento
 
 I dati di output sono **feed open data versionati**, pensati per le analisi longitudinali.
@@ -52,6 +68,7 @@ pipeline vera. Sito statico (generatore nostro, HTML+CSS+JS senza backend), pagi
    coinvolti, andamento.
 6. **Registro dei cambiamenti** e trend per ente e per categoria di ente.
 7. **Articoli** (§6): analisi generate dal software.
+8. **Pagina «Metodo»**: generata da METODO.md, con il registro delle revisioni e la versione usata da ogni run (§0-bis).
 
 Dati finti: `tools/make_dummy_data.py` genera un run sintetico realistico (distribuzioni prese dal pilota);
 le pagine si costruiscono su quello. Revisione con Fabio → poi si collega la pipeline vera.

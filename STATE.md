@@ -82,3 +82,10 @@
 - Ricalcolo sul pilota (in memoria, run intatto): 18 misure home-TLS → «tls invalido», 2 → «url non valido»
   (host L.190). DIAGNOSI-BETA §Pilota aggiornata: difetto residuo n. 2 chiuso; resta aperto solo R0.4 Tor.
 - R0.1 ora completa. Prossimi: R0.5 pacchetti inglesi, R0.6 schemi, R0.7 repo dati (⛔ nome), R1 dashboard dummy.
+
+## 5/11 notte (2) — governance del metodo (direttiva di Fabio)
+- Regola scolpita: metodo documentato religiosamente e aggiornato, per valenza scientifica e amministrativa.
+  Attuazione in METODO.md (nota in testa + registro), SPECIFICA §0-bis, PIANO §0, ROADMAP (criterio di chiusura
+  di ogni tappa), pagina «Metodo» aggiunta alle dashboard (§2.8).
+- **Metodo 1.2.1**: VERSIONE aggiornata in verifica.py/esito.py, registro con 1.2.0 e 1.2.1, attesi.json
+  rigenerato sul server (nessun esito cambiato). 49 test verdi.

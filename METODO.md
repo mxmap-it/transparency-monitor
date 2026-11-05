@@ -1,4 +1,13 @@
-# Metodo — versione 1.2.0 (4/11/2026; la 1.1.0-beta resta descritta sotto)
+# Metodo — versione 1.2.1 (5/11/2026; 1.2.0 e 1.1.0-beta restano descritte sotto)
+
+> **Regola (Fabio, 5/11/2026): il metodo è documentato religiosamente e tenuto aggiornato**, per rigore
+> scientifico e amministrativo: ogni stakeholder deve poter vedere quale controllo è stato fatto per dimostrare
+> un'eventuale incoerenza. In pratica: (1) ogni cambiamento di misura o di classificazione arriva **nello stesso
+> commit** con l'aggiornamento di questo file e una riga nel Registro delle revisioni; (2) la versione del metodo
+> (`VERSIONE`) cambia a ogni cambiamento e viaggia in **ogni esito e ogni export**; (3) le fixture di invarianza
+> bloccano i cambi silenziosi: `attesi.json` si rigenera **solo** con un cambio di metodo dichiarato qui;
+> (4) ogni run cita versione del metodo e commit del codice (`git tag run/<run_id>`); (5) il sito pubblico ha una
+> pagina «Metodo» generata da questo file, e ogni pagina di violazione spiega come si misura e con quali prove.
 
 ## Base normativa
 - Art. 9 c. 1 d.lgs. 33/2013: le amministrazioni «non possono disporre filtri e altre soluzioni tecniche atte ad
@@ -78,6 +87,8 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 |---|---|---|
 | 1.0.0 | 2026-11-03 | prima versione (pilota 2 × 200 enti, censimento completo) |
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
+| 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |
+| 1.2.1 | 2026-11-05 | ricerca interna valutata solo su pagine accettate (Playwright anche dove la sezione è accettata); home con certificato non valido = «tls invalido» con rilettura senza verifica e navigazione se il contenuto si legge (decisione di Fabio); pacing per IP unificato (core/pacing.py, /64 per IPv6, backoff 429/509); attesi.json rigenerato, nessun esito di fixture cambiato |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 

@@ -1,7 +1,7 @@
 # Roadmap di dettaglio (5/11/2026)
 
 Attua la [`SPECIFICA.md`](SPECIFICA.md) 1.0. Sostituisce la tabella delle fasi di PIANO.md §1 (F0a è chiusa,
-v. DIAGNOSI-BETA.md §Pilota). Ordine pensato per le dipendenze; ogni tappa si chiude con test verdi, STATE.md
+v. DIAGNOSI-BETA.md §Pilota). Ordine pensato per le dipendenze; ogni tappa si chiude con test verdi, METODO.md aggiornato se il metodo è cambiato (SPECIFICA §0-bis), STATE.md
 aggiornato, commit e push. ⛔ = gate: serve una decisione o una revisione di Fabio prima di proseguire.
 
 ## R0 — Fondamenta (ex F0b-F0f, allargata)
