@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 
-VERSIONE = "1.2.0"
+VERSIONE = "1.2.1"
 
 
 def _acc(r: dict | None) -> bool | None:

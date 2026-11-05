@@ -27,7 +27,7 @@ from urllib.parse import urlsplit
 from visibilita_pa.nucleo.comune import INTERVALLO_HOST, UA_BOT, UA_BROWSER, adesso, salva_blob
 from visibilita_pa.nucleo.sonde import sonda, trova
 
-VERSIONE = "1.2.0"
+VERSIONE = "1.2.1"
 TIMEOUT_CONNESSIONE = 15
 TIMEOUT_TOTALE = 60
 
