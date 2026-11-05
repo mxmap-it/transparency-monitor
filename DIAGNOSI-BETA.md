@@ -179,3 +179,24 @@ Il cron del sorvegliante del pilota è stato tolto il 5/11.
 Conseguenza per il metodo: per gli host Boxxapps l'esito dal solo server non è pubblicabile; serve la conferma
 da origine residenziale o Tor (SPECIFICA §4). **Da fare (seconda parte)**: stessa rimisura via Tor, e da Tor/
 VPNGate integrati nel nucleo (R3.2).
+
+### Verifica blacklist (R0.4, 5/11, seconda parte: server e Tor a confronto)
+
+I 15 URL con «TCP accettato, nessuna risposta HTTP» della 1.2, rimisurati dal server diretto e da Tor
+(curl, UA browser + progetto, 6 s tra richieste, timeout 45 s). Script `strumenti/blacklist_tor.py`, dati
+`diagnosi/blacklist-tor-2026-11-05.jsonl`. Exit Tor verificato (`IsTor: true`), e un sito di controllo risponde via Tor in 1 s.
+
+| | dal server (oggi) | da Tor |
+|---|---:|---:|
+| HTTP 200 | 3 | 0 |
+| 301 verso https, poi errore di certificato (curl rc 60) | 9 | 0 |
+| 403 immediato (sac2.halleysac.it) | 1 | 0 |
+| nessuna risposta in 45 s | 2 (egov.halleysardegna.com) | **15** |
+
+Conclusioni [V sui dati, I sull'interpretazione]:
+- Il **blocco dell'IP del server è in gran parte cessato**: 13 casi su 15 rispondono. Era un blocco temporaneo, compatibile
+  con un limite di frequenza dopo il giro beta. Resta su egov.halleysardegna.com.
+- **Boxxapps/Halley blocca gli exit Tor** in silenzio (TCP accettato, nessuna risposta). Per questi host Tor non è
+  un'origine di controprova; serve un IP residenziale o VPNGate. Va scritto nella scala delle origini (SPECIFICA §4, R3.2).
+- I 9 «301 + errore certificato» vanno rimisurati con la 1.2.1, dove l'esito atteso è «tls invalido» con la verifica del
+  contenuto senza certificato.

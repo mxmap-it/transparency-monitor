@@ -116,7 +116,8 @@
   funziona ancora); debiti dei confini pagati; test che vieta di importare gli alias. **R0.5b**: nomi inglesi
   in core/common e in tutti i chiamanti, alias italiani dichiarati. Restano in italiano per scelta (SPECIFICA
   §0): nomi interni della 1.2.x, chiavi dei dati pubblicati, etichette della tassonomia. 57 test verdi.
-- **R0.4b sbloccata (5/11)**: Fabio ha installato Tor sul server (`/usr/sbin/tor`, servizio attivo). Prossimo: controprova blacklist Boxxapps via Tor.
+- **R0.4b fatta (5/11)**: Tor installato da Fabio. Controprova: Halley/Boxxapps blocca gli exit Tor (0/15), mentre il blocco dell'IP del server è quasi cessato (13/15 rispondono, resta egov.halleysardegna.com). Tor non serve per Halley: residenziale/VPNGate. DIAGNOSI-BETA §blacklist seconda parte.
+- **Proposta A1-A5 (5/11)**: analisi delle esenzioni di C1-bis e C1 (inventario normativo, scomposizione, abbinamento, campione verificato 1/mese, pvl-0.2). ⛔ in attesa del via di Fabio.
 - **R2.1 fatta**: `normativa/PVL.md` + `normativa/prove/` (sha256). **Correzione**: la del. ANAC 529/2025 non
   riguarda il link (è un CIG mai pubblicato, Telese Terme → nuova caratteristica C1-bis); «pubblicità solo
   apparente» è di dsgaonline. Base primaria del link: **art. 85 c.4** (accessibilità fino all'esecuzione) +
