@@ -1,90 +1,90 @@
 {
  "00050830850": {
   "esito": "irraggiungibile",
-  "sha256": "eed3dd108f0733f0423668b06bc0933b14c23307474d9f1375508256fc2a52aa"
+  "sha256": "2d16bf87d001ba56d13f2cd5df493bc4fd24ab4da218b5ea6443034dd21ca6e3"
  },
  "00067530709": {
   "esito": "bloccato da robots.txt",
-  "sha256": "323a8a2be58b7cf724b8e941b527b558825ac4aeec81da5756c4eb4e09a6c261"
+  "sha256": "33908bb721f3c4744e093c2ed6395d56387e6680f54951341cfe6e6ee5b591c5"
  },
  "00073460958": {
   "esito": "accessibile",
-  "sha256": "500ce118c789fe9765f10401ba56c42896cb64ce3b01d952247952219c7a0c0f"
+  "sha256": "90cf7aaa95de0ab8db7be5672a8df9356d616996d1ea184b1f75c2b13dfc14c2"
  },
  "00073870958": {
   "esito": "irraggiungibile",
-  "sha256": "b8fca3396f696215388d5be27c650250729ba6e04e1dd01ec2b5a36045350cd8"
+  "sha256": "38c91a8519723f667cc20a3d2286ccace4eb17cd99687fa24fe3da526394d694"
  },
  "00079950564": {
   "esito": "accessibile",
-  "sha256": "500ce118c789fe9765f10401ba56c42896cb64ce3b01d952247952219c7a0c0f"
+  "sha256": "90cf7aaa95de0ab8db7be5672a8df9356d616996d1ea184b1f75c2b13dfc14c2"
  },
  "00092580075": {
   "esito": "irraggiungibile",
-  "sha256": "4f5642f0cc70b066eefed67c3fc1589e8482db7470b7ed7c075e3af70fca98bf"
+  "sha256": "df263de4c7e09d8551dccae3d9c6590741b75e0035fd695ab72a5e445f1b8621"
  },
  "00097780142": {
   "esito": "bloccato da robots.txt",
-  "sha256": "bf064a477f336b655a55d057569e5d7301416416291c955cab3834b9d81b9245"
+  "sha256": "b4211d718cdf47781d21c3f62a21da187b9ca1edb09b711bc6104d6185ec31a4"
  },
  "00129520797": {
   "esito": "noindex",
-  "sha256": "14b367a473bfafe720a3f786e55c631f9597c18fcf5f0bda09fedba4a62371f4"
+  "sha256": "4d55d04c382500b7af97f3197a34dcc966478ad774831f24b0cbbf5d16c7ded2"
  },
  "00149520355": {
   "esito": "noindex",
-  "sha256": "f7561673a115c4e6d62eb76e901440247421c41e4b7a16122288a0300e42abbc"
+  "sha256": "8524185c5e6e26c9d25d60c8730b31e5e8749078f3aa4f28d03e100cbdf350e6"
  },
  "00192730299": {
   "esito": "irraggiungibile",
-  "sha256": "b8fca3396f696215388d5be27c650250729ba6e04e1dd01ec2b5a36045350cd8"
+  "sha256": "38c91a8519723f667cc20a3d2286ccace4eb17cd99687fa24fe3da526394d694"
  },
  "00207780255": {
   "esito": "tls invalido",
-  "sha256": "5d027f9f1b318c41db8409d535990bfbf04067b45e87b75500284afd68a8c948"
+  "sha256": "1261f72e280e118a409791bfeeb37df0ae8a2a1ba9f8c8b650bc231e934f3d9a"
  },
  "00226360527": {
   "esito": "tls invalido",
-  "sha256": "56ba653ce5f94cef697054f2f5ffc210b268f7c43966ae31c4a939e83da3a248"
+  "sha256": "db4c71c5fd555f99a79e24b29cec40d8ebdb47aa0ed3975777e5b903d5637f76"
  },
  "00451490064": {
   "esito": "accesso negato a tutti i client",
-  "sha256": "f3debdc2c54658c72d56cd98cc7e58c4093a2a7dde979c897b82ce9026997ef5"
+  "sha256": "dce7799d36ab1f31e1a11fde2bdb0cbda02041a2a1bcbbd3d80b2d81893c61e8"
  },
  "00665740072": {
   "esito": "accesso negato a tutti i client",
-  "sha256": "f3debdc2c54658c72d56cd98cc7e58c4093a2a7dde979c897b82ce9026997ef5"
+  "sha256": "dce7799d36ab1f31e1a11fde2bdb0cbda02041a2a1bcbbd3d80b2d81893c61e8"
  },
  "01081300210": {
   "esito": "sezione non individuata",
-  "sha256": "523dc9e5d2f96db2d68093d227c796ecb2810962a870b99f23465c1ae212b7ca"
+  "sha256": "538d231032f2e0cc213a84251df87e2ec19d9d564d7e27f35ac73eb2a6e291d4"
  },
  "01473430013": {
   "esito": "url non valido",
-  "sha256": "2d6671c094a88c2ab4e1eecda49f53b60b70f8a99b0954a8ef555450f25454ca"
+  "sha256": "9b020397191da552d653a784d4efa0e794f65d5e75d0c89ea38bab33597dfb41"
  },
  "01752750784": {
   "esito": "sezione non individuata",
-  "sha256": "523dc9e5d2f96db2d68093d227c796ecb2810962a870b99f23465c1ae212b7ca"
+  "sha256": "538d231032f2e0cc213a84251df87e2ec19d9d564d7e27f35ac73eb2a6e291d4"
  },
  "02413180213": {
   "esito": "url non valido",
-  "sha256": "823d39112c26fc62db6bc16e7effcba6730bc0f393701ad76592964ab1607d9f"
+  "sha256": "af60ba0c806f2a5a74014b81fb1fc0a69fa8879491d9e9e7638c189300dc9c53"
  },
  "80005890605": {
   "esito": "bloccato da WAF/anti-bot",
-  "sha256": "0939ad4ff430fdff11651b0cb2370ddcbd07927679c52fb92fffeb0d081139e4"
+  "sha256": "8433f5c9ffa64cadc100d1b9f4c035b8b4e8d4209c814de93059f291b404486d"
  },
  "80006100434": {
   "esito": "bloccato da WAF/anti-bot",
-  "sha256": "0939ad4ff430fdff11651b0cb2370ddcbd07927679c52fb92fffeb0d081139e4"
+  "sha256": "8433f5c9ffa64cadc100d1b9f4c035b8b4e8d4209c814de93059f291b404486d"
  },
  "82000180800": {
   "esito": "limite di traffico",
-  "sha256": "c1e20c34521bafa2fb0a2ef051f34740592ebd6ca3ea464b75e4a287f7558063"
+  "sha256": "f89779a7abe63e396d6259f02cbe782423caf6eac517f94cf62f1fabc0096607"
  },
  "83003810427": {
   "esito": "limite di traffico",
-  "sha256": "c1e20c34521bafa2fb0a2ef051f34740592ebd6ca3ea464b75e4a287f7558063"
+  "sha256": "f89779a7abe63e396d6259f02cbe782423caf6eac517f94cf62f1fabc0096607"
  }
 }

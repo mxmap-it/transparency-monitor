@@ -117,7 +117,7 @@
   in core/common e in tutti i chiamanti, alias italiani dichiarati. Restano in italiano per scelta (SPECIFICA
   §0): nomi interni della 1.2.x, chiavi dei dati pubblicati, etichette della tassonomia. 57 test verdi.
 - **R0.4b fatta (5/11)**: Tor installato da Fabio. Controprova: Halley/Boxxapps blocca gli exit Tor (0/15), mentre il blocco dell'IP del server è quasi cessato (13/15 rispondono, resta egov.halleysardegna.com). Tor non serve per Halley: residenziale/VPNGate. DIAGNOSI-BETA §blacklist seconda parte.
-- **Regola dei 3 giorni (5/11, Fabio)**: esito di rete = KO solo dopo ≥ 3 giorni diversi (METODO.md, 1.3.0). Scritta; da implementare in run.py/outcome.py (stato ko_provvisorio, calendario di rimisura) e nel livello 1 PVL.
+- **Regola dei 3 giorni fatta (5/11, metodo 1.3.0)**: core/confirmation.py, run.finale + comando `ricontrolla`, scripts/ricontrolla.sh (da mettere in cron dopo il prossimo giro). 67 test verdi. Da collegare al livello 1 PVL quando esisterà lo scanner (R3.3).
 - **Proposta A1-A5 (5/11)**: analisi delle esenzioni di C1-bis e C1 (inventario normativo, scomposizione, abbinamento, campione verificato 1/mese, pvl-0.2). ⛔ in attesa del via di Fabio.
 - **R2.1 fatta**: `normativa/PVL.md` + `normativa/prove/` (sha256). **Correzione**: la del. ANAC 529/2025 non
   riguarda il link (è un CIG mai pubblicato, Telese Terme → nuova caratteristica C1-bis); «pubblicità solo
