@@ -145,6 +145,49 @@ def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int, memory:
         UNION ALL SELECT 'enti con C1bis', NULL, count(*) FILTER (WHERE c1bis > 0) FROM e
         UNION ALL SELECT 'enti con C1', NULL, count(*) FILTER (WHERE c1 > 0) FROM e ORDER BY 1, 2""")
 
+    # famiglie a priorita' (ogni CIG di C1bis/C1 in una sola famiglia); ipotesi in normativa/ESENZIONI-PVL.md
+    ex("""ALTER TABLE u ADD COLUMN famiglia VARCHAR; UPDATE u SET famiglia = CASE
+      WHEN outcome = 'C1bis_no_pvl_notice' THEN CASE
+        WHEN coalesce(cig_accordo_quadro,'') <> '' OR upper(modalita_realizzazione) LIKE '%DISCENDENTE DA ACCORDO QUADRO%'
+          THEN 'B1 contratto discendente da AQ/convenzione'
+        WHEN upper(modalita_realizzazione) LIKE 'SOLA TRACCIABILIT%' THEN 'B2 sola tracciabilita'' (P5)'
+        WHEN upper(settore) LIKE '%SPECIAL%' THEN 'B3 settori speciali'
+        WHEN upper(procedure) = 'AFFIDAMENTO DIRETTO' THEN 'B4 affidamento diretto >= 5k non da AQ'
+        WHEN upper(procedure) LIKE '%SENZA PREVIA%' THEN 'B5 negoziata senza bando'
+        WHEN upper(procedure) IN ('PROCEDURA APERTA','PROCEDURA RISTRETTA','PROCEDURA NEGOZIATA PREVIA PUBBLICAZIONE',
+             'PROCEDURA DI GARA','DIALOGO COMPETITIVO','PROCEDURA COMPETITIVA CON NEGOZIAZIONE')
+          THEN 'B6 procedura con bando'
+        ELSE 'B7 altre procedure' END
+      WHEN outcome = 'C1_no_link' THEN CASE
+        WHEN published < DATE '2024-03-01' THEN 'L1 avvio PCP gen-feb 2024'
+        WHEN list_sort(string_split(schede, ',')) = ['NAG'] THEN 'L2 solo scheda NAG'
+        WHEN schede LIKE '%A3_6%' THEN 'L3 in house A3_6 con altre schede'
+        WHEN regexp_matches(schede, '(^|,)(M1|M2)[^,]*') AND NOT regexp_matches(schede, '(^|,)(AD|A1|A2|P)') THEN 'L4 solo modifiche contrattuali'
+        WHEN regexp_matches(schede, '(^|,)AD') THEN 'L5 scheda AD (AD3/AD2_x)'
+        WHEN regexp_matches(schede, '(^|,)A2_') AND NOT regexp_matches(schede, '(^|,)P') THEN 'L6 solo esito sotto soglia (A2_x)'
+        ELSE 'L7 altre schede' END END""")
+    csv("famiglie_ipotesi.csv", """SELECT outcome, famiglia, count(*) cig,
+        count(*) FILTER (WHERE upper(result)='AGGIUDICATA') aggiudicata, count(*) FILTER (WHERE result='') esito_vuoto,
+        count(*) FILTER (WHERE amount >= 40000) da_40k, round(sum(amount)/1e6,1) importo_meur
+        FROM u WHERE famiglia IS NOT NULL GROUP BY ALL ORDER BY 1, 2""")
+    csv("famiglie_x_procedura.csv", """SELECT famiglia, procedure, amount_class, result, count(*) cig FROM u
+        WHERE famiglia IS NOT NULL GROUP BY ALL ORDER BY famiglia, cig DESC""")
+    csv("famiglie_x_natura.csv", """SELECT famiglia, entity_kind, count(*) cig FROM u
+        WHERE famiglia IS NOT NULL GROUP BY ALL ORDER BY famiglia, cig DESC""")
+    csv("famiglie_x_mese.csv", """SELECT famiglia, strftime(published, '%Y-%m') mese, count(*) cig FROM u
+        WHERE famiglia IS NOT NULL GROUP BY ALL ORDER BY famiglia, mese""")
+    csv("famiglie_x_segnali.csv", """SELECT famiglia, count(*) cig,
+        count(*) FILTER (WHERE coalesce(DATA_COMUNICAZIONE_ESITO,'') <> '') con_data_esito,
+        count(*) FILTER (WHERE coalesce(lotti,1) > 1) gara_multilotto,
+        count(*) FILTER (WHERE gara_in_pvl) altro_lotto_in_pvl,
+        count(*) FILTER (WHERE upper(coalesce(FLAG_URGENZA,'')) = '1') flag_urgenza,
+        count(*) FILTER (WHERE FLAG_PNRR_PNC = '1') pnrr,
+        count(*) FILTER (WHERE upper(oggetto_principale_contratto) = 'FORNITURE') forniture,
+        count(*) FILTER (WHERE left(cod_cpv,2) = '33') cpv33_sanitari
+        FROM u WHERE famiglia IS NOT NULL GROUP BY 1 ORDER BY 1""")
+    csv("c1_mese_x_scheda.csv", """SELECT strftime(published, '%Y-%m') mese, schede, count(*) cig FROM u
+        WHERE outcome='C1_no_link' GROUP BY ALL HAVING count(*) >= 50 ORDER BY 1, 3 DESC""")
+
     seg = {
         "C1bis totale": "outcome='C1bis_no_pvl_notice'",
         "C1bis settori speciali": "outcome='C1bis_no_pvl_notice' AND upper(settore) LIKE '%SPECIAL%'",
