@@ -23,7 +23,9 @@ def test_modello_di_url():
     assert a == b == "https://x.tuttogare.it/gare/id{n}-dettaglio"
     q1 = url_model("https://p.example/l190/?idSezione=1134254&id=&sort=")
     q2 = url_model("https://p.example/l190/?sort=x&idSezione=9&id=3")
-    assert q1 == q2 == "https://p.example/l190/?id={v}&idSezione={v}&sort={v}"
+    # anche le cifre dei segmenti fissi diventano {n} («l190» -> «l{n}»): scelta dichiarata, il modello resta
+    # sullo stesso host e serve solo a dimensionare e campionare, non a identificare un URL
+    assert q1 == q2 == "https://p.example/l{n}/?id={v}&idSezione={v}&sort={v}"
     u = url_model("https://p.example/doc/0bfc166d-2f32-4004-b395-a336e16b4f91/view")
     assert u == "https://p.example/doc/{id}/view"
     # host diversi = modelli diversi, anche con lo stesso percorso
