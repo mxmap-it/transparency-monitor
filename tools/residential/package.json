@@ -1,0 +1,11 @@
+{
+  "name": "visibilita-pa-residential-agent",
+  "private": true,
+  "type": "module",
+  "description": "Residential nightly agent (ROADMAP-AT A6, PROBING-METHOD 2): measures open cases from Fabio's home line with a dedicated stealth Chromium",
+  "dependencies": {
+    "playwright": "1.49.1",
+    "playwright-extra": "4.3.6",
+    "puppeteer-extra-plugin-stealth": "2.11.2"
+  }
+}
