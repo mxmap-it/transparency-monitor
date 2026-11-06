@@ -297,11 +297,9 @@ def cmd_notify_list(a):
     WORK.mkdir(parents=True, exist_ok=True)
     out = WORK / f"notify-cigs-{a.cycle}.csv"
     with open(out, "w", encoding="utf-8") as f:
-        f.write("cig,entity_id,reason
-")
+        f.write("cig,entity_id,reason\n")
         for r in rows:
-            f.write(",".join(x or "" for x in r) + "
-")
+            f.write(",".join(x or "" for x in r) + "\n")
     print(f"{out}: {len(rows)} CIG")
 
 
