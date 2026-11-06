@@ -216,7 +216,8 @@ Come lo capiamo, senza mai impersonare Googlebot (regola ferma):
    su 3 sezioni AT × 4 fornitori: il trigger funziona; ChatGPT misura il blocco attivo (passa quasi
    ovunque), DeepSeek idem (bloccato ovunque), Claude rispetta robots.txt (`ROBOTS_DISALLOWED` = il
    dichiarato visto dal fornitore), Gemini può servire dalla cache (un ✓ non prova il fetch; un ✗ pesa).
-   Regole: 2 conferme in giorni diversi, pochi URL per seduta, dal browser con gli account di Fabio
+   Regole: 2 conferme in giorni diversi; ritmo **con calma, costante ma lento** (poche sedute brevi e
+   regolari, pochi URL per seduta — regola di Fabio); dal browser con gli account di Fabio
    (sua autorizzazione, che copre la comunicazione degli URL misurati a questi fornitori, in deroga
    limitata a questo scopo); nel modello dati è `client = ai_fetch:<provider>`. Dettaglio e matrice:
    diagnosi/at-map-pilot-2026-11/AI-FETCH-2026-11-06.md.
