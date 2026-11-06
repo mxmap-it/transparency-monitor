@@ -79,12 +79,22 @@ def test_anomalie():
 
 
 def test_link_at_immagine():
-    # ancora con sola immagine: il nome file dell'img decide (caso consulentidellavoro.im.it, pilota)
+    # ancora con sola immagine: il nome file dell'img decide (caso consulentidellavoro.im.it, pilota),
+    # ma il link è segnato NON accessibile: difformità da notificare (decisione di Fabio, 6/11 sera)
     from visibilita_pa.core.probes import locate
     html = ('<h4>Amministrazione Trasparente</h4>'
             '<a href="http://x.it/storico-articoli/389"><img src="/files/amministrazione-trasparente.png"></a>')
     link = locate.link_at(html, "https://y.it/")
     assert link and link["url"] == "http://x.it/storico-articoli/389"
+    assert link["accessibile"] is False and "immagine" in link["motivo"]
+    # con l'alt l'immagine è accessibile: nessuna difformità
+    html2 = '<a href="http://x.it/at"><img src="/x.png" alt="Amministrazione trasparente"></a>'
+    l2 = locate.link_at(html2, "https://y.it/")
+    assert l2 and l2["accessibile"] is True
+    # etichetta canonica vs no
+    assert atmap.RX_LABEL_CANONICAL.search("Società Trasparente")
+    assert atmap.RX_LABEL_CANONICAL.search("amministrazione  trasparente".replace("  ", " "))
+    assert not atmap.RX_LABEL_CANONICAL.search("Trasparenza e merito")
 
 
 def test_entity_summary():

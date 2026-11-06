@@ -40,6 +40,11 @@ METHOD = "at-map-0.2"
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
+# denominazioni canoniche della sezione (art. 9 d.lgs. 33/2013; det. ANAC 1134/2017 per le società);
+# la verifica STRETTA per tipo di ente (società -> «Società trasparente») arriva col censimento tipizzato
+import re as _re  # noqa: E402
+
+RX_LABEL_CANONICAL = _re.compile(r"(amministrazione|societ[aà])\s+trasparente", _re.I)
 
 
 def _host(u: str) -> str:
@@ -146,6 +151,14 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         resources.append(resource("institutional_site", home_url, "manual", home_host,
                                   accessibility=access_outcome(home_r)))
         at_link = locate.link_at(home_r.get("_html") or "", home_r.get("finale") or home_url)
+        if at_link:
+            # il COME è fatto il link è esso stesso oggetto di misura (decisione di Fabio, 6/11 sera):
+            # un nostro problema di rilevamento è spesso una difformità dell'ente da notificare
+            if not at_link.get("accessibile", True):
+                defects.append("at_link_image_only")
+            label = (at_link.get("etichetta") or "").strip()
+            if label and not RX_LABEL_CANONICAL.search(label):
+                defects.append("at_label_nonstandard")
     # candidate AT sections: home link + L.190 (deduplicated by final URL later)
     candidates: list[tuple[str, str]] = []
     if at_link:
@@ -199,6 +212,10 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                   evidence={"origin_id": "server", "client": (lad or {}).get("accepted_by") or "bot",
                                             "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
                                             "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
+                                            **({"at_label": at_link.get("etichetta", ""),
+                                                "link_reason": at_link.get("motivo", ""),
+                                                "link_accessible": at_link.get("accessibile", True)}
+                                               if at_link and via == "home_link" else {}),
                                             **extra}))
     anoms = ix.anomalies(l190, resources)
     defects += [a for a in ("anac_l190_stale", "section_not_linked_from_home") if a in anoms]

@@ -45,16 +45,19 @@ class _Analizzatore(HTMLParser):
         elif tag in ("a", "area"):
             if self._a is not None and tag == "a":
                 self._chiudi()
-            self._a = {"href": a.get("href", "").strip(), "testo": [], "attr": " ".join(a.get(k, "") for k in ("title", "aria-label", "alt"))}
+            self._a = {"href": a.get("href", "").strip(), "testo": [],
+                       "attr": " ".join(a.get(k, "") for k in ("title", "aria-label", "alt")),
+                       "attr_img_src": ""}
             if tag == "area":
                 self._a["testo"].append(a.get("alt", ""))
                 self._chiudi()
         elif tag in ("img", "svg", "span", "i") and self._a is not None:
             self._a["attr"] += " " + " ".join(a.get(k, "") for k in ("alt", "title", "aria-label"))
             if tag == "img" and a.get("src"):
-                # ancora con sola immagine: il nome del file è spesso l'unico indizio
-                # (es. <a href="..."><img src=".../amministrazione-trasparente.png"></a>)
-                self._a["attr"] += " " + re.sub(r"[-_]", " ", a["src"].rsplit("/", 1)[-1].rsplit(".", 1)[0])
+                # ancora con sola immagine: il nome del file è spesso l'unico indizio; si tiene SEPARATO
+                # dagli attributi accessibili (alt/title/aria), perché se decide solo lui il link non è
+                # accessibile (difformità da notificare, decisione di Fabio 6/11 sera)
+                self._a["attr_img_src"] += " " + re.sub(r"[-_]", " ", a["src"].rsplit("/", 1)[-1].rsplit(".", 1)[0])
 
     def handle_data(self, d):
         if self._a is not None:
@@ -70,7 +73,8 @@ class _Analizzatore(HTMLParser):
         if a is None:
             return
         self.link.append({"href": a["href"], "testo": re.sub(r"\s+", " ", " ".join(a["testo"])).strip(),
-                          "attr": re.sub(r"\s+", " ", a["attr"]).strip()})
+                          "attr": re.sub(r"\s+", " ", a["attr"]).strip(),
+                          "attr_img_src": re.sub(r"\s+", " ", a.get("attr_img_src", "")).strip()})
 
 
 def analizza(html: str) -> _Analizzatore:
@@ -128,12 +132,17 @@ def link_at(html: str, base: str) -> dict:
             punti, motivo = 70, "testo «Trasparenza»"
         elif RX_TESTO_AT.search(t + " " + at) and not re.search(r"privacy|cookie|accessibilit", t + at, re.I):
             punti, motivo = 50, "testo che contiene «trasparen»"
+        elif RX_TESTO_AT_FORTE.search(unescape(l.get("attr_img_src", ""))) or \
+                re.fullmatch(r"\s*trasparenza\s*", l.get("attr_img_src", ""), re.I):
+            # decide solo il nome file dell'immagine: link trovato MA non accessibile (difformità)
+            punti, motivo = 60, "nome del file immagine (link non accessibile)"
         else:
             continue
         u = urljoin(b, h)
         if not u.startswith("http"):
             continue
-        cand.append((-punti, i, {"url": u, "motivo": motivo, "testo": (t or at)[:120]}))
+        cand.append((-punti, i, {"url": u, "motivo": motivo, "testo": (t or at)[:120],
+                                 "etichetta": t[:120], "accessibile": motivo != "nome del file immagine (link non accessibile)"}))
     return sorted(cand)[0][2] if cand else {}
 
 
