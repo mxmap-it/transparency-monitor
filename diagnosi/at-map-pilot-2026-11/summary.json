@@ -1,8 +1,8 @@
 {
- "schema": "at_map/0.2",
+ "schema": "at_map/0.3",
  "run": "pilot-2026-11",
- "method_version": "at-map-0.1",
- "generated": "2026-11-06T15:52:18Z",
+ "method_version": "at-map-0.2",
+ "generated": "2026-11-06T16:34:52Z",
  "entities": 223,
  "sections": 201,
  "by_accessibility": {
@@ -41,5 +41,15 @@
   "indexable": 96,
   "blocked_robots_section": 7,
   "blocked_noindex": 7
+ },
+ "entity_verdicts": {
+  "compliant_art9": 87,
+  "no_section_found": 63,
+  "no_live_section": 50,
+  "violation_art9": 23
+ },
+ "by_role": {
+  "primary": 120,
+  "secondary": 81
  }
 }

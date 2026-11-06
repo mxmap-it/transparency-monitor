@@ -29,13 +29,18 @@ Run `pilot-2026-11` con `map.py build --ladder` (scala di client sui respinti), 
 con la struttura per gruppi di IP e parallel 64-128 → **1-2 giorni** di giro, dominato dagli hoster
 AT condivisi (ritmo 5 s per IP).
 
+## Verdetto aggregato (regola di Fabio, 6/11 sera — at-map-0.2)
+
+**Una sezione viva non indicizzabile dai motori = violazione.** Applicata al pilota: 87 `compliant_art9`,
+**23 `violation_art9`** (sezioni bloccate elencate una per una con ruolo e via di scoperta), 50
+`no_live_section`, 63 `no_section_found`. Ruoli: 120 `primary` (dal sito istituzionale), 81 `secondary`.
+Numeri **provvisori**: misure singole, senza conferme ≥60 min / 3 giorni, e uso interno fino a R2.5.
+
 ## Punti aperti per Fabio (gate A5)
 
-1. **Regola del verdetto aggregato per ente**: basta una sezione viva indicizzabile (`any_indexable`)
-   o devono esserlo tutte le sezioni vive? Oggi l'export riporta l'aggregato descrittivo (`entity_summary`).
-2. I 37 timeout del pilota sono misure singole: nel giro vero passano dalla regola dei 3 giorni
+1. I 37 timeout del pilota sono misure singole: nel giro vero passano dalla regola dei 3 giorni
    (A4/scanner) prima di diventare KO.
-3. Gli 8 `blocked_waf_ip` candidati aspettano la coda residenziale (A6) per distinguere blocco
+2. Gli 8 `blocked_waf_ip` candidati aspettano la coda residenziale (A6) per distinguere blocco
    datacenter da blocco per tutti.
-4. `internal_search` non è scattata nel pilota (il fallback parte solo con home viva senza link AT):
+3. `internal_search` non è scattata nel pilota (il fallback parte solo con home viva senza link AT):
    casistica da osservare sul giro largo.
