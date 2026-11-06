@@ -248,9 +248,12 @@ def cmd_cross_pvl(a):
     c = db(a.run)
     import re as _re
     rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
-    pacer, robots_cache, added = Pacer(), {}, 0
+    pacer, robots_cache, added, seen_n = Pacer(), {}, 0, 0
     with open(a.pairs, encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            if a.limit and seen_n >= a.limit:
+                break
+            seen_n += 1
             eid, url = row["entity_id"], row["url"]
             if not rx.search(url):
                 continue
