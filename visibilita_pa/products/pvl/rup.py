@@ -56,7 +56,7 @@ STOP = {
     "Gara", "Lotto", "Cig", "CIG", "RUP", "Dott", "Ing", "Sig", "Che", "In", "Data", "Firma", "Firmato",
     "Digitalmente", "Allegato", "Oggetto", "Provincia", "Regione", "Azienda", "Sanitaria", "Locale", "Università",
     "Amministrazione", "Pubblica", "Repubblica", "Italiana", "Generale", "Tecnico", "Amministrativo", "Nominato",
-    "Pec", "Email", "Tel", "Telefono", "Via", "Piazza", "Signor", "Signora", "Dottor", "Dottoressa", "Geometra",
+    "Pec", "Email", "Tel", "Telefono", "Via", "Piazza", "Signor", "Signora", "Lavori", "Servizi", "Forniture", "Pubblici", "Gare", "Contratti", "Dottor", "Dottoressa", "Geometra",
 }
 
 
