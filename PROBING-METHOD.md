@@ -1,0 +1,281 @@
+# Metodo di probing e testing (probe-0.1, bozza 6/11/2026)
+
+Stato: **bozza da rivedere con Fabio**. Nessuna riga di codice ancora scritta per le parti nuove (origine residenziale, browser, screenshot, OONI). Vale per PVL livello 1 e per AT (R4). Le decisioni aperte sono in fondo (P1-P8).
+
+Principio guida (Fabio, 6/11): **non possiamo sbagliare**. Ne discendono tre regole:
+
+1. **Nessun KO da una sola origine o da un solo tipo di client.** Un errore visto dal server (IP di datacenter) può dipendere dall'IP o dal client, non dal sito.
+2. **Ogni esito negativo ha una causale diagnosticata nel dettaglio**, con il materiale grezzo salvato in locale per poterlo riprocessare (anche con un LLM) senza rifare la richiesta.
+3. **La prova visiva (screenshot) si scatta solo alla chiusura**, quando il problema è confermato, e va nel profilo della notifica.
+
+## 1. Perché serve un'origine residenziale con un browser vero
+
+Un esito negativo dal server può avere quattro cause molto diverse:
+
+| causa | esempio osservato | che cosa significa |
+|---|---|---|
+| il sito è davvero rotto | DNS inesistente, 404 su tutti i client | non conformità del sito |
+| blocco per IP/ASN di datacenter | Halley/Boxxapps lascia cadere le connessioni da alcuni IP (DIAGNOSI-BETA) | **accesso parziale**: il dato non è accessibile a tutti |
+| blocco per tipo di client | WAF che respinge `curl` o user agent non-browser, pagine che richiedono JavaScript | **accesso parziale** |
+| problema della nostra origine | uscita Tor che non si connette, rete del server | nessuna conclusione sul sito (`origin_error`) |
+
+Solo confrontando **origini diverse con lo stesso client** e **client diversi dalla stessa origine** si separano queste cause. Per questo la misura diventa una matrice.
+
+### Matrice origine × client
+
+| | `curl` (client HTTP) | `chromium` headless (browser vero) |
+|---|---|---|
+| `server` (datacenter, Scaleway) | misura di base, di massa | diagnosi di dettaglio |
+| `tor/<slot>` | conferma (non affidabile per Halley) | solo se serve |
+| `residential` (computer desktop di Fabio, di notte) | conferma di rete | conferma e **screenshot di chiusura** |
+
+### Regole di inferenza (accesso parziale)
+
+Il caso si apre quando la misura di base (`server` + `curl`) non dà `ok_reachable` con documento accessibile. Le celle successive decidono la causale:
+
+| server+curl | server+chromium | residential+curl | residential+chromium | causale (`access_scope`) | è una violazione? |
+|---|---|---|---|---|---|
+| KO | KO | KO | KO | `unavailable_everywhere`: il sito è inaccessibile | sì, piena |
+| KO | KO | ok | ok | `datacenter_blocked`: blocco per IP/ASN di datacenter | **sì, accesso parziale** |
+| KO | ok | KO | ok | `client_blocked`: blocco dei client non-browser (UA, fingerprint, JavaScript obbligatorio) | **sì, accesso parziale** |
+| KO | KO | KO | ok | `datacenter_and_client_blocked` | **sì, accesso parziale** |
+| KO | ok | ok | ok | `client_blocked_datacenter_only`: il server blocca curl solo da datacenter | **sì, accesso parziale** |
+| KO | — | ok | — | `not_reproduced` se le altre celle sono ok, altrimenti caso aperto | da decidere con le altre celle |
+| ok | — | — | — | nessun caso | no |
+
+Distinguere «user agent da crawler» da «limite dei datacenter» richiede anche una variante: lo stesso `curl` con lo user agent di un browser reale (dichiarato nel manifest, **mai** Googlebot o crawler AI). Se `curl` passa con lo user agent da browser e non con il nostro, la causale è `ua_filtered`. Lo user agent di progetto resta quello predefinito; la variante serve solo come diagnosi e lo si scrive nell'esito.
+
+L'accesso parziale è una violazione (Fabio, 6/11): il dato pubblico deve essere accessibile a chiunque, non solo a chi usa un certo browser da una certa rete. Lo si registra però con la causale, così nessuno può dire che abbiamo scambiato un nostro limite per un difetto dell'ente.
+
+## 2. Regole operative dell'origine residenziale
+
+- **Dove**: il computer desktop Windows da cui gira Claude desktop. Attività pianificata (R4.4).
+- **Quando**: solo di notte, finestra 01:00-06:00 ora locale. Fuori finestra il job si ferma e riprende la notte dopo.
+- **Browser**: Chromium headless di Playwright, **profilo dedicato e temporaneo** in una cartella del progetto, mai il profilo o i cookie del Chrome principale. Nessuna estensione, nessun login.
+- **Che cosa misura**: solo la lista di casi aperti preparata dal server (`case_list`), firmata con sha256 e scaricata dal repo dati. Nessuna esplorazione libera.
+- **Ritmo**: almeno 5 s fra richieste allo stesso host, come dalle altre origini.
+- **Rete**: la linea di casa di Fabio. Si registrano IP pubblico, ASN e operatore all'inizio di ogni notte (`origin_snapshot`).
+- **Restituzione**: i risultati tornano al server come file (`residential/<night>/…`), il server li unisce. Nessun servizio esposto sul desktop.
+
+## 3. Diagnosi di dettaglio con browser (Playwright)
+
+Si attiva **per ogni esito che non sia** «documento disponibile direttamente» (`ok_reachable` con contenuto atteso). Quindi anche per redirect alla home, soft-404, login, WAF, errori di rete.
+
+Si esegue prima dal server (`server` + `chromium`), poi dal residenziale se il caso resta aperto.
+
+Che cosa si salva per ogni misura browser (`capture`), in locale, compresso:
+
+| file | contenuto | dimensione tipica | livello |
+|---|---|---|---|
+| `meta.json` | URL, origine, client, versione browser, tempi, esito, catena di redirect | < 5 KB | sempre |
+| `net.har` (gzip) | tutte le richieste e risposte con intestazioni, senza i corpi binari | 10-200 KB | sempre |
+| `dom.html` (gzip) | DOM dopo il rendering (dopo `networkidle` o 20 s) | 5-100 KB | sempre |
+| `text.txt` | testo visibile della pagina, per la rilettura LLM | 1-30 KB | sempre |
+| `console.jsonl` | messaggi della console ed errori JavaScript | < 10 KB | sempre |
+| `tls.json` | catena dei certificati, emittente, scadenza, nomi | < 10 KB | se HTTPS |
+| `body.<ext>` | il documento se è un file (PDF, ZIP), con sha256 | variabile, limite 20 MB | se scaricabile |
+| `screenshot.webp` | vedi §4 | 30-80 KB | **solo alla chiusura** |
+
+Il pacchetto serve a due cose: rispondere a «perché non si vede il file?» con le prove, e permettere una diagnosi LLM successiva sul solo materiale salvato (`diagnosis`), senza rifare richieste al sito. La diagnosi LLM è sempre **una proposta**, segnata come tale, mai l'esito: l'esito resta deterministico (regole in `classify`).
+
+## 4. Screenshot di chiusura
+
+- Si scatta **solo quando il caso si chiude come confermato**: per gli errori di rete dopo la regola dei 3 giorni, per gli altri dopo la conferma dal residenziale. Mai alla prima misura.
+- Origine: `residential` + `chromium` (è ciò che vede un cittadino). Se il residenziale vede la pagina e il server no, si scattano **due** screenshot: la pagina vista da casa e l'errore visto dal server. Insieme documentano l'accesso parziale.
+- Errore di rete: Chromium mostra la propria pagina d'errore (`ERR_CONNECTION_TIMED_OUT`, `ERR_NAME_NOT_RESOLVED`…). Si fotografa quella, con URL e ora sovrimpressi in una fascia in basso.
+- Formato: WebP qualità 60, viewport 1280×800, solo la parte visibile (niente pagina intera), obiettivo **< 80 KB**. Si registra sha256.
+- Fascia sovrimpressa: URL, data e ora UTC, origine, versione del metodo. Niente dati personali.
+
+## 5. OONI: che cosa ci dà e come lo usiamo
+
+OONI (Open Observatory of Network Interference) misura la censura di rete. Lo strumento principale è **Web Connectivity**. Per ogni URL:
+
+1. risolve il nome con il resolver di sistema;
+2. apre una connessione TCP verso ogni IP;
+3. fa l'handshake TLS;
+4. fa una GET HTTP.
+
+Poi confronta tutto con una **misura di controllo** fatta da un test helper su una rete non censurata. Classifica il risultato come `dns`, `tcp_ip`, `http-failure`, `http-diff` o accessibile. Gli errori hanno un vocabolario standard, per esempio `generic_timeout_error`, `connection_refused`, `connection_reset`, `eof_error`, `dns_nxdomain_error`, `ssl_invalid_hostname`, `ssl_unknown_authority`.
+
+### Che cosa ci serve
+
+- **Il metodo differenziale** (sonda contro controllo) è esattamente la nostra matrice: il residenziale fa da sonda, il server da controllo, o viceversa. Lo adottiamo come concetto.
+- **La scomposizione per livello** (DNS → TCP → TLS → HTTP), con l'errore del primo livello che fallisce. Oggi `curl` ci dà solo l'errore finale. La scomposizione dice se il blocco è un RST a livello TCP (tipico di firewall per IP), un timeout dopo il SYN (blocco silenzioso, come Halley), un reset dopo il ClientHello TLS (filtro per SNI) o una risposta HTTP diversa (WAF).
+- **Il vocabolario degli errori**: lo adottiamo in `failure` per avere esiti confrontabili con la letteratura sulla censura.
+- **Il formato dei dati**: è aperto e documentato. Le nostre misure di rete si possono esportare in un formato compatibile.
+
+### Che cosa non ci dà
+
+- Non esegue JavaScript, non scatta screenshot e non vede i documenti dietro portali dinamici. Il browser resta necessario.
+- `http-diff` è pensato per la censura degli ISP. Un blocco lato server per IP o per paese appare come «diff» e OONI stesso lo tratta come possibile falso positivo. Non distingue «il sito blocca i datacenter» da «l'ISP censura»: per noi lo fa la matrice.
+- Il test helper pubblico di OONI riceve gli URL che misuriamo, e caricare le misure sul collector OONI le **pubblica**. Entrambe le cose sono comunicazioni a terzi: **vietate senza decisione di Fabio** (P5).
+
+### Come lo integriamo (proposta)
+
+1. **Livello di rete nostro, in stile OONI** (`core/probes/netlayers.py`): per ogni caso aperto si fanno DNS (resolver di sistema e un secondo resolver dichiarato), TCP connect per ogni IP, TLS handshake con SNI, poi HTTP. Ogni passo ha tempi ed errore nel vocabolario OONI. È stdlib Python (`socket`, `ssl`), gira su ogni origine, Tor compreso (via SOCKS solo per TCP/TLS/HTTP; il DNS passa da Tor).
+2. **OONI Probe come secondo strumento indipendente** (opzionale): `miniooni` dal progetto ooni/probe-cli, con il caricamento disattivato e un test helper **ospitato da noi** (oohelperd, nello stesso progetto) sul server, per non mandare URL a terzi. Da verificare: le opzioni esatte di `miniooni` per test helper personalizzato e per non caricare. Serve per dire «due strumenti indipendenti concordano», cosa utile se un ente contesta.
+3. **Dati pubblici OONI per l'Italia** (solo lettura): per controllare se un host PA risulta bloccato da qualche ISP italiano (blocchi AGCOM, ADM o altri). Caso raro, ma escluderlo rafforza la conclusione «è il sito, non la rete».
+
+## 6. Flusso
+
+```mermaid
+flowchart TD
+    A[URL da misurare<br/>campione livello 1] --> B[server + curl<br/>misura di base]
+    B -->|ok_reachable<br/>documento diretto| Z1[esito ok<br/>nessun caso]
+    B -->|origin_error| B2[riprova da altra origine<br/>nessuna conclusione sul sito]
+    B2 --> B
+    B -->|qualunque altro esito| C[apri caso<br/>case.status = open]
+    C --> D[livelli di rete stile OONI<br/>DNS - TCP - TLS - HTTP<br/>dal server]
+    C --> E[server + chromium<br/>capture: HAR, DOM, testo, console]
+    D --> F{errore di rete?}
+    E --> F
+    F -->|sì| G[regola dei 3 giorni<br/>ricontrollo giornaliero dal server]
+    G -->|un giorno ok| Z2[not_reproduced<br/>caso chiuso senza KO]
+    G -->|3 giorni KO| H[in lista case_list<br/>per la notte]
+    F -->|no: WAF, login, soft-404,<br/>redirect alla home, 4xx| H
+    H --> I[residenziale 01-06<br/>curl + chromium<br/>stessi livelli di rete]
+    I --> J{matrice origine x client}
+    J -->|ok ovunque tranne server+curl<br/>e il problema non si ripete| Z2
+    J -->|KO ovunque| K[unavailable_everywhere]
+    J -->|ok da casa, KO da datacenter| L[datacenter_blocked<br/>accesso parziale]
+    J -->|ok solo con browser| M[client_blocked o ua_filtered<br/>accesso parziale]
+    K --> N[conferma: case.status = confirmed]
+    L --> N
+    M --> N
+    N --> O[screenshot di chiusura<br/>WebP < 80 KB<br/>da casa e, se parziale, dal server]
+    O --> P[pacchetto prove<br/>evidence bundle con sha256]
+    P --> Q[diagnosi LLM facoltativa<br/>solo come proposta]
+    P --> R[profilo notifica<br/>nessun invio senza decisione di Fabio]
+```
+
+## 7. Modello dei dati
+
+```mermaid
+erDiagram
+    TARGET ||--o{ MEASUREMENT : "misurato da"
+    TARGET ||--o| CASE : "apre"
+    ORIGIN_SNAPSHOT ||--o{ MEASUREMENT : "origine"
+    MEASUREMENT ||--o{ NET_STEP : "livelli di rete"
+    MEASUREMENT ||--o| CAPTURE : "materiale browser"
+    CASE ||--o{ MEASUREMENT : "serie"
+    CASE ||--o{ SCREENSHOT : "prova di chiusura"
+    CASE ||--o| EVIDENCE_BUNDLE : "pacchetto"
+    CAPTURE ||--o{ DIAGNOSIS : "rilettura LLM"
+```
+
+### `target`
+| campo | tipo | note |
+|---|---|---|
+| `target_id` | text | sha256 dell'URL normalizzato |
+| `url` | text | come pubblicato in BDNCP/AT |
+| `product` | text | `pvl` \| `at` |
+| `source_refs` | json | CIG, codice ente, fonte |
+| `host`, `model` | text | dal dedup R3.1 |
+| `sample_reason` | text | `full_host`, `month:YYYY-MM`, `model_minimum` |
+
+### `origin_snapshot` (uno per origine per giro o per notte)
+| campo | tipo | note |
+|---|---|---|
+| `snapshot_id` | text | |
+| `origin_id` | text | `server`, `tor/<slot>`, `residential` |
+| `public_ip`, `asn`, `as_org`, `country` | text | rilevati all'inizio |
+| `is_datacenter` | bool | da ASN |
+| `started_at`, `ended_at` | ts | |
+
+### `measurement`
+| campo | tipo | note |
+|---|---|---|
+| `measurement_id` | text | |
+| `target_id`, `snapshot_id`, `case_id` | text | |
+| `client` | text | `curl`, `curl_browser_ua`, `chromium` |
+| `client_version`, `user_agent` | text | sempre registrati |
+| `ts` | ts UTC | |
+| `outcome` | text | vocabolario di `level1.classify` |
+| `failure` | text | vocabolario OONI del primo passo fallito |
+| `failed_step` | text | `dns`, `tcp`, `tls`, `http`, `render`, null |
+| `status`, `final_url`, `redirects`, `bytes`, `body_sha256`, `content_type` | | |
+| `signals` | json | `not_https`, `redirect_to_home`… |
+| `document_found` | bool | il file atteso è stato raggiunto direttamente |
+| `method_version` | text | `pvl-L1-0.1`, `probe-0.1`… |
+
+### `net_step` (livelli di rete stile OONI)
+| campo | tipo | note |
+|---|---|---|
+| `measurement_id`, `seq` | | |
+| `step` | text | `dns_system`, `dns_alt`, `tcp_connect`, `tls_handshake`, `http_request` |
+| `target` | text | nome, IP:porta o SNI |
+| `t_start_ms`, `t_end_ms` | int | |
+| `failure` | text | `null` se ok, altrimenti vocabolario OONI |
+| `detail` | json | IP risolti, versione TLS, cifrario, catena certificati, intestazioni |
+
+### `capture` (materiale browser, file in `captures/<case_id>/<measurement_id>/`)
+| campo | tipo | note |
+|---|---|---|
+| `measurement_id` | text | |
+| `har_path`, `dom_path`, `text_path`, `console_path`, `tls_path`, `body_path` | text | relativi, gzip dove sensato |
+| `files_sha256` | json | sha256 per file |
+| `render_wait` | text | `networkidle` \| `timeout_20s` |
+| `total_bytes` | int | |
+
+### `case`
+| campo | tipo | note |
+|---|---|---|
+| `case_id` | text | |
+| `target_id` | text | |
+| `status` | text | `open` → `ko_provisional` → `awaiting_residential` → `confirmed` \| `not_reproduced` \| `origin_inconclusive` |
+| `access_scope` | text | `unavailable_everywhere`, `datacenter_blocked`, `client_blocked`, `ua_filtered`, `datacenter_and_client_blocked`, `client_blocked_datacenter_only` |
+| `characteristic` | text | C2, C3, C4 (PVL) o regola AT |
+| `ko_days` | json | giorni UTC (regola dei 3 giorni) |
+| `opened_at`, `closed_at` | ts | |
+| `matrix` | json | esito per cella origine × client |
+
+### `screenshot`
+| campo | tipo | note |
+|---|---|---|
+| `case_id`, `measurement_id` | text | |
+| `path`, `sha256`, `bytes` | | WebP, < 80 KB |
+| `role` | text | `citizen_view` (residenziale) \| `datacenter_view` (server) |
+| `overlay` | json | URL, ora UTC, origine, metodo |
+
+### `evidence_bundle`
+| campo | tipo | note |
+|---|---|---|
+| `case_id` | text | |
+| `manifest_path`, `manifest_sha256` | text | elenca ogni file con sha256 |
+| `created_at`, `method_version` | | |
+
+### `diagnosis`
+| campo | tipo | note |
+|---|---|---|
+| `measurement_id` | text | |
+| `model`, `prompt_sha256` | text | modello e prompt registrati |
+| `proposed_cause`, `confidence`, `rationale` | text | **proposta**, mai esito |
+| `agrees_with_outcome` | bool | per misurare quanto le regole sbagliano |
+
+### Opzioni di raccolta (`capture_level`, nel manifest del giro)
+
+| livello | quando | che cosa | costo indicativo |
+|---|---|---|---|
+| `minimal` | misura di base di massa | solo `measurement` (curl), niente file | ~1 KB per URL |
+| `network` | ogni caso aperto | + `net_step` per ogni passo | ~5 KB |
+| `forensic` | ogni caso aperto, con browser | + `capture` completo | 50-500 KB |
+| `closing` | caso confermato | + `screenshot` e `evidence_bundle` | + 30-160 KB |
+
+Stima: se il 10% dei 597.420 URL apre un caso, `forensic` vale circa 6-30 GB. È sostenibile sul server (da verificare lo spazio libero), ma non va nel repo dati: lì vanno solo `case`, `screenshot` e il manifest. HAR e DOM restano sul server, con sha256 pubblicato.
+
+## 8. Decisioni aperte (per Fabio)
+
+- **P1** Finestra notturna 01:00-06:00 e limite di URL per notte. Proposta: 3.000 URL per notte con 2 client, a ≥ 5 s per host.
+- **P2** Ordine delle conferme dal residenziale. Proposta: prima chi ha superato la regola dei 3 giorni, poi gli esiti non di rete.
+- **P3** Gli errori di rete visti solo dal server si confermano dal residenziale **dopo** i 3 giorni o **al posto** di essi? Proposta: dopo, così il residenziale fa meno lavoro e la regola resta una sola.
+- **P4** Variante `curl_browser_ua`. Proposta: solo per diagnosi, con lo user agent di un Chrome stabile reale, dichiarato nel manifest.
+- **P5** OONI. Proposta: livello di rete nostro subito; `miniooni` solo con test helper nostro e caricamento disattivato; nessun caricamento sul collector OONI senza tua decisione esplicita.
+- **P6** Diagnosi LLM. Proposta: su richiesta, solo sul materiale salvato, registrando modello e prompt.
+- **P7** Conservazione di HAR e DOM. Proposta: 24 mesi sul server, poi solo manifest e screenshot.
+- **P8** Screenshot dal server per l'accesso parziale. Proposta: sì, perché insieme a quello da casa è la prova più chiara.
+
+## Registro delle revisioni (probe)
+
+| versione | data | modifica |
+|---|---|---|
+| probe-0.1 (bozza) | 2026-11-06 | matrice origine × client, origine residenziale notturna con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione con `access_scope`, livelli di rete stile OONI, modello dei dati e opzioni di raccolta (richiesta di Fabio, 6/11) |
