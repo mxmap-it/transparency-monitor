@@ -1,7 +1,7 @@
 """OONI Probe as the low-level instrument (DNS, TCP, TLS, HTTP transaction): PROBING-METHOD.md §5, decision of Fabio 6/11.
 
 We do not reinvent the network taxonomy: the failure string and the failed operation are OONI's, verbatim
-(list in schemas/ooni-failures-v<VERSION>.txt). Our outcome is derived from them through OUTCOME_BY_FAILURE.
+(list in tools/ooni/failures-v<VERSION>.txt). Our outcome is derived from them through OUTCOME_BY_FAILURE.
 
 Autonomous setup (no contact with anyone but the targets), built by tools/ooni/build.sh:
   miniooni-vpa  --probe-services pointing at tools/ooni/backend.py (local), VPA_PROBE_IP set (no STUN/IP lookups)
@@ -29,7 +29,7 @@ OOHELPERD = DIR / "oohelperd-vpa"
 BACKEND = ROOT / "tools" / "ooni" / "backend.py"
 BACKEND_PORT, TH_PORT = 18767, 18765
 WORK = Path(os.environ.get("OONI_WORK", ROOT / "lavoro" / "ooni"))
-FAILURES_FILE = ROOT / "schemas" / f"ooni-failures-v{VERSION}.txt"
+FAILURES_FILE = ROOT / "tools" / "ooni" / f"failures-v{VERSION}.txt"
 
 # operations below HTTP: here OONI's verdict is the outcome
 LOW_OPERATIONS = {"resolve", "connect", "tls_handshake"}
@@ -39,7 +39,6 @@ OUTCOME_BY_FAILURE = {
     "dns_nxdomain_error": "dns_error", "dns_no_answer": "dns_error", "dns_refused_error": "dns_error",
     "dns_server_misbehaving": "dns_error", "dns_servfail_error": "dns_error", "dns_bogon_error": "dns_error",
     "dns_non_recoverable_failure": "dns_error", "dns_temporary_failure": "dns_error",
-    "dns_address_family_not_supported": "dns_error",
     "connection_refused": "connect_error", "host_unreachable": "connect_error", "network_unreachable": "connect_error",
     "network_down": "connect_error",
     "generic_timeout_error": "timeout", "timed_out": "timeout",
