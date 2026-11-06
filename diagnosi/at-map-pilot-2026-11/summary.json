@@ -1,0 +1,45 @@
+{
+ "schema": "at_map/0.2",
+ "run": "pilot-2026-11",
+ "method_version": "at-map-0.1",
+ "generated": "2026-11-06T15:52:18Z",
+ "entities": 223,
+ "sections": 201,
+ "by_accessibility": {
+  "ok_reachable": 126,
+  "timeout": 37,
+  "waf_blocked": 13,
+  "tls_invalid": 10,
+  "dns_error": 7,
+  "http_5xx": 4,
+  "http_not_found": 4
+ },
+ "by_via": {
+  "home_link": 111,
+  "anac_l190": 81,
+  "redirect": 9
+ },
+ "anomalies": {
+  "anac_l190_stale": 65,
+  "multiple_sections": 9
+ },
+ "engines": {
+  "engines_ok": 98,
+  "engines_blocked": 103
+ },
+ "googlebot": {
+  "indexable": 112,
+  "unreachable": 48,
+  "blocked_robots_section": 12,
+  "tls_invalid": 10,
+  "blocked_waf_ip": 8,
+  "blocked_noindex": 7,
+  "not_decidable": 4
+ },
+ "entities_worst_googlebot": {
+  "": 113,
+  "indexable": 96,
+  "blocked_robots_section": 7,
+  "blocked_noindex": 7
+ }
+}
