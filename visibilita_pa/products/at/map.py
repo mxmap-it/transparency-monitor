@@ -7,8 +7,9 @@
 
 For every entity: home page, AT link from the home (locate), L.190 URL, robots.txt of BOTH hosts
 (institutional and section), meta/X-Robots-Tag, per-identity indexability verdicts (indexability.py),
-anomaly conditions. Discovery routes 1, 2 and 5 of the method; route 3 (internal_search) arrives with the
-client ladder (A3), route 4 (pvl_link) with `cross-pvl` from pairs prepared out of the PVL runs.
+anomaly conditions. Discovery routes 1, 2 and 5 of the method; route 3 (rendered DOM + internal_search)
+and the client ladder on rejected sections with --ladder (A3, core/clients.py); route 4 (pvl_link) with
+`cross-pvl` from pairs prepared out of the PVL runs.
 Costs per entity: 3-5 requests. Same discipline as every scan: one Pacer, >= 5 s per IP, UA_BOT, no login,
 no CAPTCHA. State: SQLite in lavoro/at-map/<run>.sqlite, restartable; one JSON per entity (at_map 0.2).
 """

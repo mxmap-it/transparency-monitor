@@ -169,6 +169,22 @@ La scoperta e il profilo robots costano poco (2-4 richieste per host, robots.txt
 i blocchi attivi con la scala di client (browser) solo dove serve, poi le origini aggiuntive (Tor, desktop
 notturno) per i casi aperti, con screenshot alla chiusura (PROBING-METHOD).
 
+### Scala di client sui respinti (A3, 6/11/2026)
+
+Solo sulle risorse che respingono il bot: **bot → curl con UA da browser → Chromium headless (Playwright)
+→ Chrome reale** (undetected-chromedriver, finestra su Xvfb). La scala si ferma al primo client accettato
+e **chi passa dice che cosa blocca**: passa l'UA da browser = `blocked_waf_ua`; passa solo un browser vero
+= `blocked_challenge`; non passa nessuno con firme WAF = candidato `blocked_waf_ip` (si conferma da una
+seconda origine, PROBING-METHOD); 401/429/CAPTCHA a tutti = `login_required`/`rate_limited`/
+`blocked_challenge`; errori di rete uguali per tutti non dipendono dal client (si sale di un solo gradino
+di browser, poi OONI e regola dei 3 giorni). Se un client onesto passa, la sezione è **viva** e il blocco
+è per client, registrato per identità. La via di discovery 3 usa il browser dove curl non trova il link
+AT: DOM renderizzato (menu JS) e poi la **ricerca interna** del sito con «amministrazione trasparente»
+(`internal_search`). Ogni risorsa scalata registra `clients` (tentativi con esito), `accepted_by`,
+e i verdetti si ricalcolano con l'accessibilità del client accettato. Identità oneste, nessun CAPTCHA
+risolto, ritmo del Pacer a ogni gradino. Codice: `core/clients.py` (orchestratore e `classify` puro),
+`map.py --ladder`.
+
 ### Prove e riproducibilità
 
 Ogni verdetto porta: sha256 di robots.txt (entrambi gli host), della pagina, degli header; `origin_id`,
