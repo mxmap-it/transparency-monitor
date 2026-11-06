@@ -6,7 +6,11 @@ Origins available on the server today (5/11/2026):
            credentials (Tor's default IsolateSOCKSAuth): each `slot` gets its own circuit, so different slots usually
            leave from different exits. The exit IP is recorded with check.torproject.org. Choosing the exit COUNTRY
            needs ExitNodes in torrc (root): not available, so the country is recorded, not chosen.
-Not available yet: VPNGate (needs OpenVPN as root), residential (Fabio's computer, R4.4).
+  residential  through the reverse SSH tunnel from Fabio's desktop (SOCKS5 on 127.0.0.1:1080, DNS
+           included: socks5h). The desktop only keeps the tunnel (tools/residential/tunnel.ps1);
+           everything runs server-side and exits from the home line (decision of Fabio, 6/11 late).
+           The native desktop agent stays as the FINAL confirmation tier (real Chrome on Windows).
+Not available yet: VPNGate (needs OpenVPN as root).
 
 Politeness does not depend on the origin: the caller uses ONE Pacer for all origins, so the target IP sees at most
 one request every HOST_INTERVAL seconds whatever the origin (METODO, ritmo per IP).
@@ -37,6 +41,35 @@ class Origin:
 
 SERVER = Origin("server", "server")
 
+# Residential tunnels: one reverse SSH tunnel per home line, one SOCKS port each (slot "fabio" = 1080).
+# More lines (friends', with their consent) register here or via VPA_RESIDENTIAL_TUNNELS="name:port,...".
+RESIDENTIAL_TUNNELS: dict[str, int] = {"fabio": 1080}
+
+
+def _tunnels() -> dict[str, int]:
+    import os
+    extra = os.environ.get("VPA_RESIDENTIAL_TUNNELS", "")
+    out = dict(RESIDENTIAL_TUNNELS)
+    for part in filter(None, (p.strip() for p in extra.split(","))):
+        name, _, port = part.partition(":")
+        if port.isdigit():
+            out[name] = int(port)
+    return out
+
+
+def residential(slot: str = "fabio") -> Origin:
+    port = _tunnels()[slot]
+    return Origin(f"residential/{slot}", "residential", ("--proxy", f"socks5h://127.0.0.1:{port}"))
+
+
+def residential_available(slot: str = "fabio", timeout: float = 2.0) -> bool:
+    """True when that home line's reverse tunnel is up (its SOCKS port answers on the server)."""
+    try:
+        with socket.create_connection(("127.0.0.1", _tunnels().get(slot, 0)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
 
 def tor(slot: str = "0") -> Origin:
     """Tor origin with an isolated circuit per slot (SOCKS user = slot)."""
@@ -56,6 +89,9 @@ def available() -> list[Origin]:
     out = [SERVER]
     if tor_available():
         out.append(tor("0"))
+    for slot in _tunnels():
+        if residential_available(slot):
+            out.append(residential(slot))
     return out
 
 
@@ -78,4 +114,6 @@ def by_id(origin_id: str) -> Origin:
         return SERVER
     if origin_id == "tor" or origin_id.startswith("tor/"):
         return tor(origin_id.split("/", 1)[1] if "/" in origin_id else "0")
+    if origin_id == "residential" or origin_id.startswith("residential/"):
+        return residential(origin_id.split("/", 1)[1] if "/" in origin_id else "fabio")
     raise ValueError(f"unknown origin: {origin_id}")

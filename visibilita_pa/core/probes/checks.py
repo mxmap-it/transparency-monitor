@@ -153,11 +153,12 @@ def tls_completo(host: str, porta: int = 443) -> dict:
 
 # --- HTTP con curl, log completo ------------------------------------------------------------------
 
-def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True) -> dict:
+def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, extra_args: tuple = ()) -> dict:
+    """extra_args: e.g. an origin's curl_args (("--proxy", "socks5h://127.0.0.1:1080") for residential)."""
     exe = shutil.which("curl")
     if not exe:
         return {"errore": "curl non installato"}
-    arg = [exe, "-sS", "-L", "--max-redirs", "10", "-m", str(TIMEOUT_TOTALE), "--connect-timeout", str(TIMEOUT_CONNESSIONE),
+    arg = [exe, *extra_args, "-sS", "-L", "--max-redirs", "10", "-m", str(TIMEOUT_TOTALE), "--connect-timeout", str(TIMEOUT_CONNESSIONE),
            "-v", "--compressed", "-A", ua, "-H", "Accept: text/html,application/xhtml+xml,*/*;q=0.8",
            "-H", "Accept-Language: it-IT,it;q=0.9", "-o", "-", "-w",
            "\n@@CURL@@%{json}"]
@@ -212,9 +213,10 @@ def accettato(r: dict) -> bool:
 
 # --- browser --------------------------------------------------------------------------------------
 
-def browser_playwright(pw, url: str, ua: str | None = None, ricerca: bool = False) -> dict:
+def browser_playwright(pw, url: str, ua: str | None = None, ricerca: bool = False, proxy: str | None = None) -> dict:
+    """proxy: e.g. "socks5://127.0.0.1:1080" to exit from the residential tunnel (DNS goes through it)."""
     t0 = time.monotonic()
-    br = pw.chromium.launch(headless=True)
+    br = pw.chromium.launch(headless=True, proxy={"server": proxy}) if proxy else pw.chromium.launch(headless=True)
     ctx = br.new_context(locale="it-IT", user_agent=ua) if ua else br.new_context(locale="it-IT")
     d = {"client": f"playwright-chromium/{br.version} headless", "url": url}
     try:

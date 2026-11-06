@@ -1,6 +1,6 @@
 # Metodo di probing e testing (probe-0.1, bozza 6/11/2026)
 
-Stato: **decisioni P1-P8 chiuse il 6/11** (P1, P5 riformulate da Fabio, le altre accettate come proposte). Nessuna riga di codice ancora scritta per le parti nuove (origine residenziale, browser, screenshot, OONI). Vale per PVL livello 1 e per AT (R4). Le decisioni aperte sono in fondo (P1-P8).
+Stato: **probe-0.2** (6/11 sera: origine residenziale via tunnel SSH inverso, decisione di Fabio; P1-P8 chiuse il 6/11) (P1, P5 riformulate da Fabio, le altre accettate come proposte). Nessuna riga di codice ancora scritta per le parti nuove (origine residenziale, browser, screenshot, OONI). Vale per PVL livello 1 e per AT (R4). Le decisioni aperte sono in fondo (P1-P8).
 
 Principio guida (Fabio, 6/11): **non possiamo sbagliare**. Ne discendono tre regole:
 
@@ -49,7 +49,22 @@ L'accesso parziale è una violazione (Fabio, 6/11): il dato pubblico deve essere
 
 ## 2. Regole operative dell'origine residenziale
 
-- **Dove**: il computer desktop Windows da cui gira Claude desktop. Attività pianificata (R4.4).
+**Architettura (probe-0.2, decisione di Fabio 6/11 sera): il tunnel, non la flotta sul desktop.**
+Il desktop NON esegue le misure di volume: tiene solo un **tunnel SSH inverso** verso il server
+(`tools/residential/tunnel.ps1`, attività pianificata con riconnessione automatica), che espone sul
+server un SOCKS5 su `127.0.0.1:1080` la cui uscita — **DNS compreso** (`socks5h`, e Chromium manda i
+nomi al proxy) — è la linea di casa. È come una VPN con IP residenziale: tutto il software gira sul
+server (stesso Pacer, stessa scala di client, parallelismo pieno) e sceglie l'origine
+`residential/<slot>` (core/origins.py). Meno software, una sola orchestrazione.
+
+- **Più linee**: ogni linea di casa (amici consenzienti compresi) è uno slot con la sua porta
+  (`RESIDENTIAL_TUNNELS` / env `VPA_RESIDENTIAL_TUNNELS="nome:porta,…"`), registrata come origine a sé
+  con IP/ASN nello snapshot. La banda del tunnel è quella di casa (Fabio: ~30 Mbit): il parallelismo
+  per origine residenziale resta nelle decine, mai oltre, e il ritmo per host vale come sempre.
+- **Limite d'impronta, dichiarato**: via tunnel l'impronta è «Chromium headless su Linux con IP
+  residenziale». Il **vero Chrome su Windows** sul desktop resta il gradino FINALE di conferma
+  (agent.mjs nativo / undetected-chromedriver) per i casi che respingono anche il tunnel.
+- **Dove (gradino finale)**: il computer desktop Windows da cui gira Claude desktop. Attività pianificata (R4.4).
 - **Quando**: quando serve, anche di giorno (decisione di Fabio, 6/11 sera, che supera la finestra 01-06 della prima stesura). Unico vincolo: non sovraccaricare il PC — decine di richieste in parallelo vanno bene, mai migliaia di istanze; la distribuzione resta per host/IP (una coda per host, ≥5 s dentro la coda), `--parallel` con tetto 32. Il job pianificato delle 01:00 resta come passata di base notturna. Server e Tor girano h24.
 - **Browser**: Chromium headless di Playwright **con le funzionalità stealth/anti-rilevamento attive** (decisione di Fabio, 6/11), **profilo dedicato e temporaneo** in una cartella del progetto, mai il profilo o i cookie del Chrome principale. Nessuna estensione, nessun login.
 - **Che cosa misura**: solo la lista di casi aperti preparata dal server (`case_list`), firmata con sha256 e scaricata dal repo dati. Nessuna esplorazione libera. **Nella lista entra ogni caso in cui anche Chromium headless è respinto dal server** (candidato `blocked_waf_ip` della scala di client, METODO at-map): se dal residenziale passa, è blocco datacenter; se no, blocco per tutti.
