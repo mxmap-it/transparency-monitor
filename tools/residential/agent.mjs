@@ -1,9 +1,11 @@
-// Residential nightly agent (ROADMAP-AT A6, PROBING-METHOD §2, decisions of Fabio 6/11).
-// Runs on the desktop (home line), window 01:00-06:00 local (--force to run now, for authorized tests).
-// Pulls the SIGNED case_list from the server, measures each case with a DEDICATED stealth Chromium
-// (temporary profile, standard UA, no login, no CAPTCHA solved, >=5s per host), pushes results back.
+// Residential agent (ROADMAP-AT A6, PROBING-METHOD §2, decisions of Fabio 6/11).
+// Runs on the desktop (home line) WHENEVER needed (Fabio, 6/11 late: no night window; just never
+// overload the PC — tens of parallel requests are fine, thousands of instances are not), with the
+// usual redundancy logic: cases grouped per host, one worker per group, >=5 s between requests to
+// the same host. Pulls the SIGNED case_list from the server, measures each case with a DEDICATED
+// stealth Chromium (temporary profile, standard UA, no login, no CAPTCHA solved), pushes results back.
 //
-//   node agent.mjs [--force] [--limit N]
+//   node agent.mjs [--limit N] [--parallel N]   (default parallel 8, hard cap 32)
 //
 // Server paths: lavoro/residential/case_list.json + case_list.sha256 (built by build_case_list.py);
 // results land in lavoro/residential/incoming/<night>/ on the server (results.jsonl + screenshots).
@@ -22,15 +24,12 @@ const HOST_INTERVAL_MS = 5000;
 const NAV_TIMEOUT = 45000;
 const CHALLENGE_WAIT = 10000; // long enough for a non-interactive JS challenge (Fabio: stealth on)
 
-const force = process.argv.includes("--force");
-const limitArg = process.argv.indexOf("--limit");
-const limit = limitArg > 0 ? parseInt(process.argv[limitArg + 1], 10) : 0;
-
-const h = new Date().getHours();
-if (!force && !(h >= 1 && h < 6)) {
-  console.log(`outside the 01-06 window (hour ${h}), exiting; use --force only for authorized tests`);
-  process.exit(0);
-}
+const arg = (name, dflt) => {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? parseInt(process.argv[i + 1], 10) : dflt;
+};
+const limit = arg("--limit", 0);
+const parallel = Math.min(arg("--parallel", 8), 32); // tens are fine, never thousands (Fabio, 6/11)
 
 const night = new Date().toISOString().slice(0, 10);
 const work = join(tmpdir(), `vpa-residential-${night}`);
@@ -107,14 +106,30 @@ async function measure(browser, c) {
 }
 
 const snap = await snapshot();
-console.log(`${snap.ts} residential agent: ${cases.length} cases, ip ${snap.ip ?? "?"} ${snap.asn ?? ""}`);
+// redundancy logic: one queue per host, tens of workers at most, pacing inside each host
+const groups = new Map();
+for (const c of cases) {
+  const host = new URL(c.url).hostname;
+  if (!groups.has(host)) groups.set(host, []);
+  groups.get(host).push(c);
+}
+const queues = [...groups.values()].sort((a, b) => b.length - a.length);
+console.log(`${snap.ts} residential agent: ${cases.length} cases, ${queues.length} hosts, parallel ${parallel}, ip ${snap.ip ?? "?"} ${snap.asn ?? ""}`);
 const browser = await chromium.launch({ headless: true });
 const results = [];
-for (const c of cases) {
-  const r = await measure(browser, c);
-  results.push({ ...snap, ...r });
-  console.log(`${r.ts} ${r.case_id} ${r.status ?? "ERR"} accepted=${r.accepted} ${r.title ?? ""}`);
+let qi = 0;
+async function worker() {
+  for (;;) {
+    const q = queues[qi++];
+    if (!q) return;
+    for (const c of q) {
+      const r = await measure(browser, c);
+      results.push({ ...snap, ...r });
+      console.log(`${r.ts} ${r.case_id} ${r.status ?? "ERR"} accepted=${r.accepted} ${r.title ?? ""}`);
+    }
+  }
 }
+await Promise.all(Array.from({ length: Math.min(parallel, queues.length) }, worker));
 await browser.close();
 
 writeFileSync(join(work, "results.jsonl"), results.map((r) => JSON.stringify(r)).join("\n") + "\n");
