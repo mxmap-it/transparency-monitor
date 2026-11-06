@@ -22,7 +22,7 @@ aggiornato, commit e push. ⛔ = gate: serve una decisione o una revisione di Fa
 |---|---|---|
 | R1.1 | generatore dati finti | `tools/make_dummy_data.py`: un run sintetico con distribuzioni realistiche dal pilota (esiti, hoster, regioni, categorie) |
 | R1.2 | generatore sito | `dashboards/`: statico, nessun backend; build da `runs/<id>/` |
-| R1.3 | le 7 pagine | panoramica; **pagina ente**; pagina RUP (bozza non pubblica); piattaforma/hoster; violazione; registro cambiamenti + trend; articoli (2 esempi finti) |
+| R1.3 | le 7 pagine | panoramica; **pagina ente**; pagina RUP (bozza non pubblica; solo CIG da notificare, PIANO.md §RUP); piattaforma/hoster; violazione; registro cambiamenti + trend; articoli (2 esempi finti) |
 | R1.4 | revisione ⛔ | giro di revisione con Fabio su grafica, contenuti, naming; si itera finché approvate |
 
 Si chiude quando: Fabio approva le pagine. Da qui in poi le pipeline riempiono pagine già decise.
@@ -72,7 +72,7 @@ indicizzabilità (robots/meta/header) e **indicizzazione effettiva** (metodo da 
 ## R6 — Vigilanza proattiva (ciclo mensile) ⛔ testi approvati da Fabio
 
 R6.1 casi (violazione persistente: ≥ 3 misure in giorni diversi, origini concordi) · R6.2 due PEC per ente per
-ciclo preparate (PVL; AT), RUP tramite l'ente; **invia solo Fabio** · R6.3 registro invii/risposte; alla
+ciclo preparate (PVL; AT), RUP tramite l'ente (RUP = passo del ciclo di notifica, fonti in PIANO.md §RUP); **invia solo Fabio** · R6.3 registro invii/risposte; alla
 scansione successiva: migliorati → archivio con merito in pagina; invariati → **ri-notifica mensile** che cita
 la precedente · R6.4 rendiconto ANAC per ciclo · R6.5 metriche del ciclo (tasso di correzione per ente,
 categoria, hoster).

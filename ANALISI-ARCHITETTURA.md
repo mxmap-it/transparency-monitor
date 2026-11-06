@@ -33,7 +33,7 @@ Le prime cinque frecce sono **comuni**; la qualificazione, le azioni e i cruscot
 | A1 | **Misura falsata dall'origine** (beta: blocchi per IP del datacenter, 509 da sovraccarico, ~560 enti Boxxapps che non rispondono più al nostro IP) | un'accusa sbagliata a migliaia di enti brucia la credibilità dell'osservatorio | ritmo **per IP risolto** (non per nome host); **due origini** (datacenter + nodo residenziale); esito di violazione solo se persistente (≥ 3 misure, giorni diversi) e riprodotto da entrambe le origini o spiegato |
 | A2 | **«Bloccato al datacenter» = violazione?** | i motori scansionano da datacenter: un blocco per IP di datacenter **impedisce** l'indicizzazione, salvo liste bianche per Googlebot | si registra l'esito tecnico; la violazione di indicizzabilità si qualifica con **prova d'esito**: la pagina **non risulta indicizzata** (verifica di indicizzazione effettiva, §5.4) |
 | A3 | **IA/LLM come requisito normativo** | l'art. 9 c.1 parla di **motori di ricerca**; nessuna norma obbliga ad aprire ai crawler IA | l'accessibilità per IA è un **indicatore** pubblicato, **non** una violazione; nelle PEC solo i motori |
-| A4 | **Dashboard «per RUP»** | il RUP è una persona: nome e cognome + «violazione» in pagina pubblica = dato personale, rischio diffamazione, contestazioni | pubblico: aggregati per ente e per **ufficio**; vista per RUP **non pubblica** (solo nella notifica all'ente); verificare se la BDNCP espone il RUP e con quale licenza (§6.2) |
+| A4 | **Dashboard «per RUP»** | il RUP è una persona: nome e cognome + «violazione» in pagina pubblica = dato personale, rischio diffamazione, contestazioni | pubblico: aggregati per ente e per **ufficio**; vista per RUP **non pubblica** (solo nella notifica all'ente); verificato 6/11: la BDNCP NON espone il RUP in open data (scheda CIG dietro CAPTCHA); fonti in PIANO.md §RUP, solo per i CIG da notificare |
 | A5 | **PEC massive** | decine di migliaia di PEC per CIG o per RUP = rumore, rischio blocco del mittente, nessuna efficacia | **una PEC per ente per ciclo** (mensile/trimestrale) con allegato l'elenco dei CIG; per i RUP la notifica passa **tramite l'ente** (RPCT); per le piattaforme una per gestore; per ANAC un rendiconto per ciclo |
 | A6 | **Link «generico»** (home AT, elenco) | [corretto 6/11: la del. 529/2025 NON lo dice; base = art. 85 c.4, interpretazione nostra, v. normativa/PVL.md] rende la pubblicità inefficace: è la violazione più diffusa e la più difficile da misurare in automatico | classificatore «il link porta all'atto?»: regole (pagina con CIG o oggetto, PDF) + LLM sul residuo + revisione a campione |
 | A7 | **Durata** | un link morto dopo l'esecuzione del contratto non è violazione | finestra di obbligo per CIG (del. 263 art. 6.2; art. 8 c.3 d.lgs. 33/2013); fuori finestra = solo dato |
@@ -63,7 +63,7 @@ repo senza riscrivere.
 
 ### 4.1 Universo e dati per CIG
 - Fonte: API PVL (`documenti_di_gara_link`, `indirizzo_internet_sa`), BDNCP (CIG, SA, procedura, importo,
-  date, **RUP se esposto**), CIG senza avviso (P18). Aggiornamento giornaliero incrementale (cron già da fare).
+  date; il RUP NON è esposto in open data: si ricava solo per i CIG da notificare, PIANO.md §RUP), CIG senza avviso (P18). Aggiornamento giornaliero incrementale (cron già da fare).
 - Per CIG: presenza del link; **tipo di link** (atto/PDF, pagina della procedura, pagina generica, home);
   accessibilità (tassonomia tecnica); **indicizzabilità** (robots, meta, header, WAF per IP/UA); **indicizzazione
   effettiva** (campione); finestra di obbligo; piattaforma.
@@ -206,7 +206,7 @@ con configurazione esplicita, ma non qualifica violazioni.
   i crawler IA **di ricerca** (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot…) da quelli **di
   addestramento** (GPTBot, CCBot, Google-Extended, Bytespider…). Si misurano e si qualificano entrambi; il
   distinguo serve a rispondere all'obiezione «l'art. 9 parla di motori di ricerca».
-- **RUP**: è un ruolo pubblico (BDNCP, dati di spesa), quindi si tiene. Nelle pagine pubbliche **nome e
+- **RUP**: è un ruolo pubblico (art. 15 c. 3 d.lgs. 36/2023: nominativo nel bando), quindi si tiene, ma solo per i CIG da notificare (PIANO.md §RUP; non è negli open data BDNCP). Nelle pagine pubbliche **nome e
   iniziale del cognome**, come per gli RPCT.
 - **Due PEC per ente per ciclo**: una per la PVL (CIG e documenti), una per l'AT (navigabilità e
   indicizzabilità). Un **unico sito** per PVL e AT, con cruscotti specifici e integrati.

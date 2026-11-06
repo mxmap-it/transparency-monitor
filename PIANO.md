@@ -28,7 +28,7 @@ comunicazioni verso terzi.
 | fase | contenuto | chiusura |
 |---|---|---|
 | **F0 – fondamenta** | a) chiudere il pilota 1.2.0, già finito il 4/11: `strumenti/diagnosi_beta.py pilota`, numeri in DIAGNOSI-BETA.md §Pilota, togliere la riga cron del pilota; b) ritmo per **IP** in tutto il nucleo; c) **repo dati** separati (`…-dati`) e pubblicazione su GitHub Pages; d) **deploy key** del server per questo repo; e) ristrutturazione a pacchetti (`nucleo`, `registro_pa`, `campagne`, `cruscotti`, `prodotti/*`, `reindicizzatore`) con un test che vieta gli import fuori dai contratti; f) schemi JSON dei contratti 0.x (`ente`, `sito`, `url_da_misurare`, `misura`, `esito`, `caso`, `invio`, `export_giro`, `perimetro`, `registro_proxy`) | pilota confrontato, test verdi, repo dati attivo |
-| **F1 – osservatorio PVL** | universo dai file PVL di analisi-spesa-ict (`lavoro/pvl/*.csv`, chiave `cf_ente`) e aggiornamento giornaliero dall'API PVL; misure per CIG (link mancante, DNS/TLS/HTTP, login, WAF/CAPTCHA, solo JS, **link generico** con regole + LLM, documenti presenti, indicizzabilità, finestra di obbligo); deduplicazione per URL e per modello di URL di piattaforma; analisi delle piattaforme; **RUP** da BDNCP; scheda normativa PVL (verificare la del. ANAC 529/2025 e gli artt. 83-85 citati da dsgaonline) | primo giro mensile completo; cruscotto per ente, RUP e piattaforma; pagina per violazione |
+| **F1 – osservatorio PVL** | universo dai file PVL di analisi-spesa-ict (`lavoro/pvl/*.csv`, chiave `cf_ente`) e aggiornamento giornaliero dall'API PVL; misure per CIG (link mancante, DNS/TLS/HTTP, login, WAF/CAPTCHA, solo JS, **link generico** con regole + LLM, documenti presenti, indicizzabilità, finestra di obbligo); deduplicazione per URL e per modello di URL di piattaforma; analisi delle piattaforme; **RUP solo come passo del ciclo di notifica** (non anagrafica generale; fonti in §RUP sotto); scheda normativa PVL (verificare la del. ANAC 529/2025 e gli artt. 83-85 citati da dsgaonline) | primo giro mensile completo; cruscotto per ente, RUP e piattaforma; pagina per violazione |
 | **F2 – osservatorio AT** | porting della 1.2.0 sul nucleo; sezioni AT e portali regionali di acquisto; tre accessi (dalla home, seguendo i link, URL diretti) con Crawlee; indicizzabilità e indicizzazione effettiva; origini multiple; computer di Fabio di notte (esecutore leggero, §3) | primo giro completo con conferme; falsi positivi < soglia da fissare |
 | **F3 – campagne** | casi, due PEC per ente per ciclo (PVL; AT), RUP tramite l'ente, comunicazioni ai gestori di piattaforma, rendiconto e relazione ANAC, registro invii e risposte, prove WACZ firmate (Browsertrix) per i casi notificati | **testi approvati da Fabio**; primo ciclo preparato, non inviato |
 | **F4 – re-indicizzatore (pilota)** | app in Go su server dedicato (§2); perimetro dai prodotti 1-2; 20-50 enti; registro, cruscotto, sito «ciò che era sottratto ai motori», sitemap, IndexNow, Wayback | dominio e server scelti; misura di scoperta e indicizzazione dopo 30-60 giorni |
@@ -84,3 +84,16 @@ Regole:
 5. Testi delle PEC e cadenza dei cicli.
 6. Repo dati: nomi e organizzazione.
 7. Riscrittura della regola su IP e proxy in AGENTS.md di analisi-spesa-ict, secondo §0.
+
+## RUP: fonti reali e perimetro (6/11/2026, Fabio)
+Il RUP **non** è negli open data ANAC (nessuno dei 70 dataset CKAN; OCDS senza contactPoint; API PVL senza RUP) e la
+scheda pubblica dettaglio-cig, che lo mostra («Incaricati»), è dietro CAPTCHA mosparo: **mai aggirarlo, nessuna
+chiamata all'API della scheda CIG o a Superset**. Il RUP serve **solo per i CIG da notificare**: è un passo del ciclo di
+notifica (F3), non un'anagrafica generale. Fonti, in ordine:
+1. **accesso civico ad ANAC** con allegato l'elenco dei CIG da notificare del ciclo
+   (`python -m visibilita_pa.products.pvl.rup notify-list --cycle <ciclo>`, si rigenera a ogni ciclo); bozza in
+   analisi-spesa-ict `report/convenzioni/accesso-civico/bozze/anac-incaricati-bdncp.md`, R47; in attesa, non inviata;
+2. **estrazione dagli atti** già raccolti (determine/avvisi in PVL e AT): `visibilita_pa/products/pvl/rup.py`
+   (regex + LLM solo per gli incerti, con citazione, pagina e sha256), copertura in `esiti/rup-extraction/coverage.json`;
+3. **consultazione manuale della scheda CIG da parte di Fabio**, solo per i casi da notificare rimasti senza RUP.
+In pubblico solo aggregati o nome + iniziale del cognome; l'elenco completo resta in `lavoro/` (non pubblico).
