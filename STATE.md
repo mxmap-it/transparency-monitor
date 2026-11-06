@@ -1,6 +1,6 @@
 # STATE — punto di ripresa (visibilita-pa)
 
-**Ultimo aggiornamento:** 2026-11-06 (agente Claude: bozza PROBING-METHOD.md probe-0.1, decisioni P1-P8 aperte; R3.4 attende anche questa revisione)
+**Ultimo aggiornamento:** 2026-11-06 (agente Claude: OONI autonomo e integrato, pvl-L1-0.2, 80 test verdi; P1-P8 decise; prossimo: R3.4 primo giro e origine residenziale)
 
 ## Dove sono le cose
 - Repo privato: https://github.com/mxmap-it/visibilita-pa (clone locale `C:\Users\admin\Claude\visibilita-pa`).
