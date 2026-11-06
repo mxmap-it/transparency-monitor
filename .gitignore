@@ -10,3 +10,4 @@ log/
 *.sqlite
 *.sqlite-*
 build/
+vendor/

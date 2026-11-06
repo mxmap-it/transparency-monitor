@@ -1,6 +1,6 @@
 # Metodo di probing e testing (probe-0.1, bozza 6/11/2026)
 
-Stato: **bozza da rivedere con Fabio**. Nessuna riga di codice ancora scritta per le parti nuove (origine residenziale, browser, screenshot, OONI). Vale per PVL livello 1 e per AT (R4). Le decisioni aperte sono in fondo (P1-P8).
+Stato: **decisioni P1-P8 chiuse il 6/11** (P1, P5 riformulate da Fabio, le altre accettate come proposte). Nessuna riga di codice ancora scritta per le parti nuove (origine residenziale, browser, screenshot, OONI). Vale per PVL livello 1 e per AT (R4). Le decisioni aperte sono in fondo (P1-P8).
 
 Principio guida (Fabio, 6/11): **non possiamo sbagliare**. Ne discendono tre regole:
 
@@ -50,7 +50,7 @@ L'accesso parziale è una violazione (Fabio, 6/11): il dato pubblico deve essere
 ## 2. Regole operative dell'origine residenziale
 
 - **Dove**: il computer desktop Windows da cui gira Claude desktop. Attività pianificata (R4.4).
-- **Quando**: solo di notte, finestra 01:00-06:00 ora locale. Fuori finestra il job si ferma e riprende la notte dopo.
+- **Quando**: solo di notte, finestra 01:00-06:00 ora locale, per non disturbare il lavoro di Fabio sul desktop. Fuori finestra il job si ferma e riprende la notte dopo. Server e Tor invece girano h24 (decisione di Fabio, 6/11).
 - **Browser**: Chromium headless di Playwright, **profilo dedicato e temporaneo** in una cartella del progetto, mai il profilo o i cookie del Chrome principale. Nessuna estensione, nessun login.
 - **Che cosa misura**: solo la lista di casi aperti preparata dal server (`case_list`), firmata con sha256 e scaricata dal repo dati. Nessuna esplorazione libera.
 - **Ritmo**: almeno 5 s fra richieste allo stesso host, come dalle altre origini.
@@ -117,6 +117,18 @@ Poi confronta tutto con una **misura di controllo** fatta da un test helper su u
 3. **Misure grezze OONI conservate intere** (JSONL di `miniooni`) nel `capture`, così chiunque le rilegge con gli strumenti OONI.
 4. **Niente URL a terzi e niente pubblicazione**: test helper `oohelperd` ospitato da noi sul server e caricamento sul collector disattivato, finché Fabio non decide diversamente. Da verificare sulla versione scelta: le opzioni di `miniooni` per test helper personalizzato e senza caricamento; se mancano, si valuta con Fabio prima di procedere.
 5. **Dati pubblici OONI per l'Italia** (solo lettura): per controllare se un host PA risulta bloccato da qualche ISP italiano. Caso raro, ma escluderlo rafforza la conclusione «è il sito, non la rete».
+
+### Verifica sul server (6/11/2026)
+
+- **Versione**: OONI probe-cli v3.31.1, binari ufficiali di release in `vendor/ooni/v3.31.1/` (fuori dal repo). sha256 `miniooni-linux-amd64` 3631d772…21a6, `oohelperd-linux-amd64` 9f6d4569…1c8d. La release non pubblica checksum: valgono i nostri, e il sorgente della stessa release è scaricato accanto.
+- **Tassonomia**: le 48 stringhe di errore sono estratte dal sorgente (`internal/netxlite/errno.go`, sha256 nel file) in `schemas/ooni-failures-v3.31.1.txt`, senza modifiche.
+- **Caricamento**: `-n` (`--no-collector`) esiste e funziona: nessuna misura caricata.
+- **Che cosa contatta comunque `miniooni`** all'avvio, anche con `-n`: `api.ooni.io` (elenco dei test helper), Cloudflare DoH (per risolvere api.ooni.io) e STUN di Google (per scoprire l'IP pubblico). Nessuno di questi riceve gli URL misurati. È un contatto tecnico di servizio, non una comunicazione dei nostri dati; si può eliminare con un backend locale finto (`--probe-services`), da decidere.
+- **Web Connectivity non accetta un test helper personalizzato** da riga di comando: lo prende dall'elenco di api.ooni.io (`th.ooni.org`), quindi **manderebbe gli URL a OONI**. Per ora non lo usiamo.
+- **Soluzione adottata**: `urlgetter` di `miniooni` per la sonda (DNS, TCP, TLS, HTTP nel formato OONI, con `failure` e `failed_operation`), e il nostro `oohelperd` in locale sul server come controllo (stessa API del test helper di Web Connectivity). Insieme danno la stessa coppia sonda-controllo di Web Connectivity senza mandare URL a terzi. Porta 18080 occupata sul server: `oohelperd` gira su 127.0.0.1:18765.
+- **Prova sugli 8 URL della prova di fumo** (dal server): 8/8 `failure = null`, codice 200 sia dalla sonda sia dal controllo. Casi negativi: dominio inesistente → `dns_nxdomain_error` / `resolve`; certificato scaduto (expired.badssl.com) → `ssl_invalid_certificate` / `tls_handshake`; egov.halleysardegna.com oggi raggiungibile dal server (coerente con DIAGNOSI-BETA). Misure grezze in `diagnosi/ooni-smoke-2026-11-06/`.
+- **Tor**: `urlgetter` non ha un'opzione per un proxy SOCKS esterno; ha `Tunnel=tor`, che avvia un proprio Tor. Da provare.
+- **Spazio disco sul server**: 49 GB liberi (95% usato). Il livello `forensic` (6-30 GB stimati) ci sta, ma al limite: va deciso dove tenere HAR e DOM prima del giro grande.
 
 ## 6. Flusso
 
@@ -268,16 +280,16 @@ Stima: se il 10% dei 597.420 URL apre un caso, `forensic` vale circa 6-30 GB. È
 ## 8. Decisioni aperte (per Fabio)
 
 - **P1** [deciso 6/11] Nessun tetto fisso di URL per notte. L'unico limite è il ritmo per destinazione: ≥ 5 s fra richieste allo stesso host **e** allo stesso IP (molti host PA condividono l'IP del fornitore). Si massimizza lavorando in parallelo su IP diversi; il parallelismo si ferma solo alle risorse del desktop (CPU/RAM per Chromium, banda della linea) e alla finestra 01:00-06:00. Conto: 5 ore = 18.000 s, quindi al massimo 3.600 richieste per IP per notte; un URL costa circa 4-6 richieste allo stesso IP (curl, curl con UA browser, Chromium, OONI), quindi ~600-900 URL per IP per notte, moltiplicati per il numero di IP distinti in lista.
-- **P2** Ordine delle conferme dal residenziale. Proposta: prima chi ha superato la regola dei 3 giorni, poi gli esiti non di rete.
-- **P3** Gli errori di rete visti solo dal server si confermano dal residenziale **dopo** i 3 giorni o **al posto** di essi? Proposta: dopo, così il residenziale fa meno lavoro e la regola resta una sola.
-- **P4** Variante `curl_browser_ua`. Proposta: solo per diagnosi, con lo user agent di un Chrome stabile reale, dichiarato nel manifest.
+- **P2** [accettata 6/11] Ordine delle conferme dal residenziale. Proposta: prima chi ha superato la regola dei 3 giorni, poi gli esiti non di rete.
+- **P3** [accettata 6/11] Gli errori di rete visti solo dal server si confermano dal residenziale **dopo** i 3 giorni o **al posto** di essi? Proposta: dopo, così il residenziale fa meno lavoro e la regola resta una sola.
+- **P4** [accettata 6/11] Variante `curl_browser_ua`. Proposta: solo per diagnosi, con lo user agent di un Chrome stabile reale, dichiarato nel manifest.
 - **P5** [deciso 6/11] OONI è lo strumento dei livelli di rete e la sua tassonomia di errori si usa così com'è (§5). Resta aperto solo il caricamento sul collector OONI: escluso finché Fabio non decide.
-- **P6** Diagnosi LLM. Proposta: su richiesta, solo sul materiale salvato, registrando modello e prompt.
-- **P7** Conservazione di HAR e DOM. Proposta: 24 mesi sul server, poi solo manifest e screenshot.
-- **P8** Screenshot dal server per l'accesso parziale. Proposta: sì, perché insieme a quello da casa è la prova più chiara.
+- **P6** [accettata 6/11] Diagnosi LLM. Proposta: su richiesta, solo sul materiale salvato, registrando modello e prompt.
+- **P7** [accettata 6/11] Conservazione di HAR e DOM. Proposta: 24 mesi sul server, poi solo manifest e screenshot.
+- **P8** [accettata 6/11] Screenshot dal server per l'accesso parziale. Proposta: sì, perché insieme a quello da casa è la prova più chiara.
 
 ## Registro delle revisioni (probe)
 
 | versione | data | modifica |
 |---|---|---|
-| probe-0.1 (bozza) | 2026-11-06 | P1 e P5 decise da Fabio: OONI (miniooni, Web Connectivity, urlgetter) come strumento dei livelli di rete con la sua tassonomia di errori senza rinomine; nessun tetto di URL per notte, solo ritmo ≥ 5 s per host e per IP. Prima stesura: matrice origine × client, origine residenziale notturna con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione con `access_scope`, livelli di rete stile OONI, modello dei dati e opzioni di raccolta (richiesta di Fabio, 6/11) |
+| probe-0.1 (bozza) | 2026-11-06 | verifica OONI v3.31.1 sul server: urlgetter + oohelperd locale come controllo (Web Connectivity manderebbe gli URL a th.ooni.org), tassonomia in schemas/ooni-failures-v3.31.1.txt, prova 8+3 URL; P2-P4 e P6-P8 accettate; server e Tor h24, desktop solo di notte. P1 e P5 decise da Fabio: OONI (miniooni, Web Connectivity, urlgetter) come strumento dei livelli di rete con la sua tassonomia di errori senza rinomine; nessun tetto di URL per notte, solo ritmo ≥ 5 s per host e per IP. Prima stesura: matrice origine × client, origine residenziale notturna con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione con `access_scope`, livelli di rete stile OONI, modello dei dati e opzioni di raccolta (richiesta di Fabio, 6/11) |
