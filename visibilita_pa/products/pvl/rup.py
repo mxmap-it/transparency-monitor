@@ -48,7 +48,7 @@ CONNECT = re.compile(
     re.IGNORECASE,
 )
 NAME_TOKEN = r"(?:[A-ZÀ-Ý][a-zà-ÿ']+|[A-ZÀ-Ý]{2,}|[A-Z]\.)"
-NAME = re.compile(rf"^\s*{TITLE}?\s*({NAME_TOKEN}(?:\s+(?:de|di|del|della|De|Di|Del|Della|DE|DI|D')?\s*{NAME_TOKEN}){{1,3}})")
+NAME = re.compile(rf"^\s*{TITLE}?\s*({NAME_TOKEN}(?:[ \t]+(?:de|di|del|della|De|Di|Del|Della|DE|DI|D')?[ \t]*{NAME_TOKEN}){{1,3}})")
 STOP = {
     "Responsabile", "Unico", "Progetto", "Procedimento", "Comune", "Ufficio", "Servizio", "Settore", "Area",
     "Direttore", "Dirigente", "Codice", "Decreto", "Legislativo", "Art", "Ente", "Stazione", "Appaltante", "Il",
