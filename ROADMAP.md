@@ -54,6 +54,8 @@ Si chiude quando: giro campione confermato (2 passaggi ≥ 60 min), feed `pvl-le
 
 ## R4 — AT: censimento risorse, tre accessi, pagina ente
 
+Dettagliata in [`ROADMAP-AT.md`](ROADMAP-AT.md) (at-roadmap-0.1, 6/11): analisi riuso/differenze e passi A1-A8.
+
 | # | compito | dettaglio |
 |---|---|---|
 | R4.1 | `at_map` | per ente: siti, sezioni AT (dominio/sottodominio/terzo), host dei PDF di bandi/affidamenti incrociati con i domini PVL, fonti multiple (AT, albo [solo rilevazione], e-procurement, portale regionale) |

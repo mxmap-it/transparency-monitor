@@ -1,6 +1,6 @@
 # STATE — punto di ripresa (visibilita-pa)
 
-**Ultimo aggiornamento:** 2026-11-06 (agente Claude: R3.4 avviato, run PVL livello 1 `2026-11-pvl`; prossimo: AT)
+**Ultimo aggiornamento:** 2026-11-06 (agente Claude: R3.4 avviato e in corso; aperta ROADMAP-AT.md at-roadmap-0.1, prossimi passi A1 at_map e A2 tassonomia)
 
 **Giro PVL livello 1 in corso (6/11):** run `2026-11-pvl`, 597.420 URL (stessa regola e seme di sizing-2026-11-05), dal server, 128 gruppi di IP in parallelo, ≥ 5 s per IP, OONI autonomo sugli esiti non diretti. Cron: `*/30 * * * * ~/visibilita-pa/scripts/pvl_level1.sh 2026-11-pvl` (istanza unica con flock; misura, poi ricontrollo giornaliero dei provvisori, export in `lavoro/pvl-level1/2026-11-pvl/`; finisce con `2026-11-pvl.finished`). Log `log/pvl-level1-2026-11-pvl.log`. Stato: `.venv/bin/python -m visibilita_pa.products.pvl.level1 status --run 2026-11-pvl`. Manifest `lavoro/pvl-level1/2026-11-pvl.manifest.json`.
 
