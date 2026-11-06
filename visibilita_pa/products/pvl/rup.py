@@ -8,7 +8,12 @@ Fonti del testo:
 Passi: regex (alta/media confidenza) → LLM via `claude -p` solo per gli incerti → aggregati.
 I nomi completi restano in `lavoro/` (non pubblico); in `esiti/` solo aggregati.
 
+Perimetro (Fabio, 6/11/2026): il RUP serve SOLO per i CIG da notificare. `notify-list` genera, a ogni ciclo di
+notifica, l'elenco dei CIG con violazione (livello 0: C1_no_link, C1bis_no_pvl_notice; livello 1: KO confermati)
+da allegare all'accesso civico ANAC; `report` misura la copertura su quel sottoinsieme.
+
 CLI:
+  python -m visibilita_pa.products.pvl.rup notify-list --cycle 2026-11 [--level1-db F]
   python -m visibilita_pa.products.pvl.rup sample  --link-csv F --n 450
   python -m visibilita_pa.products.pvl.rup fetch
   python -m visibilita_pa.products.pvl.rup extract --atti-dir D [--llm-max 150]
@@ -269,6 +274,37 @@ def cmd_extract(a):
     print(f"documenti: {len(out)}, chiamate LLM: {llm_used}")
 
 
+NOTIFY_OUTCOMES = ("C1_no_link", "C1bis_no_pvl_notice")
+LEVEL1_KO = ("http_not_found", "soft_404", "login_required", "dns_error", "tls_invalid", "empty_page", "http_4xx")
+
+
+def cmd_notify_list(a):
+    """Elenco dei CIG da notificare per il ciclo (si rigenera a ogni ciclo). Contiene solo CIG e codici."""
+    import duckdb
+    c = duckdb.connect()
+    c.execute("SET memory_limit='2GB'; SET threads=2")
+    q = (f"select cig, entity_id, outcome as reason from '{a.level0}' "
+         f"where outcome in {NOTIFY_OUTCOMES} order by entity_id, cig")
+    rows = c.execute(q).fetchall()
+    if a.level1_db and Path(a.level1_db).exists():
+        import sqlite3
+        s = sqlite3.connect(a.level1_db)
+        # solo i KO confermati (3 giorni diversi, METODO 1.3.0) entrano; qui: tutti i tentativi KO e nessun OK
+        ko = s.execute(
+            "select u.url_id, u.url from urls u join measures m using(url_id) group by u.url_id "
+            f"having sum(m.outcome in {LEVEL1_KO}) >= 3 and sum(m.outcome='ok_reachable') = 0").fetchall()
+        print(f"livello 1: {len(ko)} URL KO confermati (mappatura URL->CIG via pvl-dedup)")
+    WORK.mkdir(parents=True, exist_ok=True)
+    out = WORK / f"notify-cigs-{a.cycle}.csv"
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("cig,entity_id,reason
+")
+        for r in rows:
+            f.write(",".join(x or "" for x in r) + "
+")
+    print(f"{out}: {len(rows)} CIG")
+
+
 def cmd_report(a):
     rows = [json.loads(l) for l in (WORK / "results.jsonl").open(encoding="utf-8")]
     fetch = [json.loads(l) for l in (WORK / "fetch.jsonl").open(encoding="utf-8")] if (WORK / "fetch.jsonl").exists() else []
@@ -299,6 +335,17 @@ def cmd_report(a):
         "llm_calls": sum(1 for r in rows if r.get("llm")),
         "llm_resolved": sum(1 for r in rows if r.get("confidence") == "llm"),
     }
+    if a.notify_list:
+        import csv
+        notify = {r["cig"]: r["reason"] for r in csv.DictReader(open(a.notify_list, encoding="utf-8"))}
+        sub = [r for c, r in by_cig.items() if c in notify]
+        sc = Counter(r["status"] if r["status"] != "found" else "found_" + str(r.get("confidence")) for r in sub)
+        rep["notify_subset"] = {"list": Path(a.notify_list).name, "cigs_to_notify": len(notify),
+                                "with_documents": len(sub), "by_status": dict(sc),
+                                "by_reason": dict(Counter(notify[r["cig"]] for r in sub)),
+                                "found_total": sum(v for k, v in sc.items() if k.startswith("found")),
+                                "coverage_pct_of_with_documents": round(100 * sum(
+                                    v for k, v in sc.items() if k.startswith("found")) / max(1, len(sub)), 1)}
     rep["coverage_pct"] = round(100 * rep["found_total"] / max(1, rep["cig_with_documents"]), 1)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "coverage.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -316,9 +363,11 @@ def main(argv=None):
     s = sp.add_parser("sample"); s.add_argument("--link-csv", required=True); s.add_argument("--n", type=int, default=450)
     sp.add_parser("fetch")
     e = sp.add_parser("extract"); e.add_argument("--atti-dir"); e.add_argument("--llm-max", type=int, default=150)
-    sp.add_parser("report")
+    r = sp.add_parser("report"); r.add_argument("--notify-list")
+    nl = sp.add_parser("notify-list"); nl.add_argument("--cycle", required=True)
+    nl.add_argument("--level0", default="lavoro/pvl-level0/cig_level0.parquet"); nl.add_argument("--level1-db")
     a = p.parse_args(argv)
-    {"sample": cmd_sample, "fetch": cmd_fetch, "extract": cmd_extract, "report": cmd_report}[a.cmd](a)
+    {"notify-list": cmd_notify_list, "sample": cmd_sample, "fetch": cmd_fetch, "extract": cmd_extract, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":
