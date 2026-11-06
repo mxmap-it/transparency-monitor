@@ -294,8 +294,10 @@ def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
     if k["outcome"] != "ok_reachable" and origin.kind == "server" and ooni.available():
         # every non-direct outcome: OONI measures DNS/TCP/TLS/HTTP and decides the low level (PROBING-METHOD §5).
         # Tor: miniooni cannot use our SOCKS proxy (its own Tunnel=tor is not tested yet), so no OONI from Tor.
-        with pacer(host):
-            om = ooni.run(url)
+        # OONI follows HTTP redirects but not meta refresh: measure the last hop, the one that gave the outcome
+        target = hops[-1] if hops else url
+        with pacer(urlsplit(target).hostname or ""):
+            om = ooni.run(target)
         s = ooni.summary(om)
         if "ooni_tool_error" not in s:
             s["ooni_measurement_sha256"] = ooni.store(om)
