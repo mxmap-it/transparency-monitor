@@ -237,6 +237,8 @@ PEC ad hoc (nessuna PEC parte ora: resta la regola «nessuna comunicazione a ter
 | `l190_url_without_scheme` | URL malformato nel registro ANAC (senza `https://`) | idem |
 | `ipa_site_outdated_gov_it` | sito in IndicePA sul dominio `.gov.it` dismesso | obbligo di aggiornamento IPA (CAD art. 6-ter) |
 | `ipa_site_wrong` | sito in IndicePA che non è il sito istituzionale (portale turistico, albo) | idem — rilevazione manuale per ora |
+| `anac_l190_entity_not_in_ipa` | ente nell'elenco ANAC L.190 che l'IPA non censisce più (cessato/accorpato): esce dal perimetro con causa, mai conteggiato come violazione | art. 1 c. 32 L. 190/2012 + CAD art. 6-ter — riconciliazione input↔IPA sul CF prima della misura (diagnosi 6/11: 13/14 «senza home» del pilota) |
+| `ipa_site_missing` | ente vivo nell'IPA senza `Sito_istituzionale`: discovery solo via cross-pvl/ANAC | CAD art. 6-ter |
 | `section_not_linked_from_home` | sezione non raggiungibile dalla home | art. 9 c. 1 d.lgs. 33/2013 |
 | `at_link_image_only` | link AT come sola immagine senza testo/alt: non cliccabile in modo accessibile, e infatti rompe anche il rilevamento automatico | art. 9 + accessibilità (L. 4/2004) — **automatizzato**: `locate` separa gli attributi accessibili dal nome file dell'immagine; se decide solo quest'ultimo, il link è trovato ma segnato non accessibile |
 | `at_label_nonstandard` | etichetta del link diversa dalle denominazioni prescritte («Amministrazione trasparente»; «Società trasparente» per le società, det. ANAC 1134/2017) | art. 9 c. 1 («apposita sezione denominata…») — automatizzato sull'etichetta; la verifica stretta per tipo di ente (una società che scrive «Amministrazione trasparente» e viceversa) arriva col censimento tipizzato |
