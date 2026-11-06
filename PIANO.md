@@ -89,11 +89,12 @@ Regole:
 Il RUP **non** è negli open data ANAC (nessuno dei 70 dataset CKAN; OCDS senza contactPoint; API PVL senza RUP) e la
 scheda pubblica dettaglio-cig, che lo mostra («Incaricati»), è dietro CAPTCHA mosparo: **mai aggirarlo, nessuna
 chiamata all'API della scheda CIG o a Superset**. Il RUP serve **solo per i CIG da notificare**: è un passo del ciclo di
-notifica (F3), non un'anagrafica generale. Fonti, in ordine:
-1. **accesso civico ad ANAC** con allegato l'elenco dei CIG da notificare del ciclo
-   (`python -m visibilita_pa.products.pvl.rup notify-list --cycle <ciclo>`, si rigenera a ogni ciclo); bozza in
-   analisi-spesa-ict `report/convenzioni/accesso-civico/bozze/anac-incaricati-bdncp.md`, R47; in attesa, non inviata;
-2. **estrazione dagli atti** già raccolti (determine/avvisi in PVL e AT): `visibilita_pa/products/pvl/rup.py`
-   (regex + LLM solo per gli incerti, con citazione, pagina e sha256), copertura in `esiti/rup-extraction/coverage.json`;
-3. **consultazione manuale della scheda CIG da parte di Fabio**, solo per i casi da notificare rimasti senza RUP.
+notifica (F3), non un'anagrafica generale. **Metodo completo: [METODO-RUP.md](METODO-RUP.md)** (7/11/2026, Fabio).
+Due metodi, sull'elenco dei CIG del ciclo (`python -m visibilita_pa.products.pvl.rup notify-list --cycle <ciclo>`):
+1. **navigazione web** sulla pagina ANAC che indicherà Fabio, in Chrome vero, a ritmo basso; gli eventuali CAPTCHA li
+   risolve Fabio a mano;
+2. **analisi degli atti** già raccolti (determine/avvisi in PVL e AT), con regex più LLM solo per gli incerti, citazione,
+   pagina e sha256.
+**Niente accesso civico ad ANAC per i RUP** (Fabio, 7/11/2026): la bozza in analisi-spesa-ict è annullata. Il prototipo
+si fa con Fabio; `rup.py` è un abbozzo archiviato.
 In pubblico solo aggregati o nome + iniziale del cognome; l'elenco completo resta in `lavoro/` (non pubblico).
