@@ -110,11 +110,13 @@ Poi confronta tutto con una **misura di controllo** fatta da un test helper su u
 - `http-diff` è pensato per la censura degli ISP. Un blocco lato server per IP o per paese appare come «diff» e OONI stesso lo tratta come possibile falso positivo. Non distingue «il sito blocca i datacenter» da «l'ISP censura»: per noi lo fa la matrice.
 - Il test helper pubblico di OONI riceve gli URL che misuriamo, e caricare le misure sul collector OONI le **pubblica**. Entrambe le cose sono comunicazioni a terzi: **vietate senza decisione di Fabio** (P5).
 
-### Come lo integriamo (proposta)
+### Come lo integriamo (decisione di Fabio, 6/11)
 
-1. **Livello di rete nostro, in stile OONI** (`core/probes/netlayers.py`): per ogni caso aperto si fanno DNS (resolver di sistema e un secondo resolver dichiarato), TCP connect per ogni IP, TLS handshake con SNI, poi HTTP. Ogni passo ha tempi ed errore nel vocabolario OONI. È stdlib Python (`socket`, `ssl`), gira su ogni origine, Tor compreso (via SOCKS solo per TCP/TLS/HTTP; il DNS passa da Tor).
-2. **OONI Probe come secondo strumento indipendente** (opzionale): `miniooni` dal progetto ooni/probe-cli, con il caricamento disattivato e un test helper **ospitato da noi** (oohelperd, nello stesso progetto) sul server, per non mandare URL a terzi. Da verificare: le opzioni esatte di `miniooni` per test helper personalizzato e per non caricare. Serve per dire «due strumenti indipendenti concordano», cosa utile se un ente contesta.
-3. **Dati pubblici OONI per l'Italia** (solo lettura): per controllare se un host PA risulta bloccato da qualche ISP italiano (blocchi AGCOM, ADM o altri). Caso raro, ma escluderlo rafforza la conclusione «è il sito, non la rete».
+1. **OONI Probe è lo strumento dei livelli di rete**, non un'opzione: per ogni caso aperto si esegue `miniooni` (progetto ooni/probe-cli, versione fissata nel manifest) con Web Connectivity, e `urlgetter` per i passi singoli, da ogni origine (server, Tor, residenziale). Niente scanner di rete scritto da noi.
+2. **Tassonomia degli errori: quella di OONI, senza reinventarla.** Il campo `failure` di `measurement` e di `net_step` contiene la stringa di errore OONI così com'è (specifica ooni/spec, «df-007-errors»: `generic_timeout_error`, `connection_refused`, `connection_reset`, `eof_error`, `dns_nxdomain_error`, `dns_no_answer`, `ssl_invalid_hostname`, `ssl_unknown_authority`, `ssl_invalid_certificate`, ecc.), più `failed_operation` (`resolve`, `connect`, `tls_handshake`, `http_transaction`…) e la `blocking` di Web Connectivity. Si copia nel repo l'elenco della specifica con sha256 e versione; un errore fuori elenco si registra com'è (`unknown_failure: …`), mai rinominato. Le nostre categorie (`outcome`, `access_scope`) restano sopra, derivate dalle stringhe OONI con una tabella di corrispondenza pubblicata.
+3. **Misure grezze OONI conservate intere** (JSONL di `miniooni`) nel `capture`, così chiunque le rilegge con gli strumenti OONI.
+4. **Niente URL a terzi e niente pubblicazione**: test helper `oohelperd` ospitato da noi sul server e caricamento sul collector disattivato, finché Fabio non decide diversamente. Da verificare sulla versione scelta: le opzioni di `miniooni` per test helper personalizzato e senza caricamento; se mancano, si valuta con Fabio prima di procedere.
+5. **Dati pubblici OONI per l'Italia** (solo lettura): per controllare se un host PA risulta bloccato da qualche ISP italiano. Caso raro, ma escluderlo rafforza la conclusione «è il sito, non la rete».
 
 ## 6. Flusso
 
@@ -265,11 +267,11 @@ Stima: se il 10% dei 597.420 URL apre un caso, `forensic` vale circa 6-30 GB. È
 
 ## 8. Decisioni aperte (per Fabio)
 
-- **P1** Finestra notturna 01:00-06:00 e limite di URL per notte. Proposta: 3.000 URL per notte con 2 client, a ≥ 5 s per host.
+- **P1** [deciso 6/11] Nessun tetto fisso di URL per notte. L'unico limite è il ritmo per destinazione: ≥ 5 s fra richieste allo stesso host **e** allo stesso IP (molti host PA condividono l'IP del fornitore). Si massimizza lavorando in parallelo su IP diversi; il parallelismo si ferma solo alle risorse del desktop (CPU/RAM per Chromium, banda della linea) e alla finestra 01:00-06:00. Conto: 5 ore = 18.000 s, quindi al massimo 3.600 richieste per IP per notte; un URL costa circa 4-6 richieste allo stesso IP (curl, curl con UA browser, Chromium, OONI), quindi ~600-900 URL per IP per notte, moltiplicati per il numero di IP distinti in lista.
 - **P2** Ordine delle conferme dal residenziale. Proposta: prima chi ha superato la regola dei 3 giorni, poi gli esiti non di rete.
 - **P3** Gli errori di rete visti solo dal server si confermano dal residenziale **dopo** i 3 giorni o **al posto** di essi? Proposta: dopo, così il residenziale fa meno lavoro e la regola resta una sola.
 - **P4** Variante `curl_browser_ua`. Proposta: solo per diagnosi, con lo user agent di un Chrome stabile reale, dichiarato nel manifest.
-- **P5** OONI. Proposta: livello di rete nostro subito; `miniooni` solo con test helper nostro e caricamento disattivato; nessun caricamento sul collector OONI senza tua decisione esplicita.
+- **P5** [deciso 6/11] OONI è lo strumento dei livelli di rete e la sua tassonomia di errori si usa così com'è (§5). Resta aperto solo il caricamento sul collector OONI: escluso finché Fabio non decide.
 - **P6** Diagnosi LLM. Proposta: su richiesta, solo sul materiale salvato, registrando modello e prompt.
 - **P7** Conservazione di HAR e DOM. Proposta: 24 mesi sul server, poi solo manifest e screenshot.
 - **P8** Screenshot dal server per l'accesso parziale. Proposta: sì, perché insieme a quello da casa è la prova più chiara.
@@ -278,4 +280,4 @@ Stima: se il 10% dei 597.420 URL apre un caso, `forensic` vale circa 6-30 GB. È
 
 | versione | data | modifica |
 |---|---|---|
-| probe-0.1 (bozza) | 2026-11-06 | matrice origine × client, origine residenziale notturna con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione con `access_scope`, livelli di rete stile OONI, modello dei dati e opzioni di raccolta (richiesta di Fabio, 6/11) |
+| probe-0.1 (bozza) | 2026-11-06 | P1 e P5 decise da Fabio: OONI (miniooni, Web Connectivity, urlgetter) come strumento dei livelli di rete con la sua tassonomia di errori senza rinomine; nessun tetto di URL per notte, solo ritmo ≥ 5 s per host e per IP. Prima stesura: matrice origine × client, origine residenziale notturna con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione con `access_scope`, livelli di rete stile OONI, modello dei dati e opzioni di raccolta (richiesta di Fabio, 6/11) |

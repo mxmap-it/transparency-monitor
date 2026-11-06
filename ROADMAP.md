@@ -48,7 +48,7 @@ il metodo di riconciliazione prima di qualunque uso esterno.
 | R3.2 | origini Tor/VPNGate **[fatto 5/11: core/origins.py, server + Tor con circuiti isolati; VPNGate e scelta del paese richiedono root]** | `core/origins.py`: exit Tor per paese, VPNGate, `origin_id` su ogni misura, rotazione, stesso ritmo per IP da ogni origine; prove solo da origini controllate |
 | R3.3 | scanner C2-C4 **[fatto 5/11: products/pvl/level1.py, pvl-L1-0.1, prova di fumo su 8 URL]** | DNS/TLS/HTTP, login/CAPTCHA/WAF, soft-404, stabilità (redirect e cambi fra run); riuso sonde 1.2.0 migrate in `core/probes/` |
 | R3.4 | primo giro PVL | su un campione stratificato ⛔ (dimensione decisa da Fabio), poi sull'universo deduplicato |
-| R3.5 | probing a matrice | PROBING-METHOD.md probe-0.1 (bozza 6/11): residenziale notturno con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione (`access_scope`), livelli di rete stile OONI; ⛔ decisioni P1-P8 di Fabio prima del codice |
+| R3.5 | probing a matrice | PROBING-METHOD.md probe-0.1 (bozza 6/11): residenziale notturno con Chromium headless dedicato, diagnosi browser su ogni esito non diretto, screenshot solo alla chiusura, accesso parziale come violazione (`access_scope`), livelli di rete con OONI e la sua tassonomia (P1, P5 decise 6/11); ⛔ decisioni P2-P4, P6-P8 di Fabio prima del codice |
 
 Si chiude quando: giro campione confermato (2 passaggi ≥ 60 min), feed `pvl-level1`, pagine piattaforma con dati veri.
 
