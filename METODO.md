@@ -208,8 +208,18 @@ Come lo capiamo, senza mai impersonare Googlebot (regola ferma):
    «amministrazione trasparente», da browser, come qualunque utente) e si registra se le pagine della
    sezione **sono nell'indice**: se ci sono, Googlebot passa qualunque cosa faccia il WAF con noi; se
    mancano e il sito è vivo, il blocco è efficace verso il motore. È la prova osservazionale che chiude
-   il cerchio: dichiarato (robots) → agito (WAF) → effetto (indice). Per i crawler AI un indice pubblico
-   non esiste: resta dichiarazioni + comportamento verso i client onesti, registrato come indicatore.
+   il cerchio: dichiarato (robots) → agito (WAF) → effetto (indice).
+4. **Raggiungibilità AI su richiesta (`ai_fetch`, idea di Fabio 6/11 sera, provata lo stesso giorno)**:
+   un prompt parametrato in una chat AI («apri questo URL dal vivo e riporta SOLO il `<title>` esatto,
+   o l'errore») fa scattare il fetcher su richiesta del fornitore (ChatGPT-User, Claude-User, …: agenti
+   diversi dai crawler di training) verso l'URL voluto, e la risposta dice se lo raggiunge. Prima prova
+   su 3 sezioni AT × 4 fornitori: il trigger funziona; ChatGPT misura il blocco attivo (passa quasi
+   ovunque), DeepSeek idem (bloccato ovunque), Claude rispetta robots.txt (`ROBOTS_DISALLOWED` = il
+   dichiarato visto dal fornitore), Gemini può servire dalla cache (un ✓ non prova il fetch; un ✗ pesa).
+   Regole: 2 conferme in giorni diversi, pochi URL per seduta, dal browser con gli account di Fabio
+   (sua autorizzazione, che copre la comunicazione degli URL misurati a questi fornitori, in deroga
+   limitata a questo scopo); nel modello dati è `client = ai_fetch:<provider>`. Dettaglio e matrice:
+   diagnosi/at-map-pilot-2026-11/AI-FETCH-2026-11-06.md.
 
 ### Difformità tecnico-normative dell'ente (per le PEC ad hoc, decisione di Fabio 6/11 sera)
 
