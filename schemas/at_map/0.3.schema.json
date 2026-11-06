@@ -28,6 +28,7 @@
     "platform": {"type": "string"},
     "subsection": {"type": "string"},
     "first_seen": {"type": "string"}, "last_seen": {"type": "string"},
+    "home_rendered": {"type": "object", "description": "solo su institutional_site: prova della home resa col browser (found, via, final_url, title, bytes, trasparen_occurrences, block_title, error, ignore_https) — documenta anche il NON trovato"},
     "accessibility": {"type": "string", "description": "outcome of the reachability scan (level1-style), OONI for the low level"},
     "indexability": {"type": "object", "description": "per identity (taxonomy ROBOTS_IDENTITA): verdict per METODO at-map-0.2",
      "additionalProperties": {"type": "string", "enum": ["indexable", "blocked_robots_home", "blocked_robots_section",

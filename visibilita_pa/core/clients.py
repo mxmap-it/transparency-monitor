@@ -134,24 +134,34 @@ SEARCH_FIELDS = ("input[type=search]", "input[name=q]", "input[name=s]", "input[
                  "input[placeholder*=cerca i]", "input[aria-label*=cerca i]")
 
 
-def find_section_browser(pw, home_url: str, pacer) -> dict:
-    """When curl on the home yields no AT link: rendered DOM first (JS menus), then the site's own
-    search form queried with «amministrazione trasparente». Returns {url, via, note} or {}."""
+def find_section_browser(pw, home_url: str, pacer, ignore_https: bool = False) -> dict:
+    """Rendered DOM first (JS menus, full CSS), then the site's own search form queried with
+    «amministrazione trasparente». Runs on every home where curl found no AT link, reachable or not
+    (browser may pass a challenge; ignore_https reads through an invalid certificate, recorded as such).
+    Always returns the rendered-home EVIDENCE beside any find:
+    {found, url, via, note, final_url, title, bytes, trasparen_occurrences, block_title, error}."""
     from urllib.parse import urljoin
 
-    from visibilita_pa.core.probes import locate
+    from visibilita_pa.core.probes import checks as _checks, locate
     host = urlsplit(home_url).hostname or ""
+    out = {"found": False, "url": "", "via": "", "note": "", "final_url": "", "title": "",
+           "bytes": 0, "trasparen_occurrences": 0, "block_title": False, "error": "",
+           "ignore_https": ignore_https}
     br = pw.chromium.launch(headless=True)
-    ctx = br.new_context(locale="it-IT")
+    ctx = br.new_context(locale="it-IT", ignore_https_errors=ignore_https)
     ctx.set_default_timeout(45000)
     try:
         pg = ctx.new_page()
         with pacer(host):
             pg.goto(home_url, wait_until="domcontentloaded")
         pg.wait_for_timeout(4000)
-        link = locate.link_at(pg.content(), pg.url)
+        html = pg.content()
+        out |= {"final_url": pg.url, "title": pg.title()[:160], "bytes": len(html),
+                "trasparen_occurrences": len(re.findall(r"trasparen", html, re.I)),
+                "block_title": bool(_checks.RX_TITOLO_BLOCCO.search(pg.title() or ""))}
+        link = locate.link_at(html, pg.url)
         if link:
-            return {"url": link["url"], "via": "home_link", "note": "rendered_dom"}
+            return out | {"found": True, "url": link["url"], "via": "home_link", "note": "rendered_dom"}
         for sel in SEARCH_FIELDS:
             loc = pg.locator(sel)
             if loc.count() and loc.first.is_visible():
@@ -165,10 +175,13 @@ def find_section_browser(pw, home_url: str, pacer) -> dict:
                 pg.wait_for_timeout(3000)
                 for m in re.finditer(r'href=["\']([^"\']+)["\']', pg.content()):
                     if RX_AT.search(m.group(1)):
-                        return {"url": urljoin(pg.url, m.group(1)), "via": "internal_search", "note": sel}
+                        return out | {"found": True, "url": urljoin(pg.url, m.group(1)),
+                                      "via": "internal_search", "note": sel}
+                out["note"] = f"searched:{sel}"
                 break
-        return {}
-    except Exception:  # noqa: BLE001
-        return {}
+        return out
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"{type(e).__name__}: {e}"[:200]
+        return out
     finally:
         br.close()

@@ -140,9 +140,17 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         candidates.append((at_link["url"], "home_link"))
     if l190 and locate.norm_url(l190) not in {locate.norm_url(u) for u, _ in candidates}:
         candidates.append((l190, "anac_l190"))
-    if ladder and pw is not None and not at_link and access_outcome(home_r) == "ok_reachable":
-        f = clients.find_section_browser(pw, home_r.get("finale") or home_url, pacer)
-        if f and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
+    home_acc = access_outcome(home_r) if home_url else "no_home_url"
+    if ladder and pw is not None and not at_link and home_url and home_acc != "dns_error":
+        # browser vero su OGNI home senza link AT (anche TLS/WAF/timeout: il browser può passare o leggere
+        # oltre il certificato; richiesta di Fabio, 6/11 sera). La resa è PROVA anche quando non trova nulla.
+        f = clients.find_section_browser(pw, home_r.get("finale") or home_url, pacer,
+                                         ignore_https=home_acc == "tls_invalid")
+        if resources:
+            resources[0]["home_rendered"] = {k: f[k] for k in ("found", "via", "final_url", "title", "bytes",
+                                                               "trasparen_occurrences", "block_title", "error",
+                                                               "ignore_https")}
+        if f["found"] and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
             candidates.append((f["url"], f["via"]))
     seen_final: set[str] = set()
     for url, via in candidates:
