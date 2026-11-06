@@ -39,7 +39,11 @@ riusa, che cosa si adatta e che cosa è diverso per natura.
 2. **Norma e violazioni.** PVL: d.lgs. 36/2023 (art. 27, 85 c.4), violazione = link assente/rotto/instabile.
    AT: d.lgs. 33/2013 (artt. 6-9, All. A), violazione = sezione assente, **non indicizzabile (art. 9)**,
    non navigabile dalla home, fonti discordanti. L'indicizzabilità, che nella PVL è un indicatore (C8),
-   nell'AT è violazione piena: robots/meta/noindex passano da segnale a esito.
+   nell'AT è violazione piena: robots/meta/noindex passano da segnale a esito. Per questo **si anticipa in
+   A1**: la mappa e il profilo robots (host istituzionale E host della sezione, catena per identità) si
+   fanno insieme, perché costano 2-4 richieste per host; i blocchi attivi (browser) arrivano in A3.
+   Dettaglio in METODO «at-map-0.1»: discovery a 5 vie, condizioni anomale come esiti (sezioni AT scoperte
+   dai link PVL, URL L.190 superati, più sezioni vive, fonti discordanti).
 3. **Client.** PVL livello 1 basta curl (+ OONI, + browser in diagnosi). AT **richiede il browser nella
    misura ordinaria**: menu JS, «tre accessi» (home, ricerca interna, URL diretti), DOM renderizzato. La
    scala di client (bot → curl UA browser → Playwright → Chrome reale) è parte del metodo AT, non solo
@@ -58,9 +62,9 @@ riusa, che cosa si adatta e che cosa è diverso per natura.
 
 | # | compito | riusa | nuovo | gate |
 |---|---|---|---|---|
-| A1 (=R4.1) | **`at_map`**: per ente siti, sezione AT, sottosezione «Bandi di gara e contratti», host dei PDF, incrocio con i domini dei link PVL del run `2026-11-pvl`, piattaforma/hoster | `run.py fonti`, `locate`, dedup/platforms PVL, schema `at_map` 0.1 | crawler di discovery leggero (home + ricerca L.190), `products/at/map.py` | — |
-| A2 (=R4.3) | **tassonomia per risorsa**: porting di `outcome.py` sul nucleo, esito per risorsa × origine × client, aggregato per ente; identificatori inglesi; fixture d'invarianza dal pilota | `classify` come modello, taxonomy, robots, confirmation, OONI | tabella esiti AT (`section_not_found`, `not_indexable`, `sources_disagree`, …) con codice inglese + etichetta italiana | — |
-| A3 (=R4.2) | **tre accessi** con scala di client: bot → curl UA browser → Playwright headless → Chrome reale sui respinti; ricerca interna valutata solo su pagine accettate | `measure.py`, probes, Xvfb del server | orchestratore scala-client in `core/` (serve anche al probing PVL §3) | — |
+| A1 (=R4.1) | **`at_map` + profilo di indicizzabilità statica, insieme** (METODO at-map-0.1): discovery a 5 vie (`anac_l190`, `home_link`, `internal_search`, `pvl_link` dal run `2026-11-pvl`, `redirect`); per ogni risorsa, **subito** robots.txt dell'host istituzionale E dell'host della sezione (catena, per identità), meta/X-Robots-Tag; condizioni anomale come esiti (`anac_l190_stale`, `section_not_linked_from_home`, più sezioni vive, `sources_disagree`) | `run.py fonti`, `locate`, robots.py (RFC 9309), taxonomy (ROBOTS_IDENTITA), dedup/platforms, schema `at_map` | `products/at/map.py`; schema `at_map` 0.2 (indicizzabilità per identità, prove) | — |
+| A2 (=R4.3) | **tassonomia per risorsa**: porting di `outcome.py` sul nucleo; verdetti risorsa × origine × client × identità di at-map-0.1 (`indexable`, `blocked_robots_home`, `blocked_robots_section`, `blocked_noindex`, `blocked_waf_ua`, `blocked_waf_ip`, `blocked_challenge`, `login_required`, `rate_limited`, `unreachable`, `tls_invalid`, `not_decidable`), aggregato per ente; identificatori inglesi; fixture d'invarianza dal pilota | `classify` come modello, taxonomy, robots, confirmation, OONI | tabella esiti con codice inglese + etichetta italiana | — |
+| A3 (=R4.2) | **tre accessi + blocchi attivi** con scala di client: bot → curl UA browser → Playwright headless → Chrome reale sui respinti; ricerca interna valutata solo su pagine accettate; i blocchi attivi (WAF/challenge/datacenter) completano l'indicizzabilità statica di A1 | `measure.py`, probes, Xvfb del server | orchestratore scala-client in `core/` (serve anche al probing PVL §3) | — |
 | A4 | **motore comune**: estrazione di `run_measures`/`series`/`final_outcome` da `level1.py` in `core/scanner.py`; `measurement` esteso con `client`, `resource_id` | level1.py | refactor senza cambi di esito (fixture) | — |
 | A5 (=R4.5) | **pilota AT** sugli stessi 223 enti della beta: confronto beta ↔ nuovo metodo, costo per ente misurato, stima del giro pieno | pilota beta, DIAGNOSI-BETA | report di confronto | ⛔ Fabio valida tassonomia e costi prima del giro pieno |
 | A6 (=R4.4) | **origine residenziale** (probe-0.1 §2): job notturno 01-06 sul desktop, Chromium dedicato, `case_list` firmata, screenshot di chiusura; serve a PVL e AT insieme | PROBING-METHOD (P1-P8 decise) | agente desktop + rientro risultati | ⛔ prova su 10 casi prima della pianificazione |

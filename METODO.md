@@ -98,6 +98,83 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 - `bloccato da robots.txt` su un host di servizio (es. host che ospita solo i file XML) è comunque un filtro che
   impedisce l'indicizzazione di contenuti della sezione.
 
+## Metodo AT — mappa e indicizzabilità delle sezioni, versione at-map-0.1 (bozza, 6/11/2026)
+
+Stato: **bozza da provare sul pilota (A5) prima dell'uso massivo**. Attua SPECIFICA §5.2 e ROADMAP-AT A1-A2.
+Risponde a tre domande, per **ogni ente** (~30.700): *dove* vive l'Amministrazione trasparente (una o più
+sezioni, anche su siti esterni), *se è accessibile*, *se è indicizzabile* — con ogni modo di blocco già
+definito dal metodo 1.1.0/1.2.0, riscontrato e provato.
+
+### Unità di misura e base dati
+
+L'unità è la **risorsa**: una coppia ente × luogo (host+URL) che ospita la sezione AT o una sua parte
+(schema `at_map`). Un ente ha spesso **più di una** sezione AT viva: quella sul sito istituzionale e quella
+su una piattaforma esterna (es. trasparenza-pa.net, *third_party*). Ogni risorsa ha i **suoi** esiti: la
+base dati finale (`at-index`) è, per ogni ente, l'elenco delle sezioni AT come URL con, per ciascuna,
+accessibilità, indicizzabilità per identità, modi di blocco, prove (sha256), origine e client.
+
+### Scoperta (discovery): da dove vengono le sezioni
+
+In ordine, tutte le vie, ognuna registrata in `discovered_via`:
+
+1. `anac_l190` — l'URL comunicato ad ANAC (registro L.190); può essere superato: è un input, mai la verità.
+2. `home_link` — il link «Amministrazione trasparente» dalla home del sito istituzionale (obbligatorio,
+   d.lgs. 33/2013 art. 9 c.1): testo, alt/title/aria, menu, DOM renderizzato se serve.
+3. `internal_search` — la ricerca interna del sito (solo su pagine accettate, lezione del pilota).
+4. `pvl_link` — **incrocio con i link PVL** del run `2026-11-pvl`: gli host dei `documenti_di_gara_link`
+   dell'ente che rispondono come sezioni AT (pattern `/amministrazione-trasparente`, titolo, All. A)
+   scoprono sezioni che le vie 1-3 non vedono. È la via che trova le **condizioni anomale** (sotto).
+5. `redirect` — ogni redirect incontrato dalle vie 1-4 che atterra su un host diverso.
+
+### Condizioni anomale (sono esiti, non scarti)
+
+| condizione | significato | esito registrato |
+|---|---|---|
+| più sezioni AT vive su host diversi | istituzionale + esterna (o più esterne) | tutte misurate; `sources_disagree` se pubblicano cose diverse (campione di sottosezione) |
+| URL L.190 morto ma sezione trovata altrove | registro ANAC superato | `anac_l190_stale` (segnale), la sezione vera è la misura |
+| sezione trovata **solo** via `pvl_link` | AT non raggiungibile né dalla home né dal registro | `section_not_linked_from_home` (violazione di navigabilità art. 9) |
+| home e sezione su host con politiche robots diverse | vedi «catena di indicizzabilità» | l'esito per identità è il **peggiore** della catena |
+| stessa piattaforma esterna per molti enti | blocco/hoster condiviso | aggregato per `platform` (pagina hoster) |
+
+### Indicizzabilità: la catena, non il singolo host
+
+Una sezione è indicizzabile solo se **tutta la catena** lo è. Per ogni risorsa si valutano, **separatamente
+per identità** (ROBOTS_IDENTITA del metodo 1.1.0: `*`, Googlebot, Bingbot = motori ex art. 9; GPTBot,
+ClaudeBot, CCBot, Google-Extended, PerplexityBot = crawler AI, indicatore; bot del progetto, curl,
+python-requests = automatismi):
+
+1. **robots.txt dell'host istituzionale** (parser RFC 9309, gruppo più specifico, Allow a parità): se nega
+   la home o il percorso del link, i motori non arrivano alla sezione da lì;
+2. **robots.txt dell'host della sezione AT** (quando è un host diverso, il caso frequente): si confrontano
+   i **due** robots e si registrano entrambi con sha256; il verdetto per identità è il peggiore;
+3. `X-Robots-Tag` e `<meta name="robots|googlebot|bingbot">` con `noindex`/`none` sulla pagina della sezione;
+4. **blocchi attivi** per identità e origine (tassonomia 1.1.0, invariata): WAF per User-Agent, WAF per
+   IP/ASN, challenge JS, login, rate limit, blocco silenzioso per IP di datacenter (`access_scope` di
+   PROBING-METHOD: un host che respinge i client automatici o gli IP datacenter è de facto non
+   indicizzabile dai motori che da lì partono);
+5. **accessibilità di base** (DNS, TCP, TLS, HTTP: OONI decide il basso livello, stringhe verbatim; regola
+   dei 3 giorni per gli esiti di rete; TLS invalido con rilettura senza verifica, mai «WAF»).
+
+Verdetto per risorsa × identità: `indexable` · `blocked_robots_home` · `blocked_robots_section` ·
+`blocked_noindex` · `blocked_waf_ua` · `blocked_waf_ip` · `blocked_challenge` · `login_required` ·
+`rate_limited` · `unreachable` · `tls_invalid` · `not_decidable`. **Violazione art. 9** quando il blocco
+colpisce un'identità di motore (`*`, Googlebot, Bingbot); per le identità AI e gli automatismi è un
+indicatore, finché Fabio non decide diversamente. Conferme: ≥ 60 min per robots/noindex/WAF (metodo 1.2.0),
+≥ 3 giorni UTC per gli esiti di rete (1.3.0).
+
+### Costi e ordine
+
+La scoperta e il profilo robots costano poco (2-4 richieste per host, robots.txt + home + sezione), quindi
+**si anticipano**: prima la mappa con l'indicizzabilità statica (robots/meta/header) di tutti gli enti, poi
+i blocchi attivi con la scala di client (browser) solo dove serve, poi le origini aggiuntive (Tor, desktop
+notturno) per i casi aperti, con screenshot alla chiusura (PROBING-METHOD).
+
+### Prove e riproducibilità
+
+Ogni verdetto porta: sha256 di robots.txt (entrambi gli host), della pagina, degli header; `origin_id`,
+client, ts, versione del metodo; le misure OONI grezze; il manifest del run. Fixture d'invarianza sul
+pilota (223 enti della beta) prima di ogni cambio di classificazione.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
@@ -105,6 +182,7 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
 | 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |
 | 1.2.1 | 2026-11-05 | ricerca interna valutata solo su pagine accettate (Playwright anche dove la sezione è accettata); home con certificato non valido = «tls invalido» con rilettura senza verifica e navigazione se il contenuto si legge (decisione di Fabio); pacing per IP unificato (core/pacing.py, /64 per IPv6, backoff 429/509); attesi.json rigenerato, nessun esito di fixture cambiato |
+| at-map-0.1 (bozza) | 2026-11-06 | mappa e indicizzabilità delle sezioni AT: discovery a 5 vie (incluso l'incrocio con i link PVL), condizioni anomale come esiti, catena di indicizzabilità (robots dell'host istituzionale E dell'host della sezione, per identità), verdetti per risorsa × identità; da provare sul pilota (richiesta di Fabio, 6/11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
