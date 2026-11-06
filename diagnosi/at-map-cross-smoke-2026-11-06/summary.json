@@ -1,0 +1,26 @@
+{
+ "schema": "at_map/0.2",
+ "run": "cross-smoke",
+ "method_version": "at-map-0.1",
+ "generated": "2026-11-06T13:43:12Z",
+ "entities": 222,
+ "sections": 222,
+ "by_accessibility": {
+  "ok_reachable": 222
+ },
+ "by_via": {
+  "pvl_link": 222
+ },
+ "anomalies": {
+  "section_not_linked_from_home": 222
+ },
+ "engines": {
+  "engines_ok": 159,
+  "engines_blocked": 63
+ },
+ "googlebot": {
+  "indexable": 213,
+  "blocked_robots_section": 7,
+  "blocked_noindex": 2
+ }
+}
