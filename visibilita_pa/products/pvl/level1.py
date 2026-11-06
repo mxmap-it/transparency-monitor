@@ -23,10 +23,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-import threading
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from visibilita_pa.core import confirmation as conf  # noqa: E402
 from visibilita_pa.core import origins  # noqa: E402
 from visibilita_pa.core import ooni  # noqa: E402
+from visibilita_pa.core import scanner  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BROWSER, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes.basic import firme as waf_signatures  # noqa: E402
@@ -308,55 +307,21 @@ def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
     return {"ts": now_utc(), "fetch": r, "fetch_noverify": r2, **origin.describe(), **k}
 
 
+# A4: the engine lives in core/scanner.py and serves PVL and AT; these wrappers keep the public
+# signatures of pvl-L1-0.2 (fixtures and scripts unchanged).
+
 def run_measures(c: sqlite3.Connection, todo: list[tuple[str, str, int]], origin: origins.Origin, parallel: int):
     """todo: [(url_id, url, attempt)]. One thread per target IP key."""
-    pacer = Pacer()
-    groups: dict[str, list] = defaultdict(list)
-    with ThreadPoolExecutor(32) as ex:
-        keys = ex.map(lambda t: pacer.key_for(urlsplit(normalise(t[1])).hostname or ""), todo)
-        for t, k in zip(todo, keys):
-            groups[k].append(t)
-    lk, done = threading.Lock(), [0]
-    t0 = time.monotonic()
-    print(f"{now_utc()} origin={origin.id} to measure={len(todo)} target IPs={len(groups)}", flush=True)
-
-    def work(group):
-        for uid, url, attempt in group:
-            try:
-                m = measure_one(url, origin, pacer)
-            except Exception as e:  # noqa: BLE001
-                m = {"ts": now_utc(), **origin.describe(), "outcome": "tool_error", "detail": f"{type(e).__name__}: {e}"[:300]}
-            with lk:
-                c.execute("INSERT OR REPLACE INTO measures VALUES(?,?,?,?,?,?)",
-                          (uid, origin.id, attempt, m["ts"], m["outcome"], json.dumps(m, ensure_ascii=False)))
-                c.commit()
-                done[0] += 1
-                if done[0] % 50 == 0 or done[0] == len(todo):
-                    print(f"{now_utc()} {done[0]}/{len(todo)} ({done[0] / max(1, time.monotonic() - t0) * 3600:.0f}/h)", flush=True)
-
-    with ThreadPoolExecutor(parallel) as ex:
-        list(ex.map(work, sorted(groups.values(), key=len, reverse=True)))
+    scanner.run_measures(c, todo, origin, parallel, measure_one, normalise)
 
 
 def series(c: sqlite3.Connection, origin_id: str) -> dict[str, list[tuple[int, str, str, dict]]]:
-    out: dict[str, list] = defaultdict(list)
-    for uid, attempt, ts, outcome, data in c.execute(
-            "SELECT url_id, attempt, ts, outcome, data FROM measures WHERE origin=? ORDER BY url_id, attempt", (origin_id,)):
-        out[uid].append((attempt, ts, outcome, json.loads(data)))
-    return out
+    return scanner.series(c, origin_id)
 
 
 def final_outcome(s: list[tuple[int, str, str, dict]]) -> dict:
     """3-day rule on the attempts of one URL from one origin."""
-    first = s[0][2]
-    if not is_network_outcome(first):
-        return {"outcome": first, "confirmation": "", "ko_days": "", "data": s[0][3]}
-    r = conf.three_day([(ts, o) for _, ts, o, _ in s], is_network_outcome)
-    last = next(x for x in reversed(s) if x[2] == r["outcome"])
-    label = {conf.CONFIRMED: f"confirmed ({len(r['ko_days'])} days)",
-             conf.PROVISIONAL: f"{conf.PROVISIONAL} ({len(r['ko_days'])}/{conf.MIN_DAYS} days)",
-             conf.NOT_REPRODUCED: f"not_reproduced ({first} -> {r['outcome']})"}[r["status"]]
-    return {"outcome": r["outcome"], "confirmation": label, "ko_days": ",".join(r["ko_days"]), "data": last[3]}
+    return scanner.final_outcome(s, is_network_outcome)
 
 
 # --- commands ------------------------------------------------------------------------------------
