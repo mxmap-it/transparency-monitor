@@ -36,7 +36,7 @@ const work = join(tmpdir(), `vpa-residential-${night}`);
 mkdirSync(join(work, "shots"), { recursive: true });
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
-const ssh = (args, input) => execFileSync(args[0], args.slice(1), { input, timeout: 120000 });
+const ssh = (args, input) => execFileSync(args[0], args.slice(1), { input, timeout: 900000 }); // screenshots can take minutes
 
 // 1. signed case_list
 ssh(["scp", "-q", `${SERVER}:${REMOTE}/case_list.json`, `${SERVER}:${REMOTE}/case_list.sha256`, work]);
