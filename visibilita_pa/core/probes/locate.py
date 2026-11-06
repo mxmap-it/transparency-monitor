@@ -51,6 +51,10 @@ class _Analizzatore(HTMLParser):
                 self._chiudi()
         elif tag in ("img", "svg", "span", "i") and self._a is not None:
             self._a["attr"] += " " + " ".join(a.get(k, "") for k in ("alt", "title", "aria-label"))
+            if tag == "img" and a.get("src"):
+                # ancora con sola immagine: il nome del file è spesso l'unico indizio
+                # (es. <a href="..."><img src=".../amministrazione-trasparente.png"></a>)
+                self._a["attr"] += " " + re.sub(r"[-_]", " ", a["src"].rsplit("/", 1)[-1].rsplit(".", 1)[0])
 
     def handle_data(self, d):
         if self._a is not None:

@@ -78,6 +78,15 @@ def test_anomalie():
     assert "sources_disagree" in ix.anomalies("", [_sec("home_link", signals=["sources_disagree"])])
 
 
+def test_link_at_immagine():
+    # ancora con sola immagine: il nome file dell'img decide (caso consulentidellavoro.im.it, pilota)
+    from visibilita_pa.core.probes import locate
+    html = ('<h4>Amministrazione Trasparente</h4>'
+            '<a href="http://x.it/storico-articoli/389"><img src="/files/amministrazione-trasparente.png"></a>')
+    link = locate.link_at(html, "https://y.it/")
+    assert link and link["url"] == "http://x.it/storico-articoli/389"
+
+
 def test_entity_summary():
     r_ok = _sec("home_link") | {"indexability": {"Googlebot": "indexable"}}
     r_ko = _sec("anac_l190", host="x.it") | {"indexability": {"Googlebot": "blocked_robots_section", "Bingbot": "blocked_robots_section"}}

@@ -120,12 +120,21 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
     ladder+pw: client ladder on rejected sections (A3) and browser discovery fallback (route 3)."""
     home_url = e.get("home_url") or ""
     l190 = e.get("l190_url") or ""
+    if l190 and "://" not in l190:
+        l190 = "https://" + l190  # registri ANAC con URL senza schema (visti nel pilota)
     home_host = _host(home_url)
     resources: list[dict] = []
     home_r, at_link = {}, {}
     if home_url:
         with pacer(home_host):
             home_r = checks.curl(home_url, UA_BOT)
+        if access_outcome(home_r) == "dns_error" and ".gov.it" in home_host:
+            # scuole e unioni migrate d'ufficio da .gov.it a .edu.it (2018-19): dominio vecchio nel censimento
+            alt = home_url.replace(".gov.it", ".edu.it")
+            with pacer(_host(alt)):
+                r_alt = checks.curl(alt, UA_BOT)
+            if access_outcome(r_alt) == "ok_reachable":
+                home_url, home_host, home_r = alt, _host(alt), r_alt
         target = locate.rimando(home_r.get("_html") or "", home_r.get("finale") or home_url)
         if target and _host(target) and access_outcome(home_r) == "ok_reachable":
             with pacer(_host(target)):
