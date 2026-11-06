@@ -174,8 +174,10 @@ notturno) per i casi aperti, con screenshot alla chiusura (PROBING-METHOD).
 Solo sulle risorse che respingono il bot: **bot → curl con UA da browser → Chromium headless (Playwright)
 → Chrome reale** (undetected-chromedriver, finestra su Xvfb). La scala si ferma al primo client accettato
 e **chi passa dice che cosa blocca**: passa l'UA da browser = `blocked_waf_ua`; passa solo un browser vero
-= `blocked_challenge`; non passa nessuno con firme WAF = candidato `blocked_waf_ip` (si conferma da una
-seconda origine, PROBING-METHOD); 401/429/CAPTCHA a tutti = `login_required`/`rate_limited`/
+= `blocked_challenge`; non passa nessuno con firme WAF = candidato `blocked_waf_ip`: **il caso va in coda
+residenziale** — si riprova dal pc client su linea residenziale, con Chromium headless dotato delle
+funzionalità stealth/anti-rilevamento (decisione di Fabio, 6/11/2026); se da lì passa, è blocco
+datacenter (`datacenter_blocked` di PROBING-METHOD), se no è blocco per tutti; 401/429/CAPTCHA a tutti = `login_required`/`rate_limited`/
 `blocked_challenge`; errori di rete uguali per tutti non dipendono dal client (si sale di un solo gradino
 di browser, poi OONI e regola dei 3 giorni). Se un client onesto passa, la sezione è **viva** e il blocco
 è per client, registrato per identità. La via di discovery 3 usa il browser dove curl non trova il link

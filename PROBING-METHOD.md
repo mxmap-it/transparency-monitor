@@ -51,8 +51,8 @@ L'accesso parziale è una violazione (Fabio, 6/11): il dato pubblico deve essere
 
 - **Dove**: il computer desktop Windows da cui gira Claude desktop. Attività pianificata (R4.4).
 - **Quando**: solo di notte, finestra 01:00-06:00 ora locale, per non disturbare il lavoro di Fabio sul desktop. Fuori finestra il job si ferma e riprende la notte dopo. Server e Tor invece girano h24 (decisione di Fabio, 6/11).
-- **Browser**: Chromium headless di Playwright, **profilo dedicato e temporaneo** in una cartella del progetto, mai il profilo o i cookie del Chrome principale. Nessuna estensione, nessun login.
-- **Che cosa misura**: solo la lista di casi aperti preparata dal server (`case_list`), firmata con sha256 e scaricata dal repo dati. Nessuna esplorazione libera.
+- **Browser**: Chromium headless di Playwright **con le funzionalità stealth/anti-rilevamento attive** (decisione di Fabio, 6/11), **profilo dedicato e temporaneo** in una cartella del progetto, mai il profilo o i cookie del Chrome principale. Nessuna estensione, nessun login.
+- **Che cosa misura**: solo la lista di casi aperti preparata dal server (`case_list`), firmata con sha256 e scaricata dal repo dati. Nessuna esplorazione libera. **Nella lista entra ogni caso in cui anche Chromium headless è respinto dal server** (candidato `blocked_waf_ip` della scala di client, METODO at-map): se dal residenziale passa, è blocco datacenter; se no, blocco per tutti.
 - **Ritmo**: almeno 5 s fra richieste allo stesso host, come dalle altre origini.
 - **Rete**: la linea di casa di Fabio. Si registrano IP pubblico, ASN e operatore all'inizio di ogni notte (`origin_snapshot`).
 - **Restituzione**: i risultati tornano al server come file (`residential/<night>/…`), il server li unisce. Nessun servizio esposto sul desktop.
