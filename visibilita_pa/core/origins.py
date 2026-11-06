@@ -109,6 +109,22 @@ def exit_ip(origin: Origin, timeout: int = 30) -> dict:
         return {}
 
 
+def proxy_url(origin: Origin) -> str | None:
+    """Browser-usable proxy URL for an origin, or None for a direct origin.
+
+    Chromium takes `socks5://` (DNS goes through the proxy anyway) and ignores SOCKS credentials,
+    so the scheme is rewritten and credentials are dropped: a Tor origin through a browser rung
+    still exits via Tor but WITHOUT per-slot circuit isolation (recorded limit)."""
+    for i, a in enumerate(origin.curl_args):
+        if a == "--proxy":
+            url = origin.curl_args[i + 1].replace("socks5h://", "socks5://")
+            if "@" in url:
+                scheme, _, rest = url.partition("://")
+                url = f"{scheme}://{rest.rpartition('@')[2]}"
+            return url
+    return None
+
+
 def by_id(origin_id: str) -> Origin:
     if origin_id == "server":
         return SERVER

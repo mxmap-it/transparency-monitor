@@ -59,16 +59,24 @@ def normalize(client: str, r: dict) -> dict:
     return a
 
 
-def attempt(client: str, url: str, pw=None) -> dict:
-    """One rung, normalized. pw: Playwright handle for browser_headless (required there)."""
+def attempt(client: str, url: str, pw=None, origin=None) -> dict:
+    """One rung, normalized. pw: Playwright handle for browser_headless (required there).
+    origin: a core.origins.Origin; None = direct (server). curl rungs take origin.curl_args,
+    the headless rung takes origins.proxy_url(origin); browser_real ignores it (the real-Chrome
+    tier runs from the desktop, already on its own line — PROBING-METHOD §2)."""
+    curl_extra = tuple(getattr(origin, "curl_args", ()) or ())
     if client == "bot":
-        return normalize(client, checks.curl(url, UA_BOT))
+        return normalize(client, checks.curl(url, UA_BOT, extra_args=curl_extra))
     if client == "browser_ua":
-        return normalize(client, checks.curl(url, UA_BROWSER))
+        return normalize(client, checks.curl(url, UA_BROWSER, extra_args=curl_extra))
     if client == "browser_headless":
         if pw is None:
             return normalize(client, {"status": None, "errore": "playwright handle missing"})
-        return normalize(client, checks.browser_playwright(pw, url))
+        proxy = None
+        if origin is not None:
+            from visibilita_pa.core import origins as _origins
+            proxy = _origins.proxy_url(origin)
+        return normalize(client, checks.browser_playwright(pw, url, proxy=proxy))
     if client == "browser_real":
         try:
             return normalize(client, checks.browser_uc(url, UA_BOT.split(" ", 1)[-1]))
@@ -77,7 +85,8 @@ def attempt(client: str, url: str, pw=None) -> dict:
     raise ValueError(client)
 
 
-def run_ladder(url: str, pacer, pw=None, clients=LADDER[:3], first: dict | None = None) -> list[dict]:
+def run_ladder(url: str, pacer, pw=None, clients=LADDER[:3], first: dict | None = None,
+               origin=None) -> list[dict]:
     """Attempts in order until one is accepted. `first` is an already-normalized attempt for clients[0]
     (e.g. the bot fetch the caller already paid for); network errors do not escalate past one browser rung:
     the failure does not depend on the client."""
@@ -89,7 +98,7 @@ def run_ladder(url: str, pacer, pw=None, clients=LADDER[:3], first: dict | None 
         if attempts and attempts[-1]["kind"] == "network" and len(attempts) >= 2:
             break
         with pacer(host):
-            attempts.append(attempt(client, url, pw))
+            attempts.append(attempt(client, url, pw, origin=origin))
     return attempts
 
 

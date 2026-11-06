@@ -84,3 +84,29 @@ def test_summary_serializzabile():
     s = clients.summary([A("bot", 403), A("browser_ua")])
     json.dumps(s)
     assert s["active_block"] == "blocked_waf_ua" and s["clients"][0]["kind"] == "waf"
+
+
+def test_attempt_passes_origin(monkeypatch):
+    """attempt() carries origin.curl_args to curl and origins.proxy_url to the headless rung."""
+    from visibilita_pa.core import origins
+    from visibilita_pa.core.probes import checks
+    seen = {}
+    monkeypatch.setattr(checks, "curl", lambda url, ua, **kw: seen.setdefault("curl", kw) or {"status": 200, "titolo": "x", "byte": 50000})
+    monkeypatch.setattr(checks, "browser_playwright", lambda pw, url, **kw: seen.setdefault("pw", kw) or {"status": 200, "titolo": "x", "byte": 50000})
+    o = origins.residential("fabio")
+    clients.attempt("bot", "https://example.it/", origin=o)
+    assert seen["curl"]["extra_args"] == ("--proxy", "socks5h://127.0.0.1:1080")
+    clients.attempt("browser_headless", "https://example.it/", pw=object(), origin=o)
+    assert seen["pw"]["proxy"] == "socks5://127.0.0.1:1080"
+    # origin=None stays direct
+    seen.clear()
+    clients.attempt("bot", "https://example.it/")
+    assert seen["curl"]["extra_args"] == ()
+
+
+def test_proxy_url():
+    from visibilita_pa.core import origins
+    assert origins.proxy_url(origins.SERVER) is None
+    assert origins.proxy_url(origins.residential("fabio")) == "socks5://127.0.0.1:1080"
+    # Tor: scheme rewritten and slot credentials dropped (Chromium ignores SOCKS auth)
+    assert origins.proxy_url(origins.tor("7")) == "socks5://127.0.0.1:9050"
