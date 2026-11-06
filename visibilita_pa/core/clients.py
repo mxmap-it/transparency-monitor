@@ -1,0 +1,174 @@
+"""Client ladder (METODO «at-map-0.1» §blocchi attivi, PROBING-METHOD §3, ROADMAP-AT A3).
+
+One resource, one origin, clients in escalation until one is accepted:
+
+    bot            curl, UA_BOT (declared project crawler)
+    browser_ua     curl, UA_BROWSER (browser User-Agent string, same TCP/TLS fingerprint as curl)
+    browser_headless  Playwright Chromium headless (real browser engine, JS executed)
+    browser_real   system Chrome via undetected-chromedriver (only where installed; server: xvfb-run)
+
+The ladder stops at the first accepted answer: every extra step is only run on resources that reject the
+previous client, so the ordinary cost stays one request. The verdict (`classify`) reads the whole ladder:
+WHO gets through tells WHAT blocks — the User-Agent, the client engine (challenge), or the origin IP.
+Honest identities only (no Googlebot/AI impersonation), no CAPTCHA solved, no login, Pacer rhythm.
+"""
+from __future__ import annotations
+
+import re
+from urllib.parse import urlsplit
+
+from visibilita_pa.core.common import UA_BOT, UA_BROWSER
+from visibilita_pa.core.probes import checks
+
+LADDER = ("bot", "browser_ua", "browser_headless", "browser_real")
+
+# rejection kind of one attempt -> what the next rung can still change
+KINDS = ("ok", "network", "login", "rate", "captcha", "waf", "http_error")
+
+
+def kind(a: dict) -> str:
+    """Rejection kind of one normalized attempt (pure)."""
+    status, firme = a.get("status"), a.get("firme") or []
+    if a.get("errore") and not status:
+        return "network"
+    if status in (401, 407):
+        return "login"
+    if status in (429, 509):
+        return "rate"
+    if any("CAPTCHA" in f for f in firme):
+        return "captcha"
+    if firme or status == 403 or a.get("block_title"):
+        return "waf"
+    if (status or 0) >= 400:
+        return "http_error"
+    return "ok" if status else "network"
+
+
+def accepted(a: dict) -> bool:
+    return kind(a) == "ok" and checks.accettato(a) and not a.get("block_title")
+
+
+def normalize(client: str, r: dict) -> dict:
+    a = {"client": client, "status": r.get("status"), "firme": r.get("firme") or [],
+         "errore": (r.get("errore") or "")[:300], "titolo": r.get("titolo") or "",
+         "finale": r.get("finale") or "", "byte": r.get("byte") or 0,
+         "sha256_corpo": r.get("sha256_corpo") or "", "secondi": r.get("secondi"),
+         "block_title": checks.blocco_nel_titolo(r), "_html": r.get("_html", "")}
+    a["kind"] = kind(a)
+    a["accepted"] = accepted(a)
+    return a
+
+
+def attempt(client: str, url: str, pw=None) -> dict:
+    """One rung, normalized. pw: Playwright handle for browser_headless (required there)."""
+    if client == "bot":
+        return normalize(client, checks.curl(url, UA_BOT))
+    if client == "browser_ua":
+        return normalize(client, checks.curl(url, UA_BROWSER))
+    if client == "browser_headless":
+        if pw is None:
+            return normalize(client, {"status": None, "errore": "playwright handle missing"})
+        return normalize(client, checks.browser_playwright(pw, url))
+    if client == "browser_real":
+        try:
+            return normalize(client, checks.browser_uc(url, UA_BOT.split(" ", 1)[-1]))
+        except Exception as e:  # noqa: BLE001  (uc not installed / no display)
+            return normalize(client, {"status": None, "errore": f"{type(e).__name__}: {e}"[:300]})
+    raise ValueError(client)
+
+
+def run_ladder(url: str, pacer, pw=None, clients=LADDER[:3], first: dict | None = None) -> list[dict]:
+    """Attempts in order until one is accepted. `first` is an already-normalized attempt for clients[0]
+    (e.g. the bot fetch the caller already paid for); network errors do not escalate past one browser rung:
+    the failure does not depend on the client."""
+    host = urlsplit(url).hostname or ""
+    attempts: list[dict] = [first] if first else []
+    for client in clients[len(attempts):]:
+        if attempts and attempts[-1]["accepted"]:
+            break
+        if attempts and attempts[-1]["kind"] == "network" and len(attempts) >= 2:
+            break
+        with pacer(host):
+            attempts.append(attempt(client, url, pw))
+    return attempts
+
+
+def classify(attempts: list[dict]) -> str:
+    """Active-block verdict code (at-map-0.1 vocabulary) from a ladder; '' = no active block (pure).
+    The verdict is per origin: blocked_waf_ip stays a candidate until seen from a second origin."""
+    if not attempts:
+        return ""
+    ok_at = next((a["client"] for a in attempts if a["accepted"]), None)
+    if ok_at == attempts[0]["client"]:
+        return ""
+    if ok_at == "browser_ua":
+        return "blocked_waf_ua"
+    if ok_at in ("browser_headless", "browser_real"):
+        return "blocked_challenge"
+    kinds = {a["kind"] for a in attempts}
+    for k, v in (("captcha", "blocked_challenge"), ("login", "login_required"), ("rate", "rate_limited")):
+        if k in kinds:
+            return v
+    if kinds == {"network"}:
+        return "unreachable"
+    if "waf" in kinds:
+        return "blocked_waf_ip"
+    return "not_decidable"
+
+
+def summary(attempts: list[dict]) -> dict:
+    """Compact, serializable trace of the ladder for the resource document."""
+    return {"clients": [{k: a[k] for k in ("client", "status", "kind", "accepted", "firme", "titolo")}
+                        for a in attempts],
+            "accepted_by": next((a["client"] for a in attempts if a["accepted"]), ""),
+            "active_block": classify(attempts)}
+
+
+# --- discovery with the browser (route 3: rendered home, then internal search) ---------------------
+
+RX_AT = re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", re.I)
+
+
+SEARCH_FIELDS = ("input[type=search]", "input[name=q]", "input[name=s]", "input[name=search]",
+                 "input[name=cerca]", "input[name=ricerca]", "input[name*=search i]", "input[name*=cerca i]",
+                 "input[placeholder*=cerca i]", "input[aria-label*=cerca i]")
+
+
+def find_section_browser(pw, home_url: str, pacer) -> dict:
+    """When curl on the home yields no AT link: rendered DOM first (JS menus), then the site's own
+    search form queried with «amministrazione trasparente». Returns {url, via, note} or {}."""
+    from urllib.parse import urljoin
+
+    from visibilita_pa.core.probes import locate
+    host = urlsplit(home_url).hostname or ""
+    br = pw.chromium.launch(headless=True)
+    ctx = br.new_context(locale="it-IT")
+    ctx.set_default_timeout(45000)
+    try:
+        pg = ctx.new_page()
+        with pacer(host):
+            pg.goto(home_url, wait_until="domcontentloaded")
+        pg.wait_for_timeout(4000)
+        link = locate.link_at(pg.content(), pg.url)
+        if link:
+            return {"url": link["url"], "via": "home_link", "note": "rendered_dom"}
+        for sel in SEARCH_FIELDS:
+            loc = pg.locator(sel)
+            if loc.count() and loc.first.is_visible():
+                loc.first.fill("amministrazione trasparente")
+                with pacer(host):
+                    loc.first.press("Enter")
+                try:
+                    pg.wait_for_load_state("domcontentloaded", timeout=20000)
+                except Exception:  # noqa: BLE001
+                    pass
+                pg.wait_for_timeout(3000)
+                for m in re.finditer(r'href=["\']([^"\']+)["\']', pg.content()):
+                    if RX_AT.search(m.group(1)):
+                        return {"url": urljoin(pg.url, m.group(1)), "via": "internal_search", "note": sel}
+                break
+        return {}
+    except Exception:  # noqa: BLE001
+        return {}
+    finally:
+        br.close()

@@ -28,6 +28,7 @@ from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from visibilita_pa.core import clients  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BOT, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
@@ -107,8 +108,12 @@ def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
             "discovered_via": via, "first_seen": now_utc(), "last_seen": now_utc(), **extra}
 
 
-def map_entity(e: dict, pacer: Pacer, robots_cache: dict) -> dict:
-    """e: {entity_id, name, home_url, l190_url}. Returns the at_map 0.2 document for one entity."""
+LADDER_TRIGGERS = {"waf_blocked", "captcha", "login_required", "rate_limited", "http_4xx"}
+
+
+def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool = False) -> dict:
+    """e: {entity_id, name, home_url, l190_url}. Returns the at_map 0.2 document for one entity.
+    ladder+pw: client ladder on rejected sections (A3) and browser discovery fallback (route 3)."""
     home_url = e.get("home_url") or ""
     l190 = e.get("l190_url") or ""
     home_host = _host(home_url)
@@ -131,6 +136,10 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict) -> dict:
         candidates.append((at_link["url"], "home_link"))
     if l190 and locate.norm_url(l190) not in {locate.norm_url(u) for u, _ in candidates}:
         candidates.append((l190, "anac_l190"))
+    if ladder and pw is not None and not at_link and access_outcome(home_r) == "ok_reachable":
+        f = clients.find_section_browser(pw, home_r.get("finale") or home_url, pacer)
+        if f and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
+            candidates.append((f["url"], f["via"]))
     seen_final: set[str] = set()
     for url, via in candidates:
         with pacer(_host(url)):
@@ -140,22 +149,33 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict) -> dict:
             continue
         seen_final.add(locate.norm_url(final))
         acc = access_outcome(r)
+        act, lad = active_block(r), None
+        if ladder and (act or acc in LADDER_TRIGGERS):
+            attempts = clients.run_ladder(final, pacer, pw=pw, first=clients.normalize("bot", r))
+            lad = clients.summary(attempts)
+            if lad["active_block"] in ix.ACTIVE_BLOCKS:
+                act = lad["active_block"]
+            if lad["accepted_by"]:
+                acc = "ok_reachable"  # someone honest gets through: the section is live, the block is per client
         sec_host = _host(final)
         robots_home, sha_home = fetch_robots(pacer, home_host, robots_cache) if home_host else (None, "")
         robots_sec, sha_sec = (robots_home, sha_home) if sec_host == home_host else fetch_robots(pacer, sec_host, robots_cache)
         home_link_path = (urlsplit(at_link["url"]).path or "/") if at_link else "/"
+        ver_acc = "ok_reachable" if (lad and act in ix.ACTIVE_BLOCKS) else acc
         verdicts = ix.indexability(robots_home=robots_home, home_link_path=home_link_path,
                                    robots_section=robots_sec, section_path=urlsplit(final).path or "/",
-                                   noindex_markers=r.get("noindex") or [], active_block=active_block(r),
-                                   accessibility=acc, same_host=sec_host == home_host)
+                                   noindex_markers=r.get("noindex") or [], active_block=act,
+                                   accessibility=ver_acc, same_host=sec_host == home_host)
         via_final = "redirect" if _host(url) != sec_host else via
+        extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"]} if lad else {}
         resources.append(resource("at_section", final, via if via_final == "redirect" and via == "anac_l190" else via_final,
                                   home_host, accessibility=acc, indexability=verdicts,
                                   robots_home_sha256=sha_home, robots_section_sha256=sha_sec,
                                   page_sha256=r.get("sha256_corpo") or "",
-                                  evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
-                                            "method_version": METHOD, "title": r.get("titolo") or "",
-                                            "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts)}))
+                                  evidence={"origin_id": "server", "client": (lad or {}).get("accepted_by") or "bot",
+                                            "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
+                                            "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
+                                            **extra}))
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
             "anomalies": ix.anomalies(l190, resources), "resources": resources, "method_version": METHOD}
 
@@ -183,6 +203,19 @@ def cmd_build(a):
         todo = todo[:a.limit]
     pacer, robots_cache = Pacer(), {}
     lk = threading.Lock()
+    tl = threading.local()
+
+    def get_pw():
+        if not a.ladder:
+            return None
+        if not hasattr(tl, "pw"):
+            try:
+                from playwright.sync_api import sync_playwright
+                tl.pw = sync_playwright().start()
+            except Exception as exc:  # noqa: BLE001
+                print(f"{now_utc()} ladder off: playwright unavailable ({exc})", flush=True)
+                tl.pw = None
+        return tl.pw
     groups: dict[str, list] = defaultdict(list)
     for e in todo:
         groups[pacer.key_for(_host(e.get("home_url") or e.get("l190_url") or ""))].append(e)
@@ -192,7 +225,8 @@ def cmd_build(a):
     def work(group):
         for e in group:
             try:
-                m = map_entity(e, pacer, robots_cache)
+                pw = get_pw()
+                m = map_entity(e, pacer, robots_cache, pw=pw, ladder=a.ladder and pw is not None)
             except Exception as exc:  # noqa: BLE001
                 m = {"entity_id": e["entity_id"], "updated": now_utc(), "anomalies": [],
                      "resources": [], "error": f"{type(exc).__name__}: {exc}"[:300], "method_version": METHOD}
@@ -283,6 +317,8 @@ def main(argv=None) -> int:
     ap.add_argument("--pairs", default="")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--parallel", type=int, default=8)
+    ap.add_argument("--ladder", action="store_true",
+                    help="client ladder on rejected sections and browser discovery fallback (A3)")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "cross-pvl": cmd_cross_pvl, "export": cmd_export,
             "status": cmd_status}[a.command](a) or 0
