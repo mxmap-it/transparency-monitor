@@ -64,7 +64,7 @@ class FakePacer:
 
 def test_run_ladder(monkeypatch):
     seq = {"bot": A("bot", 403), "browser_ua": A("browser_ua", 403), "browser_headless": A("browser_headless")}
-    monkeypatch.setattr(clients, "attempt", lambda c, u, pw=None: seq[c])
+    monkeypatch.setattr(clients, "attempt", lambda c, u, pw=None, origin=None: seq[c])
     out = clients.run_ladder("https://x.it/at", FakePacer(), pw=object())
     assert [a["client"] for a in out] == ["bot", "browser_ua", "browser_headless"]
     assert clients.summary(out)["accepted_by"] == "browser_headless"
@@ -74,7 +74,7 @@ def test_run_ladder(monkeypatch):
     # errore di rete: un solo gradino browser in più, poi stop
     seq2 = {"bot": A("bot", None, errore="timeout"), "browser_ua": A("browser_ua", None, errore="timeout"),
             "browser_headless": A("browser_headless", None, errore="timeout")}
-    monkeypatch.setattr(clients, "attempt", lambda c, u, pw=None: seq2[c])
+    monkeypatch.setattr(clients, "attempt", lambda c, u, pw=None, origin=None: seq2[c])
     out = clients.run_ladder("https://x.it/at", FakePacer(), pw=object())
     assert len(out) == 2
 
