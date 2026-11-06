@@ -1,0 +1,29 @@
+{
+ "schema": "at_map/0.2",
+ "run": "smoke-2026-11-06",
+ "method_version": "at-map-0.1",
+ "generated": "2026-11-06T11:34:04Z",
+ "entities": 8,
+ "sections": 10,
+ "by_accessibility": {
+  "waf_blocked": 6,
+  "ok_reachable": 4
+ },
+ "by_via": {
+  "home_link": 5,
+  "anac_l190": 3,
+  "redirect": 2
+ },
+ "anomalies": {
+  "anac_l190_stale": 4
+ },
+ "engines": {
+  "engines_blocked": 8,
+  "engines_ok": 2
+ },
+ "googlebot": {
+  "blocked_waf_ua": 6,
+  "indexable": 2,
+  "blocked_robots_section": 2
+ }
+}
