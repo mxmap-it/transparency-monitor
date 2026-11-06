@@ -120,8 +120,10 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
     ladder+pw: client ladder on rejected sections (A3) and browser discovery fallback (route 3)."""
     home_url = e.get("home_url") or ""
     l190 = e.get("l190_url") or ""
+    defects: list[str] = []  # difformità tecnico-normative dell'ente (METODO at-map-0.2, per le PEC ad hoc)
     if l190 and "://" not in l190:
         l190 = "https://" + l190  # registri ANAC con URL senza schema (visti nel pilota)
+        defects.append("l190_url_without_scheme")
     home_host = _host(home_url)
     resources: list[dict] = []
     home_r, at_link = {}, {}
@@ -135,6 +137,7 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 r_alt = checks.curl(alt, UA_BOT)
             if access_outcome(r_alt) == "ok_reachable":
                 home_url, home_host, home_r = alt, _host(alt), r_alt
+                defects.append("ipa_site_outdated_gov_it")
         target = locate.rimando(home_r.get("_html") or "", home_r.get("finale") or home_url)
         if target and _host(target) and access_outcome(home_r) == "ok_reachable":
             with pacer(_host(target)):
@@ -197,8 +200,10 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                             "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
                                             "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
                                             **extra}))
+    anoms = ix.anomalies(l190, resources)
+    defects += [a for a in ("anac_l190_stale", "section_not_linked_from_home") if a in anoms]
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
-            "anomalies": ix.anomalies(l190, resources), "resources": resources,
+            "anomalies": anoms, "publication_defects": sorted(set(defects)), "resources": resources,
             "entity_summary": ix.entity_summary(resources), "entity_verdict": ix.entity_verdict(resources),
             "method_version": METHOD}
 

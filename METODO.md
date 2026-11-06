@@ -197,6 +197,36 @@ La scoperta e il profilo robots costano poco (2-4 richieste per host, robots.txt
 i blocchi attivi con la scala di client (browser) solo dove serve, poi le origini aggiuntive (Tor, desktop
 notturno) per i casi aperti, con screenshot alla chiusura (PROBING-METHOD).
 
+### Chi altro è bloccato? L'indicizzazione effettiva (domanda di Fabio, 6/11 sera)
+
+Quando un host respinge i nostri client datacenter, il blocco può colpire anche i motori e i crawler AI.
+Come lo capiamo, senza mai impersonare Googlebot (regola ferma):
+
+1. **Dichiarazioni**: robots.txt per identità (già nella catena) — ciò che l'ente *dichiara* di negare.
+2. **Comportamento verso gli automatismi onesti**: la scala di client per origine — ciò che il WAF *fa*.
+3. **Indicizzazione effettiva (nuova verifica)**: si interroga l'indice dei motori (`site:host` +
+   «amministrazione trasparente», da browser, come qualunque utente) e si registra se le pagine della
+   sezione **sono nell'indice**: se ci sono, Googlebot passa qualunque cosa faccia il WAF con noi; se
+   mancano e il sito è vivo, il blocco è efficace verso il motore. È la prova osservazionale che chiude
+   il cerchio: dichiarato (robots) → agito (WAF) → effetto (indice). Per i crawler AI un indice pubblico
+   non esiste: resta dichiarazioni + comportamento verso i client onesti, registrato come indicatore.
+
+### Difformità tecnico-normative dell'ente (per le PEC ad hoc, decisione di Fabio 6/11 sera)
+
+Ogni errore di rilevamento va interrogato: è anche un **errore dell'ente** nell'applicare la norma (link,
+termini, registri)? Questi si tipizzano in `publication_defects` sul documento dell'ente e alimenteranno
+PEC ad hoc (nessuna PEC parte ora: resta la regola «nessuna comunicazione a terzi» fino a decisione):
+
+| codice | difformità | fonte normativa toccata |
+|---|---|---|
+| `anac_l190_stale` | URL comunicato ad ANAC morto o superato | art. 1 c. 32 L. 190/2012 (comunicazione veritiera) |
+| `l190_url_without_scheme` | URL malformato nel registro ANAC (senza `https://`) | idem |
+| `ipa_site_outdated_gov_it` | sito in IndicePA sul dominio `.gov.it` dismesso | obbligo di aggiornamento IPA (CAD art. 6-ter) |
+| `ipa_site_wrong` | sito in IndicePA che non è il sito istituzionale (portale turistico, albo) | idem — rilevazione manuale per ora |
+| `section_not_linked_from_home` | sezione non raggiungibile dalla home | art. 9 c. 1 d.lgs. 33/2013 |
+| `at_link_image_only` | link AT come sola immagine senza testo/alt | art. 9 + accessibilità (L. 4/2004) — da automatizzare |
+| `datacenter_blocked` (access_scope) | accesso parziale: cittadino sì, client datacenter no | art. 9 (indicizzabilità effettiva a rischio) |
+
 ### Scala di client sui respinti (A3, 6/11/2026)
 
 Solo sulle risorse che respingono il bot: **bot → curl con UA da browser → Chromium headless (Playwright)
