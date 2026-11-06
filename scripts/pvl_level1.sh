@@ -6,7 +6,7 @@
 # Ends with lavoro/pvl-level1/RUN.finished when nothing is provisional any more.
 set -u
 cd "$(dirname "$0")/.."
-RUN="$1"; PARALLEL="${PARALLEL:-32}"
+RUN="$1"; PARALLEL="${PARALLEL:-128}"
 F="lavoro/pvl-level1/$RUN.finished"
 [ -f "$F" ] && exit 0
 mkdir -p log
