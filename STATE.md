@@ -1,6 +1,6 @@
 # STATE — punto di ripresa (visibilita-pa)
 
-**Ultimo aggiornamento:** 2026-11-05 (agente Claude, F0a chiusa)
+**Ultimo aggiornamento:** 2026-11-06 (agente Claude: bozza PROBING-METHOD.md probe-0.1, decisioni P1-P8 aperte; R3.4 attende anche questa revisione)
 
 ## Dove sono le cose
 - Repo privato: https://github.com/mxmap-it/visibilita-pa (clone locale `C:\Users\admin\Claude\visibilita-pa`).

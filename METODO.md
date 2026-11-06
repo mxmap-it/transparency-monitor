@@ -303,4 +303,5 @@ misura tutto.
 |---|---|---|
 | pvl-0.1 | 2026-11-06 | prima versione: regole R1-R8, riconciliazione con pvl_analisi |
 | pvl-L1-campione | 2026-11-05 | regola di campionamento per modello: almeno 1 URL per mese di copertura (decisione di Fabio), minimo 5, scelta per sha256 con seme, mai inferenze verso enti |
+| probe-0.1 (bozza) | 2026-11-06 | probing a matrice origine × client, residenziale notturno, screenshot di chiusura, OONI: vedi PROBING-METHOD.md; non ancora in vigore |
 | pvl-L1-0.1 | 2026-11-05 | livello 1 C2-C4: esiti e segnali, origini server/Tor, meta refresh, `origin_error`, regola dei 3 giorni, stabilità C4, comando `sample`; provato su 8 URL |
