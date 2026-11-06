@@ -107,3 +107,23 @@ def test_casi_della_prova_di_fumo():
     assert l1.meta_refresh_target(page | {"bytes": 50_000}, "https://a/") == ""
     # uscita Tor che non riesce a connettersi: errore dell'origine, non del sito
     assert l1.classify(U, r(curl_rc=97, status=None, error="Can't complete SOCKS5 connection"))["outcome"] == "origin_error"
+
+
+def test_ooni_decide_il_basso_livello():
+    from visibilita_pa.core import ooni
+    known = ooni.known_failures()
+    assert set(ooni.OUTCOME_BY_FAILURE) <= known                      # only OONI's own strings
+    assert set(ooni.OUTCOME_BY_FAILURE.values()) | {"network_other", "network_disagreement"} <= set(l1.OUTCOMES)
+    meas = lambda f, op, code=None: {"test_name": "urlgetter", "probe_asn": "AS12876", "test_keys": {
+        "failure": f, "failed_operation": op, "requests": [{"response": {"code": code}}] if code else []}}
+    k = l1.classify(U, r(curl_rc=28, status=None))
+    a = ooni.apply(k, ooni.summary(meas("connection_reset", "tls_handshake")), l1.NETWORK_OUTCOMES)
+    assert a["outcome"] == "connection_closed" and a["curl_outcome"] == "timeout"
+    assert a["ooni"]["ooni_failure"] == "connection_reset"            # verbatim
+    a = ooni.apply(k, ooni.summary(meas("weird_new_error", "connect")), l1.NETWORK_OUTCOMES)
+    assert a["outcome"] == "network_other" and a["ooni"]["ooni_failure"] == "weird_new_error"
+    a = ooni.apply(k, ooni.summary(meas(None, None, 200)), l1.NETWORK_OUTCOMES)
+    assert a["outcome"] == "network_disagreement" and l1.is_network_outcome(a["outcome"])
+    soft = l1.classify(U, r(title="Pagina non trovata"))
+    assert ooni.apply(soft, ooni.summary(meas(None, None, 200)), l1.NETWORK_OUTCOMES)["outcome"] == "soft_404"
+    assert ooni.apply(k, ooni.summary({"tool_error": "x"}), l1.NETWORK_OUTCOMES)["outcome"] == "timeout"

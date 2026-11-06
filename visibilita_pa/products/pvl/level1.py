@@ -34,12 +34,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from visibilita_pa.core import confirmation as conf  # noqa: E402
 from visibilita_pa.core import origins  # noqa: E402
+from visibilita_pa.core import ooni  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BROWSER, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes.basic import firme as waf_signatures  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id, url_model  # noqa: E402
 
-METHOD = "pvl-L1-0.1"
+METHOD = "pvl-L1-0.2"
 WORK = Path(os.environ.get("PVL_L1_WORK", ROOT / "lavoro" / "pvl-level1"))
 TIMEOUT, CONNECT_TIMEOUT = 45, 15
 MAX_BODY = 3_000_000
@@ -50,10 +51,12 @@ OUTCOMES = {
     "invalid_url": "C2", "login_required": "C2", "captcha": "C2",
     "dns_error": "C3", "connect_error": "C3", "timeout": "C3", "connection_closed": "C3", "tls_invalid": "C3",
     "http_5xx": "C3", "http_not_found": "C3", "http_4xx": "C3", "waf_blocked": "C3", "rate_limited": "C3",
-    "soft_404": "C3", "empty_page": "C3", "redirect_loop": "C3", "tool_error": "", "origin_error": "",
+    "soft_404": "C3", "empty_page": "C3", "redirect_loop": "C3", "network_other": "C3",
+    "network_disagreement": "", "tool_error": "", "origin_error": "",
 }
 # 3-day rule (METODO 1.3.0): outcomes that depend on the network or on the origin
-NETWORK_OUTCOMES = {"dns_error", "connect_error", "timeout", "connection_closed", "tls_invalid", "http_5xx", "rate_limited"}
+NETWORK_OUTCOMES = {"dns_error", "connect_error", "timeout", "connection_closed", "tls_invalid", "http_5xx", "rate_limited",
+                    "network_other", "network_disagreement"}
 
 RX_SOFT_404 = re.compile(r"\b(404|not found|pagina non trovata|pagina inesistente|non (è|e') (stata )?trovat[ao]|"
                          r"risorsa non (disponibile|trovata)|page not found|errore 404|nessun risultato|"
@@ -288,6 +291,15 @@ def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
         ra = str((r.get("headers") or {}).get("retry-after", ""))
         pacer.backoff(host, float(ra) if ra.isdigit() else 60.0)
     k = classify(url, r, r2)
+    if k["outcome"] != "ok_reachable" and origin.kind == "server" and ooni.available():
+        # every non-direct outcome: OONI measures DNS/TCP/TLS/HTTP and decides the low level (PROBING-METHOD §5).
+        # Tor: miniooni cannot use our SOCKS proxy (its own Tunnel=tor is not tested yet), so no OONI from Tor.
+        with pacer(host):
+            om = ooni.run(url)
+        s = ooni.summary(om)
+        if "ooni_tool_error" not in s:
+            s["ooni_measurement_sha256"] = ooni.store(om)
+        k = ooni.apply(k, s, NETWORK_OUTCOMES)
     for x in (r, r2):
         if x:
             x.pop("_text", None)
@@ -416,7 +428,8 @@ def cmd_recheck(a):
 
 EXPORT_FIELDS = ["url_id", "url", "model", "host", "reason", "origin_id", "outcome", "characteristic", "confirmation",
                  "ko_days", "detail", "signals", "status", "final_url", "redirects", "ip", "seconds", "bytes",
-                 "content_type", "body_sha256", "tls_content_readable", "stability", "ts", "method_version"]
+                 "content_type", "body_sha256", "tls_content_readable", "curl_outcome", "ooni_failure", "ooni_failed_operation",
+                 "ooni_http_status", "ooni_measurement_sha256", "stability", "ts", "method_version"]
 
 
 def cmd_export(a):
@@ -441,6 +454,9 @@ def cmd_export(a):
                    "ip": fe.get("ip", ""), "seconds": fe.get("seconds", ""), "bytes": fe.get("bytes", ""),
                    "content_type": fe.get("content_type", ""), "body_sha256": fe.get("body_sha256", ""),
                    "tls_content_readable": d.get("tls_content_readable", ""), "ts": d.get("ts", ""),
+                   "curl_outcome": d.get("curl_outcome", ""),
+                   **{x: (d.get("ooni") or {}).get(x) or "" for x in ("ooni_failure", "ooni_failed_operation",
+                                                                     "ooni_http_status", "ooni_measurement_sha256")},
                    "method_version": d.get("method_version", METHOD)}
             row["stability"] = ";".join(stability(prev.get((uid, origin_id)), row)) if a.previous else ""
             rows.append(row)
