@@ -110,3 +110,32 @@ def test_proxy_url():
     assert origins.proxy_url(origins.residential("fabio")) == "socks5://127.0.0.1:1080"
     # Tor: scheme rewritten and slot credentials dropped (Chromium ignores SOCKS auth)
     assert origins.proxy_url(origins.tor("7")) == "socks5://127.0.0.1:9050"
+
+
+def test_tls_kind_escalates_to_browser():
+    """TLS failures are client-dependent: the ladder must reach the headless rung, and a browser
+    pass after only-TLS rejections is NOT an active block but the tls_chain_incomplete defect."""
+    tls = A("bot", None, errore="curl: (60) SSL certificate problem: unable to get local issuer certificate")
+    assert tls["kind"] == "tls"
+    seq = {"bot": tls, "browser_ua": A("browser_ua", None, errore="SSL certificate problem"),
+           "browser_headless": A("browser_headless")}
+    import pytest  # noqa: F401
+    orig = clients.attempt
+    try:
+        clients.attempt = lambda c, u, pw=None, origin=None: seq[c]
+        out = clients.run_ladder("https://x.it/at", FakePacer(), pw=object())
+    finally:
+        clients.attempt = orig
+    assert [a["client"] for a in out] == ["bot", "browser_ua", "browser_headless"]
+    s = clients.summary(out)
+    assert s["accepted_by"] == "browser_headless"
+    assert s["active_block"] == ""            # no block: the chain is the entity's defect
+    assert s["tls_chain_incomplete"] is True
+    # nobody passes, only TLS/network: tls_error, not unreachable
+    seq2 = {k: A(k, None, errore="SSL connection timeout") for k in clients.LADDER[:3]}
+    try:
+        clients.attempt = lambda c, u, pw=None, origin=None: seq2[c]
+        out2 = clients.run_ladder("https://x.it/at", FakePacer(), pw=object())
+    finally:
+        clients.attempt = orig
+    assert clients.classify(out2) == "tls_error"

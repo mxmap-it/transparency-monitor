@@ -23,14 +23,18 @@ from visibilita_pa.core.probes import checks
 LADDER = ("bot", "browser_ua", "browser_headless", "browser_real")
 
 # rejection kind of one attempt -> what the next rung can still change
-KINDS = ("ok", "network", "login", "rate", "captcha", "waf", "http_error")
+KINDS = ("ok", "network", "tls", "login", "rate", "captcha", "waf", "http_error")
+
+RX_TLS_ERROR = re.compile(r"SSL|TLS|certificat", re.I)
 
 
 def kind(a: dict) -> str:
     """Rejection kind of one normalized attempt (pure)."""
     status, firme = a.get("status"), a.get("firme") or []
     if a.get("errore") and not status:
-        return "network"
+        # TLS failures are CLIENT-dependent (curl does not chase an incomplete chain via AIA,
+        # a browser does), so they escalate to the browser rung instead of stopping as network
+        return "tls" if RX_TLS_ERROR.search(a["errore"]) else "network"
     if status in (401, 407):
         return "login"
     if status in (429, 509):
@@ -113,6 +117,10 @@ def classify(attempts: list[dict]) -> str:
     if ok_at == "browser_ua":
         return "blocked_waf_ua"
     if ok_at in ("browser_headless", "browser_real"):
+        # only-TLS rejections before the browser: no active block — the entity's chain is
+        # incomplete (publication defect tls_chain_incomplete), the browser repairs it via AIA
+        if all(a["kind"] == "tls" for a in attempts if not a["accepted"]):
+            return ""
         return "blocked_challenge"
     kinds = {a["kind"] for a in attempts}
     for k, v in (("captcha", "blocked_challenge"), ("login", "login_required"), ("rate", "rate_limited")):
@@ -120,6 +128,8 @@ def classify(attempts: list[dict]) -> str:
             return v
     if kinds == {"network"}:
         return "unreachable"
+    if kinds <= {"tls", "network"}:
+        return "tls_error"
     if "waf" in kinds:
         return "blocked_waf_ip"
     return "not_decidable"
@@ -130,7 +140,9 @@ def summary(attempts: list[dict]) -> dict:
     return {"clients": [{k: a[k] for k in ("client", "status", "kind", "accepted", "firme", "titolo")}
                         for a in attempts],
             "accepted_by": next((a["client"] for a in attempts if a["accepted"]), ""),
-            "active_block": classify(attempts)}
+            "active_block": classify(attempts),
+            "tls_chain_incomplete": any(a["kind"] == "tls" for a in attempts)
+                                    and any(a["accepted"] for a in attempts)}
 
 
 # --- discovery with the browser (route 3: rendered home, then internal search) ---------------------
