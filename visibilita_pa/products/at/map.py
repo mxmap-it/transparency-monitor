@@ -1,0 +1,292 @@
+"""AT map + static indexability profile (METODO «at-map-0.1», ROADMAP-AT A1).
+
+    python -m visibilita_pa.products.at.map build    --run R --entities F.json [--limit N] [--parallel 8]
+    python -m visibilita_pa.products.at.map cross-pvl --run R --pairs F.csv          # entity_id,url from PVL links
+    python -m visibilita_pa.products.at.map export   --run R
+    python -m visibilita_pa.products.at.map status   --run R
+
+For every entity: home page, AT link from the home (locate), L.190 URL, robots.txt of BOTH hosts
+(institutional and section), meta/X-Robots-Tag, per-identity indexability verdicts (indexability.py),
+anomaly conditions. Discovery routes 1, 2 and 5 of the method; route 3 (internal_search) arrives with the
+client ladder (A3), route 4 (pvl_link) with `cross-pvl` from pairs prepared out of the PVL runs.
+Costs per entity: 3-5 requests. Same discipline as every scan: one Pacer, >= 5 s per IP, UA_BOT, no login,
+no CAPTCHA. State: SQLite in lavoro/at-map/<run>.sqlite, restartable; one JSON per entity (at_map 0.2).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import sys
+import threading
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from visibilita_pa.core.common import ROOT, UA_BOT, now_utc  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.core.probes import checks  # noqa: E402
+from visibilita_pa.core.probes import locate  # noqa: E402
+from visibilita_pa.products.at import indexability as ix  # noqa: E402
+
+METHOD = "at-map-0.1"
+WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
+CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
+CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
+
+
+def _host(u: str) -> str:
+    return (urlsplit(u or "").hostname or "").lower()
+
+
+def access_outcome(r: dict) -> str:
+    """Accessibility of one fetched resource, level1-style vocabulary (unified for real in A4)."""
+    if not r or r.get("errore") == "curl non installato":
+        return "tool_error"
+    rc, status = r.get("codice_curl") or 0, r.get("status")
+    if rc in CURL_DNS:
+        return "dns_error"
+    if rc in CURL_CONNECT:
+        return "connect_error"
+    if rc in CURL_TIMEOUT or (rc == 0 and not status and "timeout" in (r.get("errore") or "")):
+        return "timeout"
+    if rc in CURL_TLS:
+        return "tls_invalid"
+    if rc:
+        return "connection_closed"
+    if not status:
+        return "timeout"
+    if status == 429 or status == 509:
+        return "rate_limited"
+    if status in (401, 407):
+        return "login_required"
+    if status == 403 or (r.get("firme") and any("CAPTCHA" not in f for f in r["firme"]) and status >= 400):
+        return "waf_blocked"
+    if any("CAPTCHA" in f for f in (r.get("firme") or [])):
+        return "captcha"
+    if status >= 500:
+        return "http_5xx"
+    if status == 404 or status == 410:
+        return "http_not_found"
+    if status >= 400:
+        return "http_4xx"
+    return "ok_reachable"
+
+
+def active_block(r: dict) -> str:
+    firme = r.get("firme") or []
+    if any("CAPTCHA" in f or "challenge" in f.lower() for f in firme):
+        return "blocked_challenge"
+    if firme:
+        return "blocked_waf_ua"
+    return ""
+
+
+def fetch_robots(pacer: Pacer, host: str, cache: dict) -> tuple[str | None, str]:
+    """(text or None, sha256). Cached per host. 404/no-answer -> None (RFC 9309: nothing denied)."""
+    if host in cache:
+        return cache[host]
+    with pacer(host):
+        r = checks.curl(f"https://{host}/robots.txt", UA_BOT)
+    text = r.get("_html") if (r.get("status") == 200 and "text" in (r.get("intest", {}).get("content-type") or "text")) else None
+    sha = hashlib.sha256(text.encode()).hexdigest() if text else ""
+    cache[host] = (text, sha)
+    return cache[host]
+
+
+def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
+    h = _host(url)
+    rel = "same_domain" if h == home_host else ("subdomain" if h.endswith("." + ".".join(home_host.split(".")[-2:])) else "third_party")
+    rid = hashlib.sha256(f"{kind}|{url}".encode()).hexdigest()[:16]
+    return {"resource_id": rid, "kind": kind, "host": h, "url": url, "relation": rel if home_host else "",
+            "discovered_via": via, "first_seen": now_utc(), "last_seen": now_utc(), **extra}
+
+
+def map_entity(e: dict, pacer: Pacer, robots_cache: dict) -> dict:
+    """e: {entity_id, name, home_url, l190_url}. Returns the at_map 0.2 document for one entity."""
+    home_url = e.get("home_url") or ""
+    l190 = e.get("l190_url") or ""
+    home_host = _host(home_url)
+    resources: list[dict] = []
+    home_r, at_link = {}, {}
+    if home_url:
+        with pacer(home_host):
+            home_r = checks.curl(home_url, UA_BOT)
+        target = locate.rimando(home_r.get("_html") or "", home_r.get("finale") or home_url)
+        if target and _host(target) and access_outcome(home_r) == "ok_reachable":
+            with pacer(_host(target)):
+                home_r = checks.curl(target, UA_BOT)
+            home_host = _host(home_r.get("finale") or target)
+        resources.append(resource("institutional_site", home_url, "manual", home_host,
+                                  accessibility=access_outcome(home_r)))
+        at_link = locate.link_at(home_r.get("_html") or "", home_r.get("finale") or home_url)
+    # candidate AT sections: home link + L.190 (deduplicated by final URL later)
+    candidates: list[tuple[str, str]] = []
+    if at_link:
+        candidates.append((at_link["url"], "home_link"))
+    if l190 and locate.norm_url(l190) not in {locate.norm_url(u) for u, _ in candidates}:
+        candidates.append((l190, "anac_l190"))
+    seen_final: set[str] = set()
+    for url, via in candidates:
+        with pacer(_host(url)):
+            r = checks.curl(url, UA_BOT)
+        final = r.get("finale") or url
+        if locate.norm_url(final) in seen_final:
+            continue
+        seen_final.add(locate.norm_url(final))
+        acc = access_outcome(r)
+        sec_host = _host(final)
+        robots_home, sha_home = fetch_robots(pacer, home_host, robots_cache) if home_host else (None, "")
+        robots_sec, sha_sec = (robots_home, sha_home) if sec_host == home_host else fetch_robots(pacer, sec_host, robots_cache)
+        home_link_path = (urlsplit(at_link["url"]).path or "/") if at_link else "/"
+        verdicts = ix.indexability(robots_home=robots_home, home_link_path=home_link_path,
+                                   robots_section=robots_sec, section_path=urlsplit(final).path or "/",
+                                   noindex_markers=r.get("noindex") or [], active_block=active_block(r),
+                                   accessibility=acc, same_host=sec_host == home_host)
+        via_final = "redirect" if _host(url) != sec_host else via
+        resources.append(resource("at_section", final, via if via_final == "redirect" and via == "anac_l190" else via_final,
+                                  home_host, accessibility=acc, indexability=verdicts,
+                                  robots_home_sha256=sha_home, robots_section_sha256=sha_sec,
+                                  page_sha256=r.get("sha256_corpo") or "",
+                                  evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
+                                            "method_version": METHOD, "title": r.get("titolo") or "",
+                                            "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts)}))
+    return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
+            "anomalies": ix.anomalies(l190, resources), "resources": resources, "method_version": METHOD}
+
+
+# --- state and commands ---------------------------------------------------------------------------
+
+def db(run: str):
+    import sqlite3
+    WORK.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(WORK / f"{run}.sqlite", timeout=60, check_same_thread=False)
+    c.executescript("""CREATE TABLE IF NOT EXISTS entities(entity_id TEXT PRIMARY KEY, data TEXT);
+      CREATE TABLE IF NOT EXISTS maps(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT);""")
+    return c
+
+
+def cmd_build(a):
+    c = db(a.run)
+    ents = json.loads(Path(a.entities).read_text(encoding="utf-8")) if a.entities else []
+    for e in ents:
+        c.execute("INSERT OR IGNORE INTO entities VALUES(?,?)", (e["entity_id"], json.dumps(e, ensure_ascii=False)))
+    c.commit()
+    done = {x for (x,) in c.execute("SELECT entity_id FROM maps")}
+    todo = [json.loads(d) for eid, d in c.execute("SELECT entity_id, data FROM entities") if eid not in done]
+    if a.limit:
+        todo = todo[:a.limit]
+    pacer, robots_cache = Pacer(), {}
+    lk = threading.Lock()
+    groups: dict[str, list] = defaultdict(list)
+    for e in todo:
+        groups[pacer.key_for(_host(e.get("home_url") or e.get("l190_url") or ""))].append(e)
+    print(f"{now_utc()} build run={a.run} entities={len(todo)} ip_groups={len(groups)}", flush=True)
+    done_n = [0]
+
+    def work(group):
+        for e in group:
+            try:
+                m = map_entity(e, pacer, robots_cache)
+            except Exception as exc:  # noqa: BLE001
+                m = {"entity_id": e["entity_id"], "updated": now_utc(), "anomalies": [],
+                     "resources": [], "error": f"{type(exc).__name__}: {exc}"[:300], "method_version": METHOD}
+            with lk:
+                c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (m["entity_id"], m["updated"],
+                                                                        json.dumps(m, ensure_ascii=False)))
+                c.commit()
+                done_n[0] += 1
+                if done_n[0] % 25 == 0 or done_n[0] == len(todo):
+                    print(f"{now_utc()} {done_n[0]}/{len(todo)}", flush=True)
+
+    with ThreadPoolExecutor(a.parallel) as ex:
+        list(ex.map(work, sorted(groups.values(), key=len, reverse=True)))
+
+
+def cmd_cross_pvl(a):
+    """pairs CSV: entity_id,url — PVL document links of the entity that answer like an AT section."""
+    c = db(a.run)
+    import re as _re
+    rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
+    pacer, robots_cache, added = Pacer(), {}, 0
+    with open(a.pairs, encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            eid, url = row["entity_id"], row["url"]
+            if not rx.search(url):
+                continue
+            cur = c.execute("SELECT data FROM maps WHERE entity_id=?", (eid,)).fetchone()
+            m = json.loads(cur[0]) if cur else {"entity_id": eid, "updated": now_utc(), "anomalies": [], "resources": [],
+                                                "method_version": METHOD}
+            if any(locate.norm_url(r.get("url", "")) == locate.norm_url(url) for r in m["resources"]):
+                continue
+            with pacer(_host(url)):
+                r = checks.curl(url, UA_BOT)
+            if access_outcome(r) != "ok_reachable" or not rx.search((r.get("titolo") or "") + (r.get("finale") or "")):
+                continue
+            sec_host = _host(r.get("finale") or url)
+            robots_sec, sha_sec = fetch_robots(pacer, sec_host, robots_cache)
+            verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_sec,
+                                       section_path=urlsplit(r.get("finale") or url).path or "/",
+                                       noindex_markers=r.get("noindex") or [], active_block=active_block(r),
+                                       accessibility="ok_reachable", same_host=True)
+            m["resources"].append(resource("at_section", r.get("finale") or url, "pvl_link", "",
+                                           accessibility="ok_reachable", indexability=verdicts,
+                                           robots_section_sha256=sha_sec, page_sha256=r.get("sha256_corpo") or "",
+                                           evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
+                                                     "method_version": METHOD, "engines_blocked": ix.engines_blocked(verdicts)}))
+            m["anomalies"] = ix.anomalies("", m["resources"])
+            m["updated"] = now_utc()
+            c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (eid, m["updated"], json.dumps(m, ensure_ascii=False)))
+            c.commit()
+            added += 1
+    print(f"{now_utc()} cross-pvl: added {added} sections")
+
+
+def cmd_export(a):
+    c = db(a.run)
+    dest = WORK / a.run
+    dest.mkdir(parents=True, exist_ok=True)
+    maps = [json.loads(d) for (d,) in c.execute("SELECT data FROM maps ORDER BY entity_id")]
+    with (dest / "at-map.jsonl").open("w", encoding="utf-8") as f:
+        for m in maps:
+            f.write(json.dumps(m, ensure_ascii=False, sort_keys=True) + "\n")
+    sections = [r for m in maps for r in m["resources"] if r["kind"] == "at_section"]
+    eng = Counter(v for r in sections for v in (r.get("evidence", {}).get("engines_blocked") and
+                                                ["engines_blocked"] or ["engines_ok"]))
+    summary = {"schema": "at_map/0.2", "run": a.run, "method_version": METHOD, "generated": now_utc(),
+               "entities": len(maps), "sections": len(sections),
+               "by_accessibility": dict(Counter(r.get("accessibility", "") for r in sections).most_common()),
+               "by_via": dict(Counter(r.get("discovered_via", "") for r in sections).most_common()),
+               "anomalies": dict(Counter(x for m in maps for x in m.get("anomalies", [])).most_common()),
+               "engines": dict(eng),
+               "googlebot": dict(Counter((r.get("indexability") or {}).get("Googlebot", "") for r in sections).most_common())}
+    (dest / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(summary, indent=1, ensure_ascii=False))
+
+
+def cmd_status(a):
+    c = db(a.run)
+    print(json.dumps({"entities": c.execute("SELECT count(*) FROM entities").fetchone()[0],
+                      "mapped": c.execute("SELECT count(*) FROM maps").fetchone()[0]}))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["build", "cross-pvl", "export", "status"])
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--entities", default="")
+    ap.add_argument("--pairs", default="")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--parallel", type=int, default=8)
+    a = ap.parse_args(argv)
+    return {"build": cmd_build, "cross-pvl": cmd_cross_pvl, "export": cmd_export,
+            "status": cmd_status}[a.command](a) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,92 @@
+"""Test senza rete del metodo at-map-0.1: verdetti di indicizzabilità (catena), anomalie, accessibilità."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from visibilita_pa.products.at import indexability as ix  # noqa: E402
+from visibilita_pa.products.at import map as atmap  # noqa: E402
+
+ROBOTS_OPEN = "User-agent: *\nDisallow:\n"
+ROBOTS_DENY_ALL = "User-agent: *\nDisallow: /\n"
+ROBOTS_DENY_GOOGLE_AT = "User-agent: Googlebot\nDisallow: /amministrazione-trasparente\n"
+ROBOTS_DENY_AI = "User-agent: GPTBot\nDisallow: /\nUser-agent: ClaudeBot\nDisallow: /\n"
+
+K = dict(robots_home=ROBOTS_OPEN, home_link_path="/amministrazione-trasparente",
+         robots_section=ROBOTS_OPEN, section_path="/", noindex_markers=[], active_block="",
+         accessibility="ok_reachable", same_host=False)
+
+
+def test_catena_robots():
+    v = ix.indexability(**K)
+    assert v["Googlebot"] == "indexable" and v["tutti (*)"] == "indexable"
+    # la home nega ai motori il percorso del link: la sezione esterna aperta non basta
+    v = ix.indexability(**K | {"robots_home": ROBOTS_DENY_GOOGLE_AT})
+    assert v["Googlebot"] == "blocked_robots_home" and v["Bingbot"] == "indexable"
+    # l'host della sezione nega a tutti
+    v = ix.indexability(**K | {"robots_section": ROBOTS_DENY_ALL})
+    assert v["Googlebot"] == "blocked_robots_section" and v["curl"] == "blocked_robots_section"
+    # stesso host: il robots della home non si valuta due volte
+    v = ix.indexability(**K | {"robots_home": ROBOTS_DENY_GOOGLE_AT, "same_host": True,
+                               "section_path": "/altra-pagina"})
+    assert v["Googlebot"] == "indexable"
+    # robots mancanti (None): niente è negato (RFC 9309)
+    v = ix.indexability(**K | {"robots_home": None, "robots_section": None})
+    assert set(v.values()) == {"indexable"}
+
+
+def test_identita_ai_e_motori():
+    v = ix.indexability(**K | {"robots_section": ROBOTS_DENY_AI})
+    assert v["GPTBot"] == "blocked_robots_section" and v["ClaudeBot"] == "blocked_robots_section"
+    assert v["Googlebot"] == "indexable"
+    assert ix.engines_blocked(v) == []                       # i crawler AI non sono violazione art. 9
+    v2 = ix.indexability(**K | {"robots_section": ROBOTS_DENY_ALL})
+    assert ix.engines_blocked(v2) == ["Bingbot", "Googlebot", "tutti (*)"]
+
+
+def test_noindex_blocchi_attivi_e_rete():
+    assert ix.indexability(**K | {"noindex_markers": ["X-Robots-Tag: noindex"]})["Googlebot"] == "blocked_noindex"
+    assert ix.indexability(**K | {"active_block": "blocked_waf_ua"})["Googlebot"] == "blocked_waf_ua"
+    assert ix.indexability(**K | {"accessibility": "timeout"})["Googlebot"] == "unreachable"
+    assert ix.indexability(**K | {"accessibility": "tls_invalid"})["Googlebot"] == "tls_invalid"
+    assert ix.indexability(**K | {"accessibility": "http_not_found"})["Googlebot"] == "not_decidable"
+    # ordine: la rete vince sul robots (non si può dire «bloccata» di una pagina che non risponde)
+    assert ix.indexability(**K | {"accessibility": "timeout", "robots_section": ROBOTS_DENY_ALL})["Googlebot"] == "unreachable"
+
+
+def test_vocabolario_verdetti():
+    assert set(ix.ACCESS_TO_VERDICT.values()) <= set(ix.VERDICTS)
+    assert ix.ACTIVE_BLOCKS <= set(ix.VERDICTS)
+
+
+def _sec(via, host="at.example.it", acc="ok_reachable", signals=None):
+    return {"kind": "at_section", "host": host, "discovered_via": via, "accessibility": acc,
+            "signals": signals or []}
+
+
+def test_anomalie():
+    assert ix.anomalies("", [_sec("home_link")]) == []
+    # L.190 indicato ma nessuna sezione viva scoperta da lì
+    assert "anac_l190_stale" in ix.anomalies("https://x.it/at", [_sec("home_link")])
+    assert ix.anomalies("https://x.it/at", [_sec("anac_l190")]) == []
+    # sezione trovata solo dai link PVL
+    a = ix.anomalies("", [_sec("pvl_link")])
+    assert "section_not_linked_from_home" in a
+    # più sezioni vive su host diversi
+    a = ix.anomalies("", [_sec("home_link"), _sec("pvl_link", host="trasparenza-pa.net")])
+    assert "multiple_sections" in a
+    assert "sources_disagree" in ix.anomalies("", [_sec("home_link", signals=["sources_disagree"])])
+
+
+def test_access_outcome():
+    assert atmap.access_outcome({"codice_curl": 6, "status": None}) == "dns_error"
+    assert atmap.access_outcome({"codice_curl": 28, "status": None}) == "timeout"
+    assert atmap.access_outcome({"codice_curl": 60, "status": None}) == "tls_invalid"
+    assert atmap.access_outcome({"codice_curl": 0, "status": 200, "firme": []}) == "ok_reachable"
+    assert atmap.access_outcome({"codice_curl": 0, "status": 429}) == "rate_limited"
+    assert atmap.access_outcome({"codice_curl": 0, "status": 403, "firme": ["Cloudflare"]}) == "waf_blocked"
+    assert atmap.access_outcome({"codice_curl": 0, "status": 503}) == "http_5xx"
+    assert atmap.access_outcome({"codice_curl": 0, "status": 404}) == "http_not_found"
+    assert atmap.active_block({"firme": ["CAPTCHA"]}) == "blocked_challenge"
+    assert atmap.active_block({"firme": ["Cloudflare"]}) == "blocked_waf_ua"
+    assert atmap.active_block({"firme": []}) == ""
