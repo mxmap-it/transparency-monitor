@@ -85,6 +85,24 @@ def engines_blocked(verdicts: dict[str, str]) -> list[str]:
     return sorted(i for i in MOTORI if verdicts.get(i) and verdicts[i] != "indexable")
 
 
+def entity_summary(resources: list[dict]) -> dict:
+    """Descriptive per-entity aggregate (A2). No legal verdict here: whether one indexable live section
+    is enough, or every live section must be indexable, is Fabio's call (open decision, ROADMAP-AT A5)."""
+    sections = [r for r in resources if r.get("kind") == "at_section"]
+    live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
+    def gb(r):
+        return (r.get("indexability") or {}).get("Googlebot", "")
+    return {"sections": len(sections), "live": len(live),
+            "indexable_live": sum(1 for r in live if gb(r) == "indexable"),
+            "engines_blocked_live": sum(1 for r in live if ix_blocked(r)),
+            "worst_googlebot": next((gb(r) for r in live if gb(r) != "indexable"), "indexable" if live else ""),
+            "any_indexable": any(gb(r) == "indexable" for r in live)}
+
+
+def ix_blocked(r: dict) -> bool:
+    return bool(engines_blocked(r.get("indexability") or {}))
+
+
 def anomalies(l190_url: str, resources: list[dict]) -> list[str]:
     """Entity-level anomaly conditions (METODO at-map-0.1). resources: at_map 0.2 resource dicts."""
     out = []

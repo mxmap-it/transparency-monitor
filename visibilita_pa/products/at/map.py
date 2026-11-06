@@ -178,7 +178,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                             "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
                                             **extra}))
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
-            "anomalies": ix.anomalies(l190, resources), "resources": resources, "method_version": METHOD}
+            "anomalies": ix.anomalies(l190, resources), "resources": resources,
+            "entity_summary": ix.entity_summary(resources), "method_version": METHOD}
 
 
 # --- state and commands ---------------------------------------------------------------------------
@@ -302,7 +303,10 @@ def cmd_export(a):
                "by_via": dict(Counter(r.get("discovered_via", "") for r in sections).most_common()),
                "anomalies": dict(Counter(x for m in maps for x in m.get("anomalies", [])).most_common()),
                "engines": dict(eng),
-               "googlebot": dict(Counter((r.get("indexability") or {}).get("Googlebot", "") for r in sections).most_common())}
+               "googlebot": dict(Counter((r.get("indexability") or {}).get("Googlebot", "") for r in sections).most_common()),
+               "entities_worst_googlebot": dict(Counter(
+                   (m.get("entity_summary") or ix.entity_summary(m["resources"])).get("worst_googlebot", "")
+                   for m in maps).most_common())}
     (dest / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 

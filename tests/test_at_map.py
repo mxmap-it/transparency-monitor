@@ -78,6 +78,18 @@ def test_anomalie():
     assert "sources_disagree" in ix.anomalies("", [_sec("home_link", signals=["sources_disagree"])])
 
 
+def test_entity_summary():
+    r_ok = _sec("home_link") | {"indexability": {"Googlebot": "indexable"}}
+    r_ko = _sec("anac_l190", host="x.it") | {"indexability": {"Googlebot": "blocked_robots_section", "Bingbot": "blocked_robots_section"}}
+    s = ix.entity_summary([r_ok, r_ko])
+    assert s == {"sections": 2, "live": 2, "indexable_live": 1, "engines_blocked_live": 1,
+                 "worst_googlebot": "blocked_robots_section", "any_indexable": True}
+    assert ix.entity_summary([])["worst_googlebot"] == ""
+    dead = _sec("home_link", acc="timeout") | {"indexability": {"Googlebot": "unreachable"}}
+    assert ix.entity_summary([dead]) == {"sections": 1, "live": 0, "indexable_live": 0,
+                                         "engines_blocked_live": 0, "worst_googlebot": "", "any_indexable": False}
+
+
 def test_access_outcome():
     assert atmap.access_outcome({"codice_curl": 6, "status": None}) == "dns_error"
     assert atmap.access_outcome({"codice_curl": 28, "status": None}) == "timeout"
