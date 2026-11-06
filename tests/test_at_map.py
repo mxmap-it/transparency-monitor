@@ -90,6 +90,23 @@ def test_entity_summary():
                                          "engines_blocked_live": 0, "worst_googlebot": "", "any_indexable": False}
 
 
+def test_role_e_entity_verdict():
+    prim = _sec("home_link") | {"indexability": {"Googlebot": "indexable", "tutti (*)": "indexable"}, "resource_id": "a", "url": "https://x.it/at"}
+    sec_ko = _sec("pvl_link", host="trasparenza-pa.net") | {"indexability": {"Googlebot": "indexable", "tutti (*)": "blocked_robots_section"},
+                                                            "resource_id": "b", "url": "https://trasparenza-pa.net/e"}
+    assert ix.role(prim) == "primary" and ix.role(_sec("redirect")) == "primary"
+    assert ix.role(sec_ko) == "secondary" and ix.role(_sec("anac_l190")) == "secondary"
+    # regola di Fabio: UNA sezione viva bloccata ai motori = violazione, anche se la primaria è a posto
+    v = ix.entity_verdict([prim, sec_ko])
+    assert v["verdict"] == "violation_art9"
+    assert v["blocked_sections"] == [{"resource_id": "b", "url": "https://trasparenza-pa.net/e", "role": "secondary",
+                                      "discovered_via": "pvl_link", "engines_blocked": ["tutti (*)"], "googlebot": "indexable"}]
+    assert ix.entity_verdict([prim])["verdict"] == "compliant_art9"
+    assert ix.entity_verdict([_sec("home_link", acc="timeout")])["verdict"] == "no_live_section"
+    assert ix.entity_verdict([])["verdict"] == "no_section_found"
+    assert set(ix.ENTITY_VERDICTS) == {"compliant_art9", "violation_art9", "no_live_section", "no_section_found"}
+
+
 def test_access_outcome():
     assert atmap.access_outcome({"codice_curl": 6, "status": None}) == "dns_error"
     assert atmap.access_outcome({"codice_curl": 28, "status": None}) == "timeout"

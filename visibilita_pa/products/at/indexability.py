@@ -11,7 +11,7 @@ from __future__ import annotations
 from visibilita_pa.core import robots
 from visibilita_pa.core.taxonomy import MOTORI, ROBOTS_IDENTITA
 
-METHOD = "at-map-0.1"
+METHOD = "at-map-0.2"
 
 # verdict code (English, stable) -> Italian label for pages and PEC
 VERDICTS = {
@@ -85,9 +85,43 @@ def engines_blocked(verdicts: dict[str, str]) -> list[str]:
     return sorted(i for i in MOTORI if verdicts.get(i) and verdicts[i] != "indexable")
 
 
+def role(resource: dict) -> str:
+    """Section role (METODO at-map-0.2): `primary` = reachable from the institutional site (home_link,
+    rendered DOM included, or a redirect that originated there); every other live route is `secondary`.
+    discovered_via stays alongside: role + route typify the section."""
+    if resource.get("kind") != "at_section":
+        return ""
+    return "primary" if resource.get("discovered_via") in ("home_link", "redirect") else "secondary"
+
+
+# entity verdict codes (English, stable) -> Italian label
+ENTITY_VERDICTS = {
+    "compliant_art9": "tutte le sezioni vive sono indicizzabili dai motori",
+    "violation_art9": "almeno una sezione viva non è indicizzabile dai motori",
+    "no_live_section": "nessuna sezione viva (giudizio rinviato ai casi di accessibilità)",
+    "no_section_found": "nessuna sezione trovata",
+}
+
+
+def entity_verdict(resources: list[dict]) -> dict:
+    """Aggregated per-entity verdict (Fabio's rule, 6/11/2026): if even one live section is not
+    indexable by the engine identities, the entity violates art. 9. Every blocked section is listed
+    and validated individually, with its role and discovery route."""
+    sections = [r for r in resources if r.get("kind") == "at_section"]
+    live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
+    blocked = [r for r in live if engines_blocked(r.get("indexability") or {})]
+    verdict = ("no_section_found" if not sections else "no_live_section" if not live else
+               "violation_art9" if blocked else "compliant_art9")
+    return {"verdict": verdict, "label": ENTITY_VERDICTS[verdict],
+            "blocked_sections": [{"resource_id": r.get("resource_id", ""), "url": r.get("url", ""),
+                                  "role": role(r), "discovered_via": r.get("discovered_via", ""),
+                                  "engines_blocked": engines_blocked(r.get("indexability") or {}),
+                                  "googlebot": (r.get("indexability") or {}).get("Googlebot", "")}
+                                 for r in blocked]}
+
+
 def entity_summary(resources: list[dict]) -> dict:
-    """Descriptive per-entity aggregate (A2). No legal verdict here: whether one indexable live section
-    is enough, or every live section must be indexable, is Fabio's call (open decision, ROADMAP-AT A5)."""
+    """Descriptive per-entity aggregate (A2): counts beside the verdict, never a substitute for it."""
     sections = [r for r in resources if r.get("kind") == "at_section"]
     live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
     def gb(r):

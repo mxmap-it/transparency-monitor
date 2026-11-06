@@ -36,7 +36,7 @@ from visibilita_pa.core.probes import checks  # noqa: E402
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 
-METHOD = "at-map-0.1"
+METHOD = "at-map-0.2"
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
@@ -105,8 +105,11 @@ def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
     h = _host(url)
     rel = "same_domain" if h == home_host else ("subdomain" if h.endswith("." + ".".join(home_host.split(".")[-2:])) else "third_party")
     rid = hashlib.sha256(f"{kind}|{url}".encode()).hexdigest()[:16]
-    return {"resource_id": rid, "kind": kind, "host": h, "url": url, "relation": rel if home_host else "",
-            "discovered_via": via, "first_seen": now_utc(), "last_seen": now_utc(), **extra}
+    r = {"resource_id": rid, "kind": kind, "host": h, "url": url, "relation": rel if home_host else "",
+         "discovered_via": via, "first_seen": now_utc(), "last_seen": now_utc(), **extra}
+    if kind == "at_section":
+        r["role"] = ix.role(r)
+    return r
 
 
 LADDER_TRIGGERS = {"waf_blocked", "captcha", "login_required", "rate_limited", "http_4xx"}
@@ -179,7 +182,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                             **extra}))
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
             "anomalies": ix.anomalies(l190, resources), "resources": resources,
-            "entity_summary": ix.entity_summary(resources), "method_version": METHOD}
+            "entity_summary": ix.entity_summary(resources), "entity_verdict": ix.entity_verdict(resources),
+            "method_version": METHOD}
 
 
 # --- state and commands ---------------------------------------------------------------------------
@@ -297,7 +301,7 @@ def cmd_export(a):
     sections = [r for m in maps for r in m["resources"] if r["kind"] == "at_section"]
     eng = Counter(v for r in sections for v in (r.get("evidence", {}).get("engines_blocked") and
                                                 ["engines_blocked"] or ["engines_ok"]))
-    summary = {"schema": "at_map/0.2", "run": a.run, "method_version": METHOD, "generated": now_utc(),
+    summary = {"schema": "at_map/0.3", "run": a.run, "method_version": METHOD, "generated": now_utc(),
                "entities": len(maps), "sections": len(sections),
                "by_accessibility": dict(Counter(r.get("accessibility", "") for r in sections).most_common()),
                "by_via": dict(Counter(r.get("discovered_via", "") for r in sections).most_common()),
@@ -306,7 +310,11 @@ def cmd_export(a):
                "googlebot": dict(Counter((r.get("indexability") or {}).get("Googlebot", "") for r in sections).most_common()),
                "entities_worst_googlebot": dict(Counter(
                    (m.get("entity_summary") or ix.entity_summary(m["resources"])).get("worst_googlebot", "")
-                   for m in maps).most_common())}
+                   for m in maps).most_common()),
+               "entity_verdicts": dict(Counter(
+                   (m.get("entity_verdict") or ix.entity_verdict(m["resources"])).get("verdict", "")
+                   for m in maps).most_common()),
+               "by_role": dict(Counter(r.get("role") or ix.role(r) for r in sections).most_common())}
     (dest / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 

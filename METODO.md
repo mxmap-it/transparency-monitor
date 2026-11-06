@@ -98,7 +98,7 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 - `bloccato da robots.txt` su un host di servizio (es. host che ospita solo i file XML) è comunque un filtro che
   impedisce l'indicizzazione di contenuti della sezione.
 
-## Metodo AT — mappa e indicizzabilità delle sezioni, versione at-map-0.1 (bozza, 6/11/2026)
+## Metodo AT — mappa e indicizzabilità delle sezioni, versione at-map-0.2 (6/11/2026)
 
 Stato: **bozza da provare sul pilota (A5) prima dell'uso massivo**. Attua SPECIFICA §5.2 e ROADMAP-AT A1-A2.
 Risponde a tre domande, per **ogni ente** (~30.700): *dove* vive l'Amministrazione trasparente (una o più
@@ -112,6 +112,34 @@ L'unità è la **risorsa**: una coppia ente × luogo (host+URL) che ospita la se
 su una piattaforma esterna (es. trasparenza-pa.net, *third_party*). Ogni risorsa ha i **suoi** esiti: la
 base dati finale (`at-index`) è, per ogni ente, l'elenco delle sezioni AT come URL con, per ciascuna,
 accessibilità, indicizzabilità per identità, modi di blocco, prove (sha256), origine e client.
+
+### Ruolo delle sezioni e verdetto aggregato per ente (decisione di Fabio, 6/11/2026)
+
+Quando un ente ha più sezioni AT vive, **ognuna è una risorsa a sé e si valida individualmente**: non si
+sceglie «quella buona». Ogni sezione porta un **ruolo** (`role`):
+
+- `primary` — la sezione raggiungibile dal **sito istituzionale**: scoperta (anche) via `home_link`
+  (compreso il DOM renderizzato) o raggiunta per redirect da quel link. È quella da cui il cittadino
+  entra; di norma una sola.
+- `secondary` — ogni altra sezione viva: ospita altri dati, è la piattaforma del fornitore, o esiste
+  solo nei link PVL. Il **come la conosciamo** è `discovered_via` (`anac_l190`, `internal_search`,
+  `pvl_link`, `redirect`): ruolo e via di scoperta insieme tipizzano la sezione (es. «secondaria,
+  nota solo dal registro ANAC» ≠ «secondaria, linkata dalle pagine di gara»).
+
+Un ente **senza** sezione `primary` ha già l'anomalia `section_not_linked_from_home` (navigabilità,
+art. 9 c.1). Il **verdetto aggregato per ente** (`entity_verdict`) segue la regola:
+
+> **se anche una sola sezione viva non è indicizzabile dai motori, c'è violazione della norma.**
+
+- `compliant_art9` — almeno una sezione viva e **tutte** le vive indicizzabili dalle identità di motore;
+- `violation_art9` — almeno una sezione viva **bloccata** ai motori (robots, noindex, WAF, challenge…),
+  qualunque sia il suo ruolo: ogni sezione è un canale ufficiale e va indicizzabile; le sezioni bloccate
+  sono elencate una per una (`blocked_sections`) con il loro verdetto, ruolo e via di scoperta;
+- `no_live_section` / `no_section_found` — nessuna sezione viva (o nessuna trovata): il giudizio passa
+  ai casi di accessibilità (irraggiungibilità, 3 giorni, coda residenziale), non all'art. 9.
+
+Il verdetto aggregato si pronuncia **solo dopo le conferme** (≥ 60 min per robots/noindex/WAF, 3 giorni
+per la rete) e resta interno fino alla validazione giuridica (R2.5).
 
 ### Scoperta (discovery): da dove vengono le sezioni
 
@@ -201,6 +229,7 @@ pilota (223 enti della beta) prima di ogni cambio di classificazione.
 | 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |
 | 1.2.1 | 2026-11-05 | ricerca interna valutata solo su pagine accettate (Playwright anche dove la sezione è accettata); home con certificato non valido = «tls invalido» con rilettura senza verifica e navigazione se il contenuto si legge (decisione di Fabio); pacing per IP unificato (core/pacing.py, /64 per IPv6, backoff 429/509); attesi.json rigenerato, nessun esito di fixture cambiato |
 | at-map-0.1 (bozza) | 2026-11-06 | mappa e indicizzabilità delle sezioni AT: discovery a 5 vie (incluso l'incrocio con i link PVL), condizioni anomale come esiti, catena di indicizzabilità (robots dell'host istituzionale E dell'host della sezione, per identità), verdetti per risorsa × identità; da provare sul pilota (richiesta di Fabio, 6/11) |
+| at-map-0.2 | 2026-11-06 | ruolo delle sezioni (`primary` dal sito istituzionale, `secondary` altrove, tipizzate con `discovered_via`) e verdetto aggregato per ente: se anche una sola sezione viva non è indicizzabile dai motori c'è violazione (`violation_art9`); ogni sezione si valida individualmente (decisione di Fabio, 6/11 sera); pilota A5 eseguito sui 223 enti (diagnosi/at-map-pilot-2026-11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
