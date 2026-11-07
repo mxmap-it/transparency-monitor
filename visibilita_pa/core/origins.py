@@ -71,6 +71,14 @@ def residential_available(slot: str = "fabio", timeout: float = 2.0) -> bool:
         return False
 
 
+def first_residential_available() -> Origin | None:
+    """The first home line whose tunnel is up, or None: the automatic counter-check origin."""
+    for slot in _tunnels():
+        if residential_available(slot):
+            return residential(slot)
+    return None
+
+
 def tor(slot: str = "0") -> Origin:
     """Tor origin with an isolated circuit per slot (SOCKS user = slot)."""
     h, p = TOR_SOCKS

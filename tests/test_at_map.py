@@ -138,3 +138,34 @@ def test_access_outcome():
     assert atmap.active_block({"firme": ["CAPTCHA"]}) == "blocked_challenge"
     assert atmap.active_block({"firme": ["Cloudflare"]}) == "blocked_waf_ua"
     assert atmap.active_block({"firme": []}) == ""
+
+
+def test_residential_countercheck(monkeypatch):
+    """blocked_waf_ip candidate + tunnel up: the ladder re-runs from the residential origin and
+    the result carries origin_id and merge-semantics access_scope; no tunnel -> None (stays a
+    candidate for the nightly queue)."""
+    from visibilita_pa.core import clients, origins
+    from visibilita_pa.products.at import map as atmap
+
+    class P:  # pacer stub
+        def __call__(self, host):
+            import contextlib
+            return contextlib.nullcontext()
+
+    monkeypatch.setattr(origins, "first_residential_available", lambda: None)
+    assert atmap.residential_countercheck("https://x.it/at", P()) is None
+
+    monkeypatch.setattr(origins, "first_residential_available", lambda: origins.residential("fabio"))
+    ok = clients.normalize("bot", {"status": 200, "titolo": "AT", "byte": 50000})
+    seen = {}
+    def fake_ladder(url, pacer, pw=None, clients=None, first=None, origin=None):
+        seen["origin"] = origin
+        return [ok]
+    monkeypatch.setattr(atmap.clients, "run_ladder", fake_ladder)
+    r = atmap.residential_countercheck("https://x.it/at", P())
+    assert seen["origin"].id == "residential/fabio"
+    assert r["access_scope"] == "datacenter_blocked" and r["accepted_by"] == "bot"
+
+    rej = clients.normalize("bot", {"status": 403, "titolo": "denied", "byte": 1000})
+    monkeypatch.setattr(atmap.clients, "run_ladder", lambda *a, **k: [rej])
+    assert atmap.residential_countercheck("https://x.it/at", P())["access_scope"] == "blocked_everywhere"

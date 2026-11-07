@@ -120,6 +120,24 @@ def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
 LADDER_TRIGGERS = {"waf_blocked", "captcha", "login_required", "rate_limited", "http_4xx"}
 
 
+def residential_countercheck(url: str, pacer: Pacer, pw=None) -> dict | None:
+    """Second-origin confirmation of a blocked_waf_ip CANDIDATE (probe-0.2): re-runs the ladder
+    through the first home line whose reverse tunnel is up. None when no tunnel is up (the case
+    then stays a candidate for the nightly queue). Same shared pacer: one rhythm per host
+    whatever the origin. access_scope follows merge.py semantics."""
+    from visibilita_pa.core import origins
+    o = origins.first_residential_available()
+    if o is None:
+        return None
+    attempts = clients.run_ladder(url, pacer, pw=pw, origin=o)
+    s = clients.summary(attempts)
+    last = attempts[-1]
+    scope = ("datacenter_blocked" if s["accepted_by"] else
+             "unavailable_everywhere" if last["kind"] in ("network", "tls") else
+             "blocked_everywhere")
+    return s | {"origin_id": o.id, "access_scope": scope, "ts": now_utc()}
+
+
 def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool = False) -> dict:
     """e: {entity_id, name, home_url, l190_url}. Returns the at_map 0.2 document for one entity.
     ladder+pw: client ladder on rejected sections (A3) and browser discovery fallback (route 3)."""
@@ -194,6 +212,11 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 act = lad["active_block"]
             if lad["accepted_by"]:
                 acc = "ok_reachable"  # someone honest gets through: the section is live, the block is per client
+            elif lad["active_block"] == "blocked_waf_ip":
+                # candidate by definition: confirm at once from a second origin when a tunnel is up
+                lad["residential"] = residential_countercheck(final, pacer, pw)
+                if lad["residential"] and lad["residential"]["accepted_by"]:
+                    acc = "ok_reachable"  # live from home: the block is on the datacenter IP
         sec_host = _host(final)
         robots_home, sha_home = fetch_robots(pacer, home_host, robots_cache) if home_host else (None, "")
         robots_sec, sha_sec = (robots_home, sha_home) if sec_host == home_host else fetch_robots(pacer, sec_host, robots_cache)
@@ -205,6 +228,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                    accessibility=ver_acc, same_host=sec_host == home_host)
         via_final = "redirect" if _host(url) != sec_host else via
         extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"]} if lad else {}
+        if lad and lad.get("residential"):
+            extra["residential"] = lad["residential"]
         resources.append(resource("at_section", final, via if via_final == "redirect" and via == "anac_l190" else via_final,
                                   home_host, accessibility=acc, indexability=verdicts,
                                   robots_home_sha256=sha_home, robots_section_sha256=sha_sec,
