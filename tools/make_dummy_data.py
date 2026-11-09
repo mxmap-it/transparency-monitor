@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from visibilita_pa.core import confidence  # noqa: E402
+
 R = random.Random(20261105)
 
 # quote dal pilota (223 enti, metodo 1.2.0) -> pesi
@@ -62,6 +65,35 @@ def pick(pairs):
     return pairs[-1][0]
 
 
+def at_signals(out: str) -> dict:
+    """Segnali FINTI ma coerenti con l'esito, da cui confidence.level deriva il livello
+    (confidence-0.1): la dashboard mostra il livello derivato, mai uno inventato a mano."""
+    if out in ("irraggiungibile", "tls invalido", "url non valido"):
+        return {"outcome": "unreachable" if out == "irraggiungibile" else "tls_error",
+                "ko_days": R.choice([1, 1, 2, 3, 3, 4])}
+    if out in ("bloccato da WAF/anti-bot", "accesso negato a tutti i client"):
+        s = {"active_block": "blocked_waf_ip"}
+        if R.random() < 0.6:  # counter-check residenziale già passato
+            s["access_scope"] = "datacenter_blocked"
+        return s
+    if out == "sezione non individuata":
+        return {"outcome": "not_found"} if R.random() < 0.5 else {"outcome": "accessible"}
+    # accessibile / robots / noindex: lettura diretta; il secondo giro può essere maturato o no
+    return {"outcome": "accessible",
+            "confirmation": "confirmed" if R.random() < 0.7 else ""}
+
+
+def pvl_by_confidence(c1: int, unreachable: int, generic: int) -> dict:
+    """Ripartizione FINTA delle violazioni PVL per livello: i C5 campionati per modello sono
+    inferiti (candidate), gli esiti di rete maturano con la regola dei 3 giorni."""
+    t = confidence.tally(
+        [{"outcome": "accessible", "confirmation": "confirmed"} for _ in range(c1)] +
+        [{"outcome": "unreachable", "ko_days": R.choice([1, 2, 3, 4])} for _ in range(unreachable)] +
+        [({"inferred": True} if R.random() < 0.3 else
+          {"outcome": "accessible", "confirmation": R.choice(["confirmed", ""])}) for _ in range(generic)])
+    return t
+
+
 def entity(i: int) -> dict:
     cat = CATEGORIES[i % len(CATEGORIES)]
     name = f"{cat} di Esempio {i:02d} (DUMMY)"
@@ -93,8 +125,11 @@ def entity(i: int) -> dict:
                         R.choice(["nessuna risposta", "risposta interlocutoria", "corretto al ciclo successivo"])})
     if c1 + unreachable > 0 and R.random() < 0.6:
         notices.append({"cycle": "2026-10", "kind": "pvl", "sent": "2026-10-12", "result": "nessuna risposta"})
+    sig = at_signals(out)
     return {"entity_id": f"9{i:010d}", "name": name, "category": cat,
             "region": REGIONS[i % len(REGIONS)], "platform": plat,
+            "confidence": {"at": confidence.level(sig), "at_signals": sig,
+                           "pvl": pvl_by_confidence(c1, unreachable, generic)},
             "at": {"outcome": out, "status": stato, "resources": res,
                    "search": R.choice(["campo visibile", "campo dietro un pulsante o un menu", "assente"]),
                    "paths_agree": R.choice(["coincidono", "stessa sezione", "diverse", "solo una via"])},
@@ -137,6 +172,7 @@ def main():
          "data": [{"hoster": n, "entities_blocked": p["blocked"]} for n, p in plats.items()]},
     ]
     run = {"run_id": "2026-11-dummy", "dummy": True, "method_version": "1.2.1",
+           "confidence_version": "confidence-0.1 (proposta)",
            "generated": "2026-11-05T23:00:00Z",
            "entities": ents, "platforms": plats, "violations": viol, "changes": changes,
            "articles": arts, "months": MONTHS}
