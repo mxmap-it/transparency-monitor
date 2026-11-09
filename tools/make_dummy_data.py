@@ -65,6 +65,9 @@ def pick(pairs):
     return pairs[-1][0]
 
 
+_WAF_SEEN = [0]
+
+
 def at_signals(out: str) -> dict:
     """Segnali FINTI ma coerenti con l'esito, da cui confidence.level deriva il livello
     (confidence-0.1): la dashboard mostra il livello derivato, mai uno inventato a mano."""
@@ -73,7 +76,8 @@ def at_signals(out: str) -> dict:
                 "ko_days": R.choice([1, 1, 2, 3, 3, 4])}
     if out in ("bloccato da WAF/anti-bot", "accesso negato a tutti i client"):
         s = {"active_block": "blocked_waf_ip"}
-        if R.random() < 0.6:  # counter-check residenziale già passato
+        _WAF_SEEN[0] += 1
+        if _WAF_SEEN[0] % 2:  # un blocco su due ha già il counter-check residenziale
             s["access_scope"] = "datacenter_blocked"
         return s
     if out == "sezione non individuata":
