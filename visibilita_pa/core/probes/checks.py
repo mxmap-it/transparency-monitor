@@ -223,7 +223,8 @@ def browser_playwright(pw, url: str, ua: str | None = None, ricerca: bool = Fals
         pg = ctx.new_page()
         d["ua"] = pg.evaluate("navigator.userAgent")
         resp = pg.goto(url, timeout=45000, wait_until="domcontentloaded")
-        pg.wait_for_timeout(6000)
+        from visibilita_pa.core.common import CHALLENGE_WAIT_MS
+        pg.wait_for_timeout(CHALLENGE_WAIT_MS or 6000)
         html = pg.content()
         d |= {"status": resp.status if resp else None, "finale": pg.url, "titolo": pg.title()[:160],
               "byte": len(html), "sha256_corpo": hashlib.sha256(html.encode()).hexdigest(), "errore": "",

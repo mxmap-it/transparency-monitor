@@ -37,6 +37,10 @@ UA_ANAC = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 
 HOST_INTERVAL = float(os.environ.get("TRASPARENZA_INTERVALLO", "5"))
 
+# Non-interactive JS-challenge wait for browser probes, in ms. 0 = each probe's own default;
+# a value overrides them all (REVIEW-NOSEC class F proposed 8000-10000, decision pending).
+CHALLENGE_WAIT_MS = int(os.environ.get("VPA_CHALLENGE_WAIT_MS", "0"))
+
 
 def now_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

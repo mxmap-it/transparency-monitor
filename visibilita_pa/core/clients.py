@@ -175,7 +175,8 @@ def find_section_browser(pw, home_url: str, pacer, ignore_https: bool = False) -
         pg = ctx.new_page()
         with pacer(host):
             pg.goto(home_url, wait_until="domcontentloaded")
-        pg.wait_for_timeout(4000)
+        from visibilita_pa.core.common import CHALLENGE_WAIT_MS
+        pg.wait_for_timeout(CHALLENGE_WAIT_MS or 4000)
         html = pg.content()
         out |= {"final_url": pg.url, "title": pg.title()[:160], "bytes": len(html),
                 "trasparen_occurrences": len(re.findall(r"trasparen", html, re.I)),
