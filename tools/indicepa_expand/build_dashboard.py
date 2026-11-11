@@ -99,7 +99,10 @@ def main(argv=None):
     # discovery queue
     q_nosite = cur.execute(
         "SELECT COUNT(*) FROM entities e WHERE NOT EXISTS "
-        "(SELECT 1 FROM facts f WHERE f.cf=e.cf AND f.field='website')").fetchone()[0]
+        "(SELECT 1 FROM facts f WHERE f.cf=e.cf AND f.field='website' "
+        " AND f.confidence IN ('measured','confirmed')) "
+        "AND EXISTS (SELECT 1 FROM facts c WHERE c.cf=e.cf AND c.field='site_check')"
+    ).fetchone()[0]
     q_cand = cur.execute(
         "SELECT COUNT(DISTINCT cf) FROM facts WHERE field='website' AND confidence='candidate'"
     ).fetchone()[0]
@@ -118,7 +121,7 @@ Vista interna; verso l'esterno contano solo i fatti <b>confirmed</b>.</p>
 <div class=card><div class=n>{tot}</div><div class=l>enti fuori IPA censiti</div></div>
 <div class=card><div class=n>{q_cand}</div><div class=l>siti candidati da confermare</div></div>
 <div class=card><div class=n>{checked}</div><div class=l>siti già verificati dal crawl</div></div>
-<div class=card><div class=n>{q_nosite}</div><div class=l>enti ancora senza sito (coda LLM+motori)</div></div>
+<div class=card><div class=n>{q_nosite}</div><div class=l>verificati senza riscontro (coda LLM+motori)</div></div>
 <div class=card><div class=n>{nolog}</div><div class=l>variazioni a log</div></div>
 </div>
 <h2>Copertura per campo</h2>
