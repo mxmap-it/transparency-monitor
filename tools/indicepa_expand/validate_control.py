@@ -39,7 +39,16 @@ PATTERNS = [
 CONFIRMING = {"societa_trasparente", "socio_pubblico"}
 
 
-def fetch(url: str) -> tuple[str, str]:
+def fetch(url: str, socks: str = "") -> tuple[str, str]:
+    """Plain fetch, or via the residential SOCKS tunnel (socks5h: DNS remoto) with curl."""
+    if socks:
+        import subprocess
+        p = subprocess.run(
+            ["curl", "-sL", "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
+            capture_output=True)
+        if p.returncode == 0 and p.stdout:
+            return p.stdout[:400_000].decode("utf-8", "replace"), ""
+        return "", f"curl_rc{p.returncode}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -52,10 +61,25 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=100000)
     ap.add_argument("--db", default=str(ROOT / "lavoro" / "indicepa-expand" / "expand.sqlite"))
+    ap.add_argument("--retry-errors", action="store_true",
+                    help="redo the control_check 'error' cases through the residential "
+                         "SOCKS tunnel; residential success + datacenter error -> "
+                         "site_access_scope=datacenter_blocked")
+    ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
+    socks = a.socks if a.retry_errors else ""
     con = sqlite3.connect(a.db)
     cur = con.cursor()
-    todo = cur.execute("""
+    if a.retry_errors:
+        todo = cur.execute("""
+            SELECT c.cf,
+                (SELECT value FROM facts WHERE cf=c.cf AND field='website'
+                 ORDER BY confidence='confirmed' DESC, confidence='measured' DESC LIMIT 1)
+            FROM facts c
+            WHERE c.field='control_check' AND c.value LIKE 'error%'
+            ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
+    else:
+        todo = cur.execute("""
         SELECT e.cf,
             (SELECT value FROM facts WHERE cf=e.cf AND field='website'
              ORDER BY confidence='confirmed' DESC, confidence='measured' DESC LIMIT 1)
@@ -66,17 +90,26 @@ def main(argv=None):
     n_conf = n_sig = n_none = n_err = 0
     for cf, site in todo:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        src = "site_crawl_residential" if socks else "site_crawl"
         if not site:
             verdict = "no_website"
         else:
-            html, err = fetch(site)
+            html, err = fetch(site, socks)
             if err:
                 verdict, n_err = f"error {err}", n_err + 1
             else:
+                if socks:
+                    # reachable from home, error from the datacenter: scope evidence
+                    cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
+                                (cf, "site_access_scope", "datacenter_blocked",
+                                 src, "measured", ts, ts))
+                    cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",
+                                (ts, cf, "site_access_scope", "datacenter_blocked",
+                                 src, "added"))
                 found = [name for name, rx in PATTERNS if rx.search(html)]
                 for name in found:
                     cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
-                                (cf, "control_evidence", name, "site_crawl", "measured", ts, ts))
+                                (cf, "control_evidence", name, src, "measured", ts, ts))
                 if CONFIRMING & set(found):
                     verdict = "confirmed " + "+".join(found)
                     n_conf += 1
@@ -84,14 +117,16 @@ def main(argv=None):
                                 "WHERE cf=? AND field='obligation_class'", (ts, cf))
                     cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",
                                 (ts, cf, "obligation_class", "controllo_pubblico",
-                                 "mef+site_crawl", "upgraded_confirmed"))
+                                 "mef+" + src, "upgraded_confirmed"))
                 elif found:
                     verdict, n_sig = "signals " + "+".join(found), n_sig + 1
                 else:
                     verdict, n_none = "no_signals", n_none + 1
+        if socks:  # the retry supersedes the datacenter error row (keeps resumability)
+            cur.execute("DELETE FROM facts WHERE cf=? AND field='control_check'", (cf,))
         cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
                     (cf, "control_check", f"{verdict} @{site or '-'}",
-                     "site_crawl", "measured", ts, ts))
+                     src, "measured", ts, ts))
         con.commit()
         time.sleep(5)
     print(f"checked {len(todo)}: confirmed {n_conf}, signals {n_sig}, "
