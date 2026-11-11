@@ -8,7 +8,11 @@
    sistema di posta, PEC, email — «estendere IndicePA» per tutti i campi ricostruibili,
    e quei dati si usano.
 2. **Partecipate**: si tengono nel perimetro **se hanno gli stessi obblighi di
-   trasparenza** (pubblicazioni PVL/acquisti e sezione Amministrazione trasparente).
+   trasparenza**. *Aggiornamento 11/11 sera (Fabio)*: estensione dei 779
+   `controllo_pubblico` dal censimento MEF **approvata**, a condizione di guardare
+   tutti i loro siti web e avere **altre forme di validazione** del controllo pubblico
+   oltre l'autodichiarazione MEF (crawl dei siti: sezione «Società trasparente»/
+   d.lgs. 33; AUSA via browser; ISTAT S13). MEF+riscontro sul sito = `confirmed`. (pubblicazioni PVL/acquisti e sezione Amministrazione trasparente).
    Base normativa: art. 2-bis d.lgs. 33/2013 — società in controllo pubblico: obblighi
    «in quanto compatibili»; società solo partecipate: obblighi limitati all'attività di
    pubblico interesse. Serve quindi una classificazione per ente (`obligation_class`),
