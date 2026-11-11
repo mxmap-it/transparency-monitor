@@ -95,3 +95,5 @@ del giro pieno.
 |---|---|
 | 11/11 | MEF 2023 scaricato (7.979 partecipate distinte); 879 match sui fuori IPA; classi scritte nel DB con log |
 | 11/11 | AUSA: respinta via datacenter E via residenziale (path API) — rinviata a sessione browser |
+| 11/11 | Approvazione di Fabio dell'estensione 779, con obbligo di validazione ulteriore: avviato `validate_control.py` (crawl dei 779 siti: «Società trasparente», d.lgs. 33, socio pubblico; primi 8: 4 confermati). MEF + riscontro sul proprio sito ⇒ `obligation_class` **confirmed** |
+| 11/11 | AUSA presa via browser (il WAF blocca i path API/search, NON i download diretti): dataset «stazioni appaltanti» del 3/11/2026, 48.040 CF. **Match: 6.448 dei 6.933** → titolo in ANAC documentato ente per ente (codice AUSA, natura, stato) + **indirizzo per 6.448 enti**; 485 né in IPA né in AUSA (coda di approfondimento). `tools/indicepa_expand/ausa_match.py`; flag inHouse: 0 tra i nostri |
