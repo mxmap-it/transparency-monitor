@@ -30,7 +30,16 @@ def tokens(name: str) -> list[str]:
     return [w for w in ws if w not in STOP][:4]
 
 
-def fetch(url: str) -> tuple[str, str]:
+def fetch(url: str, socks: str = "") -> tuple[str, str]:
+    """Plain fetch, or via the residential SOCKS tunnel (socks5h) with curl."""
+    if socks:
+        import subprocess
+        p = subprocess.run(
+            ["curl", "-sL", "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
+            capture_output=True)
+        if p.returncode == 0 and p.stdout:
+            return p.stdout[:300_000].decode("utf-8", "replace").lower(), ""
+        return "", f"curl_rc{p.returncode}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -43,18 +52,37 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=50)
     ap.add_argument("--db", default=str(ROOT / "lavoro" / "indicepa-expand" / "expand.sqlite"))
+    ap.add_argument("--retry-errors", action="store_true",
+                    help="redo the site_check 'error' cases through the residential tunnel; "
+                         "success from home + datacenter error -> site_access_scope")
+    ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
+    socks = a.socks if a.retry_errors else ""
     con = sqlite3.connect(a.db)
     cur = con.cursor()
-    todo = cur.execute(
-        "SELECT f.cf, f.value, e.name FROM facts f JOIN entities e ON e.cf=f.cf "
-        "WHERE f.field='website' AND f.confidence='candidate' "
-        "AND NOT EXISTS (SELECT 1 FROM facts c WHERE c.cf=f.cf AND c.field='site_check') "
-        "ORDER BY f.cf LIMIT ?", (a.limit,)).fetchall()
+    if a.retry_errors:
+        todo = cur.execute(
+            "SELECT c.cf, (SELECT value FROM facts w WHERE w.cf=c.cf AND w.field='website' "
+            " ORDER BY w.confidence='confirmed' DESC, w.confidence='measured' DESC LIMIT 1), "
+            " e.name FROM facts c JOIN entities e ON e.cf=c.cf "
+            "WHERE c.field='site_check' AND c.value LIKE 'error%' "
+            "ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
+    else:
+        todo = cur.execute(
+            "SELECT f.cf, f.value, e.name FROM facts f JOIN entities e ON e.cf=f.cf "
+            "WHERE f.field='website' AND f.confidence='candidate' "
+            "AND NOT EXISTS (SELECT 1 FROM facts c WHERE c.cf=f.cf AND c.field='site_check') "
+            "ORDER BY f.cf LIMIT ?", (a.limit,)).fetchall()
     n_ok = n_no = n_err = 0
+    src = "confirm_crawl_residential" if socks else "confirm_crawl"
     for cf, site, name in todo:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        html, err = fetch(site)
+        html, err = fetch(site, socks)
+        if not err and socks:
+            cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
+                        (cf, "site_access_scope", "datacenter_blocked", src, "measured", ts, ts))
+            cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",
+                        (ts, cf, "site_access_scope", "datacenter_blocked", src, "added"))
         if err:
             verdict, n_err = f"error {err}", n_err + 1
         else:
@@ -67,13 +95,15 @@ def main(argv=None):
                 cur.execute("UPDATE facts SET confidence='measured', last_seen=? "
                             "WHERE cf=? AND field='website' AND value=?", (ts, cf, site))
                 cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",
-                            (ts, cf, "website", site, "confirm_crawl", "upgraded_measured"))
+                            (ts, cf, "website", site, src, "upgraded_measured"))
             else:
                 verdict, n_no = "no_match", n_no + 1
+        if socks:  # the retry supersedes the datacenter error row (keeps resumability)
+            cur.execute("DELETE FROM facts WHERE cf=? AND field='site_check'", (cf,))
         cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
-                    (cf, "site_check", f"{verdict} @{site}", "confirm_crawl", "measured", ts, ts))
+                    (cf, "site_check", f"{verdict} @{site}", src, "measured", ts, ts))
         cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",
-                    (ts, cf, "site_check", verdict, "confirm_crawl", "added"))
+                    (ts, cf, "site_check", verdict, src, "added"))
         con.commit()
         time.sleep(5)
     print(f"checked {len(todo)}: match {n_ok}, no_match {n_no}, error {n_err}")
