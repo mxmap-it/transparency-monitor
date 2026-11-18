@@ -77,6 +77,7 @@ def main(argv=None):
                  ORDER BY confidence='confirmed' DESC, confidence='measured' DESC LIMIT 1)
             FROM facts c
             WHERE c.field='control_check' AND c.value LIKE 'error%'
+              AND c.source='site_crawl'  -- residential errors are final: retrying them would loop
             ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
     else:
         todo = cur.execute("""

@@ -28,6 +28,8 @@ OUT = ROOT / "build"
 DASHBOARDS = [
     ("site/index.html", "Transparency Monitor (dummy)",
      "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
+    ("pvl-level1/index.html", "PVL livello 1 — risultati",
+     "Giro 2026-11-pvl: esiti, KO confermati per caratteristica, host peggiori (uso interno)"),
     ("indicepa-expand/index.html", "indicepa-expand",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
@@ -94,12 +96,14 @@ def jobs() -> list[dict]:
                                f"non riprodotti {conf.get('not_reproduced', 0):,}".replace(",", "."),
                         log="lavoro/pvl-level1/2026-11-pvl/summary.json", ts=s.stat().st_mtime, lines=[]))
     log = ROOT / "log/at-map-cross-pvl.log"
-    n = sqlite_count(ROOT / "lavoro/at-map/cross-pvl-2026-11.sqlite", "maps")
+    dbp = ROOT / "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    n, pairs = sqlite_count(dbp, "maps"), sqlite_count(dbp, "pairs_done")
     lines = tail(log, 3)
     alive = running("map.py.*cross-pvl|products.at.map cross-pvl")
     state = "running" if alive else ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped")
     out.append(dict(name="cross-pvl — run cross-pvl-2026-11", state=state,
-                    detail=f"{n:,} / 20.635 coppie mappate".replace(",", ".") if n is not None else "",
+                    detail=(f"{n:,} enti con sezioni AT da link PVL; {pairs or 0:,} / 20.635 coppie esaminate "
+                            "dal riavvio del 18/11").replace(",", ".") if n is not None else "",
                     log="log/at-map-cross-pvl.log", ts=log.stat().st_mtime if log.exists() else 0,
                     lines=lines))
     for name, rel, pat in [

@@ -257,7 +257,9 @@ def db(run: str):
     WORK.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(WORK / f"{run}.sqlite", timeout=60, check_same_thread=False)
     c.executescript("""CREATE TABLE IF NOT EXISTS entities(entity_id TEXT PRIMARY KEY, data TEXT);
-      CREATE TABLE IF NOT EXISTS maps(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT);""")
+      CREATE TABLE IF NOT EXISTS maps(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT);
+      CREATE TABLE IF NOT EXISTS pairs_done(entity_id TEXT, url TEXT, outcome TEXT, ts TEXT,
+                                            PRIMARY KEY(entity_id, url));""")
     return c
 
 
@@ -312,12 +314,26 @@ def cmd_build(a):
         list(ex.map(work, sorted(groups.values(), key=len, reverse=True)))
 
 
+def pair_url_problem(url: str) -> str:
+    """'' if the PVL link can be fetched as is, otherwise why not (control chars, spaces, no host)."""
+    if any(ord(ch) < 32 or ch == "\x7f" for ch in url):
+        return "invalid_url_control_char"
+    if " " in url.strip() or "\u203a" in url:
+        return "invalid_url_space"
+    if not _host(url) or "." not in _host(url):
+        return "invalid_url_host"
+    return ""
+
+
 def cmd_cross_pvl(a):
-    """pairs CSV: entity_id,url — PVL document links of the entity that answer like an AT section."""
+    """pairs CSV: entity_id,url — PVL document links of the entity that answer like an AT section.
+
+    Resumable: every examined pair is recorded in `pairs_done` (outcome = why it was kept or skipped),
+    so a restart skips what was already fetched. Malformed URLs are recorded, never fetched."""
     c = db(a.run)
     import re as _re
     rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
-    pacer, robots_cache, added, seen_n = Pacer(), {}, 0, 0
+    pacer, robots_cache, added, seen_n, fetched = Pacer(), {}, 0, 0, 0
     with open(a.pairs, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if a.limit and seen_n >= a.limit:
@@ -331,9 +347,29 @@ def cmd_cross_pvl(a):
                                                 "method_version": METHOD}
             if any(locate.norm_url(r.get("url", "")) == locate.norm_url(url) for r in m["resources"]):
                 continue
-            with pacer(_host(url)):
-                r = checks.curl(url, UA_BOT)
-            if access_outcome(r) != "ok_reachable" or not rx.search((r.get("titolo") or "") + (r.get("finale") or "")):
+            if c.execute("SELECT 1 FROM pairs_done WHERE entity_id=? AND url=?", (eid, url)).fetchone():
+                continue
+
+            def done(outcome):
+                c.execute("INSERT OR REPLACE INTO pairs_done VALUES(?,?,?,?)", (eid, url, outcome, now_utc()))
+                c.commit()
+
+            problem = pair_url_problem(url)
+            if problem:
+                done(problem)
+                continue
+            try:
+                with pacer(_host(url)):
+                    r = checks.curl(url, UA_BOT)
+            except Exception as exc:  # noqa: BLE001 - one bad pair must not stop the run
+                done(f"tool_error: {type(exc).__name__}")
+                continue
+            fetched += 1
+            if fetched % 200 == 0:
+                print(f"{now_utc()} cross-pvl: seen {seen_n}, fetched {fetched}, added {added}", flush=True)
+            outcome = access_outcome(r)
+            if outcome != "ok_reachable" or not rx.search((r.get("titolo") or "") + (r.get("finale") or "")):
+                done(outcome if outcome != "ok_reachable" else "not_at_section")
                 continue
             sec_host = _host(r.get("finale") or url)
             robots_sec, sha_sec = fetch_robots(pacer, sec_host, robots_cache)
@@ -349,7 +385,7 @@ def cmd_cross_pvl(a):
             m["anomalies"] = ix.anomalies("", m["resources"])
             m["updated"] = now_utc()
             c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (eid, m["updated"], json.dumps(m, ensure_ascii=False)))
-            c.commit()
+            done("at_section_added")
             added += 1
     print(f"{now_utc()} cross-pvl: added {added} sections")
 

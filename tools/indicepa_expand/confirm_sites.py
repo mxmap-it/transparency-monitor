@@ -66,6 +66,8 @@ def main(argv=None):
             " ORDER BY w.confidence='confirmed' DESC, w.confidence='measured' DESC LIMIT 1), "
             " e.name FROM facts c JOIN entities e ON e.cf=c.cf "
             "WHERE c.field='site_check' AND c.value LIKE 'error%' "
+            # only datacenter errors: a residential error is final, retrying it would loop on the same rows
+            "AND c.source='confirm_crawl' "
             "ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
     else:
         todo = cur.execute(
