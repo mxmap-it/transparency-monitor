@@ -1,0 +1,32 @@
+#!/bin/bash
+# Watchdog of the long resumable jobs (AGENTS.md: every long job has a cron watchdog). Cron: every 30 minutes.
+#   */30 * * * * ~/visibilita-pa/scripts/jobs_watchdog.sh >> ~/visibilita-pa/log/jobs-watchdog.log 2>&1
+# Each job: skipped when its .finished marker exists; otherwise started under `flock -n` on the same lock the
+# running instance holds (so a running job is never duplicated). A clean exit (rc 0) writes the marker.
+# To add a job: one `job` line. To stop one for good: touch its marker.
+set -u
+cd "$(dirname "$0")/.."
+
+tunnel_up() {  # residential SOCKS tunnel from Fabio's desktop (probe-0.2): answers through 127.0.0.1:1080
+    curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://www.google.com/
+}
+
+job() {  # $1 name, $2 lock file, $3 marker, $4 log, rest = command
+    local name="$1" lock="$2" marker="$3" log="$4"; shift 4
+    [ -f "$marker" ] && return 0
+    # quick check: lock held -> running
+    if ! flock -n "$lock" true; then return 0; fi
+    echo "$(date -u +%FT%TZ) start $name"
+    setsid nohup bash -c 'flock -n "$1" nice -n 10 "${@:4}" >> "$3" 2>&1 && touch "$2"' _ \
+        "$lock" "$marker" "$log" "$@" < /dev/null > /dev/null 2>&1 &
+}
+
+job cross-pvl-2026-11 lavoro/at-map/cross-pvl.lock lavoro/at-map/cross-pvl-2026-11.finished \
+    log/at-map-cross-pvl.log \
+    .venv/bin/python -m visibilita_pa.products.at.map cross-pvl --run cross-pvl-2026-11 \
+    --pairs lavoro/at-map/pvl-pairs-2026-11.csv
+
+# residential retry: without the tunnel every error would be recorded as final, so it waits for the tunnel
+tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.lock \
+    lavoro/indicepa-expand/retry-errors-2026-11.finished log/indicepa-expand-confirm.log \
+    .venv/bin/python tools/indicepa_expand/confirm_sites.py --retry-errors --limit 100000
