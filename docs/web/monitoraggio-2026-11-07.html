@@ -1,0 +1,117 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"></head><body>
+<title>Monitoraggio PVL e AT</title>
+<style>
+:root {
+  --bg: #faf9f6; --card: #ffffff; --fg: #1f2937; --muted: #6b7280;
+  --accent: #0f6b4f; --accent-soft: #e6f2ec; --warn: #9a5b00; --warn-soft: #fdf3e3;
+  --block: #a02c2c; --block-soft: #fbeaea; --line: #e5e1d8; --code: #f1efe9;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181c; --card: #1d2127; --fg: #e8e6e1; --muted: #9aa3ad;
+  --accent: #4fc396; --accent-soft: #15362a; --warn: #e3a94f; --warn-soft: #3a2d14;
+  --block: #e06c6c; --block-soft: #3a1d1d; --line: #2c313a; --code: #262b33;
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #15181c; --card: #1d2127; --fg: #e8e6e1; --muted: #9aa3ad;
+  --accent: #4fc396; --accent-soft: #15362a; --warn: #e3a94f; --warn-soft: #3a2d14;
+  --block: #e06c6c; --block-soft: #3a1d1d; --line: #2c313a; --code: #262b33;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 Georgia, 'Times New Roman', serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 36px 0 4px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 28px; font-size: .95rem; }
+h2 { font-size: 1.15rem; margin: 34px 0 10px; color: var(--accent); }
+h2::before { content: "§ "; color: var(--muted); }
+p { margin: 10px 0; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.kpi { flex: 1 1 150px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.kpi b { display: block; font-size: 1.5rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+.kpi span { color: var(--muted); font-size: .82rem; font-family: ui-sans-serif, system-ui, sans-serif; letter-spacing: .02em; }
+.kpi.ok b { color: var(--accent); } .kpi.warn b { color: var(--warn); } .kpi.block b { color: var(--block); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+.tbl { overflow-x: auto; margin: 14px 0; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; letter-spacing: .03em; text-transform: uppercase; }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: .85em; }
+.tag { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+.tag.ok { background: var(--accent-soft); color: var(--accent); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.block { background: var(--block-soft); color: var(--block); }
+ul { padding-left: 22px; } li { margin: 6px 0; }
+.gate { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.foot { color: var(--muted); font-size: .85rem; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+<main>
+<h1>Monitoraggio PVL e Amministrazione trasparente</h1>
+<p class="sub">Sintesi al 7 novembre 2026, mattina — fase R3.4 / roadmap AT (A1–A6 chiuse)</p>
+
+<div class="kpis">
+  <div class="kpi ok"><b>98%</b><span>concordanza tunnel ↔ Chrome nativo (132/135)</span></div>
+  <div class="kpi warn"><b>70%</b><span>giro PVL livello 1 (417k/597k URL)</span></div>
+  <div class="kpi block"><b>55%</b><span>dei casi «irraggiungibili» bloccano solo il datacenter</span></div>
+  <div class="kpi ok"><b>102</b><span>test verdi, tutto pushato</span></div>
+</div>
+
+<h2>Dove siamo</h2>
+<p>La catena di misura è completa e validata end-to-end: per ogni ente sappiamo <em>se</em> la sezione
+Amministrazione trasparente esiste, <em>chi</em> riesce a leggerla (bot dichiarato, browser, motori di
+ricerca, AI) e <em>da dove</em> (datacenter, Tor, linea residenziale). Ogni verdetto resta interno
+fino alla validazione legale (R2.5).</p>
+
+<h2>Architettura probe-0.2: il tunnel è la via maestra</h2>
+<p>Come da tua indicazione, il PC di casa non esegue più la flotta: tiene solo un <strong>tunnel SSH
+inverso</strong> che dà al server un'uscita SOCKS5 sulla linea residenziale (DNS incluso). Tutta
+l'orchestrazione — scala di client, ritmo, matrice origine×client — gira sul server. Validato ieri
+sera con tre passaggi sugli stessi 135 casi:</p>
+<div class="tbl"><table>
+<tr><th>esito dal tunnel</th><th>casi</th><th>significato</th></tr>
+<tr><td><span class="tag block">datacenter_blocked</span></td><td>71</td><td>da casa si passa, dal server no: blacklist di IP</td></tr>
+<tr><td><span class="tag warn">unavailable_everywhere</span></td><td>41</td><td>giù anche da casa (per lo più DNS morti)</td></tr>
+<tr><td><span class="tag block">blocked_everywhere</span></td><td>23</td><td>respinti da ogni origine</td></tr>
+</table></div>
+<p>In più la scala distingue ciò che il Chrome-only non vedeva: <strong>39 casi accettano perfino il
+bot dichiarato da casa</strong> (è una pura blacklist di IP datacenter, non un anti-bot) e
+<strong>32 vogliono il browser</strong> (challenge JS). I 3 discordanti (Spaggiari ×2, albo di
+Giussano) respingono anche il Chromium headless da casa ma accettano il Chrome vero:
+<em>bloccano il motore, non l'IP</em> — perciò il tuo PC resta il gradino finale di conferma.
+Parallelismo operativo: 3 per slot SSH; altre linee (gli amici con la gigabit) si aggiungono con
+<code>VPA_RESIDENTIAL_TUNNELS</code>.</p>
+
+<h2>Ogni nostro difetto di rilevamento → un difetto dell'ente, registrato</h2>
+<div class="tbl"><table>
+<tr><th>difformità</th><th>trovata perché</th><th>stato</th></tr>
+<tr><td><code>tls_chain_incomplete</code> — catena certificati incompleta: il sito è chiuso a curl, bot e parte dei crawler</td><td>23 casi parevano «irraggiungibili da casa»; la scala ora ha il gradino TLS</td><td><span class="tag ok">automatizzato</span></td></tr>
+<tr><td><code>anac_l190_entity_not_in_ipa</code> — ente nell'elenco ANAC che l'IPA non censisce più</td><td>13 dei 14 enti «senza home» del pilota: cessati/accorpati, escono dal perimetro con causa</td><td><span class="tag ok">verificato su IPA</span></td></tr>
+<tr><td><code>ipa_site_missing</code> — ente vivo nell'IPA senza sito dichiarato</td><td>il 14º (Consorzio Alta Lomellina)</td><td><span class="tag ok">registrato</span></td></tr>
+<tr><td><code>at_link_image_only</code>, <code>at_label_nonstandard</code>, <code>anac_l190_stale</code>, …</td><td>revisione dei falsi negativi del pilota (12 corretti su 63)</td><td><span class="tag ok">in tassonomia</span></td></tr>
+</table></div>
+
+<h2>«Chi altro è bloccato?» — la prova su quattro livelli</h2>
+<ul>
+<li><strong>Dichiarato</strong>: robots.txt per identità (es. trasparenza-pa.net consente Googlebot, nega Bingbot e <code>*</code>).</li>
+<li><strong>Agito</strong>: scala di client per origine (WAF, challenge, blacklist IP).</li>
+<li><strong>Effetto</strong>: indici reali — Google pieno di risultati, Bing/DDG vuoti sullo stesso sito: blocco efficace e selettivo.</li>
+<li><strong>AI</strong>: fetcher on-demand — ChatGPT misura il blocco attivo, DeepSeek bloccato ovunque, Claude rispetta i robots, Gemini da confermare, Copilot aspetta il tuo login.</li>
+</ul>
+
+<h2>In corso adesso</h2>
+<ul>
+<li><strong>PVL livello 1</strong> al 70% (ha rallentato a ~21k URL/h): chiusura stimata oggi pomeriggio; poi ricontrolli, export e <strong>cross-pvl pieno</strong> sulle 20.635 coppie.</li>
+<li><strong>Conferme residenziali</strong>: seconda notte dell'agente nativo 133/135 stabile (2 casi transitori promossi a datacenter_blocked) — le conferme su giorni diversi maturano da sole.</li>
+<li><strong>Sviluppo</strong>: controprova residenziale automatica dentro at-map (il candidato <code>blocked_waf_ip</code> si conferma da solo via tunnel quando disponibile).</li>
+</ul>
+
+<h2>Aspettano te</h2>
+<div class="gate">⛔ <strong>10 casi C</strong> di REVIEW-NOSEC da guardare a mano (possibili enti davvero senza sezione).</div>
+<div class="gate">⛔ <strong>Gate A5</strong>: validazione tassonomia e costi prima del giro AT completo (~30.700 enti, stima 1–2 giorni).</div>
+<div class="gate">⛔ <strong>Login Copilot</strong> per l'ultimo test ai_fetch; e la revisione delle <strong>dashboard dummy R1.4</strong>.</div>
+
+<p class="foot">Dati interni fino alla validazione R2.5 — nessun numero verso terzi, nessuna PEC.
+Report di dettaglio nel repo: <code>diagnosi/residential-2026-11-06/TUNNEL-REPORT.md</code>,
+<code>diagnosi/at-map-pilot-2026-11/</code>. 102 test, due remote allineati.</p>
+</main>
+
+</body></html>

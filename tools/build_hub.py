@@ -38,12 +38,6 @@ DASHBOARDS = [
     ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
 ]
 
-ARTIFACTS = [
-    ("https://claude.ai/artifact/KTyfX9JakVxiqCgbVBHnBK", "Panoramica — Transparency Monitor"),
-    ("https://claude.ai/artifact/Sk8YKcajTQh4dXvZgdEuBb", "indicepa-expand"),
-    ("https://claude.ai/artifact/DZkvEZLC8KbCzDnyQztvWG", "Monitoraggio PVL e AT (sintesi probe-0.2)"),
-    ("https://claude.ai/artifact/KxxBnSVxP5PFgYfybwkq7K", "Esenzioni PVL"),
-]
 
 ERROR_RE = re.compile(r"^Traceback|^\w+(Error|Exception):")
 
@@ -85,9 +79,19 @@ def sqlite_count(path: Path, table: str):
         return None
 
 
+def tunnel() -> dict:
+    """Tunnel residenziale (SOCKS 127.0.0.1:1080 aperto dal PC di casa): IP d'uscita se risponde."""
+    r = subprocess.run(["curl", "-s", "-m", "15", "--socks5-hostname", "127.0.0.1:1080", "https://ifconfig.me"],
+                       capture_output=True, text=True)
+    ip = r.stdout.strip() if r.returncode == 0 else ""
+    return dict(name="Tunnel residenziale (PC di casa)", state="running" if ip else "error",
+                detail=f"uscita da {ip}" if ip else "non risponde: PC spento/in sospensione o tunnel.ps1 fermo",
+                log="tools/residential/tunnel.ps1", ts=0, lines=[])
+
+
 def jobs() -> list[dict]:
     """Lavori lunghi noti: stato dedotto da log, processi e basi dati."""
-    out = []
+    out = [tunnel()]
     s = ROOT / "lavoro/pvl-level1/2026-11-pvl/summary.json"
     if s.exists():
         d = json.loads(s.read_text())
@@ -160,7 +164,7 @@ td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
 .doc p,.doc li{max-width:75ch}
 """
 
-STATE_LABEL = {"done": "concluso", "running": "in corso", "error": "fermo con errore", "stopped": "fermo"}
+STATE_LABEL = {"done": "concluso", "running": "attivo", "error": "fermo con errore", "stopped": "fermo"}
 
 
 def shell(title: str, body: str) -> str:
@@ -190,10 +194,8 @@ def build_index() -> str:
     b.append("</div><h2>Gate aperti ⛔ (decisioni di Fabio)</h2><ul class='plain'>")
     b += [f"<li>{g}</li>" for g in gates()]
     b.append("</ul><h2>Pagine pubbliche (senza password)</h2><p><a href='public/index.html'>public/</a>"
-             " — Transparency Monitor (dummy), indicepa-expand, Esenzioni PVL</p>"
-             "<h2>Artifact su claude.ai</h2><ul class='plain'>")
-    b += [f"<li><a href='{u}'>{e(t)}</a></li>" for u, t in ARTIFACTS]
-    b.append("</ul><h2>Ultimi commit</h2><table class='log'>")
+             " — Transparency Monitor (dummy), indicepa-expand, Esenzioni PVL, sintesi del 7/11</p>"
+             "<h2>Ultimi commit</h2><table class='log'>")
     b += [f"<tr><td>{e(h)}</td><td>{e(d)}</td><td>{e(s)}</td></tr>" for h, d, s in git_log()]
     b.append("</table>")
     return shell("visibilita-pa — hub", "".join(b))
@@ -212,6 +214,7 @@ a{color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);bor
 <p class="mut">Lavori in corso. Stati e conteggi sono <b>proposte non validate</b>: metodo e norme in revisione (validazione giuridica non ancora fatta).</p>
 <div class="card"><b><a href="site/index.html">Transparency Monitor</a></b>Disegno delle dashboard pubbliche, con <b>dati finti</b>.</div>
 <div class="card"><b><a href="indicepa-expand/index.html">indicepa-expand</a></b>Enti tenuti agli obblighi ma assenti da IndicePA: ricostruzione di siti, indirizzi e classe di obbligo.</div>
+<div class="card"><b><a href="monitoraggio-2026-11-07.html">Monitoraggio PVL e AT (sintesi 7/11)</a></b>Sintesi di metodo: tunnel residenziale, difformità registrate, prova su quattro livelli. Datata 7/11.</div>
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e stato di esenzione proposto.</div>
 </main></body></html>
 """
@@ -225,6 +228,9 @@ def build_public() -> None:
         if not link.is_symlink():
             link.symlink_to(Path("..") / name)
     (pub / "index.html").write_text(PUBLIC_INDEX, encoding="utf-8")
+    # rapporti statici versionati (ex artifact claude.ai): docs/web/*.html
+    for f in sorted((ROOT / "docs" / "web").glob("*.html")):
+        (pub / f.name).write_bytes(f.read_bytes())
 
 
 def main() -> int:
