@@ -1,0 +1,206 @@
+"""Cruscotto interno del progetto (hub): stato, lavori, gate aperti, dashboard e storia.
+
+Genera pagine statiche in `build/` (servite da Caddy con password, vedi `docs/WEB.md`):
+  build/index.html    hub: dashboard, lavori in corso, gate ⛔, artifact, ultimi commit
+  build/state.html    STATE.md
+  build/roadmap.html  ROADMAP.md
+
+Solo stdlib, sola lettura dei dati. Uso: .venv/bin/python tools/build_hub.py
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from visibilita_pa.dashboards.build import inline, md_min  # noqa: E402
+
+OUT = ROOT / "build"
+
+# (path relativo a build/, titolo, descrizione)
+DASHBOARDS = [
+    ("site/index.html", "Transparency Monitor (dummy)",
+     "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
+    ("indicepa-expand/index.html", "indicepa-expand",
+     "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
+    ("exemptions.html", "Esenzioni PVL",
+     "Analisi E1-E15 sui CIG: esenti, non decidibili, non conformità candidate"),
+    ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
+]
+
+ARTIFACTS = [
+    ("https://claude.ai/artifact/KTyfX9JakVxiqCgbVBHnBK", "Panoramica — Transparency Monitor"),
+    ("https://claude.ai/artifact/Sk8YKcajTQh4dXvZgdEuBb", "indicepa-expand"),
+    ("https://claude.ai/artifact/DZkvEZLC8KbCzDnyQztvWG", "Monitoraggio PVL e AT (sintesi probe-0.2)"),
+    ("https://claude.ai/artifact/KxxBnSVxP5PFgYfybwkq7K", "Esenzioni PVL"),
+]
+
+ERROR_RE = re.compile(r"^Traceback|^\w+(Error|Exception):")
+
+
+def e(x) -> str:
+    return html.escape(str(x))
+
+
+def ago(ts: float) -> str:
+    d = datetime.now(timezone.utc).timestamp() - ts
+    if d < 3600:
+        return f"{int(d // 60)} min fa"
+    if d < 86400:
+        return f"{int(d // 3600)} h fa"
+    return f"{int(d // 86400)} g fa"
+
+
+def stamp(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%d/%m %H:%M UTC")
+
+
+def running(pattern: str) -> bool:
+    r = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def tail(path: Path, n: int = 4) -> list[str]:
+    try:
+        return path.read_text(errors="replace").splitlines()[-n:]
+    except OSError:
+        return []
+
+
+def sqlite_count(path: Path, table: str):
+    try:
+        c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        return c.execute(f"select count(*) from {table}").fetchone()[0]
+    except sqlite3.Error:
+        return None
+
+
+def jobs() -> list[dict]:
+    """Lavori lunghi noti: stato dedotto da log, processi e basi dati."""
+    out = []
+    s = ROOT / "lavoro/pvl-level1/2026-11-pvl/summary.json"
+    if s.exists():
+        d = json.loads(s.read_text())
+        conf = d.get("confirmation", {})
+        out.append(dict(name="PVL livello 1 — run 2026-11-pvl", state="done",
+                        detail=f"{d['rows']:,} misure; confermati {conf.get('confirmed', 0):,}, "
+                               f"non riprodotti {conf.get('not_reproduced', 0):,}".replace(",", "."),
+                        log="lavoro/pvl-level1/2026-11-pvl/summary.json", ts=s.stat().st_mtime, lines=[]))
+    log = ROOT / "log/at-map-cross-pvl.log"
+    n = sqlite_count(ROOT / "lavoro/at-map/cross-pvl-2026-11.sqlite", "maps")
+    lines = tail(log, 3)
+    alive = running("map.py.*cross-pvl|products.at.map cross-pvl")
+    state = "running" if alive else ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped")
+    out.append(dict(name="cross-pvl — run cross-pvl-2026-11", state=state,
+                    detail=f"{n:,} / 20.635 coppie mappate".replace(",", ".") if n is not None else "",
+                    log="log/at-map-cross-pvl.log", ts=log.stat().st_mtime if log.exists() else 0,
+                    lines=lines))
+    for name, rel, pat in [
+        ("indicepa-expand — crawl di conferma siti", "log/indicepa-expand-confirm.log", "confirm_sites.py"),
+        ("indicepa-expand — validazione controllo pubblico", "log/indicepa-expand-control.log", "validate_control.py"),
+    ]:
+        p = ROOT / rel
+        lines = tail(p, 2)
+        st = "running" if running(pat) else ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped")
+        out.append(dict(name=name, state=st, detail=lines[-1] if lines else "", log=rel,
+                        ts=p.stat().st_mtime if p.exists() else 0, lines=[]))
+    return out
+
+
+def gates() -> list[str]:
+    """Righe della ROADMAP con ⛔ (decisioni o revisioni attese da Fabio)."""
+    rows = []
+    for ln in (ROOT / "ROADMAP.md").read_text().splitlines():
+        if "⛔" in ln and ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip("|").split("|")]
+            rows.append(f"<b>{inline(cells[0])}</b> {inline(cells[1])} — {inline(cells[2])}")
+    return rows
+
+
+def git_log(n: int = 25) -> list[tuple[str, str, str]]:
+    r = subprocess.run(["git", "-C", str(ROOT), "log", f"-{n}", "--format=%h\t%cs\t%s"],
+                       capture_output=True, text=True)
+    return [tuple(x.split("\t", 2)) for x in r.stdout.splitlines()]
+
+
+CSS = """
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;
+--ok:#1f7a4d;--run:#2456c9;--err:#b42318;--stop:#8a6d00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;
+--mut:#9d9c96;--line:#33322f;--acc:#7aa2ff;--ok:#5cc28f;--run:#7aa2ff;--err:#ff7b6b;--stop:#e0b84a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}a{color:var(--acc)}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;padding:16px 0 8px}
+header h1{font-size:20px;margin:0}header nav a{margin-right:12px}
+h2{font-size:16px;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card b{display:block}.mut{color:var(--mut);font-size:13px}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid}
+.st.done{color:var(--ok)}.st.running{color:var(--run)}.st.error{color:var(--err)}.st.stopped{color:var(--stop)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--bg);padding:8px;border-radius:6px;margin:6px 0 0}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:8px 0;border-bottom:1px solid var(--line)}
+code{font-size:.9em;background:var(--bg);padding:0 3px;border-radius:3px;word-break:break-word}
+table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}
+td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.log td:first-child{font-family:ui-monospace,monospace;color:var(--mut)}
+.doc p,.doc li{max-width:75ch}
+"""
+
+STATE_LABEL = {"done": "concluso", "running": "in corso", "error": "fermo con errore", "stopped": "fermo"}
+
+
+def shell(title: str, body: str) -> str:
+    gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
+    return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>{e(title)}</title><style>{CSS}</style></head><body><main>
+<header><h1>visibilita-pa</h1><nav><a href="index.html">Hub</a><a href="state.html">STATE</a>
+<a href="roadmap.html">ROADMAP</a></nav><span class="mut">generato {gen}</span></header>
+{body}</main></body></html>"""
+
+
+def build_index() -> str:
+    b = ["<h2>Dashboard</h2><div class='grid'>"]
+    for rel, title, desc in DASHBOARDS:
+        p = OUT / rel
+        if p.exists():
+            b.append(f"<div class='card'><b><a href='{e(rel)}'>{e(title)}</a></b>{e(desc)}"
+                     f"<div class='mut'>build {stamp(p.stat().st_mtime)}</div></div>")
+    b.append("</div><h2>Lavori lunghi</h2><div class='grid'>")
+    for j in jobs():
+        logs = f"<pre>{e(chr(10).join(j['lines']))}</pre>" if j["state"] == "error" and j["lines"] else ""
+        when = f" · {ago(j['ts'])}" if j["ts"] else ""
+        b.append(f"<div class='card'><b>{e(j['name'])}</b><span class='st {j['state']}'>"
+                 f"{STATE_LABEL[j['state']]}</span><div>{e(j['detail'])}</div>"
+                 f"<div class='mut'><code>{e(j['log'])}</code>{when}</div>{logs}</div>")
+    b.append("</div><h2>Gate aperti ⛔ (decisioni di Fabio)</h2><ul class='plain'>")
+    b += [f"<li>{g}</li>" for g in gates()]
+    b.append("</ul><h2>Artifact su claude.ai</h2><ul class='plain'>")
+    b += [f"<li><a href='{u}'>{e(t)}</a></li>" for u, t in ARTIFACTS]
+    b.append("</ul><h2>Ultimi commit</h2><table class='log'>")
+    b += [f"<tr><td>{e(h)}</td><td>{e(d)}</td><td>{e(s)}</td></tr>" for h, d, s in git_log()]
+    b.append("</table>")
+    return shell("visibilita-pa — hub", "".join(b))
+
+
+def main() -> int:
+    OUT.mkdir(exist_ok=True)
+    (OUT / "index.html").write_text(build_index(), encoding="utf-8")
+    for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html")]:
+        body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
+        (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
+    print(f"hub scritto in {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
