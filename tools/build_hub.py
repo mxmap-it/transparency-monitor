@@ -4,6 +4,7 @@ Genera pagine statiche in `build/` (servite da Caddy con password, vedi `docs/WE
   build/index.html    hub: dashboard, lavori in corso, gate ⛔, artifact, ultimi commit
   build/state.html    STATE.md
   build/roadmap.html  ROADMAP.md
+  build/public/       pagine pubbliche senza password (decisions/publication-2026-11-18.md)
 
 Solo stdlib, sola lettura dei dati. Uso: .venv/bin/python tools/build_hub.py
 """
@@ -188,12 +189,42 @@ def build_index() -> str:
                  f"<div class='mut'><code>{e(j['log'])}</code>{when}</div>{logs}</div>")
     b.append("</div><h2>Gate aperti ⛔ (decisioni di Fabio)</h2><ul class='plain'>")
     b += [f"<li>{g}</li>" for g in gates()]
-    b.append("</ul><h2>Artifact su claude.ai</h2><ul class='plain'>")
+    b.append("</ul><h2>Pagine pubbliche (senza password)</h2><p><a href='public/index.html'>public/</a>"
+             " — Transparency Monitor (dummy), indicepa-expand, Esenzioni PVL</p>"
+             "<h2>Artifact su claude.ai</h2><ul class='plain'>")
     b += [f"<li><a href='{u}'>{e(t)}</a></li>" for u, t in ARTIFACTS]
     b.append("</ul><h2>Ultimi commit</h2><table class='log'>")
     b += [f"<tr><td>{e(h)}</td><td>{e(d)}</td><td>{e(s)}</td></tr>" for h, d, s in git_log()]
     b.append("</table>")
     return shell("visibilita-pa — hub", "".join(b))
+
+
+# Pagine rese pubbliche per decisione di Fabio (18/11): link simbolici verso le build, più un indice.
+PUBLIC_LINKS = ["site", "indicepa-expand", "exemptions.html"]
+PUBLIC_INDEX = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>visibilita-pa — dashboard</title><style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--mut:#9d9c96;--line:#33322f;--acc:#7aa2ff;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:16px}
+a{color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.card b{display:block}.mut{color:var(--mut);font-size:13px}</style></head><body><main>
+<h1>visibilita-pa — osservatorio PVL e Amministrazione trasparente</h1>
+<p class="mut">Lavori in corso. Stati e conteggi sono <b>proposte non validate</b>: metodo e norme in revisione (validazione giuridica non ancora fatta).</p>
+<div class="card"><b><a href="site/index.html">Transparency Monitor</a></b>Disegno delle dashboard pubbliche, con <b>dati finti</b>.</div>
+<div class="card"><b><a href="indicepa-expand/index.html">indicepa-expand</a></b>Enti tenuti agli obblighi ma assenti da IndicePA: ricostruzione di siti, indirizzi e classe di obbligo.</div>
+<div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e stato di esenzione proposto.</div>
+</main></body></html>
+"""
+
+
+def build_public() -> None:
+    pub = OUT / "public"
+    pub.mkdir(exist_ok=True)
+    for name in PUBLIC_LINKS:
+        link = pub / name
+        if not link.is_symlink():
+            link.symlink_to(Path("..") / name)
+    (pub / "index.html").write_text(PUBLIC_INDEX, encoding="utf-8")
 
 
 def main() -> int:
@@ -202,6 +233,7 @@ def main() -> int:
     for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html")]:
         body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
+    build_public()
     print(f"hub scritto in {OUT}")
     return 0
 
