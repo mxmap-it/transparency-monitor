@@ -14,6 +14,7 @@ import html
 import json
 import re
 import sqlite3
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -33,6 +34,8 @@ DASHBOARDS = [
      "Giro 2026-11-pvl: esiti, KO confermati per caratteristica, host peggiori (uso interno)"),
     ("residential/index.html", "Controprova residenziale",
      "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
+    ("residential-setup.html", "Tunnel residenziale: installazione",
+     "Come installare il tunnel su un PC di casa; script in setup/tunnel.ps1 e setup/install-tunnel.ps1"),
     ("indicepa-expand/index.html", "indicepa-expand",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
@@ -248,9 +251,14 @@ def build_public() -> None:
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
-    for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html")]:
+    for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html"),
+                      ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html")]:
         body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
+    setup = OUT / "setup"  # tunnel scripts to download on a new home PC (behind the password)
+    setup.mkdir(exist_ok=True)
+    for name in ("tunnel.ps1", "install-tunnel.ps1"):
+        shutil.copyfile(ROOT / "tools/residential" / name, setup / name)
     build_public()
     print(f"hub scritto in {OUT}")
     return 0
