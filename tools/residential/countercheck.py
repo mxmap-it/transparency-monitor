@@ -1,0 +1,315 @@
+"""Residential counter-check of the server-side failures that may depend on the origin IP (probe-0.2).
+
+    .venv/bin/python tools/residential/countercheck.py run [--slot fabio] [--parallel 3] [--sample 2]
+    .venv/bin/python tools/residential/countercheck.py status
+    .venv/bin/python tools/residential/countercheck.py report      # -> build/residential/index.html
+
+Sources (fixed list, `SOURCES`):
+  cross-pvl   pairs of run cross-pvl-2026-11 rejected from the server (WAF, captcha, network, 5xx)
+  pvl-level1  KO confirmed on 3 days of run 2026-11-pvl with a network/5xx outcome
+              (tls_invalid excluded: certificate validity does not depend on the client IP)
+
+Per host (sampling, decision of the agent 22/11, to be validated): `--sample` URLs first; if home gets
+through on at least one, every URL of that host is tested (escalation). A URL accepted from home is
+re-fetched at once from the server: server still KO -> `datacenter_blocked`; server OK too ->
+`recovered` (the site changed since the server measurement, not an origin block). Not accepted from home
+-> `blocked_everywhere`. Network failures do not climb the ladder (they do not depend on the client).
+Tunnel lost during a fetch -> the result is discarded and the run stops with rc 2 (the watchdog
+restarts it when the tunnel is back); never recorded as a failure.
+Resumable: results in lavoro/residential/countercheck-2026-11.sqlite, one row per (source, item_id).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import html
+import json
+import sqlite3
+import sys
+import threading
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from visibilita_pa.core import clients, origins  # noqa: E402
+from visibilita_pa.core.common import UA_BOT  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.core.probes import checks  # noqa: E402
+
+DB = ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"
+OUT = ROOT / "build" / "residential" / "index.html"
+METHOD = "residential-countercheck-0.1"
+CROSS_OUTCOMES = ("waf_blocked", "captcha", "rate_limited", "http_5xx", "connection_closed", "connect_error",
+                  "timeout", "dns_error")
+PVL_OUTCOMES = ("http_5xx", "connection_closed", "connect_error", "network_other", "rate_limited",
+                "network_disagreement", "dns_error", "timeout")
+# cheapest and most informative first: WAF/5xx answer fast, timeouts cost 60 s each
+ORDER = {o: i for i, o in enumerate(("waf_blocked", "captcha", "rate_limited", "http_5xx", "connection_closed",
+                                     "connect_error", "network_other", "network_disagreement", "dns_error",
+                                     "timeout"))}
+PARALLEL_CAP = 3  # TUNNEL-REPORT 6/11: one SSH session degrades above 3 in parallel
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def host_of(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def db() -> sqlite3.Connection:
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(DB, check_same_thread=False)
+    c.execute("""CREATE TABLE IF NOT EXISTS results(source TEXT, item_id TEXT, url TEXT, host TEXT,
+        server_outcome TEXT, phase TEXT, home_accepted INTEGER, home_kind TEXT, home_status INTEGER,
+        accepted_by TEXT, active_block TEXT, ladder TEXT, server_now_accepted INTEGER, server_now_kind TEXT,
+        verdict TEXT, exit_ip TEXT, ts TEXT, method_version TEXT, PRIMARY KEY(source, item_id))""")
+    return c
+
+
+def items() -> list[dict]:
+    """All candidate URLs of both sources (deterministic order)."""
+    out = []
+    xdb = ROOT / "lavoro" / "at-map" / "cross-pvl-2026-11.sqlite"
+    if xdb.exists():
+        c = sqlite3.connect(xdb)
+        q = f"SELECT entity_id, url, outcome FROM pairs_done WHERE outcome IN ({','.join('?' * len(CROSS_OUTCOMES))})"
+        for eid, url, o in c.execute(q, CROSS_OUTCOMES):
+            out.append(dict(source="cross-pvl", item_id=f"{eid}|{url}", url=url, host=host_of(url), server_outcome=o))
+    csvp = ROOT / "lavoro" / "pvl-level1" / "2026-11-pvl" / "level1.csv"
+    if csvp.exists():
+        with csvp.open(encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["confirmation"].startswith("confirmed") and r["outcome"] in PVL_OUTCOMES:
+                    out.append(dict(source="pvl-level1", item_id=r["url_id"], url=r["url"],
+                                    host=r["host"] or host_of(r["url"]), server_outcome=r["outcome"]))
+    return [i for i in out if i["host"]]
+
+
+def sample_of(urls: list[dict], k: int) -> list[dict]:
+    """Deterministic sample: the k items with the smallest hash (stable across restarts)."""
+    return sorted(urls, key=lambda i: hashlib.sha256(i["item_id"].encode()).hexdigest())[:k]
+
+
+class TunnelLost(Exception):
+    pass
+
+
+def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dict:
+    url, host = it["url"], it["host"]
+    with pacer(host):
+        first = clients.attempt("bot", url, origin=origin)
+    attempts = [first]
+    if not first["accepted"] and first["kind"] != "network":
+        if pw_box.get("pw") is None:
+            from playwright.sync_api import sync_playwright
+            pw_box["ctx"] = sync_playwright().start()
+            pw_box["pw"] = pw_box["ctx"]
+        attempts = clients.run_ladder(url, pacer, pw=pw_box["pw"], first=first, origin=origin)
+    s = clients.summary(attempts)
+    ok = bool(s["accepted_by"])
+    if not ok and not origins.residential_available(origin.id.split("/", 1)[1]):
+        raise TunnelLost(url)  # a failure seen while the tunnel is down says nothing about the site
+    srv_ok, srv_kind = None, None
+    if ok:  # same moment, from the server: separates an origin block from a site fixed since
+        with pacer(host):
+            srv = clients.attempt("bot", url)
+        srv_ok, srv_kind = srv["accepted"], srv["kind"]
+    verdict = ("recovered" if srv_ok else "datacenter_blocked") if ok else "blocked_everywhere"
+    last = next((a for a in attempts if a["accepted"]), attempts[-1])
+    return dict(home_accepted=int(ok), home_kind=last["kind"], home_status=last.get("status"),
+                accepted_by=s["accepted_by"], active_block=s["active_block"], ladder=json.dumps(s["clients"]),
+                server_now_accepted=None if srv_ok is None else int(srv_ok), server_now_kind=srv_kind,
+                verdict=verdict, exit_ip=exit_ip, ts=now(), method_version=METHOD)
+
+
+def cmd_run(a) -> int:
+    slot = a.slot
+    if not origins.residential_available(slot):
+        print(f"{now()} tunnel residential/{slot} down: nothing done")
+        return 2
+    origin = origins.residential(slot)
+    exit_ip = origins.exit_ip(origin).get("ip", "")
+    c = db()
+    done = {(s, i): v for s, i, v in c.execute("SELECT source, item_id, home_accepted FROM results")}
+    by_host: dict[str, list[dict]] = defaultdict(list)
+    for it in items():
+        by_host[it["host"]].append(it)
+    hosts = sorted(by_host, key=lambda h: (min(ORDER.get(i["server_outcome"], 99) for i in by_host[h]), h))
+    todo = [h for h in hosts if any((i["source"], i["item_id"]) not in done for i in by_host[h])]
+    if a.limit_hosts:
+        todo = todo[: a.limit_hosts]
+    print(f"{now()} countercheck: {sum(map(len, by_host.values()))} URL, {len(hosts)} host, "
+          f"{len(todo)} host da fare, exit ip {exit_ip}", flush=True)
+    pacer, lock, stop = Pacer(), threading.Lock(), threading.Event()
+    qi = iter(todo)
+    stats = Counter()
+
+    def record(it, phase, r):
+        with lock:
+            c.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      (it["source"], it["item_id"], it["url"], it["host"], it["server_outcome"], phase,
+                       r["home_accepted"], r["home_kind"], r["home_status"], r["accepted_by"], r["active_block"],
+                       r["ladder"], r["server_now_accepted"], r["server_now_kind"], r["verdict"], r["exit_ip"],
+                       r["ts"], r["method_version"]))
+            c.commit()
+            done[(it["source"], it["item_id"])] = r["home_accepted"]
+            stats[r["verdict"]] += 1
+            n = sum(stats.values())
+            if n % 100 == 0:
+                print(f"{now()} countercheck: {n} URL in questa sessione {dict(stats)}", flush=True)
+            if n % 500 == 0:
+                report()
+
+    def worker():
+        pw_box: dict = {}
+        try:
+            while not stop.is_set():
+                with lock:
+                    h = next(qi, None)
+                if h is None:
+                    return
+                urls = by_host[h]
+                sample = sample_of(urls, a.sample)
+                sample_ids = {i["item_id"] for i in sample}
+                for it in sample:
+                    if stop.is_set():
+                        return
+                    if (it["source"], it["item_id"]) in done:
+                        continue
+                    record(it, "sample", check_one(it, origin, pacer, pw_box, exit_ip))
+                if any(done.get((i["source"], i["item_id"])) for i in sample):
+                    for it in urls:
+                        if stop.is_set():
+                            return
+                        if it["item_id"] in sample_ids or (it["source"], it["item_id"]) in done:
+                            continue
+                        record(it, "escalation", check_one(it, origin, pacer, pw_box, exit_ip))
+        except TunnelLost as exc:
+            print(f"{now()} tunnel perso durante {exc}: stop (nessun esito registrato)", flush=True)
+            stop.set()
+        finally:
+            if pw_box.get("ctx") is not None:
+                pw_box["ctx"].stop()
+
+    threads = [threading.Thread(target=worker) for _ in range(max(1, min(a.parallel, PARALLEL_CAP)))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    if stop.is_set():
+        return 2
+    if a.limit_hosts:
+        print(f"{now()} smoke finito: {dict(stats)}", flush=True)
+        report()
+        return 1  # partial: never write the .finished marker
+    print(f"{now()} countercheck finito: {dict(stats)}", flush=True)
+    report()
+    return 0
+
+
+def summarize() -> dict:
+    c = db()
+    rows = c.execute("SELECT source, host, server_outcome, phase, verdict, accepted_by FROM results").fetchall()
+    total = Counter(i["source"] for i in items())
+    return dict(rows=rows, total=total)
+
+
+def cmd_status(a) -> int:
+    s = summarize()
+    tested = Counter(r[0] for r in s["rows"])
+    for src, n in s["total"].items():
+        v = Counter(r[4] for r in s["rows"] if r[0] == src)
+        print(f"{src}: {tested[src]}/{n} URL provati; {dict(v)}")
+    return 0
+
+
+def e(x) -> str:
+    return html.escape(str(x))
+
+
+def fmt(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+VERDICT_LABEL = {"datacenter_blocked": "bloccato solo dal datacenter", "blocked_everywhere": "KO anche da casa",
+                 "recovered": "ora funziona ovunque"}
+
+
+def report() -> Path:
+    s = summarize()
+    rows = s["rows"]
+    gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
+    parts = []
+    for src, title in (("cross-pvl", "Sezioni AT dai link PVL (cross-pvl)"), ("pvl-level1", "PVL livello 1, KO confermati")):
+        rs = [r for r in rows if r[0] == src]
+        host_v: dict[str, Counter] = defaultdict(Counter)
+        for r in rs:
+            host_v[r[1]][r[4]] += 1
+        hv = Counter("datacenter_blocked" if v["datacenter_blocked"] else
+                     ("recovered" if v["recovered"] else "blocked_everywhere") for v in host_v.values())
+        uv = Counter(r[4] for r in rs)
+        by_out = defaultdict(Counter)
+        for r in rs:
+            by_out[r[2]][r[4]] += 1
+        t_rows = "".join(f"<tr><td>{e(o)}</td>" + "".join(f"<td class='n'>{fmt(by_out[o][k])}</td>" for k in VERDICT_LABEL)
+                         + "</tr>" for o in sorted(by_out, key=lambda o: ORDER.get(o, 99)))
+        top = sorted(((h, v) for h, v in host_v.items() if v["datacenter_blocked"]),
+                     key=lambda x: -x[1]["datacenter_blocked"])[:30]
+        h_rows = "".join(f"<tr><td>{e(h)}</td><td class='n'>{fmt(v['datacenter_blocked'])}</td>"
+                         f"<td class='n'>{fmt(sum(v.values()))}</td></tr>" for h, v in top)
+        parts.append(f"""<h2>{e(title)}</h2>
+<p class="mut">{fmt(len(rs))} URL provati su {fmt(s['total'].get(src, 0))} candidati · {fmt(len(host_v))} host</p>
+<div class="tiles">{''.join(f"<div class='tile'><span class='mut'>host: {e(VERDICT_LABEL[k])}</span><b>{fmt(hv[k])}</b><span class='mut'>{fmt(uv[k])} URL</span></div>" for k in VERDICT_LABEL)}</div>
+<h3>Esito dal server × esito da casa (URL)</h3>
+<div class="tw"><table><tr><th>esito dal server</th>{''.join(f"<th class='n'>{e(v)}</th>" for v in VERDICT_LABEL.values())}</tr>{t_rows}</table></div>
+<h3>Host bloccati solo dal datacenter (primi 30)</h3>
+<div class="tw"><table><tr><th>host</th><th class="n">URL ok da casa, KO dal server</th><th class="n">URL provati</th></tr>{h_rows}</table></div>""")
+    from visibilita_pa.dashboards.pvl_level1 import CSS
+    page = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Controprova residenziale</title><style>{CSS}h3{{font-size:14px;margin:18px 0 8px}}</style></head><body><main>
+<p class="mut"><a href="../index.html">← hub</a></p>
+<h1>Controprova residenziale</h1>
+<p class="mut">metodo {METHOD} · pagina generata {gen}</p>
+<div class="note">Gli URL che dal server risultano KO (WAF, CAPTCHA, errori di rete, 5xx) vengono riprovati dall'IP di casa
+di Fabio attraverso il tunnel. Per ogni host si provano prima 2 URL e, se da casa passano, tutti. Ogni URL che passa da casa
+viene subito riprovato anche dal server: se dal server è ancora KO il blocco dipende dall'IP del datacenter, altrimenti
+il sito nel frattempo è cambiato. <b>Uso interno</b>: stati proposti, non validati.</div>
+{''.join(parts)}
+</main></body></html>"""
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(page, encoding="utf-8")
+    return OUT
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--slot", default="fabio")
+    r.add_argument("--parallel", type=int, default=3)
+    r.add_argument("--sample", type=int, default=2)
+    r.add_argument("--limit-hosts", type=int, default=0, help="smoke test: only the first N hosts to do")
+    sub.add_parser("status")
+    sub.add_parser("report")
+    a = ap.parse_args()
+    if a.cmd == "run":
+        return cmd_run(a)
+    if a.cmd == "status":
+        return cmd_status(a)
+    print(f"scritto {report()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

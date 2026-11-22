@@ -31,6 +31,8 @@ DASHBOARDS = [
      "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
     ("pvl-level1/index.html", "PVL livello 1 — risultati",
      "Giro 2026-11-pvl: esiti, KO confermati per caratteristica, host peggiori (uso interno)"),
+    ("residential/index.html", "Controprova residenziale",
+     "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
     ("indicepa-expand/index.html", "indicepa-expand",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
@@ -111,6 +113,16 @@ def jobs() -> list[dict]:
                             "dal riavvio del 18/11").replace(",", ".") if n is not None else "",
                     log="log/at-map-cross-pvl.log", ts=log.stat().st_mtime if log.exists() else 0,
                     lines=lines))
+    p = ROOT / "log/residential-countercheck.log"
+    lines = tail(p, 3)
+    st = "running" if running("countercheck.py run") else (
+        "done" if (ROOT / "lavoro/residential/countercheck-2026-11.finished").exists() else
+        ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped"))
+    out.append(dict(name="Controprova residenziale (cross-pvl + PVL L1)", state=st,
+                    detail=(f"{sqlite_count(ROOT / 'lavoro/residential/countercheck-2026-11.sqlite', 'results') or 0:,} "
+                            "URL provati da casa su 38.297 candidati (campione di 2 per host, tutti se passano)")
+                    .replace(",", "."), log="log/residential-countercheck.log",
+                    ts=p.stat().st_mtime if p.exists() else 0, lines=lines))
     for name, rel, pat in [
         ("indicepa-expand — crawl di conferma siti", "log/indicepa-expand-confirm.log", "confirm_sites.py"),
         ("indicepa-expand — validazione controllo pubblico", "log/indicepa-expand-control.log", "validate_control.py"),

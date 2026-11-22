@@ -30,3 +30,8 @@ job cross-pvl-2026-11 lavoro/at-map/cross-pvl.lock lavoro/at-map/cross-pvl-2026-
 tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/retry-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/confirm_sites.py --retry-errors --limit 100000
+
+# residential counter-check of the server KO (cross-pvl + PVL L1); stops with rc 2 when the tunnel drops
+tunnel_up && job residential-countercheck-2026-11 lavoro/residential/countercheck.lock \
+    lavoro/residential/countercheck-2026-11.finished log/residential-countercheck.log \
+    .venv/bin/python tools/residential/countercheck.py run
