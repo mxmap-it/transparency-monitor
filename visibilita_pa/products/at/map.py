@@ -425,9 +425,104 @@ def cmd_status(a):
                       "mapped": c.execute("SELECT count(*) FROM maps").fetchone()[0]}))
 
 
+def cmd_cross_pvl_residential(a):
+    """Second pass on the cross-pvl pairs rejected from the server and accepted from home (verdict
+    `datacenter_blocked` in lavoro/residential/countercheck-2026-11.sqlite): fetched again through the
+    residential tunnel with the client ladder; when the page answers like an AT section it joins the map
+    with access_scope `datacenter_blocked` and active block `blocked_waf_ip` — search engines crawl from
+    datacenters, so the block weighs on indexability exactly like in map_entity. One connection at a time.
+    Resumable: the pair outcome in `pairs_done` becomes `*_residential`. Tunnel down -> rc 2, nothing recorded."""
+    import re as _re
+    import sqlite3 as _sq
+    from visibilita_pa.core import origins
+    c = db(a.run)
+    rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
+    cc = _sq.connect(ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite")
+    ok_home = {iid.split("|", 1)[1]: iid.split("|", 1)[0] for (iid,) in cc.execute(
+        "SELECT item_id FROM results WHERE source='cross-pvl' AND verdict='datacenter_blocked'")}
+    todo = [(eid, url, o) for eid, url, o in c.execute("SELECT entity_id, url, outcome FROM pairs_done")
+            if url in ok_home and ok_home[url] == eid and not o.endswith("_residential")]
+    if a.limit:
+        todo = todo[: a.limit]
+    print(f"{now_utc()} cross-pvl-residential: {len(todo)} coppie da rifare da casa", flush=True)
+    pacer, robots_cache, added = Pacer(), {}, 0
+    pw_ctx = None
+    try:
+        for n, (eid, url, server_outcome) in enumerate(todo, 1):
+            o = origins.first_residential_available()
+            if o is None:
+                print(f"{now_utc()} tunnel giu: stop", flush=True)
+                return 2
+            with pacer(_host(url)):
+                first = clients.attempt("bot", url, origin=o)
+            attempts = [first]
+            if not first["accepted"] and first["kind"] != "network":
+                if pw_ctx is None:
+                    from playwright.sync_api import sync_playwright
+                    pw_ctx = sync_playwright().start()
+                attempts = clients.run_ladder(url, pacer, pw=pw_ctx, first=first, origin=o)
+            s = clients.summary(attempts)
+            acc = next((x for x in attempts if x["accepted"]), None)
+            if acc is None and not origins.exit_ip(o).get("ip"):
+                print(f"{now_utc()} tunnel giu durante {url}: stop, nulla registrato", flush=True)
+                return 2
+            if acc is None:
+                c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
+                          (f"{server_outcome}_not_accepted_residential", now_utc(), eid, url))
+                c.commit()
+                continue
+            final = acc.get("finale") or url
+            if not rx.search((acc.get("titolo") or "") + final):
+                c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
+                          ("not_at_section_residential", now_utc(), eid, url))
+                c.commit()
+                continue
+            cur = c.execute("SELECT data FROM maps WHERE entity_id=?", (eid,)).fetchone()
+            m = json.loads(cur[0]) if cur else {"entity_id": eid, "updated": now_utc(), "anomalies": [],
+                                                "resources": [], "method_version": METHOD}
+            if any(locate.norm_url(r.get("url", "")) == locate.norm_url(final) for r in m["resources"]):
+                c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
+                          ("duplicate_residential", now_utc(), eid, url))
+                c.commit()
+                continue
+            sec_host = _host(final)
+            if sec_host not in robots_cache:  # robots.txt from home too: the server is rejected by the WAF
+                with pacer(sec_host):
+                    rr = checks.curl(f"https://{sec_host}/robots.txt", UA_BOT, extra_args=tuple(o.curl_args))
+                text = rr.get("_html") if rr.get("status") == 200 else None
+                robots_cache[sec_host] = (text, hashlib.sha256(text.encode()).hexdigest() if text else "")
+            robots_sec, sha_sec = robots_cache[sec_host]
+            verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_sec,
+                                       section_path=urlsplit(final).path or "/", noindex_markers=[],
+                                       active_block="blocked_waf_ip", accessibility="ok_reachable",
+                                       same_host=True)
+            residential = s | {"origin_id": o.id, "access_scope": "datacenter_blocked", "ts": now_utc()}
+            m["resources"].append(resource("at_section", final, "pvl_link", "", accessibility="ok_reachable",
+                                           indexability=verdicts, robots_section_sha256=sha_sec, page_sha256="",
+                                           clients=s["clients"], accepted_by=s["accepted_by"], residential=residential,
+                                           evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
+                                                     "method_version": METHOD, "server_outcome": server_outcome,
+                                                     "active_block": "blocked_waf_ip", "title": acc.get("titolo") or "",
+                                                     "engines_blocked": ix.engines_blocked(verdicts)}))
+            m["anomalies"] = ix.anomalies("", m["resources"])
+            m["updated"] = now_utc()
+            c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (eid, m["updated"], json.dumps(m, ensure_ascii=False)))
+            c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
+                      ("at_section_added_residential", now_utc(), eid, url))
+            c.commit()
+            added += 1
+            if n % 100 == 0:
+                print(f"{now_utc()} cross-pvl-residential: {n}/{len(todo)}, aggiunte {added}", flush=True)
+    finally:
+        if pw_ctx is not None:
+            pw_ctx.stop()
+    print(f"{now_utc()} cross-pvl-residential: aggiunte {added} sezioni", flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "cross-pvl", "export", "status"])
+    ap.add_argument("command", choices=["build", "cross-pvl", "cross-pvl-residential", "export", "status"])
     ap.add_argument("--run", required=True)
     ap.add_argument("--entities", default="")
     ap.add_argument("--pairs", default="")
@@ -436,7 +531,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ladder", action="store_true",
                     help="client ladder on rejected sections and browser discovery fallback (A3)")
     a = ap.parse_args(argv)
-    return {"build": cmd_build, "cross-pvl": cmd_cross_pvl, "export": cmd_export,
+    return {"build": cmd_build, "cross-pvl": cmd_cross_pvl, "cross-pvl-residential": cmd_cross_pvl_residential, "export": cmd_export,
             "status": cmd_status}[a.command](a) or 0
 
 

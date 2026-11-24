@@ -35,3 +35,10 @@ tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.loc
 tunnel_up && job residential-countercheck-2026-11 lavoro/residential/countercheck.lock \
     lavoro/residential/countercheck-2026-11.finished log/residential-countercheck.log \
     .venv/bin/python tools/residential/countercheck.py run
+
+# then: cross-pvl pairs accepted from home join the AT map (one connection; after the counter-check,
+# so the project never holds more than 3 tunnel connections — /opt/residenziale/LEGGIMI.md)
+[ -f lavoro/residential/countercheck-2026-11.finished ] && tunnel_up && \
+    job cross-pvl-residential-2026-11 lavoro/at-map/cross-pvl.lock \
+    lavoro/at-map/cross-pvl-residential-2026-11.finished log/at-map-cross-pvl.log \
+    .venv/bin/python -m visibilita_pa.products.at.map cross-pvl-residential --run cross-pvl-2026-11
