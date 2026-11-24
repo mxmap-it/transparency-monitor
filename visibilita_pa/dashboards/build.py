@@ -1,7 +1,9 @@
 """Generatore del sito statico delle dashboard (ROADMAP R1.2-R1.3). Solo libreria standard.
 
-Uso: python -m visibilita_pa.dashboards.build [run.json] [dest]
+Uso: python -m visibilita_pa.dashboards.build [--data run.json] [--out dest]   (anche posizionali: [run.json] [dest])
 Default: build/dummy/run.json -> build/site/. Con dati dummy ogni pagina porta il banner di revisione.
+Run veri (tools/make_real_data.py -> build/real/run.json -> build/site-real/): banner di revisione interna, fonti in
+ogni pagina, stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati.
 Le pagine sono quelle della SPECIFICA §2: panoramica, ente, RUP (bozza non pubblica), piattaforma/hoster,
 violazione, cambiamenti, articoli, metodo.
 """
@@ -11,7 +13,7 @@ import html
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,26 +79,87 @@ NAV = [("index.html", "Panoramica"), ("enti/index.html", "Enti"), ("piattaforme.
 STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma non indicizzabile": "warn",
               "accessibile solo a browser": "warn", "bloccato dal datacenter": "warn",
               "sezione introvabile dalla home": "bad", "sezione assente o irraggiungibile": "bad",
-              "fonti discordanti": "warn"}
+              "fonti discordanti": "warn",
+              # codici dei run veri (tools/make_real_data.py)
+              "at_compliant": "ok", "at_not_indexable": "warn", "at_browser_only": "warn",
+              "at_datacenter_blocked": "warn", "at_not_measured": "muted"}
+STATUS_LABEL = {"at_compliant": "sezioni vive indicizzabili", "at_not_indexable": "accessibile ma non indicizzabile",
+                "at_browser_only": "accessibile solo a browser",
+                "at_datacenter_blocked": "raggiungibile da casa, bloccata ai datacenter",
+                "at_not_measured": "non ancora misurata"}
+STATUS_COLOR = {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)", "muted": "var(--muted)"}
+# esiti AT dei run veri (verdetti at-map-0.2, products/at/indexability.VERDICTS) e nomi dei gestori
+OUTCOME_LABEL = {"indexable": "indicizzabile", "blocked_robots_home": "bloccata dal robots.txt del sito istituzionale",
+                 "blocked_robots_section": "bloccata dal robots.txt dell'host della sezione",
+                 "blocked_noindex": "esclusa con noindex", "blocked_waf_ua": "respinta dal WAF per User-Agent",
+                 "blocked_waf_ip": "respinta dal WAF per IP/ASN", "blocked_challenge": "challenge JavaScript",
+                 "login_required": "richiede autenticazione", "rate_limited": "limite di traffico",
+                 "datacenter_blocked": "bloccata ai datacenter, raggiungibile da casa",
+                 "not_measured": "non ancora misurata", "not_decidable": "non decidibile"}
+PLATFORM_LABEL = {"own_site": "sito proprio dell'ente", "other_third_party": "altri hoster terzi (< 10 enti)",
+                  "not_measured": "non misurato"}
+# schede PVL della pagina ente: run veri (stati giuridici «proposti», R2.5)
+PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL (C1-bis, proposto)"),
+                  ("c1_missing", "avviso senza link (C1, proposto)"),
+                  ("unreachable", "link irraggiungibile, confermato 3 giorni"),
+                  ("datacenter_blocked", "link bloccato solo ai datacenter"),
+                  ("unreachable_pending", "link KO non ancora confermato"),
+                  ("generic", "link generico (C5)"), ("ok", "link raggiungibile"),
+                  ("link_not_sampled", "link non nel campione L1"),
+                  ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
+                  ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
+
+
+def lab(status: str) -> str:
+    return STATUS_LABEL.get(status, status)
+
+
+def at_bad(x: dict) -> bool:
+    """Sezione AT non in regola: solo stati misurati con esito avverso, mai i non misurati."""
+    return STATUS_CLS.get(x["at"]["status"]) in ("warn", "bad")
+
+
+def pvl_viol(p: dict) -> int:
+    """CIG con violazione PVL (tutti i livelli); le chiavi non misurate (None) non contano."""
+    return sum(p.get(k) or 0 for k in ("c1bis_missing", "c1_missing", "unreachable", "generic"))
+
+
+def num(v) -> str:
+    return "non misurato" if v is None else f"{v:,}".replace(",", ".") if isinstance(v, int) else e(v)
 
 
 def e(x) -> str:
     return html.escape(str(x))
 
 
+def sources_html(run: dict) -> str:
+    """Fonti, run e date del run vero: in fondo a ogni pagina."""
+    src = run.get("sources") or []
+    if not src:
+        return ""
+    return ("<br>Fonti: " + " · ".join(
+        f'{e(s["name"])} (<code>{e(s["run_id"])}</code>{", " + e(s["method"]) if s.get("method") else ""}, '
+        f'{e(s["date"])})' for s in src) + f" · generato {e(run.get('generated', ''))}")
+
+
 def page(dest: Path, rel: str, title: str, body: str, run: dict):
     up = "../" * rel.count("/")
-    nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV)
+    nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV if run.get("rup", True) or h != "rup.html")
     dummy = ('<div class="dummy">⚠ <b>DATI FINTI (dummy)</b> generati per la revisione del disegno con Fabio '
              '(ROADMAP R1.4): distribuzioni prese dal pilota, nomi e numeri inventati.</div>') if run.get("dummy") else ""
+    if run.get("review"):
+        dummy = ('<div class="dummy">⚠ <b>VERSIONE INTERNA DI REVISIONE</b> (ROADMAP R1.4) sui dati veri di novembre '
+                 '2026: non pubblicare. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti</b> fino alla '
+                 'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
+    style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>{e(title)} — Transparency Monitor</title><style>{CSS}</style></head><body>
+<title>{e(title)} — Transparency Monitor</title>{style}</head><body>
 <header><div class="in"><b>Transparency Monitor</b> <span class="muted">· osservatorio PVL e Amministrazione trasparente</span>
 <nav>{nav}</nav></div></header><main>{dummy}{body}
 <footer>Run <b>{e(run['run_id'])}</b> · metodo <b>{e(run['method_version'])}</b> · dati CC BY 4.0 ·
 feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor">transparency-monitor</a> ·
-ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo.html">Metodo</a>).</footer>
+ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo.html">Metodo</a>).{sources_html(run)}</footer>
 </main></body></html>"""
     p = dest / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -104,7 +167,7 @@ ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo
 
 
 def chip(status: str) -> str:
-    return f'<span class="chip {STATUS_CLS.get(status, "")}">{e(status)}</span>'
+    return f'<span class="chip {STATUS_CLS.get(status, "")}">{e(lab(status))}</span>'
 
 
 def spark(vals) -> str:
@@ -171,54 +234,77 @@ def cf_pvl_tally(ents) -> dict:
 def build_index(run, dest):
     ents = run["entities"]
     st = Counter(x["at"]["status"] for x in ents)
-    ok = st.get("pienamente accessibile e indicizzabile", 0)
     cig = sum(x["pvl"]["cigs"] for x in ents)
-    bad = sum(x["pvl"]["c1_missing"] + x["pvl"]["unreachable"] + x["pvl"]["generic"] for x in ents)
-    cards = [(len(ents), "enti monitorati"), (cig, "CIG con avviso PVL"), (bad, "CIG con violazione PVL"),
-             (len(ents) - ok, "enti con sezione AT non in regola"),
-             (sum(len(x["notices"]) for x in ents), "PEC preparate nel ciclo")]
+    bad = sum(pvl_viol(x["pvl"]) for x in ents)
+    nbad = sum(1 for x in ents if at_bad(x))
+    if run.get("review"):
+        unm = st.get("at_not_measured", 0)
+        cards = [(len(ents), "enti nel perimetro IPA"), (len(ents) - unm, "enti con sezione AT misurata"),
+                 (nbad, "enti con sezione AT non in regola (tra i misurati)"), (cig, "CIG dal 2024 (mirror ANAC)"),
+                 (bad, "CIG con violazione PVL, tutti i livelli (stati proposti)")]
+    else:
+        cards = [(len(ents), "enti monitorati"), (cig, "CIG con avviso PVL"), (bad, "CIG con violazione PVL"),
+                 (nbad, "enti con sezione AT non in regola"),
+                 (sum(len(x["notices"]) for x in ents), "PEC preparate nel ciclo")]
     body = "<h1>Panoramica nazionale</h1>"
-    body += '<div class="cards">' + "".join(f'<div class="card"><div class="n">{n}</div><div class="l">{e(l)}</div></div>'
+    body += '<div class="cards">' + "".join(f'<div class="card"><div class="n">{num(n)}</div><div class="l">{e(l)}</div></div>'
                                             for n, l in cards) + "</div>"
+    for nt in run.get("notes") or []:
+        body += f'<div class="note">{e(nt)}</div>'
     # --- qualità del dato (confidence-0.1): il denominatore resta onesto --------------------------
     at_t, pvl_t = cf_at_tally(ents), cf_pvl_tally(ents)
     excl = sum(at_t[lv] for lv in ("measured", "candidate", "unknown"))
     body += "<h2>Qualità del dato (scala di confidenza)</h2>"
-    body += (f'<div class="note">Ogni numero di questa vista pubblica conta solo esiti '
-             f'{cfchip("confirmed")}; sono esclusi <b>{excl}</b> enti con esito non ancora confermato '
-             f'(<a href="approfondimento.html">coda di approfondimento</a>). '
-             f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
-             f'campi misurati, mai assegnato a mano.</div>')
+    if run.get("review"):
+        body += (f'<div class="note">In questa versione di revisione i conteggi includono <b>tutti i livelli</b>; '
+                 f'la vista pubblica conterà solo gli esiti {cfchip("confirmed")}. Oggi <b>{num(excl)}</b> enti hanno '
+                 f'un esito AT non ancora confermato (<a href="approfondimento.html">coda di approfondimento</a>). '
+                 f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
+                 f'campi misurati, mai assegnato a mano.</div>')
+    else:
+        body += (f'<div class="note">Ogni numero di questa vista pubblica conta solo esiti '
+                 f'{cfchip("confirmed")}; sono esclusi <b>{excl}</b> enti con esito non ancora confermato '
+                 f'(<a href="approfondimento.html">coda di approfondimento</a>). '
+                 f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
+                 f'campi misurati, mai assegnato a mano.</div>')
     body += '<div class="duo">'
     body += ('<div class="card"><h3 style="margin-top:0">Sezioni AT per livello</h3>' + donut(at_t, "AT") +
-             cfbar(at_t) + "".join(f'<div>{cfchip(lv)} <b>{at_t[lv]}</b> enti</div>' for lv in CF_LEVELS) + "</div>")
+             cfbar(at_t) + "".join(f'<div>{cfchip(lv)} <b>{num(at_t[lv])}</b> enti</div>' for lv in CF_LEVELS) + "</div>")
     body += ('<div class="card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
-             cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{pvl_t[lv]}</b> CIG</div>' for lv in CF_LEVELS) + "</div>")
+             cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{num(pvl_t[lv])}</b> CIG</div>' for lv in CF_LEVELS) + "</div>")
     body += "</div>" + cflegend()
     body += "<h2>Stato delle sezioni «Amministrazione trasparente»</h2>"
-    body += bar([(st.get(s, 0), {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)"}[c])
-                 for s, c in STATUS_CLS.items()])
+    body += bar([(st.get(s, 0), STATUS_COLOR[c]) for s, c in STATUS_CLS.items()])
     body += "<table><tr><th>stato (tassonomia §5.4)</th><th class=num>enti</th><th class=num>%</th></tr>"
     for s, n in st.most_common():
-        body += f"<tr><td>{chip(s)}</td><td class=num>{n}</td><td class=num>{100 * n / len(ents):.0f}%</td></tr>"
-    body += "</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th><th class=num>casi</th><th>trend 5 mesi</th></tr>"
+        body += f"<tr><td>{chip(s)}</td><td class=num>{num(n)}</td><td class=num>{100 * n / len(ents):.0f}%</td></tr>"
+    months = len(run.get("months") or []) or 5
+    body += ("</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th>"
+             f"<th class=num>casi</th><th>trend {months} {'mese' if months == 1 else 'mesi'}</th></tr>")
     for cls, v in run["violations"].items():
+        unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
         body += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td><td class=muted>{e(v["norm"])}</td>'
-                 f"<td class=num>{v['count']}</td><td>{spark(v['trend'])}</td></tr>")
+                 f"<td class=num>{num(v['count'])}{unit}</td><td>{spark(v['trend']) if v['trend'] else ''}</td></tr>")
     body += "</table><h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th>confidenza (AT)</th></tr>"
     reg = Counter(x["region"] for x in ents)
-    regbad = Counter(x["region"] for x in ents if x["at"]["status"] != "pienamente accessibile e indicizzabile")
+    regbad = Counter(x["region"] for x in ents if at_bad(x))
+    groups = defaultdict(list)
+    for x in ents:
+        groups[x["region"]].append(x)
     for r0, n in reg.most_common():
-        body += (f"<tr><td>{e(r0)}</td><td class=num>{n}</td><td class=num>{regbad.get(r0, 0)}</td>"
-                 f"<td>{cfbar(cf_at_tally([x for x in ents if x['region'] == r0]))}</td></tr>")
+        body += (f"<tr><td>{e(r0)}</td><td class=num>{num(n)}</td><td class=num>{num(regbad.get(r0, 0))}</td>"
+                 f"<td>{cfbar(cf_at_tally(groups[r0]))}</td></tr>")
     body += "</table>" + cflegend()
     body += "<h2>Per categoria</h2><table><tr><th>categoria</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th class=num>violazioni PVL</th><th>confidenza (AT)</th></tr>"
-    for cat in sorted({x["category"] for x in ents}):
-        grp = [x for x in ents if x["category"] == cat]
-        gbad = sum(1 for x in grp if x["at"]["status"] != "pienamente accessibile e indicizzabile")
-        gviol = sum(x["pvl"]["c1_missing"] + x["pvl"]["unreachable"] + x["pvl"]["generic"] for x in grp)
-        body += (f"<tr><td>{e(cat)}</td><td class=num>{len(grp)}</td><td class=num>{gbad}</td>"
-                 f"<td class=num>{gviol}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
+    cats = defaultdict(list)
+    for x in ents:
+        cats[x["category"]].append(x)
+    for cat in sorted(cats):
+        grp = cats[cat]
+        gbad = sum(1 for x in grp if at_bad(x))
+        gviol = sum(pvl_viol(x["pvl"]) for x in grp)
+        body += (f"<tr><td>{e(cat)}</td><td class=num>{num(len(grp))}</td><td class=num>{num(gbad)}</td>"
+                 f"<td class=num>{num(gviol)}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
     body += "</table>" + cflegend()
     page(dest, "index.html", "Panoramica", body, run)
 
@@ -227,19 +313,132 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def ent_link(x: dict, up: str = "") -> str:
+    """Nome dell'ente, con link alla sua pagina solo se la pagina esiste (run veri: solo enti misurati)."""
+    if x.get("page", True):
+        return f'<a href="{up}{e(x["entity_id"])}.html">{e(x["name"])}</a>'
+    return e(x["name"])
+
+
+def entity_rows(ents) -> str:
+    return "".join(
+        f'<tr><td>{ent_link(x)}</td><td>{e(x["category"])}</td>'
+        f'<td>{e(x["region"])}</td><td>{chip(x["at"]["status"])}</td><td>{cfchip(x["confidence"]["at"])}</td>'
+        f'<td class=num>{num(x["pvl"]["cigs"])}</td><td class=num>{num(pvl_viol(x["pvl"]))}</td></tr>'
+        for x in sorted(ents, key=lambda x: x["name"]))
+
+
+ENT_HEAD = ("<table><tr><th>ente</th><th>categoria</th><th>regione</th><th>stato AT</th>"
+            "<th>confidenza</th><th class=num>CIG</th><th class=num>CIG con violazioni</th></tr>")
+
+SEARCH_JS = """<script>
+(function(){var q=document.getElementById('q'),out=document.getElementById('res'),data=null;
+function show(){var t=q.value.trim().toLowerCase();if(!data||t.length<3){out.innerHTML='';return;}
+var r=[];for(var i=0;i<data.length&&r.length<60;i++){var d=data[i];
+if(d[1].toLowerCase().indexOf(t)>=0||d[0].indexOf(t)===0)r.push(d);}
+out.innerHTML=r.map(function(d){var n=d[1].replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'});
+return '<li>'+(d[4]?'<a href="'+d[0]+'.html">'+n+'</a>':n)+' <span class=muted>· '+d[2]+' · '+d[3]+'</span></li>';}).join('')
+||'<li class=muted>nessun ente</li>';}
+q.addEventListener('input',function(){if(data)return show();fetch('index.json').then(function(r){return r.json();})
+.then(function(j){data=j;show();});});})();
+</script>"""
+
+
+def build_entity_index_by_region(run, dest):
+    """Indice per regione + ricerca (run veri, ~24.000 enti): una tabella sola sarebbe troppo pesante sul telefono."""
+    ents = run["entities"]
+    groups = defaultdict(list)
+    for x in ents:
+        groups[x["region"]].append(x)
+    (dest / "enti").mkdir(parents=True, exist_ok=True)
+    (dest / "enti" / "index.json").write_text(json.dumps(
+        [[x["entity_id"], x["name"], x["region"], lab(x["at"]["status"]), 1 if x.get("page", True) else 0]
+         for x in sorted(ents, key=lambda x: x["name"])], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    npage = sum(1 for x in ents if x.get("page", True))
+    b = ("<h1>Enti</h1>"
+         f'<p>{num(len(ents))} enti nel perimetro; pagina di dettaglio per i <b>{num(npage)}</b> con almeno una misura '
+         '(sezione AT mappata o CIG nel mirror ANAC). Gli altri compaiono negli elenchi senza link: nessuna misura, '
+         'stato ignoto.</p>'
+         '<p><label>Cerca per nome o codice fiscale: <input id="q" type="search" autocomplete="off" '
+         'style="width:100%;max-width:420px;padding:6px;font-size:16px"></label></p><ul id="res"></ul>' + SEARCH_JS +
+         "<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>con pagina</th>"
+         "<th class=num>AT misurata</th><th class=num>AT non in regola</th></tr>")
+    for r0 in sorted(groups):
+        grp = groups[r0]
+        b += (f'<tr><td><a href="regione-{e(slug(r0))}.html">{e(r0)}</a></td><td class=num>{num(len(grp))}</td>'
+              f'<td class=num>{num(sum(1 for x in grp if x.get("page", True)))}</td>'
+              f'<td class=num>{num(sum(1 for x in grp if STATUS_CLS.get(x["at"]["status"]) != "muted"))}</td>'
+              f'<td class=num>{num(sum(1 for x in grp if at_bad(x)))}</td></tr>')
+        page(dest, f"enti/regione-{slug(r0)}.html", f"Enti — {r0}",
+             f'<h1>Enti — {e(r0)}</h1><p><a href="index.html">← tutte le regioni</a></p>' + ENT_HEAD +
+             entity_rows(grp) + "</table>", run)
+    page(dest, "enti/index.html", "Enti", b + "</table>", run)
+
+
+def resources_html(x: dict, run: dict) -> str:
+    res = x["at"]["resources"]
+    if not run.get("review"):
+        return ("<table><tr><th>risorsa</th><th>host</th><th>relazione</th><th>scoperta via</th><th>esito</th></tr>" +
+                "".join(f"<tr><td>{e(r['kind'])}</td><td><code>{e(r['host'])}</code></td><td>{e(r.get('relation', ''))}</td>"
+                        f"<td>{e(r.get('discovered_via', ''))}</td><td>{e(r.get('outcome', ''))}</td></tr>"
+                        for r in res) + "</table>")
+    if not res:
+        return ('<p class=muted>Sezione non ancora misurata: la mappa AT di novembre parte dai link PVL e non ha '
+                'trovato sezioni vive per questo ente; il giro AT completo (R4.5) non è ancora stato fatto. '
+                'Stato <b>ignoto</b>, non una violazione.</p>')
+    return ("<table><tr><th>sezione</th><th>gestore</th><th>scoperta via</th><th>esito</th><th>motori bloccati</th>"
+            "<th>misurata</th><th>prove (sha256)</th></tr>" +
+            "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a></td>'
+                    f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
+                    f'<td>{e(r.get("discovered_via", ""))}</td><td>{chip(r.get("status", ""))} '
+                    f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
+                    f'<td>{e(", ".join(r.get("engines_blocked") or []) or "—")}</td><td>{e(r.get("measured_on", ""))}</td>'
+                    f'<td class=muted><code>{e((r.get("page_sha256") or "")[:12])}</code>'
+                    f'{" robots <code>" + e(r["robots_sha256"][:12]) + "</code>" if r.get("robots_sha256") else ""}</td></tr>'
+                    for r in res) + "</table>")
+
+
+def pvl_html(x: dict, run: dict) -> str:
+    p = x["pvl"]
+    cards = PVL_CARDS_REAL if run.get("review") else [
+        ("cigs", "CIG dal 2024"), ("c1_missing", "senza link (C1)"), ("unreachable", "link irraggiungibile (C3)"),
+        ("generic", "link generico (C5)"), ("ok", "in regola")]
+    b = "<h2>PVL</h2>"
+    if run.get("review") and not p.get("measured"):
+        return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
+    b += "<div class=cards>"
+    for k, l in cards:
+        if k in p:
+            b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
+    b += "</div>"
+    if run.get("review"):
+        b += ('<p class=muted>C1-bis e C1 sono letture dello snapshot del mirror ANAC (misurati, non ancora '
+              'confermati sulla PVL); gli stati giuridici sono <b>proposti</b> fino alla validazione R2.5. '
+              f'Link irraggiungibili: solo esiti confermati in 3 giorni diversi'
+              f'{"; di cui " + num(p["unreachable_residential_pending"]) + " non ancora passati dalla controprova residenziale" if p.get("unreachable_residential_pending") else ""}. '
+              '«Bloccato solo ai datacenter»: la controprova da una connessione domestica lo apre, quindi non è '
+              'contato come irraggiungibile. Il campione L1 non copre ogni link: «non nel campione» = non misurato.</p>')
+    cfx = x["confidence"]
+    if any(cfx["pvl"].values()):
+        b += ("<p>Confidenza delle violazioni PVL:</p>" + cfbar(cfx["pvl"]) + cflegend() +
+              '<p class=muted>Verso l\'ente (PEC, pagina pubblica) contano solo i CIG '
+              f'{cfchip("confirmed")}: {num(cfx["pvl"]["confirmed"])} su '
+              f'{num(sum(cfx["pvl"].values()))}.</p>')
+    return b
+
+
 def build_entities(run, dest):
     ents = run["entities"]
-    rows = "".join(
-        f'<tr><td><a href="{e(x["entity_id"])}.html">{e(x["name"])}</a></td><td>{e(x["category"])}</td>'
-        f'<td>{e(x["region"])}</td><td>{chip(x["at"]["status"])}</td><td>{cfchip(x["confidence"]["at"])}</td>'
-        f'<td class=num>{x["pvl"]["cigs"]}</td><td class=num>{x["pvl"]["c1_missing"] + x["pvl"]["unreachable"] + x["pvl"]["generic"]}</td></tr>'
-        for x in sorted(ents, key=lambda x: x["name"]))
-    page(dest, "enti/index.html", "Enti",
-         "<h1>Enti</h1><table><tr><th>ente</th><th>categoria</th><th>regione</th><th>stato AT</th>"
-         "<th>confidenza</th><th class=num>CIG</th><th class=num>CIG con violazioni</th></tr>" + rows + "</table>", run)
+    if run.get("entity_index") == "by_region":
+        build_entity_index_by_region(run, dest)
+    else:
+        page(dest, "enti/index.html", "Enti", "<h1>Enti</h1>" + ENT_HEAD + entity_rows(ents) + "</table>", run)
     for x in ents:
+        if not x.get("page", True):
+            continue
         p = x["pvl"]
-        b = f"<h1>{e(x['name'])}</h1><p class=muted>{e(x['category'])} · {e(x['region'])} · CF {e(x['entity_id'])} · piattaforma: {e(x['platform'])}</p>"
+        b = (f"<h1>{e(x['name'])}</h1><p class=muted>{e(x['category'])} · {e(x['region'])} · CF {e(x['entity_id'])} · "
+             f"piattaforma: {e(PLATFORM_LABEL.get(x['platform'], x['platform']))}</p>")
         cfx = x["confidence"]
         b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {cfchip(cfx['at'])}</h2>"
         sig = cfx.get("at_signals") or {}
@@ -247,29 +446,22 @@ def build_entities(run, dest):
             b += ('<p class=muted>Perché questo livello: ' +
                   ", ".join(f"<code>{e(k)}={e(v)}</code>" for k, v in sig.items() if v not in ("", None)) +
                   f' → <b>{e(CF_LABEL[cfx["at"]])}</b> ({e(CF_DESC[cfx["at"]])}).</p>')
-        b += ("<table><tr><th>risorsa</th><th>host</th><th>relazione</th><th>scoperta via</th><th>esito</th></tr>" +
-              "".join(f"<tr><td>{e(r['kind'])}</td><td><code>{e(r['host'])}</code></td><td>{e(r.get('relation', ''))}</td>"
-                      f"<td>{e(r.get('discovered_via', ''))}</td><td>{e(r.get('outcome', ''))}</td></tr>"
-                      for r in x["at"]["resources"]) + "</table>")
-        b += (f"<p>Ricerca interna: <b>{e(x['at']['search'])}</b> · vie ANAC/home: <b>{e(x['at']['paths_agree'])}</b> · "
-              'ogni esito linka le sue prove (sha256, tracce) <span class=muted>[nel run vero]</span></p>')
-        b += "<h2>PVL</h2><div class=cards>"
-        for n, l in [(p["cigs"], "CIG dal 2024"), (p["c1_missing"], "senza link (C1)"),
-                     (p["unreachable"], "link irraggiungibile (C3)"), (p["generic"], "link generico (C5)"), (p["ok"], "in regola")]:
-            b += f'<div class="card"><div class="n">{n}</div><div class="l">{e(l)}</div></div>'
-        b += "</div>"
-        if any(cfx["pvl"].values()):
-            b += ("<p>Confidenza delle violazioni PVL:</p>" + cfbar(cfx["pvl"]) + cflegend() +
-                  '<p class=muted>Verso l\'ente (PEC, pagina pubblica) contano solo i CIG '
-                  f'{cfchip("confirmed")}: {cfx["pvl"]["confirmed"]} su '
-                  f'{sum(cfx["pvl"].values())}.</p>')
-        if x["rup"]:
+        b += resources_html(x, run)
+        if run.get("review"):
+            b += "<p class=muted>Ricerca interna e coincidenza delle vie ANAC/home: non ancora misurate.</p>"
+        else:
+            b += (f"<p>Ricerca interna: <b>{e(x['at']['search'])}</b> · vie ANAC/home: <b>{e(x['at']['paths_agree'])}</b> · "
+                  'ogni esito linka le sue prove (sha256, tracce) <span class=muted>[nel run vero]</span></p>')
+        b += pvl_html(x, run)
+        if x.get("rup"):
             b += ("<h3>RUP (vista non pubblica: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")
         b += "<h2>Storico e cambiamenti</h2><table><tr><th>mese</th><th>stato AT</th><th class=num>violazioni PVL</th></tr>"
         for h in x["history"]:
             b += f"<tr><td>{e(h['month'])}</td><td>{chip(h['at_status'])}</td><td class=num>{h['pvl_violations']}</td></tr>"
-        b += f"<tr><td><b>{e(run['run_id'][:7])}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{p['c1_missing'] + p['unreachable'] + p['generic']}</td></tr></table>"
+        b += f"<tr><td><b>{e(run['run_id'][:7])}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{num(pvl_viol(p))}</td></tr></table>"
+        if not x["history"] and run.get("review"):
+            b += "<p class=muted>Primo run: lo storico comincia da questo mese.</p>"
         b += "<h2>Notifiche</h2>"
         if x["notices"]:
             b += ("<table><tr><th>ciclo</th><th>tipo</th><th>inviata</th><th>esito</th></tr>" +
@@ -285,12 +477,18 @@ def build_platforms(run, dest):
          "(robots.txt, WAF, limiti per IP, modello di URL) sistema tutti i suoi enti in un colpo solo.</p>"
          "<table><tr><th>piattaforma / hoster</th><th class=num>enti</th><th class=num>bloccati</th>"
          "<th>confidenza (AT)</th><th class=num>da approfondire</th><th>nota</th></tr>")
-    ents = run["entities"]
+    if run.get("review"):
+        b = b.replace("<table>", '<p class=muted>Qui «piattaforma» è il gestore dell\'host della sezione AT trovata dai '
+                      'link PVL (dominio registrabile); solo enti con sezione misurata. «Bloccati» = almeno una sezione '
+                      'viva non indicizzabile o respinta ai client automatici.</p><table>', 1)
+    groups = defaultdict(list)
+    for x in run["entities"]:
+        groups[x["platform"]].append(x)
     for n, p in sorted(run["platforms"].items(), key=lambda kv: -kv[1]["blocked"]):
-        grp = [x for x in ents if x["platform"] == n]
-        t = cf_at_tally(grp)
-        b += (f"<tr><td>{e(n)}</td><td class=num>{p['entities']}</td><td class=num class=bad>{p['blocked']}</td>"
-              f"<td>{cfbar(t)}</td><td class=num>{t['candidate'] + t['unknown']}</td>"
+        t = cf_at_tally(groups[n])
+        b += (f"<tr><td>{e(PLATFORM_LABEL.get(n, n))}</td><td class=num>{num(p['entities'])}</td>"
+              f"<td class=\"num bad\">{num(p['blocked'])}</td>"
+              f"<td>{cfbar(t)}</td><td class=num>{num(t['candidate'] + t['unknown'])}</td>"
               f"<td class=muted>{e(p['fixable_note'])}</td></tr>")
     b += "</table>" + cflegend()
     b += ('<p class=muted>«Da approfondire» = enti con esito candidato o ignoto sulla piattaforma: dove il '
@@ -302,14 +500,33 @@ def build_violations(run, dest):
     b = "<h1>Violazioni</h1><p>Una pagina per classe: definizione, norma, come si misura, enti coinvolti, trend.</p>"
     t = cf_pvl_tally(run["entities"])
     b += ('<div class="note">Confidenza complessiva delle violazioni PVL: ' + cfbar(t) +
-          " ".join(f'{cfchip(lv)} <b>{t[lv]}</b>' for lv in CF_LEVELS) +
+          " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
           ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
     for cls, v in run["violations"].items():
-        b += f'<h2 id="{e(slug(cls))}">{e(cls)}</h2><p><b>Norma:</b> {e(v["norm"])} · <b>prodotto:</b> {e(v["product"].upper())} · <b>casi:</b> {v["count"]}</p>'
-        b += spark(v["trend"])
-        b += ('<p class=muted>Come si misura: v. la pagina <a href="metodo.html">Metodo</a> (versione '
-              f'{e(run["method_version"])}); ogni caso elenca le prove (sha256, tracce, origine, client, date) '
-              "e la persistenza (≥ 3 misure in giorni diversi). [Elenco degli enti coinvolti nel run vero]</p>")
+        unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
+        b += (f'<h2 id="{e(slug(cls))}">{e(cls)}</h2><p><b>Norma:</b> {e(v["norm"])} · <b>prodotto:</b> '
+              f'{e(v["product"].upper())} · <b>casi:</b> {num(v["count"])}{unit}</p>')
+        if v.get("trend"):
+            b += spark(v["trend"])
+        if v.get("note"):
+            b += f'<p class=muted>{e(v["note"])}</p>'
+        if run.get("review"):
+            how = {"at": "un passaggio dal server sulle sezioni trovate dai link PVL (at-map-0.2); i blocchi per IP "
+                         "sono confermati solo dalla controprova residenziale",
+                   "pvl": "livello 0 = lettura dello snapshot del mirror ANAC; livello 1 = KO solo se confermato in "
+                          "3 giorni diversi, esclusi i link bloccati solo ai datacenter"}[v["product"]]
+            b += (f'<p class=muted>Come si misura: {e(how)}. Dettagli nella pagina <a href="metodo.html">Metodo</a> '
+                  f'({e(run["method_version"])}).</p>')
+        else:
+            b += ('<p class=muted>Come si misura: v. la pagina <a href="metodo.html">Metodo</a> (versione '
+                  f'{e(run["method_version"])}); ogni caso elenca le prove (sha256, tracce, origine, client, date) '
+                  "e la persistenza (≥ 3 misure in giorni diversi). [Elenco degli enti coinvolti nel run vero]</p>")
+        if v.get("top"):
+            known = {x["entity_id"]: x for x in run["entities"]}
+            b += ("<details><summary>Enti con più casi (primi 20)</summary><table><tr><th>ente</th>"
+                  f"<th class=num>{'CIG del caso' if v['product'] == 'pvl' else 'CIG dal 2024'}</th></tr>" +
+                  "".join(f'<tr><td>{ent_link(known.get(t["entity_id"], t), "enti/")}</td><td class=num>{num(t["n"])}</td></tr>'
+                          for t in v["top"]) + "</table></details>")
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 
@@ -322,15 +539,23 @@ def build_changes(run, dest):
         b += (f'<tr><td>{e(c["month"])}</td><td><a href="enti/{e(c["entity_id"])}.html">{e(c["name"])}</a></td>'
               f'<td>{e(c["what"])}</td><td class="{cl}">{e(c["direction"])}</td></tr>')
     b += "</table>"
+    if not run["changes"]:
+        b += '<p class=muted>Primo run sui dati veri: il registro comincia dal prossimo run, nel confronto con questo.</p>'
     page(dest, "cambiamenti.html", "Cambiamenti", b, run)
+
+
+ARTICLE_COL = {"cigs_bad": "CIG con link invalidi", "cigs_unreachable": "CIG con link irraggiungibile",
+               "cigs_datacenter_blocked": "CIG bloccati ai datacenter", "entities_blocked": "enti bloccati"}
 
 
 def build_articles(run, dest):
     b = "<h1>Articoli</h1><p>Analisi generate dal software a ogni run; ogni numero linka la misura. Pubblicati solo dopo revisione.</p>"
     for a in run["articles"]:
+        if not a["data"]:
+            continue
         b += f'<h2 id="{e(a["slug"])}">{e(a["title"])}</h2><p>{e(a["lead"])}</p><table>'
         ks = list(a["data"][0].keys())
-        b += "<tr>" + "".join(f"<th>{e(k)}</th>" for k in ks) + "</tr>"
+        b += "<tr>" + "".join(f"<th>{e(ARTICLE_COL.get(k, k))}</th>" for k in ks) + "</tr>"
         for row in sorted(a["data"], key=lambda r: -list(r.values())[1]):
             b += "<tr>" + "".join(f"<td{' class=num' if isinstance(row[k], int) else ''}>{e(row[k])}</td>" for k in ks) + "</tr>"
         b += "</table>"
@@ -400,8 +625,8 @@ def build_insight(run, dest):
          ": il livello è derivato dai campi misurati, ricalcolabile su ogni run senza rimisurare.</blockquote>")
     b += '<div class="cards">'
     for lv in CF_LEVELS:
-        b += (f'<div class="card"><div class="n">{at_t[lv]}</div><div class="l">enti AT {e(CF_LABEL[lv])}</div></div>')
-    b += (f'<div class="card"><div class="n">{pvl_t["candidate"] + pvl_t["unknown"]}</div>'
+        b += (f'<div class="card"><div class="n">{num(at_t[lv])}</div><div class="l">enti AT {e(CF_LABEL[lv])}</div></div>')
+    b += (f'<div class="card"><div class="n">{num(pvl_t["candidate"] + pvl_t["unknown"])}</div>'
           '<div class="l">CIG PVL da approfondire</div></div></div>')
     b += "<h2>La scala</h2><table><tr><th>livello</th><th>definizione</th><th>per salire di livello</th></tr>"
     for lv in CF_LEVELS:
@@ -410,34 +635,40 @@ def build_insight(run, dest):
     b += "</table>"
     b += "<h2>Livello × esito AT</h2><table><tr><th>esito</th><th class=num>enti</th>"
     b += "".join(f"<th class=num>{e(CF_LABEL[lv])}</th>" for lv in CF_LEVELS) + "</tr>"
-    for out in sorted({x["at"]["outcome"] for x in ents}):
-        grp = [x for x in ents if x["at"]["outcome"] == out]
+    by_out = defaultdict(list)
+    for x in ents:
+        by_out[x["at"]["outcome"]].append(x)
+    for out in sorted(by_out):
+        grp = by_out[out]
         t = cf_at_tally(grp)
-        b += (f"<tr><td>{e(out)}</td><td class=num>{len(grp)}</td>" +
-              "".join(f"<td class=num>{t[lv] or ''}</td>" for lv in CF_LEVELS) + "</tr>")
+        b += (f"<tr><td>{e(OUTCOME_LABEL.get(out, out))}</td><td class=num>{num(len(grp))}</td>" +
+              "".join(f"<td class=num>{num(t[lv]) if t[lv] else ''}</td>" for lv in CF_LEVELS) + "</tr>")
     b += "</table>"
     b += "<h2>Coda per piattaforma</h2><table><tr><th>piattaforma</th><th class=num>candidati</th><th class=num>ignoti</th><th>leva</th></tr>"
-    for pname in sorted({x["platform"] for x in queue}):
-        grp = [x for x in queue if x["platform"] == pname]
+    by_plat = defaultdict(list)
+    for x in queue:
+        by_plat[x["platform"]].append(x)
+    for pname in sorted(by_plat):
+        grp = by_plat[pname]
         nc = sum(1 for x in grp if x["confidence"]["at"] == "candidate")
-        b += (f"<tr><td>{e(pname)}</td><td class=num>{nc}</td><td class=num>{len(grp) - nc}</td>"
-              "<td class=muted>una controprova sul gestore può chiudere tutti i suoi enti</td></tr>")
+        b += (f"<tr><td>{e(PLATFORM_LABEL.get(pname, pname))}</td><td class=num>{num(nc)}</td><td class=num>{num(len(grp) - nc)}</td>"
+              f"<td class=muted>{'giro AT completo (R4.5)' if pname == 'not_measured' else 'una controprova sul gestore può chiudere tutti i suoi enti'}</td></tr>")
     b += "</table>"
     b += ("<h2>Coda degli enti</h2><p class=muted>Ordinata per peso (violazioni PVL) dentro ogni livello: "
           "da dove conviene partire.</p>"
           "<table><tr><th>ente</th><th>piattaforma</th><th>esito AT</th><th>livello</th>"
           "<th class=num>violazioni PVL</th><th>prossimo passo</th></tr>")
     order = {"unknown": 0, "candidate": 1}
-    for x in sorted(queue, key=lambda x: (order[x["confidence"]["at"]],
-                                          -(x["pvl"]["c1_missing"] + x["pvl"]["unreachable"] + x["pvl"]["generic"])))[:30]:
+    for x in sorted(queue, key=lambda x: (order[x["confidence"]["at"]], -pvl_viol(x["pvl"])))[:30]:
         lv = x["confidence"]["at"]
-        viol = x["pvl"]["c1_missing"] + x["pvl"]["unreachable"] + x["pvl"]["generic"]
-        b += (f'<tr><td><a href="enti/{e(x["entity_id"])}.html">{e(x["name"])}</a></td>'
-              f'<td class=muted>{e(x["platform"])}</td><td>{e(x["at"]["outcome"])}</td><td>{cfchip(lv)}</td>'
-              f'<td class=num>{viol}</td><td class=muted>{e(CF_UPGRADE.get(lv, "—"))}</td></tr>')
+        nxt = ("giro AT completo (R4.5)" if x["at"]["status"] == "at_not_measured" else CF_UPGRADE.get(lv, "—"))
+        b += (f'<tr><td>{ent_link(x, "enti/")}</td>'
+              f'<td class=muted>{e(PLATFORM_LABEL.get(x["platform"], x["platform"]))}</td>'
+              f'<td>{e(OUTCOME_LABEL.get(x["at"]["outcome"], x["at"]["outcome"]))}</td><td>{cfchip(lv)}</td>'
+              f'<td class=num>{num(pvl_viol(x["pvl"]))}</td><td class=muted>{e(nxt)}</td></tr>')
     b += "</table>"
     months = run.get("months", [])
-    if months:
+    if months and run.get("dummy"):
         b += ("<h2>Andamento della coda</h2><p class=muted>Quanti enti restano sotto «confermato» a ogni "
               "ciclo: la coda deve scendere. [Serie vera nel run reale; qui andamento finto]</p>" +
               spark([max(1, len(queue) + (7 - 3 * i)) for i in range(len(months))]))
@@ -463,12 +694,24 @@ def build_rup(run, dest):
 
 
 def main(argv=None):
-    a = argv or sys.argv[1:]
-    src = Path(a[0]) if a else ROOT / "build" / "dummy" / "run.json"
-    dest = Path(a[1]) if len(a) > 1 else ROOT / "build" / "site"
+    import argparse
+    ap = argparse.ArgumentParser(description="Sito statico delle dashboard")
+    ap.add_argument("data_pos", nargs="?", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("out_pos", nargs="?", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--data", type=Path, help="run.json (default build/dummy/run.json)")
+    ap.add_argument("--out", type=Path, help="cartella del sito (default build/site)")
+    a = ap.parse_args(argv if argv is not None else sys.argv[1:])
+    src = a.data or a.data_pos or ROOT / "build" / "dummy" / "run.json"
+    dest = a.out or a.out_pos or ROOT / "build" / "site"
     run = json.loads(src.read_text(encoding="utf-8"))
-    for f in (build_index, build_entities, build_platforms, build_violations,
-              build_changes, build_articles, build_insight, build_method, build_rup):
+    dest.mkdir(parents=True, exist_ok=True)
+    if run.get("css_file"):
+        (dest / "style.css").write_text(CSS, encoding="utf-8")
+    steps = [build_index, build_entities, build_platforms, build_violations,
+             build_changes, build_articles, build_insight, build_method]
+    if run.get("rup", True):  # i run veri non portano dati personali: nessuna pagina RUP
+        steps.append(build_rup)
+    for f in steps:
         f(run, dest)
     n = len(list(dest.rglob("*.html")))
     print(f"sito in {dest}: {n} pagine")

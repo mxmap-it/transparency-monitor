@@ -30,6 +30,8 @@ OUT = ROOT / "build"
 DASHBOARDS = [
     ("finalization.html", "Chiusura del ciclo di novembre",
      "Ritest dall'IP di casa, dataset pronti per il repo dati, dashboard da pubblicare, decisioni di Fabio"),
+    ("site-real/index.html", "Transparency Monitor — dati veri (revisione)",
+     "Prima versione sui run reali di novembre, interna per la revisione R1.4 con Fabio"),
     ("site/index.html", "Transparency Monitor (dummy)",
      "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
     ("pvl-level1/index.html", "PVL livello 1 — risultati",
