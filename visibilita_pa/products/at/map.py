@@ -22,6 +22,7 @@ import json
 import os
 import sys
 import threading
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -463,7 +464,8 @@ def cmd_cross_pvl_residential(a):
                 attempts = clients.run_ladder(url, pacer, pw=pw_ctx, first=first, origin=o)
             s = clients.summary(attempts)
             acc = next((x for x in attempts if x["accepted"]), None)
-            if acc is None and not origins.exit_ip(o).get("ip"):
+            if acc is None and not any(origins.exit_ip(o).get("ip") or time.sleep(10) for _ in range(3)):
+                # three probes before believing the tunnel is down: one slow answer is not a drop (24/11)
                 print(f"{now_utc()} tunnel giu durante {url}: stop, nulla registrato", flush=True)
                 return 2
             if acc is None:

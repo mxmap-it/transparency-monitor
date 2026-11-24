@@ -107,21 +107,43 @@ class TunnelLost(Exception):
 
 
 _probe = {"ts": 0.0, "ok": False}
+PROBE_TARGETS = ("https://www.google.com/", "https://www.wikipedia.org/")
+TUNNEL_WAIT = 20 * 60  # seconds a worker waits for the tunnel before the run stops (rc 2, watchdog restarts)
 _probe_lock = threading.Lock()
 
 
 def tunnel_ok(origin) -> bool:
     """The tunnel really reaches the internet (not only: the SOCKS port is open). A stale session keeps
-    the port open while every request fails: that was taken for 'KO from home' before 24/11. Cached 20 s."""
+    the port open while every request fails: that was taken for 'KO from home' before 24/11. A success is
+    cached 20 s; a failure is believed only after 3 probes on 2 targets (one slow answer of the home line
+    used to stop the whole run, 24/11)."""
     import subprocess
     import time
     with _probe_lock:
-        if time.time() - _probe["ts"] < 20:
-            return _probe["ok"]
-        r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "15", *origin.curl_args,
-                            "https://www.google.com/"], capture_output=True)
-        _probe.update(ts=time.time(), ok=r.returncode == 0)
-        return _probe["ok"]
+        if _probe["ok"] and time.time() - _probe["ts"] < 20:
+            return True
+        ok = False
+        for i, target in enumerate((PROBE_TARGETS * 2)[:3]):
+            if i:
+                time.sleep(5)
+            r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "25", *origin.curl_args, target],
+                               capture_output=True)
+            if r.returncode == 0:
+                ok = True
+                break
+        _probe.update(ts=time.time(), ok=ok)
+        return ok
+
+
+def wait_tunnel(origin, max_wait: int = TUNNEL_WAIT) -> bool:
+    """Waits for the tunnel to come back (PC restart, line blip) instead of ending the run; True if back."""
+    import time
+    end = time.time() + max_wait
+    while time.time() < end:
+        time.sleep(30)
+        if tunnel_ok(origin):
+            return True
+    return False
 
 
 def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dict:
@@ -138,7 +160,12 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
     s = clients.summary(attempts)
     ok = bool(s["accepted_by"])
     if not ok and not tunnel_ok(origin):
-        raise TunnelLost(url)  # a failure seen while the tunnel is down says nothing about the site
+        # a failure seen while the tunnel is down says nothing about the site: wait, then redo the URL
+        print(f"{now()} tunnel non risponde durante {url}: attendo fino a {TUNNEL_WAIT // 60} min", flush=True)
+        if not wait_tunnel(origin):
+            raise TunnelLost(url)
+        print(f"{now()} tunnel di nuovo su: riprovo {url}", flush=True)
+        return check_one(it, origin, pacer, pw_box, exit_ip)
     srv_ok, srv_kind = None, None
     if ok:  # same moment, from the server: separates an origin block from a site fixed since
         with pacer(host):
