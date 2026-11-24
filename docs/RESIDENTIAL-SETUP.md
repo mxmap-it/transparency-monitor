@@ -9,7 +9,7 @@ sul server diventa un proxy SOCKS5 su `127.0.0.1:1080`. Sul PC non si apre nessu
 
 ## Installazione (una volta)
 1. Copiare sul PC `tools/residential/tunnel.ps1` e `tools/residential/install-tunnel.ps1` nella stessa cartella
-   (si scaricano dall'hub, sezione documenti, o da GitHub).
+   (senza password: https://visibilita.51-158-36-151.sslip.io/public/setup/tunnel.ps1 e .../public/setup/install-tunnel.ps1).
 2. In PowerShell: `powershell -ExecutionPolicy Bypass -File install-tunnel.ps1`.
 3. Mandare a Claude la riga della chiave pubblica che lo script stampa: Claude la aggiunge a
    `~mxmap.it/.ssh/authorized_keys` limitata al solo port forwarding (`restrict,port-forwarding,permitlisten="127.0.0.1:1080"`).

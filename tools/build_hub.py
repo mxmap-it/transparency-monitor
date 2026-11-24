@@ -255,10 +255,12 @@ def main() -> int:
                       ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html")]:
         body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
-    setup = OUT / "setup"  # tunnel scripts to download on a new home PC (behind the password)
-    setup.mkdir(exist_ok=True)
-    for name in ("tunnel.ps1", "install-tunnel.ps1"):
-        shutil.copyfile(ROOT / "tools/residential" / name, setup / name)
+    # tunnel scripts to download on a new home PC: public (Fabio 24/11, the password did not work from
+    # PowerShell); they hold no secret, the server only accepts SSH keys authorized one by one
+    for setup in (OUT / "setup", OUT / "public" / "setup"):
+        setup.mkdir(parents=True, exist_ok=True)
+        for name in ("tunnel.ps1", "install-tunnel.ps1"):
+            shutil.copyfile(ROOT / "tools/residential" / name, setup / name)
     build_public()
     print(f"hub scritto in {OUT}")
     return 0
