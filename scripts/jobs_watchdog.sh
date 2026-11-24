@@ -42,3 +42,14 @@ tunnel_up && job residential-countercheck-2026-11 lavoro/residential/counterchec
     job cross-pvl-residential-2026-11 lavoro/at-map/cross-pvl.lock \
     lavoro/at-map/cross-pvl-residential-2026-11.finished log/at-map-cross-pvl.log \
     .venv/bin/python -m visibilita_pa.products.at.map cross-pvl-residential --run cross-pvl-2026-11
+
+# then: the errors of the 18/11 indicepa-expand residential retry, redone once with the tunnel verified
+# (that retry had no tunnel check); one connection, in parallel with cross-pvl-residential (2 in all)
+[ -f lavoro/residential/countercheck-2026-11.finished ] && tunnel_up && \
+    job indicepa-recheck-home-errors lavoro/indicepa-expand/confirm.lock \
+    lavoro/indicepa-expand/recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
+    .venv/bin/python tools/indicepa_expand/confirm_sites.py --recheck-home-errors --limit 100000
+[ -f lavoro/indicepa-expand/recheck-home-errors-2026-11.finished ] && tunnel_up && \
+    job indicepa-control-recheck-home-errors lavoro/indicepa-expand/confirm.lock \
+    lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
+    .venv/bin/python tools/indicepa_expand/validate_control.py --recheck-home-errors

@@ -30,12 +30,25 @@ def tokens(name: str) -> list[str]:
     return [w for w in ws if w not in STOP][:4]
 
 
-def fetch(url: str, socks: str = "") -> tuple[str, str]:
-    """Plain fetch, or via the residential SOCKS tunnel (socks5h) with curl."""
+def tunnel_ok(socks: str) -> bool:
+    """The tunnel really reaches the internet (an open port is not enough: a stale session keeps it open
+    while every request fails, which made the 18/11 retry record false 'error from home' rows)."""
+    import subprocess
+    for i, target in enumerate(("https://www.google.com/", "https://www.wikipedia.org/", "https://www.google.com/")):
+        if i:
+            time.sleep(5)
+        if subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "25", "--socks5-hostname", socks, target],
+                          capture_output=True).returncode == 0:
+            return True
+    return False
+
+
+def fetch(url: str, socks: str = "", insecure: bool = False) -> tuple[str, str]:
+    """Plain fetch, or via the residential SOCKS tunnel (socks5h) with curl (`insecure`: TLS not verified)."""
     if socks:
         import subprocess
         p = subprocess.run(
-            ["curl", "-sL", "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
+            ["curl", "-sL", *(["-k"] if insecure else []), "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
             capture_output=True)
         if p.returncode == 0 and p.stdout:
             return p.stdout[:300_000].decode("utf-8", "replace").lower(), ""
@@ -55,9 +68,13 @@ def main(argv=None):
     ap.add_argument("--retry-errors", action="store_true",
                     help="redo the site_check 'error' cases through the residential tunnel; "
                          "success from home + datacenter error -> site_access_scope")
+    ap.add_argument("--recheck-home-errors", action="store_true",
+                    help="redo once the errors of the 18/11 residential retry, which had no tunnel check: "
+                         "the tunnel is verified before each failure is recorded; certificate errors "
+                         "(curl rc 60) are refetched without verification and recorded as site_tls=invalid")
     ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
-    socks = a.socks if a.retry_errors else ""
+    socks = a.socks if (a.retry_errors or a.recheck_home_errors) else ""
     con = sqlite3.connect(a.db)
     cur = con.cursor()
     if a.retry_errors:
@@ -69,6 +86,14 @@ def main(argv=None):
             # only datacenter errors: a residential error is final, retrying it would loop on the same rows
             "AND c.source='confirm_crawl' "
             "ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
+    elif a.recheck_home_errors:
+        todo = cur.execute(
+            "SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2), e.name, c.value FROM facts c "
+            "JOIN entities e ON e.cf=c.cf WHERE c.field='site_check' AND c.value LIKE 'error%' "
+            "AND c.source='confirm_crawl_residential' ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
+        if todo and not tunnel_ok(socks):
+            print("tunnel non raggiunge internet: nulla da fare")
+            return 2
     else:
         todo = cur.execute(
             "SELECT f.cf, f.value, e.name FROM facts f JOIN entities e ON e.cf=f.cf "
@@ -76,11 +101,20 @@ def main(argv=None):
             "AND NOT EXISTS (SELECT 1 FROM facts c WHERE c.cf=f.cf AND c.field='site_check') "
             "ORDER BY f.cf LIMIT ?", (a.limit,)).fetchall()
     n_ok = n_no = n_err = 0
-    src = "confirm_crawl_residential" if socks else "confirm_crawl"
-    for cf, site, name in todo:
+    src = ("confirm_crawl_residential2" if a.recheck_home_errors
+           else "confirm_crawl_residential" if socks else "confirm_crawl")
+    for cf, site, name, *prev in todo:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        html, err = fetch(site, socks)
-        if not err and socks:
+        insecure = bool(prev) and prev[0].startswith("error curl_rc60")
+        html, err = fetch(site, socks, insecure)
+        if err and a.recheck_home_errors and not tunnel_ok(socks):
+            print(f"{ts} tunnel perso durante {site}: stop, nulla registrato")
+            con.commit()
+            return 2
+        if insecure and not err:
+            cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
+                        (cf, "site_tls", "invalid", src, "measured", ts, ts))
+        if not err and socks and not insecure:  # a certificate error is not an origin block
             cur.execute("INSERT OR REPLACE INTO facts VALUES (?,?,?,?,?,?,?)",
                         (cf, "site_access_scope", "datacenter_blocked", src, "measured", ts, ts))
             cur.execute("INSERT INTO log VALUES (?,?,?,?,?,?)",

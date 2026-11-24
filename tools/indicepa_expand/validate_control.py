@@ -65,9 +65,12 @@ def main(argv=None):
                     help="redo the control_check 'error' cases through the residential "
                          "SOCKS tunnel; residential success + datacenter error -> "
                          "site_access_scope=datacenter_blocked")
+    ap.add_argument("--recheck-home-errors", action="store_true",
+                    help="redo once the errors of the residential retry, which had no tunnel check: "
+                         "the tunnel is verified before each failure is recorded")
     ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
-    socks = a.socks if a.retry_errors else ""
+    socks = a.socks if (a.retry_errors or a.recheck_home_errors) else ""
     con = sqlite3.connect(a.db)
     cur = con.cursor()
     if a.retry_errors:
@@ -79,6 +82,15 @@ def main(argv=None):
             WHERE c.field='control_check' AND c.value LIKE 'error%'
               AND c.source='site_crawl'  -- residential errors are final: retrying them would loop
             ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
+    elif a.recheck_home_errors:
+        from confirm_sites import tunnel_ok
+        todo = cur.execute("""
+            SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2) FROM facts c
+            WHERE c.field='control_check' AND c.value LIKE 'error%' AND c.source='site_crawl_residential'
+            ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
+        if todo and not tunnel_ok(socks):
+            print("tunnel non raggiunge internet: nulla da fare")
+            return 2
     else:
         todo = cur.execute("""
         SELECT e.cf,
@@ -91,11 +103,16 @@ def main(argv=None):
     n_conf = n_sig = n_none = n_err = 0
     for cf, site in todo:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        src = "site_crawl_residential" if socks else "site_crawl"
+        src = ("site_crawl_residential2" if a.recheck_home_errors
+               else "site_crawl_residential" if socks else "site_crawl")
         if not site:
             verdict = "no_website"
         else:
             html, err = fetch(site, socks)
+            if err and a.recheck_home_errors and not tunnel_ok(socks):
+                print(f"{ts} tunnel perso durante {site}: stop, nulla registrato")
+                con.commit()
+                return 2
             if err:
                 verdict, n_err = f"error {err}", n_err + 1
             else:
