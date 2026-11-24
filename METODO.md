@@ -270,6 +270,32 @@ Ogni verdetto porta: sha256 di robots.txt (entrambi gli host), della pagina, deg
 client, ts, versione del metodo; le misure OONI grezze; il manifest del run. Fixture d'invarianza sul
 pilota (223 enti della beta) prima di ogni cambio di classificazione.
 
+## Controprova residenziale, versione residential-countercheck-0.1 (22/11/2026, campione confermato da Fabio 24/11)
+
+Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO per chiunque. Codice:
+`tools/residential/countercheck.py`; risultati in `lavoro/residential/countercheck-2026-11.sqlite`.
+
+- **Fonti.** Si riprovano gli URL che il server non ha ottenuto e il cui esito può dipendere dall'origine:
+  - `cross-pvl`: coppie ente→link PVL con WAF, CAPTCHA, rate limit, 5xx, connessione chiusa o rifiutata, timeout, DNS.
+  - `pvl-level1`: KO del PVL livello 1 confermati in 3 giorni, con esito di rete o 5xx. `tls_invalid` è escluso,
+    perché non dipende dall'origine.
+  - `pvl-level1-access` (dal 24/11): accessi negati del PVL livello 1, cioè WAF, CAPTCHA, 401/403/429, pagina vuota
+    ed errore dello strumento.
+- **Origine.** IP residenziale di casa, tramite il tunnel comune del server (`/opt/residenziale`). Al massimo 3
+  connessioni per progetto e almeno 5 s tra le richieste allo stesso host.
+- **Campione.** 2 URL per host, scelti in modo deterministico (sha256 dell'id). Se almeno uno passa da casa, si
+  provano tutti gli URL dell'host.
+- **Client.** Bot dichiarato, poi la scala di client (Chromium headless, Chrome reale) se il bot è respinto per
+  motivi che non sono di rete.
+- **Verdetto.**
+  - Respinto da casa: `blocked_everywhere`.
+  - Accettato da casa: lo stesso URL si riprova subito dal server. Se il server è ancora respinto il verdetto è
+    `datacenter_blocked`, accesso parziale con evidenza `access_scope`. Se ora il server passa, il verdetto è
+    `recovered`, cioè il sito è stato sistemato nel frattempo.
+- **Validità del tunnel.** Un fallimento conta solo se nello stesso momento il tunnel esce davvero su internet: 3
+  prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
+  aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
@@ -280,6 +306,7 @@ pilota (223 enti della beta) prima di ogni cambio di classificazione.
 | at-map-0.1 (bozza) | 2026-11-06 | mappa e indicizzabilità delle sezioni AT: discovery a 5 vie (incluso l'incrocio con i link PVL), condizioni anomale come esiti, catena di indicizzabilità (robots dell'host istituzionale E dell'host della sezione, per identità), verdetti per risorsa × identità; da provare sul pilota (richiesta di Fabio, 6/11) |
 | at-map-0.2 | 2026-11-06 | ruolo delle sezioni (`primary` dal sito istituzionale, `secondary` altrove, tipizzate con `discovered_via`) e verdetto aggregato per ente: se anche una sola sezione viva non è indicizzabile dai motori c'è violazione (`violation_art9`); ogni sezione si valida individualmente (decisione di Fabio, 6/11 sera); pilota A5 eseguito sui 223 enti (diagnosi/at-map-pilot-2026-11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
+| residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 
