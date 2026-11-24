@@ -48,8 +48,13 @@ CROSS_OUTCOMES = ("waf_blocked", "captcha", "rate_limited", "http_5xx", "connect
                   "timeout", "dns_error")
 PVL_OUTCOMES = ("http_5xx", "connection_closed", "connect_error", "network_other", "rate_limited",
                 "network_disagreement", "dns_error", "timeout")
+# access answers of PVL L1 (not subject to the 3-day rule, so never "confirmed"): the most likely origin
+# blocks, added 24/11 (source pvl-level1-access); 401/403/429 only among the generic 4xx
+ACCESS_OUTCOMES = ("waf_blocked", "captcha", "empty_page", "tool_error")
+ACCESS_4XX = ("401", "403", "429")
 # cheapest and most informative first: WAF/5xx answer fast, timeouts cost 60 s each
-ORDER = {o: i for i, o in enumerate(("waf_blocked", "captcha", "rate_limited", "http_5xx", "connection_closed",
+ORDER = {o: i for i, o in enumerate(("waf_blocked", "captcha", "http_4xx", "empty_page", "tool_error",
+                                     "rate_limited", "http_5xx", "connection_closed",
                                      "connect_error", "network_other", "network_disagreement", "dns_error",
                                      "timeout"))}
 PARALLEL_CAP = 3  # TUNNEL-REPORT 6/11: one SSH session degrades above 3 in parallel
@@ -92,8 +97,13 @@ def items() -> list[dict]:
         with csvp.open(encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
                 if r["confirmation"].startswith("confirmed") and r["outcome"] in PVL_OUTCOMES:
-                    out.append(dict(source="pvl-level1", item_id=r["url_id"], url=r["url"],
-                                    host=r["host"] or host_of(r["url"]), server_outcome=r["outcome"]))
+                    src = "pvl-level1"
+                elif r["outcome"] in ACCESS_OUTCOMES or (r["outcome"] == "http_4xx" and r["status"] in ACCESS_4XX):
+                    src = "pvl-level1-access"
+                else:
+                    continue
+                out.append(dict(source=src, item_id=r["url_id"], url=r["url"],
+                                host=r["host"] or host_of(r["url"]), server_outcome=r["outcome"]))
     return [i for i in out if i["host"]]
 
 
@@ -311,7 +321,8 @@ def report() -> Path:
     rows = s["rows"]
     gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
     parts = []
-    for src, title in (("cross-pvl", "Sezioni AT dai link PVL (cross-pvl)"), ("pvl-level1", "PVL livello 1, KO confermati")):
+    for src, title in (("cross-pvl", "Sezioni AT dai link PVL (cross-pvl)"), ("pvl-level1", "PVL livello 1, KO confermati"),
+                       ("pvl-level1-access", "PVL livello 1, accesso negato dal server (WAF, 403, CAPTCHA)")):
         rs = [r for r in rows if r[0] == src]
         host_v: dict[str, Counter] = defaultdict(Counter)
         for r in rs:
