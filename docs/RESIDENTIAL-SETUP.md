@@ -1,24 +1,19 @@
 # Tunnel residenziale: installazione su un PC di casa
 
-Il server esce dall'IP di casa attraverso un tunnel SSH inverso aperto dal PC (`tools/residential/tunnel.ps1`):
-sul server diventa un proxy SOCKS5 su `127.0.0.1:1080`. Sul PC non si apre nessuna porta e non serve il repo.
+Dal 24/11 c'è **un solo tunnel**: il servizio comune del server (`/opt/residenziale/LEGGIMI.md`, utente ssh
+`residenziale`, porta 127.0.0.1:1080, comando `via-casa stato`). Il vecchio `tools/residential/tunnel.ps1`
+(utente mxmap.it) è dismesso: due tunnel sulla stessa porta si contendevano la 1080 e il lavoro si fermava.
 
-## Requisiti del PC
-- Windows sempre acceso, con l'utente collegato (accesso automatico o sessione lasciata aperta), alimentazione di rete.
-- Client OpenSSH (di serie su Windows 10/11).
+## Installazione (PowerShell come amministratore)
+```powershell
+mkdir $env:USERPROFILE\casa -Force; cd $env:USERPROFILE\casa
+$u = "https://visibilita.51-158-36-151.sslip.io/public/setup/casa"
+foreach ($f in "installa.ps1","tunnel-casa.cmd","disinstalla.ps1") { Invoke-WebRequest "$u/$f" -OutFile $f }
+powershell -ExecutionPolicy Bypass -File .\installa.ps1
+```
+Lo script disattiva il vecchio tunnel di visibilita-pa, registra l'attività «IP residenziale server» (parte
+all'avvio di Windows anche senza login) e stampa la chiave pubblica, da mandare a Claude: va in
+`/var/lib/residenziale/.ssh/authorized_keys` con `restrict,port-forwarding,permitlisten="127.0.0.1:1080"`.
+Log sul PC: `%LOCALAPPDATA%\residenziale\tunnel.log`. Rimozione: `disinstalla.ps1`.
 
-## Installazione (una volta)
-1. Copiare sul PC `tools/residential/tunnel.ps1` e `tools/residential/install-tunnel.ps1` nella stessa cartella
-   (senza password: https://visibilita.51-158-36-151.sslip.io/public/setup/tunnel.ps1 e .../public/setup/install-tunnel.ps1).
-2. In PowerShell: `powershell -ExecutionPolicy Bypass -File install-tunnel.ps1`.
-3. Mandare a Claude la riga della chiave pubblica che lo script stampa: Claude la aggiunge a
-   `~mxmap.it/.ssh/authorized_keys` limitata al solo port forwarding (`restrict,port-forwarding,permitlisten="127.0.0.1:1080"`).
-4. Collegarsi una volta a mano (`ssh mxmap.it@51.158.36.151`) per accettare la chiave dell'host, poi riavviare.
-
-## Verifica
-Nell'hub la scheda «Tunnel residenziale» mostra l'IP di uscita. Log sul PC: `%LOCALAPPDATA%\visibilita-pa-tunnel.log`.
-
-## Se il PC si spegne
-Nessun danno: la controprova residenziale si ferma senza registrare esiti e il watchdog del server (ogni 30 minuti)
-la fa ripartire da dove era quando il tunnel torna. Una sessione SSH morta libera la porta in circa 90 secondi.
-Un solo PC per volta: se due PC aprono il tunnel, il secondo viene rifiutato (porta occupata) e riprova ogni 15 s.
+Un PC alla volta: due PC accesi con il tunnel si rubano la porta a vicenda.

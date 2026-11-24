@@ -73,6 +73,8 @@ def db() -> sqlite3.Connection:
         server_outcome TEXT, phase TEXT, home_accepted INTEGER, home_kind TEXT, home_status INTEGER,
         accepted_by TEXT, active_block TEXT, ladder TEXT, server_now_accepted INTEGER, server_now_kind TEXT,
         verdict TEXT, exit_ip TEXT, ts TEXT, method_version TEXT, PRIMARY KEY(source, item_id))""")
+    if "home_error" not in {r[1] for r in c.execute("PRAGMA table_info(results)")}:
+        c.execute("ALTER TABLE results ADD COLUMN home_error TEXT")
     return c
 
 
@@ -104,6 +106,24 @@ class TunnelLost(Exception):
     pass
 
 
+_probe = {"ts": 0.0, "ok": False}
+_probe_lock = threading.Lock()
+
+
+def tunnel_ok(origin) -> bool:
+    """The tunnel really reaches the internet (not only: the SOCKS port is open). A stale session keeps
+    the port open while every request fails: that was taken for 'KO from home' before 24/11. Cached 20 s."""
+    import subprocess
+    import time
+    with _probe_lock:
+        if time.time() - _probe["ts"] < 20:
+            return _probe["ok"]
+        r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "15", *origin.curl_args,
+                            "https://www.google.com/"], capture_output=True)
+        _probe.update(ts=time.time(), ok=r.returncode == 0)
+        return _probe["ok"]
+
+
 def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dict:
     url, host = it["url"], it["host"]
     with pacer(host):
@@ -117,7 +137,7 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
         attempts = clients.run_ladder(url, pacer, pw=pw_box["pw"], first=first, origin=origin)
     s = clients.summary(attempts)
     ok = bool(s["accepted_by"])
-    if not ok and not origins.residential_available(origin.id.split("/", 1)[1]):
+    if not ok and not tunnel_ok(origin):
         raise TunnelLost(url)  # a failure seen while the tunnel is down says nothing about the site
     srv_ok, srv_kind = None, None
     if ok:  # same moment, from the server: separates an origin block from a site fixed since
@@ -126,7 +146,7 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
         srv_ok, srv_kind = srv["accepted"], srv["kind"]
     verdict = ("recovered" if srv_ok else "datacenter_blocked") if ok else "blocked_everywhere"
     last = next((a for a in attempts if a["accepted"]), attempts[-1])
-    return dict(home_accepted=int(ok), home_kind=last["kind"], home_status=last.get("status"),
+    return dict(home_error=(attempts[-1].get("errore") or "")[:200], home_accepted=int(ok), home_kind=last["kind"], home_status=last.get("status"),
                 accepted_by=s["accepted_by"], active_block=s["active_block"], ladder=json.dumps(s["clients"]),
                 server_now_accepted=None if srv_ok is None else int(srv_ok), server_now_kind=srv_kind,
                 verdict=verdict, exit_ip=exit_ip, ts=now(), method_version=METHOD)
@@ -139,6 +159,9 @@ def cmd_run(a) -> int:
         return 2
     origin = origins.residential(slot)
     exit_ip = origins.exit_ip(origin).get("ip", "")
+    if not exit_ip or not tunnel_ok(origin):
+        print(f"{now()} tunnel residential/{slot}: porta aperta ma non esce su internet: nothing done", flush=True)
+        return 2
     c = db()
     done = {(s, i): v for s, i, v in c.execute("SELECT source, item_id, home_accepted FROM results")}
     by_host: dict[str, list[dict]] = defaultdict(list)
@@ -156,11 +179,11 @@ def cmd_run(a) -> int:
 
     def record(it, phase, r):
         with lock:
-            c.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            c.execute("INSERT OR REPLACE INTO results VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                       (it["source"], it["item_id"], it["url"], it["host"], it["server_outcome"], phase,
                        r["home_accepted"], r["home_kind"], r["home_status"], r["accepted_by"], r["active_block"],
                        r["ladder"], r["server_now_accepted"], r["server_now_kind"], r["verdict"], r["exit_ip"],
-                       r["ts"], r["method_version"]))
+                       r["ts"], r["method_version"], r["home_error"]))
             c.commit()
             done[(it["source"], it["item_id"])] = r["home_accepted"]
             stats[r["verdict"]] += 1
@@ -214,6 +237,17 @@ def cmd_run(a) -> int:
         return 1  # partial: never write the .finished marker
     print(f"{now()} countercheck finito: {dict(stats)}", flush=True)
     report()
+    return 0
+
+
+def cmd_requeue_suspect(a) -> int:
+    """Drop the 'KO from home' rows that a dead tunnel may have produced before the 24/11 fix: every row of
+    a session that could not read its exit IP, and every network failure. They are measured again."""
+    c = db()
+    n = c.execute("DELETE FROM results WHERE verdict='blocked_everywhere' AND (exit_ip='' OR home_kind='network') "
+                  "AND home_error IS NULL").rowcount
+    c.commit()
+    print(f"{n} esiti sospetti rimessi in coda")
     return 0
 
 
@@ -301,10 +335,13 @@ def main() -> int:
     r.add_argument("--sample", type=int, default=2)
     r.add_argument("--limit-hosts", type=int, default=0, help="smoke test: only the first N hosts to do")
     sub.add_parser("status")
+    sub.add_parser("requeue-suspect")
     sub.add_parser("report")
     a = ap.parse_args()
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "requeue-suspect":
+        return cmd_requeue_suspect(a)
     if a.cmd == "status":
         return cmd_status(a)
     print(f"scritto {report()}")

@@ -35,7 +35,7 @@ DASHBOARDS = [
     ("residential/index.html", "Controprova residenziale",
      "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
     ("residential-setup.html", "Tunnel residenziale: installazione",
-     "Come installare il tunnel su un PC di casa; script in setup/tunnel.ps1 e setup/install-tunnel.ps1"),
+     "Come installare il tunnel comune del server su un PC di casa (script in public/setup/casa/)"),
     ("indicepa-expand/index.html", "indicepa-expand",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
@@ -257,10 +257,15 @@ def main() -> int:
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
     # tunnel scripts to download on a new home PC: public (Fabio 24/11, the password did not work from
     # PowerShell); they hold no secret, the server only accepts SSH keys authorized one by one
-    for setup in (OUT / "setup", OUT / "public" / "setup"):
-        setup.mkdir(parents=True, exist_ok=True)
+    # since 24/11 the shared service of the server (/opt/residenziale, user `residenziale`) is the only
+    # tunnel: two tunnels on the same port 1080 were fighting each other
+    casa = OUT / "public" / "setup" / "casa"
+    casa.mkdir(parents=True, exist_ok=True)
+    for src in Path("/opt/residenziale/casa").glob("*"):
+        shutil.copyfile(src, casa / src.name)
+    for old in (OUT / "setup", OUT / "public" / "setup"):
         for name in ("tunnel.ps1", "install-tunnel.ps1"):
-            shutil.copyfile(ROOT / "tools/residential" / name, setup / name)
+            (old / name).unlink(missing_ok=True)
     build_public()
     print(f"hub scritto in {OUT}")
     return 0
