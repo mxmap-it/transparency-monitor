@@ -28,6 +28,8 @@ OUT = ROOT / "build"
 
 # (path relativo a build/, titolo, descrizione)
 DASHBOARDS = [
+    ("finalization.html", "Chiusura del ciclo di novembre",
+     "Ritest dall'IP di casa, dataset pronti per il repo dati, dashboard da pubblicare, decisioni di Fabio"),
     ("site/index.html", "Transparency Monitor (dummy)",
      "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
     ("pvl-level1/index.html", "PVL livello 1 — risultati",
@@ -252,7 +254,8 @@ def main() -> int:
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
     for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html"),
-                      ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html")]:
+                      ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html"),
+                      ("docs/FINALIZATION-2026-11.md", "finalization.html")]:
         body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
     # tunnel scripts to download on a new home PC: public (Fabio 24/11, the password did not work from
