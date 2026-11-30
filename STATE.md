@@ -1,5 +1,12 @@
 # STATE — punto di ripresa (visibilita-pa)
 
+**Tunnel conteso e finestra notturna (30/11):**
+- **Cosa è successo.** Dal 25/11 un vecchio `tunnel.ps1`, che si collega come utente mxmap.it con la chiave SHA256:iRig04…, si è ripreso la 1080 su un PC di casa. Il servizio comune `residenziale` ne restava fuori. Dal 30/11 alle 11:00 il servizio comune si presenta con una chiave nuova e sconosciuta (SHA256:KbO1SUNq…), che va chiesta a Fabio. La 1080 per ora resta al tunnel mxmap.it: `PermitListen none` in `60-mxmap-tunnel.conf` è commentato e va riattivato quando arriva la chiave nuova.
+- **Effetto sulla controprova.** Il 25-26/11 ci sono stati 5.767 falsi KO «connection to proxy closed», più una finestra con KO all'86-100%. `requeue-suspect` ha rimesso in coda 8.673 righe; la copia prima è `countercheck-2026-11.before-requeue-2026-11-30.sqlite`. Il marcatore della controprova è stato tolto, e così quello di cross-pvl-residential, che riprende solo le coppie nuove.
+- **Correzioni.** Un errore del proxy ora vale come guasto del tunnel. I link malformati hanno il verdetto `invalid_url`.
+- **Finestra notturna (decisione di Fabio).** I lavori via casa girano solo dalle 00:00 alle 07:00: funzione `night` del watchdog, `--until 07:00` e cron `scripts/residential_night_stop.sh` alle 7.
+- **Già fatto il 26/11.** cross-pvl-residential: 1.098 sezioni AT aggiunte da casa. Ripasso degli errori indicepa con tunnel verificato: 1.799 siti, 62 match e 51 no_match, 1.686 ancora errore; controlli 90, 89 ancora errore.
+
 **Chiusura del ciclo di novembre (24/11 sera):** piano `docs/FINALIZATION-2026-11.md` (hub «Chiusura del ciclo di novembre»). Le decisioni di Fabio sono in `decisions/finalization-2026-11-24.md`: repo dati pubblico con tutti i dataset, Transparency Monitor sui dati veri, campione della controprova confermato.
 - **Controprova.** Falsi «tunnel perso» corretti (3 prove, attesa fino a 20 min). Nuova fonte `pvl-level1-access`: 17.211 URL con WAF, 403 o CAPTCHA mai riprovati da casa. Ora sono 55.500 URL in tutto, a circa 300 URL l'ora: diversi giorni.
 - **Dopo la controprova, dal watchdog:**

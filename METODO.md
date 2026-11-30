@@ -292,7 +292,12 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   - Accettato da casa: lo stesso URL si riprova subito dal server. Se il server è ancora respinto il verdetto è
     `datacenter_blocked`, accesso parziale con evidenza `access_scope`. Se ora il server passa, il verdetto è
     `recovered`, cioè il sito è stato sistemato nel frattempo.
-- **Validità del tunnel.** Un fallimento conta solo se nello stesso momento il tunnel esce davvero su internet: 3
+- **Link malformati.** Se il link pubblicato nel PVL non è un URL valido (spazi, testo dopo l'indirizzo), il
+  verdetto è `invalid_url`, distinto da `blocked_everywhere`: nessuno lo può aprire, ma non c'è un blocco (30/11).
+- **Validità del tunnel.** Un errore del proxy SOCKS («connection to proxy closed») è un guasto del tunnel e non un
+  verdetto sul sito (30/11: un secondo tunnel conteso sulla 1080 aveva prodotto 5.767 falsi KO il 25-26/11, rimessi
+  in coda con tutti i KO della finestra 25/11 19:30 - 26/11 01:00 UTC). La controprova gira solo nella finestra
+  notturna 00:00-07:00 (decisione di Fabio 30/11). Un fallimento conta solo se nello stesso momento il tunnel esce davvero su internet: 3
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
@@ -306,7 +311,7 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
 | at-map-0.1 (bozza) | 2026-11-06 | mappa e indicizzabilità delle sezioni AT: discovery a 5 vie (incluso l'incrocio con i link PVL), condizioni anomale come esiti, catena di indicizzabilità (robots dell'host istituzionale E dell'host della sezione, per identità), verdetti per risorsa × identità; da provare sul pilota (richiesta di Fabio, 6/11) |
 | at-map-0.2 | 2026-11-06 | ruolo delle sezioni (`primary` dal sito istituzionale, `secondary` altrove, tipizzate con `discovered_via`) e verdetto aggregato per ente: se anche una sola sezione viva non è indicizzabile dai motori c'è violazione (`violation_art9`); ogni sezione si valida individualmente (decisione di Fabio, 6/11 sera); pilota A5 eseguito sui 223 enti (diagnosi/at-map-pilot-2026-11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
-| residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio |
+| residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio; 30/11: errori del proxy = guasto del tunnel, verdetto `invalid_url`, finestra notturna |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 

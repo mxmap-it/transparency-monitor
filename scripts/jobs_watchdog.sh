@@ -11,6 +11,10 @@ tunnel_up() {  # residential SOCKS tunnel from Fabio's desktop (probe-0.2): answ
     curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://www.google.com/
 }
 
+night() {  # residential window decided by Fabio (30/11): 00:00-07:00 Europe/Rome (system time zone)
+    local h; h=$(date +%H); [ "$h" -lt 7 ]
+}
+
 job() {  # $1 name, $2 lock file, $3 marker, $4 log, rest = command
     local name="$1" lock="$2" marker="$3" log="$4"; shift 4
     [ -f "$marker" ] && return 0
@@ -27,29 +31,29 @@ job cross-pvl-2026-11 lavoro/at-map/cross-pvl.lock lavoro/at-map/cross-pvl-2026-
     --pairs lavoro/at-map/pvl-pairs-2026-11.csv
 
 # residential retry: without the tunnel every error would be recorded as final, so it waits for the tunnel
-tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.lock \
+night && tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/retry-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/confirm_sites.py --retry-errors --limit 100000
 
 # residential counter-check of the server KO (cross-pvl + PVL L1); stops with rc 2 when the tunnel drops
-tunnel_up && job residential-countercheck-2026-11 lavoro/residential/countercheck.lock \
+night && tunnel_up && job residential-countercheck-2026-11 lavoro/residential/countercheck.lock \
     lavoro/residential/countercheck-2026-11.finished log/residential-countercheck.log \
-    .venv/bin/python tools/residential/countercheck.py run
+    .venv/bin/python tools/residential/countercheck.py run --until 07:00
 
 # then: cross-pvl pairs accepted from home join the AT map (one connection; after the counter-check,
 # so the project never holds more than 3 tunnel connections — /opt/residenziale/LEGGIMI.md)
-[ -f lavoro/residential/countercheck-2026-11.finished ] && tunnel_up && \
+[ -f lavoro/residential/countercheck-2026-11.finished ] && night && tunnel_up && \
     job cross-pvl-residential-2026-11 lavoro/at-map/cross-pvl.lock \
     lavoro/at-map/cross-pvl-residential-2026-11.finished log/at-map-cross-pvl.log \
     .venv/bin/python -m visibilita_pa.products.at.map cross-pvl-residential --run cross-pvl-2026-11
 
 # then: the errors of the 18/11 indicepa-expand residential retry, redone once with the tunnel verified
 # (that retry had no tunnel check); one connection, in parallel with cross-pvl-residential (2 in all)
-[ -f lavoro/residential/countercheck-2026-11.finished ] && tunnel_up && \
+[ -f lavoro/residential/countercheck-2026-11.finished ] && night && tunnel_up && \
     job indicepa-recheck-home-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/confirm_sites.py --recheck-home-errors --limit 100000
-[ -f lavoro/indicepa-expand/recheck-home-errors-2026-11.finished ] && tunnel_up && \
+[ -f lavoro/indicepa-expand/recheck-home-errors-2026-11.finished ] && night && tunnel_up && \
     job indicepa-control-recheck-home-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/validate_control.py --recheck-home-errors

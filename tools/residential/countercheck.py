@@ -169,7 +169,16 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
         attempts = clients.run_ladder(url, pacer, pw=pw_box["pw"], first=first, origin=origin)
     s = clients.summary(attempts)
     ok = bool(s["accepted_by"])
-    if not ok and not tunnel_ok(origin):
+    err = attempts[-1].get("errore") or ""
+    if not ok and err.startswith("URL rejected"):
+        # malformed link as published in PVL (spaces, text after the URL): nobody can open it, not an origin block
+        return dict(home_error=err[:200], home_accepted=0, home_kind="invalid_url", home_status=None,
+                    accepted_by="", active_block="", ladder=json.dumps(s["clients"]), server_now_accepted=None,
+                    server_now_kind=None, verdict="invalid_url", exit_ip=exit_ip, ts=now(), method_version=METHOD)
+    # an error of the SOCKS proxy itself is a tunnel failure, never a verdict on the site (25-26/11: 5.767 rows)
+    proxy_fail = any("proxy" in (a.get("errore") or "").lower() for a in attempts)
+    if not ok and (proxy_fail or not tunnel_ok(origin)):
+        _probe.update(ts=0.0, ok=False)
         # a failure seen while the tunnel is down says nothing about the site: wait, then redo the URL
         print(f"{now()} tunnel non risponde durante {url}: attendo fino a {TUNNEL_WAIT // 60} min", flush=True)
         if not wait_tunnel(origin):
@@ -189,8 +198,22 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
                 verdict=verdict, exit_ip=exit_ip, ts=now(), method_version=METHOD)
 
 
+def deadline(until: str):
+    """Next occurrence of HH:MM Europe/Rome as an aware datetime, or None."""
+    if not until:
+        return None
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Europe/Rome")
+    h, m = map(int, until.split(":"))
+    t = datetime.now(tz).replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t > datetime.now(tz) else t + timedelta(days=1)
+
+
 def cmd_run(a) -> int:
     slot = a.slot
+    end = deadline(getattr(a, "until", ""))
+    paused = threading.Event()
     if not origins.residential_available(slot):
         print(f"{now()} tunnel residential/{slot} down: nothing done")
         return 2
@@ -234,6 +257,9 @@ def cmd_run(a) -> int:
         pw_box: dict = {}
         try:
             while not stop.is_set():
+                if end and datetime.now(timezone.utc) >= end:
+                    paused.set()
+                    return
                 with lock:
                     h = next(qi, None)
                 if h is None:
@@ -268,6 +294,10 @@ def cmd_run(a) -> int:
         t.join()
     if stop.is_set():
         return 2
+    if paused.is_set():
+        print(f"{now()} fine della finestra notturna: pausa {dict(stats)}", flush=True)
+        report()
+        return 3  # resumable: no .finished marker
     if a.limit_hosts:
         print(f"{now()} smoke finito: {dict(stats)}", flush=True)
         report()
@@ -283,8 +313,14 @@ def cmd_requeue_suspect(a) -> int:
     c = db()
     n = c.execute("DELETE FROM results WHERE verdict='blocked_everywhere' AND (exit_ip='' OR home_kind='network') "
                   "AND home_error IS NULL").rowcount
+    # 30/11: SOCKS proxy errors (a second tunnel was fighting for port 1080) and every KO of the window in which
+    # the KO share jumped to 86-100% (25/11 19:30 - 26/11 01:00 UTC)
+    n += c.execute("DELETE FROM results WHERE verdict='blocked_everywhere' AND (lower(home_error) LIKE '%proxy%' "
+                   "OR ts BETWEEN '2026-11-25T19:30' AND '2026-11-26T01:00')").rowcount
+    m = c.execute("UPDATE results SET verdict='invalid_url', home_kind='invalid_url' "
+                  "WHERE verdict='blocked_everywhere' AND home_error LIKE 'URL rejected%'").rowcount
     c.commit()
-    print(f"{n} esiti sospetti rimessi in coda")
+    print(f"{n} esiti sospetti rimessi in coda; {m} link malformati riclassificati invalid_url")
     return 0
 
 
@@ -372,6 +408,7 @@ def main() -> int:
     r.add_argument("--parallel", type=int, default=3)
     r.add_argument("--sample", type=int, default=2)
     r.add_argument("--limit-hosts", type=int, default=0, help="smoke test: only the first N hosts to do")
+    r.add_argument("--until", default="", help="HH:MM Europe/Rome: stop cleanly at that time (night window, rc 3)")
     sub.add_parser("status")
     sub.add_parser("requeue-suspect")
     sub.add_parser("report")
