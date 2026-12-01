@@ -319,7 +319,44 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.1 (1/12/2026, proposta)
+## Articolazioni di enti IPA, versione office-aggregation-0.1 (1/12/2026, decisione di Fabio)
+
+Molte stazioni appaltanti ANAC/AUSA hanno un codice fiscale proprio ma sono **uffici di un ente già in IndicePA**:
+reparti di Esercito, Marina e Aeronautica (Ministero della Difesa), comandi dei Carabinieri, Questure e reparti
+della Polizia di Stato, Prefetture e comandi dei Vigili del fuoco (Ministero dell'Interno), uffici giudiziari,
+soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggregation-2026-12-01.md`.
+
+- **Regola.** Il CF di un'articolazione si **aggrega all'ente IPA di appartenenza** e non è mai un ente a sé: né
+  nel Monitor né in indicepa-expand.
+- **Fonte primaria** (`match = ipa_sfe`): dataset IndicePA «Unità organizzative che ricevono fatture
+  elettroniche» (SFE, `indicepa.gov.it/ipa-dati`, risorsa `57bd2be0-…`, scaricato il 1/12/2026 in
+  `lavoro/ipa/sfe-2026-12-01/` con SHA256SUMS). Ogni UO ha il CF usato per la fatturazione (`Codice_fiscale_sfe`)
+  e l'ente IPA (`Codice_IPA`, `Codice_fiscale_ente`): se i due CF sono diversi, il primo è un'articolazione del
+  secondo. Un CF che SFE attribuisce a più enti è ambiguo e non si aggrega (0 casi al 1/12).
+- **Eccezioni** (`match = override`): solo per CF che SFE non conosce, elenco rivisto a mano
+  `visibilita_pa/registry/office_overrides.csv`, una riga per CF con il motivo. `aggregate` aggrega, `separate`
+  registra un candidato esaminato e respinto (società in house, corpi di vigili del fuoco volontari, CF non validi,
+  appartenenza non determinabile). Una ricerca per nome serve solo a proporre i candidati.
+- **Mai aggregato** un CF che è esso stesso un ente del dump IPA «enti» (quello del perimetro).
+- **Codice.** `visibilita_pa/registry/ipa_offices.py`; mappa `tools/build_office_map.py` →
+  `lavoro/ipa/office-map-2026-12-01.csv` (+ `.json` con sha256 degli ingressi e copertura).
+- **Monitor** (`tools/make_real_data.py`), solo per enti del perimetro IPA:
+  - CIG e stati PVL (livello 0 e livello 1) delle articolazioni si sommano all'ente; la scheda dell'ente ha
+    l'elenco delle articolazioni con CIG, C1-bis, C1, link irraggiungibili e sezioni AT di ciascuna;
+  - AT: la sezione dell'ente conta una volta. Le sezioni trovate dai link PVL delle articolazioni si attaccano
+    all'ente come risorse (stesso URL = una sola risorsa): **contano** per lo stato dell'ente se stanno sul dominio
+    del suo sito istituzionale (`office_scope = parent_site`, es. `prefettura.interno.gov.it` per il Ministero
+    dell'Interno); su un altro dominio (`office_scope = elsewhere`) restano nella scheda ma non decidono;
+  - i totali «fuori perimetro» scendono di conseguenza.
+- **Copertura al 1/12/2026** (stazioni appaltanti fuori dal perimetro IPA con CIG nel livello 0 PVL: 3.188 CF,
+  368.378 CIG): SFE 1.747 CF e 240.418 CIG, eccezioni 75 CF e 1.186 CIG, non risolti 1.366 CF e 126.774 CIG.
+  Con i CF assenti dal file del perimetro: 2.067 articolazioni di 68 enti, 254.353 CIG.
+- **Limiti.** Un ufficio che non riceve fatture elettroniche con il suo CF e non è tra le eccezioni resta ente a
+  sé. SFE dice a quale ente un ufficio fattura, non la sua natura giuridica: alcuni casi da rivedere (commissari
+  delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
+  nella decisione.
+
+## Estensione di IndicePA, versione indicepa-expand-extension-0.2 (1/12/2026, proposta)
 
 Risponde alla richiesta di Fabio (1/12): quali enti fuori IndicePA dovrebbero starci, e perché; oppure perché no.
 Codice: `tools/indicepa_expand/export_extension.py` (run `indicepa-expand-extension-2026-11`), pagina pubblica
@@ -333,6 +370,10 @@ validazione giuridica (R2.5).
 - **Categoria.** Quella del registro ANAC (anagrafe tributaria); se vuota, la natura AUSA.
 - **Regole, in ordine** (il primo motivo che vale decide; tra i motivi di inclusione vince la prova più solida e
   gli altri restano in `other_reasons`):
+  0. (dalla 0.2) articolazione di un ente già in IPA (mappa `office-aggregation-0.1`, sezione sopra) → non
+     incluso `office_of_ipa_entity`, con l'ente in `parent_ipa_code`, `parent_cf`, `parent_name` e la fonte in
+     `office_match`; livello `measured` da SFE, `candidate` da un'eccezione rivista a mano. Prevale su ogni altro
+     motivo, anche su «cessato»;
   1. già in IPA alla riconciliazione → non incluso `already_in_ipa`;
   2. AUSA «CESSATO» o stato MEF cessato → non incluso `ceased`;
   3. `obligation_class=controllo_pubblico` (MEF 2023, non quotata) → incluso `public_control_mef`, livello della
@@ -366,6 +407,8 @@ validazione giuridica (R2.5).
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 | residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio; 30/11: errori del proxy = guasto del tunnel, verdetto `invalid_url`, finestra notturna |
 | indicepa-expand-extension-0.1 | 2026-12-01 | estensione di IndicePA: per ogni ente fuori IPA motivo di inclusione (controllo pubblico MEF, categoria di PA, ente pubblico economico) o di esclusione (quotata, minoranza, nessuna prova di controllo, natura non determinabile, cessato, già in IPA), livello, basi normative; persone fisiche escluse; export riproducibile e pagina pubblica (proposta, richiesta di Fabio) |
+| office-aggregation-0.1 | 2026-12-01 | articolazioni con CF proprio di enti già in IPA (dataset SFE di IndicePA, eccezioni riviste a mano): aggregate all'ente di appartenenza nel Monitor (CIG, PVL, sezioni AT come risorse dell'ente; contano solo sul dominio dell'ente) ed escluse come enti a sé (decisione di Fabio) |
+| indicepa-expand-extension-0.2 | 2026-12-01 | nuovo motivo di esclusione `office_of_ipa_entity` («articolazione di un ente già in IPA», con l'ente), prima di ogni altro; colonne `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match` (decisione di Fabio) |
 | at-map-0.2 (regole 1/12) | 2026-12-01 | perimetro del verdetto AT: errori e URL di ricerca fuori dalla mappa, albo pretorio registrato ma escluso dal verdetto (decisione di Fabio); comando `remeasure` con storia delle misure e registro dei cambi (rimisura trasparenza-pa.net dopo il robots.txt del 29/11) |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
@@ -574,7 +617,9 @@ misura tutto.
 - **Confidenza e stato giuridico.** Il livello di confidenza descrive il dato misurato: C1-bis e C1 sono letture
   misurate dello snapshot del mirror ANAC, ma i loro stati giuridici restano proposti fino alla validazione R2.5.
 - **Perimetro.** Il Monitor conta le stazioni appaltanti del perimetro IPA; la pagina pubblica delle esenzioni conta
-  tutto il mirror ANAC. La differenza (98.482 CIG C1-bis + C1 a novembre) è di stazioni appaltanti fuori da IPA.
+  tutto il mirror ANAC. La differenza (40.658 CIG C1-bis + C1 a novembre; 98.482 prima dell'aggregazione delle
+  articolazioni del 1/12) è di stazioni appaltanti fuori da IPA. Le articolazioni di enti IPA (sezione
+  «Articolazioni di enti IPA») sono contate nel loro ente.
 
 ## Registro delle revisioni (pvl)
 | versione | data | cambiamento |

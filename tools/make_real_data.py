@@ -14,6 +14,11 @@ Regole (decisione 24/11 e AGENTS.md):
 - mappa AT: pagine di errore e URL di motori di ricerca non sono sezioni AT; l'albo pretorio resta visibile ma non
   conta per lo stato dell'ente (`products/at/rules.py`, decisions/albo-pretorio-2026-12-01.md); la rimisura
   registrata in `lavoro/at-map/changes-2026-12.jsonl` (se presente) dà lo stato corrente e i cambiamenti;
+- articolazioni (decisione di Fabio 1/12, decisions/office-aggregation-2026-12-01.md): i CF di uffici di un ente
+  IPA (reparti, comandi, questure… mappa `registry/ipa_offices.py`, fonte SFE di IndicePA più eccezioni riviste a
+  mano) non sono enti a sé: CIG e statistiche PVL si sommano all'ente di appartenenza, con il dettaglio per
+  articolazione nella sua scheda; le loro sezioni AT si attaccano all'ente come risorse e contano solo se stanno
+  sul dominio del suo sito istituzionale (la sezione AT dell'ente conta una volta);
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -35,6 +40,7 @@ from visibilita_pa.core import confidence  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id  # noqa: E402
+from visibilita_pa.registry import ipa_offices  # noqa: E402
 
 L = ROOT / "lavoro"
 DEFAULTS = {
@@ -51,6 +57,7 @@ DEFAULTS = {
     "link_cig": Path("/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv"),
     "residential": L / "residential" / "countercheck-2026-11.sqlite",
     "at_changes": L / "at-map" / "changes-2026-12.jsonl",
+    "office_map": L / "ipa" / "office-map-2026-12-01.csv",  # tools/build_office_map.py; se manca, nessuna aggregazione
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -153,13 +160,60 @@ def change_direction(before: str, after: str) -> str:
     return "improved" if AT_RANK[after] < AT_RANK[before] else "worsened"
 
 
+# --- articolazioni di enti IPA (decisione 1/12/2026) ------------------------------------------------------
+OFFICE_PARENT_SITE = "parent_site"  # sezione dell'articolazione sul dominio del sito dell'ente: conta per l'ente
+OFFICE_ELSEWHERE = "elsewhere"      # su un altro dominio: si mostra nella scheda dell'ente, non decide lo stato
+
+
+def merge_office_maps(maps: dict, office_parent: dict[str, str], ipa_sites: dict[str, str]) -> dict:
+    """Mappe AT con le risorse delle articolazioni attaccate all'ente di appartenenza.
+
+    Una sezione già nella mappa dell'ente (stesso URL) conta una volta; le altre risorse portano `office_cf` e
+    `office_scope`. Le mappe delle articolazioni restano fuori: non sono enti. Le mappe originali non cambiano."""
+    out = dict(maps)
+    by_parent: dict[str, list[str]] = defaultdict(list)
+    for office, parent in office_parent.items():
+        if office in maps:
+            by_parent[parent].append(office)
+    for parent, offices in by_parent.items():
+        doc = dict(maps.get(parent) or {"entity_id": parent, "updated": "", "resources": []})
+        res = list(doc.get("resources") or [])
+        seen = {r.get("url", "") for r in res}
+        for office in sorted(offices):
+            odoc = maps[office]
+            doc["updated"] = max(doc.get("updated") or "", odoc.get("updated") or "")
+            for r in odoc.get("resources") or []:
+                if r.get("url", "") in seen:
+                    continue
+                seen.add(r.get("url", ""))
+                scope = OFFICE_PARENT_SITE if provider(r.get("host", ""), ipa_sites.get(parent, "")) == "own_site" \
+                    else OFFICE_ELSEWHERE
+                res.append({**r, "office_cf": office, "office_scope": scope})
+        doc["resources"] = res
+        out[parent] = doc
+    return out
+
+
+def merge_office_changes(changes: dict[str, dict], office_parent: dict[str, str]) -> dict[str, dict]:
+    """Record di rimisura delle articolazioni spostati sull'ente (per URL; vince quello dell'ente)."""
+    out = {k: dict(v) for k, v in changes.items()}
+    for office, parent in office_parent.items():
+        for url, rec in (changes.get(office) or {}).items():
+            out.setdefault(parent, {}).setdefault(url, rec)
+    return out
+
+
 def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> dict:
     """Blocco `at` + segnali di confidenza + piattaforma di un ente, dalla sua mappa (o None se non misurato).
 
     changes: {url: record} della rimisura (map.py remeasure). Lo stato `after` è quello corrente (la rimisura
     aggiorna anche la mappa salvata: qui vale anche se il file arriva prima della mappa); `original_status` è lo
-    stato dell'ente con gli stati `before`, cioè alla misura di novembre."""
+    stato dell'ente con gli stati `before`, cioè alla misura di novembre.
+    Le risorse di un'articolazione fuori dal dominio dell'ente (`office_scope = elsewhere`, merge_office_maps)
+    restano nella scheda ma non decidono lo stato."""
     changes = changes or {}
+    aside = {r.get("url", "") for r in (doc or {}).get("resources", []) if r.get("office_scope") == OFFICE_ELSEWHERE}
+    counts = lambda url: rules.resource_rule(url) is None and url not in aside  # noqa: E731
     if not doc:
         return {"status": AT_NOT_MEASURED, "outcome": "not_measured", "platform": "not_measured",
                 "signals": {"outcome": "not_decidable", "reason": "at_map_not_run"}, "resources": [],
@@ -185,18 +239,17 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                           "robots_sha256": after.get("robots_sha256") or r.get("robots_section_sha256", ""),
                           "measured_on": (after.get("measured_on") or r.get("last_seen") or
                                           (r.get("evidence") or {}).get("ts") or "")[:10],
-                          "remeasured": bool(rec or r.get("remeasured"))})
+                          "remeasured": bool(rec or r.get("remeasured")),
+                          "office_cf": r.get("office_cf", ""), "office_scope": r.get("office_scope", "")})
     # cambiamenti dell'ente: tutte le sezioni rimisurate che contano o sono albo (anche se ora non sono più vive)
     recs = [rec for url, rec in changes.items() if rules.resource_rule(url) not in rules.NOT_A_SECTION]
     # stato alla misura di novembre: sezioni vive con il loro stato `before`, più quelle che non lo sono più
-    before = {url: change_state(rec.get("before")) for url, rec in changes.items()
-              if rules.resource_rule(url) is None}
-    original = [before.get(r.get("url", "")) or section_state(r)
-                for r in live if rules.resource_rule(r.get("url", "")) is None]
+    before = {url: change_state(rec.get("before")) for url, rec in changes.items() if counts(url)}
+    original = [before.get(r.get("url", "")) or section_state(r) for r in live if counts(r.get("url", ""))]
     original += [st for url, st in before.items() if st and url not in {r.get("url") for r in live}]
     original_status = max((t[0] for t in original), key=AT_RANK.get) if original else AT_NOT_MEASURED
     # l'albo pretorio resta nella scheda ma non decide lo stato dell'ente (decisione di Fabio 1/12)
-    counting = [t for t in rows if rules.resource_rule(t[1].get("url", "")) is None]
+    counting = [t for t in rows if counts(t[1].get("url", ""))]
     measured_on = max([(doc.get("updated") or "")[:10]] + [x["measured_on"] for x in resources if x["remeasured"]])
     if not counting:  # nessuna sezione viva che conti: la mappa da sola non decide
         return {"status": AT_NOT_MEASURED, "outcome": "not_decidable", "platform": "not_measured",
@@ -204,7 +257,7 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                 "verdict": "no_live_section", "measured_on": measured_on,
                 "original_status": original_status, "changes": recs}
     (status, outcome, signals), worst, _ = max(counting, key=lambda t: AT_RANK[t[0][0]])
-    verdict = ix.entity_verdict([r for r in kept if rules.resource_rule(r.get("url", "")) is None])["verdict"]
+    verdict = ix.entity_verdict([r for r in kept if counts(r.get("url", ""))])["verdict"]
     if any(t[2] for t in counting):  # lo stato corrente viene dalla rimisura
         verdict = "compliant_art9" if status == "at_compliant" else "violation_art9"
     return {"status": status, "outcome": outcome, "signals": signals, "resources": resources,
@@ -349,6 +402,57 @@ def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
     return p, tally
 
 
+# --- articolazioni: PVL ------------------------------------------------------------------------------
+LEVEL0_COUNTED = ("cigs", "ok_has_link", "C1bis_no_pvl_notice", "C1_no_link", "not_applicable_schema_without_link",
+                  "to_verify_direct_award_under_5k", "not_decidable_framework_adhesion",
+                  "not_decidable_non_pcp_series", "not_decidable_too_recent", "excluded_cancelled")
+
+
+def aggregate_level0(level0: dict, office_parent: dict[str, str]) -> dict:
+    """Righe PVL L0 per ente con i CIG delle articolazioni sommati all'ente; le articolazioni escono."""
+    out = dict(level0)
+    for office, parent in sorted(office_parent.items()):
+        row = level0.get(office)
+        if not row:
+            continue
+        base = dict(out.get(parent) or {"entity_id": parent})
+        for k in LEVEL0_COUNTED:
+            base[k] = str(int(base.get(k) or 0) + int(row.get(k) or 0))
+        out[parent] = base
+    for office in office_parent:
+        out.pop(office, None)
+    return out
+
+
+def aggregate_links(link_counts: dict, office_parent: dict[str, str]) -> dict:
+    """Stati dei link PVL per ente con quelli delle articolazioni sommati all'ente."""
+    out = {k: Counter(v) for k, v in link_counts.items() if k not in office_parent}
+    for office, parent in office_parent.items():
+        if office in link_counts:
+            out.setdefault(parent, Counter()).update(link_counts[office])
+    return out
+
+
+def office_breakdown(office_parent: dict[str, str], links: dict, level0: dict, link_counts: dict,
+                     maps: dict) -> dict[str, list[dict]]:
+    """{CF ente: [articolazioni con dati]}: CIG e violazioni PVL di ciascuna, sezioni AT trovate (scheda dell'ente)."""
+    out: dict[str, list[dict]] = defaultdict(list)
+    for office, parent in office_parent.items():
+        row, doc = level0.get(office), maps.get(office)
+        if not row and not doc:
+            continue
+        p, _ = pvl_block(row, link_counts.get(office, Counter()))
+        lk = links[office]
+        out[parent].append({
+            "entity_id": office, "name": ((row or {}).get("entity_name") or lk.office_name or office).strip(),
+            "match": lk.match, "cigs": p["cigs"], "c1bis_missing": p["c1bis_missing"], "c1_missing": p["c1_missing"],
+            "unreachable": p["unreachable"], "unreachable_candidate": p["unreachable_candidate"],
+            "at_sections": sum(1 for r in (doc or {}).get("resources", []) if r.get("kind") == "at_section")})
+    for v in out.values():
+        v.sort(key=lambda o: (-o["cigs"], o["name"], o["entity_id"]))
+    return out
+
+
 # --- run --------------------------------------------------------------------------------------------
 
 def load_perimeter(path: Path) -> list[dict]:
@@ -446,9 +550,11 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
 
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
-              changes: dict | None = None) -> dict:
+              changes: dict | None = None, offices: dict | None = None) -> dict:
+    """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts e changes arrivano già
+    aggregati all'ente."""
     ents, all_changes = [], []
-    changes = changes or {}
+    changes, offices = changes or {}, offices or {}
     for row in perimeter:
         cf = row["cf"]
         rec = ipa.get(cf) or {}
@@ -473,7 +579,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             "at": {"outcome": at["outcome"], "status": at["status"], "resources": at["resources"],
                    "verdict": at["verdict"], "measured_on": at["measured_on"], "changes": ch,
                    "search": "non misurata", "paths_agree": "non misurate"},
-            "pvl": p, "history": history, "notices": []})
+            "pvl": p, "history": history, "notices": [], "offices": offices.get(cf, [])})
     # piattaforme = hoster delle sezioni AT misurate
     plats: dict[str, dict] = {}
     for x in ents:
@@ -539,7 +645,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1",
+            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.1",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "entities": ents, "platforms": plats, "violations": viol,
@@ -576,6 +682,18 @@ def fmt(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
+def office_note(offices: dict) -> str:
+    """Riga sotto i riquadri: quante articolazioni con CF proprio sono contate nell'ente di appartenenza."""
+    with_data = [o for v in offices.values() for o in v]
+    if not with_data:
+        return ""
+    cigs = sum(o["cigs"] for o in with_data)
+    return (f"Articolazioni: {fmt(len(with_data))} codici fiscali di uffici di enti IPA (reparti, comandi, questure, "
+            f"prefetture, uffici giudiziari…) sono contati nell'ente di appartenenza ({fmt(len(offices))} enti, "
+            f"{fmt(cigs)} CIG), non come enti a sé; il dettaglio è nella scheda dell'ente. Fonte: dataset SFE di "
+            f"IndicePA ed eccezioni riviste a mano (pagina Metodo).")
+
+
 def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     """Riga sotto i riquadri: i C1-bis/C1 del Monitor sono quelli del perimetro IPA, la pagina pubblica delle
     esenzioni conta tutta ANAC (revisione R1.4 §3)."""
@@ -588,7 +706,7 @@ def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 qui contati sono delle stazioni appaltanti "
             f"del perimetro IPA. La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
             f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
-            f"fuori da IPA.")
+            f"fuori da IPA. Le articolazioni di enti IPA sono già contate nel loro ente.")
 
 
 def main(argv=None) -> int:
@@ -599,26 +717,41 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     paths = {k: getattr(a, k) for k in DEFAULTS}
     perimeter = load_perimeter(paths["perimeter"])
+    inside = {r["cf"] for r in perimeter}
     ipa = load_ipa(paths["ipa"])
     cats = category_labels(paths["beta"], ipa)
     maps, maps_meta = load_maps(paths["at_map"])
     with open(paths["level0_entities"], encoding="utf-8") as f:
         level0 = {r["entity_id"]: r for r in csv.DictReader(f)}
+    # articolazioni di enti del perimetro: si contano nell'ente di appartenenza (decisione 1/12)
+    office_links = ipa_offices.load_map(paths["office_map"])
+    office_parent = ipa_offices.parents_in(office_links, inside)
     res = load_residential(paths["residential"])
     states, hosts, coverage = load_level1(paths["level1"], res)
     rows = cig_links(paths["link_cig"], paths["level0_parquet"])
-    link_counts, link_hosts = pvl_link_counts(rows, states, hosts, {r["cf"] for r in perimeter})
+    link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent))
+    offices = office_breakdown(office_parent, office_links, level0, link_counts, maps)
+    ipa_sites = {r["cf"]: r.get("ipa_site") or (ipa.get(r["cf"]) or {}).get("Sito_istituzionale", "")
+                 for r in perimeter}
     meta = sources_meta(paths, maps_meta, res[2], coverage)
-    out_of_perimeter = len(set(maps) - {r["cf"] for r in perimeter})
+    out_of_perimeter = len(set(maps) - inside - set(office_parent))
     meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro IPA (indicepa-expand) non sono inclusi."]
+    note = office_note(offices)
+    if note:
+        meta["notes"].insert(0, note)
+        meta["sources"].append({
+            "name": "Articolazioni di enti IPA (SFE di IndicePA ed eccezioni riviste)", "run_id": paths["office_map"].stem,
+            "date": "2026-12-01", "path": str(paths["office_map"]).replace(str(ROOT) + "/", ""),
+            "detail": f"{len(office_parent)} CF di articolazioni ricondotti a {len(set(office_parent.values()))} enti"})
     change_recs = load_changes(paths["at_changes"])
     if change_recs:
         meta["sources"].append({"name": "Rimisura AT (cambiamenti)", "run_id": paths["at_changes"].stem,
                                 "date": max((r.get("detected") or "")[:10] for r in change_recs),
                                 "path": str(paths["at_changes"]).replace(str(ROOT) + "/", ""),
                                 "detail": f"{len(change_recs)} sezioni rimisurate"})
-    run = build_run(paths, perimeter, ipa, cats, maps, level0, link_counts, link_hosts, meta,
-                    changes_by_entity(change_recs))
+    run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
+                    aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
+                    link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices)
     note = perimeter_note(run["entities"], _read_json(paths["level0_summary"]))
     if note:
         run["notes"].insert(0, note)

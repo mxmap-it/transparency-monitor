@@ -30,6 +30,8 @@ ENTITIES = [  # cf, nome, categoria, regione
     ("RSSMRA80A01H501U", "MARIO ROSSI", "", "Lazio"),
     ("00000000010", "DITTA INDIVIDUALE", "IMPRESE INDIVIDUALI COMMERCIALI", "Lazio"),
     ("00000000011", "PARCO REGIONALE", "ENTI PUBBLICI NON ECONOMICI", "Lazio"),
+    ("80007120399", "15 STORMO", "AMMINISTRAZIONI PUBBLICHE", "Emilia-Romagna"),      # articolazione (SFE)
+    ("80019570722", "QUESTURA DI BARI", "AMMINISTRAZIONI PUBBLICHE", "Puglia"),       # articolazione (eccezione)
 ]
 FACTS = [  # cf, field, value, source, confidence
     ("00000000001", "obligation_class", "controllo_pubblico", "mef_census_2023", "confirmed"),
@@ -42,6 +44,7 @@ FACTS = [  # cf, field, value, source, confidence
     ("00000000008", "ausa_stato", "CESSATO", "ausa", "measured"),
     ("00000000009", "reconcile_class", "in_ipa", "ipa_reconcile", "measured"),
     ("00000000011", "obligation_class", "partecipata_minoritaria", "mef_census_2023", "measured"),
+    ("80007120399", "ausa_stato", "CESSATO", "ausa", "measured"),                      # l'articolazione prevale
     ("00000000002", "website", "https://prova.example/contatti?mail=uffici@prova.example", "anac_l190_host",
      "candidate"),
     ("00000000002", "at_url", "https://prova.example/trasparenza", "beta_probe", "candidate"),
@@ -74,6 +77,13 @@ def work():
     con.execute("INSERT INTO maps VALUES ('00000000001', ?, ?)", (TS, json.dumps({"resources": res})))
     con.commit()
     con.close()
+    from visibilita_pa.registry import ipa_offices
+    with open(d / "offices.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(ipa_offices.COLUMNS)
+        w.writerow(["80007120399", "15 Stormo", "m_d", "80234710582", "Ministero della Difesa", "ipa_sfe", "SFE X"])
+        w.writerow(["80019570722", "QUESTURA DI BARI", "XZR4RNHR", "80202230589", "Polizia di Stato", "override",
+                    "Questura"])
     yield d, db, at
     shutil.rmtree(d, ignore_errors=True)
     try:
@@ -92,7 +102,7 @@ def rows_by_cf(out: Path) -> dict:
 
 def test_classificazione(work):
     d, db, at = work
-    m = ext.export(db, at, d / "run")
+    m = ext.export(db, at, d / "run", d / "offices.csv")
     r = rows_by_cf(d / "run")
     assert (r["00000000001"]["included"], r["00000000001"]["reason"], r["00000000001"]["confidence"]) == \
         ("true", "public_control_mef", "confirmed")
@@ -119,14 +129,24 @@ def test_classificazione(work):
     # persone fisiche: né CF personale né impresa individuale nei file
     assert "RSSMRA80A01H501U" not in r and "00000000010" not in r
     s = m["summary"]
+    # articolazioni di enti già in IPA: fuori, con l'ente; prima di «cessato» e della categoria di PA
+    o = r["80007120399"]
+    assert (o["included"], o["reason"], o["confidence"]) == ("false", "office_of_ipa_entity", "measured")
+    assert (o["parent_ipa_code"], o["parent_cf"], o["parent_name"], o["office_match"]) == \
+        ("m_d", "80234710582", "Ministero della Difesa", "ipa_sfe")
+    assert (r["80019570722"]["reason"], r["80019570722"]["confidence"]) == ("office_of_ipa_entity", "candidate")
+    assert r["00000000002"]["parent_name"] == "" and r["00000000002"]["office_match"] == ""
     assert s["natural_persons_excluded"] == 2 and s["entities_in_db"] == len(ENTITIES)
-    assert s["included"] == 4 and s["not_included"] == 6
+    assert s["included"] == 4 and s["not_included"] == 8
+    assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
+    assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Polizia di Stato": 1}
+    assert m["method_version"] == "indicepa-expand-extension-0.2"
     assert s["included_by_reason"]["public_control_mef"] == 1
 
 
 def test_niente_dati_personali(work):
     d, db, at = work
-    ext.export(db, at, d / "run")
+    ext.export(db, at, d / "run", d / "offices.csv")
     for name in ("extension.csv", "not-included.csv", "extension.json", "README.md", "manifest.json"):
         t = (d / "run" / name).read_text(encoding="utf-8")
         assert "MARIO ROSSI" not in t and "RSSMRA80A01H501U" not in t, name
@@ -136,20 +156,21 @@ def test_niente_dati_personali(work):
 
 def test_export_riproducibile(work):
     d, db, at = work
-    a = ext.export(db, at, d / "a")
-    b = ext.export(db, at, d / "b")
+    a = ext.export(db, at, d / "a", d / "offices.csv")
+    b = ext.export(db, at, d / "b", d / "offices.csv")
     for name in ("extension.csv", "not-included.csv", "extension.json", "README.md"):
         assert a["files"][name]["sha256"] == b["files"][name]["sha256"], name
         assert (d / "a" / name).read_bytes() == (d / "b" / name).read_bytes()
     assert a["run_id"] == ext.RUN_ID and a["method_version"] == ext.METHOD_VERSION
     assert a["generation"]["command"] == ext.COMMAND
-    assert [i["sha256"] for i in a["generation"]["inputs"]] == [ext.sha256_file(db), ext.sha256_file(at)]
+    assert [i["sha256"] for i in a["generation"]["inputs"]] == [ext.sha256_file(db), ext.sha256_file(at),
+                                                                ext.sha256_file(d / "offices.csv")]
     assert a["generated"] == TS                                     # dai dati, non dall'ora dell'esecuzione
 
 
 def test_pagina_pubblica(work):
     d, db, at = work
-    ext.export(db, at, d / "run")
+    ext.export(db, at, d / "run", d / "offices.csv")
     out = d / "public" / "indicepa-expand"
     out.parent.mkdir(parents=True)
     out.symlink_to(d)                                               # com'era prima: link alla dashboard interna
@@ -163,6 +184,8 @@ def test_pagina_pubblica(work):
     assert ext.COMMAND in t and "github.com/mxmap-it/transparency-monitor" in t
     assert "Vista interna" not in t
     assert "Controllo pubblico (censimento MEF 2023)" in t and "confermato" in t
+    assert "Articolazione di un ente già in IPA" in t and "fatture elettroniche" in t
+    assert "indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche" in t
     pj = json.loads((out / "data" / "page.json").read_text(encoding="utf-8"))
     assert len(pj["rows"]) == len(ENTITIES) - 2
     cats = {r[pj["cols"].index("cf")]: r[pj["cols"].index("category")] for r in pj["rows"]}
@@ -177,7 +200,7 @@ def test_etichette_categorie():
 
 def test_identificatori_in_inglese():
     for k in [*ext.INCLUDED_REASONS, *ext.EXCLUDED_REASONS, *ext.COLUMNS, *page.PAGE_COLS, *ext.LABELS,
-              *ext.IPA_BASIS]:
+              *ext.IPA_BASIS, *ext.OFFICE_CONFIDENCE, *ext.LABELS["office_match"]]:
         assert re.fullmatch(r"[a-z0-9_]+", k), k
     assert set(ext.LABELS["reason"]) == set(ext.INCLUDED_REASONS + ext.EXCLUDED_REASONS)
     assert set(page.REASON_TEXT) == set(ext.LABELS["reason"])

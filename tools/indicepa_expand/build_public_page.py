@@ -1,4 +1,4 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.1).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.2).
 
 Legge il run riproducibile scritto da export_extension.py (se manca lo genera) e scrive:
   build/public/indicepa-expand/index.html          pagina statica (obiettivo, metodo, norme, dashboard, download)
@@ -70,7 +70,7 @@ def category_label(raw: str) -> str:
 
 PAGE_COLS = ["cf", "name", "category", "region", "municipality", "province", "included", "reason",
              "other_reasons", "confidence", "in_liquidation", "website", "website_confidence", "at_section_url",
-             "at_section_source"]
+             "at_section_source", "parent_name"]
 
 
 def page_rows(body: dict) -> list[list]:
@@ -79,7 +79,7 @@ def page_rows(body: dict) -> list[list]:
         out.append([r["cf"], r["name"], category_label(r["category_source"]), r["region"], r["municipality"],
                     r["province"], 1 if r["included"] else 0, r["reason"], r["other_reasons"], r["confidence"],
                     1 if r["in_liquidation"] else 0, r["website"], r["website_confidence"], r["at_section_url"],
-                    r["at_section_source"]])
+                    r["at_section_source"], r.get("parent_name", "")])
     return out
 
 
@@ -122,6 +122,12 @@ REASON_TEXT = {  # spiegazione estesa di ogni motivo
                              "MEF: non si può dire se l'ente debba stare in IPA. Livello «ignoto».",
     "ceased": "Registrazione AUSA «cessata» (o stato cessato nel censimento MEF): un ente cessato non va iscritto.",
     "already_in_ipa": "Alla riconciliazione con il dump IPA risulta già presente in IndicePA.",
+    "office_of_ipa_entity": "Ufficio di un ente già in IndicePA (reparto, comando, questura, prefettura, ufficio "
+                            "giudiziario…) che fa gare con un codice fiscale proprio. Non è un ente a sé: gli "
+                            "obblighi di trasparenza sono dell'ente di appartenenza, indicato nella riga. Fonte: "
+                            "dataset IndicePA delle unità organizzative che ricevono fatture elettroniche (SFE), "
+                            "livello «misurato»; poche eccezioni riviste a mano sulla denominazione, livello "
+                            "«candidato». Prevale su ogni altro motivo.",
 }
 
 LEGAL = [  # (riferimento, che cosa dice, fonte nel repository)
@@ -263,7 +269,7 @@ function render(){
     const at=g(r,'at_section_url')?link(g(r,'at_section_url'))+`<br><small class="muted">${esc(L.at_source[g(r,'at_section_source')]||'')}</small>`:'<span class="muted">non trovata</span>';
     return `<tr><td data-l="Ente"><b>${esc(g(r,'name'))||'<span class="muted">denominazione non disponibile</span>'}</b><br><span class="cf">CF ${esc(g(r,'cf'))}</span></td>`+
     `<td data-l="Categoria">${esc(g(r,'category'))}</td><td data-l="Territorio">${esc(terr)||'<span class="muted">—</span>'}</td>`+
-    `<td data-l="${g(r,'included')?'Perché in IPA':'Perché no'}" class="why">${g(r,'included')?'':'<b>Non incluso</b> · '}${esc(L.reason[g(r,'reason')]||g(r,'reason'))}<small>${esc(L.basis[g(r,'reason')]||'')}</small>${others?`<small>anche: ${esc(others)}</small>`:''}${liq}</td>`+
+    `<td data-l="${g(r,'included')?'Perché in IPA':'Perché no'}" class="why">${g(r,'included')?'':'<b>Non incluso</b> · '}${esc(L.reason[g(r,'reason')]||g(r,'reason'))}${g(r,'parent_name')?` <b>${esc(g(r,'parent_name'))}</b>`:''}<small>${esc(L.basis[g(r,'reason')]||'')}</small>${others?`<small>anche: ${esc(others)}</small>`:''}${liq}</td>`+
     `<td data-l="Livello">${badge(g(r,'confidence'))}</td>`+
     `<td data-l="Sito">${link(g(r,'website'))}${g(r,'website')?'<br>'+badge(g(r,'website_confidence')):''}</td>`+
     `<td data-l="Sezione AT">${at}</td></tr>`}).join('')||'<tr><td colspan="7">Nessun ente con questi filtri.</td></tr>';
@@ -281,7 +287,7 @@ document.querySelectorAll('[data-filter-reason]').forEach(a=>a.addEventListener(
   $('#dashboard').scrollIntoView();reset()}));
 fetch('data/page.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   d.cols.forEach((c,i)=>st.cols[c]=i);
-  st.rows=d.rows.map(r=>{r._s=norm([r[st.cols.cf],r[st.cols.name],r[st.cols.municipality],r[st.cols.category],r[st.cols.website]].join(' '));return r});
+  st.rows=d.rows.map(r=>{r._s=norm([r[st.cols.cf],r[st.cols.name],r[st.cols.municipality],r[st.cols.category],r[st.cols.website],r[st.cols.parent_name]].join(' '));return r});
   [...new Set(st.rows.map(r=>g(r,'region')).filter(Boolean))].sort().forEach(v=>fg.add(new Option(v,v)));
   $('#loading').hidden=true;render()}).catch(e=>{$('#loading').textContent='Dati non disponibili ('+e.message+').'});
 })();
@@ -376,6 +382,10 @@ società quotata, nessuna prova di controllo pubblico, natura non determinabile,
 <li><b>Registro ANAC delle stazioni appaltanti (dati L. 190/2012)</b>: codice fiscale, denominazione, categoria
 giuridica (anagrafe tributaria), regione, sito da cui l'ente pubblicava il file.</li>
 <li><b>IndicePA</b>, dump «enti» (23.772 enti): riconciliazione sul codice fiscale dell'11/11/2026.</li>
+<li><b>IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche»</b> (SFE, scaricato il
+1/12/2026 da <a href="https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche">indicepa.gov.it/ipa-dati</a>):
+per ogni ufficio che riceve fatture elettroniche, il codice fiscale usato per la fatturazione e l'ente IPA di cui fa
+parte. Serve a riconoscere le articolazioni di enti già in IPA.</li>
 <li><b>AUSA</b>, anagrafe unica delle stazioni appaltanti (open data ANAC del 3/11/2026, 48.040 codici fiscali):
 indirizzo, stato attivo o cessato, codice AUSA.</li>
 <li><b>Censimento MEF delle partecipazioni pubbliche, anno 2023</b> (Dipartimento del Tesoro): per ogni
@@ -391,6 +401,16 @@ domestica, per separare i siti che respingono solo i datacenter dai siti irraggi
 <h3>Passi</h3>
 <ol>
 <li>Riconciliazione con IPA sul codice fiscale: restano gli enti assenti (3 risultano già presenti).</li>
+<li><b>Articolazioni di enti già in IPA</b> (dal metodo 0.2): molti codici fiscali sono uffici di un ente che è
+già in IPA con il suo codice fiscale, per esempio i reparti di Esercito, Marina e Aeronautica (Ministero della
+Difesa), i comandi dei Carabinieri, le Questure (Polizia di Stato), le Prefetture e i comandi dei Vigili del fuoco
+(Ministero dell'Interno), gli uffici giudiziari (Ministero della Giustizia). Se il dataset SFE di IndicePA
+attribuisce il codice fiscale a un ufficio di un ente IPA, l'organizzazione esce con il motivo «articolazione di un
+ente già in IPA» e il nome dell'ente: gli obblighi di trasparenza e l'iscrizione sono dell'ente, non dell'ufficio.
+Per i codici fiscali che SFE non conosce vale un piccolo elenco di eccezioni riviste a mano, ciascuna con il suo
+motivo (<code>visibilita_pa/registry/office_overrides.csv</code>). Questo motivo prevale su tutti gli altri: lo
+stesso criterio vale nel Transparency Monitor, dove i CIG di questi uffici sono contati nell'ente di
+appartenenza.</li>
 <li>Abbinamento con AUSA sul codice fiscale: chi ha la registrazione «cessata» esce dall'elenco.</li>
 <li>Classe di obbligo dal censimento MEF: <i>quotata</i> se emette azioni quotate; <i>controllo pubblico</i> se
 almeno una PA dichiara un tipo di controllo o le quote dirette pubbliche superano il 50%; altrimenti
@@ -425,6 +445,9 @@ casi sono «candidati».</li>
 <li>La seconda validazione legge solo la home page con espressioni semplici; un sito irraggiungibile non conferma
 né smentisce.</li>
 <li>L'elenco ISTAT S13 non è ancora usato; lo stato «cessato» viene da AUSA.</li>
+<li>Le articolazioni si riconoscono solo se l'ufficio riceve fatture elettroniche con quel codice fiscale (SFE) o è
+tra le eccezioni riviste a mano: un ufficio di un ente IPA che non compare in nessuna delle due fonti resta valutato
+come ente a sé.</li>
 <li>Sito e sezione AT mancanti non significano che non esistano: significano che le nostre fonti non li hanno
 trovati.</li>
 </ul>

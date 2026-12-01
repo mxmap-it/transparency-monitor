@@ -1,11 +1,14 @@
-"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.1).
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.2).
 
 Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
 secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
 no. Le persone fisiche non entrano nei file (solo il conteggio). Basi normative: diagnosi/indicepa-expand/
 OBLIGATION-CLASS-2026-11.md; quelle che il repository non documenta sono marcate «da verificare».
+0.2 (1/12/2026, decisione di Fabio): un CF che è un'articolazione di un ente già in IndicePA (mappa
+lavoro/ipa/office-map-*.csv di tools/build_office_map.py: dataset SFE di IndicePA ed eccezioni riviste a mano) non è
+un ente a sé: motivo `office_of_ipa_entity`, con l'ente di appartenenza; vale prima di ogni altro motivo.
 
-    .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--out DIR]
+    .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
 
 Scrive in `lavoro/release/2026-11/runs/indicepa-expand-extension-2026-11/`:
   extension.csv       enti inclusi (dovrebbero stare in IndicePA)
@@ -34,18 +37,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.products.at.rules import ALBO, resource_rule  # noqa: E402
+from visibilita_pa.registry import ipa_offices  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("export_runs", ROOT / "tools" / "release" / "export_runs.py")
 _er = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_er)
 Redactor, is_personal_cf, CODE_REPO = _er.Redactor, _er.is_personal_cf, _er.CODE_REPO
 
-METHOD_VERSION = "indicepa-expand-extension-0.1"
+METHOD_VERSION = "indicepa-expand-extension-0.2"
 RUN_ID = "indicepa-expand-extension-2026-11"
 COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
 DEFAULT_DB = ROOT / "lavoro" / "indicepa-expand" / "expand.sqlite"
 DEFAULT_AT_DB = ROOT / "lavoro" / "at-map" / "cross-pvl-2026-11.sqlite"
+DEFAULT_OFFICE_MAP = ROOT / "lavoro" / "ipa" / "office-map-2026-12-01.csv"
 DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-11" / "runs" / RUN_ID
 
 # --- criterio ------------------------------------------------------------------------------------------------
@@ -68,7 +73,7 @@ INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
 WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
 
 INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
-EXCLUDED_REASONS = ("listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
+EXCLUDED_REASONS = ("office_of_ipa_entity", "listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
                     "ceased", "already_in_ipa")
 
 # basi normative: testo dei riferimenti come in OBLIGATION-CLASS-2026-11.md; «da verificare» se il repo non le dà
@@ -84,6 +89,7 @@ TRANSPARENCY_BASIS = {
     "undetermined_category": "non determinabile con le fonti attuali",
     "ceased": "",
     "already_in_ipa": "",
+    "office_of_ipa_entity": "obblighi in capo all'ente di appartenenza, già in IndicePA",
 }
 IPA_BASIS = {
     "public_administration_category": "d.lgs. 82/2005 (CAD) art. 6-ter e art. 2 c.2 lett. a: iscrizione "
@@ -104,7 +110,9 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
         "undetermined_category": "Natura giuridica non determinabile",
         "ceased": "Cessato",
         "already_in_ipa": "Già in IndicePA",
+        "office_of_ipa_entity": "Articolazione di un ente già in IPA",
     },
+    "office_match": {"ipa_sfe": "dataset SFE di IndicePA", "override": "eccezione rivista a mano"},
     "confidence": {"confirmed": "confermato", "measured": "misurato", "candidate": "candidato",
                    "unknown": "ignoto"},
     "at_source": {"at_map": "mappa AT (link PVL)", "beta_probe": "sonda della beta"},
@@ -117,7 +125,11 @@ ADDR_RE = re.compile(r",\s*(\d{5}),\s*(.+?)\s*\(([^()]*)\)\s*$")
 COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province", "included", "reason",
            "other_reasons", "confidence", "transparency_basis", "ipa_basis", "legal_status", "in_liquidation",
            "mef_public_share", "mef_control_type", "control_check", "website", "website_confidence",
-           "website_check", "at_section_url", "at_section_source", "at_section_confidence", "ausa_code"]
+           "website_check", "at_section_url", "at_section_source", "at_section_confidence", "ausa_code",
+           "parent_ipa_code", "parent_cf", "parent_name", "office_match"]
+# livello dell'abbinamento a un ente IPA: SFE è una fonte ufficiale (misurato); un'eccezione rivista a mano sulla
+# denominazione è un'inferenza (candidato)
+OFFICE_CONFIDENCE = {ipa_offices.MATCH_SFE: "measured", ipa_offices.MATCH_OVERRIDE: "candidate"}
 
 
 def sha256_file(p: Path) -> str:
@@ -171,8 +183,12 @@ def first(f: dict, field: str) -> str:
     return vals[0][0] if vals else ""
 
 
-def classify(category: str, f: dict, reconcile: str) -> tuple[bool, str, list[str], str]:
-    """(incluso, motivo principale, altri motivi, confidenza) per un'organizzazione."""
+def classify(category: str, f: dict, reconcile: str,
+             office: ipa_offices.OfficeLink | None = None) -> tuple[bool, str, list[str], str]:
+    """(incluso, motivo principale, altri motivi, confidenza) per un'organizzazione. Un'articolazione di un ente
+    già in IPA esce prima di ogni altra regola (0.2)."""
+    if office:
+        return False, "office_of_ipa_entity", [], OFFICE_CONFIDENCE[office.match]
     obl = f.get("obligation_class") or []
     obl_value, obl_conf = (obl[0][0], obl[0][2]) if obl else ("", "")
     ausa_stato = first(f, "ausa_stato")
@@ -210,7 +226,7 @@ def ipa_basis(reason: str, category: str) -> str:
     return ""
 
 
-def build_rows(db: Path, at_db: Path | None) -> tuple[list[dict], dict]:
+def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> tuple[list[dict], dict]:
     con = ro(db)
     facts = load_facts(con)
     ents = con.execute("SELECT cf, name, category, region FROM entities ORDER BY cf").fetchall()
@@ -218,6 +234,7 @@ def build_rows(db: Path, at_db: Path | None) -> tuple[list[dict], dict]:
                       "SELECT max(ts) FROM log)").fetchone()[0]
     con.close()
     at = at_sections(at_db, {e[0] for e in ents})
+    offices = ipa_offices.load_map(office_map)
     rows, skipped = [], Counter()
     for cf, name, category, region in ents:
         f = facts.get(cf, {})
@@ -228,7 +245,8 @@ def build_rows(db: Path, at_db: Path | None) -> tuple[list[dict], dict]:
         if cf in WITHHELD_NAMES:
             name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
         reconcile = first(f, "reconcile_class")
-        included, reason, others, conf = classify(category, f, reconcile)
+        office = offices.get(cf)
+        included, reason, others, conf = classify(category, f, reconcile, office)
         addr = ADDR_RE.search(first(f, "address"))
         site, site_conf = best(f.get("website") or [])
         checks = {s: v for v, s, _ in f.get("site_check") or []}
@@ -252,6 +270,8 @@ def build_rows(db: Path, at_db: Path | None) -> tuple[list[dict], dict]:
             "website": site, "website_confidence": site_conf, "website_check": check.split(" @")[0],
             "at_section_url": at_url or "", "at_section_source": at_src,
             "at_section_confidence": at_conf if at_url else "", "ausa_code": first(f, "ausa_code"),
+            "parent_ipa_code": office.parent_ipa_code if office else "", "parent_cf": office.parent_cf if office else "",
+            "parent_name": office.parent_name if office else "", "office_match": office.match if office else "",
         })
     meta = {"generated": gen, "entities_in_db": len(ents), "skipped": dict(skipped)}
     return rows, meta
@@ -296,6 +316,8 @@ def summary(rows: list[dict], meta: dict) -> dict:
         "included_by_reason": {k: inc.get(k, 0) for k in INCLUDED_REASONS},
         "not_included_by_reason": {k: exc.get(k, 0) for k in EXCLUDED_REASONS},
         "included_by_confidence": {k: conf.get(k, 0) for k in ("confirmed", "measured", "candidate", "unknown")},
+        "offices_by_parent": dict(sorted(Counter(r["parent_name"] for r in rows if r["reason"] ==
+                                                 "office_of_ipa_entity").items(), key=lambda kv: (-kv[1], kv[0]))),
         "included_in_liquidation": sum(1 for r in rows if r["included"] and r["in_liquidation"]),
         "included_with_website": sum(1 for r in rows if r["included"] and r["website_confidence"] in
                                      ("measured", "confirmed")),
@@ -313,7 +335,9 @@ def readme(m: dict) -> str:
         "Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in "
         "IndicePA, e che secondo il criterio del metodo `" + METHOD_VERSION + "` dovrebbero esserci, con il "
         "motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. "
-        "Le persone fisiche sono escluse.", "",
+        "Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA (reparti, comandi, "
+        "questure, uffici giudiziari… con codice fiscale proprio) non sono enti a sé: sono tra le non incluse "
+        "con il motivo `office_of_ipa_entity` e l'ente di appartenenza.", "",
         f"- **run_id**: `{m['run_id']}`",
         f"- **Metodo**: `{m['method_version']}` (METODO.md del repo del codice, sezione «Estensione di "
         f"IndicePA»; commit `{m['code']['commit']}`)",
@@ -343,7 +367,18 @@ def readme(m: dict) -> str:
               "- `website`, `website_confidence`, `website_check`: sito ricostruito e verifica del crawl",
               "- `at_section_url`, `at_section_source`: sezione «Amministrazione trasparente» (`at_map` = trovata "
               "dai link PVL; `beta_probe` = candidata della beta)",
+              "- `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match`: per le articolazioni, l'ente IPA di "
+              "appartenenza e la fonte dell'abbinamento (`ipa_sfe` = dataset SFE di IndicePA, livello `measured`; "
+              "`override` = eccezione rivista a mano, livello `candidate`)",
               "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
+              "## Versioni del metodo", "",
+              "- `indicepa-expand-extension-0.2` (1/12/2026, decisione di Fabio): nuovo motivo di esclusione "
+              "`office_of_ipa_entity` («articolazione di un ente già in IPA»), prima di ogni altro motivo, con "
+              "l'ente di appartenenza (colonne `parent_*`, `office_match`). Fonte: dataset IndicePA "
+              "«Unità organizzative che ricevono fatture elettroniche» (SFE: codice fiscale dell'ufficio e "
+              "ente IPA di cui fa parte), più poche eccezioni riviste a mano per i CF che SFE non conosce. "
+              "Gli altri criteri non cambiano.",
+              "- `indicepa-expand-extension-0.1` (1/12/2026): prima versione.", "",
               "## Come rigenerare", "",
               "Nel repo del codice (`" + CODE_REPO + "`), al commit indicato sopra, con i due database di "
               "ingresso elencati in `manifest.json` (`generation.inputs`, con sha256):", "",
@@ -353,8 +388,9 @@ def readme(m: dict) -> str:
     return "\n".join(lines)
 
 
-def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT) -> dict:
-    rows, meta = build_rows(db, at_db)
+def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT,
+           office_map: Path | None = DEFAULT_OFFICE_MAP) -> dict:
+    rows, meta = build_rows(db, at_db, office_map)
     out.mkdir(parents=True, exist_ok=True)
     red = Redactor()
     inc = [r for r in rows if r["included"]]
@@ -380,6 +416,10 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
         inputs.append({"path": str(Path(at_db).resolve().relative_to(ROOT))
                        if Path(at_db).resolve().is_relative_to(ROOT) else Path(at_db).name,
                        "sha256": sha256_file(Path(at_db))})
+    if office_map and Path(office_map).exists():
+        inputs.append({"path": str(Path(office_map).resolve().relative_to(ROOT))
+                       if Path(office_map).resolve().is_relative_to(ROOT) else Path(office_map).name,
+                       "sha256": sha256_file(Path(office_map))})
     m = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": RUN_ID, "generated": meta["generated"],
          "method_version": METHOD_VERSION,
          "code": {"repo": CODE_REPO, "commit": git("rev-parse", "--short", "HEAD") or "unknown",
@@ -404,9 +444,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", default=str(DEFAULT_DB))
     ap.add_argument("--at-db", default=str(DEFAULT_AT_DB))
+    ap.add_argument("--office-map", default=str(DEFAULT_OFFICE_MAP))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     a = ap.parse_args(argv)
-    m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out))
+    m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out),
+               Path(a.office_map) if a.office_map else None)
     s = m["summary"]
     print(f"{RUN_ID}: {s['organisations']} organizzazioni, incluse {s['included']} {s['included_by_reason']}, "
           f"non incluse {s['not_included']} {s['not_included_by_reason']}")

@@ -403,7 +403,7 @@ function show(){var t=q.value.trim().toLowerCase();if(!data||t.length<3){out.inn
 var r=[];for(var i=0;i<data.length&&r.length<60;i++){var d=data[i];
 if(d[1].toLowerCase().indexOf(t)>=0||d[0].indexOf(t)===0)r.push(d);}
 out.innerHTML=r.map(function(d){var n=d[1].replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'});
-return '<li>'+(d[4]?'<a href="'+d[0]+'.html">'+n+'</a>':n)+' <span class=muted>· '+d[2]+' · '+d[3]+'</span></li>';}).join('')
+return '<li>'+(d[4]?'<a href="'+(d[5]||d[0])+'.html">'+n+'</a>':n)+' <span class=muted>· '+d[2]+' · '+d[3]+'</span></li>';}).join('')
 ||'<li class=muted>nessun ente</li>';}
 q.addEventListener('input',function(){if(data)return show();fetch('index.json').then(function(r){return r.json();})
 .then(function(j){data=j;show();});});})();
@@ -417,9 +417,14 @@ def build_entity_index_by_region(run, dest):
     for x in ents:
         groups[x["region"]].append(x)
     (dest / "enti").mkdir(parents=True, exist_ok=True)
-    (dest / "enti" / "index.json").write_text(json.dumps(
-        [[x["entity_id"], x["name"], x["region"], lab(x["at"]["status"]), 1 if x.get("page", True) else 0]
-         for x in sorted(ents, key=lambda x: x["name"])], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    rows = [[x["entity_id"], x["name"], x["region"], lab(x["at"]["status"]), 1 if x.get("page", True) else 0]
+            for x in sorted(ents, key=lambda x: x["name"])]
+    # un'articolazione si trova per CF o nome e porta alla scheda dell'ente di appartenenza
+    rows += [[o["entity_id"], f'{o["name"]} (articolazione di {x["name"]})', x["region"], lab(x["at"]["status"]),
+              1 if x.get("page", True) else 0, x["entity_id"]]
+             for x in sorted(ents, key=lambda x: x["name"]) for o in x.get("offices") or []]
+    (dest / "enti" / "index.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")),
+                                              encoding="utf-8")
     npage = sum(1 for x in ents if x.get("page", True))
     b = ("<h1>Enti</h1>"
          f'<p>{num(len(ents))} enti nel perimetro; pagina di dettaglio per i <b>{num(npage)}</b> con almeno una misura '
@@ -455,7 +460,8 @@ def resources_html(x: dict, run: dict) -> str:
     return ("<table><tr><th>sezione</th><th>gestore</th><th>scoperta via</th><th>esito</th><th>motori bloccati</th>"
             "<th>misurata</th><th>prove (sha256)</th></tr>" +
             "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a>'
-                    f'{" <span class=badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}</td>'
+                    f'{" <span class=badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}'
+                    f'{office_badge(r)}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
                     f'<td>{e(r.get("discovered_via", ""))}</td><td>{chip(r.get("status", ""))} '
                     f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
@@ -466,7 +472,42 @@ def resources_html(x: dict, run: dict) -> str:
                     for r in res) + "</table>" +
             ('<p class=muted>L\'albo pretorio resta nella scheda ma non conta per lo stato AT dell\'ente: può essere '
              'chiuso ai motori senza violare l\'art. 9 c.1 d.lgs. 33/2013 (decisione del 1/12/2026).</p>'
-             if any(r.get("rule") == "albo_pretorio" for r in res) else ""))
+             if any(r.get("rule") == "albo_pretorio" for r in res) else "") +
+            ('<p class=muted>«articolazione»: sezione trovata dai link PVL di un ufficio dell\'ente con codice fiscale '
+             'proprio. Conta per lo stato dell\'ente solo se sta sul dominio del suo sito istituzionale; le altre '
+             'restano nella scheda ma non lo decidono (decisione del 1/12/2026).</p>'
+             if any(r.get("office_cf") for r in res) else ""))
+
+
+OFFICE_MATCH_LABEL = {"ipa_sfe": "SFE di IndicePA", "override": "eccezione rivista a mano"}
+
+
+def office_badge(r: dict) -> str:
+    if not r.get("office_cf"):
+        return ""
+    scope = "" if r.get("office_scope") == "parent_site" else ", non conta"
+    return f' <span class=badge>articolazione {e(r["office_cf"])}{scope}</span>'
+
+
+def offices_html(x: dict) -> str:
+    """Articolazioni con CF proprio contate nell'ente (decisione 1/12/2026): dettaglio per ufficio."""
+    offs = x.get("offices") or []
+    if not offs:
+        return ""
+    return (f"<h2>Articolazioni con codice fiscale proprio ({num(len(offs))})</h2>"
+            "<p class=muted>Uffici dell'ente che compaiono come stazioni appaltanti con un codice fiscale loro "
+            "(reparti, comandi, questure…). Non sono enti a sé: i loro CIG sono già sommati nei numeri PVL qui sopra. "
+            "Fonte dell'abbinamento: dataset SFE di IndicePA (uffici che ricevono fatture elettroniche) o eccezione "
+            "rivista a mano.</p>"
+            "<table><tr><th>articolazione</th><th>CF</th><th class=num>CIG</th><th class=num>C1-bis</th>"
+            "<th class=num>C1</th><th class=num>link irraggiungibili</th><th class=num>sezioni AT</th>"
+            "<th>fonte</th></tr>" +
+            "".join(f"<tr><td>{e(o['name'])}</td><td><code>{e(o['entity_id'])}</code></td>"
+                    f"<td class=num>{num(o['cigs'])}</td><td class=num>{num(o['c1bis_missing'])}</td>"
+                    f"<td class=num>{num(o['c1_missing'])}</td>"
+                    f"<td class=num>{num(o['unreachable'] + o['unreachable_candidate'])}</td>"
+                    f"<td class=num>{num(o['at_sections'])}</td>"
+                    f"<td>{e(OFFICE_MATCH_LABEL.get(o['match'], o['match']))}</td></tr>" for o in offs) + "</table>")
 
 
 def pvl_html(x: dict, run: dict) -> str:
@@ -527,6 +568,7 @@ def build_entities(run, dest):
             b += (f"<p>Ricerca interna: <b>{e(x['at']['search'])}</b> · vie ANAC/home: <b>{e(x['at']['paths_agree'])}</b> · "
                   'ogni esito linka le sue prove (sha256, tracce) <span class=muted>[nel run vero]</span></p>')
         b += pvl_html(x, run)
+        b += offices_html(x)
         if x.get("rup"):
             b += ("<h3>RUP (vista non pubblica: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")

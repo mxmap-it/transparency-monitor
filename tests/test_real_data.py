@@ -271,7 +271,7 @@ def sources(tmp_path):
             "--beta", s / "beta.csv.gz", "--at-map", s / "map.sqlite", "--level0-entities", s / "by_entity.csv",
             "--level0-summary", s / "level0.json", "--level0-parquet", s / "level0.parquet",
             "--level1", s / "level1.csv", "--level1-summary", s / "none.json", "--link-cig", s / "link_cig.csv",
-            "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl",
+            "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -392,3 +392,93 @@ def test_identifiers_in_english(sources):
         assert re.fullmatch(r"[a-z0-9_]+", k), k
     for code in [*mr.AT_RANK, mr.AT_NOT_MEASURED]:
         assert code in build.STATUS_LABEL and code in build.STATUS_CLS
+
+
+# --- articolazioni di enti IPA (decisione 1/12/2026) --------------------------------------------------------
+
+def test_office_resources_attach_to_parent_and_count_only_on_its_domain():
+    parent = {"updated": "2026-11-18T10:00:00Z", "resources": [section("www.difesa.it", ALL_INDEXABLE)]}
+    same = section("www.difesa.it", ROBOTS_BLOCKED)                  # stessa sezione dell'ente: conta una volta
+    sub = section("esercito.difesa.it", ROBOTS_BLOCKED)              # sottodominio dell'ente: conta
+    other = section("www.trasparenza-pa.net", ROBOTS_BLOCKED)        # altrove: si mostra, non conta
+    maps = {"P": parent, "O1": {"updated": "2026-11-19T10:00:00Z", "resources": [same, other]},
+            "O2": {"updated": "2026-11-17T10:00:00Z", "resources": [sub]}, "X": {"resources": []}}
+    merged = mr.merge_office_maps(maps, {"O1": "P", "O2": "P"}, {"P": "www.difesa.it"})
+    assert maps["P"]["resources"] == parent["resources"] and len(merged["P"]["resources"]) == 3
+    assert merged["P"]["updated"] == "2026-11-19T10:00:00Z"
+    scopes = {r["host"]: (r.get("office_cf"), r.get("office_scope")) for r in merged["P"]["resources"]}
+    assert scopes == {"www.difesa.it": (None, None), "esercito.difesa.it": ("O2", "parent_site"),
+                      "www.trasparenza-pa.net": ("O1", "elsewhere")}
+    at = mr.at_entity(merged["P"], "www.difesa.it")
+    assert at["status"] == "at_not_indexable" and at["platform"] == "own_site"   # decide il sottodominio
+    only_elsewhere = mr.merge_office_maps({"O1": {"resources": [other]}}, {"O1": "Q"}, {"Q": "www.q.it"})
+    at = mr.at_entity(only_elsewhere["Q"], "www.q.it")
+    assert at["status"] == "at_not_measured" and [r["office_scope"] for r in at["resources"]] == ["elsewhere"]
+
+
+def test_level0_and_links_aggregate_to_parent():
+    l0 = {"P": {"entity_id": "P", "cigs": "5", "C1bis_no_pvl_notice": "1"},
+          "O": {"entity_id": "O", "cigs": "3", "C1bis_no_pvl_notice": "2", "C1_no_link": "1"},
+          "Z": {"entity_id": "Z", "cigs": "7"}}
+    agg = mr.aggregate_level0(l0, {"O": "P", "Z": "Q"})
+    assert set(agg) == {"P", "Q"} and l0["P"]["cigs"] == "5"
+    assert (agg["P"]["cigs"], agg["P"]["C1bis_no_pvl_notice"], agg["P"]["C1_no_link"]) == ("8", "3", "1")
+    assert agg["Q"]["cigs"] == "7"                                      # l'ente senza CIG propri ne riceve
+    links = mr.aggregate_links({"P": Counter(ok=1), "O": Counter(ko_confirmed=2)}, {"O": "P"})
+    assert links == {"P": Counter(ok=1, ko_confirmed=2)}
+
+
+@pytest.fixture
+def with_offices(sources):
+    run, tmp = sources
+    args = json.loads((tmp / "args.json").read_text())
+    s = tmp / "src"
+    # 00000000019: ufficio dell'ente 00000000001 (in perimetro); 00000000029: ufficio di un ente fuori perimetro
+    _write_csv(s / "offices.csv", mr.ipa_offices.COLUMNS,
+               [["00000000019", "Ufficio Alfa", "c_alfa", "00000000001", "Comune di Alfa", "ipa_sfe", "SFE ABC123"],
+                ["00000000029", "Ufficio Omega", "c_omega", "00000000099", "Omega", "ipa_sfe", "SFE XYZ999"]])
+    with open(s / "by_entity.csv", "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows([["00000000019", "4", "0", "2", "1"], ["00000000029", "9", "0", "9", "0"]])
+    m = sqlite3.connect(s / "map.sqlite")
+    m.execute("INSERT INTO maps VALUES (?,?,?)", ("00000000019", "2026-11-18T10:00:00Z", json.dumps(
+        {"entity_id": "00000000019", "updated": "2026-11-18T10:00:00Z",
+         "resources": [section("altro.example.it", ROBOTS_BLOCKED)]})))
+    m.commit()
+    m.close()
+    args[args.index("--office-map") + 1] = str(s / "offices.csv")
+    out = tmp / "real-offices" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    return run, json.loads(out.read_text(encoding="utf-8")), tmp
+
+
+def test_offices_counted_in_parent_not_as_entities(with_offices):
+    before, run, _ = with_offices
+    ents = {x["entity_id"]: x for x in run["entities"]}
+    assert set(ents) == {"00000000001", "00000000002", "00000000003"}   # nessuna articolazione come ente
+    a, a0 = ents["00000000001"], next(x for x in before["entities"] if x["entity_id"] == "00000000001")
+    assert a["pvl"]["cigs"] == a0["pvl"]["cigs"] + 4
+    assert a["pvl"]["c1bis_missing"] == a0["pvl"]["c1bis_missing"] + 2
+    assert [(o["entity_id"], o["cigs"], o["match"], o["at_sections"]) for o in a["offices"]] == \
+        [("00000000019", 4, "ipa_sfe", 1)]
+    # la sezione dell'ufficio sta su un altro dominio: nella scheda, ma lo stato resta quello dell'ente
+    assert a["at"]["status"] == a0["at"]["status"]
+    assert [r["office_scope"] for r in a["at"]["resources"] if r["office_cf"]] == ["elsewhere"]
+    # l'ufficio di un ente fuori perimetro non entra
+    assert "00000000029" not in json.dumps(run["entities"])
+    assert run["notes"][1].startswith("Articolazioni: 1 codici fiscali")
+    # il totale fuori perimetro scende dei CIG ricondotti all'ente
+    assert "differenza di 3 CIG" in before["notes"][0] and "differenza di 0 CIG" in run["notes"][0]
+
+
+def test_offices_on_entity_page_and_search(with_offices):
+    _, run, tmp = with_offices
+    out = tmp / "site-offices"
+    assert build.main(["--data", str(tmp / "real-offices" / "run.json"), "--out", str(out)]) == 0
+    h = (out / "enti" / "00000000001.html").read_text(encoding="utf-8")
+    assert "Articolazioni con codice fiscale proprio (1)" in h and "00000000019" in h and "SFE di IndicePA" in h
+    assert "articolazione 00000000019, non conta" in h
+    assert not (out / "enti" / "00000000019.html").exists()
+    idx = json.loads((out / "enti" / "index.json").read_text(encoding="utf-8"))
+    row = next(r for r in idx if r[0] == "00000000019")
+    assert row[5] == "00000000001" and "articolazione di Comune di Alfa" in row[1]
