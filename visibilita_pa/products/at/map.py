@@ -4,6 +4,7 @@
     python -m visibilita_pa.products.at.map cross-pvl --run R --pairs F.csv          # entity_id,url from PVL links
     python -m visibilita_pa.products.at.map export   --run R
     python -m visibilita_pa.products.at.map status   --run R
+    python -m visibilita_pa.products.at.map remeasure --run R --host-re REGEX --label L [--limit N]
 
 For every entity: home page, AT link from the home (locate), L.190 URL, robots.txt of BOTH hosts
 (institutional and section), meta/X-Robots-Tag, per-identity indexability verdicts (indexability.py),
@@ -36,6 +37,7 @@ from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
+from visibilita_pa.products.at import rules  # noqa: E402
 
 METHOD = "at-map-0.2"
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
@@ -260,7 +262,11 @@ def db(run: str):
     c.executescript("""CREATE TABLE IF NOT EXISTS entities(entity_id TEXT PRIMARY KEY, data TEXT);
       CREATE TABLE IF NOT EXISTS maps(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT);
       CREATE TABLE IF NOT EXISTS pairs_done(entity_id TEXT, url TEXT, outcome TEXT, ts TEXT,
-                                            PRIMARY KEY(entity_id, url));""")
+                                            PRIMARY KEY(entity_id, url));
+      CREATE TABLE IF NOT EXISTS remeasure_done(label TEXT, url TEXT, outcome TEXT, ts TEXT, data TEXT,
+                                                PRIMARY KEY(label, url));
+      CREATE TABLE IF NOT EXISTS remeasure_changes(label TEXT, entity_id TEXT, url TEXT, data TEXT,
+                                                   PRIMARY KEY(label, entity_id, url));""")
     return c
 
 
@@ -391,11 +397,20 @@ def cmd_cross_pvl(a):
     print(f"{now_utc()} cross-pvl: added {added} sections")
 
 
+def apply_rules_to_map(m: dict) -> dict:
+    """Export view of one entity map (rules.py): error/search URLs moved to `excluded_resources`, albo
+    resources flagged `rule: "albo_pretorio"`, entity_summary/entity_verdict recomputed on that perimeter.
+    The stored map is not changed."""
+    kept, excluded = rules.apply_rules(m.get("resources") or [])
+    return m | {"resources": kept, "excluded_resources": excluded,
+                "entity_summary": ix.entity_summary(kept), "entity_verdict": ix.entity_verdict(kept)}
+
+
 def cmd_export(a):
     c = db(a.run)
     dest = WORK / a.run
     dest.mkdir(parents=True, exist_ok=True)
-    maps = [json.loads(d) for (d,) in c.execute("SELECT data FROM maps ORDER BY entity_id")]
+    maps = [apply_rules_to_map(json.loads(d)) for (d,) in c.execute("SELECT data FROM maps ORDER BY entity_id")]
     with (dest / "at-map.jsonl").open("w", encoding="utf-8") as f:
         for m in maps:
             f.write(json.dumps(m, ensure_ascii=False, sort_keys=True) + "\n")
@@ -410,12 +425,15 @@ def cmd_export(a):
                "engines": dict(eng),
                "googlebot": dict(Counter((r.get("indexability") or {}).get("Googlebot", "") for r in sections).most_common()),
                "entities_worst_googlebot": dict(Counter(
-                   (m.get("entity_summary") or ix.entity_summary(m["resources"])).get("worst_googlebot", "")
+                   m["entity_summary"].get("worst_googlebot", "")
                    for m in maps).most_common()),
                "entity_verdicts": dict(Counter(
-                   (m.get("entity_verdict") or ix.entity_verdict(m["resources"])).get("verdict", "")
+                   m["entity_verdict"].get("verdict", "")
                    for m in maps).most_common()),
-               "by_role": dict(Counter(r.get("role") or ix.role(r) for r in sections).most_common())}
+               "by_role": dict(Counter(r.get("role") or ix.role(r) for r in sections).most_common()),
+               "rules": {"albo_pretorio": sum(1 for r in sections if r.get("rule") == rules.ALBO),
+                         **dict(Counter(x["rule"] for m in maps for x in m["excluded_resources"]).most_common())},
+               "remeasured": dict(Counter(r["remeasured"]["label"] for r in sections if r.get("remeasured")).most_common())}
     (dest / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 
@@ -521,10 +539,187 @@ def cmd_cross_pvl_residential(a):
     print(f"{now_utc()} cross-pvl-residential: aggiunte {added} sezioni", flush=True)
     return 0
 
+# --- remeasure: same resources, new measurement, old one kept as history ------------------------------
+
+def section_status(r: dict) -> tuple[str, str]:
+    """(status, outcome) of one AT section; same codes as tools/make_real_data.section_state, plus
+    `at_not_live` (outcome = accessibility) for a section that no longer answers like a live section."""
+    acc = r.get("accessibility") or ""
+    if acc != "ok_reachable":
+        return "at_not_live", acc
+    v = r.get("indexability") or {}
+    blocked = ix.engines_blocked(v)
+    if (r.get("residential") or {}).get("access_scope") == "datacenter_blocked":
+        return "at_datacenter_blocked", "datacenter_blocked"
+    waf = next((v[i] for i in blocked if v[i] in ix.ACTIVE_BLOCKS), "")
+    if waf:
+        return "at_browser_only", waf
+    if blocked:
+        return "at_not_indexable", v[blocked[0]]
+    return "at_compliant", "indexable"
+
+
+def measurement_snapshot(r: dict) -> dict:
+    status, outcome = section_status(r)
+    return {"outcome": outcome, "status": status, "robots_sha256": r.get("robots_section_sha256", ""),
+            "measured_on": (r.get("evidence") or {}).get("ts") or r.get("last_seen", "")}
+
+
+def fetch_robots_meta(pacer: Pacer, host: str, cache: dict) -> tuple[str | None, str, str]:
+    """fetch_robots + the Last-Modified header: (text or None, sha256, last_modified). Cached per host."""
+    if host not in cache:
+        with pacer(host):
+            r = checks.curl(f"https://{host}/robots.txt", UA_BOT)
+        ok = r.get("status") == 200 and "text" in (r.get("intest", {}).get("content-type") or "text")
+        text = r.get("_html") if ok else None
+        cache[host] = (text, hashlib.sha256(text.encode()).hexdigest() if text else "",
+                       (r.get("intest") or {}).get("last-modified", ""))
+        print(f"{now_utc()} robots {host}: status={r.get('status')} sha256={cache[host][1][:12]} "
+              f"last-modified={cache[host][2]!r}", flush=True)
+    return cache[host]
+
+
+def remeasure_url(url: str, pacer: Pacer, robots_cache: dict) -> dict:
+    """One fetch of a stored pvl_link section, classified like cmd_cross_pvl (robots of the section host,
+    no home in the chain). A page that now lands on an error page or search URL (rules.py) is not live."""
+    with pacer(_host(url)):
+        r = checks.curl(url, UA_BOT)
+    final = r.get("finale") or url
+    acc, act = access_outcome(r), active_block(r)
+    if acc == "ok_reachable" and rules.resource_rule(final) in rules.NOT_A_SECTION:
+        acc = "not_at_section"
+    text, sha, lm = fetch_robots_meta(pacer, _host(final), robots_cache)
+    verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=text,
+                               section_path=urlsplit(final).path or "/", noindex_markers=r.get("noindex") or [],
+                               active_block=act, accessibility=acc, same_host=True)
+    return {"ts": now_utc(), "final_url": final, "accessibility": acc, "active_block": act,
+            "http_status": r.get("status"), "title": r.get("titolo") or "", "noindex": r.get("noindex") or [],
+            "page_sha256": r.get("sha256_corpo") or "", "robots_sha256": sha, "robots_last_modified": lm,
+            "indexability": verdicts}
+
+
+def change_cause(before: dict, after: dict, last_modified: str) -> str:
+    """Italian, for the change record and the pages."""
+    if before["robots_sha256"] != after["robots_sha256"]:
+        from email.utils import parsedate_to_datetime
+        try:
+            return f"robots.txt del gestore modificato il {parsedate_to_datetime(last_modified):%d/%m/%Y}"
+        except (TypeError, ValueError):
+            return "robots.txt del gestore modificato"
+    if before["status"] == "at_not_live" or after["status"] == "at_not_live":
+        return f"raggiungibilità cambiata ({before['outcome']} -> {after['outcome']})"
+    return f"pagina cambiata ({before['outcome']} -> {after['outcome']})"
+
+
+HISTORY_FIELDS = ("accessibility", "indexability", "robots_section_sha256", "page_sha256", "evidence",
+                  "last_seen", "remeasured")
+
+
+def apply_remeasure(m: dict, url: str, meas: dict, label: str) -> list[dict]:
+    """Updates in place every pvl_link section of map m with this url: the previous measurement goes to
+    `history` (never dropped), the new one becomes current. Returns the change records (status changed)."""
+    out = []
+    for r in m.get("resources", []):
+        if r.get("kind") != "at_section" or r.get("url") != url or r.get("discovered_via") != "pvl_link":
+            continue
+        before = measurement_snapshot(r)
+        r.setdefault("history", []).append({k: r[k] for k in HISTORY_FIELDS if k in r})
+        r.update(accessibility=meas["accessibility"], indexability=meas["indexability"],
+                 robots_section_sha256=meas["robots_sha256"], page_sha256=meas["page_sha256"], last_seen=meas["ts"],
+                 remeasured={"label": label, "ts": meas["ts"]},
+                 evidence={"origin_id": "server", "client": "bot", "ts": meas["ts"], "method_version": METHOD,
+                           "remeasure_label": label, "title": meas["title"], "status": meas["http_status"],
+                           "final_url": meas["final_url"], "robots_last_modified": meas["robots_last_modified"],
+                           "engines_blocked": ix.engines_blocked(meas["indexability"])})
+        after = measurement_snapshot(r)
+        if (before["status"], before["outcome"]) != (after["status"], after["outcome"]):
+            out.append({"entity_id": m["entity_id"], "url": url, "host": r.get("host", ""), "resource_id": r.get("resource_id", ""),
+                        "before": before, "after": after, "robots_last_modified": meas["robots_last_modified"],
+                        "detected": meas["ts"], "cause": change_cause(before, after, meas["robots_last_modified"]),
+                        "label": label})
+    if out or any(r.get("remeasured", {}).get("ts") == meas["ts"] for r in m.get("resources", [])):
+        m["updated"] = meas["ts"]
+    return out
+
+
+def cmd_remeasure(a):
+    """Re-measures every stored AT section whose host matches --host-re (one fetch per distinct URL).
+    Resumable (`remeasure_done`, per label); excluded URLs (rules.py) are recorded, never fetched; one JSON
+    line per changed (entity, url) in --changes, rebuilt from `remeasure_changes` at every start.
+    Before the first write the run's sqlite is copied to <run>.before-remeasure-<label>.sqlite.
+    Run it under `flock -n lavoro/at-map/remeasure.lock` (scripts/jobs_watchdog.sh)."""
+    import re as _re
+    import sqlite3 as _sq
+    rx = _re.compile(a.host_re, _re.I)
+    c = db(a.run)
+    backup = WORK / f"{a.run}.before-remeasure-{a.label}.sqlite"
+    if not backup.exists():
+        part = backup.with_suffix(".part")
+        b = _sq.connect(part)
+        c.backup(b)
+        b.close()
+        part.rename(backup)
+    targets: dict[str, list[str]] = defaultdict(list)
+    for eid, d in c.execute("SELECT entity_id, data FROM maps"):
+        for r in json.loads(d).get("resources", []):
+            if r.get("kind") == "at_section" and rx.search(r.get("host") or "") and eid not in targets[r["url"]]:
+                targets[r["url"]].append(eid)
+    changes_path = Path(a.changes) if a.changes else WORK / "changes-2026-12.jsonl"
+    others = []
+    if changes_path.exists():  # lines of other labels stay; this label's lines come from the table
+        others = [ln for ln in changes_path.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and json.loads(ln).get("label") != a.label]
+    mine = [d for (d,) in c.execute("SELECT data FROM remeasure_changes WHERE label=? ORDER BY rowid", (a.label,))]
+    changes_path.write_text("".join(x + "\n" for x in others + mine), encoding="utf-8")
+    done = {u for (u,) in c.execute("SELECT url FROM remeasure_done WHERE label=?", (a.label,))}
+    todo = sorted(u for u in targets if u not in done)
+    total = len(todo)
+    if a.limit:
+        todo = todo[:a.limit]
+    print(f"{now_utc()} remeasure run={a.run} label={a.label}: urls={len(targets)} done={len(done)} "
+          f"todo={total} this_pass={len(todo)}", flush=True)
+    pacer, robots_cache, n_changes = Pacer(), {}, 0
+    for n, url in enumerate(todo, 1):
+        why = rules.resource_rule(url)
+        if why in rules.NOT_A_SECTION:
+            c.execute("INSERT OR REPLACE INTO remeasure_done VALUES(?,?,?,?,?)",
+                      (a.label, url, f"excluded_{why}", now_utc(), json.dumps({"rule": why})))
+            c.commit()
+            continue
+        try:
+            meas = remeasure_url(url, pacer, robots_cache)
+        except Exception as exc:  # noqa: BLE001 - one bad URL must not stop the run
+            c.execute("INSERT OR REPLACE INTO remeasure_done VALUES(?,?,?,?,?)",
+                      (a.label, url, "tool_error", now_utc(), json.dumps({"error": f"{type(exc).__name__}: {exc}"[:300]})))
+            c.commit()
+            continue
+        recs = []
+        for eid in targets[url]:
+            cur = c.execute("SELECT data FROM maps WHERE entity_id=?", (eid,)).fetchone()
+            m = json.loads(cur[0])
+            recs += apply_remeasure(m, url, meas, a.label)
+            c.execute("UPDATE maps SET ts=?, data=? WHERE entity_id=?", (m.get("updated", ""), json.dumps(m, ensure_ascii=False), eid))
+        lines = [json.dumps(x, ensure_ascii=False, sort_keys=True) for x in recs]
+        for x, ln in zip(recs, lines):
+            c.execute("INSERT OR REPLACE INTO remeasure_changes VALUES(?,?,?,?)", (a.label, x["entity_id"], url, ln))
+        c.execute("INSERT OR REPLACE INTO remeasure_done VALUES(?,?,?,?,?)",
+                  (a.label, url, meas["accessibility"], meas["ts"], json.dumps(meas, ensure_ascii=False)))
+        c.commit()
+        if lines:
+            with changes_path.open("a", encoding="utf-8") as f:
+                f.write("".join(ln + "\n" for ln in lines))
+        n_changes += len(lines)
+        if a.verbose or n % 50 == 0 or n == len(todo):
+            print(f"{now_utc()} {n}/{len(todo)} {url} -> {meas['accessibility']} "
+                  f"{ix.engines_blocked(meas['indexability']) or 'indexable'}; changes {n_changes}", flush=True)
+    print(f"{now_utc()} remeasure {a.label}: pass done, {n_changes} change records", flush=True)
+    return 0
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["build", "cross-pvl", "cross-pvl-residential", "export", "status"])
+    ap.add_argument("command", choices=["build", "cross-pvl", "cross-pvl-residential", "export", "status",
+                                            "remeasure"])
     ap.add_argument("--run", required=True)
     ap.add_argument("--entities", default="")
     ap.add_argument("--pairs", default="")
@@ -532,9 +727,15 @@ def main(argv=None) -> int:
     ap.add_argument("--parallel", type=int, default=8)
     ap.add_argument("--ladder", action="store_true",
                     help="client ladder on rejected sections and browser discovery fallback (A3)")
+    ap.add_argument("--host-re", default="", help="remeasure: regex on the resource host")
+    ap.add_argument("--label", default="", help="remeasure: name of the pass (resume key)")
+    ap.add_argument("--changes", default="", help="remeasure: JSONL of the changes (default changes-2026-12.jsonl)")
+    ap.add_argument("--verbose", action="store_true", help="remeasure: one log line per URL")
     a = ap.parse_args(argv)
+    if a.command == "remeasure" and not (a.host_re and a.label):
+        ap.error("remeasure needs --host-re and --label")
     return {"build": cmd_build, "cross-pvl": cmd_cross_pvl, "cross-pvl-residential": cmd_cross_pvl_residential, "export": cmd_export,
-            "status": cmd_status}[a.command](a) or 0
+            "status": cmd_status, "remeasure": cmd_remeasure}[a.command](a) or 0
 
 
 if __name__ == "__main__":

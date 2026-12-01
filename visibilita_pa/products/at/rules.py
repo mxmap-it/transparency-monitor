@@ -40,3 +40,19 @@ def resource_rule(url: str) -> str | None:
 
 def counts_for_verdict(url: str) -> bool:
     return resource_rule(url) is None
+
+
+def apply_rules(resources: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(kept, excluded) for one entity's resources. Error pages and search-engine URLs leave the map
+    (excluded: {resource_id, url, rule}); albo resources stay, flagged `rule: "albo_pretorio"`, and the
+    verdict functions (indexability.entity_verdict/entity_summary) skip them. Input dicts are not modified."""
+    kept, excluded = [], []
+    for r in resources:
+        why = resource_rule(r.get("url", "")) if r.get("kind") == "at_section" else None
+        if why in NOT_A_SECTION:
+            excluded.append({"resource_id": r.get("resource_id", ""), "url": r.get("url", ""), "rule": why})
+        elif why == ALBO:
+            kept.append(r | {"rule": ALBO})
+        else:
+            kept.append({k: v for k, v in r.items() if k != "rule"})
+    return kept, excluded

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from visibilita_pa.core import robots
 from visibilita_pa.core.taxonomy import MOTORI, ROBOTS_IDENTITA
+from visibilita_pa.products.at import rules
 
 METHOD = "at-map-0.2"
 
@@ -106,23 +107,39 @@ ENTITY_VERDICTS = {
 def entity_verdict(resources: list[dict]) -> dict:
     """Aggregated per-entity verdict (Fabio's rule, 6/11/2026): if even one live section is not
     indexable by the engine identities, the entity violates art. 9. Every blocked section is listed
-    and validated individually, with its role and discovery route."""
-    sections = [r for r in resources if r.get("kind") == "at_section"]
+    and validated individually, with its role and discovery route.
+    rules.py: error pages and search-engine URLs are not sections; albo pretorio sections are listed in
+    `albo_sections` but never count (decisions/albo-pretorio-2026-12-01.md)."""
+    sections = _counted_sections(resources)
     live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
     blocked = [r for r in live if engines_blocked(r.get("indexability") or {})]
     verdict = ("no_section_found" if not sections else "no_live_section" if not live else
                "violation_art9" if blocked else "compliant_art9")
+    albo = [r for r in resources if r.get("kind") == "at_section" and rules.resource_rule(r.get("url", "")) == rules.ALBO]
     return {"verdict": verdict, "label": ENTITY_VERDICTS[verdict],
-            "blocked_sections": [{"resource_id": r.get("resource_id", ""), "url": r.get("url", ""),
-                                  "role": role(r), "discovered_via": r.get("discovered_via", ""),
-                                  "engines_blocked": engines_blocked(r.get("indexability") or {}),
-                                  "googlebot": (r.get("indexability") or {}).get("Googlebot", "")}
-                                 for r in blocked]}
+            "blocked_sections": [_brief(r) for r in blocked],
+            "albo_sections": [_brief(r) | {"accessibility": r.get("accessibility", ""), "rule": rules.ALBO}
+                              for r in albo]}
+
+
+def _brief(r: dict) -> dict:
+    return {"resource_id": r.get("resource_id", ""), "url": r.get("url", ""),
+            "role": role(r), "discovered_via": r.get("discovered_via", ""),
+            "engines_blocked": engines_blocked(r.get("indexability") or {}),
+            "googlebot": (r.get("indexability") or {}).get("Googlebot", "")}
+
+
+def _counted_sections(resources: list[dict]) -> list[dict]:
+    """AT sections that count towards the entity verdict (rules.counts_for_verdict)."""
+    return [r for r in resources if r.get("kind") == "at_section" and rules.counts_for_verdict(r.get("url", ""))]
 
 
 def entity_summary(resources: list[dict]) -> dict:
-    """Descriptive per-entity aggregate (A2): counts beside the verdict, never a substitute for it."""
-    sections = [r for r in resources if r.get("kind") == "at_section"]
+    """Descriptive per-entity aggregate (A2): counts beside the verdict, never a substitute for it.
+    Same perimeter as entity_verdict (rules.py); `albo` counts the albo pretorio sections set aside."""
+    sections = _counted_sections(resources)
+    albo = sum(1 for r in resources if r.get("kind") == "at_section"
+               and rules.resource_rule(r.get("url", "")) == rules.ALBO)
     live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
     def gb(r):
         return (r.get("indexability") or {}).get("Googlebot", "")
@@ -130,7 +147,7 @@ def entity_summary(resources: list[dict]) -> dict:
             "indexable_live": sum(1 for r in live if gb(r) == "indexable"),
             "engines_blocked_live": sum(1 for r in live if ix_blocked(r)),
             "worst_googlebot": next((gb(r) for r in live if gb(r) != "indexable"), "indexable" if live else ""),
-            "any_indexable": any(gb(r) == "indexable" for r in live)}
+            "any_indexable": any(gb(r) == "indexable" for r in live), "albo": albo}
 
 
 def ix_blocked(r: dict) -> bool:

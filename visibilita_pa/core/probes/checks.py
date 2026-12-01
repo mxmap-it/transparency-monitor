@@ -187,7 +187,7 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
     intest = _ultime_intestazioni(traccia)
     d["intest"] = {k: v for k, v in intest.items() if k.lower() in (
         "server", "content-type", "x-robots-tag", "cf-ray", "cf-mitigated", "x-powered-by", "x-generator", "location",
-        "retry-after", "x-iinfo", "x-cdn", "set-cookie", "via", "x-cache", "akamai-grn")}
+        "retry-after", "x-iinfo", "x-cdn", "set-cookie", "via", "x-cache", "akamai-grn", "last-modified")}
     d["firme"] = sonda.firme(status, intest, testo) if status else []
     d["noindex"] = sonda.noindex(intest, testo) if status and status < 400 else []
     d["titolo"] = (re.search(r"<title[^>]*>(.*?)</title>", testo, re.I | re.S) or [None, ""])[1].strip()[:160]

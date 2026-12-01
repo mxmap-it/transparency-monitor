@@ -270,6 +270,24 @@ Ogni verdetto porta: sha256 di robots.txt (entrambi gli host), della pagina, deg
 client, ts, versione del metodo; le misure OONI grezze; il manifest del run. Fixture d'invarianza sul
 pilota (223 enti della beta) prima di ogni cambio di classificazione.
 
+### Perimetro del verdetto e rimisura (1/12/2026)
+
+- **Regole sulle risorse** (`products/at/rules.py`, decisione di Fabio in `decisions/albo-pretorio-2026-12-01.md`
+  e revisione R1.4): le pagine d'errore (`/error.html`) e gli URL di risultati di un motore di ricerca **non sono
+  sezioni AT** ed escono dalla mappa all'export (`excluded_resources`, con la regola); l'**albo pretorio** resta
+  nella mappa con `rule: "albo_pretorio"` ma **non conta** per il verdetto dell'ente (`entity_verdict.albo_sections`,
+  `entity_summary.albo`). La mappa salvata non cambia: le regole si applicano in `entity_verdict`/`entity_summary`
+  e in `export`.
+- **Rimisura** (`map.py remeasure --host-re R --label L`): ogni sezione salvata il cui host corrisponde a R si
+  rimisura con la stessa logica di `cross-pvl` (robots.txt dell'host della sezione, pagina, noindex, blocchi
+  attivi), una richiesta per URL distinto. La misura precedente **non si cancella**: passa in `history` della
+  risorsa; i campi correnti diventano quelli nuovi, con `remeasured: {label, ts}`. Ogni cambio di stato
+  (per ente) va in `lavoro/at-map/changes-2026-12.jsonl` con prima/dopo, `Last-Modified` del robots.txt e causa.
+  Una pagina che ora atterra su una pagina d'errore è `not_at_section` (non viva). Prima della prima scrittura si
+  copia la base in `<run>.before-remeasure-<label>.sqlite`.
+- Primo uso: `tpn-robots-2026-11-29`, le ~2.900 sezioni su trasparenza-pa.net dopo il cambio del robots.txt del
+  29/11/2026 (`User-agent: *` con Disallow solo su /cache/, /q/, /error.html).
+
 ## Controprova residenziale, versione residential-countercheck-0.1 (22/11/2026, campione confermato da Fabio 24/11)
 
 Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO per chiunque. Codice:
@@ -312,6 +330,7 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
 | at-map-0.2 | 2026-11-06 | ruolo delle sezioni (`primary` dal sito istituzionale, `secondary` altrove, tipizzate con `discovered_via`) e verdetto aggregato per ente: se anche una sola sezione viva non è indicizzabile dai motori c'è violazione (`violation_art9`); ogni sezione si valida individualmente (decisione di Fabio, 6/11 sera); pilota A5 eseguito sui 223 enti (diagnosi/at-map-pilot-2026-11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 | residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio; 30/11: errori del proxy = guasto del tunnel, verdetto `invalid_url`, finestra notturna |
+| at-map-0.2 (regole 1/12) | 2026-12-01 | perimetro del verdetto AT: errori e URL di ricerca fuori dalla mappa, albo pretorio registrato ma escluso dal verdetto (decisione di Fabio); comando `remeasure` con storia delle misure e registro dei cambi (rimisura trasparenza-pa.net dopo il robots.txt del 29/11) |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 

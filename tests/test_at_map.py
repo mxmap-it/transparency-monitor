@@ -102,11 +102,11 @@ def test_entity_summary():
     r_ko = _sec("anac_l190", host="x.it") | {"indexability": {"Googlebot": "blocked_robots_section", "Bingbot": "blocked_robots_section"}}
     s = ix.entity_summary([r_ok, r_ko])
     assert s == {"sections": 2, "live": 2, "indexable_live": 1, "engines_blocked_live": 1,
-                 "worst_googlebot": "blocked_robots_section", "any_indexable": True}
+                 "worst_googlebot": "blocked_robots_section", "any_indexable": True, "albo": 0}
     assert ix.entity_summary([])["worst_googlebot"] == ""
     dead = _sec("home_link", acc="timeout") | {"indexability": {"Googlebot": "unreachable"}}
     assert ix.entity_summary([dead]) == {"sections": 1, "live": 0, "indexable_live": 0,
-                                         "engines_blocked_live": 0, "worst_googlebot": "", "any_indexable": False}
+                                         "engines_blocked_live": 0, "worst_googlebot": "", "any_indexable": False, "albo": 0}
 
 
 def test_role_e_entity_verdict():
@@ -169,3 +169,106 @@ def test_residential_countercheck(monkeypatch):
     rej = clients.normalize("bot", {"status": 403, "titolo": "denied", "byte": 1000})
     monkeypatch.setattr(atmap.clients, "run_ladder", lambda *a, **k: [rej])
     assert atmap.residential_countercheck("https://x.it/at", P())["access_scope"] == "blocked_everywhere"
+
+
+def test_entity_verdict_rules():
+    """rules.py nel verdetto: l'albo pretorio resta elencato ma non conta (decisione di Fabio 1/12/2026);
+    pagine di errore e URL di ricerca non sono sezioni."""
+    ko = {"Googlebot": "blocked_robots_section", "Bingbot": "blocked_robots_section"}
+    albo = _sec("pvl_link") | {"url": "https://x.it/albo-pretorio", "indexability": ko, "resource_id": "al"}
+    err = _sec("pvl_link", host="trasparenza-pa.net") | {"url": "https://trasparenza-pa.net/error.html", "indexability": ko}
+    ok = _sec("home_link") | {"url": "https://x.it/at", "indexability": {"Googlebot": "indexable"}}
+    v = ix.entity_verdict([ok, albo, err])
+    assert v["verdict"] == "compliant_art9" and v["blocked_sections"] == []
+    assert [x["url"] for x in v["albo_sections"]] == ["https://x.it/albo-pretorio"]
+    assert v["albo_sections"][0]["rule"] == "albo_pretorio"
+    assert ix.entity_verdict([albo, err])["verdict"] == "no_section_found"
+    s = ix.entity_summary([ok, albo, err])
+    assert s["sections"] == 1 and s["albo"] == 1 and s["engines_blocked_live"] == 0
+
+
+def test_export_apply_rules():
+    ko = {"Googlebot": "blocked_robots_section"}
+    m = {"entity_id": "e1", "resources": [
+        _sec("pvl_link") | {"url": "https://x.it/albo", "indexability": ko, "resource_id": "a"},
+        _sec("pvl_link") | {"url": "https://trasparenza-pa.net/error.html", "indexability": ko, "resource_id": "b"},
+        _sec("pvl_link") | {"url": "https://www.google.it/search?q=at", "indexability": ko, "resource_id": "c"},
+        _sec("pvl_link") | {"url": "https://trasparenza-pa.net/?codcli=SC1", "resource_id": "d",
+                            "indexability": {"Googlebot": "indexable"}}]}
+    out = atmap.apply_rules_to_map(m)
+    assert [r["resource_id"] for r in out["resources"]] == ["a", "d"]
+    assert out["resources"][0]["rule"] == "albo_pretorio" and "rule" not in out["resources"][1]
+    assert out["excluded_resources"] == [
+        {"resource_id": "b", "url": "https://trasparenza-pa.net/error.html", "rule": "error_page"},
+        {"resource_id": "c", "url": "https://www.google.it/search?q=at", "rule": "search_engine_url"}]
+    assert out["entity_verdict"]["verdict"] == "compliant_art9"
+    assert len(m["resources"]) == 4  # la mappa salvata non cambia
+
+
+def _pvl_res(url, verdicts, sha="old"):
+    return {"resource_id": "r1", "kind": "at_section", "host": "trasparenza-pa.net", "url": url,
+            "discovered_via": "pvl_link", "accessibility": "ok_reachable", "indexability": verdicts,
+            "robots_section_sha256": sha, "page_sha256": "p0", "last_seen": "2026-11-18T10:00:00Z",
+            "evidence": {"ts": "2026-11-18T10:00:00Z", "engines_blocked": ["Bingbot", "tutti (*)"]}}
+
+
+def test_remeasure_history_and_change():
+    url = "https://trasparenza-pa.net/?codcli=SC1&node=3"
+    old = ix.indexability(**K | {"robots_section": ROBOTS_DENY_ALL, "same_host": True})
+    m = {"entity_id": "e1", "resources": [_pvl_res(url, old)]}
+    new = ix.indexability(**K | {"robots_section": ROBOTS_OPEN, "same_host": True})
+    meas = {"ts": "2026-12-01T20:00:00Z", "final_url": url, "accessibility": "ok_reachable", "active_block": "",
+            "http_status": 200, "title": "AT", "noindex": [], "page_sha256": "p1", "robots_sha256": "new",
+            "robots_last_modified": "Sun, 29 Nov 2026 14:29:00 GMT", "indexability": new}
+    recs = atmap.apply_remeasure(m, url, meas, "tpn")
+    r = m["resources"][0]
+    assert r["robots_section_sha256"] == "new" and r["remeasured"]["label"] == "tpn"
+    assert r["history"][0]["robots_section_sha256"] == "old" and r["history"][0]["page_sha256"] == "p0"
+    assert len(recs) == 1
+    ch = recs[0]
+    assert ch["entity_id"] == "e1" and ch["host"] == "trasparenza-pa.net"
+    assert ch["before"] == {"outcome": "blocked_robots_section", "status": "at_not_indexable",
+                            "robots_sha256": "old", "measured_on": "2026-11-18T10:00:00Z"}
+    assert ch["after"] == {"outcome": "indexable", "status": "at_compliant", "robots_sha256": "new",
+                           "measured_on": "2026-12-01T20:00:00Z"}
+    assert ch["cause"] == "robots.txt del gestore modificato il 29/11/2026"
+    # stessa misura di nuovo: nessun cambio, ma la storia si allunga e non si perde nulla
+    assert atmap.apply_remeasure(m, url, meas | {"ts": "2026-12-02T01:00:00Z"}, "tpn") == []
+    assert len(m["resources"][0]["history"]) == 2
+
+
+def test_remeasure_resumable(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(atmap, "WORK", tmp_path)
+    c = atmap.db("r")
+    url = "https://trasparenza-pa.net/?codcli=SC1"
+    old = ix.indexability(**K | {"robots_section": ROBOTS_DENY_ALL, "same_host": True})
+    docs = {"e1": [_pvl_res(url, old), _pvl_res("https://trasparenza-pa.net/error.html", old)],
+            "e2": [_pvl_res(url, old)], "e3": [_pvl_res("https://altro.it/at", old) | {"host": "altro.it"}]}
+    for eid, res in docs.items():
+        c.execute("INSERT INTO maps VALUES(?,?,?)", (eid, "", json.dumps({"entity_id": eid, "resources": res})))
+    c.commit()
+    fetched = []
+
+    def fake_curl(u, ua, **kw):
+        fetched.append(u)
+        if u.endswith("/robots.txt"):
+            return {"status": 200, "_html": ROBOTS_OPEN, "intest": {"content-type": "text/plain",
+                                                                   "last-modified": "Sun, 29 Nov 2026 14:29:00 GMT"}}
+        return {"status": 200, "codice_curl": 0, "finale": u, "titolo": "AT", "firme": [], "noindex": []}
+    monkeypatch.setattr(atmap.checks, "curl", fake_curl)
+    monkeypatch.setattr(atmap, "Pacer", lambda: (lambda host: __import__("contextlib").nullcontext()))
+    args = ["remeasure", "--run", "r", "--host-re", r"(^|\.)trasparenza-pa\.net\.?$", "--label", "t"]
+    assert atmap.main(args) == 0
+    assert fetched == [url, "https://trasparenza-pa.net/robots.txt"]  # error.html escluso, URL misurato una volta
+    lines = [json.loads(x) for x in (tmp_path / "changes-2026-12.jsonl").read_text().splitlines()]
+    assert sorted(x["entity_id"] for x in lines) == ["e1", "e2"]
+    done = dict(c.execute("SELECT url, outcome FROM remeasure_done"))
+    assert done["https://trasparenza-pa.net/error.html"] == "excluded_error_page"
+    e3 = json.loads(c.execute("SELECT data FROM maps WHERE entity_id='e3'").fetchone()[0])
+    assert "history" not in e3["resources"][0]
+    assert (tmp_path / "r.before-remeasure-t.sqlite").exists()
+    # ripartenza: niente da rifare, il file dei cambi resta identico
+    fetched.clear()
+    assert atmap.main(args) == 0
+    assert fetched == [] and len((tmp_path / "changes-2026-12.jsonl").read_text().splitlines()) == 2

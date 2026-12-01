@@ -30,6 +30,13 @@ job cross-pvl-2026-11 lavoro/at-map/cross-pvl.lock lavoro/at-map/cross-pvl-2026-
     .venv/bin/python -m visibilita_pa.products.at.map cross-pvl --run cross-pvl-2026-11 \
     --pairs lavoro/at-map/pvl-pairs-2026-11.csv
 
+# re-measure of the trasparenza-pa.net sections after the platform's robots.txt change of 29/11/2026
+# (server only, no tunnel, any hour; resumable on remeasure_done, changes in lavoro/at-map/changes-2026-12.jsonl)
+job at-map-remeasure-tpn lavoro/at-map/remeasure.lock \
+    lavoro/at-map/remeasure-tpn-robots-2026-11-29.finished log/at-map-remeasure.log \
+    .venv/bin/python -m visibilita_pa.products.at.map remeasure --run cross-pvl-2026-11 \
+    --host-re '(^|\.)trasparenza-pa\.net\.?$' --label tpn-robots-2026-11-29
+
 # residential retry: without the tunnel every error would be recorded as final, so it waits for the tunnel
 night && tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/retry-errors-2026-11.finished log/indicepa-expand-confirm.log \
