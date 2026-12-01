@@ -1,7 +1,7 @@
 # indicepa-expand — enti che dovrebbero stare in IndicePA
 
 Stazioni appaltanti presenti nel registro ANAC (dati L. 190/2012) ma assenti da IndicePA. Per ciascuna il dataset
-dice se, secondo il criterio del metodo `indicepa-expand-extension-0.3`, dovrebbe essere iscritta in IndicePA e
+dice se, secondo il criterio del metodo `indicepa-expand-extension-0.4`, dovrebbe essere iscritta in IndicePA e
 perché, oppure perché no. Pagina pubblica con elenco ricercabile:
 https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/
 
@@ -55,6 +55,11 @@ speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissa
 
 ### Versioni
 
+- `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo (Guardia
+  costiera, Vigili del fuoco); Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa; le loro unità
+  escono con il motivo `office_of_autonomous_entity` («articolazione di un ente autonomo»); gli uffici con sito e
+  sezione AT propri sono enti autonomi. Effetto: inclusi 2.790 → 2.747, non inclusi 4.142 → 4.185
+  (`office_of_ipa_entity` 1.729, `office_of_autonomous_entity` 421).
 - `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): enti autonomi collegati classificati come ogni
   altro ente; colonne `autonomy`, `autonomy_basis`. Effetto: inclusi 2.677 → 2.790, non inclusi 4.255 → 4.142
   (`office_of_ipa_entity` 2.231 → 2.094); 137 enti autonomi tornano alla classificazione normale, 113 inclusi.

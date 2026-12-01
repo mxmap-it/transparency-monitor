@@ -2,32 +2,32 @@
  "schema": "transparency-monitor.run-manifest/0.1",
  "run_id": "indicepa-expand-extension-2026-11",
  "generated": "2026-11-26T13:49:38Z",
- "method_version": "indicepa-expand-extension-0.3",
+ "method_version": "indicepa-expand-extension-0.4",
  "code": {
   "repo": "mxmap-it/transparency-monitor",
-  "commit": "4024e24",
+  "commit": "480910d",
   "note": "tools/indicepa_expand/export_extension.py"
  },
  "entities": 6932,
  "files": {
   "extension.csv": {
-   "rows": 2790,
-   "sha256": "50f3da4c8f8192effb7e247647bd597138c063a622b1d233f8a96be3ecd23a7d",
-   "bytes": 1363074
+   "rows": 2747,
+   "sha256": "5c11a22235d01e9c0c2cc6f5a316f021639b9b25defbb9c2d154c9d288dc71f4",
+   "bytes": 1326622
   },
   "not-included.csv": {
-   "rows": 4142,
-   "sha256": "697aba5d2e2ed42453f220ee90eae88ed1d90cee8ea65f1afcc0e5a17a31011c",
-   "bytes": 1520976
+   "rows": 4185,
+   "sha256": "c2b263c16ca42984fa240fbc8b31ac90891bc6df07038a37c01b34190d2d6c52",
+   "bytes": 1574618
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "4670915594cb5e3316666c0f6d9f38eae00a98c3a80ce74d3a009093377a91aa",
-   "bytes": 6332441
+   "sha256": "cf40d578e4ffc608c098599846eed48d68496b3a3b71c8f2e01711ed6c94937b",
+   "bytes": 6351127
   },
   "README.md": {
-   "sha256": "5ebd2e7ca64b595cc2850f8368ebe0e9936f6e6d0f0b0a00a0c435a417d134ce",
-   "bytes": 4829
+   "sha256": "92d2488428553c137730b32c3f18ec2496abd065da1e8bcb2635cb903391098c",
+   "bytes": 5240
   }
  },
  "immutable": true,
@@ -41,11 +41,11 @@
    },
    {
     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite",
-    "sha256": "a0f222583dc9b7349c3cf401bec76537b8e5237841519530701276e40ef0f5b4"
+    "sha256": "cb68b1c922f58f65be75b3ebac91dc60e03027c8d4b8dd379c5467ab61d6c272"
    },
    {
     "path": "lavoro/ipa/office-map-2026-12-01.csv",
-    "sha256": "2688da41f8ef254b8cfc84fac1de9eed53b652ab32996ab0c6144169ef1cd41f"
+    "sha256": "d21d12337651b78ba3e2297fed7d08bf1a025b8ace92b5fe920624159739b80c"
    }
   ],
   "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
@@ -53,48 +53,53 @@
  "summary": {
   "entities_in_db": 6933,
   "organisations": 6932,
-  "included": 2790,
-  "not_included": 4142,
+  "included": 2747,
+  "not_included": 4185,
   "natural_persons_excluded": 1,
   "names_withheld": 1,
   "included_by_reason": {
    "public_control_mef": 770,
-   "public_administration_category": 1933,
-   "public_economic_entity_category": 87
+   "public_administration_category": 1892,
+   "public_economic_entity_category": 85
   },
   "not_included_by_reason": {
-   "office_of_ipa_entity": 2094,
+   "office_of_ipa_entity": 1729,
+   "office_of_autonomous_entity": 421,
    "listed_company": 5,
    "minority_stake": 85,
-   "no_public_control_evidence": 951,
-   "undetermined_category": 858,
+   "no_public_control_evidence": 936,
+   "undetermined_category": 860,
    "ceased": 146,
    "already_in_ipa": 3
   },
   "included_by_confidence": {
    "confirmed": 405,
    "measured": 365,
-   "candidate": 2020,
+   "candidate": 1977,
    "unknown": 0
   },
   "offices_by_parent": {
-   "Ministero della Giustizia": 954,
-   "Ministero della Difesa": 381,
-   "Ministero della Cultura": 234,
+   "Ministero della Giustizia": 953,
+   "Ministero della Cultura": 226,
+   "Esercito Italiano (Stato Maggiore dell'Esercito - Ufficio Generale del Centro di Responsabilità Amministrativa)": 206,
    "Ministero dell'Interno": 111,
-   "Ministero delle infrastrutture e dei trasporti": 77,
+   "Ministero delle infrastrutture e dei trasporti": 76,
+   "Aeronautica Militare (Ufficio Generale del Centro di Responsabilità Amministrativa)": 72,
    "Ministero dell'Interno - Dipartimento della Pubblica Sicurezza - Polizia di Stato": 69,
+   "Comando generale del Corpo delle capitanerie di porto - Guardia costiera": 59,
+   "Marina Militare (Ufficio Generale del Centro di Responsabilità Amministrativa - MARIUGCRA)": 58,
+   "Ministero della Difesa": 42,
    "Arma dei Carabinieri": 39,
-   "Ministero dell'istruzione e del merito": 38,
    "Guardia di Finanza": 29,
    "Uffici Amministrativi del Consiglio di Stato e dei Tribunali Amministrativi Regionali 'non abilitato a ricevere atti giurisdizionali e ricorsi straordinari al Presidente della Repubblica'": 28,
+   "Dipartimento dei Vigili del fuoco, del soccorso pubblico e della difesa civile - Corpo nazionale dei vigili del fuoco": 26,
+   "Ministero dell'istruzione e del merito": 26,
    "Avvocatura dello Stato": 25,
    "Ministero della Salute": 20,
-   "Ministero dell'Economia e delle Finanze": 18,
+   "Ministero dell'Economia e delle Finanze": 17,
    "Ministero dell'agricoltura, della sovranità alimentare e delle foreste": 8,
    "Regione Liguria": 4,
    "CONVITTO NAZIONALE - 'CICOGNINI'": 3,
-   "Presidenza del Consiglio dei Ministri": 3,
    "Convitto Nazionale M. Pagano - Campobasso": 2,
    "CONVITTO NAZIONALE - 'A.DI SAVOIA,DUCA D'AOSTA'": 1,
    "CONVITTO NAZIONALE - 'G. LEOPARDI' MACERATA": 1,
@@ -149,16 +154,15 @@
    "Regione Emilia-Romagna": 1
   },
   "autonomous_by_reason": {
-   "no_public_control_evidence": 19,
-   "public_administration_category": 110,
+   "no_public_control_evidence": 4,
+   "public_administration_category": 69,
    "public_control_mef": 1,
-   "public_economic_entity_category": 2,
-   "undetermined_category": 5
+   "undetermined_category": 7
   },
-  "autonomous_included": 113,
+  "autonomous_included": 70,
   "included_in_liquidation": 77,
-  "included_with_website": 665,
-  "included_with_at_section": 400,
+  "included_with_website": 649,
+  "included_with_at_section": 382,
   "control_validation": {
    "confirmed": 409,
    "error": 89,
