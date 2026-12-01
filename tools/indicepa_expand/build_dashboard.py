@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
+from build_public_page import category_label  # noqa: E402
 FIELDS = ["name", "website", "at_url", "pvl_host", "address", "pec", "email",
           "mail_system", "obligation_class"]
 LABEL = {"name": "nome", "website": "sito web", "at_url": "sezione AT", "pvl_host": "host PVL",
@@ -81,7 +83,8 @@ def main(argv=None):
             "SUM(EXISTS(SELECT 1 FROM facts f WHERE f.cf=e.cf AND f.field='website' "
             "AND f.confidence IN ('measured','confirmed'))) conf_site "
             f"FROM entities e GROUP BY g ORDER BY n DESC LIMIT 25").fetchall()
-        return "".join(f"<tr><td>{esc(g)}</td><td class=num>{n}</td><td class=num>{cs or 0}</td>"
+        label = category_label if col == "category" else (lambda x: x)
+        return "".join(f"<tr><td>{esc(label(g))}</td><td class=num>{n}</td><td class=num>{cs or 0}</td>"
                        f"<td class=num>{100*(cs or 0)/n:.0f}%</td></tr>" for g, n, cs in rows)
 
     status_rows = "".join(
@@ -116,20 +119,21 @@ def main(argv=None):
 <title>indicepa-expand</title><style>{CSS}</style></head><body><main>
 <h1>indicepa-expand</h1>
 <p class=muted>Ricostruzione dei dati degli enti fuori IndicePA (decisione perimetro-2026-11-11 p.1).
-Vista interna; verso l'esterno contano solo i fatti <b>confirmed</b>.</p>
+Vista interna di lavoro; verso l'esterno contano solo i fatti <b>confermati</b>. Pagina pubblica:
+<a href="../public/indicepa-expand/index.html">enti che dovrebbero stare in IndicePA</a>.</p>
 <div class=cards>
 <div class=card><div class=n>{tot}</div><div class=l>enti fuori IPA censiti</div></div>
 <div class=card><div class=n>{q_cand}</div><div class=l>siti candidati da confermare</div></div>
-<div class=card><div class=n>{checked}</div><div class=l>siti già verificati dal crawl</div></div>
-<div class=card><div class=n>{q_nosite}</div><div class=l>verificati senza riscontro (coda LLM+motori)</div></div>
+<div class=card><div class=n>{checked}</div><div class=l>enti con sito controllato dal crawl</div></div>
+<div class=card><div class=n>{q_nosite}</div><div class=l>di questi, senza riscontro (coda LLM+motori)</div></div>
 <div class=card><div class=n>{nolog}</div><div class=l>variazioni a log</div></div>
 </div>
 <h2>Copertura per campo</h2>
 <table><tr><th>campo</th><th class=num>enti con dato</th><th class=num>%</th><th>confidenza</th>
-<th class=num>confirmed</th><th class=num>measured</th><th class=num>candidate</th></tr>{''.join(cov_rows)}</table>
+<th class=num>confermato</th><th class=num>misurato</th><th class=num>candidato</th></tr>{''.join(cov_rows)}</table>
 <h2>Classe (riconciliazione IPA)</h2><table><tr><th>classe</th><th class=num>enti</th></tr>{status_rows}</table>
-<h2>Per categoria</h2><table><tr><th>categoria</th><th class=num>enti</th><th class=num>sito ≥measured</th><th class=num>%</th></tr>{group_table('category')}</table>
-<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>sito ≥measured</th><th class=num>%</th></tr>{group_table('region')}</table>
+<h2>Per categoria</h2><table><tr><th>categoria</th><th class=num>enti</th><th class=num>sito ≥ misurato</th><th class=num>%</th></tr>{group_table('category')}</table>
+<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>sito ≥ misurato</th><th class=num>%</th></tr>{group_table('region')}</table>
 <h2>Snapshot</h2><table><tr><th>ts</th><th>fonte</th><th class=num>enti nuovi</th><th class=num>fatti nuovi</th><th>nota</th></tr>{snaps}</table>
 <h2>Ultime variazioni</h2><table><tr><th>ts</th><th>CF</th><th>campo</th><th>valore</th><th>fonte · azione</th></tr>{logrows}</table>
 <footer>generato {gen} · db {esc(Path(a.db).name)} · tools/indicepa_expand/</footer>

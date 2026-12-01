@@ -17,7 +17,9 @@ con gli stessi obblighi restano nel perimetro) — più ogni altro campo ricostr
 |---|---|---|
 | database | `lavoro/indicepa-expand/expand.sqlite` (server) | tabelle `entities`, `facts` (campo→valore multi-fonte con livello di confidenza e timestamp), `log` (variazioni), `snapshots` (import datati) |
 | importer | `tools/indicepa_expand/build_db.py` | idempotente: ogni esecuzione è uno snapshot, le differenze finiscono nel log |
-| dashboard | `tools/indicepa_expand/build_dashboard.py` → `build/indicepa-expand/index.html` | copertura per campo, grafici, log variazioni, coda discovery |
+| dashboard interna | `tools/indicepa_expand/build_dashboard.py` → `build/indicepa-expand/index.html` | copertura per campo, grafici, log variazioni, coda discovery |
+| estensione di IndicePA | `tools/indicepa_expand/export_extension.py` → `lavoro/release/2026-11/runs/indicepa-expand-extension-2026-11/` | chi dovrebbe stare in IPA e perché (metodo `indicepa-expand-extension-0.1`, METODO.md): CSV, JSON, manifest con sha256 e comando; riproducibile |
+| pagina pubblica | `tools/indicepa_expand/build_public_page.py` → `build/public/indicepa-expand/` | obiettivo, metodo, norme, elenco ricercabile, download; rigenerata dall'hub (`tools/build_hub.py`) |
 | conferma siti | `tools/indicepa_expand/confirm_sites.py` | crawl veloce dei siti candidati (≥5 s per host, resumabile): cerca CF/denominazione nella pagina |
 | discovery LLM+motori | sedute browser loggate (regola «con calma») | ogni sito proposto entra come `candidate` con fonte `llm:<nome>` o `search:<motore>` |
 

@@ -1,0 +1,419 @@
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.1).
+
+Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
+secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
+no. Le persone fisiche non entrano nei file (solo il conteggio). Basi normative: diagnosi/indicepa-expand/
+OBLIGATION-CLASS-2026-11.md; quelle che il repository non documenta sono marcate «da verificare».
+
+    .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--out DIR]
+
+Scrive in `lavoro/release/2026-11/runs/indicepa-expand-extension-2026-11/`:
+  extension.csv       enti inclusi (dovrebbero stare in IndicePA)
+  not-included.csv    organizzazioni non incluse, con il motivo
+  extension.json      entrambi gli elenchi, conteggi, basi normative, etichette italiane dei codici
+  README.md           descrizione per il repo dati
+  manifest.json       run-manifest/0.1 + sha256 dei file e degli ingressi + comando di generazione
+
+Deterministico: nessuna data «di oggi» nei file di dati; con gli stessi ingressi gli sha256 non cambiano.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import importlib.util
+import io
+import json
+import re
+import sqlite3
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from visibilita_pa.products.at.rules import ALBO, resource_rule  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("export_runs", ROOT / "tools" / "release" / "export_runs.py")
+_er = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_er)
+Redactor, is_personal_cf, CODE_REPO = _er.Redactor, _er.is_personal_cf, _er.CODE_REPO
+
+METHOD_VERSION = "indicepa-expand-extension-0.1"
+RUN_ID = "indicepa-expand-extension-2026-11"
+COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
+DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
+DEFAULT_DB = ROOT / "lavoro" / "indicepa-expand" / "expand.sqlite"
+DEFAULT_AT_DB = ROOT / "lavoro" / "at-map" / "cross-pvl-2026-11.sqlite"
+DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-11" / "runs" / RUN_ID
+
+# --- criterio ------------------------------------------------------------------------------------------------
+# Categorie (anagrafe tributaria, dal registro ANAC; ripiego sulla natura AUSA) che OBLIGATION-CLASS §1 punto 3
+# indica come amministrazioni dell'art. 1 c.2 d.lgs. 165/2001 «in larga parte»: inferenza, quindi `candidate`.
+PA_CATEGORIES = {
+    "ENTI PUBBLICI NON ECONOMICI", "AMMINISTRAZIONI PUBBLICHE", "COMUNE", "UNIONE DI COMUNI",
+    "ISTITUTO E SCUOLA PUBBLICA DI OGNI ORDINE E GRADO", "ENTI OSPEDALIERI",
+}
+EPE_CATEGORIES = {"ENTI PUBBLICI ECONOMICI"}
+# soggetti di diritto privato: senza il censimento MEF non c'è prova di controllo pubblico
+PRIVATE_LAW = re.compile(
+    r"^(SOCIET|ASSOCIAZ|FONDAZ|ALTRE SOCIETA' COOPERAT|CONDOMIN|OPERE PIE|ORGANIZZAZIONI|ALTRE ORGANIZZAZIONI|"
+    r"CASSE MUTUE|CONSORZI CON|CONSORZI SENZA)")
+TUEL_MARK = "D.LGS 18 AGOSTO 2000"   # «S.p.A., aziende speciali e consorzi» del TUEL: natura mista, non decidibile
+COMPANY = re.compile(r"^SOCIET")
+# persone fisiche: CF di 16 caratteri, oppure natura «imprese individuali» (partita IVA di 11 cifre di una persona)
+INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
+# denominazioni controllate a mano che potrebbero essere un nome di persona: la riga resta, il nome no
+WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
+
+INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
+EXCLUDED_REASONS = ("listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
+                    "ceased", "already_in_ipa")
+
+# basi normative: testo dei riferimenti come in OBLIGATION-CLASS-2026-11.md; «da verificare» se il repo non le dà
+TRANSPARENCY_BASIS = {
+    "public_control_mef": "d.lgs. 33/2013 art. 2-bis c.2 lett. b (società in controllo pubblico, TUSP art. 2 "
+                          "lett. b e m); del. ANAC 1134/2017",
+    "public_administration_category": "d.lgs. 33/2013 art. 2-bis c.1 (amministrazioni dell'art. 1 c.2 "
+                                      "d.lgs. 165/2001)",
+    "public_economic_entity_category": "d.lgs. 33/2013 art. 2-bis c.2 lett. a (enti pubblici economici)",
+    "listed_company": "d.lgs. 33/2013 art. 2-bis c.2 lett. b: le società quotate sono escluse",
+    "minority_stake": "d.lgs. 33/2013 art. 2-bis c.3: obblighi limitati all'attività di pubblico interesse",
+    "no_public_control_evidence": "non determinabile: art. 2-bis c.2 lett. c o c.3 d.lgs. 33/2013 da verificare",
+    "undetermined_category": "non determinabile con le fonti attuali",
+    "ceased": "",
+    "already_in_ipa": "",
+}
+IPA_BASIS = {
+    "public_administration_category": "d.lgs. 82/2005 (CAD) art. 6-ter e art. 2 c.2 lett. a: iscrizione "
+                                      "obbligatoria",
+    "public_control_company": "d.lgs. 82/2005 (CAD) art. 6-ter e art. 2 c.2 lett. c (società a controllo "
+                              "pubblico, escluse le quotate)",
+    "to_verify": "da verificare",
+}
+
+LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno qui, non nei dati)
+    "reason": {
+        "public_control_mef": "Controllo pubblico (censimento MEF 2023)",
+        "public_administration_category": "Amministrazione pubblica: nessuna esenzione",
+        "public_economic_entity_category": "Ente pubblico economico",
+        "listed_company": "Società quotata",
+        "minority_stake": "Partecipazione pubblica di minoranza",
+        "no_public_control_evidence": "Diritto privato, nessuna prova di controllo pubblico",
+        "undetermined_category": "Natura giuridica non determinabile",
+        "ceased": "Cessato",
+        "already_in_ipa": "Già in IndicePA",
+    },
+    "confidence": {"confirmed": "confermato", "measured": "misurato", "candidate": "candidato",
+                   "unknown": "ignoto"},
+    "at_source": {"at_map": "mappa AT (link PVL)", "beta_probe": "sonda della beta"},
+}
+
+SITE_CHECK_SOURCES = ("confirm_crawl_residential2", "confirm_crawl_residential", "confirm_crawl")
+CONF_RANK = {"confirmed": 0, "measured": 1, "candidate": 2}
+ADDR_RE = re.compile(r",\s*(\d{5}),\s*(.+?)\s*\(([^()]*)\)\s*$")
+
+COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province", "included", "reason",
+           "other_reasons", "confidence", "transparency_basis", "ipa_basis", "legal_status", "in_liquidation",
+           "mef_public_share", "mef_control_type", "control_check", "website", "website_confidence",
+           "website_check", "at_section_url", "at_section_source", "at_section_confidence", "ausa_code"]
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def ro(p: Path) -> sqlite3.Connection:
+    return sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+
+
+def load_facts(con) -> dict[str, dict[str, list[tuple[str, str, str]]]]:
+    facts: dict[str, dict[str, list]] = {}
+    for cf, field, value, source, conf in con.execute(
+            "SELECT cf, field, value, source, confidence FROM facts ORDER BY cf, field, source, value"):
+        facts.setdefault(cf, {}).setdefault(field, []).append((value or "", source, conf))
+    return facts
+
+
+def at_sections(at_db: Path | None, cfs: set[str]) -> dict[str, str]:
+    """cf -> URL della sezione AT trovata dalla mappa (risorse at_section valide, prima la primaria)."""
+    out: dict[str, str] = {}
+    if not at_db or not Path(at_db).exists():
+        return out
+    con = ro(Path(at_db))
+    for eid, data in con.execute("SELECT entity_id, data FROM maps ORDER BY entity_id"):
+        if eid not in cfs:
+            continue
+        res = [r for r in json.loads(data).get("resources", []) if r.get("kind") == "at_section"
+               and resource_rule(r.get("url", "")) is None]
+        res.sort(key=lambda r: (r.get("role") != "primary", r.get("accessibility") != "ok_reachable",
+                                r.get("url", "")))
+        if res:
+            out[eid] = res[0]["url"]
+    con.close()
+    return out
+
+
+def best(vals: list[tuple[str, str, str]]) -> tuple[str, str]:
+    if not vals:
+        return "", ""
+    v = sorted(vals, key=lambda x: (CONF_RANK.get(x[2], 9), x[0]))[0]
+    return v[0], v[2]
+
+
+def first(f: dict, field: str) -> str:
+    vals = f.get(field) or []
+    return vals[0][0] if vals else ""
+
+
+def classify(category: str, f: dict, reconcile: str) -> tuple[bool, str, list[str], str]:
+    """(incluso, motivo principale, altri motivi, confidenza) per un'organizzazione."""
+    obl = f.get("obligation_class") or []
+    obl_value, obl_conf = (obl[0][0], obl[0][2]) if obl else ("", "")
+    ausa_stato = first(f, "ausa_stato")
+    mef_stato = first(f, "mef_stato")
+    if reconcile == "in_ipa":
+        return False, "already_in_ipa", [], "measured"
+    if ausa_stato == "CESSATO" or "essat" in mef_stato:
+        return False, "ceased", [], "measured"
+    reasons = []
+    if obl_value == "controllo_pubblico":
+        reasons.append(("public_control_mef", obl_conf))
+    if category in PA_CATEGORIES:
+        reasons.append(("public_administration_category", "candidate"))
+    if category in EPE_CATEGORIES:
+        reasons.append(("public_economic_entity_category", "candidate"))
+    if reasons:
+        reasons.sort(key=lambda r: CONF_RANK.get(r[1], 9))
+        return True, reasons[0][0], [r[0] for r in reasons[1:]], reasons[0][1]
+    if obl_value == "quotata":
+        return False, "listed_company", [], obl_conf
+    if obl_value == "partecipata_minoritaria":
+        return False, "minority_stake", [], obl_conf
+    if category and TUEL_MARK not in category and PRIVATE_LAW.match(category):
+        return False, "no_public_control_evidence", [], "unknown"
+    return False, "undetermined_category", [], "unknown"
+
+
+def ipa_basis(reason: str, category: str) -> str:
+    if reason == "public_administration_category":
+        return IPA_BASIS["public_administration_category"]
+    if reason == "public_control_mef":
+        return IPA_BASIS["public_control_company" if COMPANY.match(category) else "to_verify"]
+    if reason == "public_economic_entity_category":
+        return IPA_BASIS["to_verify"]
+    return ""
+
+
+def build_rows(db: Path, at_db: Path | None) -> tuple[list[dict], dict]:
+    con = ro(db)
+    facts = load_facts(con)
+    ents = con.execute("SELECT cf, name, category, region FROM entities ORDER BY cf").fetchall()
+    gen = con.execute("SELECT max(ts) FROM (SELECT max(last_seen) ts FROM facts UNION ALL "
+                      "SELECT max(ts) FROM log)").fetchone()[0]
+    con.close()
+    at = at_sections(at_db, {e[0] for e in ents})
+    rows, skipped = [], Counter()
+    for cf, name, category, region in ents:
+        f = facts.get(cf, {})
+        category = (category or "").strip() or first(f, "ausa_natura").strip()
+        if is_personal_cf(cf) or INDIVIDUAL.search(category):
+            skipped["natural_person"] += 1
+            continue
+        if cf in WITHHELD_NAMES:
+            name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
+        reconcile = first(f, "reconcile_class")
+        included, reason, others, conf = classify(category, f, reconcile)
+        addr = ADDR_RE.search(first(f, "address"))
+        site, site_conf = best(f.get("website") or [])
+        checks = {s: v for v, s, _ in f.get("site_check") or []}
+        check = next((checks[s] for s in SITE_CHECK_SOURCES if s in checks), "")
+        ctrl = first(f, "control_check")
+        mef_stato = first(f, "mef_stato")
+        if cf in at:
+            at_url, at_src, at_conf = at[cf], "at_map", "measured"
+        else:
+            at_url, at_conf = best(f.get("at_url") or [])
+            at_src = "beta_probe" if at_url else ""
+        rows.append({
+            "cf": cf, "name": "" if cf in WITHHELD_NAMES else (name or first(f, "name")), "category_source": category, "region": region or "",
+            "municipality": addr.group(2).title() if addr else "", "province": addr.group(3).title() if addr else "",
+            "included": included, "reason": reason, "other_reasons": ";".join(others), "confidence": conf,
+            "transparency_basis": TRANSPARENCY_BASIS[reason], "ipa_basis": ipa_basis(reason, category),
+            "legal_status": mef_stato or first(f, "ausa_stato"),
+            "in_liquidation": bool(re.search(r"liquidazione|concorsual", mef_stato, re.I)),
+            "mef_public_share": first(f, "mef_quota_pubblica"), "mef_control_type": first(f, "mef_tipo_controllo"),
+            "control_check": ctrl.split(" @")[0].split(" ")[0] if ctrl else "",
+            "website": site, "website_confidence": site_conf, "website_check": check.split(" @")[0],
+            "at_section_url": at_url or "", "at_section_source": at_src,
+            "at_section_confidence": at_conf if at_url else "", "ausa_code": first(f, "ausa_code"),
+        })
+    meta = {"generated": gen, "entities_in_db": len(ents), "skipped": dict(skipped)}
+    return rows, meta
+
+
+# --- scrittura ------------------------------------------------------------------------------------------------
+
+def _cell(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return "" if v is None else str(v)
+
+
+def write_csv(p: Path, rows: list[dict], red: Redactor):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(COLUMNS)
+    for r in rows:
+        w.writerow([red.text(_cell(r[c])) for c in COLUMNS])
+    p.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def git(*args) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def summary(rows: list[dict], meta: dict) -> dict:
+    inc = Counter(r["reason"] for r in rows if r["included"])
+    exc = Counter(r["reason"] for r in rows if not r["included"])
+    conf = Counter(r["confidence"] for r in rows if r["included"])
+    return {
+        "entities_in_db": meta["entities_in_db"],
+        "organisations": len(rows),
+        "included": sum(inc.values()),
+        "not_included": sum(exc.values()),
+        "natural_persons_excluded": meta["skipped"].get("natural_person", 0),
+        "names_withheld": meta["skipped"].get("name_withheld", 0),
+        "included_by_reason": {k: inc.get(k, 0) for k in INCLUDED_REASONS},
+        "not_included_by_reason": {k: exc.get(k, 0) for k in EXCLUDED_REASONS},
+        "included_by_confidence": {k: conf.get(k, 0) for k in ("confirmed", "measured", "candidate", "unknown")},
+        "included_in_liquidation": sum(1 for r in rows if r["included"] and r["in_liquidation"]),
+        "included_with_website": sum(1 for r in rows if r["included"] and r["website_confidence"] in
+                                     ("measured", "confirmed")),
+        "included_with_at_section": sum(1 for r in rows if r["included"] and r["at_section_source"] == "at_map"),
+        # seconda validazione del controllo pubblico (validate_control.py), su tutti i controllo_pubblico MEF
+        "control_validation": dict(sorted(Counter(r["control_check"] for r in rows if r["control_check"]).items())),
+    }
+
+
+def readme(m: dict) -> str:
+    s = m["summary"]
+    f = m["files"]
+    lines = [
+        "# indicepa-expand — enti che dovrebbero stare in IndicePA (novembre 2026)", "",
+        "Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in "
+        "IndicePA, e che secondo il criterio del metodo `" + METHOD_VERSION + "` dovrebbero esserci, con il "
+        "motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. "
+        "Le persone fisiche sono escluse.", "",
+        f"- **run_id**: `{m['run_id']}`",
+        f"- **Metodo**: `{m['method_version']}` (METODO.md del repo del codice, sezione «Estensione di "
+        f"IndicePA»; commit `{m['code']['commit']}`)",
+        f"- **Dati aggiornati al**: {m['generated']}",
+        "- **Licenza**: CC BY 4.0 — citare «Transparency Monitor»",
+        "- **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); "
+        "non è un accertamento.", "",
+        "## Conteggi", "",
+        f"- codici fiscali in indicepa-expand: {s['entities_in_db']}; organizzazioni esaminate: "
+        f"{s['organisations']} (persone fisiche escluse: {s['natural_persons_excluded']})",
+        f"- **incluse: {s['included']}**"]
+    lines += [f"  - `{k}`: {v}" for k, v in s["included_by_reason"].items()]
+    lines += [f"- non incluse: {s['not_included']}"]
+    lines += [f"  - `{k}`: {v}" for k, v in s["not_included_by_reason"].items()]
+    lines += ["", "## File", "", "| file | righe | sha256 |", "|---|---:|---|"]
+    for name, e in f.items():
+        lines.append(f"| `{name}` | {e.get('rows', '')} | `{e['sha256']}` |")
+    lines += ["", "## Colonne principali", "",
+              "- `included`: `true` se l'ente dovrebbe stare in IndicePA",
+              "- `reason`: motivo principale (" + ", ".join(f"`{k}`" for k in INCLUDED_REASONS + EXCLUDED_REASONS)
+              + "); `other_reasons`: altri motivi di inclusione",
+              "- `confidence`: `confirmed` (confermato) | `measured` (misurato) | `candidate` (candidato) | "
+              "`unknown` (ignoto)",
+              "- `transparency_basis`, `ipa_basis`: riferimenti normativi; «da verificare» dove il metodo non li "
+              "documenta",
+              "- `category_source`: categoria giuridica come nel registro ANAC (ripiego: natura AUSA)",
+              "- `website`, `website_confidence`, `website_check`: sito ricostruito e verifica del crawl",
+              "- `at_section_url`, `at_section_source`: sezione «Amministrazione trasparente» (`at_map` = trovata "
+              "dai link PVL; `beta_probe` = candidata della beta)",
+              "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
+              "## Come rigenerare", "",
+              "Nel repo del codice (`" + CODE_REPO + "`), al commit indicato sopra, con i due database di "
+              "ingresso elencati in `manifest.json` (`generation.inputs`, con sha256):", "",
+              "```", m["generation"]["command"], "```", "",
+              "Con gli stessi ingressi gli sha256 dei file sono identici (nessuna data di esecuzione nei dati).",
+              ""]
+    return "\n".join(lines)
+
+
+def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT) -> dict:
+    rows, meta = build_rows(db, at_db)
+    out.mkdir(parents=True, exist_ok=True)
+    red = Redactor()
+    inc = [r for r in rows if r["included"]]
+    exc = [r for r in rows if not r["included"]]
+    write_csv(out / "extension.csv", inc, red)
+    write_csv(out / "not-included.csv", exc, red)
+    s = summary(rows, meta)
+    body = {"run_id": RUN_ID, "method_version": METHOD_VERSION, "generated": meta["generated"],
+            "summary": s, "labels": LABELS, "transparency_basis": TRANSPARENCY_BASIS, "ipa_basis": IPA_BASIS,
+            "columns": COLUMNS,
+            "included": [{c: red.obj(r[c]) for c in COLUMNS} for r in inc],
+            "not_included": [{c: red.obj(r[c]) for c in COLUMNS} for r in exc]}
+    (out / "extension.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n",
+                                        encoding="utf-8")
+    files = {"extension.csv": {"rows": len(inc)}, "not-included.csv": {"rows": len(exc)},
+             "extension.json": {"rows": len(rows)}}
+    for name, e in files.items():
+        p = out / name
+        e.update(sha256=sha256_file(p), bytes=p.stat().st_size)
+    inputs = [{"path": str(Path(db).resolve().relative_to(ROOT)) if Path(db).resolve().is_relative_to(ROOT)
+               else Path(db).name, "sha256": sha256_file(Path(db))}]
+    if at_db and Path(at_db).exists():
+        inputs.append({"path": str(Path(at_db).resolve().relative_to(ROOT))
+                       if Path(at_db).resolve().is_relative_to(ROOT) else Path(at_db).name,
+                       "sha256": sha256_file(Path(at_db))})
+    m = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": RUN_ID, "generated": meta["generated"],
+         "method_version": METHOD_VERSION,
+         "code": {"repo": CODE_REPO, "commit": git("rev-parse", "--short", "HEAD") or "unknown",
+                  "note": "tools/indicepa_expand/export_extension.py"},
+         "entities": len(rows), "files": files, "immutable": True, "license": "CC BY 4.0",
+         "generation": {"command": COMMAND, "inputs": inputs,
+                        "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"},
+         "summary": s,
+         "personal_data": {"natural_persons_excluded": s["natural_persons_excluded"],
+                           "redactions": red.take(),
+                           "policy": "solo organizzazioni; nessuna PEC, email o nome di persona; codici fiscali "
+                                     "di persone fisiche esclusi"},
+         "legal_note": "Classificazione proposta, in attesa della validazione giuridica (R2.5)."}
+    (out / "README.md").write_text(readme(m), encoding="utf-8")
+    m["files"]["README.md"] = {"sha256": sha256_file(out / "README.md"), "bytes": (out / "README.md").stat().st_size}
+    _er.contracts.validate(m, "run_manifest", "0.1")
+    (out / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return m
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--db", default=str(DEFAULT_DB))
+    ap.add_argument("--at-db", default=str(DEFAULT_AT_DB))
+    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    a = ap.parse_args(argv)
+    m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out))
+    s = m["summary"]
+    print(f"{RUN_ID}: {s['organisations']} organizzazioni, incluse {s['included']} {s['included_by_reason']}, "
+          f"non incluse {s['not_included']} {s['not_included_by_reason']}")
+    for name, e in m["files"].items():
+        print(f"  {name}  {e['sha256']}  {e['bytes']} byte")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

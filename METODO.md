@@ -319,6 +319,41 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
+## Estensione di IndicePA, versione indicepa-expand-extension-0.1 (1/12/2026, proposta)
+
+Risponde alla richiesta di Fabio (1/12): quali enti fuori IndicePA dovrebbero starci, e perché; oppure perché no.
+Codice: `tools/indicepa_expand/export_extension.py` (run `indicepa-expand-extension-2026-11`), pagina pubblica
+`tools/indicepa_expand/build_public_page.py` → `build/public/indicepa-expand/`. Base normativa:
+`diagnosi/indicepa-expand/OBLIGATION-CLASS-2026-11.md`. Classificazione **proposta**, in attesa della
+validazione giuridica (R2.5).
+
+- **Universo.** I CF di `expand.sqlite` (stazioni appaltanti ANAC L.190 assenti da IPA alla riconciliazione
+  dell'11/11). Le persone fisiche escono dai file: CF di 16 caratteri o natura «imprese individuali»; una
+  denominazione che può essere un nome di persona si toglie (elenco rivisto a mano nel codice).
+- **Categoria.** Quella del registro ANAC (anagrafe tributaria); se vuota, la natura AUSA.
+- **Regole, in ordine** (il primo motivo che vale decide; tra i motivi di inclusione vince la prova più solida e
+  gli altri restano in `other_reasons`):
+  1. già in IPA alla riconciliazione → non incluso `already_in_ipa`;
+  2. AUSA «CESSATO» o stato MEF cessato → non incluso `ceased`;
+  3. `obligation_class=controllo_pubblico` (MEF 2023, non quotata) → incluso `public_control_mef`, livello della
+     classe (`confirmed` con la seconda validazione sul sito, altrimenti `measured`);
+  4. categoria tra enti pubblici non economici, amministrazioni pubbliche, comune, unione di comuni, scuola
+     pubblica, ente ospedaliero → incluso `public_administration_category`, `candidate` (inferenza dalla
+     categoria: OBLIGATION-CLASS §1 punto 3, «in larga parte» art. 1 c.2 d.lgs. 165/2001);
+  5. categoria «enti pubblici economici» → incluso `public_economic_entity_category`, `candidate`;
+  6. MEF quotata → `listed_company`; MEF partecipata di minoranza → `minority_stake` (livello MEF);
+  7. categoria di diritto privato (società, associazioni, fondazioni, consorzi, cooperative…) senza dati MEF →
+     `no_public_control_evidence`, `unknown`; ogni altro caso → `undetermined_category`, `unknown`.
+- **In liquidazione** (stato MEF in liquidazione o procedura concorsuale): restano inclusi, con `in_liquidation`.
+- **Basi normative per riga:** `transparency_basis` e `ipa_basis`; dove il repository non documenta la base
+  dell'iscrizione in IPA (enti pubblici economici, enti non societari in controllo pubblico) il valore è
+  «da verificare».
+- **Sito e sezione AT:** sito al livello più alto disponibile; sezione AT dalla mappa dei link PVL
+  (`cross-pvl-2026-11`, risorse `at_section` che contano secondo `products/at/rules.py`, prima la primaria),
+  altrimenti l'URL candidato della sonda della beta.
+- **Riproducibilità:** nessuna data di esecuzione nei file; `generated` è l'ultima osservazione del DB; il
+  manifest riporta sha256 dei file e dei due database di ingresso e il comando.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
@@ -330,6 +365,7 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
 | at-map-0.2 | 2026-11-06 | ruolo delle sezioni (`primary` dal sito istituzionale, `secondary` altrove, tipizzate con `discovered_via`) e verdetto aggregato per ente: se anche una sola sezione viva non è indicizzabile dai motori c'è violazione (`violation_art9`); ogni sezione si valida individualmente (decisione di Fabio, 6/11 sera); pilota A5 eseguito sui 223 enti (diagnosi/at-map-pilot-2026-11) |
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 | residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio; 30/11: errori del proxy = guasto del tunnel, verdetto `invalid_url`, finestra notturna |
+| indicepa-expand-extension-0.1 | 2026-12-01 | estensione di IndicePA: per ogni ente fuori IPA motivo di inclusione (controllo pubblico MEF, categoria di PA, ente pubblico economico) o di esclusione (quotata, minoranza, nessuna prova di controllo, natura non determinabile, cessato, già in IPA), livello, basi normative; persone fisiche escluse; export riproducibile e pagina pubblica (proposta, richiesta di Fabio) |
 | at-map-0.2 (regole 1/12) | 2026-12-01 | perimetro del verdetto AT: errori e URL di ricerca fuori dalla mappa, albo pretorio registrato ma escluso dal verdetto (decisione di Fabio); comando `remeasure` con storia delle misure e registro dei cambi (rimisura trasparenza-pa.net dopo il robots.txt del 29/11) |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)

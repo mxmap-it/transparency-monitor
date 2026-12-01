@@ -42,8 +42,10 @@ DASHBOARDS = [
      "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
     ("residential-setup.html", "Tunnel residenziale: installazione",
      "Come installare il tunnel comune del server su un PC di casa (script in public/setup/casa/)"),
-    ("indicepa-expand/index.html", "indicepa-expand",
+    ("indicepa-expand/index.html", "indicepa-expand (interna)",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
+    ("public/indicepa-expand/index.html", "Enti che dovrebbero stare in IndicePA (pubblica)",
+     "Pagina pubblica: obiettivo, metodo, norme, elenco ricercabile, CSV/JSON con sha256"),
     ("exemptions.html", "Esenzioni PVL",
      "Analisi E1-E15 sui CIG: esenti, non decidibili, non conformità candidate"),
     ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
@@ -224,7 +226,9 @@ def build_index() -> str:
 
 # Pagine rese pubbliche per decisione di Fabio (18/11): link simbolici verso le build, più un indice.
 # exemptions-cube.*: cubo aggregato scaricabile dalla pagina pubblica (scritto da dashboards/exemptions.py)
-PUBLIC_LINKS = ["site", "indicepa-expand", "exemptions.html", "exemptions-cube.csv", "exemptions-cube.json"]
+# indicepa-expand non è più un link alla dashboard interna: dal 1/12 ha una pagina pubblica sua
+# (tools/indicepa_expand/build_public_page.py, con i file scaricabili del run riproducibile)
+PUBLIC_LINKS = ["site", "exemptions.html", "exemptions-cube.csv", "exemptions-cube.json"]
 PUBLIC_INDEX = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>visibilita-pa — dashboard</title><style>
 :root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;color-scheme:light}
@@ -235,7 +239,7 @@ a{color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);bor
 <h1>visibilita-pa — osservatorio PVL e Amministrazione trasparente</h1>
 <p class="mut">Lavori in corso. Stati e conteggi sono <b>proposte non validate</b>: metodo e norme in revisione (validazione giuridica non ancora fatta).</p>
 <div class="card"><b><a href="site/index.html">Transparency Monitor</a></b>Disegno delle dashboard pubbliche, con <b>dati finti</b>.</div>
-<div class="card"><b><a href="indicepa-expand/index.html">indicepa-expand</a></b>Enti tenuti agli obblighi ma assenti da IndicePA: ricostruzione di siti, indirizzi e classe di obbligo.</div>
+<div class="card"><b><a href="indicepa-expand/index.html">Enti che dovrebbero stare in IndicePA</a></b>Stazioni appaltanti assenti da IndicePA con obblighi di trasparenza: metodo, norme, elenco ricercabile e dati scaricabili.</div>
 <div class="card"><b><a href="monitoraggio-2026-11-07.html">Monitoraggio PVL e AT (sintesi 7/11)</a></b>Sintesi di metodo: tunnel residenziale, difformità registrate, prova su quattro livelli. Datata 7/11.</div>
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e stato di esenzione proposto.</div>
 </main></body></html>
@@ -250,6 +254,12 @@ def build_public() -> None:
         if not link.is_symlink():
             link.symlink_to(Path("..") / name)
     (pub / "index.html").write_text(PUBLIC_INDEX, encoding="utf-8")
+    try:  # pagina pubblica di indicepa-expand: un errore qui non deve fermare l'hub
+        sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
+        import build_public_page
+        build_public_page.build(out=pub / "indicepa-expand")
+    except Exception as exc:  # noqa: BLE001
+        print(f"indicepa-expand pubblica non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
     # rapporti statici versionati (ex artifact claude.ai): docs/web/*.html
     for f in sorted((ROOT / "docs" / "web").glob("*.html")):
         (pub / f.name).write_bytes(f.read_bytes())
