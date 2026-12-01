@@ -10,6 +10,31 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Accesso civico, foia-pipeline-0.2 (W1-9 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico:
+pipeline», commit f1a9a01.
+- **Correzioni.**
+  - Un errore tecnico su una sotto-pagina che poteva dare l'ufficio (generalizzato, semplice, altra pagina
+    d'accesso) rende l'ente «non decidibile» (`technical_error:subpage:<tipo>`), non più «candidato» o «non trovato».
+  - L'ufficio si prende dalla prima pagina con ufficio e recapito.
+  - Un registro «fermo» letto dal solo testo, con il file più recente non scaricato, diventa «data non leggibile».
+  - La confidenza per campo segue la pagina del campo.
+  - I manifest registrano `code` (commit e file modificati). Il replay non riscrive giri misurati.
+  - L'export conta le righe in errore e scrive `aco/LEGGIMI.md`.
+  - `crawl universe` senza `--entities-from` chiede `--full-run-approved <riferimento D8>`.
+- **Replay rifatti** come mxmap.it da commit pulito (7ed254f, regole foia-0.2.1 di W1-8), in
+  `lavoro/foia/runs/foia-pilot-2026-12-replay-{pilot,pipeline}/`:
+  - regole del pilota (815a162): esiti identici 200 su 200, registro 192 su 200;
+  - foia-0.2.1 con la pipeline 0.2: conformi 19, candidati 79 → 30, non trovati 37 → 33, non decidibili
+    65 → 118. Di questi, 53 sono per sotto-pagine mai scaricate dal pilota (124 su 127): è un'anteprima, non una
+    misura;
+  - export `--validate`: 0 errori sul pilota e sui due replay; 200 enti su 200, 0 righe in errore.
+- **Pilota rifatto `foia-pilot-2026-12b`.** È ancora in attesa (PID 2927286) della fine o del riavvio di 2678147.
+  Quando parte importa la 0.2. Stop e ripresa: voce W1-9 del 1/12 qui sotto.
+- **Aperto.**
+  - Orchestratore o (a): riavviare il runner dell'imbuto.
+  - W1-10: gold set.
+  - W1-11 e W1-14 vanno avvisati delle aggiunte di 05046e8 a `tests/test_contracts.py` e `core/versions.py`.
+
 **Schede di decisione W1-16 corrette dopo la verifica (2/12 notte):** commit 147fa7e e 906b56b. Senza rete;
 nessun job lanciato.
 - **Art. 111 c.3, portata.** La base [V] vale solo per gli appalti basati su accordi quadro dell'art. 59 sopra
