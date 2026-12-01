@@ -10,6 +10,17 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Indice delle prove, evidence-index-0.2 (1/12 notte, W1-12 corretto dopo la verifica):** METODO «Indice delle prove».
+- **`find_trace(…, at=…)`.** Accetta la data sola (`measured_on` di run.json, giorno UTC) e converte gli scostamenti
+  in UTC. Prima la data dava un errore e `+01:00` era ignorato.
+- **Run per corpo, dichiarato.** Ogni run porta `via` (`blob`, `body`, `text`). Chi consuma l'indice (W1-9, W2-2,
+  W2-4a, W2-5) passa il ts completo della misura (at-map `ts`), non `measured_on`.
+- **Riferimenti dai giri di W1-9.** Fonte `lavoro/foia/runs/*/foia.sqlite`: 2.392 sha256 citati, tutti ritrovati.
+- **Numeri alle 22:45Z.** 94.607 blob, 0 errori d'integrità, 107.471 riferimenti. run.json: `page_sha256` 99,94%,
+  `robots_sha256` 100%. Il dettaglio è in `lavoro/evidence/stats-2026-12-01e.json`.
+- **Aperto (W1-9, orchestratore).** W1-9 rifà l'indice degli URL con `UrlIndex` e archivia il corpo dei download a
+  parte, senza URL: può usare `find_by_url` e `load_body`, oppure dichiarare la deroga.
+
 **Ritmo e tunnel, ops-pace-0.2 (W1-0, correzioni della verifica, 1/12/2026):** METODO «Ritmo e tunnel condivisi fra
 processi». Nessuna rete, nessun lavoro lanciato.
 - **Slot.** Alle 07:00 lo slot scade (`Slot.expired`, `should_yield`); `blacklist_check` guarda finestra e priorità

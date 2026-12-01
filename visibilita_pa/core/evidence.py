@@ -1,4 +1,4 @@
-"""Indice delle prove: dallo sha256 di un corpo alla traccia archiviata che lo contiene (W1-12, evidence-index-0.1).
+"""Indice delle prove: dallo sha256 di un corpo alla traccia archiviata che lo contiene (W1-12, evidence-index-0.2).
 
 L'archivio `archivio/blobs/sha256/ab/cd/<sha>` è content-addressed (`core.common.store_blob`, che qui non si tocca).
 Ogni richiesta di `checks.curl` vi scrive una *traccia*: lo stderr di `curl -v` (risoluzione, connessione, TLS, richieste
@@ -18,6 +18,10 @@ Indice in `lavoro/evidence/body-index.sqlite` (fuori da git; il contenuto dell'a
 Tipi di blob (`kind`): `curl_trace` (checks.curl), `http_dump` (dump di probes.extended, requests o curl), `har`
 (Playwright, probes.extended), `raw` (il blob è il corpo stesso: HTML del browser, fonti scaricate, moduli).
 
+Le misure citano il corpo, non la traccia: il legame traccia → run è quindi per corpo (`via: body`) e vale per tutte
+le tracce con quel corpo. La traccia di una misura si sceglie con il suo ts: `find_trace(sha, at=ts)` (0.2: `at` in
+ISO 8601 con scostamento convertito in UTC, o data sola = giorno UTC).
+
 I DB di misura si aprono in sola lettura (`mode=ro`); quelli in WAL vanno letti come mxmap.it (STATE, incidente
 «readonly database»): `tools/evidence/build_index.py` si esegue come mxmap.it.
 """
@@ -30,14 +34,15 @@ import os
 import re
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from visibilita_pa.core.common import ARCHIVE_DIR, ROOT
 
-INDEX_VERSION = "evidence-index-0.1"
-INDEX_DB = Path(os.environ.get("VPA_EVIDENCE_INDEX", ROOT / "lavoro" / "evidence" / "body-index.sqlite"))
+INDEX_VERSION = "evidence-index-0.2"
+PARSER_VERSION = "evidence-index-0.1"   # lettore dei blob (colonna blobs.parser_version): invariato nella 0.2
+INDEX_DB =Path(os.environ.get("VPA_EVIDENCE_INDEX", ROOT / "lavoro" / "evidence" / "body-index.sqlite"))
 
 TRACE_MARK = b"\n\n@@CORPO@@\n"   # separatore scritto da checks.curl fra stderr e corpo
 TRUNCATE_AT = 3_000_000           # checks.curl archivia al massimo questi byte del corpo
@@ -350,7 +355,7 @@ def index_blob(conn: sqlite3.Connection, path: Path, st: os.stat_result | None =
                      p["ip"], p["curl_rc"], p["error"][:300]))
     conn.executemany("INSERT OR REPLACE INTO bodies VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
     conn.execute("INSERT OR REPLACE INTO blobs VALUES (?,?,?,?,?,?,?,?,?,?)",
-                 (sha, kind, media, st.st_size, _iso_mtime(st), ok, len(rows), err, INDEX_VERSION, now_utc()))
+                 (sha, kind, media, st.st_size, _iso_mtime(st), ok, len(rows), err, PARSER_VERSION, now_utc()))
     return kind
 
 
@@ -424,11 +429,13 @@ def build(db: Path = INDEX_DB, archive: Path = ARCHIVE_DIR, full: bool = False, 
 class RefSource:
     """Fonte di riferimenti. `sql` restituisce (run, label, item, ts, text): run NULL = nome del file senza
     estensione (senza il suffisso `.before-…` delle copie di sicurezza, che diventa la label); in `text` si cercano le
-    coppie JSON «"…sha256…": "<64 hex>"». Per i file JSONL `sql` è vuoto e il run è il campo `label` o il nome."""
+    coppie JSON «"…sha256…": "<64 hex>"». Per i file JSONL `sql` è vuoto e il run è il campo `label` o il nome.
+    Con `run_from_dir` il run di riserva è il nome della cartella del file (giri in `runs/<run_id>/…`)."""
     name: str
     pattern: str
     sql: str = ""
     requires: tuple = ()
+    run_from_dir: bool = False
 
 
 AT_MAP_SQL = ("SELECT NULL, NULL, entity_id, ts, data FROM maps "
@@ -442,6 +449,9 @@ REF_SOURCES = (
               "\"screenshot_sha256\": \"' || coalesce(screenshot_sha256,'') || '\"} ' || coalesce(detail,'') FROM attempts",
               ("attempts",)),
     RefSource("foia", "lavoro/foia/*.sqlite", "SELECT NULL, NULL, entity_id, ts, data FROM results", ("results",)),
+    # giri della pipeline dell'accesso civico (W1-9): passi con trace_sha256 e body_sha256, run = cartella del giro
+    RefSource("foia_runs", "lavoro/foia/runs/*/foia.sqlite", "SELECT NULL, NULL, entity_id, ts, data FROM results",
+              ("results",), run_from_dir=True),
     RefSource("census", "lavoro/trasparenza/stato.sqlite",
               "SELECT run, tipo, cf, ts, '{\"grezzo_sha256\": \"' || coalesce(grezzo_sha256,'') || '\"} ' || "
               "coalesce(dati,'') FROM tentativi UNION ALL SELECT run, 'misure', cf, ts, dati FROM misure",
@@ -466,6 +476,8 @@ def _iter_source(src: RefSource, root: Path, done: set):
         if not path.is_file() or path.stat().st_size == 0:
             continue
         run0, snap = _run_of(path)
+        if src.run_from_dir:
+            run0 = path.parent.name
         if not src.sql:
             with path.open(encoding="utf-8", errors="replace") as fh:
                 for n, line in enumerate(fh, 1):
@@ -532,28 +544,82 @@ def _sha_clause(col: str, sha: str) -> tuple[str, tuple]:
     raise ValueError(f"sha256 non valido: {sha!r}")
 
 
-def _runs(conn: sqlite3.Connection, shas: list[str]) -> list[dict]:
-    if not shas:
+def _runs(conn: sqlite3.Connection, blob: str, body: str = "", text: str = "") -> list[dict]:
+    """Run che citano questo blob o il corpo che contiene. `via` dice che cosa citano:
+    - `blob`: proprio questo file dell'archivio (lo sha256 della traccia, o del blob grezzo che è il corpo stesso);
+    - `body`: lo sha256 dei byte del corpo, che è lo stesso in tutte le tracce con quel corpo;
+    - `text`: lo sha256 del testo UTF-8 del corpo (robots.txt di `map.fetch_robots`), idem.
+    Finché le misure non registrano la traccia (W1-2), quasi tutti i legami sono `body`: valgono per il corpo, non per
+    la singola traccia, che si sceglie con il ts della misura (`find_trace(…, at=ts)`)."""
+    via = {body: "body", text: "text", blob: "blob"}   # in quest'ordine: per un blob grezzo blob == body → `blob`
+    via.pop("", None)
+    if not via:
         return []
-    q = ",".join("?" * len(shas))
-    return [dict(r) for r in conn.execute(
-        f"SELECT source, run, label, key, count(*) AS items, min(ts) AS first_ts, max(ts) AS last_ts FROM refs "
-        f"WHERE sha256 IN ({q}) GROUP BY source, run, label, key ORDER BY first_ts", shas)]
+    q = ",".join("?" * len(via))
+    rows = [dict(r) for r in conn.execute(
+        f"SELECT source, run, label, key, sha256, count(*) AS items, min(ts) AS first_ts, max(ts) AS last_ts FROM refs "
+        f"WHERE sha256 IN ({q}) GROUP BY source, run, label, key, sha256 ORDER BY first_ts, source, run, label, key",
+        list(via))]
+    for r in rows:
+        r["via"] = via[r.pop("sha256")]
+    return rows
+
+
+_DATE_ONLY = re.compile(r"\d{4}-?\d{2}-?\d{2}")
+
+
+def at_window(at: str | date | datetime) -> tuple[float, float, str]:
+    """Istante della misura come intervallo UTC (inizio, fine in epoch, precisione), per `find_trace(at=…)`.
+    - ISO 8601 completo (`2026-11-18T15:01:32Z`, con spazio al posto di `T`, con frazioni di secondo): un istante;
+      lo scostamento (`+01:00`) si converte in UTC, un ts senza scostamento è già UTC (come i ts delle misure);
+    - data sola (`2026-11-18`, come `measured_on` di run.json, che è la data UTC): l'intero giorno UTC, dalle 00:00:00
+      alle 23:59:59, con precisione `day`.
+    Un valore non riconosciuto solleva ValueError."""
+    if isinstance(at, datetime):
+        dt = at
+    elif isinstance(at, date):
+        dt, s = None, at.isoformat()
+    else:
+        s = (at or "").strip()
+        if _DATE_ONLY.fullmatch(s):
+            dt = None
+        else:
+            try:
+                dt = datetime.fromisoformat(s)
+            except ValueError:
+                raise ValueError(f"ts della misura non valido: {at!r} (atteso ISO 8601, es. 2026-11-18T15:01:32Z "
+                                 "o la data 2026-11-18)") from None
+    if dt is None:
+        try:
+            d = date.fromisoformat(s)
+        except ValueError:
+            raise ValueError(f"data della misura non valida: {at!r}") from None
+        t0 = datetime.combine(d, time(0, 0), timezone.utc).timestamp()
+        return t0, t0 + 86399, "day"
+    dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    t = float(int(dt.timestamp()))   # le mtime dell'indice sono al secondo
+    return t, t, "second"
 
 
 def _epoch(ts: str) -> float:
+    """Epoch di una mtime dell'indice (`%Y-%m-%dT%H:%M:%SZ`, UTC)."""
     return datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
 
 
 def find_trace(body_sha: str, db: Path = INDEX_DB, conn: sqlite3.Connection | None = None,
-               with_runs: bool = True, at: str | None = None) -> list[dict]:
+               with_runs: bool = True, at: str | date | datetime | None = None) -> list[dict]:
     """Blob che contengono il corpo con questo sha256 (anche un prefisso di ≥ 8 cifre): prima le corrispondenze sui
     byte, poi quelle sul testo (`matched_on`); le tracce prima dei blob grezzi e, a parità, il più vecchio prima.
-    Con `at` (ts della misura, ISO UTC) l'ordine è per distanza fra la mtime del blob (momento della scrittura,
-    cioè della richiesta) e la misura, e ogni voce porta `seconds_from_at`: lo stesso corpo (es. un robots.txt
-    invariato) compare in molte tracce, e la più vicina alla misura è quella della misura.
+
+    Lo stesso corpo (es. un robots.txt invariato) compare in molte tracce, e senza `at` la traccia di una misura non
+    è necessariamente la prima. Con `at` (ts della misura: per la mappa AT il `ts` della riga, non `measured_on` di
+    run.json; vedi `at_window`) l'ordine è per distanza fra la mtime del blob (momento della scrittura, cioè della
+    richiesta) e la misura: ogni voce porta `seconds_from_at` (0 dentro l'intervallo, negativo se prima, positivo se
+    dopo) e `at_precision` (`second`, o `day` con la sola data: allora tutte le tracce del giorno sono a 0 e restano
+    in ordine di mtime).
     Ogni voce: trace_sha256, kind, url, final_url, status, mtime, truncated, user_agent, ip e, con `with_runs`, i run
-    che citano il corpo o la traccia."""
+    che citano il blob o il corpo, con `via` (`blob`, `body`, `text`: vedi `_runs`)."""
+    window = at_window(at) if at else None   # prima di aprire l'indice: un ts sbagliato è ValueError; vuoto = senza
     own = conn is None
     conn = conn or connect(db, readonly=True)
     try:
@@ -564,19 +630,24 @@ def find_trace(body_sha: str, db: Path = INDEX_DB, conn: sqlite3.Connection | No
             "k.integrity_ok, b.url, b.final_url, b.host, b.status, b.content_type, b.user_agent, b.ip, b.curl_rc, "
             f"b.error, b.body_len, b.truncated, CASE WHEN {w1} THEN 'bytes' ELSE 'text' END AS matched_on "
             f"FROM bodies b JOIN blobs k ON k.sha256 = b.blob_sha256 WHERE ({w1}) OR ({w2})", a1 + a1 + a2)]
-        if at:
-            t0 = _epoch(at)
+        if window:
+            start, end, precision = window
             for r in rows:
-                r["seconds_from_at"] = round(_epoch(r["mtime"]) - t0) if r["mtime"] else None
+                if not r["mtime"]:
+                    r["seconds_from_at"] = None
+                else:
+                    t = _epoch(r["mtime"])
+                    r["seconds_from_at"] = round(t - start) if t < start else round(t - end) if t > end else 0
+                r["at_precision"] = precision
             rows.sort(key=lambda r: (r["matched_on"] != "bytes",
                                      1e12 if r["seconds_from_at"] is None else abs(r["seconds_from_at"]),
-                                     KIND_RANK.get(r["kind"], 9), r["trace_sha256"]))
+                                     KIND_RANK.get(r["kind"], 9), r["mtime"] or "", r["trace_sha256"]))
         else:
             rows.sort(key=lambda r: (r["matched_on"] != "bytes", KIND_RANK.get(r["kind"], 9), r["mtime"] or "",
                                      r["trace_sha256"]))
         if with_runs:
             for r in rows:
-                r["runs"] = _runs(conn, sorted({r["body_sha256"], r["trace_sha256"]} | ({r["text_sha256"]} - {""})))
+                r["runs"] = _runs(conn, r["trace_sha256"], r["body_sha256"], r["text_sha256"])
         return rows
     finally:
         if own:
@@ -634,7 +705,12 @@ def blob_info(sha: str, db: Path = INDEX_DB, conn: sqlite3.Connection | None = N
         out = dict(r)
         out["bodies"] = [dict(x) for x in conn.execute("SELECT * FROM bodies WHERE blob_sha256 = ? ORDER BY part",
                                                        (out["sha256"],))]
-        out["runs"] = _runs(conn, [out["sha256"]] + [b["body_sha256"] for b in out["bodies"] if b["body_sha256"]])
+        runs: dict[tuple, dict] = {}
+        for b in out["bodies"] or [{"body_sha256": "", "text_sha256": ""}]:
+            for r in _runs(conn, out["sha256"], b["body_sha256"], b["text_sha256"]):
+                runs.setdefault((r["source"], r["run"], r["label"], r["key"], r["via"]), r)
+        out["runs"] = sorted(runs.values(), key=lambda r: (r["first_ts"] or "", r["source"], r["run"], r["label"],
+                                                           r["key"]))
         return out
     finally:
         if own:

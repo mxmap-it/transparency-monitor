@@ -1,4 +1,4 @@
-"""Indice delle prove dell'archivio (W1-12, evidence-index-0.1): sha256 del corpo → blob della traccia, URL, run.
+"""Indice delle prove dell'archivio (W1-12, evidence-index-0.2): sha256 del corpo → blob della traccia, URL, run.
 
 Offline, nessuna richiesta di rete. L'indice sta in `lavoro/evidence/body-index.sqlite` (fuori da git) e non si
 pubblica: contiene URL e metadati delle tracce, il contenuto resta nell'archivio. Da eseguire come mxmap.it, perché
@@ -11,6 +11,7 @@ legge in sola lettura anche DB in WAL ancora in scrittura (discovery.sqlite, bet
     .venv/bin/python tools/evidence/build_index.py --stats [--run-json build/real/run.json] [--out FILE]
     .venv/bin/python tools/evidence/build_index.py --find 88fdea8f   # sha256 del corpo (o prefisso ≥ 8 cifre)
     .venv/bin/python tools/evidence/build_index.py --find 88fdea8f --at 2026-11-18T15:01:32Z  # la più vicina
+    .venv/bin/python tools/evidence/build_index.py --find 88fdea8f --at 2026-11-18   # data sola: il giorno UTC
     .venv/bin/python tools/evidence/build_index.py --blob ec024cd6   # sha256 della traccia
     .venv/bin/python tools/evidence/build_index.py --url https://…   # tracce di un URL
 
@@ -48,17 +49,22 @@ def main(argv=None) -> int:
                     help="con --stats: quota di page_sha256 e robots_sha256 di questo run.json ritrovati")
     ap.add_argument("--out", type=Path, default=None, help="con --stats: scrive anche il JSON in questo file")
     ap.add_argument("--find", metavar="BODY_SHA256")
-    ap.add_argument("--at", metavar="TS", help="con --find: ordina per distanza dal ts della misura (ISO UTC)")
+    ap.add_argument("--at", metavar="TS", help="con --find: ordina per distanza dal ts della misura (ISO 8601, "
+                    "scostamento convertito in UTC, senza scostamento è UTC; con la sola data vale tutto il giorno UTC)")
     ap.add_argument("--blob", metavar="TRACE_SHA256")
     ap.add_argument("--url")
     a = ap.parse_args(argv)
 
-    if a.find:
-        _print(evidence.find_trace(a.find, db=a.db, at=a.at))
-        return 0
-    if a.blob:
-        _print(evidence.blob_info(a.blob, db=a.db))
-        return 0
+    try:
+        if a.find:
+            _print(evidence.find_trace(a.find, db=a.db, at=a.at))
+            return 0
+        if a.blob:
+            _print(evidence.blob_info(a.blob, db=a.db))
+            return 0
+    except ValueError as e:   # sha256 troppo corto o non esadecimale, ts della misura non riconosciuto
+        print(f"errore: {e}", file=sys.stderr)
+        return 2
     if a.url:
         _print(evidence.find_by_url(a.url, db=a.db))
         return 0

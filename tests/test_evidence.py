@@ -262,6 +262,8 @@ def test_indice_completo_e_find_trace(world):
     assert {(r["source"], r["run"], r["key"]) for r in h["runs"]} == {("at_map", "cross-fake-2026-11", "page_sha256")}
     labels = {r["label"] for r in h["runs"]}
     assert labels == {"", "before-x-2026-11-29"}                               # la copia di sicurezza resta distinta
+    assert {r["via"] for r in h["runs"]} == {"body"}                           # la misura cita il corpo, non la traccia
+    assert {r["via"] for r in hits[1]["runs"]} == {"blob"}                     # il blob grezzo è il corpo stesso
 
     robots = ev.find_trace(sha(ROBOTS)[:12] + "…", db=world["db"])           # prefisso, come nel piano
     assert [x["trace_sha256"] for x in robots] == [world["t2"]]
@@ -307,6 +309,91 @@ def test_find_trace_con_at_sceglie_la_traccia_piu_vicina(tmp_path):
     assert [h["trace_sha256"] for h in near] == [newer, older] and near[0]["seconds_from_at"] == 60
     exact = ev.find_trace(sha(ROBOTS), db=db, at="2025-11-18T15:00:00Z")   # distanza 0: resta la prima
     assert exact[0]["trace_sha256"] == older and exact[0]["seconds_from_at"] == 0
+
+
+def test_at_window_iso_scostamento_data_sola():
+    t = 1763478000.0                                                         # 2025-11-18T15:00:00Z
+    assert ev.at_window("2025-11-18T15:00:00Z") == (t, t, "second")
+    assert ev.at_window("2025-11-18T15:00:00") == (t, t, "second")          # senza scostamento è UTC
+    assert ev.at_window("2025-11-18 15:00:00") == (t, t, "second")          # spazio al posto di T
+    assert ev.at_window("2025-11-18T15:00:00.750Z") == (t, t, "second")     # frazioni troncate come le mtime
+    assert ev.at_window("2025-11-18T16:00:00+01:00") == (t, t, "second")    # scostamento convertito in UTC
+    assert ev.at_window("2025-11-18T15:00:00+01:00")[0] == t - 3600
+    day = ev.at_window("2025-11-18")                                         # measured_on di run.json: giorno UTC
+    assert day == (t - 15 * 3600, t - 15 * 3600 + 86399, "day")
+    assert ev.at_window(ev.datetime(2025, 11, 18, 15, tzinfo=ev.timezone.utc)) == (t, t, "second")
+    assert ev.at_window(ev.date(2025, 11, 18)) == day
+    for bad in ("", "ieri", "18/11/2025", "2025-13-01", "2025-11-18T25:00"):
+        with pytest.raises(ValueError):
+            ev.at_window(bad)
+
+
+def test_find_trace_con_at_data_sola_e_scostamento(tmp_path):
+    archive, db = tmp_path / "archivio", tmp_path / "i.sqlite"
+    older = put(archive, trace(TRACE_H2_ROBOTS, ROBOTS))
+    newer = put(archive, trace(TRACE_H2_ROBOTS.replace("192.0.2.8", "192.0.2.80"), ROBOTS))
+    later = put(archive, trace(TRACE_H2_ROBOTS.replace("192.0.2.8", "192.0.2.81"), ROBOTS))
+    os.utime(ev.blob_path(older, archive), (1763478000, 1763478000))     # 2025-11-18T15:00:00Z
+    os.utime(ev.blob_path(newer, archive), (1763506800, 1763506800))     # 2025-11-18T23:00:00Z
+    os.utime(ev.blob_path(later, archive), (1764000000, 1764000000))     # 2025-11-24T16:00:00Z
+    ev.build(db, archive, refs=False)
+    # data sola: le tracce del giorno UTC sono a distanza 0, in ordine di mtime; quella fuori dal giorno dopo
+    day = ev.find_trace(sha(ROBOTS), db=db, at="2025-11-18")
+    assert [h["trace_sha256"] for h in day] == [older, newer, later]
+    assert [h["seconds_from_at"] for h in day] == [0, 0, 1764000000 - (1763510400 - 1)]
+    assert {h["at_precision"] for h in day} == {"day"}
+    assert ev.find_trace(sha(ROBOTS), db=db, at="2025-11-19")[0]["trace_sha256"] == newer   # la più vicina al 19
+    # lo scostamento non si ignora: 00:00+01:00 del 19 è 23:00Z del 18
+    off = ev.find_trace(sha(ROBOTS), db=db, at="2025-11-19T00:00:00+01:00")
+    assert off[0]["trace_sha256"] == newer and off[0]["seconds_from_at"] == 0
+    assert off[1]["trace_sha256"] == older and off[1]["seconds_from_at"] == -8 * 3600
+    assert off[0]["at_precision"] == "second"
+    with pytest.raises(ValueError):
+        ev.find_trace(sha(ROBOTS), db=db, at="18/11/2025")
+
+
+def test_runs_via_blob_body_text(tmp_path):
+    # una misura che registra la traccia (come W1-2 e W1-9) dà un legame `blob`, valido solo per quella traccia
+    archive, db, root = tmp_path / "archivio", tmp_path / "i.sqlite", tmp_path
+    t1 = put(archive, trace(TRACE_H2_ROBOTS, ROBOTS))
+    t2 = put(archive, trace(TRACE_H2_ROBOTS.replace("192.0.2.8", "192.0.2.80"), ROBOTS))
+    run_dir = root / "lavoro" / "foia" / "runs" / "foia-fake-2026-12"
+    run_dir.mkdir(parents=True)
+    c = sqlite3.connect(run_dir / "foia.sqlite")
+    c.execute("CREATE TABLE results(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT)")
+    c.execute("INSERT INTO results VALUES (?,?,?)", ("80000000003", "2026-12-01T14:20:50Z", json.dumps(
+        {"run_id": "foia-fake-2026-12", "steps": [{"role": "at_start", "trace_sha256": t2, "body_sha256": sha(ROBOTS)}]})))
+    c.commit()
+    c.close()
+    src = [s for s in ev.REF_SOURCES if s.name == "foia_runs"]
+    assert src and src[0].pattern == "lavoro/foia/runs/*/foia.sqlite"
+    ev.build(db, archive, sources=src, root=root)
+    hits = {h["trace_sha256"]: h for h in ev.find_trace(sha(ROBOTS), db=db)}
+    assert {(r["source"], r["run"], r["key"], r["via"]) for r in hits[t2]["runs"]} == {
+        ("foia_runs", "foia-fake-2026-12", "trace_sha256", "blob"),
+        ("foia_runs", "foia-fake-2026-12", "body_sha256", "body")}
+    assert {(r["key"], r["via"]) for r in hits[t1]["runs"]} == {("body_sha256", "body")}   # solo per corpo
+    info = ev.blob_info(t2, db=db)
+    assert {r["via"] for r in info["runs"]} == {"blob", "body"}
+
+
+def test_cli_errori_senza_traceback(tmp_path, capsys):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "build_index", Path(__file__).resolve().parents[1] / "tools" / "evidence" / "build_index.py")
+    build_index = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build_index)
+    archive, db = tmp_path / "archivio", tmp_path / "i.sqlite"
+    put(archive, trace(TRACE_H2_ROBOTS, ROBOTS))
+    ev.build(db, archive, refs=False)
+    assert build_index.main(["--db", str(db), "--find", "abc"]) == 2
+    assert "sha256 non valido" in capsys.readouterr().err
+    assert build_index.main(["--db", str(db), "--blob", "zz"]) == 2
+    assert build_index.main(["--db", str(db), "--find", sha(ROBOTS)[:8], "--at", "18/11/2025"]) == 2
+    assert "ts della misura non valido" in capsys.readouterr().err
+    assert build_index.main(["--db", str(db), "--find", sha(ROBOTS)[:8], "--at", "2025-11-18"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out[0]["at_precision"] == "day"
 
 
 def test_load_body_verifica_e_salta_i_troncati(world):
@@ -364,6 +451,7 @@ def test_identificatori_in_inglese():
         names += [r[1] for r in mem.execute(f"PRAGMA table_info({t})")]
     names += [s.name for s in ev.REF_SOURCES]
     names += list(ev.parse_curl_trace(b"").keys())
+    names += ["via", "blob", "body", "text", "at_precision", "seconds_from_at", "second", "day"]
     for k in names:
         assert re.fullmatch(r"[A-Za-z0-9_]+", k), k
     italian = {"traccia", "corpo", "esito", "fonte", "giro", "archivio", "prova", "prove"}
@@ -387,3 +475,6 @@ def test_indice_reale_ritrova_il_robots_di_trasparenza_pa_net():
     # con il ts della misura di cross-pvl-2026-11 (18/11 15:01:32Z) la prima è proprio ec024cd6
     near = ev.find_trace("88fdea8f…", with_runs=False, at="2026-11-18T15:01:32Z")
     assert near[0]["trace_sha256"].startswith("ec024cd6") and abs(near[0]["seconds_from_at"]) < 60
+    # con la sola data (measured_on di run.json) non va in errore e ec024cd6 è fra le tracce del giorno, a distanza 0
+    day = ev.find_trace("88fdea8f", with_runs=False, at="2026-11-18")
+    assert any(h["trace_sha256"].startswith("ec024cd6") and h["seconds_from_at"] == 0 for h in day)

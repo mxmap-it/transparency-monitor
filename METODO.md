@@ -1102,7 +1102,7 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
   esegue la suite a ogni push con Chromium di Playwright, quindi anche i 9 test del browser che sul server, per
   l'utente ubuntu, si saltano.
 
-## Indice delle prove, versione evidence-index-0.1 (1/12/2026, pacchetto W1-12)
+## Indice delle prove, versione evidence-index-0.2 (1/12/2026, pacchetto W1-12)
 
 Le misure registrano lo sha256 del corpo (`sha256_corpo`, `page_sha256`, `robots_sha256`, `home_sha256`, …), non quello
 della traccia che `checks.curl` archivia in `archivio/blobs` (gap AT-08, PUBLIC-11, FOIA-14). L'indice ricostruisce il
@@ -1118,18 +1118,33 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 - **Chiavi.** Lo sha256 dei byte del corpo e, quando è diverso, lo sha256 del testo decodificato in UTF-8 con
   sostituzione (`text_sha256`). Il secondo è l'impronta che `map.fetch_robots` registra per robots.txt.
 - **Run.** I DB e i file di misura si leggono in sola lettura: mappa AT con le copie di sicurezza, `additions` e
-  `changes`, imbuto, accesso civico, censimento 1.2 e beta. Per ogni sha256 citato si registrano fonte, run, chiave,
-  elemento e ts.
-- **Scelta della traccia.** Lo stesso corpo (per esempio un robots.txt invariato) sta in molte tracce. Con
+  `changes`, imbuto, accesso civico (pilota e, dalla 0.2, i giri della pipeline in `lavoro/foia/runs/<run_id>/`),
+  censimento 1.2 e beta. Per ogni sha256 citato si registrano fonte, run, chiave, elemento e ts.
+- **Legame fra traccia e run.** Le misure registrano lo sha256 del corpo, non quello della traccia (finché W1-2 non
+  aggiunge `traccia_sha256`). Il legame è quindi per corpo: tutte le tracce con lo stesso corpo portano gli stessi
+  run. Ogni run dice che cosa cita (`via`):
+  - `blob`: proprio quella traccia (`traccia_sha256` del censimento, `trace_sha256` dei giri dell'accesso civico),
+    o il blob grezzo che è il corpo stesso (HTML del browser);
+  - `body`: lo sha256 dei byte del corpo;
+  - `text`: lo sha256 del testo UTF-8 (robots.txt).
+- **Scelta della traccia.** Lo stesso corpo (per esempio un robots.txt invariato) sta in molte tracce: il robots
+  88fdea8f… di trasparenza-pa.net è in 17, e senza ts la traccia della misura non è la prima. Con
   `find_trace(sha, at=ts)` le tracce si ordinano per distanza fra la mtime del blob (scrittura, cioè richiesta) e il
   ts della misura.
+  - Si passa il ts completo della misura: per la mappa AT il `ts` della riga.
+  - `measured_on` di run.json è solo la data UTC. Dalla 0.2 è accettata e vale come l'intero giorno UTC: tutte le
+    tracce del giorno sono a distanza 0 e restano in ordine di mtime.
+  - Uno scostamento (`+01:00`) si converte in UTC, un ts senza scostamento è UTC. Nella 0.1 la data sola dava un
+    errore e lo scostamento era ignorato (un'ora di errore).
+  - Un ts o un prefisso non validi danno un errore esplicito anche dalla riga di comando (codice 2).
 - **Aggiornamento.** Incrementale per mtime delle cartelle foglia `ab/cd` e ripartibile; si esegue come mxmap.it.
   `--stats` riporta la copertura dell'archivio e la quota ritrovata degli sha256 di run.json.
 - **Dove sta.** `lavoro/evidence/body-index.sqlite`, fuori da git. Il contenuto dell'archivio non si pubblica:
   pubblicarlo è una decisione di Fabio.
-- **Copertura al 1/12, 22:19Z.**
-  - Archivio: 92.876 blob, cioè 90.997 tracce e 1.879 HTML grezzi. Nessun dump né HAR: le prove della beta stanno
-    nell'archivio di analisi-spesa-ict. Errori d'integrità 0, corpi troncati 116.
+- **Copertura al 1/12, 22:45Z (0.2).**
+  - Archivio: 94.607 blob, cioè 92.728 tracce e 1.879 HTML grezzi. Nessun dump né HAR: le prove della beta stanno
+    nell'archivio di analisi-spesa-ict. Errori d'integrità 0, corpi troncati 117.
+  - Riferimenti ai run 107.471. Dei giri dell'accesso civico, 2.392 sha256 citati, tutti nell'archivio.
   - run.json (`2026-11-review`), `page_sha256`: 12.337 su 12.344 ritrovati (99,94%). I 7 mancanti sono corpi oltre
     3 MB: la traccia c'è, troncata, e si trova per URL.
   - run.json, `robots_sha256`: 11.124 su 11.124 (100%); 4 valori distinti si ritrovano solo con `text_sha256`.
@@ -1142,6 +1157,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| evidence-index-0.2 | 2026-12-01 | indice delle prove, interrogazioni: `at` di `find_trace` in ISO 8601 con lo scostamento convertito in UTC e la data sola come giorno UTC (nella 0.1 errore o scostamento ignorato); ogni run porta `via` (`blob`, `body`, `text`), perché il legame traccia → run è per corpo finché le misure non registrano la traccia; riferimenti anche dai giri della pipeline dell'accesso civico (`lavoro/foia/runs/*/foia.sqlite`); errori espliciti dalla riga di comando; lettore dei blob invariato (0.1), nessuna misura né classificazione cambia (W1-12) |
 | ops-pace-0.2 | 2026-12-01 | correzioni della verifica di W1-0: la finestra 00-07 si guarda prima di ogni connessione via casa (`Slot.expired`, `should_yield`; `blacklist_check` si ferma e libera lo slot con `window_closed` o `yielded`), comando `tunnel pids`; `map … --ladder` e `run_cases_tunnel.py` contati fra i lavori legacy (3 connessioni), anche dall'L5 dell'imbuto; ripieghi in memoria del Pacer registrati (tabella `fallback`) e file del DB in `pacing status`; nel budget il lavoro non prende più il nome di un file; limiti dichiarati (lavori col ritmo proprio, DB scritto anche da ubuntu, fermata delle 07:00, verifica della lista nera lanciata solo dal giro FOIA); nessuna classificazione cambia (W1-0) |
 | foia-pipeline-0.1 | 2026-12-01 | pipeline dell'accesso civico (W1-9): giri con `run_id`, universo congelato con sha256 degli ingressi e data reale di misura; eccezioni come righe in errore e mai esiti, errori tecnici «non decidibile» e mai «non trovato»; partenza dalla ricetta validata dell'imbuto; secondo livello (sotto-pagine) con provenienza per campo; registro: file più recente e data dal file; moduli scaricati; traccia sha256 per passo; limiti ENT-R12/R13 (30 pagine, 10 documenti, 20 MB per ente, stop di 7 giorni per host); replay offline (pilota rigiocato: 200 esiti su 200 identici); instradamento con tipo d'ufficio, catena G2-G5 ed ENT-R34; schema interno civic_access/1.0 ed export ACO civic_access_aco/1.0, solo in `lavoro/` |
 | evidence-index-0.1 | 2026-12-01 | indice delle prove dell'archivio: sha256 del corpo (e del testo UTF-8) → traccia, URL, status, run che la citano; incrementale per mtime, offline, fuori da git; nessuna misura né classificazione cambia (W1-12) |
