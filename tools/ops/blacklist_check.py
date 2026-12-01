@@ -1,4 +1,4 @@
-"""Verifica della lista nera prima di ogni giro (W1-0, OPS-21; versione ops-pace-0.1).
+"""Verifica della lista nera prima di ogni giro (W1-0, OPS-21; versione ops-pace-0.2).
 
     .venv/bin/python tools/ops/blacklist_check.py plan  [--canary 12] [--blocked 8]     # nessuna rete: il campione
     .venv/bin/python tools/ops/blacklist_check.py run   [--home auto|skip|require] [--wait 0]
@@ -14,7 +14,9 @@ dalla controprova residenziale (`lavoro/residential/countercheck-2026-11.sqlite`
 Regole: stesso client e UA delle misure (bot dichiarato, `clients.attempt("bot")`), Pacer condiviso (≥ 5 s per IP
 qualunque sia l'origine), una richiesta per host dal server; da casa solo gli host respinti dal server, con uno slot
 di core/tunnel.py e nella finestra 00:00-07:00 (fuori finestra o senza slot la parte da casa si salta e si scrive
-perché). Al massimo circa 40 richieste per verifica. L'IP di casa non si scrive. Campione deterministico
+perché). La finestra si guarda prima di **ogni** richiesta da casa, non solo alla presa dello slot: alle 07:00 la parte
+da casa si ferma (`window_closed`), e si ferma anche se un lavoro più importante aspetta lo slot (`yielded`) o se il
+tunnel cade (`tunnel_lost`); lo slot si libera subito. Al massimo circa 40 richieste per verifica. L'IP di casa non si scrive. Campione deterministico
 (sha256 dell'host), uguale da una verifica all'altra finché la controprova non cambia.
 Esito: `lavoro/blacklist/check-<UTC>.json` e `lavoro/blacklist/latest.json`.
 Codici d'uscita: 0 nessun blocco nuovo; 1 allarme; 2 controlli falliti o campione vuoto; 3 casa richiesta
@@ -36,7 +38,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-METHOD = "ops-pace-0.1"
+METHOD = "ops-pace-0.2"
 JOB = "blacklist-check"
 COUNTERCHECK_DB = ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"
 OUT_DIR = ROOT / "lavoro" / "blacklist"
@@ -45,8 +47,21 @@ N_CANARY, N_BLOCKED = 12, 8
 CANARY_KO_SHARE = 0.5  # senza la parte da casa: allarme se almeno metà dei canary è respinta dal server
 
 
-class TunnelLost(Exception):
-    pass
+class HomeStopped(Exception):
+    """La parte da casa si ferma qui: `reason` finisce in `home.reason` dell'esito."""
+    reason = "home_stopped"
+
+
+class TunnelLost(HomeStopped):
+    reason = "tunnel_lost"
+
+
+class WindowClosed(HomeStopped):
+    reason = "window_closed"
+
+
+class Yielded(HomeStopped):
+    reason = "yielded"
 
 
 def now() -> str:
@@ -135,7 +150,8 @@ def verdict(group: str, server: dict, home: dict | None) -> str:
 
 def run_check(sample: list[dict], fetch_server, fetch_home=None, home_reason: str = "") -> dict:
     """fetch_server(url) / fetch_home(url) -> tentativo normalizzato (`clients.attempt`). fetch_home None = niente
-    casa (home_reason dice perché); se solleva TunnelLost la parte da casa si ferma e si scrive."""
+    casa (home_reason dice perché); se solleva HomeStopped (tunnel perso, finestra chiusa, slot ceduto) la parte da
+    casa si ferma e il motivo si scrive."""
     rows = []
     for s in sample:
         srv = _brief(fetch_server(s["url"]))
@@ -143,8 +159,8 @@ def run_check(sample: list[dict], fetch_server, fetch_home=None, home_reason: st
         if not srv["accepted"] and s["group"] != "control" and fetch_home is not None:
             try:
                 home = _brief(fetch_home(s["url"]))
-            except TunnelLost:
-                fetch_home, home_reason = None, "tunnel_lost"
+            except HomeStopped as exc:
+                fetch_home, home_reason = None, exc.reason
         rows.append({**s, "server": srv, "home": home, "verdict": verdict(s["group"], srv, home), "ts": now()})
     return {"rows": rows, "home_reason": home_reason}
 
@@ -165,6 +181,13 @@ def summarize(rows: list[dict], previous: dict | None = None) -> dict:
             "canary": len(canary), "canary_server_ko": canary_ko, "new_blocks": new_blocks,
             "lifted_blocks": [r["host"] for r in rows if r["group"] == "blocked" and r["verdict"] == "server_ok"],
             "alarm": alarm, "changes": changes}
+
+
+def home_summary(res: dict, origin=None) -> dict:
+    """Parte da casa dell'esito: disponibile solo se ha girato fino in fondo (nessun motivo di stop)."""
+    return {"available": origin is not None and not res["home_reason"], "reason": res["home_reason"],
+            "measured": sum(1 for r in res["rows"] if r.get("home") is not None),
+            "origin_id": origin.id if origin is not None else ""}
 
 
 def exit_code(result: dict, home_required: bool = False) -> int:
@@ -201,6 +224,25 @@ def cmd_plan(a) -> int:
     return 0 if sample else 2
 
 
+def home_fetcher(slot, origin, pacer, attempt, tunnel_up):
+    """fetch_home per run_check: prima di ogni richiesta da casa controlla lo slot (finestra 00-07, priorità); dopo un
+    errore di rete controlla il tunnel. Se si ferma, libera subito lo slot e solleva HomeStopped."""
+    def fetch_home(url):
+        if slot.expired():
+            slot.release()
+            raise WindowClosed(url)
+        if slot.should_yield():
+            slot.release()
+            raise Yielded(url)
+        with pacer(_host(url)):
+            r = attempt("bot", url, origin=origin)
+        if r["kind"] == "network" and not tunnel_up():
+            slot.release()
+            raise TunnelLost(url)
+        return r
+    return fetch_home
+
+
 def cmd_run(a) -> int:
     from visibilita_pa.core import clients, origins, tunnel
     from visibilita_pa.core.pacing import Pacer
@@ -211,7 +253,7 @@ def cmd_run(a) -> int:
         with pacer(_host(url)):
             return clients.attempt("bot", url)
 
-    slot, fetch_home, home_reason = None, None, ""
+    slot, origin, fetch_home, home_reason = None, None, None, ""
     if a.home == "skip":
         home_reason = "skipped"
     else:
@@ -223,13 +265,7 @@ def cmd_run(a) -> int:
             slot, home_reason = None, "tunnel_down"
         else:
             origin = origins.residential()
-
-            def fetch_home(url):
-                with pacer(_host(url)):
-                    r = clients.attempt("bot", url, origin=origin)
-                if r["kind"] == "network" and not tunnel.tunnel_up():
-                    raise TunnelLost(url)
-                return r
+            fetch_home = home_fetcher(slot, origin, pacer, clients.attempt, tunnel.tunnel_up)
     try:
         res = run_check(sample, fetch_server, fetch_home, home_reason)
     finally:
@@ -237,8 +273,7 @@ def cmd_run(a) -> int:
             slot.release()
     result = {"method_version": METHOD, "ts": now(), "job": JOB,
               "sample_sha256": _h(json.dumps(sample, sort_keys=True)),
-              "home": {"available": fetch_home is not None and res["home_reason"] != "tunnel_lost",
-                       "reason": res["home_reason"], "origin_id": "residential/fabio" if fetch_home else ""},
+              "home": home_summary(res, origin if fetch_home is not None else None),
               "rows": res["rows"]}
     result["summary"] = summarize(res["rows"], load_previous())
     p = write_result(result)

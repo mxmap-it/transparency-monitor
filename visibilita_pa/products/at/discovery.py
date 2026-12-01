@@ -1613,7 +1613,7 @@ def tunnel_connections_in_use() -> int:
         r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", f"python.*{pattern}"], capture_output=True)
         if r.returncode == 0:
             used += conns
-    return used + tunnel_slots_in_use()
+    return used + tunnel_slots_in_use() + tunnel_unlisted_jobs()
 
 
 def tunnel_slots_in_use() -> int:
@@ -1623,6 +1623,18 @@ def tunnel_slots_in_use() -> int:
         return slots_in_use()
     except Exception as exc:  # noqa: BLE001
         print(f"{now_utc()} slot del tunnel illeggibili ({type(exc).__name__}: {exc}): tunnel considerato pieno",
+              flush=True)
+        return TUNNEL_MAX
+
+
+def tunnel_unlisted_jobs() -> int:
+    """Connessioni dei lavori via casa senza slot che core/tunnel.py riconosce e TUNNEL_JOBS no (W1-0, ops-pace-0.2:
+    `map … --ladder` e run_cases_tunnel.py, di qualunque utente). Se non si leggono, il tunnel si considera pieno."""
+    try:
+        from visibilita_pa.core.tunnel import legacy_connections
+        return legacy_connections(except_fragments=[p for p, _ in TUNNEL_JOBS] + ["discovery residential"])
+    except Exception as exc:  # noqa: BLE001
+        print(f"{now_utc()} lavori via casa illeggibili ({type(exc).__name__}: {exc}): tunnel considerato pieno",
               flush=True)
         return TUNNEL_MAX
 

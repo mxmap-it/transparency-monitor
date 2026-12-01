@@ -1,15 +1,23 @@
-"""Pacing per IP di destinazione (ROADMAP R0.2), condiviso fra processi (W1-0, versione ops-pace-0.1).
+"""Pacing per IP di destinazione (ROADMAP R0.2), condiviso fra processi (W1-0, versione ops-pace-0.2).
 
 Una richiesta alla volta e almeno `interval` secondi fra due richieste verso lo stesso
 **indirizzo IP**, qualunque sia il nome host: due host sullo stesso server condividono
 lo stesso turno (lezione della beta: 509 Spaggiari, DIAGNOSI riga 1). IPv6 raggruppa
 per /64. Se il DNS non risolve, la chiave ripiega sul nome host.
 
-Dal 1/12/2026 (W1-0, OPS-02) il turno vale per **tutti i processi del progetto**, non solo dentro il processo: il
-1/12 la rimisura di trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno col suo
-ritmo. Lo stato sta in `lavoro/pacing/pacing.sqlite` (tabella `pace`: chiave IP → `next_ts`, turno in corso con
-`holder` e `lease_until`; ogni presa in `BEGIN IMMEDIATE`). Se il DB non è disponibile (permessi, disco, lock
-bloccato) il Pacer ripiega sul ritmo in memoria, lo scrive su stderr e riprova il DB dopo 10 minuti.
+Dal 1/12/2026 (W1-0, OPS-02) il turno vale per **tutti i processi che usano questo Pacer**, non solo dentro il
+processo: il 1/12 la rimisura di trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno
+col suo ritmo. Chi distanzia le richieste da sé (confirm_sites.py e validate_control.py con `time.sleep(5)`,
+tools/legacy_govit.py, le connessioni openssl di core/tls_aia.py) resta fuori finché non adotta il Pacer. Lo stato sta
+in `lavoro/pacing/pacing.sqlite` (tabella `pace`: chiave IP → `next_ts`, turno in corso con `holder` e `lease_until`;
+ogni presa in `BEGIN IMMEDIATE`). Se il DB non è disponibile (permessi, disco, lock bloccato) il Pacer ripiega sul
+ritmo in memoria, lo scrive su stderr e riprova il DB dopo 10 minuti; quando il DB torna (o all'uscita del processo)
+il ripiego si registra nella tabella `fallback` (processo, lavoro, inizio, fine, turni, errore) e `status` lo mostra.
+
+Eccezione dichiarata alla regola «DB in WAL solo come mxmap.it»: questo DB lo scrive ogni utente che fa richieste col
+Pacer (mxmap.it e ubuntu: i lavori col Chrome condiviso girano solo come ubuntu). Il DB è 664 e SQLite crea `-wal` e
+`-shm` con lo stesso modo; le ACL predefinite di `lavoro/pacing/` danno rw a entrambi gli utenti. `status` mostra
+proprietario e modo dei tre file.
 
 Budget (OPS-21): ogni richiesta si conta per giorno UTC, chiave e lavoro (tabella `budget`). Un tetto per chiave e
 giorno (tutti i lavori insieme) si configura con `daily_budget=` o `VPA_PACING_DAILY_BUDGET`; oltre il tetto il
@@ -27,8 +35,10 @@ Variabili d'ambiente: `VPA_PACING_DB` (percorso del DB; `off` = solo ritmo nel p
 """
 from __future__ import annotations
 
+import atexit
 import ipaddress
 import os
+import re
 import socket
 import sqlite3
 import sys
@@ -38,7 +48,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-PACING_VERSION = "ops-pace-0.1"
+PACING_VERSION = "ops-pace-0.2"
 ENV_DB = "VPA_PACING_DB"
 ENV_BUDGET = "VPA_PACING_DAILY_BUDGET"
 LEASE_MAX = 300.0     # s: un turno tenuto più a lungo (anche da un processo vivo) si considera abbandonato
@@ -57,6 +67,9 @@ CREATE TABLE IF NOT EXISTS budget(
   day TEXT NOT NULL, key TEXT NOT NULL, job TEXT NOT NULL,
   requests INTEGER NOT NULL DEFAULT 0, refused INTEGER NOT NULL DEFAULT 0, cap INTEGER,
   PRIMARY KEY(day, key, job));
+CREATE TABLE IF NOT EXISTS fallback(    -- ops-pace-0.2: periodi di ritmo solo nel processo (DB non disponibile)
+  pid INTEGER NOT NULL, job TEXT, started REAL NOT NULL, ended REAL NOT NULL,
+  turns INTEGER NOT NULL DEFAULT 0, error TEXT, recorded REAL);
 """
 
 
@@ -91,12 +104,18 @@ def _env_budget() -> int | None:
     return int(v) if v.isdigit() and int(v) > 0 else None
 
 
+_SUBCOMMAND = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+
+
 def _default_job() -> str:
-    """Nome del lavoro per il registro del budget: script e sottocomando (es. «discovery run», «countercheck run»)."""
+    """Nome del lavoro per il registro del budget: script e sottocomando (es. «discovery run», «countercheck run»).
+    Sottocomando = il primo argomento che non è un'opzione, solo se è una parola (niente punti né barre): un nome di
+    file o un URL non diventa un lavoro a sé (ops-pace-0.2; prima «archive_norm dlgs36-art111.html»)."""
     argv = list(sys.argv or [""])
     p = Path(argv[0] or "python")
     name = p.parent.name if p.stem == "__main__" else p.stem
-    sub = next((a for a in argv[1:] if a and not a.startswith("-") and "/" not in a), "")
+    first = next((a for a in argv[1:] if a and not a.startswith("-")), "")
+    sub = first if _SUBCOMMAND.fullmatch(first) else ""
     return " ".join(x for x in (name, sub) if x)[:60] or "python"
 
 
@@ -200,6 +219,8 @@ class Pacer:
         self._shared_off_until = 0.0
         self.shared_error = ""
         self._mem_budget: dict[tuple[str, str], int] = {}
+        self._fallback: dict | None = None  # ripiego in corso: inizio, turni, errore (si registra quando il DB torna)
+        self._atexit = False
 
     @property
     def shared(self) -> bool:
@@ -256,10 +277,32 @@ class Pacer:
     def _disable_shared(self, exc: BaseException) -> None:
         self._shared_off_until = time.monotonic() + RETRY_SHARED
         self.shared_error = f"{type(exc).__name__}: {exc}"[:300]
+        if self._fallback is None:
+            self._fallback = {"started": time.time(), "turns": 0, "error": self.shared_error}
+        else:
+            self._fallback["error"] = self.shared_error
+        if not self._atexit:
+            atexit.register(self._record_fallback)
+            self._atexit = True
         if self.db_path is not None:
             _drop_conn(self.db_path)
         print(f"pacing: DB condiviso {self.db_path} non disponibile ({self.shared_error}): ritmo solo nel processo "
               f"per {int(RETRY_SHARED)} s", file=sys.stderr, flush=True)
+
+    def _record_fallback(self) -> None:
+        """Scrive nel DB il ripiego in memoria appena finito (o ancora in corso all'uscita). Mai un errore: se il DB
+        non si scrive ancora, il ripiego resta in attesa (e su stderr c'è già la riga)."""
+        fb = self._fallback
+        if fb is None or self.db_path is None or not self.db_path.exists():
+            return  # nessun DB nuovo creato solo per registrare il ripiego
+        try:
+            c = _conn(self.db_path)
+            now = time.time()
+            c.execute("INSERT INTO fallback(pid, job, started, ended, turns, error, recorded) VALUES(?,?,?,?,?,?,?)",
+                      (os.getpid(), self.job, fb["started"], now, fb["turns"], fb["error"], now))
+            self._fallback = None
+        except (sqlite3.Error, OSError):
+            _drop_conn(self.db_path)
 
     @staticmethod
     def _wait_for(row, now: float) -> float:
@@ -307,6 +350,8 @@ class Pacer:
                               "excluded.lease_until, last_job = excluded.last_job, updated = excluded.updated",
                               (key, token, now + LEASE_MAX, self.job, now))
                     c.execute("COMMIT")
+                    if self._fallback is not None:
+                        self._record_fallback()  # il DB è tornato: il ripiego finisce qui
                     return token
                 except BudgetExhausted:
                     raise
@@ -351,6 +396,8 @@ class _Turn:
             self._token = self._p._take_shared(self._key) if self._p.shared else None
             if self._token is None:
                 self._p._count_memory(self._key)
+                if self._p._fallback is not None:
+                    self._p._fallback["turns"] += 1
         except BaseException:
             self._lk.release()
             raise
@@ -365,8 +412,25 @@ class _Turn:
             self._lk.release()
 
 
+def _file_info(path: Path) -> dict:
+    """Proprietario e modo dei file del DB (il DB, -wal, -shm): li scrivono più utenti (eccezione dichiarata)."""
+    import pwd
+    out = {}
+    for p in (Path(path), Path(f"{path}-wal"), Path(f"{path}-shm")):
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        try:
+            owner = pwd.getpwuid(st.st_uid).pw_name
+        except KeyError:
+            owner = str(st.st_uid)
+        out[p.name] = {"owner": owner, "mode": oct(st.st_mode & 0o777)}
+    return out
+
+
 def status(path: Path | None = None, day: str | None = None, top: int = 20) -> dict:
-    """Turni in corso e richieste del giorno per chiave (sola lettura)."""
+    """Turni in corso, richieste del giorno per chiave e ripieghi in memoria del giorno (sola lettura)."""
     path = path or default_db_path()
     if path is None or not Path(path).exists():
         return {"version": PACING_VERSION, "db": str(path), "exists": False}
@@ -381,10 +445,16 @@ def status(path: Path | None = None, day: str | None = None, top: int = 20) -> d
             "GROUP BY key ORDER BY SUM(requests) DESC LIMIT ?", (day, top))]
         per_job = dict(c.execute("SELECT job, SUM(requests) FROM budget WHERE day = ? GROUP BY job", (day,)).fetchall())
         keys = c.execute("SELECT COUNT(*) FROM pace").fetchone()[0]
+        try:  # DB creato dalla 0.1: la tabella arriva col primo processo 0.2
+            fallbacks = [dict(zip(("pid", "job", "started", "ended", "turns", "error"), r)) for r in c.execute(
+                "SELECT pid, job, datetime(started, 'unixepoch'), datetime(ended, 'unixepoch'), turns, error "
+                "FROM fallback WHERE date(ended, 'unixepoch') = ? ORDER BY ended", (day,))]
+        except sqlite3.OperationalError:
+            fallbacks = []
     finally:
         c.close()
-    return {"version": PACING_VERSION, "db": str(path), "day": day, "keys": keys, "busy": busy,
-            "requests_by_job": per_job, "top_keys": per_key}
+    return {"version": PACING_VERSION, "db": str(path), "day": day, "files": _file_info(path), "keys": keys,
+            "busy": busy, "requests_by_job": per_job, "top_keys": per_key, "fallbacks": fallbacks}
 
 
 def main(argv: list[str] | None = None) -> int:

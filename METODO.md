@@ -371,7 +371,7 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.1 (1/12/2026)
+## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.2 (1/12/2026, correzioni della 0.1 dello stesso giorno)
 
 Serve a rispettare le regole di cortesia anche quando più lavori del progetto girano insieme: il 1/12 la rimisura di
 trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno col suo ritmo. Nessuna
@@ -380,26 +380,34 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
 
 - **Ritmo per IP fra processi.** La regola resta quella della 1.2.1: una richiesta alla volta per IP di destinazione
   (rete /64 in IPv6) e almeno 5 s fra la fine di una richiesta e l'inizio della successiva, qualunque sia l'origine.
-  Ora vale per tutti i processi del progetto, non solo dentro ciascuno.
+  Ora vale per tutti i processi che usano il Pacer del progetto (`core.pacing.Pacer`), non solo dentro ciascuno: chi
+  distanzia le richieste da sé resta fuori (vedi i limiti).
   - Il turno sta in `lavoro/pacing/pacing.sqlite`: per ogni IP, il primo istante utile e il turno in corso, presi in
     `BEGIN IMMEDIATE`.
   - Un turno tenuto da un processo morto, o da più di 300 s, si riprende. Un 429/509 ferma quell'IP per tutti i
     processi.
   - Se il DB non è disponibile il processo ripiega sul ritmo interno, lo scrive nel log e riprova il DB dopo 10 minuti.
+    Dalla 0.2 il ripiego si registra nel DB (tabella `fallback`: processo, lavoro, inizio, fine, turni, errore) quando
+    il DB torna o all'uscita del processo, e `pacing status` lo mostra con proprietario e modo dei file del DB.
   - Prova: 2 processi, 20 richieste allo stesso IP finto, intervallo minimo misurato 5,000 s
     (`tests/test_pacing.py`, con `VPA_SLOW_TESTS=1`).
 - **Budget.** Ogni richiesta si registra per giorno UTC, IP e lavoro (tabella `budget`). Un lavoro può fissare un
   tetto giornaliero per IP, che vale per tutti i lavori insieme (`VPA_PACING_DAILY_BUDGET`): oltre il tetto la
   richiesta non parte e il rifiuto si registra. Oggi nessun tetto è impostato; il registro mostra quanto pesa ogni
-  lavoro su ogni IP (`python -m visibilita_pa.core.pacing status`).
+  lavoro su ogni IP (`python -m visibilita_pa.core.pacing status`). Il lavoro è lo script col sottocomando; dalla 0.2
+  un nome di file o un URL non conta come sottocomando (prima un lavoro per file, es. «archive_norm dlgs36-art111.html»).
 - **Tunnel di casa: slot.** Al massimo 3 connessioni per tutto il progetto, solo tra le 00:00 e le 07:00
   Europe/Rome.
   - Ogni connessione è uno slot (`lavoro/residential/tunnel-slot-{1,2,3}.lock`), liberato anche se il processo
     muore. Fuori finestra non si ottiene uno slot.
-  - I lavori che non usano ancora gli slot (controprova, cross-pvl-residential, ripassi indicepa, L5 dell'imbuto) si
-    riconoscono dalla riga di comando e contano le connessioni che tengono al massimo (L5: 3).
-  - L'L5 dell'imbuto somma a sua volta gli slot occupati ai suoi processi; se gli slot non si leggono, considera il
-    tunnel pieno.
+  - Uno slot preso prima delle 07:00 non scade da solo. Dalla 0.2 chi lo tiene guarda `Slot.expired()` e
+    `Slot.should_yield()` prima di ogni connessione via casa: dalle 07:00 sono veri e il lavoro libera lo slot.
+    `python -m visibilita_pa.core.tunnel pids` dà i PID di chi tiene uno slot, per fermarlo da fuori.
+  - I lavori che non usano ancora gli slot (controprova, cross-pvl-residential, ripassi indicepa, L5 dell'imbuto;
+    dalla 0.2 anche `map … --ladder` e `tools/residential/run_cases_tunnel.py`) si riconoscono dalla riga di comando
+    e contano le connessioni che tengono al massimo (L5, scala di map e run_cases_tunnel: 3, cioè il tunnel pieno).
+  - L'L5 dell'imbuto somma a sua volta gli slot occupati ai suoi processi e, dalla 0.2, i lavori legacy che non
+    conosce (`map … --ladder`, run_cases_tunnel), di qualunque utente; se non si leggono, considera il tunnel pieno.
   - Stato: `python -m visibilita_pa.core.tunnel status`.
 - **Priorità** fra chi aspetta uno slot: controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
   AT-04 da casa > `blacklist_check` > scala di map (`--ladder` e coda da casa del recheck) > L5 FOIA.
@@ -411,7 +419,10 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
     dal server), 8 host bloccati ai datacenter e 2 siti di controllo. Solo pagine, mai documenti. Scelta per sha256
     dell'host, uguale da una verifica all'altra.
   - Una richiesta per host dal server, con il client delle misure (bot dichiarato). Da casa solo gli host respinti
-    dal server, con uno slot e in finestra; altrimenti la parte da casa si salta e si scrive perché.
+    dal server, con uno slot e in finestra; altrimenti la parte da casa si salta e si scrive perché. Dalla 0.2 la
+    finestra e la priorità si guardano prima di ogni richiesta da casa: alle 07:00 (`window_closed`), se un lavoro
+    più importante aspetta (`yielded`) o se il tunnel cade (`tunnel_lost`) la parte da casa si ferma, lo slot si
+    libera e il motivo si scrive con il numero di host misurati da casa.
   - Allarme (uscita 1) se un host recuperato è di nuovo respinto dal server ma passa da casa, cioè un blocco nuovo
     dell'IP del server, oppure se senza la parte da casa almeno metà dei recuperati è respinta. Il giro aspetta la
     verifica a mano. Controlli falliti: la verifica non dice nulla (uscita 2).
@@ -423,6 +434,20 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
   - L'L5 dell'imbuto non prende slot: per gli altri lavori conta sempre 3 connessioni, anche se ne usa meno.
   - I processi avviati prima di questo cambiamento (run `full-2026-12`) tengono il ritmo solo al loro interno fino
     al riavvio.
+  - Il ritmo condiviso vale solo per chi usa il Pacer. Distanziano le richieste da sé, solo dentro il processo e per
+    host: i ripassi indicepa avviati dal watchdog (`confirm_sites.py`, `validate_control.py`: 5 s con `time.sleep`),
+    `tools/legacy_govit.py` e le connessioni openssl del completamento AIA (`core/tls_aia.py`). Il passaggio al Pacer
+    di confirm_sites e validate_control è di W1-1.
+  - Eccezione dichiarata alla regola «DB in WAL solo come mxmap.it»: `lavoro/pacing/pacing.sqlite` lo scrive ogni
+    utente che usa il Pacer, anche ubuntu (i lavori col Chrome condiviso girano solo come ubuntu). Il DB è 664,
+    SQLite crea `-wal` e `-shm` con lo stesso modo e le ACL predefinite della cartella danno lettura e scrittura a
+    mxmap.it e a ubuntu. Se i permessi si guastano il Pacer ripiega in memoria, e dalla 0.2 il ripiego resta
+    registrato.
+  - Alle 07:00 `scripts/residential_night_stop.sh` (file dell'imbuto) ferma solo i lavori legacy. Chi tiene uno slot
+    si ferma da sé con `Slot.expired()`; perché lo fermi anche lo script servono i PID di `tunnel pids`.
+  - La verifica della lista nera la lancia oggi solo `scripts/foia_run.sh` (dal server, `--home skip`, non parte con
+    l'uscita 1). Il runner dell'imbuto e gli altri giri non la lanciano ancora: chi avvia un giro la lancia a mano
+    come mxmap.it e non parte con l'uscita 1.
 
 ## Articolazioni di enti IPA, versione office-aggregation-0.4 (1/12/2026, decisioni di Fabio; 0.3, 0.2 e 0.1 sotto)
 
@@ -1117,6 +1142,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| ops-pace-0.2 | 2026-12-01 | correzioni della verifica di W1-0: la finestra 00-07 si guarda prima di ogni connessione via casa (`Slot.expired`, `should_yield`; `blacklist_check` si ferma e libera lo slot con `window_closed` o `yielded`), comando `tunnel pids`; `map … --ladder` e `run_cases_tunnel.py` contati fra i lavori legacy (3 connessioni), anche dall'L5 dell'imbuto; ripieghi in memoria del Pacer registrati (tabella `fallback`) e file del DB in `pacing status`; nel budget il lavoro non prende più il nome di un file; limiti dichiarati (lavori col ritmo proprio, DB scritto anche da ubuntu, fermata delle 07:00, verifica della lista nera lanciata solo dal giro FOIA); nessuna classificazione cambia (W1-0) |
 | foia-pipeline-0.1 | 2026-12-01 | pipeline dell'accesso civico (W1-9): giri con `run_id`, universo congelato con sha256 degli ingressi e data reale di misura; eccezioni come righe in errore e mai esiti, errori tecnici «non decidibile» e mai «non trovato»; partenza dalla ricetta validata dell'imbuto; secondo livello (sotto-pagine) con provenienza per campo; registro: file più recente e data dal file; moduli scaricati; traccia sha256 per passo; limiti ENT-R12/R13 (30 pagine, 10 documenti, 20 MB per ente, stop di 7 giorni per host); replay offline (pilota rigiocato: 200 esiti su 200 identici); instradamento con tipo d'ufficio, catena G2-G5 ed ENT-R34; schema interno civic_access/1.0 ed export ACO civic_access_aco/1.0, solo in `lavoro/` |
 | evidence-index-0.1 | 2026-12-01 | indice delle prove dell'archivio: sha256 del corpo (e del testo UTF-8) → traccia, URL, status, run che la citano; incrementale per mtime, offline, fuori da git; nessuna misura né classificazione cambia (W1-12) |
 | foia-0.2 | 2026-12-01 | regole d'estrazione dell'accesso civico (W1-8): contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco; `foia_office_missing_candidate` al posto di «omessa pubblicazione», con motivo dell'esito; pagine d'errore, fuori tema o vuote; link di trasparenza-pa.net con query e regola di conoscenza (node 26178/68); tedesco; moduli tipizzati e canale online; registro più recente senza date di servizio; sotto-pagine; ruoli senza nomi; confidenza per campo a priori; innesto del modello linguistico non attivo |

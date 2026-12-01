@@ -102,7 +102,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)
-def _db_isolato(tmp_path, monkeypatch):
+def _isolated_db(tmp_path, monkeypatch):
     """Ogni test usa un DB di pacing suo: mai lavoro/pacing/pacing.sqlite."""
     monkeypatch.setenv(pacing.ENV_DB, str(tmp_path / "pacing.sqlite"))
     monkeypatch.delenv(pacing.ENV_BUDGET, raising=False)
@@ -126,7 +126,7 @@ print(json.dumps({"shared": p.shared, "turns": out}))
 """
 
 
-def _due_processi(tmp_path, interval, n_each):
+def _two_processes(tmp_path, interval, n_each):
     db = tmp_path / "shared.sqlite"
     t0 = time.time() + 1.5
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
@@ -140,9 +140,9 @@ def _due_processi(tmp_path, interval, n_each):
     return db, turns, gaps
 
 
-def test_due_processi_stesso_ip_condividono_il_ritmo(tmp_path):
+def test_two_processes_same_ip_share_pace(tmp_path):
     interval = 0.3
-    db, turns, gaps = _due_processi(tmp_path, interval, 5)
+    db, turns, gaps = _two_processes(tmp_path, interval, 5)
     assert len(turns) == 10
     assert min(gaps) >= interval  # nessuna sovrapposizione e ≥ interval fra fine e inizio, anche fra processi
     c = sqlite3.connect(db)
@@ -152,36 +152,36 @@ def test_due_processi_stesso_ip_condividono_il_ritmo(tmp_path):
 
 @pytest.mark.skipif(os.environ.get("VPA_SLOW_TESTS") != "1", reason="criterio di chiusura W1-0: circa 100 s, "
                     "si lancia con VPA_SLOW_TESTS=1")
-def test_chiusura_w1_0_due_processi_20_richieste_5s(tmp_path):
-    db, turns, gaps = _due_processi(tmp_path, 5.0, 10)
+def test_w1_0_closure_two_processes_20_requests_5s(tmp_path):
+    db, turns, gaps = _two_processes(tmp_path, 5.0, 10)
     assert len(turns) == 20
     print(f"W1-0: 2 processi, {len(turns)} richieste, intervallo minimo misurato {min(gaps):.3f} s")
     assert min(gaps) >= 5.0
 
 
-def test_istanze_diverse_nello_stesso_processo_si_aspettano(tmp_path):
+def test_instances_in_same_process_wait_for_each_other(tmp_path):
     db = tmp_path / "x.sqlite"
     p1 = Pacer(interval=0.25, resolver=resolver, shared=db)
     p2 = Pacer(interval=0.25, resolver=resolver, shared=db)
-    tempi = []
+    times = []
 
-    def uno(p, host):
+    def one(p, host):
         with p(host):
-            tempi.append((time.monotonic(), "in"))
+            times.append((time.monotonic(), "in"))
             time.sleep(0.02)
-            tempi.append((time.monotonic(), "out"))
+            times.append((time.monotonic(), "out"))
 
-    t = [threading.Thread(target=uno, args=(p1, "a.example")), threading.Thread(target=uno, args=(p2, "b.example"))]
+    t = [threading.Thread(target=one, args=(p1, "a.example")), threading.Thread(target=one, args=(p2, "b.example"))]
     for x in t:
         x.start()
     for x in t:
         x.join()
-    tempi.sort()
-    assert [k for _, k in tempi] == ["in", "out", "in", "out"]
-    assert tempi[2][0] - tempi[1][0] >= 0.24
+    times.sort()
+    assert [k for _, k in times] == ["in", "out", "in", "out"]
+    assert times[2][0] - times[1][0] >= 0.24
 
 
-def test_backoff_vale_per_gli_altri_processi(tmp_path):
+def test_backoff_applies_to_other_processes(tmp_path):
     db = tmp_path / "x.sqlite"
     p1 = Pacer(interval=0.05, resolver=resolver, shared=db)
     p2 = Pacer(interval=0.05, resolver=resolver, shared=db)
@@ -192,7 +192,7 @@ def test_backoff_vale_per_gli_altri_processi(tmp_path):
     assert time.monotonic() - t0 >= 0.45
 
 
-def test_turno_di_un_processo_morto_si_riprende_subito(tmp_path):
+def test_turn_of_dead_process_taken_over_at_once(tmp_path):
     db = tmp_path / "x.sqlite"
     p = Pacer(interval=0.05, resolver=resolver, shared=db)
     with p("c.example"):  # crea lo schema
@@ -206,7 +206,7 @@ def test_turno_di_un_processo_morto_si_riprende_subito(tmp_path):
     assert time.monotonic() - t0 < 1.0
 
 
-def test_turno_di_un_processo_vivo_si_aspetta_fino_alla_scadenza(tmp_path):
+def test_turn_of_live_process_waited_until_lease_end(tmp_path):
     db = tmp_path / "x.sqlite"
     p = Pacer(interval=0.05, resolver=resolver, shared=db)
     with p("c.example"):
@@ -220,7 +220,7 @@ def test_turno_di_un_processo_vivo_si_aspetta_fino_alla_scadenza(tmp_path):
     assert time.monotonic() - t0 >= 0.5
 
 
-def test_ripiego_in_memoria_se_il_db_non_si_apre(tmp_path, capsys):
+def test_memory_fallback_when_db_cannot_open(tmp_path, capsys):
     (tmp_path / "file").write_text("non una cartella")
     p = Pacer(interval=0.2, resolver=resolver, shared=tmp_path / "file" / "pacing.sqlite")
     t0 = time.monotonic()
@@ -233,10 +233,10 @@ def test_ripiego_in_memoria_se_il_db_non_si_apre(tmp_path, capsys):
     assert "ritmo solo nel processo" in capsys.readouterr().err
 
 
-def test_budget_per_chiave_e_giorno_registrato(tmp_path):
+def test_budget_per_key_and_day_recorded(tmp_path):
     db = tmp_path / "x.sqlite"
-    p1 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="uno")
-    p2 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="due")
+    p1 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="first")
+    p2 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="second")
     for _ in range(3):
         with p1("a.example"):
             pass
@@ -250,17 +250,17 @@ def test_budget_per_chiave_e_giorno_registrato(tmp_path):
         pass
     c = sqlite3.connect(db)
     rows = {(k, j): (n, r, cap) for k, j, n, r, cap in c.execute("SELECT key, job, requests, refused, cap FROM budget")}
-    assert rows[("192.0.2.10", "uno")] == (3, 1, 3)
-    assert rows[("192.0.2.10", "due")] == (0, 1, 3)
-    assert rows[("192.0.2.99", "due")] == (1, 0, 3)
+    assert rows[("192.0.2.10", "first")] == (3, 1, 3)
+    assert rows[("192.0.2.10", "second")] == (0, 1, 3)
+    assert rows[("192.0.2.99", "second")] == (1, 0, 3)
     assert c.execute("SELECT COUNT(*) FROM pace WHERE holder IS NOT NULL").fetchone()[0] == 0
     st = pacing.status(db)
-    assert st["requests_by_job"] == {"uno": 3, "due": 1}
+    assert st["requests_by_job"] == {"first": 3, "second": 1}
 
 
-def test_budget_senza_tetto_conta_e_basta(tmp_path, monkeypatch):
+def test_budget_without_cap_only_counts(tmp_path, monkeypatch):
     db = tmp_path / "x.sqlite"
-    p = Pacer(interval=0.01, resolver=resolver, shared=db, job="conta")
+    p = Pacer(interval=0.01, resolver=resolver, shared=db, job="counter")
     for _ in range(5):
         with p("a.example"):
             pass
@@ -275,7 +275,7 @@ def test_budget_senza_tetto_conta_e_basta(tmp_path, monkeypatch):
             pass
 
 
-def test_db_condiviso_predefinito_e_spento(tmp_path, monkeypatch):
+def test_default_shared_db_and_off(tmp_path, monkeypatch):
     assert Pacer(interval=1, resolver=resolver).db_path == tmp_path / "pacing.sqlite"
     assert Pacer(interval=0, resolver=resolver).db_path is None  # niente da distanziare
     assert Pacer(interval=1, resolver=resolver, shared=False).db_path is None
@@ -287,11 +287,66 @@ def test_db_condiviso_predefinito_e_spento(tmp_path, monkeypatch):
     assert pacing.default_db_path() == ROOT / "lavoro" / "pacing" / "pacing.sqlite"
 
 
-def test_identificatori_nuovi_in_inglese():
+def test_fallback_recorded_when_db_returns(tmp_path, monkeypatch):
+    """ops-pace-0.2: un ripiego in memoria si registra nella tabella `fallback` quando il DB torna; `status` lo mostra
+    con i file del DB (proprietario e modo)."""
+    db = tmp_path / "x.sqlite"
+    p = Pacer(interval=0.01, resolver=resolver, shared=db, job="fallback-test")
+    with p("c.example"):  # crea il DB
+        pass
+    real_conn = pacing._conn
+
+    def broken(path):
+        raise sqlite3.OperationalError("disk I/O error")
+    monkeypatch.setattr(pacing, "_conn", broken)
+    for _ in range(2):
+        with p("a.example"):
+            pass
+    assert not p.shared and p._fallback["turns"] == 2
+    monkeypatch.setattr(pacing, "_conn", real_conn)
+    p._shared_off_until = 0.0  # i 10 minuti sono passati
+    with p("a.example"):
+        pass
+    assert p._fallback is None
+    st = pacing.status(db)
+    assert [(f["job"], f["turns"], f["error"]) for f in st["fallbacks"]] == [
+        ("fallback-test", 2, "OperationalError: disk I/O error")]
+    assert st["files"]["x.sqlite"]["mode"] == oct(db.stat().st_mode & 0o777)
+
+
+def test_fallback_not_recorded_without_db(tmp_path):
+    p = Pacer(interval=0.01, resolver=resolver, shared=tmp_path / "missing" / "x.sqlite")
+    p._fallback = {"started": time.time(), "turns": 1, "error": "x"}
+    p._record_fallback()  # all'uscita: nessun DB nuovo creato solo per registrare il ripiego
+    assert not (tmp_path / "missing").exists() and p._fallback is not None
+
+
+def test_default_job_label(monkeypatch):
+    cases = {("/r/tools/norms/archive_norm.py", "dlgs36-art111.html"): "archive_norm",
+             ("/r/tools/residential/countercheck.py", "run", "--night"): "countercheck run",
+             ("/r/visibilita_pa/products/at/discovery.py", "run", "--run", "full-2026-12"): "discovery run",
+             ("/r/visibilita_pa/core/__main__.py", "status"): "core status",
+             ("/r/tools/x.py", "https://a.example/b"): "x",
+             ("/r/tools/x.py", "--flag"): "x"}
+    for argv, want in cases.items():
+        monkeypatch.setattr(sys, "argv", list(argv))
+        assert pacing._default_job() == want, argv
+
+
+def test_new_identifiers_in_english():
     import re
     src = (ROOT / "visibilita_pa/core/pacing.py").read_text() + (ROOT / "visibilita_pa/core/tunnel.py").read_text() \
         + (ROOT / "tools/ops/blacklist_check.py").read_text()
     names = set(re.findall(r"^(?:def|class)\s+(\w+)|^([A-Z_]{3,})\s*=", src, re.M))
     names = {a or b for a, b in names}
-    italian = {"ritmo", "turno", "attesa", "giorno", "chiave", "lavoro", "esito", "campione", "finestra", "casa"}
-    assert not [n for n in names if any(w in n.lower() for w in italian)], names
+    # test e helper di W1-0 (questa parte del file e tests/test_tunnel.py): i nomi R0.2 più in alto sono ereditati
+    tests = Path(__file__).read_text().split("# --- W1-0:", 1)[1] + (ROOT / "tests/test_tunnel.py").read_text()
+    names |= set(re.findall(r"^\s*def\s+(\w+)", tests, re.M))
+    # parole italiane, confrontate con le parti del nome separate da «_» (non come sottostringhe)
+    italian = {"ritmo", "turno", "attesa", "giorno", "chiave", "lavoro", "esito", "campione", "finestra", "casa",
+               "isolato", "isolata", "due", "tre", "uno", "processo", "processi", "chiusura", "quarto", "rifiutato",
+               "morto", "vivo", "ripiego", "verdetti", "allarme", "controlli", "scritto", "pagine", "priorita", "somma",
+               "contano", "deterministico", "senza", "istanze", "tempi", "conta", "richieste", "stesso", "nello",
+               "gli", "il", "la", "si", "solo", "nel", "dal", "che", "quando"}
+    found = {n for n in names if italian & set(n.lower().strip("_").split("_"))}
+    assert not found, sorted(found)

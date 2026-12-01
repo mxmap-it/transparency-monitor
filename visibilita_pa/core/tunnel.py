@@ -1,4 +1,4 @@
-"""Slot condivisi del tunnel residenziale (W1-0, OPS-03 e AT-M1; versione ops-pace-0.1).
+"""Slot condivisi del tunnel residenziale (W1-0, OPS-03 e AT-M1; versione ops-pace-0.2).
 
 Il tunnel di casa (SOCKS 127.0.0.1:1080, /opt/residenziale/LEGGIMI.md) regge al massimo 3 connessioni per tutto
 il progetto, solo nella finestra notturna 00:00-07:00 Europe/Rome (decisione di Fabio, 30/11). Ogni connessione è
@@ -11,22 +11,28 @@ muore. Uso:
         ...                                                # niente casa: si registra perché, non si ripiega
     with slot:
         ... una connessione via casa ...
-        if slot.should_yield():                            # un lavoro più importante aspetta: si lascia il posto
-            break
+        if slot.should_yield():                            # finestra chiusa, o un lavoro più importante aspetta
+            break                                          # e il tunnel è pieno: si lascia il posto
 
 Regole:
-- **Finestra.** Fuori da 00:00-07:00 Europe/Rome `acquire_slot` restituisce None.
+- **Finestra.** Fuori da 00:00-07:00 Europe/Rome `acquire_slot` restituisce None. Uno slot preso prima delle 07:00
+  non scade da solo (il flock resta finché il processo lo tiene): dalle 07:00 `Slot.expired()` e `Slot.should_yield()`
+  sono veri e chi tiene lo slot li guarda prima di ogni connessione via casa. `python -m visibilita_pa.core.tunnel
+  pids` elenca chi tiene uno slot, per fermarlo da fuori (residential_night_stop.sh).
 - **Tetto.** Slot tenuti + connessioni dei lavori che non usano ancora gli slot (`LEGACY_JOBS`, riconosciuti dalla
   riga di comando come in `discovery.TUNNEL_JOBS`) ≤ `MAX_CONNECTIONS`. La decisione si prende sotto un lock di
   ammissione (`tunnel-admission.lock`): due lavori che chiedono insieme non superano mai il tetto. I lavori legacy
   che partono da soli (il watchdog avvia la controprova alle 00:00 senza chiedere) restano fuori da questa garanzia
-  finché non adottano `acquire_slot` (W1-1); quando un lavoro adotta gli slot si toglie da `LEGACY_JOBS`.
+  finché non adottano `acquire_slot` (W1-1); quando un lavoro adotta gli slot si toglie da `LEGACY_JOBS`. Dalla
+  ops-pace-0.2 contano anche `map … --ladder` (AT-M1: tunnel a ogni ora, fino a `--parallel` connessioni) e
+  `tools/residential/run_cases_tunnel.py` (fino a 24 fili), finché W1-2 non adotta gli slot.
 - **Priorità** (`PRIORITY`, dalla più alta): controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
   AT-04 da casa > blacklist_check > scala di map (`--ladder`, coda residenziale del recheck) > L5 FOIA. Chi aspetta
   (`wait` > 0) lascia un segnale in `tunnel-wait/`; un lavoro di priorità più bassa non prende uno slot finché un
   lavoro più importante aspetta, e chi tiene uno slot lo vede con `Slot.should_yield()`. Nessuna prelazione forzata.
 - L'L5 dell'imbuto non prende slot (file di (a)): conta gli slot con `slots_in_use()` in aggiunta ai suoi processi, e
-  qui conta come lavoro legacy da 3 connessioni (non si sa quante ne usa davvero: si sta dal lato sicuro).
+  qui conta come lavoro legacy da 3 connessioni (non si sa quante ne usa davvero: si sta dal lato sicuro). I lavori
+  legacy che i suoi `TUNNEL_JOBS` non conoscono li somma con `legacy_connections(except_fragments=...)`.
 """
 from __future__ import annotations
 
@@ -42,7 +48,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-TUNNEL_VERSION = "ops-pace-0.1"
+TUNNEL_VERSION = "ops-pace-0.2"
 MAX_CONNECTIONS = 3
 NIGHT_WINDOW = (0, 7)  # ore Europe/Rome (decisione di Fabio, 30/11)
 TZ = ZoneInfo("Europe/Rome")
@@ -57,13 +63,20 @@ ADMISSION_LOCK = "tunnel-admission.lock"
 PRIORITY = ("countercheck", "cross-pvl-residential", "indicepa-recheck", "at-discovery-l5", "at-04-home",
             "blacklist-check", "map-ladder", "foia-l5")
 
-# lavori via casa che oggi non prendono slot: (frammento della riga di comando, lavoro, connessioni al massimo)
-LEGACY_JOBS = (("countercheck.py run", "countercheck", 3),
-               ("map cross-pvl-residential", "cross-pvl-residential", 1),
-               ("confirm_sites.py --retry-errors", "indicepa-recheck", 1),
-               ("confirm_sites.py --recheck-home-errors", "indicepa-recheck", 1),
-               ("validate_control.py --recheck-home-errors", "indicepa-recheck", 1),
-               ("discovery residential", "at-discovery-l5", 3))
+# lavori via casa che oggi non prendono slot: (espressione regolare cercata dopo «python» nella riga di comando, come
+# `pgrep -f`, lavoro, connessioni al massimo). I frammenti letterali sono quelli di discovery.TUNNEL_JOBS, scritti con
+# re.escape: `legacy_jobs(except_fragments=...)` li riconosce così.
+LEGACY_JOBS = ((re.escape("countercheck.py run"), "countercheck", 3),
+               (re.escape("map cross-pvl-residential"), "cross-pvl-residential", 1),
+               (re.escape("confirm_sites.py --retry-errors"), "indicepa-recheck", 1),
+               (re.escape("confirm_sites.py --recheck-home-errors"), "indicepa-recheck", 1),
+               (re.escape("validate_control.py --recheck-home-errors"), "indicepa-recheck", 1),
+               (re.escape("discovery residential"), "at-discovery-l5", 3),
+               # ops-pace-0.2: usano il tunnel a ogni ora, senza finestra né slot (AT-M1), finché W1-2 non li adotta.
+               # La scala di map va via casa per ogni candidato blocked_waf_ip, con fino a --parallel fili: 3 = pieno.
+               (r"at[./]map(?:\.py)? \w+ .*--ladder", "map-ladder", 3),
+               # probe-0.2, la controprova di prima (case_list via casa, fino a 24 fili): 3 = pieno
+               (re.escape("run_cases_tunnel.py"), "countercheck", 3))
 
 
 def slot_paths(base: Path | None = None) -> list[Path]:
@@ -166,17 +179,27 @@ def _cmdlines() -> list[tuple[int, str]]:
     return out
 
 
-def legacy_jobs() -> list[dict]:
-    """Lavori via casa senza slot ora attivi, uno per frammento (come `pgrep -f`, qualunque utente)."""
+def legacy_jobs(except_fragments=()) -> list[dict]:
+    """Lavori via casa senza slot ora attivi, uno per voce di `LEGACY_JOBS` (come `pgrep -f`, qualunque utente).
+    `except_fragments`: frammenti letterali da non contare (chi li conta già da sé, es. discovery.TUNNEL_JOBS)."""
     me = os.getpid()
+    skip = {re.escape(f) for f in except_fragments}
     procs = [(pid, cmd) for pid, cmd in _cmdlines() if pid != me]
     out = []
     for pattern, job, conns in LEGACY_JOBS:
-        rx = re.compile("python.*" + re.escape(pattern))
+        if pattern in skip:
+            continue
+        rx = re.compile("python.*" + pattern)
         pids = [pid for pid, cmd in procs if rx.search(cmd)]
         if pids:
             out.append({"pattern": pattern, "job": job, "connections": conns, "pids": pids})
     return out
+
+
+def legacy_connections(except_fragments=()) -> int:
+    """Connessioni dei lavori legacy ora attivi, esclusi quelli dei frammenti dati. L'L5 dell'imbuto la chiama con i
+    suoi TUNNEL_JOBS e «discovery residential»: così conta anche `map … --ladder` e run_cases_tunnel.py."""
+    return sum(j["connections"] for j in legacy_jobs(except_fragments))
 
 
 def connections_in_use(base: Path | None = None) -> int:
@@ -241,8 +264,15 @@ class Slot:
         self.job, self.index, self.path, self._fd, self._base = job, index, path, fd, base
         self.since = datetime.now(TZ).isoformat(timespec="seconds")
 
-    def should_yield(self) -> bool:
-        """Vero se un lavoro più importante aspetta e non ci sono slot liberi: liberare lo slot alla prima pausa."""
+    def expired(self, now: datetime | None = None) -> bool:
+        """Vero fuori dalla finestra 00:00-07:00: lo slot non vale più, nessuna nuova connessione via casa."""
+        return not in_night_window(now)
+
+    def should_yield(self, now: datetime | None = None) -> bool:
+        """Vero se la finestra è chiusa, oppure se un lavoro più importante aspetta e non ci sono slot liberi:
+        liberare lo slot prima della prossima connessione via casa."""
+        if self.expired(now):
+            return True
         if not higher_priority_waiting(self.job, self._base):
             return False
         return connections_in_use(self._base) >= MAX_CONNECTIONS
@@ -345,8 +375,13 @@ def status(base: Path | None = None) -> dict:
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description="Slot condivisi del tunnel residenziale (sola lettura)")
-    ap.add_argument("command", choices=["status"])
-    ap.parse_args(argv)
+    ap.add_argument("command", choices=["status", "pids"],
+                    help="status: stato in JSON; pids: un PID per riga di chi tiene uno slot (per fermarlo alle 07)")
+    a = ap.parse_args(argv)
+    if a.command == "pids":
+        for pid in sorted({h["pid"] for h in held_slots() if isinstance(h.get("pid"), int)}):
+            print(pid)
+        return 0
     print(json.dumps(status(), ensure_ascii=False, indent=2))
     return 0
 

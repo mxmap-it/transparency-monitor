@@ -10,6 +10,22 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Ritmo e tunnel, ops-pace-0.2 (W1-0, correzioni della verifica, 1/12/2026):** METODO «Ritmo e tunnel condivisi fra
+processi». Nessuna rete, nessun lavoro lanciato.
+- **Slot.** Alle 07:00 lo slot scade (`Slot.expired`, `should_yield`); `blacklist_check` guarda finestra e priorità
+  prima di ogni richiesta da casa. `python -m visibilita_pa.core.tunnel pids`: chi tiene uno slot.
+- **Legacy.** `map … --ladder` e `run_cases_tunnel.py` contano 3 connessioni, anche per l'L5 dell'imbuto
+  (`discovery.tunnel_unlisted_jobs`, aggiunta).
+- **Pacer.** Ripieghi in memoria registrati (`fallback`) e file del DB in `pacing status`; budget senza un lavoro per
+  file. `pacing.sqlite` scritto anche da ubuntu: eccezione dichiarata in METODO.
+- **Da fare.**
+  - W1-1: confirm_sites e validate_control al Pacer e agli slot, poi fuori da `tunnel.LEGACY_JOBS`.
+  - W1-2: `map … --ladder` agli slot (AT-M1), poi fuori da `tunnel.LEGACY_JOBS`.
+  - (a): `acquire_slot` in L5; `residential_night_stop.sh` ferma anche i PID di `tunnel pids`; riavvio di
+    `full-2026-12` per il Pacer condiviso.
+  - Chi avvia un giro (a, W1-2, W2-3): `tools/ops/blacklist_check.py run` come mxmap.it prima, niente giro con rc 1;
+    una riga nel runner dell'imbuto va proposta in D8. Oggi la lancia solo `scripts/foia_run.sh`.
+
 **PVL livello 0: esenzioni per CIG e A4 (W1-4, 1/12 sera).** Versioni `pvl-0.1.1` ed `exemptions-0.2`, descritte in
 METODO nella sezione «Esenzioni per CIG, verifica A4, C7 e C9».
 - **`esiti/pvl-exemptions/2026-12-01/cig_status.parquet`.** 796.826 CIG, con il CF grezzo e l'`entity_id` aggregato.
@@ -197,7 +213,7 @@ fra processi».
 - **Da fare.**
   - W1-1: adottare gli slot in countercheck e confirm_sites, poi toglierli da `tunnel.LEGACY_JOBS`.
   - (a): adottare `acquire_slot` in L5.
-  - W1-14: aggiungere la famiglia `ops-pace` a `core/versions.py`.
+  - Aggiornato dalla voce ops-pace-0.2 in cima.
 
 **Imbuto di scoperta AT, at-discovery-0.2 (1/12 sera, ripresa del pilota interrotto):** METODO «at-discovery-0.2»
 (pilota, precisione, run), `decisions/at-discovery-funnel-2026-12-01.md` (scelte 6-13 ⛔ da confermare da Fabio),
