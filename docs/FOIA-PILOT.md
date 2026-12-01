@@ -7,7 +7,8 @@ non cambia nessun numero del Transparency Monitor né le uscite di PVL e AT. Nes
 - **Codice:**
   - `visibilita_pa/products/foia/rules.py`: regole pure, con test;
   - `visibilita_pa/products/foia/crawl.py`: campione, misura, instradamento;
-  - `visibilita_pa/dashboards/foia.py`: pagina interna.
+  - `visibilita_pa/dashboards/foia.py`: pagina «Accesso civico (sperimentale)», pubblica dal 1/12/2026 sera
+    (`decisions/publication-2026-12-01.md`); una pagina di sfida anti-bot vale «non decidibile».
 - **Dati:** `lavoro/foia/`, fuori da git.
 
 ## Che cosa si misura
@@ -44,7 +45,8 @@ Due assi separati: il registro non è mai una violazione.
 - **Prove.** Ogni esito porta URL, sha256 e data della pagina.
 - **Dati personali.** Si tengono solo caselle funzionali (le «nome.cognome» non PEC si scartano). Il nome
   dell'ufficio si taglia prima di titoli e nomi di persona. Del registro si tiene solo la data più recente.
-- **Instradamento** (`lavoro/foia/routing-pilot-2026-12.csv`/`.json`, non pubblicato). Senza ufficio pubblicato il
+- **Instradamento** (`lavoro/foia/routing-pilot-2026-12.csv`/`.json`, file non pubblicato; la pagina del pilota
+  mostra per ente recapito e prova). Senza ufficio pubblicato il
   recapito è la PEC IPA dell'ente (`contact_source=ipa_pec`), ma l'esito resta `foia_office_missing`.
 
 ## Pilota del 1/12/2026

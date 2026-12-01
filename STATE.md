@@ -53,6 +53,30 @@ e la riga di risposta rapida), commit e78f7ae.
   - DOM e screenshot dell'imbuto e registri dell'accesso civico non sono nell'archivio (W1-9).
   - I corpi oltre 3 MB non sono verificabili per sha256.
 
+**Tutto il cruscotto senza password, Monitor sui dati veri pubblico (1/12 sera, decisione di Fabio):**
+`decisions/publication-2026-12-01.md`, `docs/WEB.md`. Commit e03908b (codice), b4c474c (siti nel dominio) e quello
+di questo passo (run indicepa-expand corretto, documenti).
+- **Da fare (sessione principale):** togliere `basicauth` dal blocco «visibilita» di `/etc/caddy/Caddyfile`, tenendo
+  l'header noindex; poi `curl -sI` su `/`, `/site-real/`, `/public/site-real/` (200 senza credenziali).
+- **Corretto alla fonte e rigenerato** (`build/real/run.json`, `site-real`, `site`, PVL livello 1, controprova,
+  indicepa-expand, hub, accesso civico):
+  - IP di casa: la card del tunnel dice solo «uscita residenziale attiva»; IPv4 pubblici mascherati nei documenti e
+    nei log resi (`core/privacy.py`); tolto dalla riga di STATE del 30/11;
+  - denominazioni con nomi di persona di soggetti privati: Monitor 5 enti, indicepa-expand 11 righe e 3 siti
+    (run `indicepa-expand-extension-2026-11` rigenerato, stesso metodo, `extension.csv` identico; riproduzione da
+    clone pulito identica byte per byte, `data/indicepa-expand.md`);
+  - accesso civico: la sfida anti-bot di Regione Marche (URL con i cookie) non è più una prova, esito «non
+    decidibile» (dashboard; il crawler è del lavoro W1-8/W1-9);
+  - controprova residenziale senza «IP di casa di Fabio»; diciture «interna/uso interno/non pubblicare/con password»
+    tolte dalle pagine generate; restano «proposti, non validati (R2.5)», «sperimentale», «dati finti».
+- **Fuori da `build/`** (in `lavoro/web-archive-2026-12-01/`): due copie vecchie di `run.json`, `phone_check.py`,
+  `nums.py`, una schermata, `exemptions-2.html` e `exemptions.png`; niente più copie `.bak` in `public/setup/casa/`.
+- **/public/:** indice con tutte le dashboard, Monitor sui dati veri prima voce (`/public/site-real/`); `/public/site/`
+  resta il disegno con dati finti (link del 18/11 intatti).
+- **Ri-scansione di `build/`** (21.364 file): IP di casa, parola segreta, hash bcrypt, chiavi, CF di persone 0; 188
+  email, tutte istituzionali o PEC; denominazioni tolte 0.
+- ⛔ Per Fabio: indicizzazione (oggi noindex); conferma della pagina dell'accesso civico (esiti non validati).
+
 **Accesso civico, regole d'estrazione foia-0.2 (W1-8, 1/12 notte):** METODO «Accesso civico, regole d'estrazione
 foia-0.2». Senza rete; nessun job lanciato.
 - **Cosa cambia.** Contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco;
@@ -290,7 +314,7 @@ commit 60d5743.
   - 4 decisioni aperte per Fabio (§7 del rapporto).
 
 **Tunnel conteso e finestra notturna (30/11):**
-- **Cosa è successo.** Dal 25/11 un vecchio `tunnel.ps1`, che si collega come utente mxmap.it con la chiave SHA256:iRig04…, si è ripreso la 1080 su un PC di casa. Il servizio comune `residenziale` ne restava fuori. Dal 30/11 alle 11:00 il servizio comune si presenta con una chiave nuova e sconosciuta (SHA256:KbO1SUNq…), che va chiesta a Fabio. Alle 17:43 la chiave nuova (casa-id_ed25519_tunnel) è stata autorizzata e la 1080 è tornata al servizio comune. `PermitListen none` è riattivato per mxmap.it. Verifica: google via tunnel 6/6 in circa 1,2 s, uscita 212.66.116.2; cmvs.etrasparenza.it dà 200 da casa e 403 dal server.
+- **Cosa è successo.** Dal 25/11 un vecchio `tunnel.ps1`, che si collega come utente mxmap.it con la chiave SHA256:iRig04…, si è ripreso la 1080 su un PC di casa. Il servizio comune `residenziale` ne restava fuori. Dal 30/11 alle 11:00 il servizio comune si presenta con una chiave nuova e sconosciuta (SHA256:KbO1SUNq…), che va chiesta a Fabio. Alle 17:43 la chiave nuova (casa-id_ed25519_tunnel) è stata autorizzata e la 1080 è tornata al servizio comune. `PermitListen none` è riattivato per mxmap.it. Verifica: google via tunnel 6/6 in circa 1,2 s, uscita dall'IP di casa; cmvs.etrasparenza.it dà 200 da casa e 403 dal server.
 - **Effetto sulla controprova.** Il 25-26/11 ci sono stati 5.767 falsi KO «connection to proxy closed», più una finestra con KO all'86-100%. `requeue-suspect` ha rimesso in coda 8.673 righe; la copia prima è `countercheck-2026-11.before-requeue-2026-11-30.sqlite`. Il marcatore della controprova è stato tolto, e così quello di cross-pvl-residential, che riprende solo le coppie nuove.
 - **Correzioni.** Un errore del proxy ora vale come guasto del tunnel. I link malformati hanno il verdetto `invalid_url`.
 - **Finestra notturna (decisione di Fabio).** I lavori via casa girano solo dalle 00:00 alle 07:00: funzione `night` del watchdog, `--until 07:00` e cron `scripts/residential_night_stop.sh` alle 7.

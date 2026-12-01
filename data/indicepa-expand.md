@@ -55,6 +55,13 @@ speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissa
 
 ### Versioni
 
+- Correzione del 1/12/2026 sera, stesso metodo `indicepa-expand-extension-0.4` (pubblicazione senza password,
+  `decisions/publication-2026-12-01.md`): denominazioni non pubblicate 1 → 11. Oltre a quella tolta a mano, si
+  toglie la denominazione di società di persone (s.n.c., s.a.s., s.d.f., «& C.»), imprese di famiglia («e figli»,
+  «F.lli») e condomini fuori dalle categorie pubbliche (`visibilita_pa/core/privacy.py`); per 3 di queste righe si
+  toglie anche il sito candidato, che ripeteva il cognome nel dominio. Classificazione e conteggi invariati;
+  `extension.csv` identico. Cambiano `not-included.csv`, `extension.json`, `README.md` e `manifest.json` (commit
+  `b4c474c`). Le versioni precedenti dei file restano nella storia git.
 - `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo (Guardia
   costiera, Vigili del fuoco); Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa; le loro unità
   escono con il motivo `office_of_autonomous_entity` («articolazione di un ente autonomo»); gli uffici con sito e
@@ -100,13 +107,13 @@ fuori da git. La provenienza di ogni colonna è nel README del run, tabella «Pr
 ## Come riprodurre
 
 Il codice è in questo stesso repository (`mxmap-it/transparency-monitor`), un livello sopra `data/`. Servono un
-checkout pulito al commit del manifest (`code.commit` = `1b7aaa4`) e la cartella `DATA` con le copie
+checkout pulito al commit del manifest (`code.commit` = `b4c474c`) e la cartella `DATA` con le copie
 locali delle fonti (sha256 nella tabella sopra). I due database di ingresso sono copie congelate del 1/12/2026 in
 `lavoro/release/2026-11/inputs/`.
 
 ```
 git clone https://github.com/mxmap-it/transparency-monitor && cd transparency-monitor
-git checkout 1b7aaa4
+git checkout b4c474c
 DATA=/percorso/della/cartella/con/lavoro   # copie locali delle fonti
 OUT=/percorso/di/uscita
 .venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv \
@@ -125,14 +132,19 @@ sha256 attesi:
 |---|---|
 | `office-map-2026-12-01.csv` | `6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4` |
 | `extension.csv` | `f8fc5db91d839efbdb37102f635767196f044b01b6bfa05528663da360d2c07d` |
-| `not-included.csv` | `ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307` |
-| `extension.json` | `6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944` |
-| `README.md` | `c19c21f35718759a4d6dea638ff2b7d4ab6bb54f4a2c13c9121d2eb1b3a3c16b` |
-| `manifest.json` | `88651822589018de4dbcf9fa9aaa8eb30c096a3d80219850b1930e11b142af6d` |
+| `not-included.csv` | `81ded2c2a1d37f43928fa632efec92aae2169b9c48854071b1efd9ecd2d7dd66` |
+| `extension.json` | `e2541feae1b92ccc82b7d395bff3f5e8f01fb1367b3297748f3b5f871275726c` |
+| `README.md` | `8e9ec5bffc180e51330b8cc3cef427ba1474884663dcfbfd31f279a1fab72edb` |
+| `manifest.json` | `73b00c8529b1c288824dd7e8528bad2979fd4c031d2490baf6d5b79ee73cc541` |
 
 I file non contengono la data di esecuzione né percorsi locali: con gli stessi ingressi coincidono byte per byte.
 
-**Prova del 1/12/2026.**
+**Prova del 1/12/2026 sera (correzione delle denominazioni).** Clone pulito al commit `b4c474c` nella cartella di
+lavoro temporanea della sessione, `export_extension.py` con gli argomenti qui sopra e la mappa delle articolazioni
+già costruita (sha256 come nella tabella): `extension.csv`, `not-included.csv`, `extension.json`, `README.md` e
+`manifest.json` identici byte per byte a quelli pubblicati.
+
+**Prova del 1/12/2026 (versione precedente, commit `1b7aaa4`).**
 - Clone pulito del repository nella cartella di lavoro temporanea della sessione, al commit `1b7aaa4`,
   con `DATA` = la cartella del server.
 - Comandi qui sopra eseguiti così come sono.

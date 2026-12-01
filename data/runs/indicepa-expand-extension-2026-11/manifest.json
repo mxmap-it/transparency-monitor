@@ -5,7 +5,7 @@
  "method_version": "indicepa-expand-extension-0.4",
  "code": {
   "repo": "mxmap-it/transparency-monitor",
-  "commit": "1b7aaa4",
+  "commit": "b4c474c",
   "note": "tools/indicepa_expand/export_extension.py"
  },
  "entities": 6932,
@@ -17,17 +17,17 @@
   },
   "not-included.csv": {
    "rows": 4164,
-   "sha256": "ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307",
-   "bytes": 1566765
+   "sha256": "81ded2c2a1d37f43928fa632efec92aae2169b9c48854071b1efd9ecd2d7dd66",
+   "bytes": 1566163
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944",
-   "bytes": 6355626
+   "sha256": "e2541feae1b92ccc82b7d395bff3f5e8f01fb1367b3297748f3b5f871275726c",
+   "bytes": 6355029
   },
   "README.md": {
-   "sha256": "c19c21f35718759a4d6dea638ff2b7d4ab6bb54f4a2c13c9121d2eb1b3a3c16b",
-   "bytes": 13440
+   "sha256": "8e9ec5bffc180e51330b8cc3cef427ba1474884663dcfbfd31f279a1fab72edb",
+   "bytes": 13550
   }
  },
  "immutable": true,
@@ -59,7 +59,7 @@
   "included": 2768,
   "not_included": 4164,
   "natural_persons_excluded": 1,
-  "names_withheld": 1,
+  "names_withheld": 11,
   "included_by_reason": {
    "public_control_mef": 770,
    "public_administration_category": 1912,
@@ -315,7 +315,7 @@
     "anac_l190",
     "ausa"
    ],
-   "derivation": "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"
+   "derivation": "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona (elenco rivisto a mano; società di persone, imprese di famiglia e condomini fuori dalle categorie pubbliche)"
   },
   "category_source": {
    "sources": [

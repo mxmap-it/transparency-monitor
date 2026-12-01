@@ -3,7 +3,7 @@
 Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in IndicePA, e che secondo il criterio del metodo `indicepa-expand-extension-0.4` dovrebbero esserci, con il motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA (reparti, comandi, questure, uffici giudiziari… con codice fiscale proprio) non sono enti a sé: sono tra le non incluse con il motivo `office_of_ipa_entity` e l'ente di appartenenza.
 
 - **run_id**: `indicepa-expand-extension-2026-11`
-- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `1b7aaa4`)
+- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `b4c474c`)
 - **Dati aggiornati al**: 2026-11-26T13:49:38Z
 - **Licenza**: CC BY 4.0 — citare «Transparency Monitor»
 - **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); non è un accertamento.
@@ -30,8 +30,8 @@ Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012)
 | file | righe | sha256 |
 |---|---:|---|
 | `extension.csv` | 2768 | `f8fc5db91d839efbdb37102f635767196f044b01b6bfa05528663da360d2c07d` |
-| `not-included.csv` | 4164 | `ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307` |
-| `extension.json` | 6932 | `6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944` |
+| `not-included.csv` | 4164 | `81ded2c2a1d37f43928fa632efec92aae2169b9c48854071b1efd9ecd2d7dd66` |
+| `extension.json` | 6932 | `e2541feae1b92ccc82b7d395bff3f5e8f01fb1367b3297748f3b5f871275726c` |
 
 ## Colonne principali
 
@@ -73,7 +73,7 @@ La riga «Eccezioni riviste a mano» è nel repository del codice al commit indi
 | colonna | fonti | come si ricava |
 |---|---|---|
 | `cf` | `anac_l190` | codice fiscale della stazione appaltante |
-| `name` | `anac_l190`, `ausa` | denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona |
+| `name` | `anac_l190`, `ausa` | denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona (elenco rivisto a mano; società di persone, imprese di famiglia e condomini fuori dalle categorie pubbliche) |
 | `category_source` | `anac_l190`, `ausa` | categoria giuridica del registro ANAC; se vuota, natura AUSA |
 | `region` | `anac_l190` | regione del registro ANAC |
 | `municipality` | `ausa` | comune dall'indirizzo AUSA |
@@ -115,7 +115,7 @@ La riga «Eccezioni riviste a mano» è nel repository del codice al commit indi
 Da un checkout pulito del repo del codice (`mxmap-it/transparency-monitor`) al commit indicato sopra, con le copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):
 
 ```
-git checkout 1b7aaa4
+git checkout b4c474c
 .venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv --level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv
 .venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite --office-map OUT/office-map-2026-12-01.csv --out OUT/run
 sha256sum OUT/run/*

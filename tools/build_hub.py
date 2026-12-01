@@ -36,7 +36,8 @@ from visibilita_pa.dashboards.build import inline, md_min  # noqa: E402
 
 OUT = ROOT / "build"
 
-# (path relativo a build/, titolo, descrizione)
+# (path relativo a build/, titolo, descrizione). exemptions-2.html (v2 del 5/11, senza generatore, con l'avviso
+# «Uso interno») e i resti della revisione R1.4 di build/real/ sono in lavoro/web-archive-2026-12-01/, fuori dal sito
 DASHBOARDS = [
     ("site-real/index.html", "Transparency Monitor — dati veri",
      "Run reali di novembre 2026, pubblico dal 1/12 sera (anche in public/site-real/); stati proposti, non validati (R2.5)"),
@@ -52,7 +53,6 @@ DASHBOARDS = [
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
      "Analisi E1-E15 sui CIG: esenti, non decidibili, non conformità candidate"),
-    ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
     ("site/index.html", "Transparency Monitor — disegno R1.4 con dati finti",
      "Il disegno delle dashboard con nomi e numeri inventati (anche in public/site/, link già condivisi)"),
     ("review-r1-4.html", "Revisione R1.4 delle dashboard (1/12)",
