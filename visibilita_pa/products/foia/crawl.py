@@ -1,5 +1,7 @@
-"""Misura dell'accesso civico: pipeline foia-pipeline-0.1 sulle regole di `rules.py` (docs/FOIA-PILOT.md; METODO
-«Accesso civico: pipeline»). Isolata: non tocca i numeri del Monitor né le uscite di PVL e AT; niente si pubblica.
+"""Misura dell'accesso civico: pipeline foia-pipeline (`fetch.PIPELINE`) sulle regole di `rules.py`.
+
+docs/FOIA-PILOT.md; METODO «Accesso civico: pipeline». Isolata: non tocca i numeri del Monitor né le uscite di PVL
+e AT; niente si pubblica.
 
     .venv/bin/python -m visibilita_pa.products.foia.crawl universe --run-id ID [--perimeter build/real/run.json]
                                                                    [--entities-from FILE.json]
@@ -27,6 +29,13 @@ ripartibile), `finished` a fine giro. La data di misura è quella reale della vi
 **Esiti ed errori.** Un'eccezione del codice non è un esito: la riga resta `status=error` e si riprova alla
 ripresa. Un errore tecnico (rete, 5xx, 403/429, limiti di ENT-R12, pagina non archiviata nel replay) lungo la
 navigazione rende l'ente `foia_not_decidable` (`not_decidable_reason`), mai «non trovato» o «registro assente».
+Vale anche per le sotto-pagine (foia-pipeline-0.2): se una sotto-pagina che poteva dare l'ufficio (generalizzato,
+semplice, altra pagina d'accesso) non si legge per un errore tecnico, «non trovato» e «candidato» diventano «non
+decidibile» (`technical_error:subpage:<tipo>`); un registro «fermo» letto dal solo testo della pagina, con il file
+più recente non scaricato, diventa «data non leggibile».
+
+**Riproducibilità.** I manifest di universo, giro e replay registrano il commit del codice e i file modificati
+della pipeline (`code`); il replay registra anche il commit delle regole usate (`rules_commit`).
 
 **Ritmo e limiti.** `checks.curl` (UA del progetto, AIA) e `Pacer` (≥ 5 s per IP, condiviso fra processi quando
 `core/pacing.py` lo è); al massimo 30 pagine, 10 documenti e 20 MB per ente; stop di 7 giorni per host su 403,
@@ -72,7 +81,7 @@ RUNS = WORK / "runs"
 RUN_JSON = ROOT / "build" / "real" / "run.json"
 DISCOVERY = ROOT / "lavoro" / "at-discovery" / "discovery.sqlite"
 MAX_FILE = F.MAX_BYTES
-FLOW = F.PIPELINE  # foia-pipeline-0.1
+FLOW = F.PIPELINE  # foia-pipeline-0.2
 PILOT_FLOW = "foia-pilot-0.1"  # flusso del pilota del 1/12, solo per il replay di confronto
 FOIA_ERROR = "foia_error"  # stato di una riga, mai un esito
 MAX_ATTEMPTS = 3
@@ -84,6 +93,12 @@ MAX_SUBPAGES = 5
 OFFICE_FROM = ("generalized", "simple", "other_access")
 OFFICE_GROUP = ("office_name", "office_type", "contact_block", "pec", "email")
 SINGLE_FIELDS = ("has_substitute", "substitute", "rpct", "register_url", "register_how", "online_channel_url")
+# voci di `facts["fields"]` (confidenza per campo, rules.field_confidence) che seguono la pagina da cui viene il campo
+OFFICE_FIELD_KEYS = ("office_name", "office_type", "office_pec", "office_email", "office_phone")
+SINGLE_FIELD_KEYS = {"substitute": ("substitute_role", "substitute_contact"), "rpct": ("rpct_role", "rpct_contact"),
+                     "register_url": ("register_url",), "online_channel_url": ("online_channel",)}
+# file del codice di cui il manifest registra lo stato git (riproducibilità di giri e replay)
+CODE_PATHS = ("visibilita_pa/products/foia", "schemas/civic_access", "schemas/civic_access_aco")
 
 
 def now() -> str:
@@ -101,6 +116,33 @@ def sha256_file(p: Path) -> str:
         for ch in iter(lambda: f.read(1 << 20), b""):
             h.update(ch)
     return h.hexdigest()
+
+
+def _git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=60)
+
+
+def code_state() -> dict:
+    """Commit del codice (HEAD) e file modificati o nuovi della pipeline (`git status --porcelain` di CODE_PATHS),
+    per i manifest di universo, giro e replay. Senza git: `commit` vuoto ed `error`."""
+    try:
+        head = _git("rev-parse", "HEAD")
+        st = _git("status", "--porcelain", "--", *CODE_PATHS)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"commit": "", "dirty": [], "clean": False, "error": str(exc)[:200]}
+    if head.returncode or st.returncode:
+        return {"commit": "", "dirty": [], "clean": False, "error": (head.stderr or st.stderr).strip()[:200]}
+    dirty = [x for x in st.stdout.splitlines() if x.strip()]
+    return {"commit": head.stdout.strip(), "dirty": dirty, "clean": not dirty}
+
+
+def resolve_ref(ref: str) -> str:
+    """Commit (40 cifre) di un riferimento git; "" se non si risolve."""
+    try:
+        p = _git("rev-parse", "--verify", f"{ref}^{{commit}}")
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return p.stdout.strip() if p.returncode == 0 else ""
 
 
 # --- partenza dalla sezione AT ----------------------------------------------------------------------------
@@ -360,21 +402,37 @@ def subpage_links(facts: dict) -> list[tuple[str, str]]:
 
 def merge_facts(facts: dict, access: dict, subpages: list[dict]) -> tuple[dict, dict]:
     """Fatti della pagina dell'accesso civico completati con le sotto-pagine (secondo livello), con la provenienza
-    per campo. L'ufficio si prende col suo blocco di recapiti da una sola pagina (prima quella dell'accesso civico,
-    poi generalizzato, semplice, altra pagina d'accesso); gli altri campi uno per uno; i moduli si uniscono."""
+    per campo. L'ufficio si prende col suo blocco di recapiti da una sola pagina, nell'ordine accesso civico,
+    generalizzato, semplice, altra pagina d'accesso: la prima che dà ufficio e recapito, altrimenti la prima che dà
+    l'ufficio (foia-pipeline-0.2; nella 0.1 la pagina dell'accesso civico vinceva anche senza recapiti). Gli altri
+    campi uno per uno; i moduli si uniscono. La confidenza per campo (`fields`) segue la pagina da cui viene il
+    campo."""
     merged = dict(facts)
+    fields = dict(facts.get("fields") or {}) if "fields" in facts else None
     here = {"page": "access", "url": access["url"], "sha256": access["sha256"]}
     src = {k: here for k in (*OFFICE_GROUP, *SINGLE_FIELDS) if facts.get(k)}
-    if not facts.get("office_name"):
-        for kind in OFFICE_FROM:
-            sp = next((s for s in subpages if s["kind"] == kind and s["facts"].get("office_name")), None)
-            if sp:
-                there = {"page": f"subpage:{kind}", "url": sp["url"], "sha256": sp["sha256"]}
-                for k in OFFICE_GROUP:
-                    if k in sp["facts"]:
-                        merged[k] = sp["facts"][k]
-                        src[k] = there
-                break
+
+    def take_fields(sp: dict, keys) -> None:
+        if fields is None:
+            return
+        theirs = sp["facts"].get("fields") or {}
+        for fk in keys:
+            fields.pop(fk, None)
+            if fk in theirs:
+                fields[fk] = {**theirs[fk], "page": f"subpage:{sp['kind']}"}
+    cands = [{"kind": "access", "facts": facts}] + [s for kind in OFFICE_FROM for s in subpages if s["kind"] == kind]
+    with_office = [s for s in cands if s["facts"].get("office_name")]
+    pick = next((s for s in with_office if has_contacts(s["facts"])), with_office[0] if with_office else None)
+    if pick is not None and pick["kind"] != "access":
+        there = {"page": f"subpage:{pick['kind']}", "url": pick["url"], "sha256": pick["sha256"]}
+        for k in OFFICE_GROUP:
+            if k in pick["facts"]:
+                merged[k] = pick["facts"][k]
+                src[k] = there
+            else:  # il gruppo dell'ufficio viene da una pagina sola
+                merged.pop(k, None)
+                src.pop(k, None)
+        take_fields(pick, OFFICE_FIELD_KEYS)
     for k in SINGLE_FIELDS:
         if merged.get(k):
             continue
@@ -382,16 +440,31 @@ def merge_facts(facts: dict, access: dict, subpages: list[dict]) -> tuple[dict, 
         if sp:
             merged[k] = sp["facts"][k]
             src[k] = {"page": f"subpage:{sp['kind']}", "url": sp["url"], "sha256": sp["sha256"]}
+            take_fields(sp, SINGLE_FIELD_KEYS.get(k, ()))
     forms = list(facts.get("forms") or [])
     for sp in subpages:
         for fm in sp["facts"].get("forms") or []:
             if all(fm.get("url") != x.get("url") for x in forms):
                 kind = fm.get("kind") if fm.get("kind") not in (None, "", "unknown") else sp["kind"]
                 forms.append({**fm, "kind": kind, "found_on_url": sp["url"]})
+                fk = f"form_{kind}"
+                if fields is not None and fk not in fields and fk in (sp["facts"].get("fields") or {}):
+                    fields[fk] = {**sp["facts"]["fields"][fk], "page": f"subpage:{sp['kind']}"}
     if forms:
         merged["forms"] = forms
         merged["has_form"] = True
+    if fields is not None:
+        merged["fields"] = fields
     return merged, src
+
+
+def has_contacts(facts: dict) -> bool:
+    """Recapito dell'ufficio come lo conta `rules.outcome_detail`: nel blocco dell'ufficio (foia-0.2) o, per i fatti
+    del pilota, PEC o email della pagina."""
+    if "contact_block" in facts:
+        cb = facts.get("contact_block") or {}
+        return bool(cb.get("pec") or cb.get("email") or cb.get("personal"))
+    return bool(facts.get("pec") or facts.get("email"))
 
 
 # --- misura di un ente -------------------------------------------------------------------------------------
@@ -517,7 +590,7 @@ def measure(e: dict, fetcher=None, *, rules=None, flow: str = FLOW, started: dat
         return d
 
     start = e.get("start_url")
-    at_ok, tech, seen = False, [], []
+    at_ok, tech, seen, sub_tech = False, [], [], []
     if start:
         r = page(start, "at_start")
         at_ok = ok(r)
@@ -569,7 +642,14 @@ def measure(e: dict, fetcher=None, *, rules=None, flow: str = FLOW, started: dat
                             if ok(rs):
                                 sp["facts"] = rules.page_facts(rs["_html"], sp["url"])
                             else:
-                                sp.update(sha256="", error=rs.get("skipped") or f"http_{rs.get('status')}")
+                                st = rs.get("status")
+                                sp.update(sha256="", technical=technical(rs),
+                                          error=rs.get("skipped") or (f"http_{st}" if st else
+                                                                      rs.get("errore") or "no_response"))
+                                if sp["technical"]:  # FOIA-M3 anche al secondo livello
+                                    visit.signal("subpage_error")
+                                    if kind in OFFICE_FROM:
+                                        sub_tech.append(kind)
                             out["subpages"].append(sp)
                         if out["subpages"]:
                             visit.signal("subpages_followed")
@@ -592,11 +672,24 @@ def measure(e: dict, fetcher=None, *, rules=None, flow: str = FLOW, started: dat
         res, missing, out["outcome_reason"] = det["outcome"], det["missing"], det.get("reason", "")
     else:
         res, missing = rules.outcome(at_ok, bool(out["access_url"]), out["facts"])
-    if not legacy and res == rules.NOT_FOUND and tech:  # FOIA-M3: un errore tecnico non è «non trovato»
-        res, out["not_decidable_reason"] = rules.NOT_DECIDABLE, "technical_error:" + ",".join(tech)
+    if not legacy:
+        # FOIA-M3: un errore tecnico non è «non trovato» né «ufficio mancante». Al secondo livello conta una
+        # sotto-pagina che poteva dare ufficio e recapito (OFFICE_FROM, merge_facts): con «non trovato» o «candidato»
+        # quella pagina, se letta, poteva cambiare l'esito; con «conforme» no.
+        sub = [f"subpage:{k}" for k in sub_tech]
+        cand = getattr(rules, "OFFICE_MISSING_CANDIDATE", None)
+        why = (tech + sub) if res == rules.NOT_FOUND else sub if res == cand else []
+        if why:
+            out["outcome_without_errors"] = res
+            res, out["not_decidable_reason"] = rules.NOT_DECIDABLE, "technical_error:" + ",".join(why)
     out.update(outcome=res, missing_elements=missing,
                register_state=rules.register_state(bool(out["register_url"]), out["register_last"], today)
                if out["access_url"] else "")
+    if (not legacy and out["register_state"] == getattr(rules, "REGISTER_STALE", None) and out.get("register_error")
+            and out.get("register_source") == "page_text"):
+        # «fermo» letto dal solo testo della pagina, con il file più recente non scaricato: non verificato
+        out["register_state"] = rules.REGISTER_UNDATED
+        visit.signal("register_stale_not_verified")
     f = out["facts"]
     if f.get("pec") or f.get("email"):  # recapito trovato (campo del pilota, letto dalla pagina interna)
         out.update(contact=(f.get("pec") or f.get("email"))[0], contact_source="at_access_page")
@@ -647,6 +740,21 @@ def load_results(run_id: str, include_errors: bool = False) -> list[dict]:
     return rows
 
 
+def row_status(run_id: str) -> dict[str, int]:
+    """Righe del giro per stato (`ok`, `error`): l'export dichiara quelle in errore, che non esporta."""
+    p = run_db_path(run_id)
+    if not p.exists():
+        return {}
+    c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        cols = {r[1] for r in c.execute("PRAGMA table_info(results)")}
+        q = "SELECT status, COUNT(*) FROM results GROUP BY status" if "status" in cols else \
+            "SELECT 'ok', COUNT(*) FROM results"
+        return {s or "ok": n for s, n in c.execute(q)}
+    finally:
+        c.close()
+
+
 def results() -> list[dict]:
     return load_results(DB.stem)
 
@@ -670,6 +778,10 @@ def cmd_universe(a) -> int:
     d = run_dir(a.run_id)
     if (d / "entities.json").exists() and not a.force:
         raise SystemExit(f"{d}/entities.json esiste già (--force per rifarlo prima del giro)")
+    approved = getattr(a, "full_run_approved", "") or ""
+    if not a.entities_from and not approved.strip():
+        raise SystemExit("universo senza --entities-from = giro completo, che aspetta il via di Fabio (D8): "
+                         "serve --full-run-approved <riferimento alla decisione>")
     perim = Path(a.perimeter)
     run = json.loads(perim.read_text(encoding="utf-8"))
     ents = run["entities"]
@@ -706,9 +818,11 @@ def cmd_universe(a) -> int:
          "discovery": {"path": str(a.discovery), "recipes": len(recipes)} if a.discovery else {},
          "entities_from": ({"path": str(a.entities_from), "sha256": sha256_file(Path(a.entities_from)),
                             "requested": len(only), "found": len(out)} if only is not None else None),
+         "full_run_approved": approved.strip() if not a.entities_from else "",
          "entities": len(out), "start_sources": dict(Counter((e["start_source"] or "none").split(":")[0]
                                                              for e in out)),
-         "limits": {"pages": F.MAX_PAGES, "docs": F.MAX_DOCS, "bytes": F.MAX_BYTES, "block_days": F.BLOCK_DAYS}}
+         "limits": {"pages": F.MAX_PAGES, "docs": F.MAX_DOCS, "bytes": F.MAX_BYTES, "block_days": F.BLOCK_DAYS},
+         "code": code_state()}
     write_manifest(a.run_id, m)
     print(f"{len(out)} enti -> {d}/entities.json; partenze {m['start_sources']}")
     return 0
@@ -741,7 +855,8 @@ def cmd_run(a) -> int:
     if a.limit:
         todo = todo[:a.limit]
     m = read_manifest(a.run_id)
-    m.setdefault("runs", []).append({"started": now(), "todo": len(todo), "workers": a.workers})
+    m.setdefault("runs", []).append({"started": now(), "todo": len(todo), "workers": a.workers,
+                                     "pipeline_version": FLOW, "rules_method": R.METHOD, "code": code_state()})
     write_manifest(a.run_id, m)
     print(f"{now()} foia run {a.run_id}: {len(todo)} da misurare ({len(state)} con una riga)", flush=True)
     fetcher = F.LiveFetcher(Pacer(job="foia"), F.HostBlocks(), a.run_id, block_signal=getattr(R, "host_block_signal", None))
@@ -788,12 +903,22 @@ def load_rules(ref: str):
 
 
 def cmd_replay(a) -> int:
-    """Replay offline di un giro dalle pagine archiviate: stesso flusso, nessuna richiesta di rete."""
-    src = load_results(a.run, include_errors=False)
-    rules = load_rules(a.rules_ref) if a.rules_ref else R
+    """Replay offline di un giro dalle pagine archiviate: stesso flusso, nessuna richiesta di rete. Scrive solo in un
+    giro di replay (`kind: replay`): mai nel giro sorgente né in un giro misurato. L'instradamento (`routing.py`)
+    usa le regole del codice corrente anche con `--rules-ref` (dichiarato nel report: `routing_rules`)."""
     flow = PILOT_FLOW if a.flow == "pilot" else FLOW
     out_run = a.out_run or f"{a.run}-replay-{'pilot' if flow == PILOT_FLOW else 'pipeline'}"
     d = run_dir(out_run)
+    if out_run == a.run:
+        raise SystemExit("--out-run coincide con --run: il replay non riscrive il giro sorgente")
+    if (d / "entities.json").exists() or ((d / "manifest.json").exists()
+                                          and read_manifest(out_run).get("kind") != "replay"):
+        raise SystemExit(f"{d} è un giro misurato, non un replay: scegli un altro --out-run")
+    src = load_results(a.run, include_errors=False)
+    rules = load_rules(a.rules_ref) if a.rules_ref else R
+    code = code_state()
+    rules_commit = resolve_ref(a.rules_ref) if a.rules_ref else code.get("commit", "")
+    rules_dirty = [] if a.rules_ref else [x for x in code.get("dirty") or [] if x.endswith("foia/rules.py")]
     legacy_src = any(not s.get("trace_sha256") for r in src for s in r.get("steps") or [])
     index = None
     if legacy_src:
@@ -838,19 +963,36 @@ def cmd_replay(a) -> int:
             diffs.append({"entity_id": r["entity_id"], "before": r.get("outcome"), "after": res.get("outcome"),
                           "reason": res.get("not_decidable_reason", ""), "access_url": res.get("access_url", ""),
                           "access_link": res.get("access_link", "")})
-    steps = [s for (dd,) in c.execute("SELECT data FROM results") for s in json.loads(dd).get("steps") or []]
+    after = [json.loads(dd) for (dd,) in c.execute("SELECT data FROM results")]
+    steps = [s for x in after for s in x.get("steps") or []]
+    subs = [(x["entity_id"], s) for x in after for s in x.get("subpages") or []]
     n = len(ents)
-    rep = {"source_run": a.run, "replay_run": out_run, "flow": flow, "rules_ref": a.rules_ref or "HEAD (working)",
-           "rules_method": rules.METHOD, "created": now(), "entities": n,
+    rep = {"source_run": a.run, "replay_run": out_run, "flow": flow, "rules_ref": a.rules_ref or "working tree",
+           "rules_commit": rules_commit, "rules_dirty": rules_dirty, "rules_method": rules.METHOD,
+           "routing_rules": f"rules.py del codice corrente ({code.get('commit', '')[:12]}"
+                            f"{', modificato' if code.get('dirty') else ''}), non --rules-ref",
+           "code": code, "created": now(), "entities": n,
            "identical": {k: same[k] for k in ("outcome", "register_state", "access_url", "evidence_sha256")},
            "steps": len(steps), "steps_archived": sum(1 for s in steps if s.get("trace_sha256") or s.get("body_sha256")),
            "steps_not_archived": sum(1 for s in steps if s.get("skipped") == "not_archived"),
+           "subpages": {"listed": len(subs), "read": sum(1 for _, s in subs if s.get("sha256")),
+                        "not_archived": sum(1 for _, s in subs if s.get("error") == "not_archived"),
+                        "technical_error": sum(1 for _, s in subs if s.get("technical")),
+                        "entities_with_unread": len({e for e, s in subs if not s.get("sha256")}),
+                        "not_archived_by_kind": dict(Counter(s["kind"] for _, s in subs
+                                                             if s.get("error") == "not_archived"))},
+           "not_decidable_reasons": dict(Counter(
+               re.match(r"[^:]*(?::[^:,]*)?", x.get("not_decidable_reason") or x.get("outcome_reason") or "").group(0)
+               for x in after if x.get("outcome") == R.NOT_DECIDABLE)),
+           "register_states": dict(Counter(x.get("register_state") or "" for x in after)),
            "outcomes_before": dict(Counter(r.get("outcome") for _, r in ents)),
-           "outcomes_after": dict(Counter(json.loads(dd).get("outcome") for (dd,) in c.execute("SELECT data FROM results"))),
+           "outcomes_after": dict(Counter(x.get("outcome") for x in after)),
            "diffs": diffs}
     (d / "replay-report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     write_manifest(out_run, {"run_id": out_run, "created": now(), "kind": "replay", "source_run": a.run,
                              "pipeline_version": flow, "rules_method": rules.METHOD, "rules_ref": rep["rules_ref"],
+                             "rules_commit": rules_commit, "rules_dirty": rules_dirty,
+                             "routing_rules": rep["routing_rules"], "code": code,
                              "entities": n, "status": "draft", "published": False})
     print(json.dumps({k: v for k, v in rep.items() if k != "diffs"}, ensure_ascii=False, indent=1))
     print(f"diffs di esito: {len(diffs)} (in {d}/replay-report.json)")
@@ -886,6 +1028,8 @@ def main(argv=None) -> int:
     s.add_argument("--sfe", default="")
     s.add_argument("--discovery", default=str(DISCOVERY))
     s.add_argument("--force", action="store_true")
+    s.add_argument("--full-run-approved", default="",
+                   help="riferimento al via di Fabio (D8): obbligatorio senza --entities-from (giro completo)")
     s = sub.add_parser("run")
     s.add_argument("--run-id", required=True)
     s.add_argument("--workers", type=int, default=8)

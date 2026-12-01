@@ -1,5 +1,5 @@
 """Accesso alle pagine per la misura dell'accesso civico: rete dal server o replay offline dall'archivio
-(foia-pipeline-0.1, METODO «Accesso civico: pipeline»).
+(foia-pipeline, METODO «Accesso civico: pipeline»).
 
 Due «fetcher» con la stessa interfaccia, così la misura è una sola funzione (`crawl.measure`):
 
@@ -32,7 +32,7 @@ from visibilita_pa.core import common
 from visibilita_pa.core.common import UA_BOT, store_blob
 from visibilita_pa.core.probes import basic as probe_basic, checks
 
-PIPELINE = "foia-pipeline-0.1"
+PIPELINE = "foia-pipeline-0.2"  # 0.2: errori delle sotto-pagine e registro «fermo» non verificato
 MAX_PAGES, MAX_DOCS, MAX_BYTES = 30, 10, 20_000_000  # ENT-R12, per ente e per visita
 BLOCK_DAYS = 7  # ENT-R13
 BLOCK_STATUS = {403: "http_403", 429: "http_429"}

@@ -126,6 +126,7 @@ def test_build_and_write_from_a_run(tmp_path, monkeypatch):
                   (r["entity_id"], r["measured"], json.dumps(r), "ok"))
         c.execute("INSERT INTO results(entity_id, ts, data, status, attempts) VALUES ('x','', '{}', 'error', 1)")
         c.commit()
+    (C.run_dir("foia-b") / "entities.json").write_text(json.dumps([{"entity_id": e} for e in ("00000000001", "x", "y")]))
     monkeypatch.setattr(C, "latest", lambda pattern: None)
     b = X.build("foia-b", previous="foia-a")
     assert b["errors"] == [] and len(b["records"]) == 1  # le righe in errore non entrano
@@ -134,6 +135,11 @@ def test_build_and_write_from_a_run(tmp_path, monkeypatch):
     out = X.write("foia-b", b)
     man = json.loads((out / "export-manifest.json").read_text())
     assert man["published"] is False and man["validation_errors"] == 0
+    # le righe in errore non si esportano, ma si contano: 3 enti nell'universo, 1 esportato, 1 in errore, 1 senza riga
+    assert (man["entities_in_universe"], man["exported"], man["error_rows"], man["entities_without_row"]) == (3, 1, 1, 1)
+    leggimi = (out / "aco" / "LEGGIMI.md").read_text()
+    assert "aco/LEGGIMI.md" in man["files"] and "foia-b" in leggimi and "non_verificabile" in leggimi
+    assert "righe in errore non esportate: 1" in leggimi
     for f in ("civic_access.json", "civic_access.csv", "forms.csv", "changes.csv", "datapackage.json",
               "aco/enti.json", "aco/enti.csv", "aco/moduli.csv", "aco/cambiamenti.csv", "aco/schema.json"):
         assert f in man["files"], f

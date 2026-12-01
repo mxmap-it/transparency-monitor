@@ -105,6 +105,20 @@ def test_trace_of_a_failed_request():
     assert r["status"] is None and r["codice_curl"] == 6 and "resolve" in r["errore"] and not r["_html"]
 
 
+def test_trace_parser_agrees_with_core_evidence(archive, site):
+    """Il replay legge le tracce con `trace_requests` (URL richiesto normalizzato, per l'indice per URL e ora): deve
+    dare gli stessi URL di `core.evidence.parse_curl_trace` (W1-12) sulle tracce vere di `checks.curl`."""
+    from visibilita_pa.core import evidence
+    base, _ = site
+    for path in ("/vecchia", "/trasparenza/", "/non-c-e"):
+        d = checks.curl(base + path, common.UA_BOT)
+        blob = F.read_blob(d["traccia_sha256"])
+        ev = evidence.parse_curl_trace(blob)
+        reqs = F.trace_requests(blob.partition(F.SEP)[0].decode())
+        assert (reqs[0], reqs[-1]) == (ev["url"], ev["final_url"]), path
+        assert F.from_trace(blob, d["traccia_sha256"])["status"] == ev["status"]
+
+
 def test_url_key():
     assert F.url_key("https://Example.it:443/a?b=1#frag") == "example.it/a?b=1"
     assert F.url_key("http://example.it:8080") == "example.it:8080/"
@@ -220,6 +234,119 @@ def test_technical_error_is_not_decidable_never_not_found():
     assert C.measure(e, live(page_get=fake_get(pages)), started=T0)["outcome"] == R.NOT_FOUND
 
 
+def _two_level(sub_status: dict, access_facts: dict | None = None, sub_facts: dict | None = None):
+    """Ente con pagina dell'accesso civico e sotto-pagine (generalizzato, semplice, documentale); `sub_status`:
+    tipo → status (None = nessuna risposta) o "ok"."""
+    base = "https://www.comune.esempio.it/trasparenza/altri-contenuti/accesso-civico"
+    urls = {k: f"{base}/{k}" for k in sub_status}
+    facts = {base: {"office_name": "", "pec": [], "email": [], "mentions_access": True, "register_url": "",
+                    "subpage_links": [{"kind": k, "url": u} for k, u in urls.items()], **(access_facts or {})}}
+    pages = {"https://www.comune.esempio.it/trasparenza/": AT,
+             "https://www.comune.esempio.it/trasparenza/altri-contenuti": OTHER, base: "<p>accesso civico</p>"}
+    for k, st in sub_status.items():
+        if st == "ok":
+            pages[urls[k]] = "<p>ok</p>"
+            facts[urls[k]] = dict((sub_facts or {}).get(k, {}))
+        elif st is not None:
+            pages[urls[k]] = (st, "")
+
+    def get(url, ua):
+        if url in pages:
+            return fake_get(pages)(url, ua)
+        return {"url": url, "status": None, "_html": "", "finale": "", "byte": 0, "firme": [], "intest": {},
+                "errore": "Connection timed out", "codice_curl": 28, "traccia_sha256": "cd" * 32}
+    return C.measure(entity("https://www.comune.esempio.it/trasparenza/"), live(page_get=get), started=T0,
+                     rules=fake_rules(facts))
+
+
+@pytest.mark.parametrize("status", [503, 403, 429, None])
+def test_subpage_technical_error_is_not_decidable(status):
+    r = _two_level({"generalized": status, "simple": status})
+    assert r["outcome"] == R.NOT_DECIDABLE, r["subpages"]
+    assert r["not_decidable_reason"] == "technical_error:subpage:generalized,subpage:simple"
+    assert r["outcome_without_errors"] == R.OFFICE_MISSING_CANDIDATE
+    assert "subpage_error" in r["signals"] and all(s["technical"] for s in r["subpages"])
+    assert r["subpages"][0]["error"] == (f"http_{status}" if status else "Connection timed out")
+
+
+OFFICE = {"office_name": "Ufficio Accesso civico", "pec": ["accesso@pec.comune.esempio.it"], "email": [],
+          "contact_block": {"via": "block", "pec": ["accesso@pec.comune.esempio.it"], "email": []}}
+NO_CONTACT = {"office_name": "Ufficio Protocollo", "pec": [], "email": [], "contact_block": {}}
+
+
+def test_subpage_errors_and_the_outcome():
+    # un link rotto (404) non è un errore tecnico: resta candidato
+    r = _two_level({"generalized": 404, "simple": 404})
+    assert r["outcome"] == R.OFFICE_MISSING_CANDIDATE and "subpage_error" not in r["signals"]
+    # conforme dalla pagina dell'accesso civico: le sotto-pagine non lette non cambiano l'esito (segnale sì)
+    r = _two_level({"generalized": 503, "simple": 503}, access_facts=OFFICE)
+    assert r["outcome"] == R.COMPLIANT and "subpage_error" in r["signals"]
+    # ufficio senza recapito sulla pagina: la «generalizzato» non letta poteva dare ufficio e recapito
+    r = _two_level({"generalized": 503, "simple": 404}, access_facts=NO_CONTACT)
+    assert r["outcome"] == R.NOT_DECIDABLE and r["not_decidable_reason"] == "technical_error:subpage:generalized"
+    # solo la documentale non letta: non dice nulla dell'ufficio per l'accesso civico, resta candidato
+    r = _two_level({"documentary": 503}, access_facts=NO_CONTACT)
+    assert r["outcome"] == R.OFFICE_MISSING_CANDIDATE and "subpage_error" in r["signals"]
+    # ufficio senza recapito dalla «generalizzato», «semplice» non letta: poteva darlo con il recapito
+    r = _two_level({"generalized": "ok", "simple": 503}, sub_facts={"generalized": NO_CONTACT})
+    assert r["outcome"] == R.NOT_DECIDABLE and r["outcome_without_errors"] == R.OFFICE_MISSING_CANDIDATE
+    # pagina fuori tema («non trovato») con la sotto-pagina che poteva essere quella giusta non letta
+    r = _two_level({"generalized": 503, "simple": 404}, access_facts={"mentions_access": False})
+    assert r["outcome"] == R.NOT_DECIDABLE and r["not_decidable_reason"] == "technical_error:subpage:generalized"
+    assert r["outcome_without_errors"] == R.NOT_FOUND
+
+
+def test_office_group_from_the_first_page_with_office_and_contacts():
+    # pagina dell'accesso civico con l'ufficio ma senza recapito; «semplice» con ufficio e PEC: vince la «semplice»
+    r = _two_level({"generalized": "ok", "simple": "ok"}, access_facts=NO_CONTACT,
+                   sub_facts={"generalized": NO_CONTACT, "simple": OFFICE})
+    assert r["outcome"] == R.COMPLIANT and r["facts"]["office_name"] == "Ufficio Accesso civico"
+    assert {r["field_sources"][k]["page"] for k in ("office_name", "pec", "contact_block")} == {"subpage:simple"}
+    # nessuna pagina con il recapito: l'ufficio della prima pagina che lo nomina (accesso civico), candidato
+    r = _two_level({"generalized": "ok"}, access_facts=NO_CONTACT, sub_facts={"generalized": {"office_name": "URP"}})
+    assert r["outcome"] == R.OFFICE_MISSING_CANDIDATE and r["field_sources"]["office_name"]["page"] == "access"
+    # ufficio e recapito già sulla pagina dell'accesso civico: le sotto-pagine non lo sostituiscono
+    r = _two_level({"generalized": "ok"}, access_facts=OFFICE, sub_facts={"generalized": {**OFFICE, "office_name": "URP"}})
+    assert r["facts"]["office_name"] == "Ufficio Accesso civico" and r["field_sources"]["office_name"]["page"] == "access"
+
+
+def test_subpage_not_archived_in_replay_is_not_decidable(archive, site):
+    """Replay del pilota 0.1, che non apriva le sotto-pagine: la sotto-pagina «non archiviata» è un errore tecnico,
+    quindi l'ente non è più «candidato» ma «non decidibile»."""
+    base, pages = site
+    acc = base + "/trasparenza/altri-contenuti/accesso-civico"
+    pages["/trasparenza/altri-contenuti/accesso-civico"] = (
+        "<main><h1>Accesso civico</h1><p>Informazioni.</p>"
+        '<a href="/trasparenza/altri-contenuti/accesso-civico/generalizzato">Accesso civico generalizzato</a></main>')
+    facts = {acc: {"office_name": "", "pec": [], "email": [], "mentions_access": True, "register_url": "",
+                   "subpage_links": [{"kind": "generalized", "url": acc + "/generalizzato"}]}}
+    e = entity(base + "/trasparenza/")
+    a = C.measure(e, live(), started=T0, rules=fake_rules(facts), flow=C.PILOT_FLOW)  # il pilota: niente sotto-pagine
+    assert a["outcome"] == R.OFFICE_MISSING_CANDIDATE and not any(s["role"].startswith("subpage") for s in a["steps"])
+    b = C.measure({**e, "_recorded": a["steps"]}, F.ReplayFetcher(), started=T0, rules=fake_rules(facts))
+    assert b["subpages"][0]["error"] == "not_archived" and b["subpages"][0]["technical"]
+    assert b["outcome"] == R.NOT_DECIDABLE and b["not_decidable_reason"] == "technical_error:subpage:generalized"
+
+
+def test_stale_register_from_page_text_with_file_error_is_undated():
+    base = "https://www.comune.esempio.it/trasparenza"
+    reg_page = ("<main><h1>Registro degli accessi</h1><table><tr><td>03/02/2025</td><td>Accolto</td></tr></table>"
+                f'<a href="{base}/registro_accessi_2026.csv">Registro 2026</a></main>')
+    pages = {base + "/": AT, base + "/altri-contenuti": OTHER, base + "/altri-contenuti/accesso-civico": ACCESS,
+             base + "/registro-degli-accessi": reg_page}
+
+    def files(status):
+        return lambda u, ua, mx: {"status": status, "_data": b"" if status != 200 else b"data;esito\n05/05/2025;ok\n",
+                                  "sha256_corpo": "aa" * 32 if status == 200 else "", "traccia_sha256": "bb" * 32,
+                                  "intest": {"Content-Type": "text/csv"}}
+    r = C.measure(entity(base + "/"), live(page_get=fake_get(pages), file_get=files(503)), started=T0)
+    assert r["register_last"] == "2025-02-03" and r["register_source"] == "page_text" and r["register_error"]
+    assert r["register_state"] == R.REGISTER_UNDATED and "register_stale_not_verified" in r["signals"]
+    # file letto: «fermo» è verificato
+    r = C.measure(entity(base + "/"), live(page_get=fake_get(pages), file_get=files(200)), started=T0)
+    assert r["register_state"] == R.REGISTER_STALE and r["register_source"] == "file"
+
+
 def test_register_error_is_undated_not_missing():
     base = "https://www.comune.esempio.it"
     pages = {base + "/trasparenza/": AT, base + "/trasparenza/altri-contenuti": OTHER,
@@ -264,11 +391,15 @@ def test_second_level_subpages_and_field_provenance():
     facts = {base: {"office_name": "", "pec": [], "email": [], "mentions_access": True,
                     "subpage_links": [{"kind": "generalized", "url": gen, "text": "Accesso civico generalizzato"},
                                       {"kind": "simple", "url": simple, "text": "Accesso civico semplice"}],
-                    "register_url": "", "has_substitute": False},
+                    "register_url": "", "has_substitute": False,
+                    "fields": {"office_pec": {"via": "site_chrome", "level": "low", "confidence": 0.4}}},
              gen: {"office_name": "Ufficio Accesso civico", "office_type": "dedicated",
                    "pec": ["accesso@pec.comune.esempio.it"], "email": [],
                    "contact_block": {"via": "block", "pec": ["accesso@pec.comune.esempio.it"], "email": []},
-                   "forms": [{"url": gen + "/modulo.pdf", "kind": "generalized", "format": "pdf"}]},
+                   "forms": [{"url": gen + "/modulo.pdf", "kind": "generalized", "format": "pdf"}],
+                   "fields": {"office_name": {"via": "block", "level": "high", "confidence": 0.9},
+                              "office_pec": {"via": "block", "level": "high", "confidence": 0.9},
+                              "form_generalized": {"via": "page", "level": "high", "confidence": 0.9}}},
              simple: {"has_substitute": True, "substitute": {"role": "Segretario generale", "contact": ""}}}
     pages = {"https://www.comune.esempio.it/trasparenza/": AT,
              "https://www.comune.esempio.it/trasparenza/altri-contenuti": OTHER, base: "<p>accesso</p>",
@@ -286,6 +417,10 @@ def test_second_level_subpages_and_field_provenance():
     assert r["outcome"] == R.COMPLIANT
     assert files == [gen + "/modulo.pdf"] and r["forms"][0]["sha256"] == "ef" * 32 and r["forms"][0]["kind"] == "generalized"
     assert r["routing"]["office_type"] == "dedicated"
+    # la confidenza per campo segue la pagina da cui viene il campo (non resta quella della pagina d'accesso)
+    fl = r["facts"]["fields"]
+    assert fl["office_pec"] == {"via": "block", "level": "high", "confidence": 0.9, "page": "subpage:generalized"}
+    assert fl["office_name"]["page"] == "subpage:generalized" and fl["form_generalized"]["confidence"] == 0.9
 
 
 def test_register_most_recent_file_and_date_from_file(monkeypatch):
@@ -359,7 +494,11 @@ def test_universe_freezes_inputs(tmp_path, monkeypatch):
     c.commit()
     c.close()
     a = types.SimpleNamespace(run_id="foia-test", perimeter=str(perim), entities_from="", ipa=str(ipa), sfe=str(sfe),
-                              discovery=str(disc), force=False)
+                              discovery=str(disc), force=False, full_run_approved="")
+    with pytest.raises(SystemExit, match="D8"):  # senza --entities-from è il giro completo: serve il via (D8)
+        C.cmd_universe(a)
+    assert not (tmp_path / "runs" / "foia-test" / "entities.json").exists()
+    a.full_run_approved = "D8 test"
     assert C.cmd_universe(a) == 0
     ents = json.loads((tmp_path / "runs" / "foia-test" / "entities.json").read_text())
     m = json.loads((tmp_path / "runs" / "foia-test" / "manifest.json").read_text())
@@ -368,8 +507,42 @@ def test_universe_freezes_inputs(tmp_path, monkeypatch):
     assert ents[1]["start_url"] == "" and ents[1]["ipa"]["pec"] == ""
     assert m["perimeter"]["sha256"] == C.sha256_file(perim) and m["perimeter"]["run_id"] == "monitor-x"
     assert m["status"] == "draft" and m["published"] is False and m["limits"]["pages"] == 30
+    assert m["full_run_approved"] == "D8 test"
+    assert re.fullmatch(r"[0-9a-f]{40}", m["code"]["commit"]) or m["code"]["error"]  # commit e file modificati
+    assert isinstance(m["code"]["dirty"], list)
     with pytest.raises(SystemExit):  # l'universo di un giro non si riscrive senza --force
         C.cmd_universe(a)
+
+
+def test_replay_never_overwrites_a_measured_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "RUNS", tmp_path / "runs")
+    live_run = tmp_path / "runs" / "foia-live"
+    live_run.mkdir(parents=True)
+    (live_run / "entities.json").write_text("[]")
+    C.write_manifest("foia-live", {"run_id": "foia-live", "status": "draft"})
+    a = types.SimpleNamespace(run="foia-src", out_run="foia-live", flow="pipeline", rules_ref="", ipa="",
+                              with_units=False)
+    with pytest.raises(SystemExit, match="giro misurato"):
+        C.cmd_replay(a)
+    (live_run / "entities.json").unlink()
+    with pytest.raises(SystemExit, match="giro misurato"):  # manifest senza kind=replay
+        C.cmd_replay(a)
+    a.out_run = "foia-src"
+    with pytest.raises(SystemExit, match="sorgente"):
+        C.cmd_replay(a)
+    C.write_manifest("foia-old-replay", {"run_id": "foia-old-replay", "kind": "replay"})
+    a.out_run = "foia-old-replay"
+    with pytest.raises(SystemExit, match="senza base dati"):  # un replay si rifà: passa i controlli
+        C.cmd_replay(a)
+    assert json.loads((live_run / "manifest.json").read_text())["status"] == "draft"
+
+
+def test_code_state_and_resolve_ref():
+    cs = C.code_state()
+    assert set(cs) >= {"commit", "dirty", "clean"}
+    if cs["commit"]:
+        assert re.fullmatch(r"[0-9a-f]{40}", cs["commit"]) and C.resolve_ref("HEAD") == cs["commit"]
+    assert C.resolve_ref("non-esiste-questo-ref") == ""
 
 
 def test_run_records_exceptions_as_errors_and_retries(tmp_path, monkeypatch):

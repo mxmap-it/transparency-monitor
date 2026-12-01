@@ -1,4 +1,4 @@
-"""Export dell'accesso civico (foia-pipeline-0.1): schema interno `civic_access/1.0` ed export compatibile con
+"""Export dell'accesso civico (foia-pipeline): schema interno `civic_access/1.0` ed export compatibile con
 Accesso Civico Online (`civic_access_aco/1.0`, chiavi italiane del contratto esterno). **Non pubblica nulla**: scrive
 in `lavoro/foia/runs/<run_id>/export/`; la pubblicazione e la sede restano decisioni di Fabio (D8, D12).
 
@@ -10,8 +10,11 @@ File scritti:
 - `changes.csv`: differenze di campo rispetto al giro `--previous` (FOIA-18);
 - `datapackage.json`: descrizione Frictionless dei tre file;
 - `aco/`: `enti.json`, `enti.csv`, `moduli.csv`, `moduli/<sha256>.<ext>`, `cambiamenti.csv`, `schema.json`,
-  `datapackage.json` con le chiavi della spec 0.1 (analisi-spesa-ict #87, § 3-4);
-- `export-manifest.json`: sha256 dei file, conteggi ed errori di validazione.
+  `datapackage.json` e `LEGGIMI.md` (metodo, versione, limiti) con le chiavi della spec 0.1 (analisi-spesa-ict #87,
+  § 3-4). È il contenuto di un giro (`giri/AAAA-MM-GG/` della spec): `ultimo/` e la radice si compongono solo alla
+  pubblicazione, che non c'è (D8, D12);
+- `export-manifest.json`: sha256 dei file, conteggi ed errori di validazione; enti dell'universo, righe in errore
+  (non esportate) ed enti senza riga, così un giro incompleto non esporta meno enti senza dirlo.
 
 Ogni riga si valida sul suo schema (`core.contracts.errors` più campi non dichiarati, pattern e intervalli). Le pagine
 condivise da più enti portano `shared_page` (FOIA-16). L'esito «violazione» dell'export ACO resta
@@ -323,7 +326,51 @@ def build(run_id: str, previous: str = "", violation_validated: bool | None = No
         ch = changes(prev, recs, previous, run_id)
     errs = validate(recs, *SCHEMA) + validate(aco, *ACO_SCHEMA)
     return {"records": recs, "aco": aco, "forms": forms, "changes": ch, "errors": errs,
-            "violation_validated": violation_validated}
+            "violation_validated": violation_validated, "coverage": coverage(run_id, manifest, len(recs))}
+
+
+def coverage(run_id: str, manifest: dict, exported: int) -> dict:
+    """Enti dell'universo del giro, righe per stato ed enti senza riga: le righe in errore (eccezioni del codice,
+    `status=error`) non si esportano, e qui si contano."""
+    st = C.row_status(run_id)
+    ents = C.run_dir(run_id) / "entities.json"
+    universe = len(json.loads(ents.read_text(encoding="utf-8"))) if ents.exists() else manifest.get("entities")
+    rows = sum(st.values())
+    return {"entities_in_universe": universe, "rows": rows, "error_rows": st.get("error", 0),
+            "exported": exported, "entities_without_row": (universe - rows) if isinstance(universe, int) else None}
+
+
+def readme(run_id: str, b: dict, manifest: dict) -> str:
+    """LEGGIMI.md dell'export ACO (spec 0.1 § 3: metodo, versione, limiti)."""
+    recs = b["records"]
+    days = sorted({x["measured_on"] for x in recs if x.get("measured_on")})
+    versions = sorted({f"{x['method_version']}+{x['pipeline_version']}" for x in recs})
+    cov = {k: "?" if v is None else v for k, v in b["coverage"].items()}
+    lines = [
+        f"# Accesso civico: giro {run_id}", "",
+        "Export compatibile con Accesso Civico Online (spec open data 0.1, analisi-spesa-ict #87). **Non pubblicato.**",
+        "", "## Giro",
+        f"- Misura: {days[0] if days else '-'} → {days[-1] if days else '-'} (data reale di visita, UTC).",
+        f"- Versioni del metodo: {', '.join(versions) or '-'}; schema {ACO_SCHEMA_VERSION}.",
+        f"- Enti esportati: {cov['exported']} su {cov['entities_in_universe']} dell'universo; righe in errore non "
+        f"esportate: {cov['error_rows']}; enti senza riga: {cov['entities_without_row']}.",
+        f"- Codice: {(manifest.get('code') or {}).get('commit', '') or 'non registrato'}.", "",
+        "## Metodo", "",
+        "METODO.md, sezione «Accesso civico: pipeline» (repository visibilita-pa): partenza dalla sezione AT, link",
+        "«Accesso civico», sotto-pagine semplice e generalizzato, registro degli accessi (file più recente), moduli",
+        "archiviati per sha256, instradamento consigliato (catena ufficio dedicato > ufficio indicato > URP > PEC IPA).",
+        "", "## Limiti", "",
+        "- `esito_obbligo_ufficio` vale `violazione` solo dopo la validazione sul gold set; prima è `non_verificabile`"
+        + (" (validazione dichiarata per questo giro)." if b["violation_validated"] else " (non ancora validata)."),
+        "- `confidenza` è vuota finché non c'è la taratura sul gold set: ACO usa allora `pec_ipa` (ENT-R52).",
+        "- Un errore tecnico (rete, 5xx, 403/429, limiti per ente, host fermo) dà `non_verificabile`, mai un'omissione.",
+        "- Niente `enti.parquet`, `rpct_nome` né `potere_sostitutivo_nome` (nessun nome di persona); `ufficio_tipo`",
+        "  ha anche `altro`; in più `instradamento_recapito` e `instradamento_motivazione` (differenze da riportare",
+        "  nella spec con l'ok di Fabio, D12).",
+        "- Questo è il contenuto di un giro (`giri/AAAA-MM-GG/`); `ultimo/` e `cambiamenti.csv` della radice si",
+        "  compongono alla pubblicazione, che non c'è ancora.",
+        "", "Licenza CC BY 4.0.", ""]
+    return "\n".join(lines)
 
 
 def write(run_id: str, b: dict, out: Path | None = None) -> Path:
@@ -351,6 +398,7 @@ def write(run_id: str, b: dict, out: Path | None = None) -> Path:
         if blob.exists() and not dst.exists():
             shutil.copyfile(blob, dst)
     shutil.copyfile(contracts.SCHEMAS_DIR / ACO_SCHEMA[0] / f"{ACO_SCHEMA[1]}.schema.json", out / "aco" / "schema.json")
+    (out / "aco" / "LEGGIMI.md").write_text(readme(run_id, b, C.read_manifest(run_id)), encoding="utf-8")
     (out / "aco" / "datapackage.json").write_text(json.dumps(datapackage(aco=True), ensure_ascii=False, indent=1),
                                                   encoding="utf-8")
     files = {}
@@ -360,7 +408,7 @@ def write(run_id: str, b: dict, out: Path | None = None) -> Path:
     man = {"run_id": run_id, "created": C.now(), "published": False, "schema": "/".join(SCHEMA),
            "aco_schema": "/".join(ACO_SCHEMA), "aco_schema_version": ACO_SCHEMA_VERSION,
            "violation_validated": b["violation_validated"], "entities": len(recs), "forms": len(b["forms"]),
-           "changes": len(b["changes"]), "validation_errors": len(b["errors"]),
+           "changes": len(b["changes"]), "validation_errors": len(b["errors"]), **b["coverage"],
            "obligation_outcomes": dict(Counter(x["obligation_outcome"] for x in recs)),
            "aco_obligation_outcomes": dict(Counter(x["esito_obbligo_ufficio"] for x in aco)),
            "routing_rules": dict(Counter(x["routing_rule"] for x in recs)),
@@ -383,6 +431,10 @@ def main(argv=None) -> int:
     out = write(a.run, b, Path(a.out) if a.out else None)
     print(f"{len(b['records'])} enti, {len(b['forms'])} moduli, {len(b['changes'])} cambiamenti -> {out}")
     print(f"errori di validazione: {len(b['errors'])}")
+    cov = b["coverage"]
+    if cov["error_rows"] or cov["entities_without_row"]:
+        print(f"attenzione: {cov['error_rows']} righe in errore non esportate, {cov['entities_without_row']} enti "
+              f"dell'universo senza riga")
     for e in b["errors"][:20]:
         print("  " + e)
     return 1 if a.validate and b["errors"] else 0

@@ -823,7 +823,7 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   23 pagine del pilota e un indice GVCC, ridotte, con sha256 e URL in `SOURCES.json` e con caselle nominative e
   nomi di persona sostituiti. A queste si aggiungono due pagine GVCC sintetiche.
 
-## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.1 (1/12/2026 notte, pacchetto W1-9)
+## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.2 (2/12/2026, pacchetto W1-9; la prima versione è del 1/12)
 
 - **Perché.** Il crawler del pilota non era pronto a un giro (FOIA-06, OPS-22): campione e base dati fissi,
   `TODAY = 1/12`, nessun `run_id`, eccezioni registrate come esiti, prove non collegabili alle tracce (FOIA-14),
@@ -831,7 +831,16 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   `files[0]` e date dal testo della pagina (FOIA-08, FOIA-M3), nessun instradamento tipizzato (FOIA-11), nessuno
   schema né export (FOIA-12), moduli non scaricati (FOIA-13). Le regole d'estrazione restano quelle di `rules.py`
   (foia-0.2, W1-8); qui cambia come si naviga, si registra e si esporta. Codice:
-  `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, `PIPELINE = "foia-pipeline-0.1"`.
+  `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, `PIPELINE = "foia-pipeline-0.2"`.
+- **Cosa cambia nella 0.2** (correzioni della verifica di W1-9, prima del pilota rifatto):
+  - un errore tecnico su una sotto-pagina che poteva dare l'ufficio rende l'ente «non decidibile» (prima restava
+    «candidato» o «non trovato»);
+  - l'ufficio si prende dalla prima pagina che dà ufficio e recapito (prima vinceva la pagina dell'accesso civico
+    anche senza recapito);
+  - un registro «fermo» letto dal solo testo della pagina, con il file più recente non scaricato, è «data non
+    leggibile»;
+  - la confidenza per campo segue la pagina da cui viene il campo;
+  - i manifest registrano il commit del codice; l'export conta le righe in errore; guardia contro il giro completo.
 - **Giri.** Ogni giro ha un `run_id` e una cartella `lavoro/foia/runs/<run_id>/`:
   - `entities.json`: universo congelato da `crawl universe`; `manifest.json`: sha256 del perimetro di partenza
     (`build/real/run.json`), del file IPA e delle unità SFE, versioni, limiti, stato `draft` e `published: false`;
@@ -841,20 +850,34 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   sola lettura), poi la sezione trovata dalla home, poi quella dai link PVL, scegliendo la più vicina alla radice
   «trasparenza» sul sito dell'ente.
 - **Secondo livello.** Le sotto-pagine semplice, generalizzato, altra pagina d'accesso, documentale e riesame
-  (`subpage_links` delle regole, al massimo 5) si aprono e se ne leggono i fatti. L'ufficio si prende con il suo
-  blocco di recapiti da una sola pagina (prima quella dell'accesso civico, poi generalizzato, semplice, altra
-  pagina d'accesso; mai documentale o riesame); gli altri campi uno per uno; i moduli si uniscono. Ogni campo
-  porta la pagina da cui viene (`field_sources`: pagina, URL, sha256).
+  (`subpage_links` delle regole, al massimo 5) si aprono e se ne leggono i fatti.
+  - L'ufficio si prende con il suo blocco di recapiti da una sola pagina, nell'ordine accesso civico,
+    generalizzato, semplice, altra pagina d'accesso (mai documentale o riesame): la prima che dà ufficio e recapito
+    (come li conta l'esito: PEC, email funzionale o casella nominativa nel blocco); se nessuna li dà entrambi, la
+    prima che nomina l'ufficio. Nella 0.1 vinceva sempre la pagina dell'accesso civico, anche senza recapito: un
+    ufficio con PEC indicato solo nella sotto-pagina dell'accesso generalizzato restava «candidato».
+  - Gli altri campi uno per uno; i moduli si uniscono.
+  - Ogni campo porta la pagina da cui viene (`field_sources`: pagina, URL, sha256), e la sua confidenza a priori
+    (`fields`, quindi `field_confidence_prior` dell'export) è quella della stessa pagina.
 - **Registro.** Link dalla pagina dell'accesso civico o, se manca, dall'indice AT e da «Altri contenuti»
   (`register_candidates`). Nella pagina del registro si sceglie il file più recente (`pick_register_file`), lo si
   scarica e la data dell'ultima voce si legge dal file (`latest_entry_date`), poi dal testo. Un errore tecnico sul
-  registro lascia «presente, data non leggibile» con `register_error`, mai «assente».
+  registro lascia «presente, data non leggibile» con `register_error`, mai «assente». Se il file più recente non si
+  scarica e la data viene dal solo testo della pagina, un registro che risulterebbe «fermo da più di sei mesi»
+  resta «data non leggibile» (`foia_register_undated`, segnale `register_stale_not_verified`): il file non letto
+  poteva avere voci più recenti. Nel replay foia-0.2 del pilota sono 10 enti su 29 con `register_error`.
 - **Moduli.** I link a file si scaricano e si archiviano (sha256, formato, tipo semplice/generalizzato/documentale/
   riesame); i link a pagine web non si scaricano; il canale online è quello delle regole. Nessun modulo si compila.
 - **Errori.** Un'eccezione del codice lascia la riga `status=error`, senza esito, e si riprova alla ripresa (al
   massimo 3 tentativi). Un errore tecnico lungo la navigazione (rete, 5xx, 403/429, limiti, host fermo, pagina non
   archiviata nel replay) rende l'ente `foia_not_decidable` con `not_decidable_reason`, mai «non trovato». Un link
   rotto (404) resta «non trovato», che non è una violazione.
+  - **Secondo livello** (dalla 0.2). Una sotto-pagina generalizzato, semplice o altra pagina d'accesso che non si
+    legge per un errore tecnico (`technical`, segnale `subpage_error`) poteva dare ufficio e recapito. Se l'esito
+    sarebbe «candidato» o «non trovato», l'ente diventa `foia_not_decidable` con
+    `not_decidable_reason = technical_error:subpage:<tipo>` e l'esito senza l'errore in `outcome_without_errors`.
+    Con «conforme» l'esito resta (la sotto-pagina non poteva toglierlo). Documentale e riesame non contano: non
+    dicono nulla dell'ufficio. Nella 0.1 l'errore si registrava ma l'esito restava «candidato» o «non trovato».
 - **Prove.** Ogni passo registra ruolo, URL, status, URL finale, `trace_sha256` (log curl con il corpo, in
   `archivio/blobs`), `body_sha256`, codice ed errore curl, content-type, Last-Modified. Per registri e moduli si
   archiviano il corpo e una traccia con le sole intestazioni.
@@ -874,11 +897,35 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
       ora lo sono;
     - 417 delle 425 pagine sono nell'archivio; le 8 mancanti sono richieste fallite senza risposta.
   - Con le regole foia-0.2 e il nuovo flusso (anteprima senza rete):
-    - conformi 36 → 19, candidati 79, non trovati 57 → 37, non decidibili 28 → 65;
-    - 24 dei non decidibili hanno il link all'accesso civico ma la pagina non fu mai scaricata dal pilota;
-    - 62 enti hanno sotto-pagine (127) mai scaricate.
+    - pilota 0.1 → foia-pipeline-0.1 → foia-pipeline-0.2: conformi 36 → 19 → 19, candidati 79 → 79 → 30, non
+      trovati 57 → 37 → 33, non decidibili 28 → 65 → 118;
+    - dei 118 non decidibili, 53 lo sono per sotto-pagine non archiviate (49 candidati e 4 «non trovato» con la
+      pagina fuori tema) e 24 perché il pilota non scaricò la pagina dell'accesso civico;
+    - sotto-pagine elencate 127 su 62 enti: 124 mai scaricate dal pilota (generalizzato 49, semplice 43, altra
+      pagina d'accesso 24, documentale 8), 3 lette;
+    - registro: 10 «fermo» diventano «data non leggibile» (file più recente non archiviato).
 
-    I numeri veri vengono dal pilota rifatto dal server, `foia-pilot-2026-12b`.
+    È un'anteprima: il pilota non apriva le sotto-pagine. I numeri veri vengono dal pilota rifatto dal server,
+    `foia-pilot-2026-12b`.
+  - **Riproducibilità.** I manifest di universo, giro (`runs[]`) e replay registrano `code`: commit (`git rev-parse
+    HEAD`) e file modificati o nuovi della pipeline e degli schemi (`git status --porcelain`). Il replay registra
+    anche `rules_commit` (il commit di `--rules-ref`, o quello del codice). L'instradamento del replay
+    (`routing.py`) usa sempre le regole del codice corrente, anche con `--rules-ref`: lo dice `routing_rules` nel
+    report e nel manifest. Le uscite in `lavoro/foia/runs/*-replay-*` sono rifatte da un commit pulito.
+  - **Protezione dei giri.** Il replay scrive solo in un giro di replay (`kind: replay`): rifiuta `--out-run` uguale
+    a `--run` o una cartella con `entities.json` o con un manifest di un altro tipo.
+  - **Lettura delle tracce e indice per URL** (scostamento dal piano, che chiedeva `core/evidence` di W1-12). Il
+    replay legge le tracce con `fetch.from_trace`/`trace_requests` e cerca le pagine del pilota con `UrlIndex`,
+    non con `evidence.parse_curl_trace` e `evidence.find_by_url`, perché:
+    - deve ricostruire lo stesso dizionario di `checks.curl` (status, URL finale, intestazioni tenute, firme,
+      noindex, sha256 del corpo) da cui dipende la misura, che `parse_curl_trace` non dà;
+    - cerca l'URL richiesto normalizzato (host minuscolo, porta di default, senza frammento) e deve sapere se la
+      risposta aveva l'intestazione Date, per decidere se un blob precedente può essere la stessa risposta;
+      `find_by_url` confronta l'URL esatto, anche quello finale, e l'indice non registra Date;
+    - legge l'archivio direttamente, senza dipendere dall'aggiornamento a mano dell'indice delle prove.
+
+    Un test confronta `trace_requests` e `from_trace` con `parse_curl_trace` su tracce curl vere (stessi URL
+    richiesto e finale, stesso status).
 - **Instradamento** (`routing.py`, test a tabella). Catena: ufficio dedicato (G2), poi altro ufficio indicato in
   AT (G3), poi URP indicato in AT o unità organizzativa IPA che si chiama URP (G4), poi domicilio digitale IPA (G5).
   - **ENT-R34.** Una PEC trovata in AT si accetta se è una PEC IPA dell'ente (Mail1-5) o di una sua unità
@@ -903,9 +950,17 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
     - «violazione» solo dopo la validazione sul gold set (`violation_validated` nel manifest del giro),
       altrimenti `non_verificabile`;
     - `confidenza` vuota finché non c'è la taratura (ACO allora usa `pec_ipa`, ENT-R52). La confidenza a priori
-      delle regole resta nello schema interno (`field_confidence_prior`).
+      delle regole resta nello schema interno (`field_confidence_prior`);
+    - struttura: l'export di un giro è il contenuto di `giri/AAAA-MM-GG/` della spec; `ultimo/` (con `LEGGIMI.md`)
+      e `cambiamenti.csv` nella radice si compongono solo alla pubblicazione, che non c'è (D8, D12); qui
+      `cambiamenti.csv` sta dentro il giro.
   - **Validazione:** `core.contracts` più campi non dichiarati, pattern e intervalli. Anche i risultati del pilota
     0.1 si esportano.
+  - **Copertura.** Le righe in errore (eccezioni del codice, `status=error`) non si esportano. `export-manifest.json`
+    dichiara `entities_in_universe`, `rows`, `error_rows`, `exported` ed `entities_without_row`, e l'export lo
+    stampa: un giro incompleto non esporta meno enti senza dirlo.
+  - **`aco/LEGGIMI.md`** (spec 0.1 § 3): giro, date di misura, versioni, copertura, commit del codice, metodo e
+    limiti.
   - **Pagine condivise** fra più enti: `shared_page` e `shared_with` (FOIA-16). A chi va l'omissione dipende da
     D12(v).
   - **Cambiamenti fra giri** (`--previous`, FOIA-18).
@@ -915,7 +970,8 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   - `scripts/foia_run.sh <run_id> [entities-from] [workers]`: universo, attesa dei processi di rete senza Pacer
     condiviso, misura, export.
 
-  Solo il pilota: il giro completo aspetta D8.
+  Solo il pilota: il giro completo aspetta D8. `crawl universe` senza `--entities-from` (cioè tutto il perimetro)
+  si rifiuta senza `--full-run-approved <riferimento al via di Fabio>`, che finisce nel manifest.
 - **Limiti dichiarati.**
   - Gold set e richiamo misurato con intervallo: W1-10.
   - Estrazione con modello linguistico sul residuo: W1-8b, non attiva.
@@ -1167,6 +1223,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| foia-pipeline-0.2 | 2026-12-02 | correzioni della verifica di W1-9, prima del pilota rifatto: errore tecnico su una sotto-pagina che poteva dare l'ufficio (generalizzato, semplice, altra pagina d'accesso) → «non decidibile» (`technical_error:subpage:<tipo>`) invece di «candidato» o «non trovato»; ufficio dalla prima pagina con ufficio e recapito (nella 0.1 vinceva la pagina dell'accesso civico anche senza recapito); registro «fermo» dal solo testo con il file più recente non scaricato → «data non leggibile»; confidenza per campo dalla pagina del campo; commit del codice nei manifest; replay che non riscrive giri misurati; righe in errore contate nell'export; `aco/LEGGIMI.md`; guardia del giro completo (`--full-run-approved`, D8). Replay foia-0.2 del pilota: candidati 79 → 30, non trovati 37 → 33, non decidibili 65 → 118, conformi 19; con le regole del pilota ancora 200 esiti su 200 identici |
 | residential-countercheck-0.1 (requeue 1/12) | 2026-12-01 | controprova: righe `blocked_everywhere` del periodo conteso (25/11 00:00Z - 30/11 16:43Z) con esito dal server di rete o 5xx spostate in `results_requeued` dopo una copia (711 righe, 330 host) e rifatte per prime; nessuna classificazione cambia (W1-1) |
 | evidence-index-0.2 | 2026-12-01 | indice delle prove, interrogazioni: `at` di `find_trace` in ISO 8601 con lo scostamento convertito in UTC e la data sola come giorno UTC (nella 0.1 errore o scostamento ignorato); ogni run porta `via` (`blob`, `body`, `text`), perché il legame traccia → run è per corpo finché le misure non registrano la traccia; riferimenti anche dai giri della pipeline dell'accesso civico (`lavoro/foia/runs/*/foia.sqlite`); errori espliciti dalla riga di comando; lettore dei blob invariato (0.1), nessuna misura né classificazione cambia (W1-12) |
 | ops-pace-0.2 | 2026-12-01 | correzioni della verifica di W1-0: la finestra 00-07 si guarda prima di ogni connessione via casa (`Slot.expired`, `should_yield`; `blacklist_check` si ferma e libera lo slot con `window_closed` o `yielded`), comando `tunnel pids`; `map … --ladder` e `run_cases_tunnel.py` contati fra i lavori legacy (3 connessioni), anche dall'L5 dell'imbuto; ripieghi in memoria del Pacer registrati (tabella `fallback`) e file del DB in `pacing status`; nel budget il lavoro non prende più il nome di un file; limiti dichiarati (lavori col ritmo proprio, DB scritto anche da ubuntu, fermata delle 07:00, verifica della lista nera lanciata solo dal giro FOIA); nessuna classificazione cambia (W1-0) |
