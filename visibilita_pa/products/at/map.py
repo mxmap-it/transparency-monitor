@@ -186,6 +186,14 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         candidates.append((at_link["url"], "home_link"))
     if l190 and locate.norm_url(l190) not in {locate.norm_url(u) for u, _ in candidates}:
         candidates.append((l190, "anac_l190"))
+    # sezioni trovate dall'imbuto di scoperta (products/at/discovery.py, at-discovery-0.1): si misurano come le altre
+    # e portano nella risorsa il livello, il metodo e il tipo di link che le hanno trovate
+    disc_by_url: dict[str, dict] = {}
+    for d in e.get("discovered") or []:
+        if d.get("url") and locate.norm_url(d["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
+            candidates.append((d["url"], d.get("via") or "home_link"))
+        if d.get("url"):
+            disc_by_url[locate.norm_url(d["url"])] = d.get("discovery") or {}
     home_acc = access_outcome(home_r) if home_url else "no_home_url"
     if ladder and pw is not None and not at_link and home_url and home_acc != "dns_error":
         # browser vero su OGNI home senza link AT (anche TLS/WAF/timeout: il browser può passare o leggere
@@ -230,6 +238,13 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                    noindex_markers=r.get("noindex") or [], active_block=act,
                                    accessibility=ver_acc, same_host=sec_host == home_host)
         via_final = "redirect" if _host(url) != sec_host else via
+        disc = disc_by_url.get(locate.norm_url(url)) or disc_by_url.get(locate.norm_url(final))
+        if disc:
+            extra_disc = {"discovery": disc}
+            if via == "known_url":
+                via_final = "known_url"  # sezione esistente non raggiunta dalla home: resta secondaria
+        else:
+            extra_disc = {}
         extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"]} if lad else {}
         if lad and lad.get("residential"):
             extra["residential"] = lad["residential"]
@@ -246,7 +261,7 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                                 "link_reason": at_link.get("motivo", ""),
                                                 "link_accessible": at_link.get("accessibile", True)}
                                                if at_link and via == "home_link" else {}),
-                                            **extra}))
+                                            **extra}, **extra_disc))
     anoms = ix.anomalies(l190, resources)
     defects += [a for a in ("anac_l190_stale", "section_not_linked_from_home") if a in anoms]
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),

@@ -1,0 +1,12 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Azienda di Prova</title>
+<style>#cookie-banner{position:fixed;inset:0;background:rgba(0,0,0,.8);color:#fff;padding:40px}</style></head>
+<body><h1>Azienda di Prova</h1><p>Servizi.</p><footer id="f"></footer>
+<div id="cookie-banner" role="dialog"><p>Questo sito usa cookie tecnici e di terze parti. Informativa cookie.</p>
+<button type="button" id="rifiuta">Rifiuta</button> <button type="button" id="ok">Accetta</button></div>
+<script>
+document.getElementById('ok').addEventListener('click', function () {
+  document.getElementById('cookie-banner').remove();
+  var a = document.createElement('a'); a.href = '/amministrazione-' + 'trasparente/'; a.textContent = 'Società ' + 'trasparente';
+  document.getElementById('f').appendChild(a);
+});
+</script></body></html>

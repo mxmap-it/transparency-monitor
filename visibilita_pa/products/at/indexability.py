@@ -162,11 +162,11 @@ def anomalies(l190_url: str, resources: list[dict]) -> list[str]:
     vias = {r.get("discovered_via") for r in sections}
     if l190_url and sections and not any(r.get("discovered_via") == "anac_l190" for r in live):
         out.append("anac_l190_stale")
-    if live and all(r.get("discovered_via") == "pvl_link" for r in live):
+    if live and all(r.get("discovered_via") in ("pvl_link", "known_url") for r in live):
         out.append("section_not_linked_from_home")
     if len({r.get("host") for r in live}) > 1:
         out.append("multiple_sections")
     if "sources_disagree" in {s for r in resources for s in (r.get("signals") or [])}:
         out.append("sources_disagree")
-    assert vias <= {"home_link", "internal_search", "anac_l190", "pvl_link", "redirect", "manual", None}
+    assert vias <= {"home_link", "internal_search", "anac_l190", "pvl_link", "redirect", "manual", "known_url", None}
     return out

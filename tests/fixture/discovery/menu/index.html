@@ -1,0 +1,9 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>ASP di Prova</title></head>
+<body><header><button class="navbar-toggler" aria-expanded="false" aria-label="Apri il menu">☰</button><nav id="nav"></nav></header>
+<h1>ASP di Prova</h1>
+<script>
+document.querySelector('.navbar-toggler').addEventListener('click', function () {
+  this.setAttribute('aria-expanded', 'true');
+  document.getElementById('nav').innerHTML = '<a href="/amministrazione-' + 'trasparente/">Amministrazione ' + 'trasparente</a>';
+});
+</script></body></html>

@@ -153,6 +153,7 @@ In ordine, tutte le vie, ognuna registrata in `discovered_via`:
    dell'ente che rispondono come sezioni AT (pattern `/amministrazione-trasparente`, titolo, All. A)
    scoprono sezioni che le vie 1-3 non vedono. È la via che trova le **condizioni anomale** (sotto).
 5. `redirect` — ogni redirect incontrato dalle vie 1-4 che atterra su un host diverso.
+6. Dal 1/12/2026 l'imbuto di scoperta (at-discovery-0.1, sezione sotto) passa a `map.py build` le sezioni che ha trovato (`discovered` nell'entità): quelle raggiunte dalla home entrano come `home_link`, quelle solo esistenti (sitemap, percorso noto) come `known_url`, che è secondaria e dà `section_not_linked_from_home`. La risorsa porta `discovery` (livello, metodo, tipo di link, uscita).
 
 ### Condizioni anomale (sono esiti, non scarti)
 
@@ -598,9 +599,61 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   conta a parte e non è mai una violazione.
 - **Non trovato.** `foia_not_found` non è una violazione: nel pilota è spesso un limite del crawler.
 
+## Scoperta della sezione AT dalla home, versione at-discovery-0.1 (1/12/2026, decisione di Fabio)
+
+Decisione: `decisions/at-discovery-funnel-2026-12-01.md`. Documentazione e pilota: `docs/AT-DISCOVERY-FUNNEL.md`.
+Codice: `visibilita_pa/products/at/discovery.py`.
+
+- **Regola.** Un ente è «AT non raggiungibile dalla home» solo dopo che **tutti** i livelli dell'imbuto sono falliti.
+  Ogni tentativo è registrato in `lavoro/at-discovery/discovery.sqlite` (tabella `attempts`): livello, versione del
+  metodo del livello, uscita (`datacenter`/`residential`), ora, secondi, esito, URL d'arrivo, tipo di link, percorso
+  dei clic, sha256 del DOM, screenshot.
+- **Livelli** (dal più semplice al più costoso; ci si ferma al primo che trova la sezione dalla home):
+  - **L0 statico** (`L0-static-0.1`): curl della home con lo User-Agent dichiarato; link per testo, href, title,
+    aria-label, alt e nome file dell'immagine (`locate.link_score`); fino a 3 candidati.
+  - **L1 statico con conoscenza** (`L1-knowledge-0.1`): URL nell'HTML della home fuori dai link (script, JSON,
+    `data-*`, `onclick`) e indirizzi delle piattaforme AT note (raggiungibili dalla home); poi sitemap (robots.txt
+    «Sitemap:» o `/sitemap.xml`) e 9 percorsi noti sull'host della home. Questi ultimi provano che la sezione
+    **esiste** (`found_not_linked`), non che la home la colleghi: l'imbuto continua.
+  - **L2 browser headless** (`L2-headless-0.1`): Chromium di Playwright, DOM dopo JavaScript e rete quieta (max 12 s),
+    shadow DOM, iframe della stessa origine; si apre l'href del candidato.
+  - **L3 interazione** (`L3-interaction-0.1`): come L2, più il pulsante di consenso del banner dei cookie (CMP note:
+    OneTrust, Cookiebot, iubenda, Didomi, CookieYes, Complianz, Bootstrap Italia, Klaro, Usercentrics…, poi
+    «Accetta»/«OK» dentro un banner), menu e hamburger aperti, voci di menu sorvolate, scorrimento fino al piè di
+    pagina, iframe di altra origine, elementi non link con gestore JavaScript; si fa **clic** sul candidato e si
+    segue la pagina nuova (anche `window.open`).
+  - **L4 Chrome desktop stealth** (`L4-stealth-chrome-0.1`): Google Chrome vero (canale `chrome`, con finestra sotto
+    Xvfb), profilo temporaneo pulito, 1366×768, it-IT, Europe/Rome, UA reale senza «Headless», niente
+    `--enable-automation`, patch `playwright-stealth==2.0.3` (`navigator.webdriver`, plugin, mimeTypes, WebGL,
+    permessi, client hints); mouse con traiettoria verso il bersaglio, rotella e pause casuali brevi. Motivo:
+    i WAF che respingono un Playwright senza patch lasciano passare gli utenti; un fallimento visto solo dal bot
+    non è una violazione dell'ente (autorizzazione esplicita di Fabio).
+  - **L5 residenziale** (`L5-residential-0.1`): L4 attraverso il tunnel di casa (SOCKS 127.0.0.1:1080, DNS da casa);
+    solo 00:00-07:00 Europe/Rome, al massimo 3 connessioni, tunnel provato con una richiesta vera prima di partire e
+    prima di ogni ente (se è giù ci si ferma: fail closed). In coda solo gli enti che L0-L4 non hanno risolto.
+- **Validazione della pagina d'arrivo.** Un candidato vale solo se la pagina è l'indice di una sezione AT (titolo,
+  h1/h2 o briciole con «Amministrazione/Società trasparente» e ≥ 3 sotto-sezioni dell'all. A d.lgs. 33/2013; oppure
+  ≥ 5 sotto-sezioni non generiche; oppure host di una piattaforma AT nota e ≥ 2 sotto-sezioni) e non è la home.
+  Prove: URL finale, percorso dei clic, sha256 del DOM, DOM (gzip) e, dal browser, screenshot PNG, in
+  `lavoro/at-discovery/evidence/` (fuori dal repository pubblico).
+- **Ricette.** Per ogni ente e sezione la ricetta più economica che ha funzionato (tabella `recipes`: livello, URL
+  di partenza, percorso dei clic, selettore CSS, tipo di link, raggiungibile dalla home sì/no, prima e ultima
+  riuscita, fallimenti). La rielaborazione (`replay`) rigioca prima quel livello e, se fallisce, rifà l'imbuto da L0.
+- **Esiti per ente.** `found_from_home` (con il livello), `found_not_linked`, `not_found_from_home`,
+  `home_unreachable`, `captcha_challenge`, `no_home_url`; più `l5_pending` se la prova residenziale è in coda.
+- **Che cosa NON è.** Non è la misura dell'indicizzabilità (art. 9, robots/noindex): le sezioni trovate si misurano
+  poi con la mappa AT (`map.py build`, con `discovered` nelle entità) ed entrano come misure aggiunte
+  (`tools/at/additions.py`), con `discovery` nella risorsa. Il livello raggiunto è un dato («solo con JavaScript»,
+  «solo dopo il banner»), non una violazione. «Non raggiungibile dalla home» non è oggi una violazione nel Monitor.
+- **Limiti.** Niente CAPTCHA (`captcha_challenge`), niente login, nessun modulo salvo il consenso ai cookie (quindi
+  niente ricerca interna), mai il Chrome condiviso della porta 9223, ≥ 5 s per IP. I percorsi delle piattaforme che
+  richiedono un codice cliente (trasparenza-pa.net, Gazzetta amministrativa) si riconoscono solo se la home li
+  contiene, non si indovinano.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-discovery-0.1 | 2026-12-01 | imbuto di scoperta della sezione AT dalla home a livelli L0-L5 (statico, conoscenza, headless, interazione, Chrome stealth, residenziale), tentativi e ricette registrati, validazione della pagina d'arrivo, pilota su 180 enti; sezioni trovate come misure aggiunte con il livello (decisione di Fabio) |
 | foia-pilot-0.1 | 2026-12-01 | misura sperimentale dell'accesso civico (ufficio, recapiti, modulo, potere sostitutivo, registro) su 200 enti; esiti separati obbligo/soft law; isolata dal Monitor (richiesta di Fabio) |
 | tls-aia-0.1 | 2026-12-01 | catena TLS incompleta completata via AIA: `tls_incomplete_chain` raggiungibile con avviso tecnico; sottotipi dei difetti TLS con codice openssl; ridiagnosi per host dei dati di novembre (decisione di Fabio) |
 | pvl-L1-0.3 | 2026-12-01 | crawler PVL livello 1: completamento AIA e sottotipo TLS (`tls_subtype` nell'export) |

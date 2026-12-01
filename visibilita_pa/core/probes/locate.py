@@ -111,6 +111,30 @@ def rimando(html: str, base: str) -> str:
     return ""
 
 
+IMG_ONLY = "nome del file immagine (link non accessibile)"
+
+
+def link_score(text: str, attr: str, img_src: str = "", href: str = "") -> tuple[int, str] | None:
+    """Punteggio e motivo di un link candidato alla sezione AT (testo, alt/title/aria-label, nome del file
+    immagine, indirizzo); None se il link non è un candidato. Funzione pura, usata anche dall'imbuto di scoperta
+    (products/at/discovery.py) sui link estratti dal DOM renderizzato."""
+    t, at, h = unescape(text or ""), unescape(attr or ""), href or ""
+    if RX_TESTO_AT_FORTE.search(t):
+        return 100, "testo del link"
+    if RX_TESTO_AT_FORTE.search(at):
+        return 90, "alt/title/aria-label del link"
+    if RX_HREF_AT.search(h) and re.search(r"trasparen", h, re.I):
+        return 80, "indirizzo del link"
+    if re.fullmatch(r"\s*trasparenza\s*", t, re.I) or re.fullmatch(r"\s*trasparenza\s*", at, re.I):
+        return 70, "testo «Trasparenza»"
+    if RX_TESTO_AT.search(t + " " + at) and not re.search(r"privacy|cookie|accessibilit", t + at, re.I):
+        return 50, "testo che contiene «trasparen»"
+    if RX_TESTO_AT_FORTE.search(unescape(img_src or "")) or re.fullmatch(r"\s*trasparenza\s*", img_src or "", re.I):
+        # decide solo il nome file dell'immagine: link trovato MA non accessibile (difformità)
+        return 60, IMG_ONLY
+    return None
+
+
 def link_at(html: str, base: str) -> dict:
     """Miglior candidato per il link alla sezione AT, con il motivo. {} se nessuno."""
     p = analizza(html)
@@ -122,27 +146,15 @@ def link_at(html: str, base: str) -> dict:
             continue
         t = unescape(l["testo"])
         at = unescape(l["attr"])
-        if RX_TESTO_AT_FORTE.search(t):
-            punti, motivo = 100, "testo del link"
-        elif RX_TESTO_AT_FORTE.search(at):
-            punti, motivo = 90, "alt/title/aria-label del link"
-        elif RX_HREF_AT.search(h) and re.search(r"trasparen", h, re.I):
-            punti, motivo = 80, "indirizzo del link"
-        elif re.fullmatch(r"\s*trasparenza\s*", t, re.I) or re.fullmatch(r"\s*trasparenza\s*", at, re.I):
-            punti, motivo = 70, "testo «Trasparenza»"
-        elif RX_TESTO_AT.search(t + " " + at) and not re.search(r"privacy|cookie|accessibilit", t + at, re.I):
-            punti, motivo = 50, "testo che contiene «trasparen»"
-        elif RX_TESTO_AT_FORTE.search(unescape(l.get("attr_img_src", ""))) or \
-                re.fullmatch(r"\s*trasparenza\s*", l.get("attr_img_src", ""), re.I):
-            # decide solo il nome file dell'immagine: link trovato MA non accessibile (difformità)
-            punti, motivo = 60, "nome del file immagine (link non accessibile)"
-        else:
+        sc = link_score(l["testo"], l["attr"], l.get("attr_img_src", ""), h)
+        if sc is None:
             continue
+        punti, motivo = sc
         u = urljoin(b, h)
         if not u.startswith("http"):
             continue
         cand.append((-punti, i, {"url": u, "motivo": motivo, "testo": (t or at)[:120],
-                                 "etichetta": t[:120], "accessibile": motivo != "nome del file immagine (link non accessibile)"}))
+                                 "etichetta": t[:120], "accessibile": motivo != IMG_ONLY}))
     return sorted(cand)[0][2] if cand else {}
 
 
