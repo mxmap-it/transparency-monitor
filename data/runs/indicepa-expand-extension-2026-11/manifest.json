@@ -2,32 +2,32 @@
  "schema": "transparency-monitor.run-manifest/0.1",
  "run_id": "indicepa-expand-extension-2026-11",
  "generated": "2026-11-26T13:49:38Z",
- "method_version": "indicepa-expand-extension-0.2",
+ "method_version": "indicepa-expand-extension-0.3",
  "code": {
   "repo": "mxmap-it/transparency-monitor",
-  "commit": "038353c",
+  "commit": "4024e24",
   "note": "tools/indicepa_expand/export_extension.py"
  },
  "entities": 6932,
  "files": {
   "extension.csv": {
-   "rows": 2677,
-   "sha256": "a385c832772f23f4f0d34f5a3949b5fa3fb1c846441d2be23ef03676189ca566",
-   "bytes": 1269223
+   "rows": 2790,
+   "sha256": "50f3da4c8f8192effb7e247647bd597138c063a622b1d233f8a96be3ecd23a7d",
+   "bytes": 1363074
   },
   "not-included.csv": {
-   "rows": 4255,
-   "sha256": "30650ff04708c36f7d9858e567d41e5fbdcc2313efb2ae4cbe05ecd46b8c789e",
-   "bytes": 1543945
+   "rows": 4142,
+   "sha256": "697aba5d2e2ed42453f220ee90eae88ed1d90cee8ea65f1afcc0e5a17a31011c",
+   "bytes": 1520976
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "509d9c9bbcded9c06d1883ed7443c37b8557245c7620563a97355d2c48222be1",
-   "bytes": 6039516
+   "sha256": "4670915594cb5e3316666c0f6d9f38eae00a98c3a80ce74d3a009093377a91aa",
+   "bytes": 6332441
   },
   "README.md": {
-   "sha256": "df93d55f6bf88d8a34826bfcfa087ade95c0a6e071b9ff4e0438d75bed2c159f",
-   "bytes": 4078
+   "sha256": "5ebd2e7ca64b595cc2850f8368ebe0e9936f6e6d0f0b0a00a0c435a417d134ce",
+   "bytes": 4829
   }
  },
  "immutable": true,
@@ -41,11 +41,11 @@
    },
    {
     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite",
-    "sha256": "a8c7817cd65307da588392e481aff081abe8b95b13c2e03fbe9cb50417230636"
+    "sha256": "a0f222583dc9b7349c3cf401bec76537b8e5237841519530701276e40ef0f5b4"
    },
    {
     "path": "lavoro/ipa/office-map-2026-12-01.csv",
-    "sha256": "9f72f651ae311393064be414505ba83250fd73b912bab8b05adf75b823a33c5d"
+    "sha256": "2688da41f8ef254b8cfc84fac1de9eed53b652ab32996ab0c6144169ef1cd41f"
    }
   ],
   "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
@@ -53,36 +53,36 @@
  "summary": {
   "entities_in_db": 6933,
   "organisations": 6932,
-  "included": 2677,
-  "not_included": 4255,
+  "included": 2790,
+  "not_included": 4142,
   "natural_persons_excluded": 1,
   "names_withheld": 1,
   "included_by_reason": {
-   "public_control_mef": 769,
-   "public_administration_category": 1823,
-   "public_economic_entity_category": 85
+   "public_control_mef": 770,
+   "public_administration_category": 1933,
+   "public_economic_entity_category": 87
   },
   "not_included_by_reason": {
-   "office_of_ipa_entity": 2231,
+   "office_of_ipa_entity": 2094,
    "listed_company": 5,
    "minority_stake": 85,
-   "no_public_control_evidence": 932,
-   "undetermined_category": 853,
+   "no_public_control_evidence": 951,
+   "undetermined_category": 858,
    "ceased": 146,
    "already_in_ipa": 3
   },
   "included_by_confidence": {
-   "confirmed": 404,
+   "confirmed": 405,
    "measured": 365,
-   "candidate": 1908,
+   "candidate": 2020,
    "unknown": 0
   },
   "offices_by_parent": {
    "Ministero della Giustizia": 954,
-   "Ministero della Difesa": 382,
-   "Ministero della Cultura": 281,
-   "Ministero dell'Interno": 138,
-   "Ministero delle infrastrutture e dei trasporti": 137,
+   "Ministero della Difesa": 381,
+   "Ministero della Cultura": 234,
+   "Ministero dell'Interno": 111,
+   "Ministero delle infrastrutture e dei trasporti": 77,
    "Ministero dell'Interno - Dipartimento della Pubblica Sicurezza - Polizia di Stato": 69,
    "Arma dei Carabinieri": 39,
    "Ministero dell'istruzione e del merito": 38,
@@ -92,9 +92,9 @@
    "Ministero della Salute": 20,
    "Ministero dell'Economia e delle Finanze": 18,
    "Ministero dell'agricoltura, della sovranità alimentare e delle foreste": 8,
-   "Presidenza del Consiglio dei Ministri": 4,
    "Regione Liguria": 4,
    "CONVITTO NAZIONALE - 'CICOGNINI'": 3,
+   "Presidenza del Consiglio dei Ministri": 3,
    "Convitto Nazionale M. Pagano - Campobasso": 2,
    "CONVITTO NAZIONALE - 'A.DI SAVOIA,DUCA D'AOSTA'": 1,
    "CONVITTO NAZIONALE - 'G. LEOPARDI' MACERATA": 1,
@@ -112,7 +112,6 @@
    "CONVITTO NAZIONALE - PRINCIPE DI NAPOLI": 1,
    "CONVITTO NAZIONALE - R. CORSO": 1,
    "CONVITTO NAZIONALE - UMBERTO I": 1,
-   "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze": 1,
    "Comune di Arezzo": 1,
    "Comune di Cancello Ed Arnone": 1,
    "Comune di Carpineto della Nora": 1,
@@ -149,9 +148,17 @@
    "Regione Autonoma della Sardegna": 1,
    "Regione Emilia-Romagna": 1
   },
+  "autonomous_by_reason": {
+   "no_public_control_evidence": 19,
+   "public_administration_category": 110,
+   "public_control_mef": 1,
+   "public_economic_entity_category": 2,
+   "undetermined_category": 5
+  },
+  "autonomous_included": 113,
   "included_in_liquidation": 77,
-  "included_with_website": 629,
-  "included_with_at_section": 334,
+  "included_with_website": 665,
+  "included_with_at_section": 400,
   "control_validation": {
    "confirmed": 409,
    "error": 89,

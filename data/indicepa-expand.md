@@ -1,7 +1,7 @@
 # indicepa-expand — enti che dovrebbero stare in IndicePA
 
 Stazioni appaltanti presenti nel registro ANAC (dati L. 190/2012) ma assenti da IndicePA. Per ciascuna il dataset
-dice se, secondo il criterio del metodo `indicepa-expand-extension-0.2`, dovrebbe essere iscritta in IndicePA e
+dice se, secondo il criterio del metodo `indicepa-expand-extension-0.3`, dovrebbe essere iscritta in IndicePA e
 perché, oppure perché no. Pagina pubblica con elenco ricercabile:
 https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/
 
@@ -48,8 +48,16 @@ Non inclusi: articolazioni di enti già in IPA, società quotate, partecipazioni
 c.3), soggetti di diritto privato senza prova di controllo pubblico, natura giuridica non determinabile, enti
 cessati, enti già in IPA.
 
+Dalla versione 0.3 l'**autonomia prevale**: un ufficio con sito istituzionale e sezione «Amministrazione
+trasparente» propri, o che per legge dovrebbe averli (musei e istituti del Ministero della cultura con autonomia
+speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissari straordinari con sito proprio…),
+è un ente a sé e segue i criteri normali. Le colonne `autonomy` e `autonomy_basis` dicono l'ente collegato e la base.
+
 ### Versioni
 
+- `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): enti autonomi collegati classificati come ogni
+  altro ente; colonne `autonomy`, `autonomy_basis`. Effetto: inclusi 2.677 → 2.790, non inclusi 4.255 → 4.142
+  (`office_of_ipa_entity` 2.231 → 2.094); 137 enti autonomi tornano alla classificazione normale, 113 inclusi.
 - `indicepa-expand-extension-0.2` (1/12/2026, decisione di Fabio): nuovo motivo `office_of_ipa_entity`, prima di
   ogni altro; colonne `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match`; la mappa delle articolazioni è
   un ingresso del manifest. Effetto sul run di novembre: inclusi da 4.376 a 2.677, non inclusi da 2.556 a 4.255,
