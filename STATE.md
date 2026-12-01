@@ -10,6 +10,26 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Risposte di Fabio del 1/12, applicate** (`office-aggregation-0.4`, quarta decisione in `decisions/office-aggregation-2026-12-01.md`):
+- **Enti autonomi non in IndicePA nel perimetro del Monitor.**
+  - 125 enti, 535 articolazioni, 126.659 CIG.
+  - Ognuno ha una pagina con CIG, violazioni e AT, l'etichetta «ente autonomo non presente in IndicePA» e un riquadro esplicativo accessibile, aperto anche dalla panoramica e dal Metodo.
+  - Il riquadro è verificato nel Chrome condiviso a 390 px, chiaro e scuro: Esc, fuoco intrappolato, ritorno del fuoco, nessuno scorrimento laterale.
+  - Il Monitor ha 23.895 enti e la differenza di perimetro scende a 40.658 CIG.
+- **Numeri.**
+
+  | ente | CIG | violazioni PVL | AT |
+  |---|---:|---:|---|
+  | Esercito | 40.033 | 25.692 | non misurata (`tls_invalid` il 1/12) |
+  | Marina | 17.861 | 10.715 | in regola |
+  | Aeronautica (con il 41° Stormo) | 19.185 | 12.922 | in regola |
+  | Ministero della Difesa | 8.793 | 6.471 | in regola |
+  | Guardia costiera | 7.127 | 1.987 | in regola |
+  | Vigili del fuoco | 21.531 | 6.164 | in regola |
+- **Reparti incerti.** Il 41° Stormo va all'Aeronautica (dipende dal Comando Forze Mobilità e Supporto). DEPOMUNI Santo Stefano e Poggio e la VLF di Tavolara vanno alla Marina (AOO Marina su difesa.it). Gli uffici interforze restano al Ministero.
+- **MiC verificato** sul DPCM 57/2024 art. 24 (Normattiva, 1/12) e sulla pagina MiC: 87 istituti con comma, lettera e numero (art. 24 c.2: 19; c.3: 67; più l'Istituto per la gestione dei rischi, solo nella pagina MiC, con riserva). Il Bargello è ora un'articolazione della Galleria dell'Accademia di Firenze.
+- **indicepa-expand rigenerato:** inclusi 2.768, non inclusi 4.164.
+
 **Decisioni di Fabio del 1/12 sera, applicate:** `office-aggregation-0.3`, `legacy-govit-0.2`, `indicepa-expand-extension-0.4`; decisioni aggiornate in `decisions/`.
 - **Link PVL scritti male sono violazioni tipizzate** (livello measured, nei totali, `violation_type` negli export). Nel perimetro del Monitor: refuso `invalid_link_host_typo` 214 CIG, `.gov.it` scaduto 105, host interno 7. Su tutti i CF: 380, 226 e 261. Elenco dei refusi in `visibilita_pa/registry/link_host_typos.csv` (25). Restano 4 host non tipizzati.
 - **Corpi.** Un ente autonomo per corpo: Guardia costiera 80417530583 (98 unità, 7.127 CIG) e Vigili del fuoco 80219290584 (29 unità, 21.531 CIG).
