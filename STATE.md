@@ -10,11 +10,28 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Decisioni di Fabio del 1/12 sera, applicate:** `office-aggregation-0.3`, `legacy-govit-0.2`, `indicepa-expand-extension-0.4`; decisioni aggiornate in `decisions/`.
+- **Link PVL scritti male sono violazioni tipizzate** (livello measured, nei totali, `violation_type` negli export). Nel perimetro del Monitor: refuso `invalid_link_host_typo` 214 CIG, `.gov.it` scaduto 105, host interno 7. Su tutti i CF: 380, 226 e 261. Elenco dei refusi in `visibilita_pa/registry/link_host_typos.csv` (25). Restano 4 host non tipizzati.
+- **Corpi.** Un ente autonomo per corpo: Guardia costiera 80417530583 (98 unità, 7.127 CIG) e Vigili del fuoco 80219290584 (29 unità, 21.531 CIG).
+- **Forze armate autonome da m_d:**
+
+  | ente | CIG | violazioni PVL | AT |
+  |---|---:|---:|---|
+  | Esercito 97175430582 (228 reparti) | 40.033 | 25.692 | non misurata: `tls_invalid` il 1/12 |
+  | Marina 97447760584 (96) | 17.861 | 10.715 | in regola |
+  | Aeronautica 97981460583 (79) | 18.822 | 12.598 | in regola |
+  | Ministero della Difesa (75 uffici interforze e centrali) | 9.156 | 6.795 | in regola (www.difesa.it) |
+- **Altro.** 28 uffici con AT su dominio proprio sono ora autonomi. Differenza di perimetro: 68.882 CIG.
+- **indicepa-expand 0.4:** inclusi 2.747, non inclusi 4.185 (`office_of_ipa_entity` 1.729, `office_of_autonomous_entity` 421).
+- **Sostituti dei siti IPA «non trovati»:** 13 su 118 (scuole, dall'anagrafe MIM `lavoro/mim/`); la mappa AT è aggiunta. Restano 105 «sito non trovato».
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati.
+- ⛔ **Incerti per Fabio:** 41° Stormo antisom (Marina o Aeronautica), depositi munizioni e stazione VLF NATO, uffici interforze; i casi esclusi dalla regola dell'AT propria; 4 host non tipizzati.
+
 **Domini .gov.it scaduti (1/12, approvato da Fabio):** `legacy-govit-0.1` (METODO), `decisions/legacy-govit-2026-12-01.md`, `tools/legacy_govit.py` (`ipa`, `pvl`, `pvl-successors`, `drafts`, `at-entities`).
 - **Lato IPA.** 295 enti non centrali (categorie diverse da C1, C2, C10, C11) dichiarano un .gov.it; 254 non risolvono. Di questi, 136 hanno un sostituto confermato sulla pagina (CF 115, codice meccanografico 19, nome 2): «sostituito da X». Gli altri 118 sono «sito non trovato». Mai una violazione e nessuna segnalazione.
 - **Mappa AT sui sostituti.** Run `legacy-govit-2026-12`, poi `additions-2026-12.jsonl` con label `legacy-govit-2026-12-01`: 105 sezioni (103 in regola, 2 non indicizzabili). Elenco in `lavoro/ipa/legacy-govit-2026-12-01.csv`. `ipa_reconcile.py` accetta l'elenco come 4° argomento (difetto `ipa_site_legacy_govit`).
 - **Lato PVL.** 74 host .gov.it scaduti (270 CIG) e 5 host interni o di collaudo (261 CIG). 21 host .gov.it che non risolvono sono refusi di domini vivi e restano link irraggiungibili normali. Nel Monitor, perimetro IPA: 144 CIG con link a .gov.it scaduto e 7 a host interno, contati a parte e non come violazione. Gli host interni non sono mai sezioni AT (regola `internal_host`).
-- **Bozze (NON inviate).** 82 in `lavoro/notifiche-pvl-govit-2026-12/` con `index.csv`, fuori dal repo: 27 all'ente stesso, 6 all'ente di appartenenza, 46 a enti autonomi (Guardia costiera, scritti alla PEC dell'ente collegato), 3 fuori IPA senza PEC. 12 con correzione suggerita.
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati (Fabio, 1/12 sera); le bozze sono state cancellate e il comando `drafts` è disattivato.
 
 **Enti autonomi e AT della Difesa (1/12, seconda decisione di Fabio):** `office-aggregation-0.2`, `indicepa-expand-extension-0.3` (decisione aggiornata in `decisions/office-aggregation-2026-12-01.md`).
 - **Autonomia.** Prevale su SFE/IPA: 182 CF in `office_overrides.csv` con `autonomy=autonomous`, base e fonte. Sono Guardia costiera 99, Vigili del fuoco 30, MiC con autonomia speciale 47, AID 1, commissari straordinari PCM 4, PromoFirenze 1. Nella scheda dell'ente compaiono come «Enti autonomi collegati», non contati.
