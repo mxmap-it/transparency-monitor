@@ -294,3 +294,52 @@ dell'ente.
      giorni).
 
    Il Ministero della Difesa resta con la sezione AT di `www.difesa.it`, in regola.
+
+## Quarta decisione (risposte di Fabio, 1/12/2026, office-aggregation-0.4)
+
+1. **Gli enti autonomi non presenti in IndicePA entrano nel perimetro del Monitor**: Esercito, Marina,
+   Aeronautica, corpi, istituti MiC e uffici con sito e AT propri.
+   - Ciascuno ha una pagina con CIG, violazioni e AT. Le sue articolazioni sono sommate.
+   - Etichetta «ente autonomo non presente in IndicePA» e riquadro esplicativo, aperto anche dalla panoramica e dal
+     Metodo.
+   - Al 1/12: 125 enti, 535 articolazioni, 126.659 CIG. La differenza di perimetro scende a 40.658 CIG.
+   - Il riquadro è stato verificato nel Chrome condiviso a 390 px, in tema chiaro e scuro: si apre dall'etichetta e
+     dalla nota; il primo fuoco va su «Chiudi»; Tab resta nel riquadro; Esc e il clic sullo sfondo lo chiudono; il
+     fuoco torna al pulsante; nessuno scorrimento orizzontale.
+2. **Reparti incerti** (verifiche del 1/12):
+
+   | reparto | va a | base |
+   |---|---|---|
+   | 41° Stormo e Aviazione antisommergibile (80011100874) | **Aeronautica** | «Gerarchicamente dipendente dal Comando Forze Mobilità e Supporto di Milano» (aeronautica.difesa.it, notizia del 21/01/2026). In IPA è «Comando 41. Stormo Antisom dell'Aeronautica Militare». Gli equipaggi misti con la Marina dipendono da un collegamento tecnico con l'Ispettorato dell'aviazione per la Marina, non dalla catena di comando |
+   | DEPOMUNI Santo Stefano (91052620902) | **Marina** | area organizzativa omogenea della Marina: difesa.it/protocollo/aoo-difesa/marina/mdmunsst |
+   | DEPOMUNI del Poggio (93005070425) | **Marina** | difesa.it/protocollo/aoo-difesa/marina/mdepomn |
+   | Stazione VLF NATO Tavolara (91030120900) | **Marina** | difesa.it/protocollo/aoo-difesa/marina/mstazvlf |
+   | Reggimento di manovra interforze, Scuola telecomunicazioni delle Forze armate | Ministero della Difesa | interforze |
+
+   Gli altri uffici rimasti al Ministero (Segredifesa, Stato maggiore della Difesa, giustizia militare, contingenti
+   e rappresentanze all'estero, Centro alti studi, COVI, COFS, comandi interforze) hanno la stessa base:
+   «interforze o uffici centrali».
+3. **Elenco MiC verificato il 1/12/2026.**
+   - **Fonti.**
+     - DPCM 15 marzo 2024, n. 57, art. 24, testo vigente su Normattiva, letto nel Chrome condiviso articolo per
+       articolo: in vigore dal 18/5/2024, senza modifiche all'art. 24.
+     - Pagina MiC https://cultura.gov.it/enti/istituti-dotati-di-autonomia-speciale-2026, filtro «istituto
+       autonomo».
+   - **Aggiunti** (ogni riga di `office_overrides.csv` cita comma, lettera e numero):
+     - c.2: Centro per il libro e la lettura (n. 4), Istituto centrale per gli archivi (n. 5), beni sonori (n. 6,
+       prima autonomo per AT propria), patrimonio immateriale (n. 9), Digital Library (n. 11), archeologia (n. 14),
+       valorizzazione (n. 15), Soprintendenza nazionale per il patrimonio culturale subacqueo (n. 16), Ufficio del
+       Soprintendente speciale sisma 2016 (n. 18);
+     - c.3 lett. b): Residenze reali sabaude (n. 1), Musei nazionali di Genova (n. 2), Musei archeologici di
+       Venezia (n. 4), Museo dell'arte digitale (n. 6), Musei di Ferrara (n. 9), Ravenna (n. 10), Bologna (n. 11),
+       Museo archeologico di Firenze (n. 12), Ville fiorentine (n. 13), Siena (n. 14), Pisa (n. 15), Lucca (n. 16),
+       Parchi della Maremma (n. 17), Perugia (n. 18), Pantheon e Castel Sant'Angelo (n. 20), Praeneste e Gabii
+       (n. 27), Ville della Tuscia (n. 29), Chieti (n. 31), Sepino (n. 32), Girolamini (n. 34), Vomero (n. 35),
+       Capri (n. 36), Castello Svevo di Bari (n. 40), Melfi e Venosa (n. 43);
+     - le direzioni regionali Musei nazionali di Calabria, Campania, Lazio, Lombardia, Sardegna, Toscana e Veneto
+       (n. 47-53).
+   - **Aggiunto con riserva:** Istituto centrale per la gestione dei rischi del patrimonio culturale. È nella pagina
+     MiC ma non nel testo dell'art. 24 c.2: va verificato il decreto ministeriale (art. 24 c.4).
+   - **Tolto come ente:** Museo nazionale del Bargello (94251630482), confluito nella «Galleria dell'Accademia di
+     Firenze e i Musei del Bargello» (c.3 lett. a) n. 5). Ora è una sua articolazione.
+   - **Confermati** tutti gli altri dell'elenco precedente, con il riferimento preciso.

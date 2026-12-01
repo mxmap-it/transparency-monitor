@@ -463,7 +463,12 @@ def with_offices(sources):
 def test_offices_counted_in_parent_not_as_entities(with_offices):
     before, run, _ = with_offices
     ents = {x["entity_id"]: x for x in run["entities"]}
-    assert set(ents) == {"00000000001", "00000000002", "00000000003"}   # nessuna articolazione come ente
+    # nessuna articolazione come ente; l'ente autonomo non in IPA entra nel perimetro (decisione 1/12)
+    assert set(ents) == {"00000000001", "00000000002", "00000000003", "00000000039"}
+    m = ents["00000000039"]
+    assert m["autonomous"]["not_in_ipa"] and m["autonomous"]["linked_to"] == "Comune di Alfa"
+    assert m["category"] == mr.AUTONOMOUS_CATEGORY and m["pvl"]["cigs"] == 7
+    assert run["autonomy_info"]["entities"] == 1
     a, a0 = ents["00000000001"], next(x for x in before["entities"] if x["entity_id"] == "00000000001")
     assert a["pvl"]["cigs"] == a0["pvl"]["cigs"] + 4
     assert a["pvl"]["c1bis_missing"] == a0["pvl"]["c1bis_missing"] + 2
@@ -476,9 +481,10 @@ def test_offices_counted_in_parent_not_as_entities(with_offices):
     assert "00000000029" not in json.dumps(run["entities"])
     assert run["notes"][1].startswith("Articolazioni: 1 codici fiscali") and "1 uffici con sito" in run["notes"][1]
     assert [(o["entity_id"], o["cigs"], o["group"], o["in_perimeter"]) for o in a["linked_autonomous"]] == \
-        [("00000000039", 7, "Rete musei", False)]
+        [("00000000039", 7, "Rete musei", True)]
     # il totale fuori perimetro scende dei CIG ricondotti all'ente
-    assert "differenza di 3 CIG" in before["notes"][0] and "differenza di 0 CIG" in run["notes"][0]
+    # scende di 3 (articolazione) + 7 (ente autonomo entrato nel perimetro); i totali del fixture sono sintetici
+    assert "differenza di 3 CIG" in before["notes"][0] and "differenza di -7 CIG" in run["notes"][0]
 
 
 def test_offices_on_entity_page_and_search(with_offices):
@@ -488,7 +494,14 @@ def test_offices_on_entity_page_and_search(with_offices):
     h = (out / "enti" / "00000000001.html").read_text(encoding="utf-8")
     assert "Articolazioni con codice fiscale proprio (1)" in h and "00000000019" in h and "SFE di IndicePA" in h
     assert "articolazione 00000000019, non conta" in h
-    assert "Enti autonomi collegati (1)" in h and "fuori dal perimetro IPA" in h and "Museo Alfa" in h
+    assert "Enti autonomi collegati (1)" in h and 'href="00000000039.html"' in h
+    m = (out / "enti" / "00000000039.html").read_text(encoding="utf-8")
+    assert "ente autonomo non presente in IndicePA" in m and 'data-autonomy-info' in m
+    assert 'role="dialog"' in m and 'aria-modal="true"' in m and "Escape" in m and "Perché conta" in m
+    idx = (out / "index.html").read_text(encoding="utf-8")
+    assert "enti autonomi non presenti in IndicePA" in idx and 'id="autonomy-info"' in idx
+    assert 'id="autonomy-info"' in (out / "metodo.html").read_text(encoding="utf-8")
+    assert 'id="autonomy-info"' not in (out / "enti" / "00000000002.html").read_text(encoding="utf-8")
     assert not (out / "enti" / "00000000019.html").exists()
     idx = json.loads((out / "enti" / "index.json").read_text(encoding="utf-8"))
     row = next(r for r in idx if r[0] == "00000000019")

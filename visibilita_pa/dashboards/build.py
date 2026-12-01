@@ -61,6 +61,21 @@ main{overflow-wrap:break-word}code{overflow-wrap:anywhere;word-break:break-word}
 .tw code{overflow-wrap:normal;word-break:normal}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .chip,.cf,.badge{white-space:nowrap}td .chip{display:inline-block;margin:1px 0}
+button.autonomy{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--accent);color:var(--accent);
+background:transparent;border-radius:999px;padding:2px 10px;white-space:normal;text-align:left}
+button.autonomy:focus-visible,.ai-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ai-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;
+justify-content:center;padding:16px;z-index:50;overflow:auto}
+.ai-backdrop[hidden]{display:none}
+.ai-dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;
+width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;margin-top:4vh;
+box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ai-dialog h2{margin:0 0 8px;font-size:19px}.ai-dialog h3{font-size:15px;margin:14px 0 4px}
+.ai-dialog p,.ai-dialog li{font-size:14.5px;line-height:1.5}.ai-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.ai-close{font:inherit;font-size:22px;line-height:1;background:transparent;color:var(--fg);border:1px solid var(--line);
+border-radius:8px;min-width:40px;min-height:40px;cursor:pointer}
+.ai-note{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card);padding:10px 12px;
+border-radius:8px;margin:12px 0}
 .badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px dashed var(--muted);
 color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted)}
@@ -196,6 +211,85 @@ def sources_html(run: dict) -> str:
         f'{e(s["date"])})' for s in src) + f" · generato {e(run.get('generated', ''))}")
 
 
+AUTONOMY_TAG = "ente autonomo non presente in IndicePA"
+
+
+def autonomy_button(label: str = AUTONOMY_TAG) -> str:
+    return (f'<button type="button" class="autonomy" data-autonomy-info aria-haspopup="dialog" '
+            f'aria-controls="autonomy-info">{e(label)}</button>')
+
+
+def autonomy_note(run: dict) -> str:
+    """Nota per panoramica e Metodo che apre il riquadro sugli enti autonomi."""
+    ai = run.get("autonomy_info")
+    if not ai:
+        return ""
+    return (f'<div class="ai-note"><b>{num(ai["entities"])} enti autonomi non presenti in IndicePA</b> sono nel '
+            f'perimetro, con le loro {num(ai["units"])} articolazioni e {num(ai.get("cigs", 0))} CIG: reparti e corpi '
+            f'(Esercito, Marina, Aeronautica, Guardia costiera, Vigili del fuoco), istituti con autonomia speciale del '
+            f'Ministero della cultura e altri uffici con sito e sezione AT propri. '
+            f'{autonomy_button("Perché e come li abbiamo individuati")}</div>')
+
+
+def autonomy_dialog(run: dict) -> str:
+    """Riquadro esplicativo accessibile (role=dialog, aria-modal, Esc, focus intrappolato)."""
+    ai = run.get("autonomy_info")
+    if not ai:
+        return ""
+    groups = ", ".join(f"{e(k)} ({num(v)})" for k, v in ai.get("groups", {}).items())
+    return f"""<div class="ai-backdrop" id="autonomy-info" hidden>
+<div class="ai-dialog" role="dialog" aria-modal="true" aria-labelledby="ai-title" aria-describedby="ai-desc" tabindex="-1">
+<div class="ai-head"><h2 id="ai-title">Enti autonomi non presenti in IndicePA</h2>
+<button type="button" class="ai-close" data-ai-close aria-label="Chiudi">×</button></div>
+<p id="ai-desc">Questi enti fanno gare come <b>stazioni appaltanti con un codice fiscale proprio</b>, hanno un
+<b>sito proprio</b> e una <b>sezione «Amministrazione trasparente» propria</b>. In IndicePA, però, compaiono solo come
+uffici di un ministero (per esempio i reparti come unità organizzative del Ministero della Difesa) oppure non
+compaiono affatto. Nel Monitor sono enti a sé: {num(ai["entities"])} enti, con {num(ai["units"])} articolazioni.</p>
+<h3>Come abbiamo deciso l'autonomia</h3>
+<ul>
+<li>È autonomo un ufficio con <b>sito e sezione «Amministrazione trasparente» propri</b>, o che per legge dovrebbe
+averli anche se mancano; questa regola prevale su quello che dicono IndicePA e i suoi dati di fatturazione.</li>
+<li><b>Un ente per corpo</b>: Guardia costiera e Vigili del fuoco sono ciascuno un ente, con le loro unità.</li>
+<li><b>Esercito, Marina e Aeronautica</b> sono enti autonomi separati dal Ministero della Difesa, con i loro reparti;
+al Ministero restano gli uffici interforze e centrali.</li>
+<li><b>Ministero della cultura</b>: gli istituti, i musei e i parchi dotati di autonomia speciale dal DPCM 15 marzo
+2024, n. 57, art. 24 (testo verificato su Normattiva).</li>
+<li>Gli uffici con sezione AT solo su un dominio di un altro ente o su una piattaforma generica non bastano: restano
+articolazioni dell'ente di appartenenza.</li>
+</ul>
+<p class="muted">Gruppi principali: {groups}.</p>
+<h3>Da dove viene il collegamento tra unità ed ente</h3>
+<ul>
+<li>Il dataset IndicePA delle <b>unità organizzative che ricevono fatture elettroniche</b> (SFE): per ogni ufficio
+il codice fiscale usato e l'ente di cui fa parte ({num(ai.get("sfe_units", 0))} articolazioni).</li>
+<li>Una <b>tabella rivista a mano</b>, con il motivo e la fonte di ogni riga, per gli uffici che SFE non conosce e per
+assegnare reparti e unità al loro corpo o alla loro forza armata ({num(ai.get("override_units", 0))} articolazioni),
+con l'albero delle unità organizzative di IndicePA dove c'è.</li>
+</ul>
+<h3>Perché conta</h3>
+<p>Senza questo passaggio i loro contratti <b>sparirebbero</b> dal monitoraggio, perché il codice fiscale non è in
+IndicePA, oppure verrebbero <b>attribuiti all'ente sbagliato</b>, per esempio tutti al ministero. Così ogni violazione
+resta in capo a chi ha la propria sezione «Amministrazione trasparente» e può correggerla.</p>
+<p class="muted">Dettagli e casi incerti nella pagina Metodo (sezione «Articolazioni di enti IPA») e nelle decisioni
+del progetto. Premi Esc o il pulsante × per chiudere.</p>
+</div></div>
+<script>
+(function(){{var bd=document.getElementById('autonomy-info');if(!bd)return;var dlg=bd.querySelector('[role=dialog]'),last=null;
+function items(){{return [].slice.call(dlg.querySelectorAll('a[href],button,[tabindex]:not([tabindex="-1"])')).filter(function(x){{return !x.disabled&&x.offsetParent!==null;}});}}
+function open(ev){{last=ev&&ev.currentTarget||document.activeElement;bd.hidden=false;document.body.style.overflow='hidden';
+var f=items();(f[0]||dlg).focus();}}
+function close(){{bd.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus();}}
+[].forEach.call(document.querySelectorAll('[data-autonomy-info]'),function(b){{b.addEventListener('click',open);}});
+[].forEach.call(bd.querySelectorAll('[data-ai-close]'),function(b){{b.addEventListener('click',close);}});
+bd.addEventListener('click',function(ev){{if(ev.target===bd)close();}});
+document.addEventListener('keydown',function(ev){{if(bd.hidden)return;
+if(ev.key==='Escape'){{ev.preventDefault();close();return;}}
+if(ev.key==='Tab'){{var f=items();if(!f.length){{ev.preventDefault();return;}}var a=f[0],z=f[f.length-1];
+if(ev.shiftKey&&document.activeElement===a){{ev.preventDefault();z.focus();}}
+else if(!ev.shiftKey&&document.activeElement===z){{ev.preventDefault();a.focus();}}}}}});}})();
+</script>"""
+
+
 def page(dest: Path, rel: str, title: str, body: str, run: dict):
     up = "../" * rel.count("/")
     nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV if run.get("rup", True) or h != "rup.html")
@@ -216,7 +310,7 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
 <footer>Run <b>{e(run['run_id'])}</b> · metodo <b>{e(run['method_version'])}</b> · dati CC BY 4.0 ·
 feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor/tree/main/data">transparency-monitor/data</a> ·
 ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo.html">Metodo</a>).{sources_html(run)}</footer>
-</main></body></html>"""
+</main>{autonomy_dialog(run) if 'data-autonomy-info' in body else ''}</body></html>"""
     p = dest / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc, encoding="utf-8")
@@ -320,6 +414,7 @@ def build_index(run, dest):
     body = "<h1>Panoramica nazionale</h1>"
     body += '<div class="cards">' + "".join(f'<div class="card"><div class="n">{num(n)}</div><div class="l">{e(l)}</div></div>'
                                             for n, l in cards) + "</div>"
+    body += autonomy_note(run)
     for nt in run.get("notes") or []:
         body += f'<div class="note">{e(nt)}</div>'
     # --- qualità del dato (confidence-0.1): il denominatore resta onesto --------------------------
@@ -586,6 +681,12 @@ def build_entities(run, dest):
         p = x["pvl"]
         b = (f"<h1>{e(x['name'])}</h1><p class=muted>{e(x['category'])} · {e(x['region'])} · CF {e(x['entity_id'])} · "
              f"piattaforma: {e(PLATFORM_LABEL.get(x['platform'], x['platform']))}</p>")
+        if x.get("autonomous"):
+            a = x["autonomous"]
+            b += (f'<p>{autonomy_button()} <span class=muted>collegato a {e(a.get("linked_to", ""))}'
+                  f'{" · " + e(a["group"]) if a.get("group") else ""}'
+                  f'{" · " + num(a["units"]) + " articolazioni" if a.get("units") else ""}</span></p>'
+                  f'<p class=muted>Base dell\'autonomia: {e(a.get("basis", ""))}</p>')
         if x.get("site_note"):
             b += (f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; decisione del "
                   "1/12/2026).</p>")
@@ -881,7 +982,7 @@ def build_insight(run, dest):
 
 def build_method(run, dest):
     md = (ROOT / "METODO.md").read_text(encoding="utf-8")
-    page(dest, "metodo.html", "Metodo", md_min(md), run)
+    page(dest, "metodo.html", "Metodo", autonomy_note(run) + md_min(md), run)
 
 
 def build_rup(run, dest):

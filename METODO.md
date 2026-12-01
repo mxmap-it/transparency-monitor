@@ -330,7 +330,34 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-## Articolazioni di enti IPA, versione office-aggregation-0.3 (1/12/2026, decisioni di Fabio; 0.2 e 0.1 sotto)
+## Articolazioni di enti IPA, versione office-aggregation-0.4 (1/12/2026, decisioni di Fabio; 0.3, 0.2 e 0.1 sotto)
+
+**0.4 — enti autonomi nel perimetro, elenco MiC verificato, reparti assegnati** (risposte di Fabio del 1/12).
+- **Perimetro.** Gli enti autonomi non presenti in IndicePA entrano nel perimetro del Monitor: corpi, Forze armate,
+  istituti MiC e uffici con sito e AT propri.
+  - Al 1/12 sono 125 enti, con 535 articolazioni e 126.659 CIG. Ognuno ha una pagina propria con CIG, violazioni e
+    AT; le sue articolazioni si sommano all'ente autonomo.
+  - L'etichetta «ente autonomo non presente in IndicePA» apre un riquadro accessibile (dialog con aria-modal, Esc,
+    fuoco intrappolato) che spiega il problema, la regola, le fonti e il perché. Lo stesso riquadro si apre da una
+    nota nella panoramica e in questa pagina.
+  - Per l'AT, il «sito» dell'ente autonomo è l'host della prova dell'autonomia (`source`). Le sezioni delle
+    articolazioni su quel dominio contano per l'ente.
+- **Ministero della cultura, verificato il 1/12/2026.** Fonti: testo vigente del DPCM 15 marzo 2024, n. 57, art. 24
+  su Normattiva (in vigore dal 18/5/2024, nessuna modifica all'art. 24) e la pagina MiC «Istituti dotati di
+  autonomia speciale».
+  - Sono autonomi tutti gli uffici dell'art. 24: c.2 lett. a) e b) (19 uffici) e c.3 lett. a) e b) (67 musei,
+    parchi e luoghi). Ogni riga cita comma, lettera e numero.
+  - In più c'è l'Istituto centrale per la gestione dei rischi, presente solo nella pagina MiC: va verificato il
+    decreto ministeriale (art. 24 c.4).
+  - Il Museo nazionale del Bargello è un'articolazione della «Galleria dell'Accademia di Firenze e i Musei del
+    Bargello» (c.3 lett. a) n. 5).
+- **Reparti incerti, verificati il 1/12/2026:**
+  - il 41° Stormo e Aviazione antisommergibile va all'**Aeronautica**: dipende dal Comando Forze Mobilità e
+    Supporto (aeronautica.difesa.it) e IPA lo chiama «dell'Aeronautica Militare»;
+  - i DEPOMUNI di Santo Stefano e del Poggio e la Stazione VLF NATO di Tavolara vanno alla **Marina**: sono aree
+    organizzative omogenee della Marina su difesa.it;
+  - Reggimento di manovra interforze e Scuola telecomunicazioni delle Forze armate restano al Ministero della
+    Difesa, con la base «interforze».
 
 **0.3 — corpi, Forze armate e uffici con sito proprio** (decisione di Fabio del 1/12 sera).
 - **Corpi.** Un solo ente autonomo per corpo, e le unità si sommano al corpo, non al ministero.
@@ -534,6 +561,7 @@ domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il v
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| office-aggregation-0.4 | 2026-12-01 | enti autonomi non in IPA nel perimetro del Monitor, con pagina, etichetta e riquadro esplicativo; elenco MiC verificato sul DPCM 57/2024 art. 24 (Normattiva) e sulla pagina MiC, con comma, lettera e numero per riga; Bargello articolazione della Galleria dell'Accademia; 41° Stormo all'Aeronautica, DEPOMUNI e VLF Tavolara alla Marina (risposte di Fabio) |
 | legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
 | office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |
 | indicepa-expand-extension-0.4 | 2026-12-01 | motivo `office_of_autonomous_entity` per le unità di corpi e Forze armate (decisione di Fabio) |
@@ -759,9 +787,9 @@ misura tutto.
 - **Confidenza e stato giuridico.** Il livello di confidenza descrive il dato misurato: C1-bis e C1 sono letture
   misurate dello snapshot del mirror ANAC, ma i loro stati giuridici restano proposti fino alla validazione R2.5.
 - **Perimetro.** Il Monitor conta le stazioni appaltanti del perimetro IPA; la pagina pubblica delle esenzioni conta
-  tutto il mirror ANAC. La differenza (68.882 CIG C1-bis + C1 a novembre con office-aggregation-0.3; 98.482 prima
-  dell'aggregazione delle articolazioni del 1/12) è di stazioni appaltanti fuori da IPA, compresi gli enti autonomi
-  (Forze armate, corpi, musei autonomi…). Le articolazioni di enti IPA (sezione
+  tutto il mirror ANAC. La differenza (40.658 CIG C1-bis + C1 a novembre con office-aggregation-0.4, che porta nel
+  perimetro gli enti autonomi non in IPA; 98.482 prima dell'aggregazione delle articolazioni del 1/12) è di stazioni
+  appaltanti fuori dal perimetro. Le articolazioni di enti IPA (sezione
   «Articolazioni di enti IPA») sono contate nel loro ente.
 
 ## Registro delle revisioni (pvl)

@@ -31,6 +31,9 @@ Regole (decisione 24/11 e AGENTS.md):
   punta a un host interno, a un refuso di un host vivo o a un .gov.it scaduto È una violazione con tipo proprio
   (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), mai un semplice
   «irraggiungibile»: il tipo prevale sullo stato del livello 1, livello `measured`;
+- enti autonomi non presenti in IndicePA (office-aggregation-0.4, decisione di Fabio 1/12): entrano nel perimetro
+  del Monitor con pagina propria (CIG, violazioni e AT, con le loro articolazioni), etichetta «ente autonomo non
+  presente in IndicePA» e un riquadro che spiega perché (`autonomy_info`);
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -73,6 +76,7 @@ DEFAULTS = {
     "at_additions": L / "at-map" / "additions-2026-12.jsonl",  # tools/at/additions.py; può mancare
     # domini .gov.it scaduti (tools/legacy_govit.py, decisione 1/12): lato IPA e lato PVL; possono mancare
     "legacy_govit": L / "ipa" / "legacy-govit-2026-12-01.csv",
+    "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",  # comune ISTAT degli enti autonomi
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-01.csv",
 }
 
@@ -563,6 +567,55 @@ def load_link_types(path: Path) -> dict[tuple[str, str], str]:
     return out
 
 
+AUTONOMOUS_CATEGORY = "Enti autonomi non presenti in IndicePA"
+
+
+def source_host(source: str) -> str:
+    """Host della prova dell'autonomia (`at_map: URL`, `manual_check …: URL`): il «sito» dell'ente autonomo."""
+    import re
+    m = re.search(r"https?://([^/\s;]+)", source or "")
+    return m.group(1).lower() if m else ""
+
+
+def sfe_istat(path: Path, cfs: set[str]) -> dict[str, str]:
+    """CF -> comune ISTAT della prima UO SFE con quel CF (per la regione degli enti autonomi)."""
+    out: dict[str, str] = {}
+    if not path or not Path(path).exists():
+        return out
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            cf = (r.get("Codice_fiscale_sfe") or "").strip()
+            if cf in cfs and cf not in out:
+                out[cf] = r.get("Codice_comune_ISTAT") or ""
+    return out
+
+
+def autonomous_perimeter(links: dict, inside: set[str], istat: dict[str, str]) -> list[dict]:
+    """Righe di perimetro per gli enti autonomi non in IPA (decisione 1/12): entrano nel Monitor."""
+    members = ipa_offices.members_of(links)
+    rows = []
+    for cf, lk in sorted(links.items()):
+        if lk.autonomy != ipa_offices.AUTONOMY_AUTONOMOUS or cf in inside:
+            continue
+        rows.append({"cf": cf, "name": lk.office_name, "perimeter": "in", "cls": "autonomous_not_in_ipa",
+                     "ipa_site": source_host(lk.source), "istat": istat.get(cf, ""),
+                     "autonomous": {"not_in_ipa": True, "linked_to": lk.parent_name, "linked_cf": lk.parent_cf,
+                                    "group": lk.group, "basis": lk.basis, "source": lk.source,
+                                    "units": len(members.get(cf, []))}})
+    return rows
+
+
+def autonomy_info(rows: list[dict], links: dict) -> dict:
+    """Dati del riquadro esplicativo (overlay) sugli enti autonomi non in IPA."""
+    by_group = Counter(r["autonomous"]["group"] or r["autonomous"]["linked_to"] for r in rows)
+    return {"entities": len(rows), "units": sum(r["autonomous"]["units"] for r in rows),
+            "groups": dict(by_group.most_common(12)),
+            "sfe_units": sum(1 for lk in links.values() if lk.autonomy == ipa_offices.AUTONOMY_OFFICE
+                             and lk.match == ipa_offices.MATCH_SFE),
+            "override_units": sum(1 for lk in links.values() if lk.autonomy == ipa_offices.AUTONOMY_OFFICE
+                                  and lk.match == ipa_offices.MATCH_OVERRIDE)}
+
+
 # --- run --------------------------------------------------------------------------------------------
 
 def load_perimeter(path: Path) -> list[dict]:
@@ -683,6 +736,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
         name = row.get("name") or rec.get("Denominazione_ente", "") or cf
+        auto = row.get("autonomous")
         ch = change_rows(at, cf, name)
         all_changes += ch
         history = []
@@ -692,8 +746,10 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                             "at_status": at["original_status"], "pvl_violations": None})
         ents.append({
             "entity_id": cf, "name": name,
-            "category": cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota"),
-            "region": region_of(rec.get("Codice_comune_ISTAT", "")) or "regione ignota",
+            "category": AUTONOMOUS_CATEGORY if auto else
+            (cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota")),
+            "region": region_of(rec.get("Codice_comune_ISTAT", "") or row.get("istat", "")) or "regione ignota",
+            "autonomous": auto,
             "platform": at["platform"], "page": has_page,
             "confidence": {"at": confidence.level(at["signals"]), "at_signals": at["signals"], "pvl": ptally},
             "at": {"outcome": at["outcome"], "status": at["status"], "resources": at["resources"],
@@ -768,7 +824,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.3 · legacy-govit-0.2",
+            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.2",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "entities": ents, "platforms": plats, "violations": viol,
@@ -845,9 +901,9 @@ def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     a_c1bis, a_c1 = int(tot["C1bis_no_pvl_notice"]), int(tot.get("C1_no_link") or 0)
     diff = a_c1bis + a_c1 - c1bis - c1
     return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 qui contati sono delle stazioni appaltanti "
-            f"del perimetro IPA. La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
+            f"del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
             f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
-            f"fuori da IPA. Le articolazioni di enti IPA sono già contate nel loro ente.")
+            f"fuori dal perimetro. Le articolazioni sono già contate nel loro ente.")
 
 
 def main(argv=None) -> int:
@@ -858,7 +914,12 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     paths = {k: getattr(a, k) for k in DEFAULTS}
     perimeter = load_perimeter(paths["perimeter"])
-    inside = {r["cf"] for r in perimeter}
+    inside_ipa = {r["cf"] for r in perimeter}
+    office_links = ipa_offices.load_map(paths["office_map"])
+    # enti autonomi non in IPA: dentro il perimetro del Monitor (decisione 1/12)
+    auto_rows = autonomous_perimeter(office_links, inside_ipa, sfe_istat(paths["sfe"], set(office_links)))
+    perimeter = perimeter + auto_rows
+    inside = inside_ipa | {r["cf"] for r in auto_rows}
     ipa = load_ipa(paths["ipa"])
     cats = category_labels(paths["beta"], ipa)
     maps, maps_meta = load_maps(paths["at_map"])
@@ -867,7 +928,6 @@ def main(argv=None) -> int:
     with open(paths["level0_entities"], encoding="utf-8") as f:
         level0 = {r["entity_id"]: r for r in csv.DictReader(f)}
     # articolazioni di enti del perimetro: si contano nell'ente di appartenenza (decisione 1/12)
-    office_links = ipa_offices.load_map(paths["office_map"])
     office_parent = ipa_offices.parents_in(office_links, inside)
     res = load_residential(paths["residential"])
     states, hosts, coverage = load_level1(paths["level1"], res)
@@ -882,7 +942,7 @@ def main(argv=None) -> int:
                  for r in perimeter}
     meta = sources_meta(paths, maps_meta, res[2], coverage)
     out_of_perimeter = len(set(maps) - inside - set(office_parent))
-    meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro IPA (indicepa-expand) non sono inclusi."]
+    meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi."]
     note = office_note(offices, linked)
     if note:
         meta["notes"].insert(0, note)
@@ -910,6 +970,9 @@ def main(argv=None) -> int:
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)
+    if auto_rows:
+        run["autonomy_info"] = autonomy_info(auto_rows, office_links)
+        run["autonomy_info"]["cigs"] = sum(x["pvl"]["cigs"] for x in run["entities"] if x.get("autonomous"))
     note = perimeter_note(run["entities"], _read_json(paths["level0_summary"]))
     if note:
         run["notes"].insert(0, note)
