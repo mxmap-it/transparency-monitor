@@ -3,7 +3,7 @@
 Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in IndicePA, e che secondo il criterio del metodo `indicepa-expand-extension-0.4` dovrebbero esserci, con il motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA (reparti, comandi, questure, uffici giudiziari… con codice fiscale proprio) non sono enti a sé: sono tra le non incluse con il motivo `office_of_ipa_entity` e l'ente di appartenenza.
 
 - **run_id**: `indicepa-expand-extension-2026-11`
-- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `480910d`)
+- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `44fb8f5`)
 - **Dati aggiornati al**: 2026-11-26T13:49:38Z
 - **Licenza**: CC BY 4.0 — citare «Transparency Monitor»
 - **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); non è un accertamento.
@@ -11,16 +11,16 @@ Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012)
 ## Conteggi
 
 - codici fiscali in indicepa-expand: 6933; organizzazioni esaminate: 6932 (persone fisiche escluse: 1)
-- **incluse: 2747**
+- **incluse: 2768**
   - `public_control_mef`: 770
-  - `public_administration_category`: 1892
-  - `public_economic_entity_category`: 85
-- non incluse: 4185
-  - `office_of_ipa_entity`: 1729
-  - `office_of_autonomous_entity`: 421
+  - `public_administration_category`: 1912
+  - `public_economic_entity_category`: 86
+- non incluse: 4164
+  - `office_of_ipa_entity`: 1704
+  - `office_of_autonomous_entity`: 423
   - `listed_company`: 5
   - `minority_stake`: 85
-  - `no_public_control_evidence`: 936
+  - `no_public_control_evidence`: 938
   - `undetermined_category`: 860
   - `ceased`: 146
   - `already_in_ipa`: 3
@@ -29,9 +29,9 @@ Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012)
 
 | file | righe | sha256 |
 |---|---:|---|
-| `extension.csv` | 2747 | `5c11a22235d01e9c0c2cc6f5a316f021639b9b25defbb9c2d154c9d288dc71f4` |
-| `not-included.csv` | 4185 | `c2b263c16ca42984fa240fbc8b31ac90891bc6df07038a37c01b34190d2d6c52` |
-| `extension.json` | 6932 | `cf40d578e4ffc608c098599846eed48d68496b3a3b71c8f2e01711ed6c94937b` |
+| `extension.csv` | 2768 | `f8fc5db91d839efbdb37102f635767196f044b01b6bfa05528663da360d2c07d` |
+| `not-included.csv` | 4164 | `ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307` |
+| `extension.json` | 6932 | `6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944` |
 
 ## Colonne principali
 

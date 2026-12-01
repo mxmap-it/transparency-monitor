@@ -5,28 +5,28 @@
  "method_version": "indicepa-expand-extension-0.4",
  "code": {
   "repo": "mxmap-it/transparency-monitor",
-  "commit": "480910d",
+  "commit": "44fb8f5",
   "note": "tools/indicepa_expand/export_extension.py"
  },
  "entities": 6932,
  "files": {
   "extension.csv": {
-   "rows": 2747,
-   "sha256": "5c11a22235d01e9c0c2cc6f5a316f021639b9b25defbb9c2d154c9d288dc71f4",
-   "bytes": 1326622
+   "rows": 2768,
+   "sha256": "f8fc5db91d839efbdb37102f635767196f044b01b6bfa05528663da360d2c07d",
+   "bytes": 1338876
   },
   "not-included.csv": {
-   "rows": 4185,
-   "sha256": "c2b263c16ca42984fa240fbc8b31ac90891bc6df07038a37c01b34190d2d6c52",
-   "bytes": 1574618
+   "rows": 4164,
+   "sha256": "ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307",
+   "bytes": 1566765
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "cf40d578e4ffc608c098599846eed48d68496b3a3b71c8f2e01711ed6c94937b",
-   "bytes": 6351127
+   "sha256": "6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944",
+   "bytes": 6355626
   },
   "README.md": {
-   "sha256": "92d2488428553c137730b32c3f18ec2496abd065da1e8bcb2635cb903391098c",
+   "sha256": "50051e4a35028b35667c411c075edbbf8df30b2433f5032e9d17123cfc5881b4",
    "bytes": 5240
   }
  },
@@ -41,11 +41,11 @@
    },
    {
     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite",
-    "sha256": "cb68b1c922f58f65be75b3ebac91dc60e03027c8d4b8dd379c5467ab61d6c272"
+    "sha256": "41c65d3ea935f65ece2b06a7d055fe32df913887dba4fe08dd14e35dd5896025"
    },
    {
     "path": "lavoro/ipa/office-map-2026-12-01.csv",
-    "sha256": "d21d12337651b78ba3e2297fed7d08bf1a025b8ace92b5fe920624159739b80c"
+    "sha256": "6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4"
    }
   ],
   "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
@@ -53,21 +53,21 @@
  "summary": {
   "entities_in_db": 6933,
   "organisations": 6932,
-  "included": 2747,
-  "not_included": 4185,
+  "included": 2768,
+  "not_included": 4164,
   "natural_persons_excluded": 1,
   "names_withheld": 1,
   "included_by_reason": {
    "public_control_mef": 770,
-   "public_administration_category": 1892,
-   "public_economic_entity_category": 85
+   "public_administration_category": 1912,
+   "public_economic_entity_category": 86
   },
   "not_included_by_reason": {
-   "office_of_ipa_entity": 1729,
-   "office_of_autonomous_entity": 421,
+   "office_of_ipa_entity": 1704,
+   "office_of_autonomous_entity": 423,
    "listed_company": 5,
    "minority_stake": 85,
-   "no_public_control_evidence": 936,
+   "no_public_control_evidence": 938,
    "undetermined_category": 860,
    "ceased": 146,
    "already_in_ipa": 3
@@ -75,20 +75,20 @@
   "included_by_confidence": {
    "confirmed": 405,
    "measured": 365,
-   "candidate": 1977,
+   "candidate": 1998,
    "unknown": 0
   },
   "offices_by_parent": {
    "Ministero della Giustizia": 953,
-   "Ministero della Cultura": 226,
    "Esercito Italiano (Stato Maggiore dell'Esercito - Ufficio Generale del Centro di Responsabilità Amministrativa)": 206,
+   "Ministero della Cultura": 202,
    "Ministero dell'Interno": 111,
    "Ministero delle infrastrutture e dei trasporti": 76,
-   "Aeronautica Militare (Ufficio Generale del Centro di Responsabilità Amministrativa)": 72,
+   "Aeronautica Militare (Ufficio Generale del Centro di Responsabilità Amministrativa)": 73,
    "Ministero dell'Interno - Dipartimento della Pubblica Sicurezza - Polizia di Stato": 69,
    "Comando generale del Corpo delle capitanerie di porto - Guardia costiera": 59,
    "Marina Militare (Ufficio Generale del Centro di Responsabilità Amministrativa - MARIUGCRA)": 58,
-   "Ministero della Difesa": 42,
+   "Ministero della Difesa": 41,
    "Arma dei Carabinieri": 39,
    "Guardia di Finanza": 29,
    "Uffici Amministrativi del Consiglio di Stato e dei Tribunali Amministrativi Regionali 'non abilitato a ricevere atti giurisdizionali e ricorsi straordinari al Presidente della Repubblica'": 28,
@@ -146,6 +146,7 @@
    "EDUCANDATO - UCCELLIS": 1,
    "Educandato E. Setti Carraro Dalla Chiesa - Milano": 1,
    "Educandato SS. Annunziata": 1,
+   "Galleria dell'Accademia di Firenze e Musei del Bargello": 1,
    "ISTITUTO COMPRENSIVO - I. C. ARPINO": 1,
    "ISTITUTO TECNICO AGRARIO - ITA 'ALBERTO TRENTIN'": 1,
    "ISTRUZIONE SECONDARIA SUPERIORE - LAZZARO SPALLANZANI": 1,
@@ -154,15 +155,16 @@
    "Regione Emilia-Romagna": 1
   },
   "autonomous_by_reason": {
-   "no_public_control_evidence": 4,
-   "public_administration_category": 69,
+   "no_public_control_evidence": 6,
+   "public_administration_category": 89,
    "public_control_mef": 1,
+   "public_economic_entity_category": 1,
    "undetermined_category": 7
   },
-  "autonomous_included": 70,
+  "autonomous_included": 91,
   "included_in_liquidation": 77,
-  "included_with_website": 649,
-  "included_with_at_section": 382,
+  "included_with_website": 651,
+  "included_with_at_section": 400,
   "control_validation": {
    "confirmed": 409,
    "error": 89,

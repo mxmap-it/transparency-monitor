@@ -60,6 +60,8 @@ speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissa
   escono con il motivo `office_of_autonomous_entity` («articolazione di un ente autonomo»); gli uffici con sito e
   sezione AT propri sono enti autonomi. Effetto: inclusi 2.790 → 2.747, non inclusi 4.142 → 4.185
   (`office_of_ipa_entity` 1.729, `office_of_autonomous_entity` 421).
+  Rigenerato il 1/12 con l'elenco MiC verificato sul DPCM 57/2024 art. 24 e i reparti incerti assegnati: inclusi
+  2.768, non inclusi 4.164 (`office_of_ipa_entity` 1.704, `office_of_autonomous_entity` 423).
 - `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): enti autonomi collegati classificati come ogni
   altro ente; colonne `autonomy`, `autonomy_basis`. Effetto: inclusi 2.677 → 2.790, non inclusi 4.255 → 4.142
   (`office_of_ipa_entity` 2.231 → 2.094); 137 enti autonomi tornano alla classificazione normale, 113 inclusi.
