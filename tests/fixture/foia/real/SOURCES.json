@@ -1,0 +1,194 @@
+{
+ "tpn_start.html": {
+  "url": "https://trasparenza-pa.net/?codcli=SS16447&node=295819",
+  "measured": "2026-12-01",
+  "body_sha256": "8300a24af686e6ea70ba8c27ba4a811345052edd78eb027b61a1367b960e1a01",
+  "trace_blob": "7fdb2cab0bd3ffa74c6b782a4e9137bf11b4dd361cdaf14e404346b986651423",
+  "entity_id": "80000660920",
+  "note": ""
+ },
+ "tpn_other_contents.html": {
+  "url": "https://trasparenza-pa.net/?codcli=SS16447&node=68",
+  "measured": "2026-12-01",
+  "body_sha256": "3fd70ddebc4b7ebaac2870486d75110056a13595d668cfbed207887fdf697dca",
+  "trace_blob": "ed02d5394d375b43fa7302a872d436c6404486ef927316dc929f346b6a3338ba",
+  "entity_id": "80000660920",
+  "note": ""
+ },
+ "tpn_error_argo.html": {
+  "url": "https://trasparenza-pa.net/error.html",
+  "measured": "2026-12-01",
+  "body_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+  "trace_blob": "f11d165ce26bd245781d9943c97a8f26f0b33d986e9d59b23f6022d4d064a67f",
+  "entity_id": "80007710470",
+  "note": ""
+ },
+ "sondrio_footer_pec.html": {
+  "url": "https://comune.sondrio.it/trasparenza/accesso-civico/",
+  "measured": "2026-12-01",
+  "body_sha256": "4c4ce68d236f27dbd02e1954e5f1ce0c04e37da088b1ed5f3c7376e9823c54d7",
+  "trace_blob": "191bda6587024479116d48605f09ee169547b0d14fa88a30bce1b416346c3bf1",
+  "entity_id": "00095450144",
+  "note": ""
+ },
+ "castorano_halley_footer.html": {
+  "url": "https://halleyweb.com/c044013/zf/index.php/trasparenza/index/index/categoria/147",
+  "measured": "2026-12-01",
+  "body_sha256": "41e4f28390f9e88b5abf37f2bdbb573c296d20eadedb1a2db7d4589d39541853",
+  "trace_blob": "bf9a2d360d1eb432fe0d5c54fa63ece0450c62a007e390460020360404b5d5f0",
+  "entity_id": "80003750447",
+  "note": ""
+ },
+ "galilei_school_protocol_number.html": {
+  "url": "https://www.icgalilei-al-edu.it/amministrazione-trasparente?categoria=30008&cerca=&storico=&aoo=",
+  "measured": "2026-12-01",
+  "body_sha256": "0df4d70b535002bd4741406b197041c6fd632dae3a8155f68df471ad8d56ef63",
+  "trace_blob": "60cbb43743437683b4f03b169d71d0fdcec4ba60a61b0671b677baea6d59a7e4",
+  "entity_id": "80004060069",
+  "note": ""
+ },
+ "esteri_footer_widgets.html": {
+  "url": "https://www.esteri.it/it/trasparenza_comunicazioni_legali/altri-contenuti-canale/accesso-civico-altri-contenuti-accesso-civico/",
+  "measured": "2026-12-01",
+  "body_sha256": "3d0afd330452a077a52753af8c3cbe069bc64d2aab2330fe6d0bd6428e9102ed",
+  "trace_blob": "e45bec259c6fedd83c1049581cb5563ec58715918c671ebf470947696875f0b5",
+  "entity_id": "80213330584",
+  "note": ""
+ },
+ "gssi_law_quote.html": {
+  "url": "https://amministrazionetrasparente.gssi.it/page/175/accesso-civico.html",
+  "measured": "2026-12-01",
+  "body_sha256": "06e750920f2d6598ad23ef1c4c7a2df44aada18035ca52c66ae9757f855c3173",
+  "trace_blob": "d35ba3542450e3587b4f84081d3a0a5b1805e65e2a8cbae6c95b76211362b052",
+  "entity_id": "01984560662",
+  "note": ""
+ },
+ "mase_rpct_block.html": {
+  "url": "https://www.mase.gov.it/portale/web/guest/altri-contenuti-accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "1ce98017bee5536f712799b8eae8f433aca319a2b76ebda4dd42f67bfc498185",
+  "trace_blob": "7499f3abd4f71d5d07ace678d3341e5a38b63120f1fd521bb34fd9c3d830f354",
+  "entity_id": "97047140583",
+  "note": ""
+ },
+ "unipg_personal_mailbox.html": {
+  "url": "https://www.unipg.it/amministrazione-trasparente/altri-contenuti/accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "db392525c2cc0ab581fc7edadf22d2e909bb1017244f3953efd73ad79c184701",
+  "trace_blob": "fd08181df8d59c756db324054bcb0f7cf3b550d68dd5d980ac292fa7723e2693",
+  "entity_id": "00448820548",
+  "note": ""
+ },
+ "sfera_school_page_contacts.html": {
+  "url": "https://amministrazionetrasparente.org/pagina-pubblica/ENIS018002/amministrazione-trasparente/accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "1ce669e187877b26d006a7a40b573120e425c5ed179be37301aacef2fe845143",
+  "trace_blob": "3558f554adb8179b078bcf5ad44805415428b49206136e5b7663cb5643706829",
+  "entity_id": "91052100863",
+  "note": ""
+ },
+ "piemonte_block_forms.html": {
+  "url": "https://trasparenza.regione.piemonte.it/altri-contenuti/altri-contenuti-accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "0a46877478535b033d3a504a50e7e2b722062d2f0d0eb90d2452399755e9696f",
+  "trace_blob": "26c3ffc03348bf2b78bdd3bd06d2b1b057dcc32f60bfbc75d82dde88271180a2",
+  "entity_id": "80087670016",
+  "note": ""
+ },
+ "valbrona_halley_main_sidebar.html": {
+  "url": "https://www.comune.valbrona.co.it/c013229/zf/index.php/trasparenza/index/index/categoria/159",
+  "measured": "2026-12-01",
+  "body_sha256": "22d38112cecee0ea212c14ddf7d7fa59dfc3c1ebba2da675b34342bc5c67db55",
+  "trace_blob": "f82261504d20f7b58817babc5cee398fd54a1b1dcb1b835cec2df2dbec9840cf",
+  "entity_id": "82002310132",
+  "note": ""
+ },
+ "tvm_portlet_empty.html": {
+  "url": "https://oristano.trasparenza-valutazione-merito.it/web/trasparenza/dettaglio-trasparenza?p_p_id=jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&p_p_col_id=column-2&p_p_col_count=1&_jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet_current-page-parent=4196&_jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet_current-page=38708",
+  "measured": "2026-12-01",
+  "body_sha256": "60eaad06ae6b2e76a296e3b686774381bd29028e75f5d4a495ecb5ae2a6bbae1",
+  "trace_blob": "1c05670e2dbfa066886600892c41f02749e69d930e9b8d1031468464fdd6a475",
+  "entity_id": "00052090958",
+  "note": ""
+ },
+ "dag_mef_home_off_topic.html": {
+  "url": "https://www.dag.mef.gov.it/",
+  "measured": "2026-12-01",
+  "body_sha256": "2429b9dca7950870a92266fc516ec06f234081afe06012c516320f3e50e44968",
+  "trace_blob": "415568d6be21f7f8ba61c7b1b5aa64eee0f0ec5cd173eafe5b7bc40f21906e93",
+  "entity_id": "80415740580",
+  "note": ""
+ },
+ "aulss1_feedback_widget.html": {
+  "url": "https://www.aulss1.veneto.it/accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "3b3f4ed8266870f76995301610f564bad9adedb2d270085fe929617a69fb661e",
+  "trace_blob": "37724decae19ae82938e9a10f0ba63c77136dca5c6d04beeb69ce771bedbd4cb",
+  "entity_id": "00300650256",
+  "note": ""
+ },
+ "monti_law_text_only.html": {
+  "url": "https://www.comune.monti.ss.it/it/amministrazione-trasparente/adempimenti/accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "ce2ba5f9794818d1497a0b636165e5f2099436bb1b20afff2b01ab4daab02d44",
+  "trace_blob": "a1b309242d8e4f627e0da18026e6b33e5b0b8d37119b2e3d9e02ce0ee1e4444b",
+  "entity_id": "00060850906",
+  "note": ""
+ },
+ "moena_subpages.html": {
+  "url": "https://www.comune.moena.tn.it/Amministrazione-Trasparente/Altri-contenuti/Accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "6253bb38cd309679f0779f1c94fdf4e5d1c8d7b86ab1655294a329818fa24af3",
+  "trace_blob": "c943416d7ba731c9789d9f5bae2469ba31be2adfe9452143cd82a3896f69dae8",
+  "entity_id": "00152150223",
+  "note": ""
+ },
+ "aslbi_substitute_role.html": {
+  "url": "https://trasparenza.aslbi.piemonte.it/altri-contenuti/altri-contenuti-accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "f9018d2eb0a4befb11bded0e1f6ee225fb2f08d4de30654c05068b04285d9399",
+  "trace_blob": "c9acad65f782a1319970d23812a0051fbdb19a1a316a0fc0a621a9946ddf648c",
+  "entity_id": "01810260024",
+  "note": ""
+ },
+ "protezionecivile_forms.html": {
+  "url": "https://www.protezionecivile.gov.it/it/dipartimento/amministrazione-trasparente/altri-contenuti/accesso-civico/",
+  "measured": "2026-12-01",
+  "body_sha256": "64a77fda4a11aec5a374df4b1b183345ad1d474afaa687bb61f7f461906ba3a7",
+  "trace_blob": "a9308e0c081c6ee531c98ab8b82083dc227282989709a3929ad2dd2ed82618d9",
+  "entity_id": "97018720587",
+  "note": ""
+ },
+ "penna_register_links.html": {
+  "url": "https://pennainteverina.halleyweb.it/zf/index.php/trasparenza/index/index/categoria/152",
+  "measured": "2026-12-01",
+  "body_sha256": "513b45fe348ff67a379631122b6ae32b8b8fa4ad81de8898339b0605b48debd8",
+  "trace_blob": "895bab842a1f5796ea3773a0d60dba908bb6c9993b01360d94904409fc820a84",
+  "entity_id": "00179200555",
+  "note": ""
+ },
+ "lazio_rpct_legalmail.html": {
+  "url": "https://regione.lazio.it/amministrazione-trasparente/altri-contenuti-accesso-civico",
+  "measured": "2026-12-01",
+  "body_sha256": "21f2bc2808f1a5f66d16b5239025f8b248f7c9c9dcafaf0579b66abc2eb61318",
+  "trace_blob": "8d42966c259d14dd24f227d1b02e0c49f3bca065a38378158d38bf630526519d",
+  "entity_id": "80143490581",
+  "note": ""
+ },
+ "gargallo_school_menu_office.html": {
+  "url": "https://www.liceogargallo.edu.it/amministrazione-trasparente/accesso-civico/",
+  "measured": "2026-12-01",
+  "body_sha256": "e3a005f639edb3e859d23c2b88187bb797982b1d1f11ec274aedc89153114793",
+  "trace_blob": "be753ff80bce748b72ad89808f1fd072aa5a7e3860e5ef1a059c532f3f482d31",
+  "entity_id": "93079120890",
+  "note": ""
+ },
+ "gvcc_index_de.html": {
+  "url": "https://transparenz.gvcc.net/Transparenz/Transparenz2014?gemeinde=21674&lang=de",
+  "measured": "2026-12-01",
+  "body_sha256": "06b97914f9dd127487cf6f5ce4c96d692eb30fb8cd63442a19180a750ebbf49e",
+  "trace_blob": "fc8f1ff500cf34af1d4c4df09e96a754ea08e4d5ff07ad28182cc3e9cb3f2320",
+  "entity_id": "",
+  "note": "indice AT in tedesco (GVCC, Alto Adige), byte latin-1 originali"
+ }
+}

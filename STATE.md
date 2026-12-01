@@ -10,6 +10,21 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Accesso civico, regole d'estrazione foia-0.2 (W1-8, 1/12 notte):** METODO «Accesso civico, regole d'estrazione
+foia-0.2». Senza rete; nessun job lanciato.
+- **Cosa cambia.** Contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco;
+  `foia_office_missing_candidate` al posto di «omessa pubblicazione»; link `/?codcli=…&node=…` di trasparenza-pa.net
+  e regola di conoscenza node 26178/68; tedesco; moduli tipizzati; registro più recente; sotto-pagine, confidenza
+  per campo e innesto del modello linguistico. Test: `tests/test_foia_rules.py` (47).
+- **Valutazione offline** sui corpi del pilota: trasparenza-pa.net 24 «non trovato» su 26 ora col link (20 testo, 4
+  regola); 14 conformi «da piè di pagina» → 0; conformi 36 → 19, candidati 79 → 78, non decidibili 28 → 45.
+- **Da fare.**
+  - W1-9: pilota `foia-pilot-2026-12b` con queste regole, poi i numeri veri in METODO.
+  - W1-10: calibrare `PRIOR_CONFIDENCE` sul gold set.
+  - W1-8b: estrazione con modello linguistico sul residuo (punto d'innesto pronto, non attivo).
+  - D12 (Fabio): il potere sostitutivo mancante è violazione (spec pubblica 0.1) o solo un elemento mancante (oggi)?
+  - Primo giro in Alto Adige: verificare le etichette GVCC della pagina d'accesso.
+
 **Invarianza, coerenza, versioni e CI, invariance-0.1 (W1-14, 1/12 notte):** METODO «Invarianza, coerenza e
 registro delle versioni».
 - **Registro delle versioni** (`visibilita_pa/core/versions.py`, con la famiglia `ops-pace`). Quadro:

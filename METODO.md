@@ -689,10 +689,102 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
 - **Documenti.** Metodo, esiti, pilota su 200 enti, verifica a mano e limiti: `docs/FOIA-PILOT.md`. Base normativa
   con i marcatori [V]/[I]/[R]: `normativa/FOIA-ACCESSO-CIVICO.md`.
 - **Obbligo.** L'ufficio indicato in AT con i recapiti (art. 5 c.3 d.lgs. 33/2013; del. ANAC 1310/2016 all. 1) è un
-  obbligo di pubblicazione: `foia_office_missing` è un'omessa pubblicazione.
+  obbligo di pubblicazione. `foia_office_missing` del pilota è solo un candidato da verificare, non un'omessa
+  pubblicazione accertata: precisione circa 4/10 alla verifica a mano (correzione del 1/12 sera, foia-0.2).
 - **Soft law.** Il registro degli accessi è una raccomandazione (LG ANAC 1309/2016 § 9; circolare 2/2017 § 9): si
   conta a parte e non è mai una violazione.
 - **Non trovato.** `foia_not_found` non è una violazione: nel pilota è spesso un limite del crawler.
+
+## Accesso civico, regole d'estrazione foia-0.2 (1/12/2026 sera, pacchetto W1-8)
+
+- **Perché.** Nel pilota foia-pilot-0.1 la «violazione» aveva una precisione di circa 4/10 (verifica a mano: 6 dei
+  10 «ufficio non indicato» erano errori del crawler) e 14 dei 36 conformi reggevano solo su header, nav o footer.
+  Le regole cambiano senza rete (`visibilita_pa/products/foia/rules.py`, `METHOD = "foia-0.2"`); il crawler di W1-9
+  le applica e rifà il pilota.
+- **Contenuto principale.** Ufficio e recapiti si cercano solo nel contenuto principale: `<main>` o `role=main` se
+  c'è e ha testo, altrimenti il body. Si saltano `nav`, `aside`, `footer`, l'`header` fuori da main/article e i
+  contenitori con id o classe di menu, intestazione, piè di pagina, briciole o cookie; mai un contenitore con più
+  di metà del testo, e mai uno che si dichiara contenuto (`halley-main-sidebar`). I recapiti di header e piè di
+  pagina restano a parte (`site_pec`, `site_email`): servono all'instradamento con confidenza bassa, mai
+  all'obbligo.
+- **Ufficio e recapiti nello stesso blocco** (ACO 06 § 3). Il blocco è l'elemento a blocco più interno. Un recapito
+  vale per l'ufficio:
+  - se sta nel suo blocco (`block`);
+  - se sta entro 300 caratteri (`proximity`);
+  - se sta altrove nel contenuto principale (`page`), ma solo quando il blocco dell'ufficio dice dove presentare la
+    richiesta («va presentata al…») e non è testo di legge, riesame o potere sostitutivo.
+
+  Le caselle istituzionali nominative contano come recapito ma non si conservano.
+- **Ufficio.**
+  - Formule più ampie: maiuscole e minuscole, «ufficio protocollo», «Responsabile della Prevenzione della
+    Corruzione», forme tedesche.
+  - Esclusi: le etichette di menu (Area privata, Domande frequenti, Scuola in chiaro…), gli uffici scolastici
+    regionali, i numeri di protocollo («Protocollo 12238/2022»), le formule generiche («ufficio che detiene i
+    dati»). Le menzioni nel testo dell'art. 5 c.3 valgono meno e non prendono i recapiti della pagina.
+  - Tipo d'ufficio `office_type`: `dedicated`, `urp`, `protocol`, `rpct`, `other`, `not_indicated`. La mappa
+    sull'enum `ufficio_tipo` della spec open data 1.0 è in `OFFICE_TYPE_EXPORT`.
+- **Esiti.**
+  - `foia_office_missing_candidate` prende il posto di «omessa pubblicazione»: è un candidato da verificare. Non si
+    conta mai come violazione finché una controprova (pagina resa nel browser o verifica a mano) non lo conferma.
+  - Ogni esito ha un motivo (`outcome_detail`):
+    - pagina d'errore servita con 200: «non trovato» se è una soft-404, «non decidibile» se è un errore della
+      piattaforma;
+    - pagina che non parla di accesso civico (link sbagliato): «non trovato»;
+    - contenuto statico vuoto (portlet, JavaScript): «non decidibile».
+  - `OUTCOMES` resta la tupla del pilota, letta dalla pagina interna; i codici della 0.2 sono in `OUTCOME_CODES`.
+- **Navigazione.**
+  - Il filtro dei link alla home esclude solo la radice senza query: `/?codcli=…&node=…` di trasparenza-pa.net non
+    è la home.
+  - Regola di conoscenza di trasparenza-pa.net: «Accesso civico» è il node 26178, «Altri contenuti» il node 68.
+    Verificata su 2.739 link di 1.427 codcli nei corpi archiviati, con un'eccezione. Si usa solo se la pagina non
+    ha il link (`access_how=knowledge_rule`).
+- **Tedesco** (Alto Adige, piattaforma GVCC). Bürgerzugang (einfacher, allgemeiner), Sonstige Inhalte,
+  Zugangsregister, Ersatzbefugnis, uffici (Sekretariat, Bürgerschalter, Protokollamt, Gemeindesekretär),
+  Formular, mesi. Le dieresi perse nella decodifica (U+FFFD) sono ammesse. Le etichette della pagina d'accesso
+  GVCC sono da verificare sul primo giro in Alto Adige: la fixture della pagina è sintetica.
+- **Moduli e canale online.** `has_form` vale solo con un link. I moduli scaricabili sono tipizzati (semplice,
+  generalizzato, documentale, riesame) con il formato; il canale online (istanze online, sportello telematico) sta a
+  parte. Nessun modulo si compila.
+- **Registro.**
+  - Si cerca anche in «Altri contenuti» e nell'indice AT (`register_candidates`).
+  - Fra più file vince il più recente per anno e semestre (`pick_register_file`), non più il primo.
+  - La data dell'ultima voce esclude le date di servizio della pagina: «aggiornato il», «pubblicato il», «inserito
+    il» (`latest_entry_date`).
+- **Sotto-pagine** (contratto con W1-9). `subpage_links` è una lista di {kind, url, text}: semplice, generalizzato,
+  documentale, riesame, altra pagina d'accesso. I link al registro e ai moduli non sono sotto-pagine.
+- **RPCT e potere sostitutivo.** Solo il ruolo e il recapito istituzionale vicino, mai il nome (ENT-R41). Il potere
+  sostitutivo mancante resta un elemento mancante, non una violazione: la spec pubblica 0.1 dice il contrario, va
+  deciso con D12.
+- **Confidenza per campo** (`fields`, ENT-R52).
+  - `high`: stesso blocco, regola esatta, o PEC uguale a una PEC IPA dell'ente (ENT-R34, `field_confidence` con
+    le PEC IPA).
+  - `medium`: vicinanza nel testo.
+  - `low`: pagina intera, piè di pagina, modello linguistico.
+
+  I valori 0,9, 0,75 e 0,4 sono a priori e vanno sostituiti con la calibrazione sul gold set (W1-10). La soglia
+  d'instradamento è 0,7.
+- **Modello linguistico sul residuo** (spec open data § 5). Il punto d'innesto è pronto ma non attivo:
+  `llm_residual` dà i campi non risolti nel contenuto principale; `merge_llm` li aggiunge con via `llm`, livello
+  `low`, modello e sha256 del prompt e della pagina, e l'esito non cambia. Il passaggio è lavoro aperto (W1-8b:
+  modello e prompt registrati, solo pagine archiviate, PROBING P6).
+- **Limiti per ente** (ENT-R12, ENT-R13). Sono costanti per il crawler: 30 pagine, 10 documenti, 20 MB per
+  documento; stop di 7 giorni per l'host su 403, 429 o CAPTCHA (`host_block_signal`).
+- **Valutazione offline** sui corpi archiviati del pilota (`archivio/blobs`, 14:20-14:33Z del 1/12). Rigiocabili
+  193 enti su 200: per 7 manca il corpo della pagina di partenza.
+  - trasparenza-pa.net: dei 26 «non trovato», 20 trovano il link «Accesso civico» nell'HTML statico e 4 con la
+    regola di conoscenza; 2 partono da una pagina d'errore di un'altra piattaforma.
+  - I 14 conformi «da piè di pagina» non sono più conformi. Degli altri 22 conformi, 18 restano conformi e 4
+    diventano candidati: hanno solo il testo di legge e la PEC nel piè di pagina, fuori dai tag `<footer>`.
+  - I 79 «ufficio non indicato» diventano 61 candidati, 12 non decidibili (9 portlet di
+    trasparenza-valutazione-merito.it, 3 pagine senza contenuto statico), 5 non trovati (pagina sbagliata:
+    dag.mef.gov.it, schede di bandi Halley) e 1 conforme (Regione Lazio). Dei 61, 19 sono indici con sotto-pagine,
+    che W1-9 apre.
+  - Sul flusso del pilota senza rete: conformi 36 → 19, candidati (prima «omessa pubblicazione») 79 → 78,
+    non trovati 57 → 58, non decidibili 28 → 45. I numeri veri vengono dal pilota rifatto da W1-9
+    (`foia-pilot-2026-12b`), che apre le pagine nuove e le sotto-pagine.
+- **Test.** `tests/test_foia_rules.py`: 47 test, 33 su HTML reale. Le fixture sono in `tests/fixture/foia/real/`:
+  23 pagine del pilota e un indice GVCC, ridotte, con sha256 e URL in `SOURCES.json` e con caselle nominative e
+  nomi di persona sostituiti. A queste si aggiungono due pagine GVCC sintetiche.
 
 ## Scoperta della sezione AT dalla home, versione at-discovery-0.2 (1/12/2026, decisione di Fabio; 0.2 dopo il pilota)
 
@@ -883,6 +975,7 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| foia-0.2 | 2026-12-01 | regole d'estrazione dell'accesso civico (W1-8): contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco; `foia_office_missing_candidate` al posto di «omessa pubblicazione», con motivo dell'esito; pagine d'errore, fuori tema o vuote; link di trasparenza-pa.net con query e regola di conoscenza (node 26178/68); tedesco; moduli tipizzati e canale online; registro più recente senza date di servizio; sotto-pagine; ruoli senza nomi; confidenza per campo a priori; innesto del modello linguistico non attivo |
 | invariance-0.1 | 2026-12-01 | fixture d'invarianza sui dati reali di novembre (PVL livello 1, mappa AT, controprova, pilota dell'imbuto, mini-ingresso del Monitor), registro delle versioni (`core/versions.py`) e controllo di coerenza dei numeri (`tools/check_coherence.py`); test fuori da /tmp e CI; nessuna misura né classificazione cambia (W1-14) |
 | ops-pace-0.1 | 2026-12-01 | ritmo per IP condiviso fra processi (`lavoro/pacing/pacing.sqlite`, ripiego in memoria), budget per IP e giorno registrato con tetto opzionale; slot del tunnel di casa (3, finestra 00-07, priorità; l'L5 dell'imbuto somma gli slot); verifica della lista nera prima di ogni giro; nessuna classificazione cambia (W1-0) |
 | at-discovery-0.2 | 2026-12-01 | imbuto AT dopo la verifica a mano del pilota: link e sotto-sezioni in tedesco, lettere accentate perse, sezione in un iframe, prova del titolare per le pagine su altri siti, PTPCT escluso dall'intestazione, home segnaposto o vuota come `home_unreachable`, muri CAPTCHA dichiarati, home con 401 completa aperta, esito sull'ultimo tentativo per livello e L1 che non apre la home, coda L5 solo per home irraggiungibili o bloccate dal datacenter (max 3 connessioni contando gli altri lavori), meno richieste agli host condivisi; pilota 0.1 → 0.2 e precisione stimata |
