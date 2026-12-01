@@ -373,7 +373,7 @@ valore legale e delle sezioni «Amministrazione trasparente».</p>
 <p>{n_it(s['entities_in_db'])} codici fiscali risultano stazioni appaltanti nel registro ANAC (hanno trasmesso, o
 dovevano trasmettere, i dati dei contratti ai sensi dell'art. 1 c.32 L. 190/2012) ma non compaiono in IPA. La
 domanda è: <b>quali di loro hanno gli stessi obblighi di trasparenza delle PA (d.lgs. 33/2013) e dovrebbero quindi
-essere iscritti in IPA, e perché?</b> Per gli altri si dice perché restano fuori: partecipazione di minoranza,
+essere iscritti in IPA, e perché?</b> Per gli altri si dice perché restano fuori: articolazione di un ente già in IPA, partecipazione di minoranza,
 società quotata, nessuna prova di controllo pubblico, natura non determinabile, ente cessato.</p>
 
 <h2 id="metodo">Metodo</h2>

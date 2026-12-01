@@ -2,32 +2,32 @@
  "schema": "transparency-monitor.run-manifest/0.1",
  "run_id": "indicepa-expand-extension-2026-11",
  "generated": "2026-11-26T13:49:38Z",
- "method_version": "indicepa-expand-extension-0.1",
+ "method_version": "indicepa-expand-extension-0.2",
  "code": {
-  "repo": "mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente",
-  "commit": "2464756",
+  "repo": "mxmap-it/transparency-monitor",
+  "commit": "038353c",
   "note": "tools/indicepa_expand/export_extension.py"
  },
  "entities": 6932,
  "files": {
   "extension.csv": {
-   "rows": 4376,
-   "sha256": "4a7933f306454ef30e231f8c29a63cf2738c3c80ac7211a6db478d72b83d216b",
-   "bytes": 2028596
+   "rows": 2677,
+   "sha256": "a385c832772f23f4f0d34f5a3949b5fa3fb1c846441d2be23ef03676189ca566",
+   "bytes": 1269223
   },
   "not-included.csv": {
-   "rows": 2556,
-   "sha256": "e4794f6124c4a09cc5383e1c81efaddc015b4b7555b17b99e42ff8efbdd7c7f6",
-   "bytes": 814743
+   "rows": 4255,
+   "sha256": "30650ff04708c36f7d9858e567d41e5fbdcc2313efb2ae4cbe05ecd46b8c789e",
+   "bytes": 1543945
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "f51bde17a052c637dae30d7a5aee413c05ab2642c52f4f03696ab620a983bda2",
-   "bytes": 5606440
+   "sha256": "509d9c9bbcded9c06d1883ed7443c37b8557245c7620563a97355d2c48222be1",
+   "bytes": 6039516
   },
   "README.md": {
-   "sha256": "c637691c9e3bd22388f3425f8ce9dfa68ffd46d80f7ddc0910cc22b75e75962f",
-   "bytes": 2976
+   "sha256": "df93d55f6bf88d8a34826bfcfa087ade95c0a6e071b9ff4e0438d75bed2c159f",
+   "bytes": 4078
   }
  },
  "immutable": true,
@@ -41,7 +41,11 @@
    },
    {
     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite",
-    "sha256": "7d9970fd85fac92428e9888ec9cc73a29fe62135528a6337f49a6d217dd84c5f"
+    "sha256": "a8c7817cd65307da588392e481aff081abe8b95b13c2e03fbe9cb50417230636"
+   },
+   {
+    "path": "lavoro/ipa/office-map-2026-12-01.csv",
+    "sha256": "9f72f651ae311393064be414505ba83250fd73b912bab8b05adf75b823a33c5d"
    }
   ],
   "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
@@ -49,32 +53,105 @@
  "summary": {
   "entities_in_db": 6933,
   "organisations": 6932,
-  "included": 4376,
-  "not_included": 2556,
+  "included": 2677,
+  "not_included": 4255,
   "natural_persons_excluded": 1,
   "names_withheld": 1,
   "included_by_reason": {
-   "public_control_mef": 772,
-   "public_administration_category": 3450,
-   "public_economic_entity_category": 154
+   "public_control_mef": 769,
+   "public_administration_category": 1823,
+   "public_economic_entity_category": 85
   },
   "not_included_by_reason": {
+   "office_of_ipa_entity": 2231,
    "listed_company": 5,
    "minority_stake": 85,
-   "no_public_control_evidence": 1261,
-   "undetermined_category": 1046,
-   "ceased": 156,
+   "no_public_control_evidence": 932,
+   "undetermined_category": 853,
+   "ceased": 146,
    "already_in_ipa": 3
   },
   "included_by_confidence": {
-   "confirmed": 405,
-   "measured": 367,
-   "candidate": 3604,
+   "confirmed": 404,
+   "measured": 365,
+   "candidate": 1908,
    "unknown": 0
   },
+  "offices_by_parent": {
+   "Ministero della Giustizia": 954,
+   "Ministero della Difesa": 382,
+   "Ministero della Cultura": 281,
+   "Ministero dell'Interno": 138,
+   "Ministero delle infrastrutture e dei trasporti": 137,
+   "Ministero dell'Interno - Dipartimento della Pubblica Sicurezza - Polizia di Stato": 69,
+   "Arma dei Carabinieri": 39,
+   "Ministero dell'istruzione e del merito": 38,
+   "Guardia di Finanza": 29,
+   "Uffici Amministrativi del Consiglio di Stato e dei Tribunali Amministrativi Regionali 'non abilitato a ricevere atti giurisdizionali e ricorsi straordinari al Presidente della Repubblica'": 28,
+   "Avvocatura dello Stato": 25,
+   "Ministero della Salute": 20,
+   "Ministero dell'Economia e delle Finanze": 18,
+   "Ministero dell'agricoltura, della sovranità alimentare e delle foreste": 8,
+   "Presidenza del Consiglio dei Ministri": 4,
+   "Regione Liguria": 4,
+   "CONVITTO NAZIONALE - 'CICOGNINI'": 3,
+   "Convitto Nazionale M. Pagano - Campobasso": 2,
+   "CONVITTO NAZIONALE - 'A.DI SAVOIA,DUCA D'AOSTA'": 1,
+   "CONVITTO NAZIONALE - 'G. LEOPARDI' MACERATA": 1,
+   "CONVITTO NAZIONALE - A. NIFO": 1,
+   "CONVITTO NAZIONALE - CANOPOLENO": 1,
+   "CONVITTO NAZIONALE - CONV. NAZ.'TELESIO'COSENZA": 1,
+   "CONVITTO NAZIONALE - CONV.NAZ.EMAN.LE II-NAPOLI-": 1,
+   "CONVITTO NAZIONALE - CONV.NAZIONALE 'VITTORIO EMANUE": 1,
+   "CONVITTO NAZIONALE - CONVITTO NAZIONALE 'T.TASSO' SALERNO": 1,
+   "CONVITTO NAZIONALE - CONVITTO NAZIONALE - C.COLOMBO": 1,
+   "CONVITTO NAZIONALE - D. CIRILLO": 1,
+   "CONVITTO NAZIONALE - L. LONGONE": 1,
+   "CONVITTO NAZIONALE - P COLLETTA": 1,
+   "CONVITTO NAZIONALE - P. DIACONO": 1,
+   "CONVITTO NAZIONALE - PRINCIPE DI NAPOLI": 1,
+   "CONVITTO NAZIONALE - R. CORSO": 1,
+   "CONVITTO NAZIONALE - UMBERTO I": 1,
+   "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze": 1,
+   "Comune di Arezzo": 1,
+   "Comune di Cancello Ed Arnone": 1,
+   "Comune di Carpineto della Nora": 1,
+   "Comune di Gangi": 1,
+   "Comune di Grigno": 1,
+   "Comune di Montepulciano": 1,
+   "Convitto Foscarini": 1,
+   "Convitto Nazionale C. Alberto - Novara": 1,
+   "Convitto Nazionale C. Battisti - Lovere (Bg)": 1,
+   "Convitto Nazionale Delfico - Teramo": 1,
+   "Convitto Nazionale Domenico Cotugno - L'Aquila": 1,
+   "Convitto Nazionale G. Piazzi - Sondrio": 1,
+   "Convitto Nazionale G.B. Vico - Chieti": 1,
+   "Convitto Nazionale Galluppi - Catanzaro": 1,
+   "Convitto Nazionale M. Cutelli - Catania": 1,
+   "Convitto Nazionale Maria Luigia - Parma": 1,
+   "Convitto Nazionale P. Giannone - Benevento": 1,
+   "Convitto Nazionale Regina Margherita - Anagni (FR)": 1,
+   "Convitto Nazionale Salvator Rosa - Potenza": 1,
+   "Convitto Nazionale Statale": 1,
+   "Convitto Nazionale V. Emanuele II - Arezzo": 1,
+   "Convitto Nazionale Vittorio Emanuele II - Roma": 1,
+   "Convitto Nazionale di Stato Giovanni Falcone": 1,
+   "Convitto Nazionale di Stato T. Campanella": 1,
+   "EDUCANDATO - 'SAN BENEDETTO'": 1,
+   "EDUCANDATO - MARIA ADELAIDE": 1,
+   "EDUCANDATO - UCCELLIS": 1,
+   "Educandato E. Setti Carraro Dalla Chiesa - Milano": 1,
+   "Educandato SS. Annunziata": 1,
+   "ISTITUTO COMPRENSIVO - I. C. ARPINO": 1,
+   "ISTITUTO TECNICO AGRARIO - ITA 'ALBERTO TRENTIN'": 1,
+   "ISTRUZIONE SECONDARIA SUPERIORE - LAZZARO SPALLANZANI": 1,
+   "Istituto di Istruzione Superiore G. Bruno": 1,
+   "Regione Autonoma della Sardegna": 1,
+   "Regione Emilia-Romagna": 1
+  },
   "included_in_liquidation": 77,
-  "included_with_website": 886,
-  "included_with_at_section": 982,
+  "included_with_website": 629,
+  "included_with_at_section": 334,
   "control_validation": {
    "confirmed": 409,
    "error": 89,
