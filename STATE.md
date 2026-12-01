@@ -12,8 +12,9 @@
 
 **PVL livello 1, pvl-L1-0.4: link scritti male e seconde misure (W1-3, 2/12 notte):** METODO «PVL — livello 1»,
 sottosezione pvl-L1-0.4.
-- **Novembre riclassificato senza rete.** `invalid_url` passa da 3 a 3.723 URL; `tool_error` da 2.367 a 531, da
-  rimisurare. Nel mirror i link scritti male sono 4.146, pari a 23.392 CIG. File:
+- **Novembre riclassificato senza rete.** `invalid_url` passa da 3 a 3.761 URL; `tool_error` da 2.367 a 516, da
+  rimisurare. Nel mirror i link scritti male sono 4.186, pari a 23.515 CIG. Gli indirizzi IP non pubblici (rete
+  interna) sono `host_missing` e non ricevono richieste. File:
   `lavoro/pvl-level1/2026-11-pvl/level1-reclass.csv` e `.summary.json`.
 - **Tipo `invalid_link_malformed`.** È una proposta: servono nome e perimetro da Fabio (D4, scheda aggiornata). Lo
   porta nel Monitor W2-1.
@@ -22,7 +23,7 @@ sottosezione pvl-L1-0.4.
   - Restano fuori 3.244 URL con risposta 2xx/3xx (login servito, soft-404, redirect), in
     `lavoro/pvl-level1/2026-11-pvl/pvl-level1-http-2026-12-served.csv`: la controprova li direbbe «accettati».
   - Per W1-1: l'`ORDER` della controprova mette i 719 `http_4xx` prima dei timeout della coda attuale.
-- **Seconde misure, run `2026-12-recheck`.** 29.344 URL. Il job è lanciato come mxmap.it e **aspetta**
+- **Seconde misure, run `2026-12-recheck`.** 29.263 URL. Il job è lanciato come mxmap.it e **aspetta**
   `lavoro/at-discovery/full-2026-12.finished`, cioè la fine di L0-L4 di (a) (correzione del critico §5 D).
   - PID in `lavoro/pvl-level1/2026-12-recheck.pid`; log `log/pvl-level1-2026-12-recheck.log`.
   - Durata: circa 20-24 ore di misura dopo l'avvio (un IP ha 7.200 URL), poi il recheck giornaliero degli esiti di

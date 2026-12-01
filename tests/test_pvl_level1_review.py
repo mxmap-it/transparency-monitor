@@ -113,6 +113,7 @@ def test_http_source_and_compare(tmp_path, monkeypatch):
     assert stats["malformed"] == 1 and {i["source"] for i in items} == {"pvl-level1-http"}
     # seconda misura: il 404 è tornato raggiungibile, il login no
     rv._write_csv(tmp_path / "s.input.csv", rv.INPUT_FIELDS, rv.select("r", {}, set(), 0, "s"))
+    l1._load_input(l1.db("s"), str(tmp_path / "s.input.csv"))          # i motivi stanno nel DB del run
     second = [row("https://c.example.it/404", "ok_reachable", status="200"),
               row("https://c.example.it/login", "login_required", status="401")]
     write_run(tmp_path, "s", second)

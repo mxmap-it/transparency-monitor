@@ -72,18 +72,20 @@ e diventano violazione solo se non aprono. Sì o no?
 
 - **Regola.** `dedup.malformed`, con test; descritta in METODO, sottosezione pvl-L1-0.4. Il perimetro proposto cresce
   rispetto al conteggio di controllo qui sopra.
-  - **Novembre, URL misurati:** `invalid_url` passa da 3 a 3.723 URL. Per sottotipo: `host_invalid_chars` 1.966,
-    `host_missing` 1.139, `scheme_doubled` 283, `scheme_invalid` 251, `concatenated` 84.
-  - **Mirror, CIG `ok_has_link`:** 4.146 link, pari a 23.392 CIG. Di questi, 2.360 CIG erano già «non normalizzabili»
+  - **Novembre, URL misurati:** `invalid_url` passa da 3 a 3.761 URL. Per sottotipo: `host_invalid_chars` 1.966,
+    `host_missing` 1.177, `scheme_doubled` 283, `scheme_invalid` 251, `concatenated` 84.
+  - **Mirror, CIG `ok_has_link`:** 4.186 link, pari a 23.515 CIG. Di questi, 2.362 CIG erano già «non normalizzabili»
     il 5/11.
 - **Che cosa entra in più rispetto ai 2.317 URL della tabella.**
   - I 1.050 `dns_error` con host di una sola parte o con un dominio di primo livello inesistente nella Public Suffix
     List, come `acquisirete`, `x.local`, `comune.x.ti`: sono `host_missing`.
   - I domini di primo livello non alfabetici, come `uniroma2` o `it_5886861`: sono `host_invalid_chars`.
+  - Gli indirizzi IP non pubblici, cioè la rete interna dell'ente (`http://\\10.62.240.106\documenti`): 38 URL, sono
+    `host_missing`.
 - **Che cosa resta fuori.** Il browser apre questi link, quindi decide la misura:
-  - spazi e controlli nel percorso: 516 URL, rimisurati nella forma del browser (run `2026-12-recheck`);
+  - spazi e controlli nel percorso: 501 URL, rimisurati nella forma del browser (run `2026-12-recheck`);
   - barre rovesciate;
-  - 184 link «non normalizzabili» del mirror (619 CIG), come `https:\\www.x.it`;
+  - 182 link «non normalizzabili» del mirror (617 CIG), come `https:\\www.x.it`;
   - trattini bassi nell'host.
 - **Indirizzi incollati nel percorso.** Sono violazione solo se il server risponde con un errore HTTP: 40 URL; altri 44
   rompono l'host. Restano col solo segnale `concatenated_url` 44 URL, di cui 20 raggiungibili.

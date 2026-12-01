@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -147,6 +148,16 @@ def _split(u: str) -> tuple[str, str, str] | None:
     return scheme, rest[:cut], rest[cut:]
 
 
+def _public_ip(text: str) -> bool:
+    """Indirizzo IP raggiungibile da Internet: no reti private, loopback, link-local, riservate, multicast. Un link a
+    un indirizzo interno non si apre dall'esterno, e una richiesta dal server finirebbe nella rete del datacenter."""
+    try:
+        ip = ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return ip.is_global and not ip.is_multicast
+
+
 def _host_port(authority: str) -> tuple[str, str]:
     """(host, porta) dall'autorità: senza credenziali, porta dopo l'ultimo «:» (IPv6 fra quadre)."""
     a = authority.rpartition("@")[2]
@@ -168,7 +179,8 @@ def malformed(url: str) -> tuple[str, bool]:
     - `host_invalid_chars`: nell'host caratteri che nessun nome a dominio può avere (spazi, virgole, «&», «>»…),
       etichette vuote, dominio di primo livello non alfabetico («x.it_5886861», «uniroma2»), porta non numerica
       («www.x.it:asst.it»);
-    - `host_missing`: host vuoto, senza lettere né cifre, di una sola parte («https://www/», «https://acquisirete/»,
+    - `host_missing`: host vuoto, senza lettere né cifre, indirizzo IP non pubblico («http://\\\\10.62.240.106\\…»,
+      «http://192.168.0.198/»), di una sola parte («https://www/», «https://acquisirete/»,
       «http://localhost/», «\\\\fileserver\\…») o con un dominio di primo livello che non esiste nella Public Suffix
       List («acquisti.retiambiente», «x.local», «comune.x.ti»);
     - `concatenated`: due indirizzi incollati. Se la colla rompe l'host («dati.anticorruzionhttps//…») il browser
@@ -198,7 +210,9 @@ def malformed(url: str) -> tuple[str, bool]:
         return "host_invalid_chars", True
     if host.startswith("["):  # IPv6 letterale, solo cifre esadecimali, «:» e «.» fra quadre
         ok = host.endswith("]") and ":" in host and re.fullmatch(r"\[[0-9a-f:.]+\]", host)
-        return ("", False) if ok else ("host_invalid_chars", True)
+        if not ok:
+            return "host_invalid_chars", True
+        return ("host_missing", True) if not _public_ip(host[1:-1]) else ("", False)
     if not host.isascii():
         try:
             host = host.encode("idna").decode("ascii").lower()
@@ -210,6 +224,8 @@ def malformed(url: str) -> tuple[str, bool]:
         return "host_invalid_chars", True
     if "." not in host:
         return "host_missing", True
+    if RX_IPV4.match(host) and not _public_ip(host):
+        return "host_missing", True                       # «http://\\\\10.62.240.106\\documenti»: rete interna
     if not RX_IPV4.match(host):
         tld = host.rsplit(".", 1)[1]
         if tld in SPECIAL_SCHEMES:

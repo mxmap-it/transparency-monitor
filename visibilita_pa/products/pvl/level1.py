@@ -78,7 +78,7 @@ MALFORMED_LABELS = {
     "scheme_invalid": "schema diverso da http/https",
     "scheme_doubled": "schema ripetuto al posto dell'host",
     "host_invalid_chars": "caratteri non validi nell'host",
-    "host_missing": "host assente o senza un dominio esistente",
+    "host_missing": "host assente, interno o senza un dominio esistente",
     "concatenated": "due indirizzi incollati",
 }
 # esiti HTTP che, per un link con due indirizzi incollati nel percorso, rendono il link scritto male (pvl-L1-0.4).

@@ -74,6 +74,9 @@ MALFORMED_EXAMPLES = [  # (link come pubblicato, sottotipo, il browser non può 
     ("http://acquisti.retiambiente/", "host_missing", True),
     ("http://brescia.aciinfo.local/amministrazione-trasparente/", "host_missing", True),
     ("http://\\\\fileserver\\allegatierp\\navision\\x.pdf", "host_missing", True),
+    ("http://\\\\10.62.240.106\\documenti\\acquisti nuova procedura/", "host_missing", True),  # rete interna
+    ("http://192.168.0.198/", "host_missing", True),
+    ("http://[fe80::1]/bandi", "host_missing", True),
     ("[21/2 11:15] Nome Cognome https://www.italgas.it/fornitori/bandi-avvisi/", "host_invalid_chars", True),
     ("https://dati.anticorruzionhttps//cento.trasparenza-valutazione-merito.it/web/", "concatenated", True),
     ("https://www.carabinieri.it/in-vostro-aiuto/amm-trasp/garehttps://www.carabinieri.it/in-vostro-aiuto/x",
@@ -96,7 +99,7 @@ NOT_MALFORMED = [  # il browser li apre: decide la misura
     "https://www.comunedi città.it/".replace(" ", ""),                    # IDN
     "https://www.x.it:8443/bandi",
     "HTTPS://Gare.Example.IT:443/bando?id=7#top",
-    "http://[2001:db8::1]/bandi",                                         # IPv6 letterale
+    "http://[2a00:1450:4001:80e::200e]/bandi",                             # IPv6 letterale pubblico
     "https:\\\\www.sardegnacat.it",                                        # normalise no, il browser sì
     "https:www.comune.cremona.it",
 ]

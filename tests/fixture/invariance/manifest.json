@@ -325,6 +325,82 @@
    },
    "reason": "pvl-L1-0.4: link scritti male come invalid_url con malformed_kind, rc 3 da rimisurare nella forma del browser, nessun OONI su invalid_url (W1-3)",
    "ts": "2026-12-01T23:27:21Z"
+  },
+  {
+   "changed": {
+    "pvl_level1": 3
+   },
+   "code_versions": {
+    "albo": [
+     "albo-1"
+    ],
+    "at-discovery": [
+     "at-discovery-0.2"
+    ],
+    "at-map": [
+     "at-map-0.4",
+     "at-map-0.2"
+    ],
+    "confidence": [
+     "confidence-0.1 (proposta)"
+    ],
+    "core": [
+     "1.3.0",
+     "1.2.1"
+    ],
+    "evidence-index": [
+     "evidence-index-0.2"
+    ],
+    "exemptions": [
+     "<dynamic>",
+     "exemptions-0.2.1"
+    ],
+    "foia": [
+     "foia-0.2.1"
+    ],
+    "foia-pipeline": [
+     "foia-pipeline-0.2"
+    ],
+    "indicepa-expand-extension": [
+     "indicepa-expand-extension-0.5"
+    ],
+    "invariance": [
+     "invariance-0.1"
+    ],
+    "legacy-govit": [
+     "<dynamic>"
+    ],
+    "office-aggregation": [],
+    "ops-pace": [
+     "ops-pace-0.3",
+     "ops-pace-0.3",
+     "ops-pace-0.3"
+    ],
+    "pvl": [
+     "pvl-0.1.2"
+    ],
+    "pvl-L1": [
+     "pvl-L1-0.4"
+    ],
+    "pvl-L2": [
+     "pvl-L2-0.1"
+    ],
+    "pvl-L3": [
+     "pvl-L3-0.1"
+    ],
+    "pvl-home-check": [
+     "pvl-home-check-0.1"
+    ],
+    "residential-countercheck": [
+     "residential-countercheck-0.2"
+    ],
+    "rup-regex": [
+     "rup-regex-0.1"
+    ],
+    "tls-aia": []
+   },
+   "reason": "pvl-L1-0.4 (indirizzi interni, 2/12): IP non pubblici come host_missing, etichetta di host_missing (W1-3)",
+   "ts": "2026-12-01T23:38:12Z"
   }
  ],
  "parts": {
@@ -432,7 +508,7 @@
   },
   "pvl_level1": {
    "extracted": "2026-12-01T22:04:09Z",
-   "frozen": "2026-12-01T23:27:21Z",
+   "frozen": "2026-12-01T23:38:12Z",
    "info": {
     "items": 200
    },

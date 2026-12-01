@@ -294,11 +294,15 @@ def second_rows(run: str) -> dict[str, dict]:
 
 
 def reasons_of(run: str) -> dict[str, str]:
-    p = work() / f"{run}.input.csv"
+    """{url_id: motivo} dalla tabella `urls` del run (sola lettura): vale qualunque sia la lista d'ingresso."""
+    p = work() / f"{run}.sqlite"
     if not p.exists():
         return {}
-    with open(p, encoding="utf-8", newline="") as f:
-        return {r["url_id"]: r["reason"] for r in csv.DictReader(f)}
+    c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+    try:
+        return dict(c.execute("SELECT url_id, reason FROM urls"))
+    finally:
+        c.close()
 
 
 def cmd_compare(a) -> int:

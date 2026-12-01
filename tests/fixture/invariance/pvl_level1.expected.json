@@ -727,17 +727,17 @@
  {
   "attempts": [
    {
-    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "detail": "link scritto male: host assente, interno o senza un dominio esistente",
     "outcome": "invalid_url",
     "signals": []
    },
    {
-    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "detail": "link scritto male: host assente, interno o senza un dominio esistente",
     "outcome": "invalid_url",
     "signals": []
    },
    {
-    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "detail": "link scritto male: host assente, interno o senza un dominio esistente",
     "outcome": "invalid_url",
     "signals": []
    }
