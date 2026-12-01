@@ -10,6 +10,20 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Catena TLS incompleta e indicepa-expand riproducibile (1/12, richiesta di Fabio):** `decisions/tls-incomplete-chain-2026-12-01.md`, METODO `tls-aia-0.1`, `pvl-L1-0.3`, `at-map-0.3`, `legacy-govit-0.3`.
+- **Crawler.** `core/tls_aia.py`: se manca l'intermedio si scarica via AIA (cache `lavoro/tls-aia-cache/` con sha256 e URL) e si verifica di nuovo con radici di sistema più intermedi. Riuscita = `tls_incomplete_chain`, avviso tecnico, non violazione; altrimenti un sottotipo con il codice openssl. Integrato in `level1.fetch` e `checks.curl`.
+- **Diagnosi per host.** `tools/tls_recheck.py` → `lavoro/tls-diagnosis-2026-12-01.csv`, 766 host: incomplete_chain 191, hostname_mismatch 263, expired 142, unverifiable_chain 75, ok 60 (validi oggi, restano come a novembre), handshake_failed 31, self_signed 2, untrusted_root 2.
+- **Monitor.** 13.873 URL e 19.252 CIG liberati (avviso tecnico).
+
+  | | prima | dopo |
+  |---|---:|---:|
+  | C2/C3 confermati | 86.588 | 67.308 |
+  | candidati | 71.172 | 69.472 |
+  | host interni | 241 | 2.227 CIG (nuovi `editing*`, `*cms-prod*`, `intranet`) |
+  | totale violazioni PVL | 914.740 | 895.745 |
+- **AT di Esercito e Carabinieri** rimisurate (run `tls-recheck-2026-12`, label `tls-aia-2026-12-01` in `additions-2026-12.jsonl`): entrambe in regola, con l'avviso tecnico.
+- **indicepa-expand.** Ogni fonte ha URL, data e sha256 e ogni colonna ha la sua provenienza (README del run, manifest, pagina pubblica). Ingressi congelati in `lavoro/release/2026-11/inputs/`. Riproduzione da clone pulito al commit `1b7aaa4`: **identica byte per byte** (`data/indicepa-expand.md`, «Come riprodurre»).
+
 **Risposte di Fabio del 1/12, applicate** (`office-aggregation-0.4`, quarta decisione in `decisions/office-aggregation-2026-12-01.md`):
 - **Enti autonomi non in IndicePA nel perimetro del Monitor.**
   - 125 enti, 535 articolazioni, 126.659 CIG.
