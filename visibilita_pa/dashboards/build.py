@@ -449,6 +449,7 @@ def build_index(run, dest):
     body += "<table><tr><th>stato (tassonomia §5.4)</th><th class=num>enti</th><th class=num>%</th></tr>"
     for s, n in st.most_common():
         body += f"<tr><td>{chip(s)}</td><td class=num>{num(n)}</td><td class=num>{100 * n / len(ents):.0f}%</td></tr>"
+    body += discovery_overview(run)
     months = len(run.get("months") or []) or 5
     head = "trend" if months == 1 else f"trend {months} mesi"
     body += ("</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th>"
@@ -479,6 +480,32 @@ def build_index(run, dest):
                  f"<td class=num>{num(gviol)}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
     body += "</table>" + cflegend()
     page(dest, "index.html", "Panoramica", body, run)
+
+
+def discovery_overview(run: dict) -> str:
+    """Conteggi dell'imbuto di scoperta AT dalla home per livello (at-discovery-0.1)."""
+    from visibilita_pa.products.at.discovery import LABELS as DL, LEVELS
+    d = run.get("at_discovery") or {}
+    if not d:
+        return ""
+    oc, fl, nl = d.get("outcomes") or {}, d.get("found_at_level") or {}, d.get("not_linked_at_level") or {}
+    b = ("<h2>Scoperta della sezione AT dalla home (imbuto L0–L5)</h2>"
+         f'<p class=muted>{num(d["entities"])} enti passati nell\'imbuto (run {e(", ".join(d.get("runs") or []))}, '
+         f'metodo <code>{e(d.get("method_version", ""))}</code>). Il livello è il primo che ha trovato la sezione '
+         'dalla home; «non raggiungibile dalla home» solo dopo che tutti i livelli sono falliti. Il livello è un dato '
+         '(«solo con JavaScript», «solo dopo il banner»), non una violazione.</p>'
+         "<table><tr><th>livello</th><th class=num>trovata dalla home</th><th class=num>esistente, non collegata</th></tr>")
+    for lv in LEVELS:
+        if fl.get(lv) or nl.get(lv):
+            b += (f"<tr><td>{e(DL.get(lv, lv))}</td><td class=num>{num(fl.get(lv, 0))}</td>"
+                  f"<td class=num>{num(nl.get(lv, 0))}</td></tr>")
+    b += "</table><table><tr><th>esito per ente</th><th class=num>enti</th></tr>"
+    for k, n in sorted(oc.items(), key=lambda t: -t[1]):
+        b += f"<tr><td>{e(DL.get(k, k))}</td><td class=num>{num(n)}</td></tr>"
+    b += "</table>"
+    if d.get("l5_pending"):
+        b += f'<p class=muted>{num(d["l5_pending"])} enti in coda per la prova residenziale notturna (L5).</p>'
+    return b
 
 
 def slug(s: str) -> str:
@@ -552,6 +579,30 @@ def build_entity_index_by_region(run, dest):
     page(dest, "enti/index.html", "Enti", b + "</table>", run)
 
 
+def discovery_html(x: dict) -> str:
+    """Esito dell'imbuto di scoperta dalla home (at-discovery-0.1): un dato sull'ente, non una violazione."""
+    from visibilita_pa.products.at.discovery import LABELS as DL, LINK_KIND_LABEL as KL
+    d = x["at"].get("discovery")
+    if not d:
+        return ""
+    tried = ", ".join(d.get("levels_tried") or [])
+    if d["outcome"] == "found_from_home":
+        txt = (f'Sezione <b>trovata al livello {e(d["level"])}</b> ({e(DL.get(d["level"], ""))}; metodo '
+               f'<code>{e(d.get("method_version", ""))}</code>), {e(KL.get(d.get("link_kind", ""), d.get("link_kind", "")))}.')
+        if d["level"] in ("L2", "L3", "L4", "L5"):
+            txt += (' <span class=muted>Raggiungibile solo con un browser'
+                    f'{" e interazione (banner, menu, clic)" if d["level"] != "L2" else " (JavaScript)"}: '
+                    'un dato sulla facilità d\'accesso, non una violazione.</span>')
+    elif d["outcome"] == "found_not_linked":
+        txt = (f'Sezione esistente ({e(KL.get(d.get("link_kind", ""), ""))}, livello {e(d["level"])}) ma <b>non '
+               f'raggiunta dalla home</b> con i livelli {e(tried)}.')
+    else:
+        txt = f'<b>{e(DL.get(d["outcome"], d["outcome"]))}</b> (livelli provati: {e(tried)}).'
+    if d.get("l5_pending"):
+        txt += ' <span class=muted>Prova residenziale (L5) in coda per la notte.</span>'
+    return f'<p>Scoperta dalla home: {txt} <span class=muted>(imbuto L0–L5, pagina Metodo)</span></p>'
+
+
 def resources_html(x: dict, run: dict) -> str:
     res = x["at"]["resources"]
     if not run.get("review"):
@@ -570,7 +621,9 @@ def resources_html(x: dict, run: dict) -> str:
                     f'{office_badge(r)}'
                     f'{" <span class=badge>avviso tecnico: catena TLS incompleta</span>" if r.get("tls_incomplete_chain") else ""}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
-                    f'<td>{e(r.get("discovered_via", ""))}</td><td>{chip(r.get("status", ""))} '
+                    f'<td>{e(r.get("discovered_via", ""))}'
+                    f'{" · trovata al livello " + e((r.get("discovery") or {}).get("level", "")) if r.get("discovery") else ""}'
+                    f'</td><td>{chip(r.get("status", ""))} '
                     f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
                     f'<td>{e(", ".join(r.get("engines_blocked") or []) or "—")}</td>'
                     f'<td>{e(r.get("measured_on", ""))}{" <span class=muted>(rimisura)</span>" if r.get("remeasured") else ""}</td>'
@@ -706,6 +759,7 @@ def build_entities(run, dest):
                   ", ".join(f"<code>{e(k)}={e(v)}</code>" for k, v in sig.items() if v not in ("", None)) +
                   "</p></details>")
         b += resources_html(x, run)
+        b += discovery_html(x)
         if run.get("review"):
             b += "<p class=muted>Ricerca interna e coincidenza delle vie ANAC/home: non ancora misurate.</p>"
         else:

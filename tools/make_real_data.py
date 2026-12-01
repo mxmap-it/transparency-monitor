@@ -34,6 +34,10 @@ Regole (decisione 24/11 e AGENTS.md):
 - enti autonomi non presenti in IndicePA (office-aggregation-0.4, decisione di Fabio 1/12): entrano nel perimetro
   del Monitor con pagina propria (CIG, violazioni e AT, con le loro articolazioni), etichetta «ente autonomo non
   presente in IndicePA» e un riquadro che spiega perché (`autonomy_info`);
+- imbuto di scoperta AT dalla home (at-discovery-0.1, decisione di Fabio 1/12, docs/AT-DISCOVERY-FUNNEL.md): gli esiti
+  per ente (`lavoro/at-discovery/*-outcomes.jsonl`) vanno in `at.discovery` (livello e metodo che hanno trovato la
+  sezione, o «non raggiungibile dalla home» dopo tutti i livelli: un dato, non una violazione) e i conteggi per
+  livello in `at_discovery`; le sezioni trovate entrano come misure aggiunte (additions) con `discovery`;
 - catena TLS incompleta (decisione 1/12, decisions/tls-incomplete-chain-2026-12-01.md): un URL `tls_invalid` del
   livello 1 su un host la cui catena si completa via AIA (`lavoro/tls-diagnosis-*.csv`, tools/tls_recheck.py) e il
   cui contenuto si leggeva (`tls_content_readable`) è raggiungibile, con l'avviso tecnico `tls_incomplete_chain`:
@@ -83,6 +87,8 @@ DEFAULTS = {
     "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",  # comune ISTAT degli enti autonomi
     "tls_diagnosis": L / "tls-diagnosis-2026-12-01.csv",  # tools/tls_recheck.py; può mancare
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-01.csv",
+    # imbuto di scoperta AT dalla home (products/at/discovery.py export): esiti per ente; la cartella può mancare
+    "at_discovery": L / "at-discovery",
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -235,6 +241,41 @@ def load_additions(path: Path) -> list[dict]:
     return out
 
 
+def load_discovery(directory: Path) -> dict[str, dict]:
+    """Esiti dell'imbuto di scoperta AT (`<run>-outcomes.jsonl` di discovery.py export): per ente vale il record
+    più recente; la cartella e i file possono mancare."""
+    out: dict[str, dict] = {}
+    if not directory or not Path(directory).is_dir():
+        return out
+    for path in sorted(Path(directory).glob("*-outcomes.jsonl")):
+        with open(path, encoding="utf-8") as f:
+            for ln in f:
+                try:
+                    rec = json.loads(ln)
+                except ValueError:
+                    continue
+                eid = rec.get("entity_id")
+                if eid and (rec.get("updated") or "") >= (out.get(eid, {}).get("updated") or ""):
+                    out[eid] = rec
+    return out
+
+
+DISCOVERY_KEYS = ("outcome", "level", "method_version", "link_kind", "egress", "levels_tried", "l5_pending", "run")
+
+
+def discovery_block(discovery: dict[str, dict], ents: list[dict]) -> dict:
+    """Conteggi per il cruscotto: enti per esito dell'imbuto e per primo livello che ha trovato la sezione."""
+    recs = [x["at"]["discovery"] for x in ents if x["at"].get("discovery")]
+    return {"method_version": next((r.get("method_version", "").split("/")[0] for r in recs if r.get("method_version")),
+                                   "at-discovery-0.1"),
+            "entities": len(recs), "outcomes": dict(Counter(r["outcome"] for r in recs)),
+            "found_at_level": dict(sorted(Counter(r["level"] for r in recs if r["outcome"] == "found_from_home").items())),
+            "not_linked_at_level": dict(sorted(Counter(r["level"] for r in recs
+                                                       if r["outcome"] == "found_not_linked").items())),
+            "l5_pending": sum(1 for r in recs if r.get("l5_pending")),
+            "runs": sorted({r.get("run", "") for r in recs})} if recs else {}
+
+
 def apply_additions(maps: dict, additions: list[dict]) -> dict:
     """Mappe con le sezioni aggiunte (stesso URL = una sola risorsa); le mappe originali non cambiano."""
     out = dict(maps)
@@ -295,7 +336,10 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                                           (r.get("evidence") or {}).get("ts") or "")[:10],
                           "remeasured": bool(rec or r.get("remeasured")),
                           "office_cf": r.get("office_cf", ""), "office_scope": r.get("office_scope", ""),
-                          "tls_incomplete_chain": bool((r.get("evidence") or {}).get("tls_incomplete_chain"))})
+                          "tls_incomplete_chain": bool((r.get("evidence") or {}).get("tls_incomplete_chain")),
+                          **({"discovery": {k: (r.get("discovery") or {}).get(k, "") for k in
+                                            ("level", "method_version", "link_kind", "egress")}}
+                             if r.get("discovery") else {})})
     # cambiamenti dell'ente: tutte le sezioni rimisurate che contano o sono albo (anche se ora non sono più vive)
     recs = [rec for url, rec in changes.items() if rules.resource_rule(url) not in rules.NOT_A_SECTION]
     # stato alla misura di novembre: sezioni vive con il loro stato `before`, più quelle che non lo sono più
@@ -746,12 +790,12 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
               changes: dict | None = None, offices: dict | None = None, linked: dict | None = None,
-              legacy_sites: dict | None = None) -> dict:
+              legacy_sites: dict | None = None, discovery: dict | None = None) -> dict:
     """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts e changes arrivano già
     aggregati all'ente."""
     ents, all_changes = [], []
     changes, offices, linked = changes or {}, offices or {}, linked or {}
-    legacy_sites = legacy_sites or {}
+    legacy_sites, discovery = legacy_sites or {}, discovery or {}
     for row in perimeter:
         cf = row["cf"]
         rec = ipa.get(cf) or {}
@@ -780,7 +824,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             "confidence": {"at": confidence.level(at["signals"]), "at_signals": at["signals"], "pvl": ptally},
             "at": {"outcome": at["outcome"], "status": at["status"], "resources": at["resources"],
                    "verdict": at["verdict"], "measured_on": at["measured_on"], "changes": ch,
-                   "search": "non misurata", "paths_agree": "non misurate"},
+                   "search": "non misurata", "paths_agree": "non misurate",
+                   **({"discovery": {k: discovery[cf].get(k) for k in DISCOVERY_KEYS}} if cf in discovery else {})},
             "pvl": p, "history": history, "notices": [], "offices": offices.get(cf, []),
             "site_note": (old or {}).get("note", ""),
             "linked_autonomous": linked.get(cf, [])})
@@ -850,11 +895,12 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1",
+            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1 · at-discovery-0.1",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "entities": ents, "platforms": plats, "violations": viol,
             "changes": sorted(all_changes, key=lambda c: (c["date"], c["name"])), "articles": arts,
+            "at_discovery": discovery_block(discovery, ents),
             "months": ["2026-11"], "sources": meta["sources"], "notes": meta.get("notes", [])}
 
 
@@ -992,7 +1038,7 @@ def main(argv=None) -> int:
     run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
                     aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
-                    linked, legacy_sites)
+                    linked, legacy_sites, load_discovery(paths["at_discovery"]))
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)
