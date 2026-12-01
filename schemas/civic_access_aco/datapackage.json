@@ -1,0 +1,255 @@
+{
+ "name": "accesso-civico",
+ "title": "Open data accesso civico (contratto Accesso Civico Online)",
+ "licenses": [
+  {
+   "name": "CC-BY-4.0",
+   "path": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "enti",
+   "path": "enti.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "cf",
+      "type": "string"
+     },
+     {
+      "name": "codice_ipa",
+      "type": "string"
+     },
+     {
+      "name": "denominazione",
+      "type": "string"
+     },
+     {
+      "name": "categoria",
+      "type": "string"
+     },
+     {
+      "name": "regione",
+      "type": "string"
+     },
+     {
+      "name": "pec_ipa",
+      "type": "string"
+     },
+     {
+      "name": "pagina_accesso_civico",
+      "type": "string"
+     },
+     {
+      "name": "ufficio_nome",
+      "type": "string"
+     },
+     {
+      "name": "ufficio_tipo",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "dedicato",
+        "urp",
+        "protocollo",
+        "rpct",
+        "altro",
+        "non_indicato"
+       ]
+      }
+     },
+     {
+      "name": "ufficio_pec",
+      "type": "string"
+     },
+     {
+      "name": "ufficio_email",
+      "type": "string"
+     },
+     {
+      "name": "ufficio_telefono",
+      "type": "string"
+     },
+     {
+      "name": "canale_online",
+      "type": "string"
+     },
+     {
+      "name": "rpct_recapito",
+      "type": "string"
+     },
+     {
+      "name": "potere_sostitutivo_recapito",
+      "type": "string"
+     },
+     {
+      "name": "modulo_generalizzato_sha256",
+      "type": "string"
+     },
+     {
+      "name": "modulo_semplice_sha256",
+      "type": "string"
+     },
+     {
+      "name": "registro_presente",
+      "type": "boolean"
+     },
+     {
+      "name": "registro_ultima_voce",
+      "type": "string"
+     },
+     {
+      "name": "registro_formato",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "pdf",
+        "xlsx",
+        "csv",
+        "html",
+        "altro"
+       ]
+      }
+     },
+     {
+      "name": "esito_obbligo_ufficio",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "conforme",
+        "violazione",
+        "non_verificabile"
+       ]
+      }
+     },
+     {
+      "name": "esito_registro",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "presente",
+        "fermo_oltre_6_mesi",
+        "assente",
+        "non_verificabile"
+       ]
+      }
+     },
+     {
+      "name": "instradamento_consigliato",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "ufficio_dedicato",
+        "ufficio_indicato",
+        "urp",
+        "pec_ipa",
+        "non_instradabile"
+       ]
+      }
+     },
+     {
+      "name": "instradamento_recapito",
+      "type": "string"
+     },
+     {
+      "name": "instradamento_motivazione",
+      "type": "string"
+     },
+     {
+      "name": "confidenza",
+      "type": "number",
+      "description": "precisione tarata sul gold set; null finché il gold set non c'è (Accesso Civico Online usa allora pec_ipa, ENT-R52)"
+     },
+     {
+      "name": "prova_sha256",
+      "type": "string"
+     },
+     {
+      "name": "prova_url",
+      "type": "string"
+     },
+     {
+      "name": "rilevato_il",
+      "type": "string"
+     },
+     {
+      "name": "metodo_versione",
+      "type": "string"
+     },
+     {
+      "name": "schema_versione",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "moduli",
+   "path": "moduli.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "cf",
+      "type": "string"
+     },
+     {
+      "name": "url",
+      "type": "string"
+     },
+     {
+      "name": "sha256",
+      "type": "string"
+     },
+     {
+      "name": "formato",
+      "type": "string"
+     },
+     {
+      "name": "tipo",
+      "type": "string"
+     },
+     {
+      "name": "campi_riconosciuti",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cambiamenti",
+   "path": "cambiamenti.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "cf",
+      "type": "string"
+     },
+     {
+      "name": "campo",
+      "type": "string"
+     },
+     {
+      "name": "valore_precedente",
+      "type": "string"
+     },
+     {
+      "name": "valore_nuovo",
+      "type": "string"
+     },
+     {
+      "name": "giro_precedente",
+      "type": "string"
+     },
+     {
+      "name": "giro",
+      "type": "string"
+     }
+    ]
+   }
+  }
+ ]
+}

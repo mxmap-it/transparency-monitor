@@ -18,9 +18,12 @@ MANIFEST_OK = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": "202
 
 
 def test_tutti_gli_schemi_si_caricano():
+    # ogni versione di ogni schema (schemas/<nome>/<versione>.schema.json) si carica e dichiara il suo $id
     for d in sorted((Path(__file__).resolve().parents[1] / "schemas").iterdir()):
-        s = contracts.load(d.name)
-        assert s.get("$id") == f"{d.name}/0.1"
+        versions = [p.name[: -len(".schema.json")] for p in d.glob("*.schema.json")]
+        assert versions, d
+        for v in versions:
+            assert contracts.load(d.name, v).get("$id") == f"{d.name}/{v}"
 
 
 def test_run_manifest_valido_e_invalido():

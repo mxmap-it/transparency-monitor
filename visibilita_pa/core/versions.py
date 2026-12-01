@@ -84,6 +84,8 @@ COMPONENTS: tuple[Component, ...] = (
               note="proposta in attesa di Fabio (D1); la versione viaggia in run.json come confidence_version"),
     Component("foia", "Accesso civico (dalla foia-0.2; il pilota era foia-pilot-0.1)",
               ("visibilita_pa/products/foia/rules.py::METHOD",), section="Accesso civico"),
+    Component("foia-pipeline", "Accesso civico: pipeline, replay, instradamento ed export",
+              ("visibilita_pa/products/foia/fetch.py::PIPELINE",), section="Accesso civico: pipeline"),
     Component("ops-pace", "Ritmo per IP e slot del tunnel condivisi fra processi",
               ("visibilita_pa/core/pacing.py::PACING_VERSION", "visibilita_pa/core/tunnel.py::TUNNEL_VERSION",
                "tools/ops/blacklist_check.py::METHOD"), section="Ritmo e tunnel condivisi"),

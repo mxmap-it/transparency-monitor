@@ -788,6 +788,109 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   23 pagine del pilota e un indice GVCC, ridotte, con sha256 e URL in `SOURCES.json` e con caselle nominative e
   nomi di persona sostituiti. A queste si aggiungono due pagine GVCC sintetiche.
 
+## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.1 (1/12/2026 notte, pacchetto W1-9)
+
+- **Perché.** Il crawler del pilota non era pronto a un giro (FOIA-06, OPS-22): campione e base dati fissi,
+  `TODAY = 1/12`, nessun `run_id`, eccezioni registrate come esiti, prove non collegabili alle tracce (FOIA-14),
+  sotto-pagine mai aperte (FOIA-M1), partenza dal primo URL in ordine alfabetico (FOIA-02), registro preso da
+  `files[0]` e date dal testo della pagina (FOIA-08, FOIA-M3), nessun instradamento tipizzato (FOIA-11), nessuno
+  schema né export (FOIA-12), moduli non scaricati (FOIA-13). Le regole d'estrazione restano quelle di `rules.py`
+  (foia-0.2, W1-8); qui cambia come si naviga, si registra e si esporta. Codice:
+  `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, `PIPELINE = "foia-pipeline-0.1"`.
+- **Giri.** Ogni giro ha un `run_id` e una cartella `lavoro/foia/runs/<run_id>/`:
+  - `entities.json`: universo congelato da `crawl universe`; `manifest.json`: sha256 del perimetro di partenza
+    (`build/real/run.json`), del file IPA e delle unità SFE, versioni, limiti, stato `draft` e `published: false`;
+  - `foia.sqlite`: un esito per ente, ripartibile; `finished` a fine giro.
+  - La data di misura è quella reale della visita (nel replay, quella della visita rigiocata): nessuna data fissa.
+- **Partenza** (`start_source`): ricetta validata dell'imbuto (`recipes.at_url` di `discovery.sqlite`, aperto in
+  sola lettura), poi la sezione trovata dalla home, poi quella dai link PVL, scegliendo la più vicina alla radice
+  «trasparenza» sul sito dell'ente.
+- **Secondo livello.** Le sotto-pagine semplice, generalizzato, altra pagina d'accesso, documentale e riesame
+  (`subpage_links` delle regole, al massimo 5) si aprono e se ne leggono i fatti. L'ufficio si prende con il suo
+  blocco di recapiti da una sola pagina (prima quella dell'accesso civico, poi generalizzato, semplice, altra
+  pagina d'accesso; mai documentale o riesame); gli altri campi uno per uno; i moduli si uniscono. Ogni campo
+  porta la pagina da cui viene (`field_sources`: pagina, URL, sha256).
+- **Registro.** Link dalla pagina dell'accesso civico o, se manca, dall'indice AT e da «Altri contenuti»
+  (`register_candidates`). Nella pagina del registro si sceglie il file più recente (`pick_register_file`), lo si
+  scarica e la data dell'ultima voce si legge dal file (`latest_entry_date`), poi dal testo. Un errore tecnico sul
+  registro lascia «presente, data non leggibile» con `register_error`, mai «assente».
+- **Moduli.** I link a file si scaricano e si archiviano (sha256, formato, tipo semplice/generalizzato/documentale/
+  riesame); i link a pagine web non si scaricano; il canale online è quello delle regole. Nessun modulo si compila.
+- **Errori.** Un'eccezione del codice lascia la riga `status=error`, senza esito, e si riprova alla ripresa (al
+  massimo 3 tentativi). Un errore tecnico lungo la navigazione (rete, 5xx, 403/429, limiti, host fermo, pagina non
+  archiviata nel replay) rende l'ente `foia_not_decidable` con `not_decidable_reason`, mai «non trovato». Un link
+  rotto (404) resta «non trovato», che non è una violazione.
+- **Prove.** Ogni passo registra ruolo, URL, status, URL finale, `trace_sha256` (log curl con il corpo, in
+  `archivio/blobs`), `body_sha256`, codice ed errore curl, content-type, Last-Modified. Per registri e moduli si
+  archiviano il corpo e una traccia con le sole intestazioni.
+- **Limiti per ente e per host** (ENT-R12 ed ENT-R13 di accessociviconline). Al massimo 30 pagine, 10 documenti e
+  20 MB per ente e per visita: il limite di 20 MB è per ente, quindi più stretto dei 20 MB per documento della
+  spec. Su 403, 429 o CAPTCHA (`host_block_signal`) l'host si ferma per 7 giorni, o di più se Retry-After lo
+  chiede. Il blocco è registrato in `lavoro/foia/host-blocks.sqlite` ed è condiviso fra i giri. Ritmo: Pacer
+  condiviso (≥ 5 s per IP, ops-pace-0.1), UA del progetto, verifica TLS con completamento AIA.
+- **Replay offline** (`crawl replay`, FOIA-M5). Rigioca un giro dalle pagine archiviate, con lo stesso flusso e
+  senza rete:
+  - nei giri nuovi segue gli hash dei passi;
+  - per il pilota foia-pilot-0.1, che non li registrava, cerca la traccia per URL e ora della visita. Una traccia
+    precedente vale solo per i server che non mandano Date: lì l'archivio conserva un solo blob per byte identici.
+  - Pilota del 1/12 rigiocato con le regole e il flusso di allora (`--flow pilot --rules-ref 815a162`):
+    - esiti identici 200 su 200, e così l'URL della pagina dell'accesso civico e lo sha256 della prova;
+    - stato del registro identico 192 su 200: gli 8 file del registro non erano stati archiviati dal pilota, e
+      ora lo sono;
+    - 417 delle 425 pagine sono nell'archivio; le 8 mancanti sono richieste fallite senza risposta.
+  - Con le regole foia-0.2 e il nuovo flusso (anteprima senza rete):
+    - conformi 36 → 19, candidati 79, non trovati 57 → 37, non decidibili 28 → 65;
+    - 24 dei non decidibili hanno il link all'accesso civico ma la pagina non fu mai scaricata dal pilota;
+    - 62 enti hanno sotto-pagine (127) mai scaricate.
+
+    I numeri veri vengono dal pilota rifatto dal server, `foia-pilot-2026-12b`.
+- **Instradamento** (`routing.py`, test a tabella). Catena: ufficio dedicato (G2), poi altro ufficio indicato in
+  AT (G3), poi URP indicato in AT o unità organizzativa IPA che si chiama URP (G4), poi domicilio digitale IPA (G5).
+  - **ENT-R34.** Una PEC trovata in AT si accetta se è una PEC IPA dell'ente (Mail1-5) o di una sua unità
+    organizzativa (dataset SFE del 1/12). Altrimenti serve una precisione tarata sul gold set ≥ 0,7 per quella
+    regola; senza taratura resta un'alternativa `needs_review` e la catena prosegue.
+  - Enti autonomi senza fonte accettabile: `not_routable`. Accesso semplice: recapito del RPCT dalla pagina,
+    altrimenti PEC IPA «alla c.a. del RPCT».
+  - Le AOO (G4b) non sono applicate: il dataset non è in locale.
+  - Nel replay del pilota con foia-0.2: PEC IPA 169, non instradabili 20, ufficio dedicato 5, URP 4, altro ufficio
+    indicato 2.
+- **Export** (`export.py`). Scrive solo in `lavoro/foia/runs/<run_id>/export/`, niente va online:
+  - **Schema interno** `schemas/civic_access/1.0` (chiavi in inglese, nessun nome di persona) e `datapackage.json`
+    Frictionless: `civic_access.json`/`.csv`, `forms.csv`, `changes.csv`.
+  - **Export per Accesso Civico Online** `schemas/civic_access_aco/1.0` (`aco/enti.json`, `enti.csv`, `moduli.csv`,
+    `moduli/<sha256>.<ext>`, `cambiamenti.csv`). Le chiavi italiane sono un'eccezione dichiarata alla regola dei
+    nomi: sono il contratto esterno della spec 0.1 (analisi-spesa-ict #87, § 4), letto da ACO (ENT-R51).
+  - **Differenze dalla spec 0.1**, da riportare nelle due spec con l'ok di Fabio (D12):
+    - niente `rpct_nome` e `potere_sostitutivo_nome` (D12(ii), ENT-R41);
+    - `ufficio_tipo` ha anche `altro`;
+    - in più `instradamento_recapito` e `instradamento_motivazione`;
+    - niente parquet;
+    - «violazione» solo dopo la validazione sul gold set (`violation_validated` nel manifest del giro),
+      altrimenti `non_verificabile`;
+    - `confidenza` vuota finché non c'è la taratura (ACO allora usa `pec_ipa`, ENT-R52). La confidenza a priori
+      delle regole resta nello schema interno (`field_confidence_prior`).
+  - **Validazione:** `core.contracts` più campi non dichiarati, pattern e intervalli. Anche i risultati del pilota
+    0.1 si esportano.
+  - **Pagine condivise** fra più enti: `shared_page` e `shared_with` (FOIA-16). A chi va l'omissione dipende da
+    D12(v).
+  - **Cambiamenti fra giri** (`--previous`, FOIA-18).
+- **Comandi** (come mxmap.it):
+  - `.venv/bin/python -m visibilita_pa.products.foia.crawl universe|run|replay|status`;
+  - `.venv/bin/python -m visibilita_pa.products.foia.export --run <run_id> --validate [--previous <run_id>]`;
+  - `scripts/foia_run.sh <run_id> [entities-from] [workers]`: universo, attesa dei processi di rete senza Pacer
+    condiviso, misura, export.
+
+  Solo il pilota: il giro completo aspetta D8.
+- **Limiti dichiarati.**
+  - Gold set e richiamo misurato con intervallo: W1-10.
+  - Estrazione con modello linguistico sul residuo: W1-8b, non attiva.
+  - Telefono solo se è nel blocco dell'ufficio.
+  - trasparenza-valutazione-merito.it (FOIA-04): il contenuto della voce «Accesso civico» arriva via JavaScript da
+    `data-mainurl` (griglia «papca») e da un portlet wiki. La «ESPORTA CSV» della piattaforma è solo il contatore
+    degli accessi alle voci AT, non il contenuto (prova: blob 7c2b4451…, pagina del Comune di Enna del 1/12).
+- **Test.** `tests/test_foia_crawl.py`, `tests/test_foia_routing.py`, `tests/test_foia_export.py`. Il replay si
+  confronta con tracce curl vere, prese da un server HTTP locale.
+
 ## Scoperta della sezione AT dalla home, versione at-discovery-0.2 (1/12/2026, decisione di Fabio; 0.2 dopo il pilota)
 
 Decisione: `decisions/at-discovery-funnel-2026-12-01.md` (scelte 1-13). Pilota, precisione e run completo: in fondo a
@@ -1014,6 +1117,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| foia-pipeline-0.1 | 2026-12-01 | pipeline dell'accesso civico (W1-9): giri con `run_id`, universo congelato con sha256 degli ingressi e data reale di misura; eccezioni come righe in errore e mai esiti, errori tecnici «non decidibile» e mai «non trovato»; partenza dalla ricetta validata dell'imbuto; secondo livello (sotto-pagine) con provenienza per campo; registro: file più recente e data dal file; moduli scaricati; traccia sha256 per passo; limiti ENT-R12/R13 (30 pagine, 10 documenti, 20 MB per ente, stop di 7 giorni per host); replay offline (pilota rigiocato: 200 esiti su 200 identici); instradamento con tipo d'ufficio, catena G2-G5 ed ENT-R34; schema interno civic_access/1.0 ed export ACO civic_access_aco/1.0, solo in `lavoro/` |
 | evidence-index-0.1 | 2026-12-01 | indice delle prove dell'archivio: sha256 del corpo (e del testo UTF-8) → traccia, URL, status, run che la citano; incrementale per mtime, offline, fuori da git; nessuna misura né classificazione cambia (W1-12) |
 | foia-0.2 | 2026-12-01 | regole d'estrazione dell'accesso civico (W1-8): contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco; `foia_office_missing_candidate` al posto di «omessa pubblicazione», con motivo dell'esito; pagine d'errore, fuori tema o vuote; link di trasparenza-pa.net con query e regola di conoscenza (node 26178/68); tedesco; moduli tipizzati e canale online; registro più recente senza date di servizio; sotto-pagine; ruoli senza nomi; confidenza per campo a priori; innesto del modello linguistico non attivo |
 | invariance-0.1 | 2026-12-01 | fixture d'invarianza sui dati reali di novembre (PVL livello 1, mappa AT, controprova, pilota dell'imbuto, mini-ingresso del Monitor), registro delle versioni (`core/versions.py`) e controllo di coerenza dei numeri (`tools/check_coherence.py`); test fuori da /tmp e CI; nessuna misura né classificazione cambia (W1-14) |

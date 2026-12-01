@@ -1,0 +1,393 @@
+{
+ "name": "civic-access",
+ "title": "Accesso civico: uffici, recapiti, moduli e registri (schema interno 1.0)",
+ "licenses": [
+  {
+   "name": "CC-BY-4.0",
+   "path": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "civic_access",
+   "path": "civic_access.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "schema_version",
+      "type": "string"
+     },
+     {
+      "name": "run_id",
+      "type": "string"
+     },
+     {
+      "name": "entity_id",
+      "type": "string",
+      "description": "codice fiscale dell'ente (articolazioni aggregate al padre IPA)"
+     },
+     {
+      "name": "ipa_code",
+      "type": "string"
+     },
+     {
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "name": "category",
+      "type": "string"
+     },
+     {
+      "name": "region",
+      "type": "string"
+     },
+     {
+      "name": "autonomous",
+      "type": "boolean"
+     },
+     {
+      "name": "start_url",
+      "type": "string"
+     },
+     {
+      "name": "start_source",
+      "type": "string",
+      "description": "recipe:<livello>/<tipo di link>, home_link, pvl_link, altra via della mappa AT"
+     },
+     {
+      "name": "ipa_pec",
+      "type": "string",
+      "description": "domicilio digitale principale in IndicePA, ripiego sempre presente se c'è"
+     },
+     {
+      "name": "access_page_url",
+      "type": "string"
+     },
+     {
+      "name": "office_name",
+      "type": "string"
+     },
+     {
+      "name": "office_type",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "dedicated",
+        "urp",
+        "protocol",
+        "rpct",
+        "other",
+        "not_indicated"
+       ]
+      }
+     },
+     {
+      "name": "office_pec",
+      "type": "string"
+     },
+     {
+      "name": "office_email",
+      "type": "string"
+     },
+     {
+      "name": "office_phone",
+      "type": "string",
+      "description": "telefono nel blocco dell'ufficio (registrato, non richiesto)"
+     },
+     {
+      "name": "online_channel_url",
+      "type": "string"
+     },
+     {
+      "name": "rpct_contact",
+      "type": "string"
+     },
+     {
+      "name": "substitute_power_indicated",
+      "type": "boolean"
+     },
+     {
+      "name": "substitute_power_contact",
+      "type": "string"
+     },
+     {
+      "name": "form_generalized_sha256",
+      "type": "string"
+     },
+     {
+      "name": "form_simple_sha256",
+      "type": "string"
+     },
+     {
+      "name": "forms_count",
+      "type": "integer"
+     },
+     {
+      "name": "register_present",
+      "type": "boolean"
+     },
+     {
+      "name": "register_last_entry",
+      "type": "string"
+     },
+     {
+      "name": "register_format",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "pdf",
+        "xlsx",
+        "csv",
+        "html",
+        "other"
+       ]
+      }
+     },
+     {
+      "name": "register_source",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "file",
+        "page_text"
+       ]
+      }
+     },
+     {
+      "name": "obligation_outcome",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "foia_compliant",
+        "foia_office_missing",
+        "foia_office_missing_candidate",
+        "foia_not_found",
+        "foia_not_decidable"
+       ]
+      }
+     },
+     {
+      "name": "outcome_reason",
+      "type": "string",
+      "description": "motivo dell'esito (rules.REASONS)"
+     },
+     {
+      "name": "not_decidable_reason",
+      "type": "string"
+     },
+     {
+      "name": "missing_elements",
+      "type": "array"
+     },
+     {
+      "name": "register_outcome",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "foia_register_present",
+        "foia_register_stale",
+        "foia_register_missing",
+        "foia_register_undated",
+        "not_verifiable"
+       ]
+      }
+     },
+     {
+      "name": "routing_rule",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "dedicated_office",
+        "indicated_office",
+        "urp",
+        "ipa_pec",
+        "not_routable"
+       ]
+      }
+     },
+     {
+      "name": "routing_contact",
+      "type": "string"
+     },
+     {
+      "name": "routing_source",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "at_access_page",
+        "ipa_unit",
+        "ipa_pec",
+        ""
+       ]
+      }
+     },
+     {
+      "name": "routing_ipa_match",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "entity",
+        "unit",
+        ""
+       ]
+      }
+     },
+     {
+      "name": "routing_needs_review",
+      "type": "boolean"
+     },
+     {
+      "name": "simple_access_rule",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "rpct_contact",
+        "ipa_pec_rpct",
+        "not_routable"
+       ]
+      }
+     },
+     {
+      "name": "simple_access_contact",
+      "type": "string"
+     },
+     {
+      "name": "confidence",
+      "type": "object",
+      "description": "precisione tarata sul gold set per campo (0-1), null se non tarata"
+     },
+     {
+      "name": "field_confidence_prior",
+      "type": "object",
+      "description": "confidenza a priori per campo dal livello d'estrazione (rules.PRIOR_CONFIDENCE), non tarata: non va nell'export ACO"
+     },
+     {
+      "name": "evidence_url",
+      "type": "string"
+     },
+     {
+      "name": "evidence_sha256",
+      "type": "string"
+     },
+     {
+      "name": "evidence_trace_sha256",
+      "type": "string"
+     },
+     {
+      "name": "access_last_modified",
+      "type": "string"
+     },
+     {
+      "name": "field_sources",
+      "type": "object"
+     },
+     {
+      "name": "measured_on",
+      "type": "string"
+     },
+     {
+      "name": "method_version",
+      "type": "string"
+     },
+     {
+      "name": "pipeline_version",
+      "type": "string"
+     },
+     {
+      "name": "signals",
+      "type": "array"
+     },
+     {
+      "name": "shared_page",
+      "type": "boolean",
+      "description": "la pagina dell'accesso civico è la stessa di altri enti (FOIA-16)"
+     },
+     {
+      "name": "shared_with",
+      "type": "integer"
+     }
+    ]
+   }
+  },
+  {
+   "name": "forms",
+   "path": "forms.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "entity_id",
+      "type": "string"
+     },
+     {
+      "name": "kind",
+      "type": "string"
+     },
+     {
+      "name": "url",
+      "type": "string"
+     },
+     {
+      "name": "sha256",
+      "type": "string"
+     },
+     {
+      "name": "format",
+      "type": "string"
+     },
+     {
+      "name": "bytes",
+      "type": "integer"
+     },
+     {
+      "name": "found_on_url",
+      "type": "string"
+     },
+     {
+      "name": "measured_on",
+      "type": "string"
+     },
+     {
+      "name": "run_id",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "changes",
+   "path": "changes.csv",
+   "format": "csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "entity_id",
+      "type": "string"
+     },
+     {
+      "name": "field",
+      "type": "string"
+     },
+     {
+      "name": "previous",
+      "type": "string"
+     },
+     {
+      "name": "current",
+      "type": "string"
+     },
+     {
+      "name": "previous_run",
+      "type": "string"
+     },
+     {
+      "name": "current_run",
+      "type": "string"
+     }
+    ]
+   }
+  }
+ ]
+}
