@@ -1,6 +1,6 @@
 """Imbuto di scoperta della sezione «Amministrazione trasparente» dalla home (METODO «at-discovery-0.1»).
 
-Decisione di Fabio del 1/12/2026 (decisions/at-discovery-funnel-2026-12-01.md, docs/AT-DISCOVERY-FUNNEL.md): un ente
+Decisione di Fabio del 1/12/2026 (decisions/at-discovery-funnel-2026-12-01.md, METODO «at-discovery»): un ente
 è «AT non raggiungibile dalla home» solo dopo che TUTTI i livelli sono falliti; ogni tentativo è registrato (livello,
 versione del metodo, uscita, ora, esito, prove) e la ricetta che ha funzionato si conserva per ente.
 
@@ -24,8 +24,10 @@ pulsanti dei banner dei cookie (quindi niente ricerca interna), mai il Chrome co
 ≥ 5 s per IP (core/pacing.py). L'indicizzabilità (robots/noindex, art. 9) resta misurata a parte da map.py.
 
     python -m visibilita_pa.products.at.discovery sample  --out F.json [--n 150 --controls 30 --seed 20261201]
+    python -m visibilita_pa.products.at.discovery targets --out F.json   # run completo: non misurati + senza link home
     python -m visibilita_pa.products.at.discovery run     --run R --entities F.json [--levels L0-L4] [--parallel 6]
-    python -m visibilita_pa.products.at.discovery residential --run R [--parallel 3]   # solo 00:00-07:00 Europe/Rome
+    python -m visibilita_pa.products.at.discovery residential --run R|R1,R2|all [--parallel 3]  # 00:00-07:00 Europe/Rome
+                                                         (di solito con scripts/at_discovery_l5.sh)
     python -m visibilita_pa.products.at.discovery replay  --run R --entities F.json      # ricette prima, poi imbuto
     python -m visibilita_pa.products.at.discovery export  --run R
     python -m visibilita_pa.products.at.discovery report  --run R
@@ -57,11 +59,11 @@ from visibilita_pa.core.common import ROOT, UA_BOT, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import locate  # noqa: E402
 
-METHOD = "at-discovery-0.1"
+METHOD = "at-discovery-0.2"
 LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
-LEVEL_METHOD = {  # versione del metodo di ogni livello: viaggia in ogni tentativo
-    "L0": "L0-static-0.1", "L1": "L1-knowledge-0.1", "L2": "L2-headless-0.1",
-    "L3": "L3-interaction-0.1", "L4": "L4-stealth-chrome-0.1", "L5": "L5-residential-0.1",
+LEVEL_METHOD = {  # versione del metodo di ogni livello: viaggia in ogni tentativo (0.2: revisione dopo il pilota)
+    "L0": "L0-static-0.2", "L1": "L1-knowledge-0.2", "L2": "L2-headless-0.2",
+    "L3": "L3-interaction-0.2", "L4": "L4-stealth-chrome-0.2", "L5": "L5-residential-0.2",
 }
 STEALTH_VERSION = "playwright-stealth==2.0.3"
 WORK = Path(os.environ.get("AT_DISCOVERY_WORK", ROOT / "lavoro" / "at-discovery"))
@@ -114,44 +116,99 @@ RX_PLATFORM_URL = re.compile(
     r"traspare\.com|\.etrasparenza\.it|soluzionipa\.it/[^\s\"'<>]*trasparen|"
     r"maggiolicloud\.it/[^\s\"'<>]*trasparen|trasparenza-valutazione-merito\.it|"
     r"urbi\.it/urbi/progs/urp/[^\s\"'<>]*|spaggiari\.eu/[^\s\"'<>]*trasparen|portaleargo\.it|axioscloud\.it|"
-    r"madisoft\.it/[^\s\"'<>]*|trasparenzascuole\.it|/L190/?)[^\s\"'<>()]*", re.I)
+    r"madisoft\.it/[^\s\"'<>]*|trasparenzascuole\.it|sogiscuola\.com/[^\s\"'<>]*trasparen|"
+    r"(?:transparenz|trasparenza)\.gvcc\.net|registroarchimede\.it/[^\s\"'<>]*trasparenza|/L190/?)[^\s\"'<>()]*", re.I)
 RX_ANY_URL = re.compile(r"""(?:href|src|data-href|data-url|url|link|path)["']?\s*[=:]\s*["']([^"'<>\s]+)["']|"""
                         r"""location(?:\.href)?\s*=\s*["']([^"'<>\s]+)["']|window\.open\(\s*["']([^"'<>\s]+)["']""",
                         re.I)
 RX_AT_HREF = re.compile(r"amministrazion[ei][-_ %20]*trasparent|societ[aà][-_ %20]*trasparent|/trasparenza\b|"
-                        r"trasparenza-pa\.net|portaletrasparenza|/zf/index\.php/trasparenza|/L190/", re.I)
+                        r"trasparenza-pa\.net|portaletrasparenza|/zf/index\.php/trasparenza|/L190/|"
+                        r"transparente[-_ ]?verwaltung|/transparenz\b|transparenz\.gvcc\.net", re.I)
 RX_SITEMAP_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
+# link in tedesco (Alto Adige: «Transparente Verwaltung», «Transparenz»). locate.link_score resta solo italiano
+# perché lo usano anche at-map e measure: il tedesco vale solo nell'imbuto (at-discovery-0.2)
+RX_LINK_DE_STRONG = re.compile(r"transparente\s+(verwaltung|gesellschaft)", re.I)
+RX_LINK_DE = re.compile(r"^\s*transparenz\s*$", re.I)
 
 # --- validazione della pagina d'arrivo ------------------------------------------------------------
-# sotto-sezioni di primo livello (d.lgs. 33/2013 all. A; del. ANAC 1310/2016): il loro elenco è la firma della sezione
+# sotto-sezioni di primo livello (d.lgs. 33/2013 all. A; del. ANAC 1310/2016): il loro elenco è la firma della sezione.
+# Ogni voce ha anche la forma tedesca della Provincia di Bolzano (piattaforma GVCC). Le lettere accentate ammettono
+# il carattere sostitutivo U+FFFD: curl decodifica in UTF-8 anche le pagine windows-1252/latin-1
+_A = "[aà�]"   # à, o il suo resto dopo una decodifica sbagliata
+_U = r"\S{1,2}"     # vocale con dieresi (ö, oe, U+FFFD, Ã¶)
 SUBSECTIONS = (
-    ("disposizioni_generali", r"disposizioni\s+generali"), ("organizzazione", r"\borganizzazione\b"),
-    ("consulenti", r"consulenti\s+e\s+collaboratori"), ("personale", r"\bpersonale\b"),
-    ("bandi_concorso", r"bandi\s+di\s+concorso"), ("performance", r"\bperformance\b"),
-    ("enti_controllati", r"enti\s+controllati"), ("attivita_procedimenti", r"attivit[aà]\s+e\s+procedimenti"),
-    ("provvedimenti", r"\bprovvedimenti\b"), ("controlli_imprese", r"controlli\s+sulle\s+imprese"),
-    ("bandi_gara", r"bandi\s+di\s+gara\s+e\s+contratti"), ("sovvenzioni", r"sovvenzioni,?\s+contributi"),
-    ("bilanci", r"\bbilanci\b"), ("beni_immobili", r"beni\s+immobili\s+e\s+gestione"),
-    ("controlli_rilievi", r"controlli\s+e\s+rilievi"), ("servizi_erogati", r"servizi\s+erogati"),
-    ("pagamenti", r"pagamenti\s+dell"), ("opere_pubbliche", r"opere\s+pubbliche"),
-    ("pianificazione", r"pianificazione\s+e\s+governo\s+del\s+territorio"),
-    ("informazioni_ambientali", r"informazioni\s+ambientali"),
-    ("strutture_sanitarie", r"strutture\s+sanitarie\s+private"),
-    ("interventi_straordinari", r"interventi\s+straordinari"), ("altri_contenuti", r"altri\s+contenuti"),
+    ("disposizioni_generali", r"disposizioni\s+generali|allgemeine\s+bestimmungen"),
+    ("organizzazione", r"\borganizzazione\b|\borganisation\b"),
+    ("consulenti", r"consulenti\s+e\s+collaboratori|berater\S*\s+und\s+mitarbeiter"),
+    ("personale", r"\bpersonale\b|\bpersonal\b"),
+    ("bandi_concorso", r"bandi\s+di\s+concorso|\bwettbewerbe\b"), ("performance", r"\bperformance\b"),
+    ("enti_controllati", rf"enti\s+controllati|kontrollierte\s+k{_U}rperschaften"),
+    ("attivita_procedimenti", rf"attivit{_A}\s+e\s+procedimenti|t{_U}tigkeiten\s+und\s+verfahren"),
+    ("provvedimenti", rf"\bprovvedimenti\b|\bma{_U}nahmen\b"),
+    ("controlli_imprese", r"controlli\s+sulle\s+imprese|kontrolle\s+der\s+wirtschaftlichen"),
+    ("bandi_gara", r"bandi\s+di\s+gara\s+e\s+contratti|ausschreibungen\s+und\s+vertr"),
+    ("sovvenzioni", rf"sovvenzioni,?\s+contributi|zusch{_U}sse,?\s+beitr"),
+    ("bilanci", r"\bbilanci\b|\bhaushalt\b"),
+    ("beni_immobili", r"beni\s+immobili\s+e\s+gestione|immobilien\s+und\s+verm"),
+    ("controlli_rilievi", r"controlli\s+e\s+rilievi|kontrollen\s+und\s+erhebungen"),
+    ("servizi_erogati", r"servizi\s+erogati|erbrachte\s+dienstleistungen"),
+    ("pagamenti", r"pagamenti\s+dell|zahlungen\s+der\s+verwaltung"),
+    ("opere_pubbliche", rf"opere\s+pubbliche|{_U}ffentliche\s+arbeiten"),
+    ("pianificazione", r"pianificazione\s+e\s+governo\s+del\s+territorio|planung\s+und\s+raumordnung"),
+    ("informazioni_ambientali", r"informazioni\s+ambientali|umweltinformationen"),
+    ("strutture_sanitarie", r"strutture\s+sanitarie\s+private|private\s+gesundheitseinrichtungen"),
+    ("interventi_straordinari", rf"interventi\s+straordinari|au{_U}erordentliche\s+ma"),
+    ("altri_contenuti", r"altri\s+contenuti|sonstige\s+inhalte"),
 )
 # parole generiche che compaiono anche nelle home (menu): non bastano da sole
 GENERIC_SUBSECTIONS = {"organizzazione", "personale", "performance", "provvedimenti", "bilanci"}
-RX_AT_HEADING = re.compile(r"(amministrazione|societ[aà]|ente|azienda)\s+trasparente|\btrasparenza\b", re.I)
+RX_AT_HEADING = re.compile(rf"(amministrazione|societ{_A}|ente|azienda)\s+trasparente|\btrasparenza\b|"
+                           r"transparente\s+(verwaltung|gesellschaft)", re.I)
+# «trasparenza» nel nome del piano anticorruzione o del suo responsabile non fa di una pagina l'indice della sezione
+# (pilota: la pagina del PTPCT 2020-2022 di una ASL validata come sezione)
+RX_HEADING_NOT_AT = re.compile(r"corruzione\s+e\s+(della\s+|per\s+la\s+)?trasparenza|"
+                               r"programma\s+triennale\s+(per\s+la\s+)?(trasparenza|integrit)|"
+                               r"trasparenza\s+e\s+(l'|dell'|per\s+l')?integrit", re.I)
 RX_PLATFORM_HOST = re.compile(r"(^|\.)(trasparenza-pa\.net|portaletrasparenza\.net|halleyweb\.com|traspare\.com|"
                               r"etrasparenza\.it|gazzettaamministrativa\.it|amministrazionetrasparente\.[a-z]+|"
                               r"trasparenza-valutazione-merito\.it|spaggiari\.eu|portaleargo\.it|axioscloud\.it|madisoft\.it|"
-                              r"trasparenzascuole\.it|soluzionipa\.it|maggiolicloud\.it)$", re.I)
+                              r"trasparenzascuole\.it|soluzionipa\.it|maggiolicloud\.it|sogiscuola\.com|gvcc\.net|"
+                              r"asmenet\.it|robyone\.net|registroarchimede\.it)$", re.I)
+# parole dei nomi degli enti che non distinguono un ente da un altro (controllo del titolare, owner_evidence)
+NAME_STOPWORDS = set("""
+comune comuni provincia regione unione consorzio consorzi azienda aziende agenzia istituto istituti ordine ordini
+collegio collegi camera federazione italiana italiano italiani nazionale nazionali regionale regionali provinciale
+provinciali comprensivo comprensiva statale statali superiore secondaria primaria scuola scuole liceo licei
+istruzione direzione didattica circolo centro centrale servizi servizio sociale sociali pubblica pubblico pubblici
+pubbliche persona persone della delle dello degli dell sulla sulle nella nelle tecnico tecnica professionale
+amministrazione amministrativo autorita ente enti fondazione associazione societa gestione territoriale ambito
+universita dipartimento ufficio sanitaria sanitario locale locali montana comunita mandamento opera santa santo
+generale speciale separata separato area metropolitana citta paese stato""".split())
+
+# --- home che non è la home dell'ente -------------------------------------------------------------
+# pagine predefinite dei server, domini in vendita o parcheggiati (pilota: un dominio segnaposto «nomedominio.com» e
+# la pagina di prova di AlmaLinux come sito istituzionale nell'IPA): la home dell'ente non si raggiunge all'indirizzo
+# dichiarato. Si cercano solo nelle pagine piccole.
+RX_PLACEHOLDER = re.compile(
+    r"test page for the (apache|http server|nginx)|apache2 (ubuntu|debian) default page|welcome to nginx!|"
+    r"iis windows server|this domain (may be|is) for sale|this domain (has been|is) (registered|parked)|"
+    r"domain (name )?(is )?parked|parked (free|domain)|questo dominio (è|e') (stato registrato|in vendita)|"
+    r"dominio in vendita|plesk.{0,30}default page|default web site page|future home of something quite cool|"
+    r"(this )?account (has been )?suspended", re.I)
 
 # --- CAPTCHA e challenge -------------------------------------------------------------------------
 RX_CAPTCHA = re.compile(r"g-recaptcha|recaptcha/api|hcaptcha\.com|h-captcha|challenges\.cloudflare\.com/turnstile|"
-                        r"cf-turnstile|captcha-delivery\.com|geo\.captcha|arkoselabs|funcaptcha", re.I)
+                        r"cf-turnstile|captcha-delivery\.com|geo\.captcha|arkoselabs|funcaptcha|bitninja|anti-robot validation|"
+                        r"verifica di essere umano|cap-widget|altcha|frc-captcha|friendlycaptcha", re.I)
+# muro con CAPTCHA dichiarato nel titolo o in testa alla pagina, anche se la pagina è lunga (BitNinja elenca 30 lingue)
+RX_CAPTCHA_WALL = re.compile(r"anti-robot validation|risolvere il captcha|solve (the|this) captcha|complete the captcha|"
+                             r"verifica di essere umano|verify (that )?you are (a )?human|are you a robot|"
+                             r"human verification", re.I)
 RX_JS_CHALLENGE = re.compile(r"just a moment|un momento|checking your browser|attention required|cf-chl-|"
                              r"verifica (di sicurezza|che tu sia)|ddos-guard|sucuri website firewall", re.I)
+# accesso di un candidato che dice «bloccato dal datacenter», non «assente» (coda L5)
+BLOCKED_ACCESS = ("waf_blocked", "timeout", "connect_error", "connection_closed", "http_5xx", "captcha",
+                  "rate_limited")
 
 # --- banner dei cookie (L3+): solo pulsanti di consenso, mai altri moduli -----------------------
 CMP_SELECTORS = (
@@ -227,7 +284,7 @@ JS_EXTRACT = r"""
     const onclick = (el.getAttribute('onclick') || '').slice(0, 300);
     const blob = text + ' ' + attr + ' ' + href + ' ' + isrc + ' ' + onclick;
     const knownHit = abs && known.some(k => abs.indexOf(k) >= 0);
-    if (!/trasparen/i.test(blob) && !knownHit) return;
+    if (!/trasparen|transparen/i.test(blob) && !knownHit) return;
     const idx = args.prefix + (n++);
     el.setAttribute('data-vpa-idx', idx);
     out.push({idx, tag, href, abs, text, attr, img_src: isrc, has_img: hasImg, onclick, js_only: jsOnly,
@@ -241,7 +298,7 @@ JS_EXTRACT = r"""
     if (args.jsClickables) {
       root.querySelectorAll('div, span, li, p, h2, h3, h4, img, td').forEach(el => {
         const t = (el.innerText || el.getAttribute('alt') || '').trim();
-        if (t.length > 0 && t.length < 60 && /trasparen/i.test(t) && getComputedStyle(el).cursor === 'pointer'
+        if (t.length > 0 && t.length < 60 && /trasparen|transparen/i.test(t) && getComputedStyle(el).cursor === 'pointer'
             && !el.closest('a[href]')) push(el, inShadow, true);
       });
     }
@@ -278,16 +335,19 @@ def page_text(html: str) -> str:
     return re.sub(r"\s+", " ", unescape(t))
 
 
-def validate_landing(html: str, url: str, home_url: str = "") -> dict:
+def validate_landing(html: str, url: str, home_url: str = "", entity: dict | None = None,
+                     home_final: str = "") -> dict:
     """La pagina d'arrivo è l'indice di una sezione AT? Firma: titolo o intestazione con «Amministrazione
-    trasparente» (o simili) più le sotto-sezioni di primo livello dell'all. A del d.lgs. 33/2013. Pura.
+    trasparente» (o simili, anche in tedesco) più le sotto-sezioni di primo livello dell'all. A del d.lgs. 33/2013. Pura.
 
     Valida se: (a) intestazione AT e ≥ 3 sotto-sezioni; oppure (b) ≥ 5 sotto-sezioni non generiche; oppure
-    (c) host di una piattaforma AT nota e ≥ 2 sotto-sezioni. Mai la home stessa (stesso URL normalizzato)."""
+    (c) host di una piattaforma AT nota e ≥ 2 sotto-sezioni. Mai la home stessa (stesso URL normalizzato).
+    Con `entity` (0.2): se la pagina sta su un altro sito che non è una piattaforma AT nota serve la prova che è
+    dell'ente (owner_evidence), altrimenti è la sezione di un altro ente (pilota: una federazione che rimanda al CONI)."""
     title = (re.search(r"<title[^>]*>(.*?)</title>", html or "", re.I | re.S) or [None, ""])[1]
     heads = " ".join(re.findall(r"<h[1-2][^>]*>(.*?)</h[1-2]>", html or "", re.I | re.S)[:6])
     crumbs = " ".join(re.findall(r"<[^>]+(?:breadcrumb)[^>]*>(.*?)</(?:ol|ul|nav|div)>", html or "", re.I | re.S)[:2])
-    head_txt = page_text(title + " " + heads + " " + crumbs)
+    head_txt = RX_HEADING_NOT_AT.sub(" ", page_text(title + " " + heads + " " + crumbs))
     heading = bool(RX_AT_HEADING.search(head_txt))
     body = page_text(html)
     found = [k for k, rx in SUBSECTIONS if re.search(rx, body, re.I)]
@@ -301,14 +361,88 @@ def validate_landing(html: str, url: str, home_url: str = "") -> dict:
         reasons.append("subsections")
     if platform and len(found) >= 2:
         reasons.append("platform_page")
-    valid = bool(reasons) and not is_home
+    owner = owner_evidence(body, url, (home_url, home_final), entity) if entity is not None else "not_checked"
+    valid = bool(reasons) and not is_home and bool(owner)
     return {"valid": valid, "reasons": reasons, "heading": heading, "title": page_text(title)[:160],
-            "subsections": found, "n_subsections": len(found), "platform_host": platform, "is_home": is_home}
+            "subsections": found, "n_subsections": len(found), "platform_host": platform, "is_home": is_home,
+            "owner": owner}
+
+
+def registrable_domain(host: str) -> str:
+    """Dominio registrabile approssimato: due etichette, tre sotto i domini di secondo livello italiani (sigla di
+    provincia, gov.it, edu.it) e i più comuni esteri (co.uk, com.br…). Pura."""
+    labels = [x for x in (host or "").lower().rstrip(".").split(".") if x]
+    if labels[:1] == ["www"]:
+        labels = labels[1:]
+    if len(labels) >= 3 and ((labels[-1] == "it" and (len(labels[-2]) == 2 or labels[-2] in ("gov", "edu")))
+                             or labels[-2] in ("co", "com", "org", "net", "gov", "edu", "ac")):
+        return ".".join(labels[-3:])
+    return ".".join(labels[-2:])
+
+
+def name_tokens(name: str) -> list[str]:
+    """Parole distintive del nome dell'ente (≥ 5 lettere, non generiche), senza accenti. Pura."""
+    import unicodedata
+    n = unicodedata.normalize("NFKD", (name or "").lower())
+    n = "".join(ch for ch in n if not unicodedata.combining(ch))
+    return [w for w in dict.fromkeys(re.findall(r"[a-z]{5,}", n)) if w not in NAME_STOPWORDS]
+
+
+def owner_evidence(text: str, url: str, homes: tuple, entity: dict | None) -> str:
+    """Perché la pagina d'arrivo è dell'ente: 'same_site' (stesso dominio registrabile della home o della home dopo i
+    rimandi), 'platform' (piattaforma AT nota), 'cf' (codice fiscale nella pagina), 'name:<parola>' (parola distintiva
+    del nome nel testo o nell'host), 'name_not_distinctive' (il nome non ha parole distintive: non si può controllare);
+    '' se la pagina sta su un altro sito senza alcuna prova. Pura."""
+    host = _host(url)
+    if any(h and registrable_domain(_host(h)) == registrable_domain(host) for h in homes):
+        return "same_site"
+    if RX_PLATFORM_HOST.search(host):
+        return "platform"
+    e = entity or {}
+    low = (text or "").lower()
+    cf = re.sub(r"\D", "", e.get("entity_id") or "")
+    if len(cf) == 11 and cf in re.sub(r"[\s.]", "", low):
+        return "cf"
+    toks = name_tokens(e.get("name", ""))
+    if not toks:
+        return "name_not_distinctive"
+    import unicodedata
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", low) if not unicodedata.combining(ch))
+    for w in toks:
+        if re.search(rf"\b{w}\b", plain) or w in host:
+            return f"name:{w}"
+    return ""
+
+
+def home_condition(html: str, title: str = "") -> str:
+    """'placeholder_page' (pagina predefinita del server, dominio in vendita o parcheggiato), 'empty_page' (nessun
+    testo, link, script o frame: errore applicativo come «Errore connessione all'ente») oppure ''. Pura."""
+    text = page_text(html)
+    if len(text) < 3000 and RX_PLACEHOLDER.search((title or "") + " " + text[:2000]):
+        return "placeholder_page"
+    if len(text.strip()) < 120 and not re.search(r"<(a\s[^>]*href|script|i?frame)\b", html or "", re.I):
+        return "empty_page"
+    return ""
+
+
+def iframe_candidates(html: str, base: str, limit: int = 2) -> list[str]:
+    """iframe di una pagina d'arrivo che possono contenere la sezione (indirizzo con «trasparen» o host di una
+    piattaforma AT nota): la sezione incorporata da un'altra origine (pilota: CPIA con la piattaforma Sogi). Pura."""
+    out: list[str] = []
+    for src in re.findall(r"<i?frame\b[^>]*\ssrc\s*=\s*[\"']([^\"']+)[\"']", html or "", re.I):
+        u = urljoin(base, unescape(src))
+        if u.startswith("http") and u not in out and (re.search(r"trasparen|transparen", u, re.I)
+                                                     or RX_PLATFORM_HOST.search(_host(u))):
+            out.append(u)
+    return out[:limit]
 
 
 def captcha_kind(html: str, title: str = "", frame_urls: tuple = ()) -> str:
     """'captcha' (interattivo: non si risolve), 'js_challenge' (non interattivo: si aspetta), '' altrimenti."""
     blob = (html or "")[:400_000] + " " + " ".join(frame_urls)
+    head = (title or "") + " " + page_text(html)[:3000]
+    if RX_CAPTCHA_WALL.search(head) and (RX_CAPTCHA.search(blob) or re.search(r"captcha", head, re.I)):
+        return "captcha"  # muro dichiarato (BitNinja «Visitor anti-robot validation»), anche in una pagina lunga
     if RX_CAPTCHA.search(blob):
         # un widget reCAPTCHA in un modulo di contatto non è un muro: lo è solo se la pagina è quasi vuota
         if len(page_text(html)) < 1500 or RX_JS_CHALLENGE.search(title or ""):
@@ -343,6 +477,20 @@ def classify_link(link: dict, reason: str, frame_cross_origin: bool = False, men
     return "text"
 
 
+def link_score_de(text: str, attr: str, href: str = "") -> tuple[int, str] | None:
+    """Punteggio dei link in tedesco (Alto Adige), stessa scala di locate.link_score. Pura."""
+    t, at = unescape(text or ""), unescape(attr or "")
+    if RX_LINK_DE_STRONG.search(t):
+        return 100, "testo del link (tedesco)"
+    if RX_LINK_DE_STRONG.search(at):
+        return 90, "alt/title/aria-label del link (tedesco)"
+    if re.search(r"transparente[-_ ]?verwaltung|transparenz\.gvcc\.net", href or "", re.I):
+        return 80, "indirizzo del link"
+    if RX_LINK_DE.match(t) or RX_LINK_DE.match(at):
+        return 70, "testo «Transparenz»"
+    return None
+
+
 def rank_links(links: list[dict], known: tuple = ()) -> list[tuple[int, str, dict]]:
     """Candidati ordinati per punteggio (locate.link_score), con i link verso un URL già noto (L1) in testa
     se non hanno testo. Esclude mailto/tel/file e i link che puntano a privacy e cookie."""
@@ -353,6 +501,8 @@ def rank_links(links: list[dict], known: tuple = ()) -> list[tuple[int, str, dic
             continue
         sc = locate.link_score(l.get("text", ""), l.get("attr", ""), l.get("img_src", ""),
                                l.get("abs") or href)
+        if sc is None:
+            sc = link_score_de(l.get("text", ""), l.get("attr", ""), l.get("abs") or href)
         if sc is None and l.get("known_hit"):
             sc = (75, "indirizzo già noto (L1)")
         if sc is None:
@@ -411,7 +561,11 @@ def entity_outcome(attempts: list[dict]) -> dict:
     """Esito dell'ente dall'insieme dei suoi tentativi (pura). Vince il primo livello che ha trovato dalla home;
     poi la sezione esistente ma non collegata; «non raggiungibile dalla home» solo se la home si è aperta a qualche
     livello e tutti i livelli previsti sono stati provati."""
-    by_level = sorted(attempts, key=lambda a: (LEVELS.index(a["level"]), a.get("ts", "")))
+    latest: dict[str, dict] = {}
+    for a in sorted(attempts, key=lambda a: a.get("ts", "")):
+        latest[a["level"]] = a  # vale l'ultimo tentativo di ogni livello (la storia resta in attempts)
+    attempts = list(latest.values())
+    by_level = sorted(attempts, key=lambda a: LEVELS.index(a["level"]))
     found = [a for a in by_level if a["outcome"] == "found"]
     tried = sorted({a["level"] for a in attempts if a["outcome"] != "skipped"}, key=LEVELS.index)
     if found:
@@ -428,12 +582,39 @@ def entity_outcome(attempts: list[dict]) -> dict:
         return {"outcome": "found_not_linked", "level": a["level"], "at_url": a.get("at_url", ""),
                 "link_kind": a.get("link_kind", ""), "method_version": a.get("method_version", ""),
                 "egress": a.get("egress", ""), "levels_tried": tried}
-    opened = [a for a in attempts if a["outcome"] in ("not_found", "candidate_rejected")]
+    # L1 non apre la home (lavora sull'HTML di L0, su robots, sitemap e percorsi noti): il suo «non trovato» non dice
+    # che la home si è aperta (0.2; pilota: home «Errore connessione all'ente» contata come aperta)
+    opened = [a for a in attempts if a["level"] != "L1" and a["outcome"] in ("not_found", "candidate_rejected")]
     if opened:
         return {"outcome": "not_found_from_home", "level": "", "at_url": "", "link_kind": "", "levels_tried": tried}
     if any(a["outcome"] == "captcha_challenge" for a in attempts):
         return {"outcome": "captcha_challenge", "level": "", "at_url": "", "link_kind": "", "levels_tried": tried}
     return {"outcome": "home_unreachable", "level": "", "at_url": "", "link_kind": "", "levels_tried": tried}
+
+
+def l5_reason(o: dict, attempts: list[dict]) -> str:
+    """Motivo per mettere l'ente in coda L5 (residenziale), '' se non serve (0.2). Solo gli enti che il datacenter
+    non raggiunge: home irraggiungibile (salvo la pagina segnaposto, uguale da ogni rete), CAPTCHA, oppure un link AT
+    forte della home il cui indirizzo respinge il datacenter (WAF, timeout, 5xx). Pura."""
+    latest: dict[str, dict] = {}
+    for a in sorted(attempts, key=lambda a: a.get("ts", "")):
+        latest[a["level"]] = a
+    l0 = (latest.get("L0") or {}).get("detail") or {}
+    if o["outcome"] == "captcha_challenge":
+        return "captcha_challenge"
+    if o["outcome"] == "home_unreachable":
+        acc = l0.get("home_access") or "browser_only"
+        return "" if acc in L5_EXCLUDED_ACCESS else f"home_unreachable:{acc}"
+    if o["outcome"] in ("not_found_from_home", "found_not_linked"):
+        for c in l0.get("candidates") or []:
+            if (c.get("score") or 0) >= 95 and c.get("access") in BLOCKED_ACCESS:
+                return f"candidate_blocked:{c['access']}"
+    return ""
+
+
+# home che nessuna rete cambia: pagina segnaposto e accesso con credenziali (401/407)
+L5_EXCLUDED_ACCESS = ("placeholder_page", "login_required")
+L5_PRIORITY = "CASE WHEN reason LIKE '%dns_error' THEN 2 WHEN reason LIKE 'candidate_blocked%' THEN 1 ELSE 0 END"
 
 
 def parse_levels(spec: str) -> list[str]:
@@ -456,7 +637,8 @@ def in_night_window(now: datetime | None = None) -> bool:
 def db(path: Path | None = None) -> sqlite3.Connection:
     path = path or WORK / "discovery.sqlite"
     path.parent.mkdir(parents=True, exist_ok=True)
-    c = sqlite3.connect(path, timeout=60, check_same_thread=False)
+    c = sqlite3.connect(path, timeout=120, check_same_thread=False)
+    c.execute("PRAGMA journal_mode=WAL")  # il run dal datacenter e L5 di notte scrivono nello stesso file
     c.executescript("""
       CREATE TABLE IF NOT EXISTS entities(run TEXT, entity_id TEXT, stratum TEXT, data TEXT,
                                           PRIMARY KEY(run, entity_id));
@@ -531,7 +713,22 @@ class Store:
 
     def enqueue(self, run: str, entity_id: str, level: str, reason: str) -> None:
         with self.lk:
-            self.c.execute("INSERT OR IGNORE INTO queue VALUES(?,?,?,?,?,NULL)", (run, entity_id, level, reason, now_utc()))
+            self.c.execute("INSERT INTO queue VALUES(?,?,?,?,?,NULL) ON CONFLICT(run, entity_id, level) DO UPDATE"
+                           " SET reason = excluded.reason WHERE done IS NULL", (run, entity_id, level, reason, now_utc()))
+            self.c.commit()
+
+    def dequeue(self, run: str, entity_id: str, level: str) -> None:
+        with self.lk:
+            self.c.execute("DELETE FROM queue WHERE run = ? AND entity_id = ? AND level = ? AND done IS NULL",
+                           (run, entity_id, level))
+            self.c.commit()
+
+    def tunnel_lost(self, run: str, entity_id: str, ts: str) -> None:
+        """Il tentativo L5 è caduto col tunnel: resta registrato, ma come `error` (non è un KO visto da casa)."""
+        with self.lk:
+            self.c.execute("UPDATE attempts SET outcome = 'error', detail = json_set(COALESCE(detail, '{}'),"
+                           " '$.tunnel_lost', 1) WHERE run = ? AND entity_id = ? AND level = 'L5' AND ts = ?",
+                           (run, entity_id, ts))
             self.c.commit()
 
     def attempts_of(self, run: str, entity_id: str) -> list[dict]:
@@ -579,10 +776,10 @@ def save_evidence(run: str, entity_id: str, level: str, html: str, png: bytes | 
 
 # --- L0 / L1: statico ----------------------------------------------------------------------------
 
-def _curl(url: str, pacer: Pacer) -> dict:
+def _curl(url: str, pacer: Pacer, verify: bool = True) -> dict:
     from visibilita_pa.core.probes import checks
     with pacer(_host(url)):
-        return checks.curl(url, UA_BOT)
+        return checks.curl(url, UA_BOT, verifica=verify)
 
 
 def _static_ok(r: dict) -> bool:
@@ -594,19 +791,34 @@ def _static_access(r: dict) -> str:
     return access_outcome(r)
 
 
-def _validate_static(url: str, pacer: Pacer, home_url: str, hop: bool = True) -> tuple[dict, dict]:
+def _validate_static(url: str, pacer: Pacer, home_url: str, hop: bool = True, verify: bool = True,
+                     entity: dict | None = None, home_orig: str = "") -> tuple[dict, dict]:
     """Scarica e valida la pagina d'arrivo. Se è una pagina intermedia «Amministrazione trasparente» (intestazione AT
     ma senza l'elenco delle sotto-sezioni: tipico dei siti delle scuole che rimandano alla piattaforma esterna) si
-    segue UN altro link AT da quella pagina (secondo salto, registrato in v["hop_from"])."""
+    segue UN altro link AT da quella pagina (secondo salto, registrato in v["hop_from"]). Se la pagina incorpora la
+    sezione in un iframe (piattaforma esterna) si valida l'iframe e la sezione resta la pagina che lo contiene
+    (v["iframe_src"], 0.2)."""
     r = _curl(url, pacer)
+    if not verify and _static_access(r) == "tls_invalid":
+        r = _curl(url, pacer, verify=False)
     if not _static_ok(r):
         return r, {"valid": False, "reasons": [], "access": _static_access(r)}
     final = r.get("finale") or url
-    v = validate_landing(r.get("_html") or "", final, home_url)
-    if v["valid"] or not hop or not v["heading"]:
+    html = r.get("_html") or ""
+    v = validate_landing(html, final, home_url, entity, home_orig)
+    if v["valid"]:
         return r, v
-    for nxt in second_hop_candidates(r.get("_html") or "", final, home_url):
-        r2, v2 = _validate_static(nxt, pacer, home_url, hop=False)
+    if not v["is_home"]:
+        for src in iframe_candidates(html, final):
+            fr = _curl(src, pacer, verify=verify)
+            if _static_ok(fr):
+                vf = validate_landing(fr.get("_html") or "", fr.get("finale") or src, home_url, entity, home_orig)
+                if vf["valid"]:
+                    return fr | {"finale": final}, vf | {"iframe_src": fr.get("finale") or src}
+    if not hop or not v["heading"]:
+        return r, v
+    for nxt in second_hop_candidates(html, final, home_url):
+        r2, v2 = _validate_static(nxt, pacer, home_url, hop=False, verify=verify, entity=entity, home_orig=home_orig)
         if v2["valid"]:
             return r2, v2 | {"hop_from": final}
     return r, v
@@ -643,6 +855,9 @@ class Ctx:
         self.run, self.e, self.pacer, self.store, self.egress = run, e, pacer, store, egress
         self.home_url = e.get("home_url") or ""
         self.home_static: dict | None = None
+        self.tls_bypass = False
+        self.static_tried: dict[str, str] = {}  # URL normalizzato -> accesso, candidati già scaricati con curl in L0
+        self.blocked_hosts: set[str] = set()    # host che hanno respinto curl (WAF, CAPTCHA, 429) in questo ente
         self.known_urls: list[str] = []   # sezioni esistenti trovate in L1 (per riconoscerle poi dalla home)
         self.hint: dict | None = None      # ricetta da rigiocare (replay)
 
@@ -658,30 +873,59 @@ def _attempt(ctx: Ctx, level: str, t0: float, outcome: str, **kw) -> dict:
 def level0(ctx: Ctx) -> dict:
     t0 = time.monotonic()
     r = _curl(ctx.home_url, ctx.pacer)
+    tls_bypass = ""
+    if _static_access(r) == "tls_invalid":
+        # come il browser: si legge oltre il certificato non valido e lo si registra (METODO 1.2.1)
+        tls_bypass = r.get("tls_subtype") or "tls_invalid"
+        r = _curl(ctx.home_url, ctx.pacer, verify=False)
+    ctx.tls_bypass = bool(tls_bypass)
     tgt = locate.rimando(r.get("_html") or "", r.get("finale") or ctx.home_url) if _static_ok(r) else ""
     hops = []
     if tgt and _host(tgt):
         hops.append(tgt)
-        r = _curl(tgt, ctx.pacer)
+        r = _curl(tgt, ctx.pacer, verify=not tls_bypass)
     ctx.home_static = r
     acc = _static_access(r)
     base = r.get("finale") or ctx.home_url
     detail = {"home_access": acc, "home_status": r.get("status"), "home_final": base, "redirect_hops": hops,
-              "home_sha256": r.get("sha256_corpo") or ""}
+              "home_sha256": r.get("sha256_corpo") or "", **({"tls_bypass": tls_bypass} if tls_bypass else {})}
     if not _static_ok(r):
         return _attempt(ctx, "L0", t0, "home_unreachable", detail=detail, final_url=base)
     html = r.get("_html") or ""
+    cond = home_condition(html, r.get("titolo") or "")
+    if cond:
+        # pagina segnaposto o vuota: la home dell'ente non si raggiunge all'indirizzo dichiarato (0.2)
+        ev = save_evidence(ctx.run, ctx.e["entity_id"], "L0", html, None)
+        return _attempt(ctx, "L0", t0, "home_unreachable", detail=detail | {"home_access": cond, "http_access": acc},
+                        final_url=base, **ev)
     p = locate.analizza(html)
     b = urljoin(base, p.base) if p.base else base
     links = [{"href": l["href"], "abs": urljoin(b, l["href"]) if l["href"] else "", "text": l["testo"],
               "attr": l["attr"], "img_src": l["attr_img_src"], "has_img": bool(l["attr_img_src"]), "visible": True}
              for l in p.link]
-    ranked = [t for t in rank_links(links) if (t[2]["abs"] or "").startswith("http")]
+    ranked, seen = [], set()
+    for t in rank_links(links):  # un candidato per indirizzo: lo stesso link nel menu e nel piè di pagina si prova una volta
+        u = t[2]["abs"] or ""
+        if u.startswith("http") and locate.norm_url(u) not in seen:
+            seen.add(locate.norm_url(u))
+            ranked.append(t)
     tried = []
     for pts, reason, l in ranked[:3]:
-        rr, v = _validate_static(l["abs"], ctx.pacer, base)
+        if _host(l["abs"]) in ctx.blocked_hosts:
+            # stesso client, stesso host, pochi secondi dopo un rifiuto del WAF: non si riprova (meno carico sugli
+            # host delle piattaforme condivise, 0.2); si riprova col browser ai livelli successivi
+            tried.append({"url": l["abs"], "reason": reason, "score": pts, "valid": False, "subsections": None,
+                          "access": "skipped_host_refused"})
+            continue
+        rr, v = _validate_static(l["abs"], ctx.pacer, base, verify=not ctx.tls_bypass, entity=ctx.e,
+                                 home_orig=ctx.home_url)
+        ctx.static_tried[locate.norm_url(l["abs"])] = v.get("access", "")
+        if v.get("access") in ("waf_blocked", "captcha", "rate_limited"):
+            ctx.blocked_hosts.add(_host(l["abs"]))
         tried.append({"url": l["abs"], "reason": reason, "score": pts, "valid": v["valid"],
-                      "subsections": v.get("n_subsections"), "access": v.get("access", "")})
+                      "subsections": v.get("n_subsections"), "access": v.get("access", ""),
+                      **({"owner": "missing"} if v.get("reasons") and not v.get("owner") else {}),
+                      **({"iframe_src": v["iframe_src"]} if v.get("iframe_src") else {})})
         if v["valid"]:
             ev = save_evidence(ctx.run, ctx.e["entity_id"], "L0", rr.get("_html") or "", None)
             return _attempt(ctx, "L0", t0, "found", at_url=rr.get("finale") or l["abs"],
@@ -690,7 +934,8 @@ def level0(ctx: Ctx) -> dict:
                                         {"action": "follow", "href": l["abs"], "text": l["text"][:120],
                                          "reason": reason}] +
                                        ([{"action": "follow", "href": rr.get("finale") or "", "hop_from": v["hop_from"]}]
-                                        if v.get("hop_from") else []),
+                                        if v.get("hop_from") else []) +
+                                       ([{"action": "read_iframe", "src": v["iframe_src"]}] if v.get("iframe_src") else []),
                             selector=f"a[href='{l['href']}']", detail=detail | {"candidates": tried,
                                                                                 "validation": v}, **ev)
     return _attempt(ctx, "L0", t0, "candidate_rejected" if tried else "not_found",
@@ -709,9 +954,17 @@ def level1(ctx: Ctx) -> dict:
     def check(url: str, kind: str, home_reachable: bool) -> dict | None:
         if any(locate.norm_url(url) == locate.norm_url(t["url"]) for t in tried):
             return None
-        rr, v = _validate_static(url, ctx.pacer, base)
+        prev = ctx.static_tried.get(locate.norm_url(url))
+        if prev is not None or _host(url) in ctx.blocked_hosts:
+            # già scaricato con lo stesso client in L0 (stesso esito), o host che ha appena respinto curl (0.2)
+            tried.append({"url": url, "kind": kind, "valid": False, "subsections": None,
+                          "access": "already_tried_L0" if prev is not None else "skipped_host_refused"})
+            return None
+        rr, v = _validate_static(url, ctx.pacer, base, verify=not ctx.tls_bypass, entity=ctx.e,
+                                 home_orig=ctx.home_url)
         tried.append({"url": url, "kind": kind, "valid": v["valid"], "subsections": v.get("n_subsections"),
-                      "access": v.get("access", "")})
+                      "access": v.get("access", ""),
+                      **({"owner": "missing"} if v.get("reasons") and not v.get("owner") else {})})
         if not v["valid"]:
             return None
         final = rr.get("finale") or url
@@ -789,13 +1042,13 @@ def ensure_display() -> str:
 class Browser:
     """Un browser pulito per un tentativo (profilo temporaneo: nuovo contesto ogni volta, nessun dato condiviso)."""
 
-    def __init__(self, pw, level: str, rng: random.Random):
+    def __init__(self, pw, level: str, rng: random.Random, ignore_https: bool = False):
         self.level, self.rng = level, rng
         self.human = level in ("L4", "L5")
         proxy = {"server": SOCKS} if level == "L5" else None
         if level in ("L2", "L3"):
             self.br = pw.chromium.launch(headless=True, proxy=proxy) if proxy else pw.chromium.launch(headless=True)
-            self.ctx = self.br.new_context(locale="it-IT", ignore_https_errors=False,
+            self.ctx = self.br.new_context(locale="it-IT", ignore_https_errors=ignore_https,
                                            viewport={"width": 1366, "height": 768})
             self.client = f"playwright-chromium/{self.br.version} headless"
         else:
@@ -807,7 +1060,7 @@ class Browser:
             kw = {"proxy": proxy} if proxy else {}
             self.br = pw.chromium.launch(channel="chrome", headless=False, args=args, env=env,
                                          ignore_default_args=["--enable-automation"], **kw)
-            self.ctx = self.br.new_context(locale="it-IT", timezone_id="Europe/Rome",
+            self.ctx = self.br.new_context(locale="it-IT", timezone_id="Europe/Rome", ignore_https_errors=ignore_https,
                                            viewport={"width": 1366, "height": 768}, screen={"width": 1366, "height": 768},
                                            extra_http_headers={"Accept-Language": "it-IT,it;q=0.9,en;q=0.8"})
             from playwright_stealth import Stealth
@@ -977,8 +1230,19 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
         try:
             resp = b.goto(ctx.home_url, ctx.pacer)
         except Exception as exc:  # noqa: BLE001
-            return _attempt(ctx, level, t0, "home_unreachable",
-                            detail=detail | {"error": f"{type(exc).__name__}: {exc}"[:300]})
+            if "ERR_CERT" not in str(exc):
+                return _attempt(ctx, level, t0, "home_unreachable",
+                                detail=detail | {"error": f"{type(exc).__name__}: {exc}"[:300]})
+            # certificato non valido: l'utente vede un avviso e può proseguire; si legge oltre il certificato e lo si
+            # registra (stessa regola della home con TLS non valido, METODO 1.2.1)
+            detail["tls_bypass"] = str(exc).split("net::", 1)[-1].split(" ", 1)[0][:60]
+            b.close()
+            try:
+                b = Browser(pw, level, rng, ignore_https=True)
+                resp = b.goto(ctx.home_url, ctx.pacer)
+            except Exception as exc2:  # noqa: BLE001
+                return _attempt(ctx, level, t0, "home_unreachable",
+                                detail=detail | {"error": f"{type(exc2).__name__}: {exc2}"[:300]})
         home_final = b.page.url
         status = resp.status if resp else None
         detail |= {"home_status": status, "home_final": home_final, "home_title": (b.page.title() or "")[:160]}
@@ -992,7 +1256,12 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
                             **ev)
         home_html = b.safe_content()
         detail["home_dom_sha256"] = hashlib.sha256(home_html.encode("utf-8", "replace")).hexdigest()
-        detail["trasparen_occurrences"] = len(re.findall(r"trasparen", home_html, re.I))
+        detail["trasparen_occurrences"] = len(re.findall(r"trasparen|transparen", home_html, re.I))
+        cond = home_condition(home_html, b.page.title() or "")
+        if cond:  # pagina segnaposto o vuota anche dopo JavaScript (0.2)
+            ev = save_evidence(ctx.run, ctx.e["entity_id"], level, home_html, b.page.screenshot())
+            return _attempt(ctx, level, t0, "home_unreachable", detail=detail | {"home_access": cond},
+                            final_url=home_final, **ev)
         visible_before: set[str] = set()
         if interact:
             pre = b.extract(cross_origin=True, js_clickables=True, known=ctx.known_urls)
@@ -1006,7 +1275,14 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
         links = b.extract(cross_origin=interact, js_clickables=interact, known=ctx.known_urls)
         for l in links:
             l["visible_before"] = (l["text"] + "|" + l["abs"]) in visible_before if interact else True
-        ranked = rank_links(links)
+        ranked, seen = [], set()
+        for t in rank_links(links):  # lo stesso indirizzo (menu, piè di pagina, banner) si prova una volta (0.2)
+            u = (t[2].get("abs") or "").split("#")[0]
+            key = locate.norm_url(u) if u.startswith("http") and not t[2].get("js_only") and \
+                u != home_final.split("#")[0] else f"js:{t[2]['idx']}"
+            if key not in seen:
+                seen.add(key)
+                ranked.append(t)
         detail["links_seen"] = len(links)
         tried = []
         for pts, reason, l in ranked[:4]:
@@ -1020,7 +1296,9 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
             tried.append({"text": l["text"][:80], "href": l["abs"][:300], "reason": reason, "score": pts,
                           "valid": res["valid"], "landing": res.get("url", "")[:300],
                           "subsections": res.get("n_subsections"), "how": res.get("how", ""),
-                          "error": res.get("error", "")})
+                          "error": res.get("error", ""),
+                          **({"owner": "missing"} if (res.get("validation") or {}).get("reasons")
+                             and not (res.get("validation") or {}).get("owner") else {})})
             if res["valid"]:
                 kind = classify_link(l, reason, l.get("frame_cross_origin", False), interact)
                 if l.get("in_footer") and kind == "text":
@@ -1047,7 +1325,11 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
         except Exception:  # noqa: BLE001
             png = None
         ev = save_evidence(ctx.run, ctx.e["entity_id"], level, home_html, png)
-        return _attempt(ctx, level, t0, "candidate_rejected" if tried else "not_found", final_url=home_final,
+        # la home ha risposto con un errore (WAF, 403…) e una pagina breve: non si è aperta davvero. Una home completa
+        # servita con un codice d'errore (pilota: un 401 con tutto il sito) si è aperta (0.2)
+        error_page = (status or 0) >= 400 and len(page_text(home_html)) < 2500
+        outcome = "home_unreachable" if error_page else ("candidate_rejected" if tried else "not_found")
+        return _attempt(ctx, level, t0, outcome, final_url=home_final,
                         click_path=steps, detail=detail | {"candidates": tried, "challenge": ck}, **ev)
     except Exception as exc:  # noqa: BLE001
         return _attempt(ctx, level, t0, "error", detail=detail | {"error": f"{type(exc).__name__}: {exc}"[:300]})
@@ -1110,7 +1392,20 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
         except Exception:  # noqa: BLE001
             target.wait_for_timeout(1000)
     url = target.url
-    v = validate_landing(html, url, home_final)
+    v = validate_landing(html, url, home_final, ctx.e, ctx.home_url)
+    if not v["valid"] and not v["is_home"]:
+        # sezione incorporata in un iframe di una piattaforma esterna: vale il contenuto dell'iframe (0.2)
+        for fr in target.frames[1:]:
+            if not (re.search(r"trasparen|transparen", fr.url or "", re.I) or RX_PLATFORM_HOST.search(_host(fr.url))):
+                continue
+            try:
+                fh = fr.content()
+            except Exception:  # noqa: BLE001
+                continue
+            vf = validate_landing(fh, fr.url, home_final, ctx.e, ctx.home_url)
+            if vf["valid"]:
+                html, v, how = fh, vf | {"iframe_src": fr.url[:500]}, how + "+iframe"
+                break
     if not v["valid"] and v["heading"]:
         # pagina intermedia: un secondo salto verso il link AT più forte della pagina (piattaforme esterne)
         try:
@@ -1128,7 +1423,7 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
                 h2 = target.content()
             except Exception:  # noqa: BLE001
                 continue
-            v2 = validate_landing(h2, target.url, home_final)
+            v2 = validate_landing(h2, target.url, home_final, ctx.e, ctx.home_url)
             if v2["valid"]:
                 html, v, how = h2, v2 | {"hop_from": url}, how + "+hop"
                 url = target.url
@@ -1180,28 +1475,31 @@ def funnel(ctx: Ctx, levels: list[str], pw_get) -> list[dict]:
         if a["outcome"] == "found":
             return out
         ctx.store.recipe_failed(e["entity_id"], ctx.hint["at_url"])
-    dns_dead = False
+    dead = ""  # dopo L0: dominio che non risolve o pagina segnaposto, uguali a ogni livello dal datacenter
     for lv in levels:
         if any(x["level"] == lv for x in out):
             continue
-        if dns_dead and lv in ("L1", "L2", "L3", "L4"):
-            out.append(_attempt(ctx, lv, time.monotonic(), "skipped", detail={"reason": "dns_error"}))
+        if dead and lv in ("L1", "L2", "L3", "L4"):
+            out.append(_attempt(ctx, lv, time.monotonic(), "skipped", detail={"reason": dead}))
             continue
         a = run_level(ctx, lv, pw_get)
         out.append(a)
-        if lv == "L0" and (a.get("detail") or {}).get("home_access") == "dns_error":
-            dns_dead = True
+        if lv == "L0" and (a.get("detail") or {}).get("home_access") in ("dns_error", "placeholder_page"):
+            dead = a["detail"]["home_access"]
         if a["outcome"] == "found":
             break
     return out
 
 
 def finish_entity(ctx: Ctx, levels: list[str], residential_planned: bool) -> dict:
-    o = entity_outcome(ctx.store.attempts_of(ctx.run, ctx.e["entity_id"]))
-    pending = (residential_planned and "L5" not in o["levels_tried"]
-               and o["outcome"] in ("not_found_from_home", "home_unreachable", "captcha_challenge", "found_not_linked"))
+    atts = ctx.store.attempts_of(ctx.run, ctx.e["entity_id"])
+    o = entity_outcome(atts)
+    reason = l5_reason(o, atts) if residential_planned and "L5" not in o["levels_tried"] else ""
+    pending = bool(reason)
     if pending:
-        ctx.store.enqueue(ctx.run, ctx.e["entity_id"], "L5", o["outcome"])
+        ctx.store.enqueue(ctx.run, ctx.e["entity_id"], "L5", reason)
+    elif residential_planned:
+        ctx.store.dequeue(ctx.run, ctx.e["entity_id"], "L5")  # risolto da un passaggio successivo dal datacenter
     ctx.store.status(ctx.run, ctx.e["entity_id"], o, pending)
     return o
 
@@ -1224,8 +1522,11 @@ def _run_entities(run: str, ents: list[dict], levels: list[str], parallel: int, 
     store, pacer = Store(), Pacer()
     tl = threading.local()
     groups: dict[str, list] = defaultdict(list)
+    hosts = sorted({_host(e.get("home_url") or "") for e in ents})
+    with ThreadPoolExecutor(32) as ex:  # DNS in parallelo: 20.000 host uno alla volta richiedono ore
+        keys = dict(zip(hosts, ex.map(pacer.key_for, hosts)))
     for e in ents:
-        groups[pacer.key_for(_host(e.get("home_url") or ""))].append(e)
+        groups[keys[_host(e.get("home_url") or "")]].append(e)
     print(f"{now_utc()} discovery run={run} levels={','.join(levels)} egress={egress} entities={len(ents)} "
           f"ip_groups={len(groups)} parallel={parallel}", flush=True)
     done = [0]
@@ -1274,9 +1575,12 @@ def cmd_run(a):
         return 2
     ents = _load_entities(a.run, a.entities)
     c = db()
-    done = {x for (x,) in c.execute("SELECT entity_id FROM entity_status WHERE run = ?", (a.run,))}
+    status = dict(c.execute("SELECT entity_id, outcome FROM entity_status WHERE run = ?", (a.run,)).fetchall())
     c.close()
-    todo = [e for e in ents if e["entity_id"] not in done or a.redo]
+    redo = set(a.redo_outcomes.split(",")) if a.redo_outcomes else set()
+    only = set(a.only.split(",")) if getattr(a, "only", "") else set()
+    todo = ([e for e in ents if e["entity_id"] in only] if only else
+            [e for e in ents if e["entity_id"] not in status or a.redo or status[e["entity_id"]] in redo])
     if a.limit:
         todo = todo[:a.limit]
     _run_entities(a.run, todo, levels, a.parallel, EGRESS_DATACENTER, replay=a.replay)
@@ -1294,6 +1598,23 @@ def tunnel_ok() -> tuple[bool, str]:
     return False, ""
 
 
+# altri lavori del progetto che usano il tunnel di casa, con le connessioni che tengono (jobs_watchdog.sh): il totale
+# del progetto non supera mai 3 (/opt/residenziale/LEGGIMI.md)
+TUNNEL_MAX = 3
+TUNNEL_JOBS = (("countercheck.py run", 3), ("map cross-pvl-residential", 1), ("confirm_sites.py --retry-errors", 1),
+               ("confirm_sites.py --recheck-home-errors", 1), ("validate_control.py --recheck-home-errors", 1))
+
+
+def tunnel_connections_in_use() -> int:
+    """Connessioni del tunnel tenute dagli altri lavori via casa ora attivi (processi dell'utente corrente)."""
+    used = 0
+    for pattern, conns in TUNNEL_JOBS:
+        r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", f"python.*{pattern}"], capture_output=True)
+        if r.returncode == 0:
+            used += conns
+    return used
+
+
 def cmd_residential(a):
     """L5 sulla coda dell'imbuto: solo nella finestra notturna, tunnel provato prima e durante, max 3 in parallelo."""
     if not in_night_window() and not a.smoke:
@@ -1306,20 +1627,40 @@ def cmd_residential(a):
         return 3
     print(f"{now_utc()} tunnel ok, uscita {ip}", flush=True)
     c = db()
-    q = [eid for (eid,) in c.execute("SELECT entity_id FROM queue WHERE run = ? AND level = 'L5' AND done IS NULL"
-                                      " ORDER BY queued", (a.run,))]
-    ents = {e["entity_id"]: e for e in _load_entities(a.run, None)}
-    todo = [ents[x] for x in q if x in ents][: (2 if a.smoke else (a.limit or None))]
-    parallel = min(a.parallel, 3)
+    runs = ([r for (r,) in c.execute("SELECT DISTINCT run FROM queue WHERE level = 'L5' AND done IS NULL")]
+            if a.run == "all" else a.run.split(","))
+    q = []
+    for run in runs:
+        ents = {e["entity_id"]: e for e in _load_entities(run, None)}
+        for eid, reason in c.execute(f"SELECT entity_id, reason FROM queue WHERE run = ? AND level = 'L5' AND done IS NULL"
+                                     f" ORDER BY {L5_PRIORITY}, queued", (run,)):
+            if eid in ents and not any((reason or "").endswith(":" + x) for x in L5_EXCLUDED_ACCESS):
+                q.append((run, ents[eid], reason))
+    c.close()
+    # prima i blocchi del datacenter (WAF, CAPTCHA, timeout), poi i link AT bloccati, ultimi i domini che non risolvono
+    q.sort(key=lambda t: (2 if (t[2] or "").endswith("dns_error") else 1 if (t[2] or "").startswith("candidate_blocked")
+                          else 0))
+    todo = q[: (2 if a.smoke else (a.limit or None))]
+    used = tunnel_connections_in_use()
+    parallel = min(a.parallel, TUNNEL_MAX - used)  # mai più di 3 connessioni nel tunnel, contando gli altri lavori
+    if parallel < 1:
+        print(f"{now_utc()} tunnel già occupato da altri lavori via casa ({used} connessioni): niente L5", flush=True)
+        return 3
+    print(f"{now_utc()} L5 runs={','.join(runs)} in coda={len(q)} da fare={len(todo)} parallel={parallel} "
+          f"(altri lavori nel tunnel: {used})", flush=True)
     store, pacer = Store(), Pacer()
     tl = threading.local()
-    lk = threading.Lock()
     stop = threading.Event()
 
     def work(chunk):
         get = _pw_factory(tl)
-        for e in chunk:
+        for run, e, reason in chunk:
             if stop.is_set() or (not a.smoke and not in_night_window()):
+                stop.set()
+                break
+            if tunnel_connections_in_use() + parallel > TUNNEL_MAX:
+                print(f"{now_utc()} è partito un altro lavoro via casa: L5 si ferma (max {TUNNEL_MAX} connessioni)",
+                      flush=True)
                 stop.set()
                 break
             ok, _ = tunnel_ok()
@@ -1327,14 +1668,20 @@ def cmd_residential(a):
                 print(f"{now_utc()} tunnel perso: stop", flush=True)
                 stop.set()
                 break
-            ctx = Ctx(a.run, e, pacer, store, EGRESS_RESIDENTIAL)
-            run_level(ctx, "L5", get)
+            ctx = Ctx(run, e, pacer, store, EGRESS_RESIDENTIAL)
+            att = run_level(ctx, "L5", get)
+            if att["outcome"] in ("home_unreachable", "error") and not tunnel_ok()[0]:
+                # il tunnel è caduto durante il tentativo: non è un KO da casa; l'ente resta in coda (fail closed)
+                store.tunnel_lost(run, e["entity_id"], att["ts"])
+                print(f"{now_utc()} tunnel perso durante {e['entity_id']}: stop", flush=True)
+                stop.set()
+                break
             o = finish_entity(ctx, list(LEVELS), residential_planned=False)
-            with lk:
+            with store.lk:
                 store.c.execute("UPDATE queue SET done = ? WHERE run = ? AND entity_id = ? AND level = 'L5'",
-                                (now_utc(), a.run, e["entity_id"]))
+                                (now_utc(), run, e["entity_id"]))
                 store.c.commit()
-            print(f"{now_utc()} L5 {e['entity_id']} {o['outcome']}", flush=True)
+            print(f"{now_utc()} L5 {run} {e['entity_id']} {reason} -> {o['outcome']} {o.get('level', '')}", flush=True)
         if getattr(tl, "pw", None):
             tl.pw.stop()
         tl.__dict__.pop("pw", None)  # il thread del pool serve altri gruppi: Playwright si riapre
@@ -1342,6 +1689,24 @@ def cmd_residential(a):
     chunks = [todo[i::parallel] for i in range(parallel)]
     with ThreadPoolExecutor(parallel) as ex:
         list(ex.map(work, chunks))
+    return 0
+
+
+def cmd_recompute(a):
+    """Ricalcola esito per ente e coda L5 dai tentativi già registrati, senza rete (dopo una correzione della regola
+    d'esito). Non tocca le righe della coda già fatte."""
+    store = Store()
+    ents = _load_entities(a.run, None)
+    before = dict(store.c.execute("SELECT entity_id, outcome FROM entity_status WHERE run = ?", (a.run,)).fetchall())
+    changed = Counter()
+    for e in ents:
+        if e["entity_id"] not in before:
+            continue
+        ctx = Ctx(a.run, e, Pacer(), store)
+        o = finish_entity(ctx, list(LEVELS[:5]), residential_planned=True)
+        if o["outcome"] != before[e["entity_id"]]:
+            changed[f"{before[e['entity_id']]} -> {o['outcome']}"] += 1
+    print(f"{now_utc()} recompute run={a.run}: {sum(changed.values())} esiti cambiati {dict(changed)}", flush=True)
     return 0
 
 
@@ -1353,9 +1718,9 @@ def cmd_replay(a):
 
 # --- campione del pilota -------------------------------------------------------------------------
 
-def cmd_sample(a):
-    """Campione stratificato per categoria: enti senza sezione AT misurata (non misurati o senza sezione viva) e
-    controlli con sezione AT viva nota. Home dal perimetro IPA riconciliato (o dal sito sostitutivo .gov.it)."""
+def monitor_entities() -> list[tuple[dict, dict]]:
+    """(record per l'imbuto, entità del Monitor) per ogni ente di build/real/run.json. Home dal perimetro IPA
+    riconciliato, o dal sito che sostituisce un dominio .gov.it scaduto; '' se l'ente non ha sito."""
     import csv
     run = json.loads((ROOT / "build" / "real" / "run.json").read_text(encoding="utf-8"))
     per = {}
@@ -1367,20 +1732,46 @@ def cmd_sample(a):
     if lp.exists():
         with open(lp, encoding="utf-8") as f:
             legacy = {r["cf"]: r for r in csv.DictReader(f)}
-    rng = random.Random(a.seed)
-    todo, ctrl = defaultdict(list), defaultdict(list)
+    out = []
     for x in run["entities"]:
         cf = x["entity_id"]
         old = legacy.get(cf)
         site = ((old or {}).get("successor") if old and old.get("status") == "replaced" else
-                ("" if old else (per.get(cf) or {}).get("ipa_site", "")))
-        if not site:
-            continue
-        if "://" not in site:
+                ("" if old else (per.get(cf) or {}).get("ipa_site", ""))) or ""
+        if site and "://" not in site:
             site = "https://" + site
         rec = {"entity_id": cf, "name": x["name"], "home_url": site, "l190_url": "", "category": x["category"],
                "at_status": x["at"]["status"], "known_at": [r["url"] for r in x["at"]["resources"]
                                                             if r.get("status") and not r.get("rule")][:3]}
+        out.append((rec, x))
+    return out
+
+
+def cmd_targets(a):
+    """Enti del run completo (richiesta del 1/12 sera): gli AT «non misurati» del Monitor e quelli la cui sezione non
+    è stata trovata dalla home (misurata solo da link PVL, ANAC o rimandi). Strati: `not_measured`, `no_home_link`.
+    Anche gli enti senza sito entrano, con esito `no_home_url`."""
+    out = []
+    for rec, x in monitor_entities():
+        vias = {r.get("discovered_via") for r in x["at"]["resources"] if r.get("kind") == "at_section"}
+        if x["at"]["status"] == "at_not_measured":
+            out.append(rec | {"stratum": "not_measured"})
+        elif "home_link" not in vias:
+            out.append(rec | {"stratum": "no_home_link"})
+    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"{a.out}: {len(out)} enti ({dict(Counter(e['stratum'] for e in out))}; senza sito "
+          f"{sum(1 for e in out if not e['home_url'])})")
+    return 0
+
+
+def cmd_sample(a):
+    """Campione stratificato per categoria: enti senza sezione AT misurata (non misurati o senza sezione viva) e
+    controlli con sezione AT viva nota. Home dal perimetro IPA riconciliato (o dal sito sostitutivo .gov.it)."""
+    rng = random.Random(a.seed)
+    todo, ctrl = defaultdict(list), defaultdict(list)
+    for rec, x in monitor_entities():
+        if not rec["home_url"]:
+            continue
         (todo if x["at"]["status"] == "at_not_measured" else ctrl)[x["category"]].append(rec)
     out = _stratified(todo, a.n, rng, "not_found") + _stratified(ctrl, a.controls, rng, "control")
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
@@ -1429,10 +1820,15 @@ def cmd_export(a):
         mv = c.execute("SELECT method_version, egress, ts, screenshot_sha256, dom_sha256 FROM attempts WHERE run = ?"
                        " AND entity_id = ? AND level = ? AND at_url = ? AND outcome IN ('found','found_not_linked')"
                        " ORDER BY ts LIMIT 1", (a.run, eid, lv, at_url)).fetchone() if at_url else None
+        l0 = c.execute("SELECT detail FROM attempts WHERE run = ? AND entity_id = ? AND level = 'L0' ORDER BY ts DESC"
+                       " LIMIT 1", (a.run, eid)).fetchone()
+        l5 = c.execute("SELECT reason FROM queue WHERE run = ? AND entity_id = ? AND level = 'L5'", (a.run, eid)).fetchone()
         rec = {"entity_id": eid, "run": a.run, "outcome": outc, "level": lv, "at_url": at_url, "link_kind": kind,
                "levels_tried": [x for x in (tried or "").split(",") if x], "l5_pending": bool(pend),
                "method_version": (mv or [""])[0], "egress": (mv or ["", ""])[1], "found_on": (mv or ["", "", ""])[2],
-               "evidence_sha256": (mv or ["", "", "", "", ""])[4], "updated": upd, "stratum": e.get("stratum", "")}
+               "evidence_sha256": (mv or ["", "", "", "", ""])[4], "updated": upd, "stratum": e.get("stratum", ""),
+               "home_access": json.loads((l0 or ["{}"])[0] or "{}").get("home_access", ""),
+               "l5_reason": (l5 or [""])[0] or ""}
         outcomes.append(rec)
         if at_url and outc in ("found_from_home", "found_not_linked"):
             measure.append({"entity_id": eid, "name": e.get("name", ""), "home_url": e.get("home_url", ""),
@@ -1441,7 +1837,9 @@ def cmd_export(a):
                                                             "discovery": {k: rec[k] for k in (
                                                                 "level", "method_version", "link_kind", "egress",
                                                                 "found_on", "outcome")} | {"run": a.run}}]})
-    out_dir = WORK
+    # lavoro/at-discovery/ è la cartella che tools/make_real_data.py legge per il Monitor; --out-dir per una revisione
+    out_dir = Path(a.out_dir) if getattr(a, "out_dir", "") else WORK
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{a.run}-measure-entities.json").write_text(json.dumps(measure, ensure_ascii=False, indent=0),
                                                             encoding="utf-8")
     with open(out_dir / f"{a.run}-outcomes.jsonl", "w", encoding="utf-8") as f:
@@ -1475,6 +1873,14 @@ def summary(run: str) -> dict:
                          "seconds_mean": round(sum(secs) / len(secs), 1), "seconds_median": secs[len(secs) // 2],
                          "seconds_p90": secs[int(len(secs) * 0.9)]}
     out["per_level"] = per_level
+    out["l5_queue"] = dict(c.execute("SELECT COALESCE(reason, ''), COUNT(*) FROM queue WHERE run = ? AND level = 'L5'"
+                                     " AND done IS NULL GROUP BY 1", (run,)).fetchall())
+    ha = Counter()
+    for (eid,) in c.execute("SELECT entity_id FROM entity_status WHERE run = ? AND outcome = 'home_unreachable'", (run,)):
+        d = c.execute("SELECT detail FROM attempts WHERE run = ? AND entity_id = ? AND level = 'L0' ORDER BY ts DESC"
+                      " LIMIT 1", (run, eid)).fetchone()
+        ha[json.loads((d or ["{}"])[0] or "{}").get("home_access", "")] += 1
+    out["home_unreachable_by_access"] = dict(ha)
     c.close()
     return out
 
@@ -1495,6 +1901,9 @@ def main(argv=None) -> int:
     s.add_argument("--controls", type=int, default=30)
     s.add_argument("--seed", type=int, default=20261201)
     s.set_defaults(f=cmd_sample)
+    s = sub.add_parser("targets", help="enti del run completo: AT non misurati e sezioni non trovate dalla home")
+    s.add_argument("--out", required=True)
+    s.set_defaults(f=cmd_targets)
     s = sub.add_parser("run")
     s.add_argument("--run", required=True)
     s.add_argument("--entities")
@@ -1502,10 +1911,12 @@ def main(argv=None) -> int:
     s.add_argument("--parallel", type=int, default=6)
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--redo", action="store_true")
+    s.add_argument("--redo-outcomes", default="", help="rifà gli enti con questi esiti (es. home_unreachable,captcha_challenge)")
     s.add_argument("--replay", action="store_true", help="rigioca prima la ricetta registrata dell'ente")
+    s.add_argument("--only", default="", help="rifà solo questi enti (codici fiscali separati da virgola)")
     s.set_defaults(f=cmd_run)
     s = sub.add_parser("residential")
-    s.add_argument("--run", required=True)
+    s.add_argument("--run", required=True, help="run, più run separati da virgola, oppure «all»")
     s.add_argument("--parallel", type=int, default=3)
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--smoke", action="store_true", help="2 enti fuori finestra, solo per provare il tunnel")
@@ -1517,9 +1928,12 @@ def main(argv=None) -> int:
     s.add_argument("--parallel", type=int, default=6)
     s.add_argument("--limit", type=int, default=0)
     s.set_defaults(f=cmd_replay)
-    for name, f in (("export", cmd_export), ("report", cmd_report)):
+    for name, f in (("export", cmd_export), ("report", cmd_report), ("recompute", cmd_recompute)):
         s = sub.add_parser(name)
         s.add_argument("--run", required=True)
+        if name == "export":
+            s.add_argument("--out-dir", default="", help="cartella di uscita (predefinita lavoro/at-discovery, letta dal"
+                                                         " Monitor)")
         s.set_defaults(f=f)
     a = ap.parse_args(argv)
     return a.f(a) or 0

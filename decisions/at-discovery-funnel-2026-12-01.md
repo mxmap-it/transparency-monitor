@@ -14,7 +14,7 @@ conclusione poggia su uno scraper statico (curl più lettura dei link). Non bast
   economica e si sale di livello solo se fallisce.
 
 L'imbuto fa parte del metodo scientifico e del software: METODO «at-discovery-0.1», codice
-`visibilita_pa/products/at/discovery.py`, documentazione `docs/AT-DISCOVERY-FUNNEL.md`.
+`visibilita_pa/products/at/discovery.py`, documentazione e pilota nella sezione «at-discovery» di METODO.md.
 
 ## I livelli
 
@@ -46,6 +46,36 @@ L'imbuto fa parte del metodo scientifico e del software: METODO «at-discovery-0
    Windows renderebbe il profilo incoerente: i caratteri e la pila TLS resterebbero quelli di Linux.
 5. **L5 in coda solo per gli irrisolti.** Vanno in coda gli enti con esito `not_found_from_home`, `home_unreachable`,
    `captcha_challenge` e `found_not_linked`. Gli enti già trovati dal datacenter non vanno sulla linea di casa.
+   *Ristretta nella 0.2, vedi il punto 12.*
+
+### Revisione 0.2 dopo il pilota (1/12 sera), scelte dell'agente da confermare
+
+La verifica a mano del pilota ha trovato difetti dell'imbuto, non degli enti. METODO «at-discovery-0.2» li corregge:
+
+6. **Tedesco.** In Alto Adige il link può essere solo «Transparente Verwaltung» e la sezione in tedesco
+   (piattaforma GVCC). L'imbuto riconosce il link e le sotto-sezioni nella forma tedesca della Provincia di Bolzano.
+   `locate.link_score` resta solo italiano, perché lo usano anche at-map e measure.
+7. **Sezione in un iframe.** Se la pagina d'arrivo incorpora la sezione da una piattaforma esterna, vale il
+   contenuto dell'iframe; la sezione resta la pagina che lo contiene (`iframe_src` nella validazione).
+8. **Titolare della pagina.** Una pagina d'arrivo su un altro sito, che non sia una piattaforma AT nota, vale solo
+   se porta il codice fiscale dell'ente o una parola distintiva del suo nome (testo o host). Caso del pilota: la
+   home di una federazione sportiva rimanda alla sezione AT del CONI.
+9. **Piano anticorruzione.** «…prevenzione della corruzione e della trasparenza» nel titolo non fa di una pagina
+   l'indice della sezione.
+10. **Home che non è la home dell'ente.** Una pagina predefinita del server, un dominio in vendita o parcheggiato
+    (`placeholder_page`) e una pagina senza testo, link né script (`empty_page`, es. «Errore connessione all'ente»)
+    danno `home_unreachable` con quel `home_access`, non «AT non raggiungibile dalla home». Con `placeholder_page`
+    i livelli L1-L4 si saltano, come con il DNS morto.
+11. **Muri CAPTCHA dichiarati.** BitNinja («Visitor anti-robot validation… risolvere il CAPTCHA») è
+    `captcha_challenge` anche se la pagina è lunga; una home completa servita con un codice d'errore (un 401) conta
+    come aperta.
+12. **Coda L5 ristretta** (indicazione di Fabio del 1/12 sera, «solo per gli enti con home irraggiungibile o bloccata
+    dal datacenter»): entrano `home_unreachable` (non `placeholder_page`), `captcha_challenge` e gli enti il cui link
+    AT forte (punteggio ≥ 95) è stato respinto dal datacenter (WAF, timeout, 5xx). Non entrano più gli altri
+    `not_found_from_home` e `found_not_linked`. Prima i blocchi, ultimi i domini che non risolvono.
+13. **Meno richieste agli host condivisi.** Nello stesso ente e allo stesso livello statico, un host che ha appena
+    respinto curl non si riprova, e L1 non riscarica gli URL già provati in L0. Ai livelli col browser lo stesso
+    indirizzo si prova una volta. Sono risparmi di richieste: non cambiano gli esiti.
 
 ## Perché il Chrome «stealth» (L4)
 
@@ -90,6 +120,6 @@ Fabio lo ha autorizzato in modo esplicito, per una ragione precisa.
 ## Da decidere (Fabio)
 
 - Le scelte 1-5 sopra.
-- Il giro completo sugli enti «non trovati», con la stima di tempo del pilota (docs/AT-DISCOVERY-FUNNEL.md).
+- Il giro completo sugli enti «non trovati», con la stima di tempo del pilota (METODO.md, sezione «at-discovery»).
 - Se e quando «AT non raggiungibile dalla home dopo L0-L5» diventa una classe di violazione (artt. 9 e 10
   d.lgs. 33/2013).

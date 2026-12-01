@@ -637,10 +637,12 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   conta a parte e non è mai una violazione.
 - **Non trovato.** `foia_not_found` non è una violazione: nel pilota è spesso un limite del crawler.
 
-## Scoperta della sezione AT dalla home, versione at-discovery-0.1 (1/12/2026, decisione di Fabio)
+## Scoperta della sezione AT dalla home, versione at-discovery-0.2 (1/12/2026, decisione di Fabio; 0.2 dopo il pilota)
 
-Decisione: `decisions/at-discovery-funnel-2026-12-01.md`. Documentazione e pilota: `docs/AT-DISCOVERY-FUNNEL.md`.
-Codice: `visibilita_pa/products/at/discovery.py`.
+Decisione: `decisions/at-discovery-funnel-2026-12-01.md` (scelte 1-13). Pilota, precisione e run completo: in fondo a
+questa sezione. Codice: `visibilita_pa/products/at/discovery.py`; lancio: `scripts/at_discovery_run.sh` (datacenter,
+L0-L4) e `scripts/at_discovery_l5.sh` (residenziale, di notte). Le versioni dei livelli sotto sono quelle della 0.1;
+nella 0.2 ogni livello è `-0.2` per le correzioni elencate in «Revisione 0.2».
 
 - **Regola.** Un ente è «AT non raggiungibile dalla home» solo dopo che **tutti** i livelli dell'imbuto sono falliti.
   Ogni tentativo è registrato in `lavoro/at-discovery/discovery.sqlite` (tabella `attempts`): livello, versione del
@@ -688,9 +690,98 @@ Codice: `visibilita_pa/products/at/discovery.py`.
   richiedono un codice cliente (trasparenza-pa.net, Gazzetta amministrativa) si riconoscono solo se la home li
   contiene, non si indovinano.
 
+### Revisione 0.2 (1/12 sera, dopo la verifica a mano del pilota)
+
+Ogni punto corregge un difetto trovato nel pilota (scelte 6-13 della decisione, da confermare da Fabio).
+
+- **Tedesco.** Link «Transparente Verwaltung»/«Transparenz» e sotto-sezioni nella forma tedesca della Provincia di
+  Bolzano (`link_score_de`, `SUBSECTIONS`). `locate.link_score` resta solo italiano: lo usano at-map e measure.
+- **Lettere accentate perse.** curl decodifica in UTF-8 anche le pagine windows-1252: le sotto-sezioni con «à» o
+  dieresi accettano il carattere sostitutivo (prima «Attività e procedimenti» non si riconosceva su quelle pagine).
+- **Sezione in un iframe.** Se la pagina d'arrivo non vale ma incorpora un iframe con «trasparen» nell'indirizzo o
+  di una piattaforma AT nota, si valida l'iframe; la sezione resta la pagina che lo contiene (`iframe_src`,
+  passo `read_iframe` nel percorso). Piattaforme aggiunte: Sogi scuola, GVCC, Asmenet, Robyone, Archimede.
+- **Titolare.** Su un altro sito che non sia una piattaforma AT nota la pagina vale solo con il codice fiscale
+  dell'ente o una parola distintiva del suo nome (≥ 5 lettere, non generica) nel testo o nell'host
+  (`validation.owner`: `same_site`, `platform`, `cf`, `name:<parola>`, `name_not_distinctive`).
+- **Piano anticorruzione.** «…corruzione e della trasparenza», «programma triennale per la trasparenza» nel titolo
+  non contano come intestazione della sezione.
+- **Home che non è la home dell'ente.** Pagina predefinita del server, dominio in vendita o parcheggiato
+  (`home_access = placeholder_page`; L1-L4 saltati come con il DNS morto) e pagina senza testo, link, script né frame
+  (`empty_page`) danno `home_unreachable`, non «non raggiungibile dalla home».
+- **CAPTCHA e codici d'errore.** Un muro che dichiara il CAPTCHA (BitNinja «Visitor anti-robot validation») è
+  `captcha_challenge` anche se la pagina è lunga. Ai livelli col browser una home con codice ≥ 400 conta come non
+  aperta solo se ha meno di 2.500 caratteri di testo: una home completa servita con 401 si è aperta.
+- **Esito dell'ente.** Vale l'ultimo tentativo di ogni livello (la storia resta in `attempts`). L1 non apre la home:
+  il suo «non trovato» non basta per dire che la home si è aperta. `discovery recompute --run R` ricalcola esiti e
+  coda dai tentativi registrati, senza rete.
+- **Coda L5** (`l5_reason`, indicazione di Fabio del 1/12 sera: solo home irraggiungibile o bloccata dal datacenter):
+  `home_unreachable:<accesso>` salvo `placeholder_page` e `login_required`, `captcha_challenge`, e
+  `candidate_blocked:<accesso>` quando un link AT forte della home (punteggio ≥ 95) è respinto dal datacenter (WAF,
+  timeout, 5xx, connessione). Ordine: blocchi prima, link bloccati poi, DNS morti per ultimi.
+- **Tunnel.** L5 conta le connessioni tenute dagli altri lavori via casa del progetto (controprova 3,
+  cross-pvl-residential 1, ripassi indicepa 1) e non supera 3 in tutto; se un altro lavoro parte, L5 si ferma. Un
+  tentativo L5 caduto col tunnel diventa `error` (`tunnel_lost`) e l'ente resta in coda.
+- **Meno richieste agli host condivisi** (nessun esito cambia): un candidato per indirizzo a ogni livello; nello
+  stesso ente un host che ha appena respinto curl non si riprova a L0-L1; L1 non riscarica gli URL già provati in L0.
+
+### Pilota del 1/12 (run `pilot-2026-12-01`, 180 enti: 150 «non misurati» e 30 controlli con sezione nota)
+
+| esito | 0.1 (consegnato) | 0.2 |
+|---|---:|---:|
+| trovata dalla home | 153 (L0 123, L2 12, L4 18) | 154 (L0 124, L2 12, L4 18) |
+| sezione esistente ma non collegata | 2 | 1 |
+| home irraggiungibile | 17 | 16 (di cui 1 segnaposto, 1 vuota) |
+| CAPTCHA | 0 | 2 |
+| AT non raggiungibile dalla home | 8 | 7 |
+
+651 tentativi e 163 ricette dopo la ripresa. Controlli: 27 trovati dalla home (25 in L0, 2 in L2) e 3 home
+irraggiungibili. Mediane per tentativo: L0 6 s, L1 71 s, L2 16 s, L3 39 s, L4 17 s.
+
+**Precisione (verifica a mano, 1/12 sera).**
+- *Trovati solo in L4*: 18 su 18 corretti. Sono tutte scuole su trasparenzascuole.it (14) e web.spaggiari.eu (4),
+  piattaforme che respingono curl e Chromium headless e lasciano passare Chrome stealth. Per tutte la pagina d'arrivo
+  porta il nome dell'ente o il suo codice fiscale (2 screenshot visti). Una sola punta a una sotto-pagina della
+  sezione invece che all'indice.
+- *Trovati dalla home, tutti i livelli*: la prova del titolare, applicata alle 160 pagine valide registrate, trova un
+  solo falso positivo: una federazione sportiva che rimanda a una sotto-sezione AT del CONI. Precisione della 0.1
+  152/153 (99,3 %); nella 0.2 nessun falso positivo noto.
+- *Sezioni non collegate*: 1 falso positivo su 2 (la pagina del PTPCT 2020-2022 di una ASL), corretto nella 0.2.
+- *«AT non raggiungibile dalla home» della 0.1*: 8 casi, 3 corretti. Ipogeo Latina srl non ha link AT; il Collegio
+  dei geometri di Crotone ha un link AT rotto (404); il sito IPA di una cooperativa era la pagina di prova di
+  AlmaLinux e ora è il sito di un'altra scuola, senza link AT. Poi 1 caso limite: l'ATC Perugia 1 ha una pagina
+  «Amministrazione Trasparente» ridotta, con 2 sotto-sezioni. Infine 4 errori dell'imbuto, corretti nella 0.2:
+  - un link in tedesco (APSP di Laces, piattaforma GVCC);
+  - una sezione in un iframe (CPIA di Fermo, piattaforma Sogi);
+  - un dominio segnaposto nell'IPA («nomedominio.com»);
+  - una home «Errore connessione all'ente».
+  Precisione della 0.1 su questa classe: 3/8.
+- *«AT non raggiungibile dalla home» della 0.2*: 7 casi.
+  - 3 corretti, come sopra.
+  - 3 casi limite di struttura, che non sono violazioni senza una decisione: la pagina ridotta dell'ATC; una
+    federazione con il solo menu «Federazione trasparente», senza pagina indice; un confidi con pagine AT parziali.
+  - 1 in attesa di L5: una ASL il cui link AT (`documentale…/L190/`) va in timeout dal datacenter.
+  Precisione stimata: 3/7 certi, 6/7 se i casi di struttura si leggono come «sezione assente».
+- *Home irraggiungibili*: le cause registrate tornano tutte a mano (DNS 5, timeout 4, WAF 1, 5xx 1, connessione 2,
+  credenziali 1, segnaposto 1, vuota 1). Nella 0.1 i 2 muri BitNinja erano «home irraggiungibile» invece di CAPTCHA,
+  e un 401 con la home completa era «irraggiungibile».
+
+**Limite noto.** Una sezione fatta solo di voci di menu, senza pagina indice, o di poche pagine parziali non supera la
+validazione. L'esito resta «non raggiungibile dalla home» e il dettaglio è nei candidati del tentativo. Se diventa
+una classe propria lo decide Fabio.
+
+### Run completo e L5
+
+- **Enti** (`discovery targets`, 23.813): i 13.645 AT «non misurati» del Monitor e i 10.168 enti misurati la cui
+  sezione non viene dalla home (link PVL, ANAC, rimandi). 1.110 non hanno sito (`no_home_url`).
+- **Run** `full-2026-12` dal datacenter, L0-L4, 8 in parallelo, ≥ 5 s per IP, ripartibile su `entity_status`:
+  `scripts/at_discovery_run.sh` (log `lavoro/at-discovery/full-2026-12.log`, marcatore `full-2026-12.finished`).
+- **L5**: `scripts/at_discovery_l5.sh` sulla coda di tutti i run (log `lavoro/at-discovery/l5.log`).
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-discovery-0.2 | 2026-12-01 | imbuto AT dopo la verifica a mano del pilota: link e sotto-sezioni in tedesco, lettere accentate perse, sezione in un iframe, prova del titolare per le pagine su altri siti, PTPCT escluso dall'intestazione, home segnaposto o vuota come `home_unreachable`, muri CAPTCHA dichiarati, home con 401 completa aperta, esito sull'ultimo tentativo per livello e L1 che non apre la home, coda L5 solo per home irraggiungibili o bloccate dal datacenter (max 3 connessioni contando gli altri lavori), meno richieste agli host condivisi; pilota 0.1 → 0.2 e precisione stimata |
 | at-discovery-0.1 | 2026-12-01 | imbuto di scoperta della sezione AT dalla home a livelli L0-L5 (statico, conoscenza, headless, interazione, Chrome stealth, residenziale), tentativi e ricette registrati, validazione della pagina d'arrivo, pilota su 180 enti; sezioni trovate come misure aggiunte con il livello (decisione di Fabio) |
 | foia-pilot-0.1 | 2026-12-01 | misura sperimentale dell'accesso civico (ufficio, recapiti, modulo, potere sostitutivo, registro) su 200 enti; esiti separati obbligo/soft law; isolata dal Monitor (richiesta di Fabio) |
 | tls-aia-0.1 | 2026-12-01 | catena TLS incompleta completata via AIA: `tls_incomplete_chain` raggiungibile con avviso tecnico; sottotipi dei difetti TLS con codice openssl; ridiagnosi per host dei dati di novembre (decisione di Fabio) |

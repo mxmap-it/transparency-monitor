@@ -105,6 +105,12 @@ def test_entity_outcome_and_levels():
     assert o["outcome"] == "captcha_challenge"
     o = d.entity_outcome([a("L0", "home_unreachable"), a("L4", "error")])
     assert o["outcome"] == "home_unreachable"
+    # L1 non apre la home: il suo «non trovato» non basta per «non raggiungibile dalla home» (0.2)
+    o = d.entity_outcome([a("L0", "home_unreachable"), a("L1", "not_found"), a("L2", "home_unreachable")])
+    assert o["outcome"] == "home_unreachable"
+    # vale l'ultimo tentativo di ogni livello
+    o = d.entity_outcome([a("L0", "not_found"), {**a("L0", "home_unreachable"), "ts": "2026-12-01T11:00:00Z"}])
+    assert o["outcome"] == "home_unreachable"
     assert d.parse_levels("L0-L4") == ["L0", "L1", "L2", "L3", "L4"] and d.parse_levels("L3,L0") == ["L0", "L3"]
     rome = ZoneInfo("Europe/Rome")
     assert d.in_night_window(datetime(2026, 12, 2, 3, 0, tzinfo=rome))
@@ -124,6 +130,60 @@ def test_store_recipes(tmp_path):
     s.attempt("r", base | {"level": "L0", "method_version": "m", "outcome": "found", "at_url": "https://x.it/at/",
                            "link_kind": "text"})
     assert s.best_recipe("E")["level"] == "L0"
+
+
+def test_pilot_fixes_0_2():
+    """Difetti del pilota del 1/12 (at-discovery-0.2), casi ridotti all'osso."""
+    # link e sezione in tedesco (Alto Adige, piattaforma GVCC); lettere accentate perse da una decodifica sbagliata
+    assert d.link_score_de("Transparente Verwaltung", "") == (100, "testo del link (tedesco)")
+    de = (FIX / "german" / "transparenz.html").read_text(encoding="utf-8")
+    v = d.validate_landing(de, "https://x.it/transparenz", "https://x.it/")
+    assert v["valid"] and v["heading"] and v["n_subsections"] >= 9
+    v = d.validate_landing("<h1>Amministrazione trasparente</h1>Attivit� e procedimenti, Bilanci, Enti controllati",
+                           "https://x.it/at", "https://x.it/")
+    assert "attivita_procedimenti" in v["subsections"] and v["valid"]
+    # il piano anticorruzione «…e della trasparenza» non è l'indice della sezione
+    ptpct = ("<title>Piano triennale della prevenzione della corruzione e della trasparenza</title>"
+             "<p>Disposizioni generali Personale Bilanci</p>")
+    assert not d.validate_landing(ptpct, "https://x.it/ptpct/", "https://x.it/")["heading"]
+    # sezione di un altro ente su un altro sito: serve la prova del titolare
+    other = LANDING.replace("Comune di Prova", "Comitato Olimpico")
+    fed = {"entity_id": "06369180150", "name": "Federazione Italiana Motonautica"}
+    v = d.validate_landing(other, "https://www.coni.it/at/", "https://www.fimconi.it/", fed)
+    assert v["reasons"] and not v["valid"] and v["owner"] == ""
+    assert d.validate_landing(other + " motonautica", "https://www.coni.it/at/", "https://www.fimconi.it/",
+                              fed)["owner"] == "name:motonautica"
+    assert d.validate_landing(other, "https://trasparenza.fimconi.it/", "https://www.fimconi.it/", fed)["valid"]
+    assert d.registrable_domain("www.comune.pontevico.bs.it") == "pontevico.bs.it"
+    assert d.registrable_domain("icscernusco.edu.it") == "icscernusco.edu.it"
+    # home segnaposto o vuota; muro CAPTCHA dichiarato anche in una pagina lunga
+    assert d.home_condition("<title>x</title>This domain may be for sale", "x") == "placeholder_page"
+    assert d.home_condition("<h1>AlmaLinux Test Page</h1>Test Page for the HTTP Server on AlmaLinux") == "placeholder_page"
+    assert d.home_condition("<html><body>Errore connessione all'ente</body></html>") == "empty_page"
+    assert d.home_condition("<div id=app></div><script src=/app.js></script>") == ""  # SPA: decide il browser
+    wall = ("<p>Gentile Visitatore, ti preghiamo di risolvere il CAPTCHA</p><script src='https://captcha.bitninja.io/'>"
+            "</script>" + "<li>Italiano English Deutsch</li>" * 200)
+    assert d.captcha_kind(wall, "Visitor anti-robot validation") == "captcha"
+    # iframe che possono contenere la sezione
+    assert d.iframe_candidates('<iframe src="https://suite.sogiscuola.com/x/amministrazione_trasparente.php">'
+                               '<iframe src="https://www.youtube.com/embed/x">', "https://x.it/") == \
+        ["https://suite.sogiscuola.com/x/amministrazione_trasparente.php"]
+
+
+def test_l5_reason():
+    a = lambda lv, o, **k: {"level": lv, "outcome": o, "ts": "2026-12-01T10:00:00Z", **k}  # noqa: E731
+    o = {"outcome": "home_unreachable"}
+    assert d.l5_reason(o, [a("L0", "home_unreachable", detail={"home_access": "waf_blocked"})]) == \
+        "home_unreachable:waf_blocked"
+    assert d.l5_reason(o, [a("L0", "home_unreachable", detail={"home_access": "placeholder_page"})]) == ""
+    assert d.l5_reason(o, [a("L0", "home_unreachable", detail={"home_access": "login_required"})]) == ""
+    assert d.l5_reason({"outcome": "captcha_challenge"}, []) == "captcha_challenge"
+    blocked = {"candidates": [{"url": "https://documentale.x.it/L190/", "score": 105, "access": "timeout"}]}
+    assert d.l5_reason({"outcome": "not_found_from_home"}, [a("L0", "candidate_rejected", detail=blocked)]) == \
+        "candidate_blocked:timeout"
+    weak = {"candidates": [{"url": "https://x.it/news", "score": 55, "access": "timeout"}]}
+    assert d.l5_reason({"outcome": "not_found_from_home"}, [a("L0", "candidate_rejected", detail=weak)]) == ""
+    assert d.l5_reason({"outcome": "found_from_home"}, []) == ""
 
 
 # --- livelli sulle fixture ---------------------------------------------------------------------------
@@ -213,6 +273,15 @@ def test_l0_rejects_fake_then_l1_known_path(env, server):
     a = d.level1(c)
     assert a["outcome"] == "found_not_linked" and a["link_kind"] == "known_path"
     assert c.known_urls and c.known_urls[0].endswith("/amministrazione-trasparente/")
+
+
+def test_l0_iframe_landing_and_german(env, server):
+    a = d.level0(_ctx(env, server, "iframe_landing"))
+    assert a["outcome"] == "found" and a["at_url"].endswith("/iframe_landing/pagina.html")
+    assert a["detail"]["validation"]["iframe_src"].endswith("/amministrazione-trasparente/?include=1")
+    assert a["click_path"][-1]["action"] == "read_iframe"
+    a = d.level0(_ctx(env, server, "german"))
+    assert a["outcome"] == "found" and a["at_url"].endswith("/german/transparenz.html") and a["link_kind"] == "text"
 
 
 def test_l0_misses_js(env, server):
