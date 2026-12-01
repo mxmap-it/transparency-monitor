@@ -133,6 +133,7 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL 
                   ("link_host_typo", "link con l'indirizzo scritto male (violazione)"),
                   ("link_legacy_govit", "link a un dominio .gov.it scaduto (violazione)"),
                   ("link_internal_host", "link a un host interno o di collaudo (violazione)"),
+                  ("tls_incomplete_chain", "avviso tecnico: catena TLS incompleta, link raggiungibile (non violazione)"),
                   ("link_not_sampled", "link non nel campione L1"),
                   ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
@@ -566,7 +567,8 @@ def resources_html(x: dict, run: dict) -> str:
             "<th>misurata</th><th>prove (sha256)</th></tr>" +
             "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a>'
                     f'{" <span class=badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}'
-                    f'{office_badge(r)}</td>'
+                    f'{office_badge(r)}'
+                    f'{" <span class=badge>avviso tecnico: catena TLS incompleta</span>" if r.get("tls_incomplete_chain") else ""}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
                     f'<td>{e(r.get("discovered_via", ""))}</td><td>{chip(r.get("status", ""))} '
                     f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
@@ -578,6 +580,10 @@ def resources_html(x: dict, run: dict) -> str:
             ('<p class=muted>L\'albo pretorio resta nella scheda ma non conta per lo stato AT dell\'ente: può essere '
              'chiuso ai motori senza violare l\'art. 9 c.1 d.lgs. 33/2013 (decisione del 1/12/2026).</p>'
              if any(r.get("rule") == "albo_pretorio" for r in res) else "") +
+            ('<p class=muted>«avviso tecnico: catena TLS incompleta»: il server non invia il certificato '
+             'intermedio; browser e motori di ricerca lo scaricano da soli (AIA) e la sezione è raggiungibile e '
+             'indicizzabile. Non è una violazione; conviene correggere la configurazione del server.</p>'
+             if any(r.get("tls_incomplete_chain") for r in res) else "") +
             ('<p class=muted>«articolazione»: sezione trovata dai link PVL di un ufficio dell\'ente con codice fiscale '
              'proprio. Conta per lo stato dell\'ente solo se sta sul dominio del suo sito istituzionale; le altre '
              'restano nella scheda ma non lo decidono (decisione del 1/12/2026).</p>'
@@ -648,7 +654,8 @@ def pvl_html(x: dict, run: dict) -> str:
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
     b += "<div class=cards>"
     for k, l in cards:
-        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo") and not p[k]):
+        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo",
+                                 "tls_incomplete_chain") and not p[k]):
             b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
     b += "</div>"
     if run.get("review"):

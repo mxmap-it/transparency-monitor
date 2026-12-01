@@ -34,6 +34,10 @@ Regole (decisione 24/11 e AGENTS.md):
 - enti autonomi non presenti in IndicePA (office-aggregation-0.4, decisione di Fabio 1/12): entrano nel perimetro
   del Monitor con pagina propria (CIG, violazioni e AT, con le loro articolazioni), etichetta «ente autonomo non
   presente in IndicePA» e un riquadro che spiega perché (`autonomy_info`);
+- catena TLS incompleta (decisione 1/12, decisions/tls-incomplete-chain-2026-12-01.md): un URL `tls_invalid` del
+  livello 1 su un host la cui catena si completa via AIA (`lavoro/tls-diagnosis-*.csv`, tools/tls_recheck.py) e il
+  cui contenuto si leggeva (`tls_content_readable`) è raggiungibile, con l'avviso tecnico `tls_incomplete_chain`:
+  non è una violazione. Inferenza per host, senza rileggere gli URL;
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -77,6 +81,7 @@ DEFAULTS = {
     # domini .gov.it scaduti (tools/legacy_govit.py, decisione 1/12): lato IPA e lato PVL; possono mancare
     "legacy_govit": L / "ipa" / "legacy-govit-2026-12-01.csv",
     "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",  # comune ISTAT degli enti autonomi
+    "tls_diagnosis": L / "tls-diagnosis-2026-12-01.csv",  # tools/tls_recheck.py; può mancare
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-01.csv",
 }
 
@@ -289,7 +294,8 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                           "measured_on": (after.get("measured_on") or r.get("last_seen") or
                                           (r.get("evidence") or {}).get("ts") or "")[:10],
                           "remeasured": bool(rec or r.get("remeasured")),
-                          "office_cf": r.get("office_cf", ""), "office_scope": r.get("office_scope", "")})
+                          "office_cf": r.get("office_cf", ""), "office_scope": r.get("office_scope", ""),
+                          "tls_incomplete_chain": bool((r.get("evidence") or {}).get("tls_incomplete_chain"))})
     # cambiamenti dell'ente: tutte le sezioni rimisurate che contano o sono albo (anche se ora non sono più vive)
     recs = [rec for url, rec in changes.items() if rules.resource_rule(url) not in rules.NOT_A_SECTION]
     # stato alla misura di novembre: sezioni vive con il loro stato `before`, più quelle che non lo sono più
@@ -316,7 +322,8 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
 
 # --- PVL livello 1: stato per URL ------------------------------------------------------------------
 # priorità per CIG con più link: vince lo stato peggiore
-URL_STATES = ("ko_confirmed", "datacenter_blocked", "ko_pending", "unknown", "ok", "not_sampled")
+URL_STATES = ("ko_confirmed", "datacenter_blocked", "ko_pending", "unknown", "ok_tls_incomplete_chain", "ok",
+              "not_sampled")
 # verdetti della controprova che dicono «KO anche da casa» per l'host campionato (METODO, controprova residenziale)
 HOME_PASSED = {"datacenter_blocked", "recovered"}
 # esiti che la controprova residenziale prende in carico (tools/residential/countercheck.py)
@@ -354,7 +361,15 @@ def load_residential(path: Path) -> tuple[dict, dict, dict]:
     return by_url, by_host, meta
 
 
-def load_level1(path: Path, residential: dict) -> tuple[dict, dict, Counter]:
+def load_tls_incomplete(path: Path | None) -> set[str]:
+    """Host la cui catena TLS si completa via AIA (diagnosi per host, tools/tls_recheck.py)."""
+    if not path or not Path(path).exists():
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {r["host"] for r in csv.DictReader(f) if r["subtype"] == "tls_incomplete_chain"}
+
+
+def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None) -> tuple[dict, dict, Counter]:
     """({url_id: state}, {url_id: host}, Counter of KO-confirmed eligible URLs by residential coverage).
 
     Revisione R1.4 (Fabio, 1/12): un KO di rete resta `ko_confirmed` solo se la controprova lo ha visto KO anche
@@ -363,11 +378,21 @@ def load_level1(path: Path, residential: dict) -> tuple[dict, dict, Counter]:
     import duckdb
     d = duckdb.connect()
     d.execute("SET threads=2; SET memory_limit='2GB'")
-    rows = d.execute(f"""SELECT url_id, host, outcome, coalesce(characteristic, ''), coalesce(confirmation, '')
-        FROM read_csv('{path}', header=true, all_varchar=true)""").fetchall()
+    with open(path, encoding="utf-8") as f:
+        header = f.readline()
+    readable_col = "coalesce(tls_content_readable, '')" if "tls_content_readable" in header else "''"
+    rows = d.execute(f"""SELECT url_id, host, outcome, coalesce(characteristic, ''), coalesce(confirmation, ''),
+        {readable_col} FROM read_csv('{path}', header=true, all_varchar=true)""").fetchall()
     by_url, by_host_res, _ = residential
+    tls_incomplete = tls_incomplete or set()
     states, hosts, coverage = {}, {}, Counter()
-    for uid, host, outcome, ch, cf in rows:
+    for uid, host, outcome, ch, cf, readable in rows:
+        if outcome == "tls_invalid" and (host or "").lower() in tls_incomplete and readable in ("True", "true", "1"):
+            # catena incompleta completata via AIA, contenuto già letto senza verifica: raggiungibile (avviso tecnico)
+            states[uid], hosts[uid] = "ok_tls_incomplete_chain", host
+            coverage["tls_incomplete_chain_freed"] += 1
+            coverage["tls_incomplete_chain_freed_confirmed"] += cf.startswith("confirmed")
+            continue
         st = url_state(outcome, ch, cf, by_url.get(uid, ""))
         if st == "ko_confirmed" and outcome in RESIDENTIAL_ELIGIBLE and uid not in by_url:
             hv = by_host_res.get(host) or {}
@@ -453,7 +478,8 @@ def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
          "link_host_typo": links.get("invalid_link_host_typo", 0),
          "link_legacy_govit": links.get("invalid_link_legacy_govit", 0),
          "generic": None,  # C5 non ancora misurato
-         "ok": links.get("ok", 0), "has_link": g("ok_has_link"),
+         "ok": links.get("ok", 0) + links.get("ok_tls_incomplete_chain", 0), "has_link": g("ok_has_link"),
+         "tls_incomplete_chain": links.get("ok_tls_incomplete_chain", 0),  # avviso tecnico, non violazione
          "to_verify_under_5k": g("to_verify_direct_award_under_5k"),
          "not_applicable": g("not_applicable_schema_without_link"),
          "not_decidable": g("not_decidable_framework_adhesion") + g("not_decidable_non_pcp_series") +
@@ -824,7 +850,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.2",
+            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "entities": ents, "platforms": plats, "violations": viol,
@@ -930,7 +956,7 @@ def main(argv=None) -> int:
     # articolazioni di enti del perimetro: si contano nell'ente di appartenenza (decisione 1/12)
     office_parent = ipa_offices.parents_in(office_links, inside)
     res = load_residential(paths["residential"])
-    states, hosts, coverage = load_level1(paths["level1"], res)
+    states, hosts, coverage = load_level1(paths["level1"], res, load_tls_incomplete(paths["tls_diagnosis"]))
     rows = cig_links(paths["link_cig"], paths["level0_parquet"])
     link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent),
                                               load_link_types(paths["pvl_link_defects"]))
@@ -970,6 +996,17 @@ def main(argv=None) -> int:
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)
+    if coverage.get("tls_incomplete_chain_freed"):
+        n_cig = sum(x["pvl"].get("tls_incomplete_chain", 0) for x in run["entities"])
+        run["notes"].append(
+            f"Catena TLS incompleta: {fmt(coverage['tls_incomplete_chain_freed'])} URL del campione PVL livello 1 "
+            f"({fmt(n_cig)} CIG) stanno su host che non inviano il certificato intermedio; browser e motori di "
+            f"ricerca completano la catena (AIA) e il contenuto si legge: sono raggiungibili, con un avviso tecnico, "
+            f"non violazioni.")
+        meta_src = {"name": "Diagnosi TLS per host (catena incompleta via AIA)", "run_id": paths["tls_diagnosis"].stem,
+                    "date": "2026-12-01", "path": str(paths["tls_diagnosis"]).replace(str(ROOT) + "/", ""),
+                    "detail": f"{len(load_tls_incomplete(paths['tls_diagnosis']))} host con catena incompleta"}
+        run["sources"].append(meta_src)
     if auto_rows:
         run["autonomy_info"] = autonomy_info(auto_rows, office_links)
         run["autonomy_info"]["cigs"] = sum(x["pvl"]["cigs"] for x in run["entities"] if x.get("autonomous"))

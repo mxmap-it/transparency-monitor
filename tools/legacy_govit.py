@@ -187,7 +187,8 @@ def cmd_pvl(a) -> int:
                  trim(indirizzo_internet_sa), {HOST_SQL.format(c='indirizzo_internet_sa')} FROM {src}""")
     pairs = d.execute("""SELECT DISTINCT cf, host FROM x WHERE host LIKE '%gov.it' OR host LIKE '%.int.%'
         OR host LIKE '%-val.%' OR host LIKE 'redazione-%' OR host LIKE '%.redazione-%' OR host LIKE '%,%'
-        OR host LIKE 'ww.%' OR host LIKE 'wwww.%' OR host LIKE 'www-%'""").fetchall()
+        OR host LIKE 'ww.%' OR host LIKE 'wwww.%' OR host LIKE 'www-%' OR host LIKE '%editing%'
+        OR host LIKE '%cms-prod%' OR host LIKE '%intranet.%'""").fetchall()
     pairs = [(cf, h) for cf, h in pairs if h]
     govit = {h for _, h in pairs if lg.is_govit(h)}
     alive = lg.resolve_many({v for h in govit for v in lg.variants(h)} | set(typos.values()))

@@ -153,8 +153,14 @@ def tls_completo(host: str, porta: int = 443) -> dict:
 
 # --- HTTP con curl, log completo ------------------------------------------------------------------
 
-def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, extra_args: tuple = ()) -> dict:
-    """extra_args: e.g. an origin's curl_args (("--proxy", "socks5h://127.0.0.1:1080") for residential)."""
+def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, extra_args: tuple = (),
+         cacert: str | None = None) -> dict:
+    """extra_args: e.g. an origin's curl_args (("--proxy", "socks5h://127.0.0.1:1080") for residential).
+
+    Catena TLS incompleta (decisions/tls-incomplete-chain-2026-12-01.md): se la verifica fallisce perché manca
+    l'intermedio (rc 60) e l'intermedio si ottiene via AIA (core/tls_aia.py), la richiesta si ripete con le radici di
+    sistema più l'intermedio (verifica completa) e il risultato porta `tls_incomplete_chain`. Altrimenti il
+    risultato porta il sottotipo del difetto (`tls_subtype`, `tls_verify_code`)."""
     exe = shutil.which("curl")
     if not exe:
         return {"errore": "curl non installato"}
@@ -166,6 +172,8 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
         arg.insert(1, f"-{famiglia}")
     if not verifica:
         arg.insert(1, "-k")
+    if cacert:
+        arg[1:1] = ["--cacert", cacert]
     t0 = time.monotonic()
     try:
         p = subprocess.run(arg + [url], capture_output=True, timeout=TIMEOUT_TOTALE + 20)
@@ -193,7 +201,28 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
     d["titolo"] = (re.search(r"<title[^>]*>(.*?)</title>", testo, re.I | re.S) or [None, ""])[1].strip()[:160]
     d["traccia_sha256"] = store_blob((traccia + "\n\n@@CORPO@@\n").encode() + corpo[:3_000_000])
     d["_html"] = testo
+    if verifica and not cacert and p.returncode in CURL_TLS_RC:
+        d.update(tls_retry(url, d, lambda bundle: curl(url, ua, famiglia, True, extra_args, bundle)))
     return d
+
+
+CURL_TLS_RC = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
+
+
+def tls_retry(url: str, d: dict, refetch) -> dict:
+    """Diagnosi TLS dell'host dopo un errore di verifica; con catena incompleta completabile via AIA ripete la
+    richiesta con il pacchetto (verifica completa) e restituisce il nuovo risultato con `tls_incomplete_chain`."""
+    from urllib.parse import urlsplit
+    from visibilita_pa.core import tls_aia
+    host = (urlsplit(url).hostname or "").lower()
+    diag = tls_aia.diagnose(host)
+    extra = {"tls_subtype": diag["subtype"], "tls_verify_code": diag["verify_code"]}
+    if diag["subtype"] == tls_aia.INCOMPLETE and tls_aia.missing_issuer_error(d.get("codice_curl"), d.get("errore")):
+        time.sleep(tls_aia.PACE)
+        r = refetch(str(tls_aia.bundle()))
+        if not r.get("codice_curl") or r.get("codice_curl") not in CURL_TLS_RC:
+            return {**r, **extra, "tls_incomplete_chain": True, "tls_aia_sha256": diag["aia_sha256"]}
+    return extra
 
 
 def _ultime_intestazioni(traccia: str) -> dict:

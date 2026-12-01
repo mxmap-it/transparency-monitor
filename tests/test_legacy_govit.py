@@ -20,6 +20,12 @@ def test_internal_host_only_below_registered_domain():
     assert lg.internal_host("redazione-comuni.regione.fvg.it")
     assert not lg.internal_host("www.asst-val.it") and not lg.internal_host("asst-val.it")
     assert not lg.internal_host("www.guardiacostiera.gov.it")
+    # redazione, CMS e intranet (1/12): sotto il dominio registrato
+    for h in ("editingei.difesa.it", "editingmm.difesa.it", "cms-prod.difesa.it", "portei-cms-prod.difesa.it",
+              "intranet.esercito.difesa.it"):
+        assert lg.internal_host(h), h
+    for h in ("www.difesa.it", "editing.it", "www.editingsrl.it", "intranet.it", "www.cmsprodotti.it"):
+        assert not lg.internal_host(h), h
 
 
 def test_dead_domain_needs_both_www_variants_dead():

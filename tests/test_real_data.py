@@ -274,6 +274,7 @@ def sources(tmp_path):
             "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
             "--at-additions", s / "none-additions.jsonl",
             "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
+            "--tls-diagnosis", s / "none-tls.csv",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -581,3 +582,34 @@ def test_legacy_govit_site_note_and_link_defects(sources):
     assert "link PVL a un dominio .gov.it scaduto" in viol and "refuso dell" in viol
     assert "dominio .gov.it scaduto" not in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")
     assert "Sito IPA: sito dichiarato in IPA scaduto" in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")
+
+
+def test_tls_incomplete_chain_is_reachable_not_violation(sources):
+    run, tmp = sources
+    args = json.loads((tmp / "args.json").read_text())
+    s = tmp / "src"
+    with open(s / "level1.csv", "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow([url_id("https://gare.gamma.it/5"), "gare.gamma.it", "tls_invalid", "C3",
+                                "confirmed (3 days)"])
+    # senza diagnosi: C3 confermato (tls_invalid non dipende dall'origine)
+    out = tmp / "real-tls0" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    g0 = next(x for x in json.loads(out.read_text())["entities"] if x["entity_id"] == "00000000003")
+    assert g0["pvl"]["unreachable"] == 1 and g0["pvl"]["tls_incomplete_chain"] == 0
+    # con la diagnosi per host «catena incompleta» e contenuto leggibile: raggiungibile con avviso tecnico
+    rows = list(csv.reader(open(s / "level1.csv", encoding="utf-8")))
+    rows[0].append("tls_content_readable")
+    for r in rows[1:]:
+        r.append("True" if r[2] == "tls_invalid" else "")
+    _write_csv(s / "level1.csv", rows[0], rows[1:])
+    _write_csv(s / "tls.csv", ["host", "subtype"], [["gare.gamma.it", "tls_incomplete_chain"]])
+    args += ["--tls-diagnosis", str(s / "tls.csv")]
+    out = tmp / "real-tls1" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    run1 = json.loads(out.read_text())
+    g = next(x for x in run1["entities"] if x["entity_id"] == "00000000003")
+    assert g["pvl"]["unreachable"] == 0 and g["pvl"]["tls_incomplete_chain"] == 1
+    assert build.pvl_viol(g["pvl"]) == build.pvl_viol(g0["pvl"]) - 1
+    assert any(n.startswith("Catena TLS incompleta: 1 URL") for n in run1["notes"])

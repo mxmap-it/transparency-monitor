@@ -511,7 +511,7 @@ un semplice «irraggiungibile». Il tipo si decide per (ente, host), in quest'or
 
 | tipo | regola |
 |---|---|
-| `invalid_link_internal_host` | sotto il dominio registrato c'è un'etichetta `int`, `*-val` o `redazione-*` |
+| `invalid_link_internal_host` | sotto il dominio registrato c'è un'etichetta `int`, `intranet`, `*-val`, `redazione-*`, `editing*` o che contiene `cms-prod` (dalla 0.3) |
 | `invalid_link_host_typo` | l'host non risolve nel DNS e (a) differisce **solo per `www.`** da un host vivo dello stesso ente, cioè un host usato in altri link PVL dall'ente o da un ufficio aggregato allo stesso ente, o dichiarato in IPA; oppure (b) è nell'elenco esplicito `visibilita_pa/registry/link_host_typos.csv`, 25 varianti riviste a mano con l'host corretto vivo |
 | `invalid_link_legacy_govit` | host `.gov.it` che non risolve né con né senza `www.` e non è un refuso |
 
@@ -558,9 +558,41 @@ domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il v
   - **Mappa AT.** Un host interno non è mai una sezione AT (`products/at/rules.py`, regola `internal_host`).
 - **Comunicazioni sospese:** decisione dopo i risultati aggregati (Fabio, 1/12/2026 sera).
 
+## Catena TLS incompleta, versione tls-aia-0.1 (1/12/2026, decisione di Fabio)
+
+Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visibilita_pa/core/tls_aia.py`.
+
+- **Problema.** Un server che non invia il certificato intermedio fa fallire curl (rc 60; openssl 20/21), ma browser e
+  motori di ricerca completano la catena scaricando l'intermedio dall'URL «CA Issuers» (AIA) del certificato.
+- **Procedura.**
+  1. `openssl s_client -verify_hostname` sull'host.
+  2. Se manca l'emittente, si scarica l'intermedio AIA e lo si mette in cache in `lavoro/tls-aia-cache/`, con sha256
+     e URL di origine.
+  3. Si ripete la verifica con le radici di sistema più gli intermedi in cache. È una verifica completa.
+- **Esiti.**
+  - Riuscita: `tls_incomplete_chain`. La risorsa si classifica secondo la risposta HTTP, con un avviso tecnico; non
+    è una violazione.
+  - Non riuscita: `tls_invalid`, con sottotipo e codice openssl: `tls_expired` (9, 10), `tls_hostname_mismatch`
+    (62), `tls_self_signed` (18), `tls_untrusted_root` (19), `tls_unverifiable_chain` (anche con AIA),
+    `tls_handshake_failed` (nessun handshake).
+- **Crawler.** PVL livello 1 (`pvl-L1-0.3`, colonna nuova `tls_subtype` nell'export) e mappa AT (`at-map-0.3`,
+  tramite `core/probes/checks.curl`) ripetono la richiesta con `--cacert` sul pacchetto e registrano il segnale.
+- **Dati di novembre.**
+  - Ridiagnosi per host: `tools/tls_recheck.py` → `lavoro/tls-diagnosis-2026-12-01.csv`, un handshake per host a
+    ≥5 s, 766 host.
+  - Gli URL `tls_invalid` del PVL livello 1 su host con catena incompleta, e con il contenuto letto a verifica
+    disattivata (`tls_content_readable`), sono raggiungibili con avviso tecnico. Inferenza per host: gli URL non si
+    rileggono.
+  - Esito: 191 host, 13.873 URL, 19.252 CIG liberati. Gli host `tls_ok` (60) oggi verificano senza aiuto e restano
+    con l'esito di novembre fino alla prossima misura.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| tls-aia-0.1 | 2026-12-01 | catena TLS incompleta completata via AIA: `tls_incomplete_chain` raggiungibile con avviso tecnico; sottotipi dei difetti TLS con codice openssl; ridiagnosi per host dei dati di novembre (decisione di Fabio) |
+| pvl-L1-0.3 | 2026-12-01 | crawler PVL livello 1: completamento AIA e sottotipo TLS (`tls_subtype` nell'export) |
+| at-map-0.3 | 2026-12-01 | mappa AT: completamento AIA in `checks.curl`, segnale `tls_incomplete_chain` nell'evidenza; sezione AT dell'Esercito rimisurata |
+| legacy-govit-0.3 | 2026-12-01 | host interni anche per etichette `editing*`, `*cms-prod*`, `intranet` sotto il dominio registrato (es. `editingei.difesa.it`, `portei-cms-prod.difesa.it`, `intranet.esercito.difesa.it`) |
 | office-aggregation-0.4 | 2026-12-01 | enti autonomi non in IPA nel perimetro del Monitor, con pagina, etichetta e riquadro esplicativo; elenco MiC verificato sul DPCM 57/2024 art. 24 (Normattiva) e sulla pagina MiC, con comma, lettera e numero per riga; Bargello articolazione della Galleria dell'Accademia; 41° Stormo all'Aeronautica, DEPOMUNI e VLF Tavolara alla Marina (risposte di Fabio) |
 | legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
 | office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |

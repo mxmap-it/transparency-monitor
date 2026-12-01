@@ -39,7 +39,7 @@ from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes.basic import firme as waf_signatures  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id, url_model  # noqa: E402
 
-METHOD = "pvl-L1-0.2"
+METHOD = "pvl-L1-0.3"  # 0.3: catena TLS incompleta completata via AIA, sottotipi TLS
 WORK = Path(os.environ.get("PVL_L1_WORK", ROOT / "lavoro" / "pvl-level1"))
 TIMEOUT, CONNECT_TIMEOUT = 45, 15
 MAX_BODY = 3_000_000
@@ -75,8 +75,11 @@ def is_network_outcome(outcome: str) -> bool:
 
 # --- fetch ---------------------------------------------------------------------------------------
 
-def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool = True) -> dict:
-    """One GET with curl through `origin`. Returns metadata, the <title>, signatures and the body sha256."""
+def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool = True,
+          cacert: str | None = None) -> dict:
+    """One GET with curl through `origin`. Returns metadata, the <title>, signatures and the body sha256.
+    TLS (pvl-L1-0.3): on a verification error the host is diagnosed (core/tls_aia.py); an incomplete chain
+    that AIA completes is refetched with system roots + intermediate and marked `tls_incomplete_chain`."""
     exe = shutil.which("curl")
     if not exe:
         return {"curl_rc": -1, "error": "curl not installed"}
@@ -86,6 +89,8 @@ def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool =
             *origin.curl_args]
     if not verify:
         args.insert(1, "-k")
+    if cacert:
+        args[1:1] = ["--cacert", cacert]
     t0 = time.monotonic()
     try:
         p = subprocess.run(args + [url], capture_output=True, timeout=TIMEOUT + 20)
@@ -109,7 +114,21 @@ def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool =
             "has_password_field": bool(RX_PASSWORD.search(text[:300_000])),
             "signatures": waf_signatures(status, headers, text) if status else [],
             "headers": {k: v for k, v in headers.items() if k in ("server", "location", "retry-after", "x-robots-tag")},
-            "_text": text}
+            "_text": text} | (_tls_retry(url, origin, ua, p.returncode, m, p.stderr)
+                              if verify and not cacert and p.returncode in CURL_TLS else {})
+
+
+def _tls_retry(url, origin, ua, rc, m, stderr) -> dict:
+    from visibilita_pa.core.probes.checks import tls_retry
+    first = {"codice_curl": rc, "errore": m.get("errormsg") or stderr.decode("utf-8", "replace")[-300:]}
+    out = tls_retry(url, first, lambda bundle: _level1_as_checks(fetch(url, origin, ua, True, bundle)))
+    tls = {k: v for k, v in out.items() if k.startswith("tls_")}
+    return {**out["_level1"], **tls} if "_level1" in out else tls
+
+
+def _level1_as_checks(r: dict) -> dict:
+    """Adapter: tls_retry reads `codice_curl`; the refetched level1 result travels whole in `_level1`."""
+    return {"codice_curl": r.get("curl_rc"), "_level1": r}
 
 
 def _split_headers(out: bytes) -> tuple[dict, bytes]:
@@ -142,10 +161,15 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
     if r.get("meta_refresh"):
         out["signals"].append(f"meta_refresh:{len(r['meta_refresh'])}")
     rc, status = r.get("curl_rc"), r.get("status")
+    if r.get("tls_incomplete_chain"):
+        out["signals"].append("tls_incomplete_chain")  # avviso tecnico, non una violazione (pvl-L1-0.3)
     if rc in CURL_TLS or (rc and "SSL" in (r.get("error") or "")):
         readable = bool(r_noverify and r_noverify.get("status") and 200 <= r_noverify["status"] < 300)
-        return out | {"outcome": "tls_invalid", "tls_content_readable": readable,
-                      "detail": "certificato non valido" + ("; il contenuto si legge ignorando il certificato" if readable else "")}
+        sub = r.get("tls_subtype") or ""
+        return out | {"outcome": "tls_invalid", "tls_content_readable": readable, "tls_subtype": sub,
+                      "tls_verify_code": r.get("tls_verify_code"),
+                      "detail": "certificato non valido" + (f" ({sub})" if sub else "") +
+                                ("; il contenuto si legge ignorando il certificato" if readable else "")}
     if rc in CURL_ORIGIN:
         return out | {"outcome": "origin_error", "detail": f"errore dell'origine (proxy), non del sito: {r.get('error', '')[:150]}"}
     if rc in CURL_REDIRECTS:
@@ -396,7 +420,7 @@ def cmd_recheck(a):
 EXPORT_FIELDS = ["url_id", "url", "model", "host", "reason", "origin_id", "outcome", "characteristic", "confirmation",
                  "ko_days", "detail", "signals", "status", "final_url", "redirects", "ip", "seconds", "bytes",
                  "content_type", "body_sha256", "tls_content_readable", "curl_outcome", "ooni_failure", "ooni_failed_operation",
-                 "ooni_http_status", "ooni_measurement_sha256", "stability", "ts", "method_version"]
+                 "ooni_http_status", "ooni_measurement_sha256", "stability", "ts", "method_version", "tls_subtype"]
 
 
 def cmd_export(a):
@@ -424,7 +448,7 @@ def cmd_export(a):
                    "curl_outcome": d.get("curl_outcome", ""),
                    **{x: (d.get("ooni") or {}).get(x) or "" for x in ("ooni_failure", "ooni_failed_operation",
                                                                      "ooni_http_status", "ooni_measurement_sha256")},
-                   "method_version": d.get("method_version", METHOD)}
+                   "method_version": d.get("method_version", METHOD), "tls_subtype": d.get("tls_subtype", "")}
             row["stability"] = ";".join(stability(prev.get((uid, origin_id)), row)) if a.previous else ""
             rows.append(row)
     with (dest / "level1.csv").open("w", newline="", encoding="utf-8") as fh:

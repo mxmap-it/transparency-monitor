@@ -39,7 +39,7 @@ from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
 
-METHOD = "at-map-0.2"
+METHOD = "at-map-0.3"  # 0.3 (1/12/2026): catena TLS incompleta completata via AIA (core/tls_aia.py), sottotipi TLS
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
@@ -240,6 +240,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                   evidence={"origin_id": "server", "client": (lad or {}).get("accepted_by") or "bot",
                                             "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
                                             "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
+                                            **({"tls_incomplete_chain": True} if r.get("tls_incomplete_chain") else {}),
+                                            **({"tls_subtype": r["tls_subtype"]} if acc == "tls_invalid" and r.get("tls_subtype") else {}),
                                             **({"at_label": at_link.get("etichetta", ""),
                                                 "link_reason": at_link.get("motivo", ""),
                                                 "link_accessible": at_link.get("accessibile", True)}

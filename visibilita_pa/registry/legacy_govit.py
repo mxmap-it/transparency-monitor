@@ -114,13 +114,18 @@ def registrable_labels(host: str) -> int:
     return 3 if host.endswith((".gov.it", ".edu.it")) else 2
 
 
+INTERNAL_LABELS = ("int", "intranet")
+
+
 def internal_host(host: str) -> bool:
-    """Host interno o di collaudo: sotto il dominio registrato, un'etichetta `int`, un'etichetta che finisce in
-    `-val` o che comincia con `redazione-` (es. `redazione-sito.int.guardiacostiera.gov.it`). Il nome del dominio
-    registrato non conta: `asst-val.it` è il dominio di un'ASST, non un collaudo."""
+    """Host interno, di redazione o di collaudo: sotto il dominio registrato un'etichetta `int` o `intranet`, che
+    finisce in `-val`, che comincia con `redazione-` o con `editing` (redazione del CMS, es. `editingei.difesa.it`),
+    o che contiene `cms-prod` (back-end del CMS, es. `portei-cms-prod.difesa.it`). Il nome del dominio registrato non
+    conta: `asst-val.it` è il dominio di un'ASST, non un collaudo."""
     labels = (host or "").lower().split(".")
     sub = labels[: max(0, len(labels) - registrable_labels(host or ""))]
-    return any(lb == "int" or lb.endswith("-val") or lb.startswith("redazione-") for lb in sub)
+    return any(lb in INTERNAL_LABELS or lb.endswith("-val") or lb.startswith(("redazione-", "editing"))
+               or "cms-prod" in lb for lb in sub)
 
 
 def variants(host: str) -> list[str]:
