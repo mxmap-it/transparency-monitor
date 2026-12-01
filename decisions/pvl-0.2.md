@@ -174,6 +174,20 @@ e va fissata la regola: mese di soglia = il primo mese con quota sotto il 10%.
 
 **Raccomandazione:** sì per B5; B6 resta candidata, con A4 obbligatoria prima di ogni uso.
 
+**Verifica A4 (W1-4, 1/12, rifatta il 2/12 con `exemptions-0.2.1`; `esiti/pvl-exemptions/2026-12-01/`).** Solo mirror
+locale, un CIG per mese: 31 B6.
+- 1 senza spiegazione nel mirror (`unexplained_in_mirror`), 9 appalti specifici SDA (8 SDAPA farmaci), 21 senza esito
+  né aggiudicazione (`unresolved_no_outcome`). Limite basso 1/31 (3,2%, Wilson 0,6-16,2%), limite alto 22/31 (71,0%,
+  53,4-83,9%).
+- I 21 senza esito sono tutti CIG perfezionati, con la scadenza delle offerte già passata alla data del mirror: la
+  procedura risulta avviata, quindi «mai partita» non è l'unica lettura. Il mirror però non dice se la gara è deserta,
+  revocata, non ancora aggiudicata o se l'avviso manca. La regola A4 che li lascia «non decisi» è prudente, non neutrale.
+- 7 dei 21 sono RdO del MePA (`CONSIP_RDO_*`). Su tutti i 46.626 B6: 20.624 RdO del MePA (44%), 10.206 SDAPA farmaci
+  (22%, E15), 74 altre gare Consip, 15.722 altre; 46.446 senza esito (99,6%), di cui 45.724 con la scadenza delle
+  offerte passata; il perfezionamento c'è in tutti, quindi non distingue.
+- Da chiarire prima di usare B6 verso un ente: se il flusso delle RdO del MePA genera un avviso PVL, e come trattare
+  le SDAPA farmaci (E15), che da sole valgono il 22% di B6.
+
 ## D6 — Stati proposti per famiglia (base della dashboard)
 
 | famiglia | CIG | stato proposto | ipotesi | decisione collegata |

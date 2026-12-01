@@ -26,7 +26,8 @@
     che il mirror per CIG non mostra. È un controllo nuovo, sull'accordo quadro e non sul singolo CIG.
 - **Sistemi dinamici.** Art. 32 c.6 e c.8 [V]: l'appalto specifico passa per invito, senza bando. Art. 111 c.4 [V]:
   l'avviso di aggiudicazione resta dovuto. La proposta B6 «candidata con A4» regge in diritto; la verifica A4 di
-  W1-4 (1/12 sera) però ne conferma 1 su 31 dal solo mirror, e la scelta passa a D5.
+  W1-4 (rifatta il 2/12) però non decide B6 dal solo mirror: 1 caso su 31 senza spiegazione, 9 SDA e 21 senza esito
+  (limite alto 22 su 31), e la scelta passa a D5 (`decisions/pvl-0.2.md`, verifica A4).
 - **Indizione e documenti.** Art. 83 c.1 [V]: indizione con bando «salve le eccezioni di legge». Art. 88 c.1 [V]: il
   link nell'avviso di indizione, documenti «gratuiti, illimitati e diretti».
 

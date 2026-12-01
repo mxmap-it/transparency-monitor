@@ -10,6 +10,27 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**PVL livello 0, correzioni della verifica di W1-4 (2/12):** versioni `pvl-0.1.2` ed `exemptions-0.2.1`, METODO
+«Esenzioni per CIG, verifica A4, C7 e C9». Nessun esito, stato o conteggio cambia.
+- **A4 rifatta** in `esiti/pvl-exemptions/2026-12-01/`, con lo stesso campione di 97 CIG.
+  - L'esito `confirmed` diventa `unexplained_in_mirror`: non è il «confirmed» della scala di confidenza.
+  - Il tasso grezzo del 1/12 (64,9%) non stima l'universo e non va citato.
+  - Al suo posto, sull'universo delle 114.304 candidate, la quota senza spiegazione è fra il 54,6% (46,2-61,0%) e
+    l'82,2% (71,3-88,6%).
+  - B6 resta fra 1/31 e 22/31: i 21 senza esito sono tutti perfezionati e con la scadenza delle offerte passata (7 RdO
+    del MePA). Su tutti i B6: 44% RdO del MePA, 22% SDAPA farmaci. Sta nelle schede D5 (`decisions/pvl-0.2.md`), D2 e
+    D11.
+- **Livello 0 deterministico** (pvl-0.1.2): due run danno file identici byte per byte. Nessun run nuovo; il Monitor
+  legge ancora pvl-0.1.
+- **Nomi inglesi**: test, opzione `--awards`, chiave `inputs.awards`.
+- ⛔ **Fabio (con D2):** `cig_status.parquet` e `a4_sample.csv` sono nel repository pubblico dal commit `b14e48c`, con
+  il CF dell'ente e lo stato proposto. STATE del 6/11 li voleva solo sul server fino alla validazione. Tenerli o
+  toglierli dal ramo? La storia non è stata riscritta.
+- **Per W2-6/W2-7:** `versions.monitor_method_version()` dà pvl-0.1.2, ma i dati del Monitor vengono dal run pvl-0.1
+  (`lavoro/pvl-level0/summary.json`). Nel `method_version` di `run.json` la parte PVL L0 va presa dal summary della
+  fonte, come fa già `sources`.
+- **Per W1-14 o W2-6:** in `core/versions.py` la voce `unregistered:exemptions-0.1` di `KNOWN` è risolta e va tolta.
+
 **Invarianza, coerenza e versioni, invariance-0.2 (W1-14 corretto dopo la verifica, 2/12 notte):** METODO
 «Invarianza, coerenza e registro delle versioni».
 - **Affermazioni perse.** e03908b ha cambiato la dicitura dell'hub, ma `check_coherence` cercava ancora «URL provati da

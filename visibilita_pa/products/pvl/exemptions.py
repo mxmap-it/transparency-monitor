@@ -16,11 +16,14 @@ Outputs in --out (no entity names):
                            entity_kind x region -> cigs, awarded, no_result (feeds the dashboard «exemptions»)
   families.csv             per family: cigs, awarded, no_result, from_40k, amount_meur
   signals.csv              counts of the single exemption signals (ESENZIONI-PVL.md)
-  dim_<field>.csv          one-dimensional breakdowns by outcome
+  dim_<field>.csv          one-dimensional breakdowns by outcome (ties ordered by value from exemptions-0.2.1)
   queries.sql              every query executed, in order (reproducibility)
   level0_difference.json   with --compare-level0: declared difference against another level-0 parquet (e.g. the
                            publishable export 760adca4 against the working file d64078b3)
 Run (server): nice .venv/bin/python -m visibilita_pa.products.pvl.exemptions --out esiti/pvl-exemptions/<date>
+exemptions-0.2.1 (no status changes): stable order of dim_*.csv and signals.csv; the A4 check (tools/pvl/a4_sample.py,
+part of this method) names its last verdict unexplained_in_mirror and reports per-family rates and a stratified
+estimate instead of a raw overall rate.
 """
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-EXEMPTIONS_METHOD = "exemptions-0.2"
+EXEMPTIONS_METHOD = "exemptions-0.2.1"
 # label with the level-0 version of the November run; run() reads the actual one from the summary next to the parquet
 METHOD = "pvl-0.1+" + EXEMPTIONS_METHOD
 REDACTED_ENTITY = "redacted_natural_person"
@@ -253,9 +256,11 @@ def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int = 3, mem
         FROM u JOIN fam f USING (family) GROUP BY ALL ORDER BY 2""")
     piv = ("count(*) FILTER (WHERE outcome='C1bis_no_pvl_notice') c1bis, count(*) FILTER (WHERE outcome='C1_no_link') c1")
     for name, expr in DIMENSIONS.items():
-        copy(f"dim_{name}.csv", f"SELECT {expr} value, {piv} FROM u GROUP BY 1 ORDER BY c1bis + c1 DESC")
-    copy("signals.csv", " UNION ALL ".join(f"SELECT '{k}' signal, count(*) FILTER (WHERE {v}) cigs FROM u"
-                                           for k, v in SIGNALS.items()))
+        # ties ordered by value (exemptions-0.2.1): same inputs, same files
+        copy(f"dim_{name}.csv", f"SELECT {expr} value, {piv} FROM u GROUP BY 1 ORDER BY c1bis + c1 DESC, 1")
+    copy("signals.csv", "SELECT signal, cigs FROM (" + " UNION ALL ".join(
+        f"SELECT {i} i, '{k}' signal, count(*) FILTER (WHERE {v}) cigs FROM u"
+        for i, (k, v) in enumerate(SIGNALS.items())) + ") ORDER BY i")
     status = cig_status(c, ex, out, office_map, perimeter)
     totals = dict(c.execute("SELECT outcome, count(*) FROM u GROUP BY 1").fetchall())
     by_status = dict(c.execute("SELECT f.status, count(*) FROM u JOIN fam f USING (family) GROUP BY 1 ORDER BY 1").fetchall())

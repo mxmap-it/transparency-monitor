@@ -93,8 +93,10 @@ quindi D2 non cambia la testa: cambia la riga separata dei `measured`.
 | riga informativa: esenti, non decidibili, difetto di sistema (non sono violazioni) | — | 648.357 |
 | somma delle righe di violazione | 895.745 | 247.388 |
 
-Delle 107.811 candidate nel perimetro, 45.702 sono B6 (procedura con bando): la verifica A4 di W1-4 ne conferma 1
-su 31 dal solo mirror, quindi la riga può ancora scendere con D5.
+Delle 107.811 candidate nel perimetro, 45.702 sono B6 (procedura con bando). La verifica A4 di W1-4 (rifatta il 2/12,
+`exemptions-0.2.1`) non trova spiegazioni nel solo mirror per 1 B6 su 31; altri 21 sono senza esito e il mirror non li
+decide (limite alto 22 su 31), quindi la riga può ancora cambiare con D5. Sull'universo delle 114.304 candidate la
+quota senza spiegazione è fra il 54,6% e l'82,2% (stima stratificata), non il 64,9% grezzo del 1/12.
 
 La risposta rapida «D1 A · D2 A» dà quindi questa pagina: 67.308 in testa, 180.080 (107.811 + 2.797 + 69.472) in
 righe separate, mai sommate alla testa.
@@ -107,5 +109,9 @@ righe separate, mai sommate alla testa.
 ## Se Fabio approva
 
 - Lo stato per CIG c'è già: W1-4 l'ha prodotto il 1/12 sera (`esiti/pvl-exemptions/2026-12-01/cig_status.parquet`).
+  **È già pubblico**: è nel repository pubblico dal commit `b14e48c`, con il CF dell'ente, lo stato proposto e
+  `in_perimeter` di 796.826 CIG; lo stesso vale per `a4_sample.csv`. STATE del 6/11 voleva i dati per ente e per CIG
+  solo sul server fino alla validazione di R1-R8; la decisione del 1/12 sera riguarda le pagine di `build/`. La storia
+  non è stata riscritta. Con D2 va deciso anche se tenerli nel repository o toglierli dal ramo.
 - W2-1 cambia il totale del Monitor e aggiunge la riga informativa con esenti, non decidibili e difetto di sistema.
 - W3-5 aggiunge la riga di registro in METODO e ricalcola i numeri.

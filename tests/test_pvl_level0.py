@@ -79,7 +79,7 @@ def test_output_e_somme(esito):
     assert json.loads((out / "summary.json").read_text(encoding="utf-8"))["totals"] == t
 
 
-def test_c7_c9_e_provenienza(tmp_path):
+def test_c7_c9_and_provenance(tmp_path):
     """pvl-0.1.1: colonne C7/C9 dalle date degli avvisi, sha256 di ogni ingresso, nessuna sovrascrittura."""
     cig = tmp_path / "cig"
     cig.mkdir()
@@ -109,7 +109,7 @@ def test_c7_c9_e_provenienza(tmp_path):
     # senza avviso la finestra parte dalla pubblicazione del CIG e gli effetti non decorrono
     assert rows["BNOPVL"] == ("C1bis_no_pvl_notice", "2024-03-02", "2030-01-01", True, None, None, "no_notice")
     assert rows["BRECENT"][-1] == "not_assessed" and rows["BRECENT"][2] == "2032-01-01"
-    assert s["method_version"] == level0.METHOD == "pvl-0.1.1"
+    assert s["method_version"] == level0.METHOD == "pvl-0.1.2"
     assert s["c7_c9"]["outside_window"] == 0 and s["c7_c9"]["c9_status"]["no_notice"] == 1
     # provenienza: uno sha256 per ogni file CIG, nell'ordine R1, più link_cig
     h = s["inputs"]["sha256"]
@@ -120,6 +120,41 @@ def test_c7_c9_e_provenienza(tmp_path):
         level0.run(cig, pvl, out, lag_days=90, threads=1, memory="512MB")
 
 
-def test_cli_chiede_il_ciclo(tmp_path):
+def test_cli_requires_cycle(tmp_path):
     with pytest.raises(SystemExit):
         level0.main(["--cig-dir", str(tmp_path), "--pvl", str(tmp_path / "x.csv")])
+
+
+def test_deterministic_outputs(tmp_path):
+    """pvl-0.1.2: stessi ingressi, stessi file (schemas in ordine, nome dell'ente dal CIG più recente, pareggi ordinati)."""
+    cig = tmp_path / "cig"
+    cig.mkdir()
+    _write(cig / "cig_csv_2024_03.csv", [
+        ("BA1", "PROCEDURA APERTA", "E1", "ENTE UNO SPA", "LAZIO", "2024-03-01", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BA2", "PROCEDURA APERTA", "E1", "ENTE UNO S.P.A.", "LAZIO", "2024-03-05", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BB1", "PROCEDURA RISTRETTA", "E2", "Ente due", "MOLISE", "2024-03-02", "100000", "ATTIVO", "", "AGGIUDICATA"),
+        ("BB2", "PROCEDURA RISTRETTA", "E2", "Ente due", "MOLISE", "2024-03-02", "100000", "ATTIVO", "", "AGGIUDICATA"),
+    ])
+    _write(cig / "20261001-cig_csv.csv", [
+        ("BRECENT", "PROCEDURA APERTA", "E3", "Ente tre", "LAZIO", "2026-10-01", "100000", "ATTIVO", "", ""),
+    ])
+    pvl = tmp_path / "link_cig.csv"
+    pvl.write_text("\n".join([
+        "cig,id_avviso,codice_scheda,data_pubblicazione,documenti_di_gara_link",
+        "BA1,a1,P1_16,2024-03-05T10:00:00.000+00:00,", "BA1,a2,A1_29,2024-06-10T10:00:00.000+00:00,",
+        "BA1,a3,AD3,2024-06-11T10:00:00.000+00:00,", "BB1,b1,P1_16,2024-03-05T10:00:00.000+00:00,",
+    ]) + "\n", encoding="utf-8")
+    outs = [tmp_path / "r1", tmp_path / "r2"]
+    for out in outs:
+        level0.run(cig, pvl, out, lag_days=90, threads=2, memory="512MB", hash_inputs=False)
+    files = sorted(p.name for p in outs[0].iterdir() if p.name != "summary.json")
+    assert "cig_level0.parquet" in files and "tmp" not in files
+    for name in files:
+        assert (outs[0] / name).read_bytes() == (outs[1] / name).read_bytes(), name
+    con = duckdb.connect()
+    rows = con.execute(f"SELECT cig, schemas FROM '{outs[0] / 'cig_level0.parquet'}'").fetchall()
+    assert [r[0] for r in rows] == sorted(r[0] for r in rows)          # righe in ordine di CIG
+    assert dict(rows)["BA1"] == "A1_29,AD3,P1_16"                       # schede in ordine alfabetico
+    ent = (outs[0] / "by_entity.csv").read_text(encoding="utf-8").splitlines()
+    assert ent[1].startswith("E1,ENTE UNO S.P.A.,LAZIO,")              # nome del CIG più recente
+    assert [x.split(",")[0] for x in ent[1:]] == ["E1", "E2", "E3"]     # pareggi per entity_id

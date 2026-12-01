@@ -88,11 +88,11 @@ CIG_HDR = ["cig", "tipo_scelta_contraente", "cf_amministrazione_appaltante", "de
 NP = "RSSMRA80A01H501U"  # codice fiscale di persona fisica di prova
 
 
-def _cig_row(cig, proc, cf, pub, amount="100000", esito="AGGIUDICATA", **kw):
+def _cig_row(cig, proc, cf, pub, amount="100000", result="AGGIUDICATA", **kw):
     r = dict.fromkeys(CIG_HDR, "")
     r.update(cig=cig, tipo_scelta_contraente=proc, cf_amministrazione_appaltante=cf,
              denominazione_amministrazione_appaltante="ENTE " + cf, sezione_regionale="LAZIO", data_pubblicazione=pub,
-             importo_lotto=amount, stato="ATTIVO", ESITO=esito, settore="SETTORI ORDINARI",
+             importo_lotto=amount, stato="ATTIVO", ESITO=result, settore="SETTORI ORDINARI",
              modalita_realizzazione="CONTRATTO D'APPALTO", numero_gara="G-" + cig)
     r.update(kw)
     return ";".join(r[h] for h in CIG_HDR)
@@ -105,11 +105,11 @@ def mirror(tmp_path):
     d = tmp_path / "cig"
     d.mkdir()
     (d / "cig_csv_2024_06.csv").write_text("\n".join([";".join(CIG_HDR),
-        _cig_row("BP1B6", "PROCEDURA APERTA", "P1", "2024-06-03", esito=""),            # B6 dell'ente IPA
+        _cig_row("BP1B6", "PROCEDURA APERTA", "P1", "2024-06-03", result=""),            # B6 dell'ente IPA
         _cig_row("BO1B4", "AFFIDAMENTO DIRETTO", "O1", "2024-06-04", amount="20000"),   # B4 dell'ufficio di P1
         _cig_row("BA1B1", "AFFIDAMENTO DIRETTO", "A1", "2024-06-05", cig_accordo_quadro="9000000000"),  # B1 autonomo
         _cig_row("BO2L6", "PROCEDURA NEGOZIATA SENZA PREVIA PUBBLICAZIONE", "O2", "2024-06-06"),       # L6
-        _cig_row("BNPB5", "PROCEDURA NEGOZIATA SENZA PREVIA PUBBLICAZIONE", NP, "2024-06-07", esito=""),  # B5
+        _cig_row("BNPB5", "PROCEDURA NEGOZIATA SENZA PREVIA PUBBLICAZIONE", NP, "2024-06-07", result=""),  # B5
         _cig_row("BZZL5", "AFFIDAMENTO DIRETTO", "Z9", "2024-06-08"),                  # L5 fuori perimetro
         _cig_row("BP1OK", "PROCEDURA APERTA", "P1", "2024-06-09"),
     ]) + "\n", encoding="utf-8")
@@ -143,7 +143,8 @@ def _status(path):
         f"FROM '{path}'").fetchall()}
 
 
-def test_cig_status_famiglie_ed_enti_aggregati(mirror):
+def test_cig_status_families_and_aggregated_entities(mirror):
+    from visibilita_pa.products.pvl import level0
     d, pvl, l0, omap, per, tmp = mirror
     s = ex.run(l0, d, pvl, tmp / "out", threads=1, memory="512MB", office_map=omap, perimeter=per)
     st = _status(tmp / "out" / "cig_status.parquet")
@@ -158,19 +159,19 @@ def test_cig_status_famiglie_ed_enti_aggregati(mirror):
     assert cs["rows"] == sum(s["totals"].values()) == 6 and cs["by_status"] == s["by_status"]
     assert cs["by_status_in_perimeter"] == {"candidate_non_compliance": 2, "exempt_interpretation": 1}
     assert cs["natural_person_rows"] == 1 and cs["entities"] == {"raw": 6, "aggregated": 5}
-    assert s["method_version"] == "pvl-0.1.1+" + ex.EXEMPTIONS_METHOD
+    assert s["method_version"] == level0.METHOD + "+" + ex.EXEMPTIONS_METHOD == "pvl-0.1.2+exemptions-0.2.1"
     assert list(_status(tmp / "out" / "cig_status.parquet")) == sorted(st)  # righe in ordine di CIG
     assert NP not in (tmp / "out" / "queries.sql").read_text(encoding="utf-8")
 
 
-def test_senza_mappa_nessuna_aggregazione(mirror):
+def test_no_office_map_no_aggregation(mirror):
     d, pvl, l0, *_, tmp = mirror
     s = ex.run(l0, d, pvl, tmp / "out", threads=1, memory="512MB")
     st = _status(tmp / "out" / "cig_status.parquet")
     assert st["BO1B4"][1:4] == ("O1", "self", False) and s["cig_status"]["office_map"] is None
 
 
-def test_differenza_dichiarata_e_riproduzione(mirror):
+def test_declared_difference_and_reproduction(mirror):
     import duckdb
     d, pvl, l0, omap, per, tmp = mirror
     other = tmp / "redacted.parquet"  # come l'export pubblicabile: persone fisiche oscurate nel livello 0
@@ -195,6 +196,25 @@ def test_differenza_dichiarata_e_riproduzione(mirror):
     assert all(r["equal"].values()) and r["cig_status_equal_by_status"]
 
 
-def test_nuovi_identificatori_in_inglese():
+def test_new_identifiers_in_english():
     for k in [*ex.CIG_STATUS_COLUMNS, *ex.ENTITY_RELATIONS, ex.REDACTED_ENTITY, ex.EXEMPTIONS_METHOD.replace("-", "_").replace(".", "_")]:
         assert re.fullmatch(r"[A-Za-z0-9_]+", k), k
+
+
+def test_stable_dimension_order(mirror):
+    """exemptions-0.2.1: pareggi dei dim_*.csv in ordine di valore, signals.csv nell'ordine di SIGNALS."""
+    d, pvl, l0, omap, per, tmp = mirror
+    outs = [tmp / "o1", tmp / "o2"]
+    for out in outs:
+        ex.run(l0, d, pvl, out, threads=2, memory="512MB", office_map=omap, perimeter=per)
+    names = sorted(p.name for p in outs[0].iterdir() if p.suffix in (".csv", ".parquet"))
+    assert "dim_procedure.csv" in names and "signals.csv" in names
+    for name in names:
+        assert (outs[0] / name).read_bytes() == (outs[1] / name).read_bytes(), name
+    dim = (outs[0] / "dim_region.csv").read_text(encoding="utf-8").splitlines()[1:]
+    assert len(dim) == 1 and dim[0].startswith("LAZIO,")
+    proc = [r.split(",") for r in (outs[0] / "dim_procedure.csv").read_text(encoding="utf-8").splitlines()[1:]]
+    keys = [(-(int(r[-2]) + int(r[-1])), r[0]) for r in proc]
+    assert keys == sorted(keys)                                          # totale decrescente, poi valore
+    sig = [r.split(",")[0] for r in (outs[0] / "signals.csv").read_text(encoding="utf-8").splitlines()[1:]]
+    assert sig == list(ex.SIGNALS)

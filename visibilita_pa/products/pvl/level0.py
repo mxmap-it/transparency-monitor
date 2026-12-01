@@ -29,6 +29,9 @@ Data columns added in pvl-0.1.1 (no change to the outcome of any CIG; METODO.md 
   C9  c9_effective_from first PVL notice date (legal effects run from the BDNCP publication, art. 27 c.1-2)
       c9_link_from      first notice date with documenti_di_gara_link
       c9_status         no_notice | notice_without_link | notice_with_link | not_assessed (derived from the outcome)
+Deterministic outputs from pvl-0.1.2 (no change to any outcome or count): `schemas` lists the PVL schemas in
+alphabetical order; by_entity.csv takes entity_name and region from the most recent CIG of the entity (published,
+then cig); every ranking has a tie-breaker; cig_level0.parquet is ordered by cig. Same inputs, same files.
 Outputs in --out (default lavoro/pvl-level0/<cycle>/; an existing run is never overwritten): summary.json with the
 sha256 of every input file, by_procedure.csv, by_month.csv, by_entity.csv, by_amount.csv, by_result.csv,
 schema_link.csv, cig_level0.parquet (cig_level0.parquet is working data, not published).
@@ -44,7 +47,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-METHOD = "pvl-0.1.1"
+METHOD = "pvl-0.1.2"
 SCHEMA = "visibilita-pa.pvl.level0/0.2"
 C9_STATUSES = ["no_notice", "notice_without_link", "notice_with_link", "not_assessed"]
 
@@ -106,7 +109,7 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
     pvl_cols = {r[0] for r in c.execute(f"DESCRIBE SELECT * FROM read_csv('{pvl}', header=true, all_varchar=true)").fetchall()}
     day = ("TRY_CAST(left(data_pubblicazione, 10) AS DATE)" if "data_pubblicazione" in pvl_cols else "CAST(NULL AS DATE)")
     c.execute(f"""CREATE TABLE pvl AS
-      SELECT cig, count(DISTINCT id_avviso) n_notices, string_agg(DISTINCT codice_scheda, ',') schemas,
+      SELECT cig, count(DISTINCT id_avviso) n_notices, string_agg(DISTINCT codice_scheda, ',' ORDER BY codice_scheda) schemas,
              bool_or(coalesce(documenti_di_gara_link, '') <> '') has_link,
              min({day}) first_notice, min({day}) FILTER (WHERE coalesce(documenti_di_gara_link, '') <> '') first_link_notice
       FROM read_csv('{pvl}', header=true, all_varchar=true) WHERE cig <> '' GROUP BY cig""")
@@ -151,23 +154,26 @@ def run(cig_dir: Path, pvl: Path, out: Path, lag_days: int = 90, threads: int = 
           WHEN 'ok_has_link' THEN 'notice_with_link' ELSE 'not_assessed' END;
       UPDATE u SET c7_window_end_min = make_date(year(c7_window_start) + 6, 1, 1);
       UPDATE u SET c7_in_window = c7_window_end_min > DATE '{snapshot}'""")
-    c.execute(f"COPY (SELECT * FROM u) TO '{out / 'cig_level0.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
+    c.execute("SET preserve_insertion_order=true")  # stable row order: same inputs, same file (pvl-0.1.2)
+    c.execute(f"COPY (SELECT * FROM u ORDER BY cig) TO '{out / 'cig_level0.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
 
     def csv(name, sql):
         c.execute(f"COPY ({sql}) TO '{out / name}' (HEADER)")
 
     piv = ("count(*) cigs, " + ", ".join(
         f"count(*) FILTER (WHERE outcome = '{o}') {o}" for o in OUTCOMES))
-    csv("by_procedure.csv", f"SELECT procedure, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC")
+    csv("by_procedure.csv", f"SELECT procedure, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC, 1")
     csv("by_month.csv", f"SELECT strftime(published, '%Y-%m') pub_month, {piv} FROM u GROUP BY 1 ORDER BY 1")
     csv("by_amount.csv", f"""SELECT CASE WHEN amount IS NULL THEN 'n.d.' WHEN amount < 5000 THEN 'a <5k'
         WHEN amount < 40000 THEN 'b 5-40k' WHEN amount < 140000 THEN 'c 40-140k' WHEN amount < 221000 THEN 'd 140-221k'
         WHEN amount < 1000000 THEN 'e 221k-1M' WHEN amount < 5538000 THEN 'f 1-5.5M' ELSE 'g >5.5M' END amount_class,
         {piv} FROM u GROUP BY 1 ORDER BY 1""")
-    csv("by_entity.csv", f"SELECT entity_id, any_value(entity_name) entity_name, any_value(region) region, {piv} "
-                         "FROM u GROUP BY 1 ORDER BY C1bis_no_pvl_notice + C1_no_link DESC")
-    csv("by_result.csv", f"SELECT result, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC")
-    csv("schema_link.csv", "SELECT *, round(100.0*with_link/cigs, 1) pct_link FROM schema_link ORDER BY cigs DESC")
+    # name and region of the most recent CIG of the entity (published, then cig): one value, whatever the order
+    latest = "coalesce(strftime(published, '%Y-%m-%d'), '') || cig"
+    csv("by_entity.csv", f"SELECT entity_id, arg_max(entity_name, {latest}) entity_name, arg_max(region, {latest}) region, "
+                         f"{piv} FROM u GROUP BY 1 ORDER BY C1bis_no_pvl_notice + C1_no_link DESC, 1")
+    csv("by_result.csv", f"SELECT result, {piv} FROM u GROUP BY 1 ORDER BY 2 DESC, 1")
+    csv("schema_link.csv", "SELECT *, round(100.0*with_link/cigs, 1) pct_link FROM schema_link ORDER BY cigs DESC, schema")
 
     tot = dict(zip(["cigs", *OUTCOMES], c.execute(f"SELECT {piv} FROM u").fetchone()))
     recon = dict(zip(["universe", "in_pvl", "with_link"], c.execute(

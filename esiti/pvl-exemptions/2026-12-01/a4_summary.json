@@ -1,7 +1,7 @@
 {
- "schema": "visibilita-pa.pvl.a4/0.1",
- "method_version": "exemptions-0.2",
- "generated": "2026-12-01T22:42:03Z",
+ "schema": "visibilita-pa.pvl.a4/0.2",
+ "method_version": "exemptions-0.2.1",
+ "generated": "2026-12-01T23:26:45Z",
  "seed": "a4-2026-12",
  "per_cell": 1,
  "network": "none (solo mirror locale: niente API della scheda CIG né Superset)",
@@ -15,85 +15,224 @@
   "explained_extraction_gap": "C1-bis: il CIG è oggetto di un avviso in una risposta grezza dell'API PVL archiviata; C1: un avviso grezzo del CIG ha documenti_di_gara_link valorizzato",
   "explained_sda": "appalto specifico di un sistema dinamico (E15): gara CONSIP_FARMACI, testo dell'oggetto o campo sistema_dinamico_acquisizione dell'avviso",
   "unresolved_inactive_notice": "C1: tutti gli avvisi del CIG non attivi o oscurati",
-  "unresolved_no_outcome": "C1-bis: nessun esito, nessuna data di comunicazione dell'esito, nessuna aggiudicazione: dal mirror non si esclude una procedura mai partita",
+  "unresolved_no_outcome": "C1-bis: nessun esito, nessuna data di comunicazione dell'esito, nessuna aggiudicazione; il mirror non dice perché manca l'avviso (deserta, revocata, non ancora aggiudicata, mai partita o avviso mancante). Regola prudente: perfected_on, offer_deadline e offer_deadline_passed sono le prove contro «mai partita»; conta solo nel limite alto",
   "unresolved_other_lot_in_pvl": "C1-bis: un altro CIG della stessa gara ha un avviso PVL",
-  "confirmed": "nessuna spiegazione nel mirror locale"
+  "unexplained_in_mirror": "nessuna spiegazione nel mirror locale (non è il «confirmed» della scala di confidenza: nessuna controprova)"
  },
+ "tender_groups": [
+  "consip_rdo",
+  "consip_farmaci",
+  "consip_other",
+  "other"
+ ],
  "sample": 97,
  "cells": 97,
- "confirmed": 63,
- "confirmation_rate": 0.6495,
- "wilson95": [
-  0.5505,
-  0.7371
- ],
+ "mirror_as_of": "2026-10-01",
  "verdicts": {
-  "confirmed": 63,
   "explained_sda": 13,
+  "unexplained_in_mirror": 63,
   "unresolved_no_outcome": 21
  },
  "by_family": {
   "B4_direct_award_from_5k": {
    "population": 14159,
    "sample": 8,
-   "confirmed": 8,
-   "confirmation_rate": 1.0,
-   "wilson95": [
+   "unexplained": 8,
+   "unresolved": 0,
+   "explained": 0,
+   "verdicts": {
+    "unexplained_in_mirror": 8
+   },
+   "rate_low": 1.0,
+   "rate_low_wilson95": [
     0.6756,
     1.0
    ],
-   "verdicts": {
-    "confirmed": 8
-   },
-   "month_weighted_confirmed": 14159
+   "rate_high": 1.0,
+   "rate_high_wilson95": [
+    0.6756,
+    1.0
+   ],
+   "month_weighted_low": 1.0,
+   "month_weighted_high": 1.0,
+   "unresolved_by_tender_group": {}
   },
   "B6_procedure_with_notice": {
    "population": 46626,
    "sample": 31,
-   "confirmed": 1,
-   "confirmation_rate": 0.0323,
-   "wilson95": [
+   "unexplained": 1,
+   "unresolved": 21,
+   "explained": 9,
+   "verdicts": {
+    "explained_sda": 9,
+    "unexplained_in_mirror": 1,
+    "unresolved_no_outcome": 21
+   },
+   "rate_low": 0.0323,
+   "rate_low_wilson95": [
     0.0057,
     0.1619
    ],
-   "verdicts": {
-    "confirmed": 1,
-    "explained_sda": 9,
-    "unresolved_no_outcome": 21
-   },
-   "month_weighted_confirmed": 269
+   "rate_high": 0.7097,
+   "rate_high_wilson95": [
+    0.5341,
+    0.839
+   ],
+   "month_weighted_low": 0.0058,
+   "month_weighted_high": 0.6561,
+   "unresolved_by_tender_group": {
+    "consip_rdo": 7,
+    "other": 14
+   }
   },
   "L5_direct_award_notice": {
    "population": 4256,
    "sample": 29,
-   "confirmed": 29,
-   "confirmation_rate": 1.0,
-   "wilson95": [
+   "unexplained": 29,
+   "unresolved": 0,
+   "explained": 0,
+   "verdicts": {
+    "unexplained_in_mirror": 29
+   },
+   "rate_low": 1.0,
+   "rate_low_wilson95": [
     0.883,
     1.0
    ],
-   "verdicts": {
-    "confirmed": 29
-   },
-   "month_weighted_confirmed": 4256
+   "rate_high": 1.0,
+   "rate_high_wilson95": [
+    0.883,
+    1.0
+   ],
+   "month_weighted_low": 1.0,
+   "month_weighted_high": 1.0,
+   "unresolved_by_tender_group": {}
   },
   "L6_award_below_threshold_only": {
    "population": 49263,
    "sample": 29,
-   "confirmed": 25,
-   "confirmation_rate": 0.8621,
-   "wilson95": [
+   "unexplained": 25,
+   "unresolved": 0,
+   "explained": 4,
+   "verdicts": {
+    "explained_sda": 4,
+    "unexplained_in_mirror": 25
+   },
+   "rate_low": 0.8621,
+   "rate_low_wilson95": [
     0.6944,
     0.945
    ],
-   "verdicts": {
-    "confirmed": 25,
-    "explained_sda": 4
-   },
-   "month_weighted_confirmed": 38495
+   "rate_high": 0.8621,
+   "rate_high_wilson95": [
+    0.6944,
+    0.945
+   ],
+   "month_weighted_low": 0.7814,
+   "month_weighted_high": 0.7814,
+   "unresolved_by_tender_group": {}
   }
  },
- "note": "month_weighted_confirmed: somma, sui mesi con il caso confermato, dei CIG candidati di quel mese (stima indicativa: un caso per strato, nessun intervallo)",
+ "estimate": {
+  "method": "stratificata per famiglia: somma di N_f/N per il tasso della famiglia; intervallo al 95% MOVER (Zou e Donner, 2008) dai Wilson per famiglia; il campione di un CIG per mese è trattato come un campione semplice della famiglia",
+  "population": 114304,
+  "raw_sample_share": "non riportato: il campione ha un CIG per cella famiglia × mese e non è proporzionale alla popolazione, quindi la quota grezza sul campione non stima l'universo",
+  "low": {
+   "rate": 0.5458,
+   "ci95": [
+    0.4623,
+    0.6096
+   ],
+   "month_weighted": 0.5002
+  },
+  "high": {
+   "rate": 0.8222,
+   "ci95": [
+    0.7127,
+    0.8859
+   ],
+   "month_weighted": 0.7655
+  }
+ },
+ "mirror_population": {
+  "B4_direct_award_from_5k": {
+   "cigs": 14159,
+   "perfected": 14159,
+   "no_outcome": 0,
+   "no_outcome_perfected": 0,
+   "no_outcome_offer_deadline_passed": 0,
+   "tender_group": {
+    "consip_rdo": 5,
+    "consip_farmaci": 0,
+    "consip_other": 1,
+    "other": 14153
+   },
+   "no_outcome_by_tender_group": {
+    "consip_rdo": 0,
+    "consip_farmaci": 0,
+    "consip_other": 0,
+    "other": 0
+   }
+  },
+  "B6_procedure_with_notice": {
+   "cigs": 46626,
+   "perfected": 46626,
+   "no_outcome": 46446,
+   "no_outcome_perfected": 46446,
+   "no_outcome_offer_deadline_passed": 45724,
+   "tender_group": {
+    "consip_rdo": 20624,
+    "consip_farmaci": 10206,
+    "consip_other": 74,
+    "other": 15722
+   },
+   "no_outcome_by_tender_group": {
+    "consip_rdo": 20622,
+    "consip_farmaci": 10206,
+    "consip_other": 74,
+    "other": 15544
+   }
+  },
+  "L5_direct_award_notice": {
+   "cigs": 4256,
+   "perfected": 4256,
+   "no_outcome": 0,
+   "no_outcome_perfected": 0,
+   "no_outcome_offer_deadline_passed": 0,
+   "tender_group": {
+    "consip_rdo": 0,
+    "consip_farmaci": 0,
+    "consip_other": 0,
+    "other": 4256
+   },
+   "no_outcome_by_tender_group": {
+    "consip_rdo": 0,
+    "consip_farmaci": 0,
+    "consip_other": 0,
+    "other": 0
+   }
+  },
+  "L6_award_below_threshold_only": {
+   "cigs": 49263,
+   "perfected": 49263,
+   "no_outcome": 4610,
+   "no_outcome_perfected": 4610,
+   "no_outcome_offer_deadline_passed": 4609,
+   "tender_group": {
+    "consip_rdo": 13214,
+    "consip_farmaci": 7073,
+    "consip_other": 484,
+    "other": 28492
+   },
+   "no_outcome_by_tender_group": {
+    "consip_rdo": 1120,
+    "consip_farmaci": 2055,
+    "consip_other": 23,
+    "other": 1412
+   }
+  }
+ },
+ "note": "limite basso: solo unexplained_in_mirror; limite alto: anche gli unresolved_*, che il mirror non decide (per B6 soprattutto unresolved_no_outcome, regola prudente). unexplained_in_mirror non è il «confirmed» della scala di confidenza del Monitor: nessuna controprova",
  "archive": {
   "read": 3121,
   "bytes": 4911304362,
@@ -138,7 +277,7 @@
    "cig_csv_2025_11.csv": "1e1a7bfe9e13f821232bc2df967717f610ae6578d215b3e678bd515e9ad5250b",
    "cig_csv_2025_12.csv": "f0446d010683fa031ead3eeb0beed7f1d5342a9c0be8294bf59c2cddbe8fcbb7"
   },
-  "aggiudicazioni": {
+  "awards": {
    "path": "/home/mxmap.it/analisi-spesa-ict/lavoro/aggiudicazioni/aggiudicazioni_csv.csv",
    "sha256": "90e7e5f7c7bc932d9721296b0c5bf1aba2236cbd4a377d90714ef09eb7874665"
   },

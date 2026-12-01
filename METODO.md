@@ -1648,7 +1648,7 @@ dichiara qui come limite di trasparenza. Nessun CAPTCHA si risolve: se compare, 
 
 ---
 
-# Metodo PVL — livello 0, versione pvl-0.1.1 (1/12/2026; regole R1-R8 di pvl-0.1 del 6/11/2026 invariate)
+# Metodo PVL — livello 0, versione pvl-0.1.2 (2/12/2026; regole R1-R8 di pvl-0.1 del 6/11/2026 invariate)
 
 Misura **senza rete**, dal mirror degli open data ANAC, quali CIG dovevano avere un avviso di pubblicità legale
 (PVL) con il link ai documenti di gara, e quali non lo hanno. Codice: `visibilita_pa/products/pvl/level0.py`;
@@ -1703,7 +1703,7 @@ porta fuori dall'universo.
 - Il link presente non dimostra nulla da solo: può essere irraggiungibile, generico (la stessa pagina per
   migliaia di gare) o privo dei documenti. Questo è il livello 1 (C2-C9).
 
-## Esenzioni per CIG, verifica A4, C7 e C9, versione exemptions-0.2 (1/12/2026; livello 0 pvl-0.1.1)
+## Esenzioni per CIG, verifica A4, C7 e C9, versione exemptions-0.2.1 (2/12/2026, correzioni della verifica di W1-4; 0.2 del 1/12; livello 0 pvl-0.1.2)
 
 Pacchetto W1-4 del piano `docs/MEASUREMENT-GOAL-2026-12.md`. Gap coperti:
 - PVL-02 e PUBLIC-01, parte dati;
@@ -1794,7 +1794,7 @@ tutti i CIG dal 2024 sono in finestra: la fine minima cade fra il 2030 e il 2032
 **Run `2026-11-r1`** (1/12, stessi ingressi di novembre). I totali sono identici a pvl-0.1, campo per campo. Il
 summary è versionato in `esiti/pvl-level0/2026-11-r1/summary.json`.
 
-### Verifica A4 (`tools/pvl/a4_sample.py`, parte di exemptions-0.2)
+### Verifica A4 (`tools/pvl/a4_sample.py`, parte di exemptions-0.2.1)
 
 Serve alla decisione D5, ancora proposta: «B6 candidata, con A4 prima di ogni uso».
 
@@ -1804,7 +1804,7 @@ qualunque sia l'ordine delle righe.
 
 **Fonti: solo il mirror locale.** PIANO §RUP vieta l'API della scheda CIG (dietro CAPTCHA) e Superset. Le fonti sono:
 - tutte le versioni del CIG nei 31 file;
-- le aggiudicazioni BDNCP;
+- le aggiudicazioni BDNCP (opzione `--awards`);
 - `link_cig.csv`;
 - le risposte grezze dell'API PVL archiviate da analisi-spesa-ict: 3.121 pagine, 4,9 GB, con lo sha256 ricalcolato
   su ognuna (nessuna difforme).
@@ -1820,24 +1820,57 @@ qualunque sia l'ordine delle righe.
      (35.346), che dicono che il sistema dinamico non c'è.
 3. `unresolved_inactive_notice`: tutti gli avvisi del C1 non attivi oppure oscurati.
 4. `unresolved_other_lot_in_pvl`: un altro CIG della stessa gara ha un avviso.
-5. `unresolved_no_outcome`: per C1-bis, nessun esito, nessuna data di comunicazione e nessuna aggiudicazione.
-6. `confirmed`: nessuna delle regole precedenti.
+5. `unresolved_no_outcome`: per C1-bis, nessun esito, nessuna data di comunicazione e nessuna aggiudicazione. Il
+   mirror non dice perché manca l'avviso: gara deserta, revocata, non ancora aggiudicata, mai partita, oppure avviso
+   davvero mancante. La regola è **prudente, non neutrale**: il CSV riporta le prove contro «mai partita»
+   (`perfected_on`, `offer_deadline` e `offer_deadline_passed` alla data del mirror). Per questo i tassi hanno un
+   limite basso e uno alto.
+6. `unexplained_in_mirror`: nessuna delle regole precedenti. Fino al 1/12 (exemptions-0.2) si chiamava `confirmed`.
+   Il nome è cambiato perché nella scala di confidenza del Monitor «confirmed» vuol dire controprova fatta, mentre
+   qui vuol dire solo che il mirror locale non spiega il caso.
 
-**Esito (1/12).** 63 CIG confermati su 97: 64,9%, Wilson 55,1-73,7%.
+`tender_group`, dal prefisso di `numero_gara`: `consip_rdo` (RdO del MePA), `consip_farmaci` (SDAPA farmaci),
+`consip_other`, `other`.
 
-| famiglia | confermati | altri esiti |
-|---|---:|---|
-| B4 | 8/8 | — |
-| L5 | 29/29 | — |
-| L6 | 25/29 | 4 SDA |
-| B6 | 1/31 | 9 SDA, 21 senza esito né aggiudicazione |
+**Tassi (exemptions-0.2.1).**
+- **Per famiglia.** Limite basso = `unexplained_in_mirror` / campione. Limite alto = (`unexplained_in_mirror` più
+  tutti gli `unresolved_*`) / campione. Per ciascuno c'è l'intervallo di Wilson al 95%: il campione di un CIG per mese
+  è trattato come un campione semplice della famiglia. Come controllo c'è anche il tasso pesato per mese (un CIG per
+  cella, senza intervallo).
+- **Nessun tasso grezzo complessivo.** Il campione non è proporzionale: B6 pesa 31 casi su 97, ma 46.626 CIG su
+  114.304. Il 64,9% (63 su 97) dato il 1/12 con exemptions-0.2 non stima l'universo e non va citato.
+- **Sull'universo delle candidate**: stima stratificata Σ N_f/N · tasso_f, con l'intervallo MOVER (Zou e Donner,
+  2008) costruito dai Wilson per famiglia.
 
-Nessun caso è un'estrazione mancata. Dettaglio per CIG con le prove in `a4_sample.csv`.
+**Esito (2/12: stesso campione e stesse prove del 1/12; cambiano solo il nome dell'esito e i tassi).**
+
+| famiglia | senza spiegazione | limite basso (Wilson 95%) | limite alto (Wilson 95%) | altri esiti |
+|---|---:|---|---|---|
+| B4 | 8/8 | 100% (67,6-100%) | 100% (67,6-100%) | — |
+| L5 | 29/29 | 100% (88,3-100%) | 100% (88,3-100%) | — |
+| L6 | 25/29 | 86,2% (69,4-94,5%) | 86,2% (69,4-94,5%) | 4 SDA |
+| B6 | 1/31 | 3,2% (0,6-16,2%) | 71,0% (53,4-83,9%) | 9 SDA, 21 `unresolved_no_outcome` |
+
+Sull'universo delle 114.304 candidate la quota senza spiegazione è fra il **54,6%** (46,2-61,0%) e l'**82,2%**
+(71,3-88,6%). Pesando anche i mesi viene fra il 50,0% e il 76,6%. Nessun caso è un'estrazione mancata. Il dettaglio
+per CIG, con le prove, è in `a4_sample.csv`.
+
+**B6 senza esito: che cosa dice il mirror** (`mirror_population`, su tutti i 46.626 B6, non solo sul campione).
+- Sono tutti perfezionati: nel regime PCP il perfezionamento non distingue le procedure partite da quelle abbandonate.
+- 46.446 non hanno esito né aggiudicazione (99,6%); di questi, 45.724 hanno la scadenza delle offerte prima del
+  1/10/2026.
+- Per gruppo di gara: 20.624 RdO del MePA (`CONSIP_RDO_*`, 44%), 10.206 SDAPA farmaci (22%, E15), 74 altre gare
+  Consip e 15.722 altre.
+- Nel campione i 21 `unresolved_no_outcome` sono tutti perfezionati e con la scadenza passata; 7 sono RdO del MePA.
 
 **Lettura.**
-- Per B4, L5 e L6 il mirror conferma.
-- Per B6 il mirror non basta: senza esito non si esclude una procedura mai partita, e quasi un terzo dei casi è un
-  appalto specifico SDAPA. B6 non si usa verso un ente senza un'altra verifica. Va portato in D5 e D2.
+- Per B4 e L5 il mirror non spiega nessun caso; per L6 spiega solo i 4 SDA.
+- Per B6 il mirror non decide: fra il 3% e il 71% del campione resta senza spiegazione.
+  - La lettura «procedura mai partita» non è sostenuta dalle prove, perché il CIG è perfezionato e la scadenza è
+    passata. Ma il mirror non dice nemmeno che l'avviso manchi davvero.
+  - Le RdO del MePA, il 44% di B6, sono un gruppo da chiarire in D5: il mirror non dice se quel flusso genera un
+    avviso PVL.
+  - B6 non si usa verso un ente senza un'altra verifica. Va portato in D5 (`decisions/pvl-0.2.md`) e in D2.
 
 **Limiti.**
 - Il mirror dei CIG è al 1/10/2026, le aggiudicazioni al 26/10, l'archivio PVL al 3/11.
@@ -1845,6 +1878,44 @@ Nessun caso è un'estrazione mancata. Dettaglio per CIG con le prove in `a4_samp
 - «unresolved» non è un'esenzione: è un caso che il mirror non decide.
 
 **Registrazione.** Il metodo è documentato nello stesso commit del codice (SPECIFICA §0-bis), senza ritardo.
+
+### Livello 0, pvl-0.1.2: file deterministici (2/12)
+
+Nessun esito e nessun conteggio cambia. Cambiano solo l'ordine dei valori e la scelta di un rappresentante:
+- `schemas` elenca le schede PVL in ordine alfabetico; prima l'ordine dipendeva dai thread;
+- `by_entity.csv` prende denominazione e regione dal CIG più recente dell'ente (data di pubblicazione, poi CIG),
+  invece di un valore qualsiasi;
+- ogni classifica ha uno spareggio (valore, `entity_id` o scheda), e `cig_level0.parquet` è ordinato per CIG.
+
+**Verifica del 2/12, sugli stessi ingressi.**
+- Due run consecutivi danno file identici byte per byte, tranne `summary.json`, che ha l'ora.
+- Rispetto al run 2026-11-r1 (pvl-0.1.1), totali, C7/C9 e sha256 degli ingressi sono identici.
+- `schemas` cambia ordine in 90.031 CIG, con le stesse schede.
+- `by_entity.csv` ha gli stessi conteggi; cambia la denominazione in 303 enti e la regione in 44.
+
+Il limite valeva anche per pvl-0.1 e pvl-0.1.1: «totali identici» voleva dire conteggi identici, non file uguali byte
+per byte. Nessun run nuovo: il prossimo ciclo userà pvl-0.1.2. I run di riferimento restano 2026-11-r1 e quello del
+5/11.
+
+**exemptions-0.2.1, stesso principio.** Le righe a pari merito dei `dim_*.csv` sono in ordine di valore, e
+`signals.csv` segue l'ordine di `SIGNALS`; prima dipendevano dai thread (il contenuto era identico al 5/11). Nessuno
+stato cambia: `cig_status.parquet` resta quello del 1/12 (exemptions-0.2).
+
+### Pubblicazione dei file per CIG e versione del Monitor (2/12)
+
+- **File per CIG pubblici.** `esiti/pvl-exemptions/2026-12-01/` è nel repository pubblico dal commit `b14e48c`.
+  - Contiene `cig_status.parquet` (796.826 CIG con il CF dell'ente, lo stato proposto e `in_perimeter`) e
+    `a4_sample.csv`.
+  - STATE del 6/11 voleva i dati per ente e per CIG solo sul server fino alla validazione di R1-R8. La decisione del
+    1/12 sera (`decisions/publication-2026-12-01.md`) riguarda le pagine di `build/`, non questi file.
+  - Gli stati restano «proposti, non validati». La storia non si riscrive: se tenerli nel repository o toglierli dal
+    ramo lo decide Fabio, insieme a D2.
+- **Versione del Monitor.** Il registro (`core/versions.py`, `monitor_method_version()`) dà per il livello 0 la
+  versione del codice, pvl-0.1.2.
+  - Il Monitor legge ancora il run del 5/11 (`lavoro/pvl-level0/cig_level0.parquet`, pvl-0.1), e `run.json` lo
+    dichiara correttamente in `sources`, dal `summary.json` della fonte.
+  - Quando W2-6/W2-7 prenderanno il `method_version` di `run.json` dal registro, la parte PVL L0 va presa dal summary
+    della fonte. In alternativa il Monitor passa a un run per ciclo.
 
 # Metodo PVL — livello 1, raggiungibilità C2-C4, versione pvl-L1-0.4 (2/12/2026; 0.1 del 5/11/2026, 0.2 OONI, 0.3 TLS)
 
@@ -2087,3 +2158,5 @@ misura tutto.
 | exemptions-0.1 | 2026-11-05 | famiglie B1-B7 e L1-L7 con stato di esenzione proposto (decisions/pvl-0.2.md), cubo e dashboard «exemptions»; riga aggiunta il 1/12 (W1-4) |
 | pvl-0.1.1 | 2026-12-01 | nessun esito cambia: colonne C7 (finestra dell'obbligo, fine minima ex art. 8 c.3 d.lgs. 33/2013) e C9 (decorrenza dal primo avviso); sha256 dei 31 file CIG e di link_cig nel summary; uscita per ciclo senza sovrascrittura; run 2026-11-r1 con totali identici (W1-4) |
 | exemptions-0.2 | 2026-12-01 | stato per CIG (`cig_status.parquet`) con CF grezzo ed ente aggregato (office-aggregation-0.4), persone fisiche oscurate; differenza dichiarata fra i parquet d64078b3 e 760adca4; controllo `--expect`; verifica A4 sul mirror locale (97 CIG, 63 confermati, B6 1/31); stati invariati (W1-4) |
+| pvl-0.1.2 | 2026-12-02 | nessun esito né conteggio cambia: file deterministici (schemas in ordine alfabetico, denominazione e regione dell'ente dal CIG più recente, spareggi in tutte le classifiche, parquet ordinato per CIG); due run sugli stessi ingressi identici byte per byte; nessun run nuovo (W1-4, correzioni della verifica) |
+| exemptions-0.2.1 | 2026-12-02 | nessuno stato cambia: A4 con l'esito `unexplained_in_mirror` al posto di `confirmed`, tassi per famiglia con limite basso e alto, nessun tasso grezzo complessivo, stima stratificata sull'universo (54,6-82,2%), prove del mirror su B6 senza esito (perfezionamento, scadenza delle offerte, RdO del MePA), opzione `--awards`; ordine stabile di `dim_*` e `signals` (W1-4, correzioni della verifica) |
