@@ -1314,7 +1314,7 @@ Versione del metodo nel campo `method_version` di ogni output.
 | regola | che cosa | perché |
 |---|---|---|
 | R1 | per ogni CIG vale la **versione più recente**: i lotti di aggiornamento vincono sui mensili, i file più recenti sui più vecchi (ordine esplicito, non alfabetico) | i lotti 2026 rivedono CIG già pubblicati |
-| R2 | universo = data di pubblicazione ≥ 1/1/2024 | regime BDNCP (art. 225 c.2, da archiviare: v. `normativa/PVL.md` §4) |
+| R2 | universo = data di pubblicazione ≥ 1/1/2024 | regime BDNCP: art. 225 c.2 [V], archiviato in `normativa/prove/dlgs36-art225.html` e letto in `normativa/ESENZIONI-PVL.md` §1 (rinvio corretto il 2/12/2026: prima diceva «da archiviare: v. `normativa/PVL.md` §4»; nessun esito cambia) |
 | — | `excluded_cancelled`: stato «CANCELLATO» o data di cancellazione | un CIG cancellato non ha obblighi |
 | R3 | `not_decidable_too_recent`: pubblicato meno di 90 giorni prima della data più recente del mirror | l'avviso di esito può legittimamente non esserci ancora |
 | R4 | `not_decidable_framework_adhesion`: procedure «in adesione ad accordo quadro/convenzione» | nel mirror non hanno mai un avviso PVL: l'obbligo per questi CIG va verificato prima (R30) |
