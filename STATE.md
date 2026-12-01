@@ -10,6 +10,31 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Schede di decisione D1-D15 e normativa (W1-16, 1/12 notte):** `decisions/pending-2026-12/` (README con l'elenco
+e la riga di risposta rapida), commit e78f7ae.
+- **Schede.** 15 schede con domanda chiusa, opzioni, proposta e numeri di `run.json` (run `2026-11-review`, generato
+  il 2026-12-01T22:10:21Z), corrette secondo il critico:
+  - D3 e D4 già decise in parte: accesso parziale il 6/11; link scritto male il 1/12, resta il nome
+    `invalid_link_malformed`;
+  - D9 registra «rendi tutto senza password» e «pubblica site-real» (Fabio, 1/12 sera);
+  - D10(i) partiva da un fatto falso: il riquadro «superata» non c'è;
+  - D12 riscritta sulla spec pubblica dell'open data e su Accesso Civico Online;
+  - D13(i) già decisa l'11/11, con il CSV delle 49 sezioni di uffici su altri domini;
+  - D14(i): il token blocca le release (`level1.csv.gz` 89,5 MB);
+  - D15 nuova: esiti HTTP confermati solo da casa.
+- ⛔ **Per Fabio, urgenti:** D1 e D2 (numeri di testa del Monitor ora pubblico), D8(a) (ratifica o stop di
+  `full-2026-12`, partito senza via), D9.
+- **Normativa.** Archiviati da Normattiva gli artt. 32, 59, 88 e 111 d.lgs. 36/2023 e l'art. 2 l. 241/1990: 5
+  richieste col Pacer condiviso, `tools/norms/archive_norm.py`, provenienza in `normativa/prove/sources.csv`. Letto
+  l'art. 83.
+  - Art. 111 c.3: niente avviso per CIG dei contratti attuativi di accordo quadro ex art. 59 (B1, 468.980 CIG), ma
+    avvisi trimestrali raggruppati dovuti.
+  - Art. 111 c.4: negli SDA l'avviso di esito è dovuto.
+  - Stati proposti invariati (`decisions/pvl-0.2.md`, in fondo).
+- **Prove FOIA [V]** spostate da `lavoro/normativa/foia/` a `normativa/prove/foia/`, con gli stessi sha256. Testo della
+  del. 1310/2016 all. 1 riscontrato.
+- **Test:** `tests/test_decision_cards.py`, `tests/test_norm_evidence.py`. Nessun job lasciato in esecuzione.
+
 **Indice delle prove, evidence-index-0.1 (1/12 notte, pacchetto W1-12):** METODO «Indice delle prove».
 - **Indice.** `lavoro/evidence/body-index.sqlite`, fuori da git, non si pubblica.
   - Alle 22:19Z: 92.876 blob indicizzati (90.997 tracce curl, 1.879 HTML grezzi), 0 errori d'integrità.
