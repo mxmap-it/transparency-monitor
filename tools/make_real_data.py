@@ -25,6 +25,10 @@ Regole (decisione 24/11 e AGENTS.md):
 - misure AT aggiunte (`lavoro/at-map/additions-2026-12.jsonl`, tools/at/additions.py): sezioni misurate in run
   separati (es. Ministero della Difesa, 1/12) che si aggiungono alla mappa e ai cambiamenti senza toccare il DB
   della rimisura in corso;
+- domini .gov.it scaduti (decisione 1/12): un sito IPA .gov.it che non risolve è «sito dichiarato in IPA scaduto,
+  sostituito da X» (X confermato sulla pagina, usato per la piattaforma) o «sito non trovato», mai violazione; un
+  link PVL a un .gov.it morto o a un host interno è un difetto del link contato a parte (`link_legacy_govit`,
+  `link_internal_host`), non una nuova categoria di violazione;
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -65,6 +69,9 @@ DEFAULTS = {
     "at_changes": L / "at-map" / "changes-2026-12.jsonl",
     "office_map": L / "ipa" / "office-map-2026-12-01.csv",  # tools/build_office_map.py; se manca, nessuna aggregazione
     "at_additions": L / "at-map" / "additions-2026-12.jsonl",  # tools/at/additions.py; può mancare
+    # domini .gov.it scaduti (tools/legacy_govit.py, decisione 1/12): lato IPA e lato PVL; possono mancare
+    "legacy_govit": L / "ipa" / "legacy-govit-2026-12-01.csv",
+    "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-01.csv",
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -509,6 +516,31 @@ def autonomous_breakdown(autonomous: dict, level0: dict, maps: dict, inside: set
     return out
 
 
+def load_legacy_sites(path: Path) -> dict[str, dict]:
+    """CF -> riga del lato IPA di tools/legacy_govit.py (solo siti scaduti)."""
+    if not path or not Path(path).exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["cf"]: r for r in csv.DictReader(f) if r["status"] in ("replaced", "not_found")}
+
+
+LINK_DEFECT_KEYS = {"invalid_link_legacy_govit": "link_legacy_govit", "invalid_link_internal_host": "link_internal_host"}
+
+
+def load_link_defects(path: Path, office_parent: dict[str, str]) -> dict[str, dict[str, set]]:
+    """{CF ente: {chiave pvl: CIG}} dei link ai documenti di gara a .gov.it morti o host interni; le articolazioni
+    contano nell'ente di appartenenza."""
+    out: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
+    if not path or not Path(path).exists():
+        return out
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["field"] == "documenti_di_gara_link" and r["defect"] in LINK_DEFECT_KEYS:
+                cf = office_parent.get(r["cf"], r["cf"])
+                out[cf][LINK_DEFECT_KEYS[r["defect"]]].add(r["cig"])
+    return out
+
+
 # --- run --------------------------------------------------------------------------------------------
 
 def load_perimeter(path: Path) -> list[dict]:
@@ -606,16 +638,22 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
 
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
-              changes: dict | None = None, offices: dict | None = None, linked: dict | None = None) -> dict:
+              changes: dict | None = None, offices: dict | None = None, linked: dict | None = None,
+              legacy_sites: dict | None = None, link_defects: dict | None = None) -> dict:
     """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts e changes arrivano già
     aggregati all'ente."""
     ents, all_changes = [], []
     changes, offices, linked = changes or {}, offices or {}, linked or {}
+    legacy_sites, link_defects = legacy_sites or {}, link_defects or {}
     for row in perimeter:
         cf = row["cf"]
         rec = ipa.get(cf) or {}
-        at = at_entity(maps.get(cf), row.get("ipa_site") or rec.get("Sito_istituzionale", ""), changes.get(cf))
+        old = legacy_sites.get(cf)
+        site = (old or {}).get("successor") or ("" if old else row.get("ipa_site") or rec.get("Sito_istituzionale", ""))
+        at = at_entity(maps.get(cf), site, changes.get(cf))
         p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()))
+        for key in LINK_DEFECT_KEYS.values():  # difetti del link: visibili, non violazioni
+            p[key] = len((link_defects.get(cf) or {}).get(key, ()))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
         name = row.get("name") or rec.get("Denominazione_ente", "") or cf
@@ -636,6 +674,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                    "verdict": at["verdict"], "measured_on": at["measured_on"], "changes": ch,
                    "search": "non misurata", "paths_agree": "non misurate"},
             "pvl": p, "history": history, "notices": [], "offices": offices.get(cf, []),
+            "site_note": (old or {}).get("note", ""),
             "linked_autonomous": linked.get(cf, [])})
     # piattaforme = hoster delle sezioni AT misurate
     plats: dict[str, dict] = {}
@@ -754,6 +793,20 @@ def office_note(offices: dict, linked: dict | None = None) -> str:
              f"collegati all'ente." if linked else ""))
 
 
+def legacy_note(ents: list[dict]) -> str:
+    """Riga sotto i riquadri sui domini .gov.it scaduti (siti IPA e link PVL)."""
+    rep = sum(1 for x in ents if x.get("site_note", "").startswith("sito dichiarato in IPA scaduto, sostituito"))
+    nf = sum(1 for x in ents if x.get("site_note", "").endswith("sito non trovato"))
+    lg_, it_ = (sum(x["pvl"].get(k, 0) for x in ents) for k in ("link_legacy_govit", "link_internal_host"))
+    if not (rep or nf or lg_ or it_):
+        return ""
+    return (f"Domini .gov.it scaduti: {fmt(rep + nf)} enti dichiarano in IPA un sito .gov.it che non esiste più "
+            f"({fmt(rep)} con il sito nuovo trovato e confermato, {fmt(nf)} senza: «sito non trovato», mai una "
+            f"violazione). Link PVL ai documenti di gara: {fmt(lg_)} CIG puntano a un dominio .gov.it scaduto e "
+            f"{fmt(it_)} a un host interno o di collaudo; sono difetti del link, già compresi negli stati PVL, non "
+            f"una nuova categoria di violazione.")
+
+
 def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     """Riga sotto i riquadri: i C1-bis/C1 del Monitor sono quelli del perimetro IPA, la pagina pubblica delle
     esenzioni conta tutta ANAC (revisione R1.4 §3)."""
@@ -794,6 +847,8 @@ def main(argv=None) -> int:
     link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent))
     offices = office_breakdown(office_parent, office_links, level0, link_counts, maps)
     linked = autonomous_breakdown(ipa_offices.autonomous_by_parent(office_links, inside), level0, maps, inside)
+    legacy_sites = load_legacy_sites(paths["legacy_govit"])
+    link_defects = load_link_defects(paths["pvl_link_defects"], office_parent)
     ipa_sites = {r["cf"]: r.get("ipa_site") or (ipa.get(r["cf"]) or {}).get("Sito_istituzionale", "")
                  for r in perimeter}
     meta = sources_meta(paths, maps_meta, res[2], coverage)
@@ -822,7 +877,10 @@ def main(argv=None) -> int:
     run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
                     aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
-                    linked)
+                    linked, legacy_sites, link_defects)
+    note = legacy_note(run["entities"])
+    if note:
+        run["notes"].append(note)
     note = perimeter_note(run["entities"], _read_json(paths["level0_summary"]))
     if note:
         run["notes"].insert(0, note)

@@ -445,9 +445,43 @@ validazione giuridica (R2.5).
 - **Riproducibilità:** nessuna data di esecuzione nei file; `generated` è l'ultima osservazione del DB; il
   manifest riporta sha256 dei file e dei due database di ingresso e il comando.
 
+## Domini .gov.it scaduti e host interni, versione legacy-govit-0.1 (1/12/2026, decisione di Fabio)
+
+Il dominio `.gov.it` è riservato alle amministrazioni centrali: scuole e molti enti locali sono passati ad altri
+domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il vecchio indirizzo. Decisione:
+`decisions/legacy-govit-2026-12-01.md`. Codice: `visibilita_pa/registry/legacy_govit.py`, `tools/legacy_govit.py`.
+
+- **Lato IPA** (`ipa_site_legacy_govit`).
+  - **Chi.** Enti non centrali, cioè categoria IPA diversa da C1, C2, C10 e C11, che dichiarano un sito `.gov.it`
+    tale che né l'host né la sua variante con o senza `www.` risolvono nel DNS.
+  - **Sito sostitutivo.** Si prova `<radice>.edu.it` (prima, per le scuole L33) e `<radice>.it`, con una pagina
+    per host (≥5 s tra le richieste allo stesso host).
+  - **Conferma sulla pagina stessa:** codice fiscale dell'ente, codice meccanografico (scuole) o denominazione
+    intera.
+  - **Esito confermato:** «sito dichiarato in IPA scaduto, sostituito da X». X è il sito usato per la piattaforma e
+    per la mappa AT (`map.py build` sul sito nuovo, registrato con `tools/at/additions.py`).
+  - **Esito non confermato:** «sito non trovato».
+  - **Mai una violazione, e non si segnala:** la correzione dei siti IPA la cura già un altro canale.
+  - `tools/at/ipa_reconcile.py` registra il difetto con il quarto argomento.
+- **Lato PVL** (`invalid_link_legacy_govit`, `invalid_link_internal_host`).
+  - **Dominio scaduto:** il link ai documenti di gara (o l'indirizzo internet della stazione appaltante) punta a un
+    host `.gov.it` che, con o senza `www.`, non risolve. Un refuso su un dominio vivo (es. `guardiacostiera.gov.it`
+    senza `www`) non è un dominio scaduto e resta un link irraggiungibile come gli altri.
+  - **Host interno o di collaudo:** sotto il dominio registrato c'è un'etichetta `int`, un'etichetta che finisce in
+    `-val` o che comincia con `redazione-`.
+  - **Che cosa sono.** Sono difetti del link: nel Monitor si contano a parte (`link_legacy_govit`,
+    `link_internal_host`, solo per il link ai documenti di gara) senza creare una nuova categoria di violazione. La
+    violazione resta quella misurata dal livello 1, cioè link irraggiungibile.
+  - **Mappa AT.** Un host interno non è mai una sezione AT (`products/at/rules.py`, regola `internal_host`).
+- **Bozze di segnalazione** (solo link PVL sbagliati, mai inviate senza Fabio):
+  - una per ente, all'RPCT, alla PEC istituzionale dell'ente in IPA;
+  - per un'articolazione si scrive all'ente di appartenenza, per un ente autonomo all'ente stesso;
+  - stanno in `lavoro/notifiche-pvl-govit-2026-12/`, fuori dal repository pubblico.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| legacy-govit-0.1 | 2026-12-01 | siti IPA .gov.it scaduti (`ipa_site_legacy_govit`, sito sostitutivo confermato sulla pagina o «sito non trovato», mai violazione); link PVL a .gov.it scaduti o host interni come difetti del link contati a parte; host interni mai sezioni AT; bozze di segnalazione non inviate (decisione di Fabio) |
 | 1.0.0 | 2026-11-03 | prima versione (pilota 2 × 200 enti, censimento completo) |
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
 | 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |

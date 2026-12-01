@@ -115,6 +115,8 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL 
                   ("datacenter_blocked", "link bloccato solo ai datacenter"),
                   ("unreachable_pending", "link KO non ancora confermato"),
                   ("generic", "link generico (C5)"), ("ok", "link raggiungibile"),
+                  ("link_legacy_govit", "link a un dominio .gov.it scaduto (difetto del link)"),
+                  ("link_internal_host", "link a un host interno o di collaudo (difetto del link)"),
                   ("link_not_sampled", "link non nel campione L1"),
                   ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
@@ -543,7 +545,7 @@ def pvl_html(x: dict, run: dict) -> str:
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
     b += "<div class=cards>"
     for k, l in cards:
-        if k in p:
+        if k in p and not (k in ("link_legacy_govit", "link_internal_host") and not p[k]):
             b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
     b += "</div>"
     if run.get("review"):
@@ -576,6 +578,9 @@ def build_entities(run, dest):
         p = x["pvl"]
         b = (f"<h1>{e(x['name'])}</h1><p class=muted>{e(x['category'])} · {e(x['region'])} · CF {e(x['entity_id'])} · "
              f"piattaforma: {e(PLATFORM_LABEL.get(x['platform'], x['platform']))}</p>")
+        if x.get("site_note"):
+            b += (f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; decisione del "
+                  "1/12/2026).</p>")
         cfx = x["confidence"]
         b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {cfchip(cfx['at'])}</h2>"
         sig = cfx.get("at_signals") or {}

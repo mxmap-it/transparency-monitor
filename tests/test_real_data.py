@@ -273,6 +273,7 @@ def sources(tmp_path):
             "--level1", s / "level1.csv", "--level1-summary", s / "none.json", "--link-cig", s / "link_cig.csv",
             "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
             "--at-additions", s / "none-additions.jsonl",
+            "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -515,3 +516,44 @@ def test_at_additions_attach_and_record_change(sources):
     assert [(c["entity_id"], c["before_status"], c["after_status"]) for c in run2["changes"]] == \
         [("00000000003", "at_not_measured", "at_compliant")]
     assert any(src["name"] == "Misure AT aggiunte" for src in run2["sources"])
+
+
+def test_legacy_govit_site_note_and_link_defects(sources):
+    run, tmp = sources
+    args = json.loads((tmp / "args.json").read_text())
+    s = tmp / "src"
+    _write_csv(s / "legacy.csv", ["cf", "ipa_code", "name", "category", "declared_site", "declared_host", "status",
+                                  "successor", "evidence", "checked_url", "note"],
+               [["00000000003", "istsc_naic00000x", "Scuola Gamma", "L33", "www.gamma.gov.it", "www.gamma.gov.it",
+                 "replaced", "www.gamma.edu.it", "school_code", "https://www.gamma.edu.it/",
+                 "sito dichiarato in IPA scaduto, sostituito da www.gamma.edu.it"],
+                ["00000000002", "c_beta", "Comune di Beta", "L6", "www.beta.gov.it", "www.beta.gov.it", "not_found",
+                 "", "", "", "sito dichiarato in IPA scaduto, sito non trovato"]])
+    _write_csv(s / "defects.csv", ["cf", "cig", "notice_id", "published", "field", "link", "host", "defect"],
+               [["00000000001", "B1", "A1", "2025-01-01", "documenti_di_gara_link", "https://x.gov.it/1", "x.gov.it",
+                 "invalid_link_legacy_govit"],
+                ["00000000001", "B2", "A2", "2025-01-02", "documenti_di_gara_link",
+                 "https://redazione-sito.int.y.gov.it/2", "redazione-sito.int.y.gov.it", "invalid_link_internal_host"],
+                ["00000000001", "B3", "A3", "2025-01-03", "indirizzo_internet_sa", "https://x.gov.it", "x.gov.it",
+                 "invalid_link_legacy_govit"]])
+    args[args.index("--legacy-govit") + 1] = str(s / "legacy.csv")
+    args[args.index("--pvl-link-defects") + 1] = str(s / "defects.csv")
+    out = tmp / "real-govit" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    run2 = json.loads(out.read_text(encoding="utf-8"))
+    ents = {x["entity_id"]: x for x in run2["entities"]}
+    a = ents["00000000001"]
+    # solo il link ai documenti di gara; nessuna violazione in più
+    assert (a["pvl"]["link_legacy_govit"], a["pvl"]["link_internal_host"]) == (1, 1)
+    before = next(x for x in run["entities"] if x["entity_id"] == "00000000001")
+    assert build.pvl_viol(a["pvl"]) == build.pvl_viol(before["pvl"])
+    assert ents["00000000003"]["site_note"].endswith("sostituito da www.gamma.edu.it")
+    assert ents["00000000002"]["site_note"].endswith("sito non trovato")
+    assert any(n.startswith("Domini .gov.it scaduti: 2 enti") for n in run2["notes"])
+    site = tmp / "site-govit"
+    assert build.main(["--data", str(out), "--out", str(site)]) == 0
+    h = (site / "enti" / "00000000001.html").read_text(encoding="utf-8")
+    assert "dominio .gov.it scaduto (difetto del link)" in h
+    assert "dominio .gov.it scaduto" not in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")
+    assert "Sito IPA: sito dichiarato in IPA scaduto" in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")

@@ -13,6 +13,10 @@ Classes (one per CF, `perimeter` says whether the full run measures it):
     not_in_ipa_known       already "non in IndicePA" in the beta input -> out, cause recorded
     not_in_ipa_new         in IPA at beta time, gone today (newly ceased/merged) -> out, cause
 Every exit is a registry defect to notify (after R2.5), never an art. 9 violation.
+Optional 4th argument (1/12/2026): tools/legacy_govit.py output. A non-central entity whose declared .gov.it site
+no longer resolves gets defect `ipa_site_legacy_govit` and, if a successor was confirmed on the page, that site
+as `ipa_site` («sito dichiarato in IPA scaduto, sostituito da X»); otherwise no site («sito non trovato»).
+Never a violation; not notified (the IPA outreach for wrong sites is done by others).
 """
 from __future__ import annotations
 
@@ -49,9 +53,22 @@ def load_ipa(path: Path) -> dict[str, dict]:
     return out
 
 
-def classify(row: dict, ipa: dict[str, dict]) -> dict:
+def load_legacy(path: Path | None) -> dict[str, dict]:
+    """CF -> riga di tools/legacy_govit.py ipa, solo per i siti scaduti."""
+    if not path or not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as f:
+        return {r["cf"]: r for r in csv.DictReader(f) if r["status"] in ("replaced", "not_found")}
+
+
+def classify(row: dict, ipa: dict[str, dict], legacy: dict | None = None) -> dict:
     cf = row["cf"]
     hit = ipa.get(cf)
+    old = (legacy or {}).get(cf)
+    if hit is not None and old:
+        return {"cf": cf, "name": hit["name"], "cls": "in_ipa_liquidation" if hit["liquidation"] else "in_ipa",
+                "perimeter": "in", "defect": "ipa_site_legacy_govit", "ipa_site": old["successor"],
+                "site_changed": "yes" if old["successor"] else ""}
     if hit is None:
         known = row.get("tipologia", "") == "non in IndicePA"
         return {"cf": cf, "name": row.get("denominazione", ""),
@@ -75,12 +92,13 @@ def main(argv=None):
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     out_dir = Path(a[2]) if len(a) > 2 else ROOT / "lavoro" / "at-map" / f"ipa-reconcile-{day}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    legacy = load_legacy(Path(a[3]) if len(a) > 3 else None)
 
     ipa = load_ipa(dump)
     rows, counts = [], {}
     with gzip.open(src, "rt", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            c = classify(r, ipa)
+            c = classify(r, ipa, legacy)
             rows.append(c)
             counts[c["cls"]] = counts.get(c["cls"], 0) + 1
 
@@ -93,6 +111,7 @@ def main(argv=None):
                "ipa_dump": str(dump), "ipa_dump_sha256": hashlib.sha256(dump.read_bytes()).hexdigest(),
                "ipa_entities": len(ipa), "counts": counts,
                "site_changed": sum(1 for r in rows if r["site_changed"]),
+               "defects": {d: sum(1 for r in rows if r["defect"] == d) for d in sorted({r["defect"] for r in rows} - {""})},
                "perimeter_in": sum(1 for r in rows if r["perimeter"] == "in")}
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary["counts"], indent=1), "\nperimeter_in:", summary["perimeter_in"],
