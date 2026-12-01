@@ -395,6 +395,13 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
   dell'host della sezione. Il ricontrollo valuta la catena completa: se la sezione sta su un altro host, il robots.txt
   del sito istituzionale deve lasciare ai motori la home («/»), altrimenti `blocked_robots_home`. Con lo stesso host
   conta un robots solo.
+  - Accanto alla catena si registra il verdetto della **sola sezione** (`section_status`, `section_outcome`,
+    `section_confirmation`), con gli stessi ingressi della misura di novembre: `changed_from_first` confronta questo
+    con novembre.
+  - Effetto atteso, da portare a Fabio prima che la catena entri nel Monitor (W2-2): nelle prime 17 misure del 1/12
+    la catena chiude ai motori 9 sezioni, 7 delle quali in regola come sola sezione. Molti siti comunali hanno
+    `User-agent: *` con `Disallow: /` ed eccezioni per Googlebot e Bingbot, e «tutti (*)» è fra le identità dei
+    motori (at-map-0.2).
 - **Stato per sezione** (`section_state`): gli stati del Monitor più `at_not_live`, con l'esito di accessibilità.
   - Una sezione che la controprova ha visto bloccata ai datacenter resta `at_datacenter_blocked` finché il server è
     respinto.

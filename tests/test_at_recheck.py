@@ -196,7 +196,11 @@ def test_run_measures_confirms_and_records_traces(monkeypatch, tmp_path):
     assert st[("E2", "https://dc.it/at")] == ("at_datacenter_blocked", "datacenter_blocked", "confirmed")
     ko = c.execute("SELECT ko_days, changed_from_first FROM confirmations WHERE url='https://dc.it/at'").fetchone()
     assert ko == ("2026-12-02,2026-12-03,2026-12-04", 0)
-    assert c.execute("SELECT changed_from_first FROM confirmations WHERE entity_id='E1'").fetchone()[0] == 1
+    # la sola sezione (stessi ingressi di novembre): il falso «solo browser» è ora in regola
+    assert c.execute("SELECT section_status, section_outcome, section_confirmation, changed_from_first FROM "
+                     "confirmations WHERE entity_id='E1'").fetchone() == ("at_compliant", "indexable", "confirmed", 1)
+    assert c.execute("SELECT changed_from_first FROM confirmations WHERE entity_id='E2' AND "
+                     "url='https://sez.it/at'").fetchone()[0] == 0
     states = dict(c.execute("SELECT host, state FROM robots WHERE day='2026-12-02'").fetchall())
     assert states["dc.it"] == "robots_unreachable" and states["sez.it"] == "robots_ok"
     rh = c.execute("SELECT robots_home_state, robots_home_host, same_host FROM rechecks WHERE entity_id='E1' LIMIT 1").fetchone()
@@ -317,3 +321,25 @@ def test_identifiers_in_english():
     tree = ast.parse(src)
     funcs = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
     assert not [f for f in funcs if italian.search(f)]
+
+
+def test_migrate_adds_section_only_columns(monkeypatch, tmp_path):
+    """Un DB creato prima delle colonne della sola sezione: si aggiungono e si ricalcolano dalle prove salvate."""
+    blobs, _ = _env(monkeypatch, tmp_path, ANSWERS)
+    rc.cmd_init(_args(tmp_path))
+    c = rc.connect("t")
+    sha = hashlib.sha256(ROBOTS_DENY_ALL.encode()).hexdigest()
+    p = tmp_path / "blob"
+    p.write_text(ROBOTS_DENY_ALL)
+    monkeypatch.setattr(rc, "blob_path", lambda x: p if x == sha else tmp_path / "missing")
+    c.execute("INSERT INTO fetches(url, day, ts, final_url, noindex) VALUES('https://sez.it/at', '2026-12-01', "
+              "'2026-12-01T23:30:00Z', 'https://sez.it/at', '[]')")
+    c.execute("INSERT INTO rechecks(entity_id, url, day, ts, status, outcome, accessibility, active_block, "
+              "robots_section_sha256) VALUES('E2', 'https://sez.it/at', '2026-12-01', '2026-12-01T23:30:00Z', "
+              "'at_compliant', 'indexable', 'ok_reachable', '', ?)", (sha,))
+    c.execute("INSERT INTO confirmations(entity_id, url, status) VALUES('E2', 'https://sez.it/at', 'at_compliant')")
+    c.commit()
+    rc.migrate(c)
+    assert c.execute("SELECT section_status, section_outcome FROM rechecks").fetchone() == (
+        "at_not_indexable", "blocked_robots_section")
+    assert c.execute("SELECT section_status FROM confirmations").fetchone()[0] == "at_not_indexable"

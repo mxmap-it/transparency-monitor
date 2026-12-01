@@ -91,10 +91,12 @@ CREATE TABLE IF NOT EXISTS rechecks(entity_id TEXT, url TEXT, day TEXT, ts TEXT,
   accessibility TEXT, active_block TEXT, indexability TEXT, engines_blocked TEXT, same_host INTEGER,
   robots_home_host TEXT, robots_home_state TEXT, robots_home_sha256 TEXT, robots_home_trace_sha256 TEXT,
   robots_section_host TEXT, robots_section_state TEXT, robots_section_sha256 TEXT, robots_section_trace_sha256 TEXT,
-  page_sha256 TEXT, trace_sha256 TEXT, origin_id TEXT, method_version TEXT, PRIMARY KEY(entity_id, url, day));
+  page_sha256 TEXT, trace_sha256 TEXT, origin_id TEXT, method_version TEXT, section_status TEXT,
+  section_outcome TEXT, PRIMARY KEY(entity_id, url, day));
 CREATE TABLE IF NOT EXISTS confirmations(entity_id TEXT, url TEXT, updated TEXT, confirmation TEXT, status TEXT,
   outcome TEXT, since TEXT, ko_days TEXT, days_needed INTEGER, measures INTEGER, changed INTEGER,
-  changed_from_first INTEGER, history TEXT, PRIMARY KEY(entity_id, url));
+  changed_from_first INTEGER, history TEXT, section_confirmation TEXT, section_status TEXT, section_outcome TEXT,
+  PRIMARY KEY(entity_id, url));
 CREATE TABLE IF NOT EXISTS ladder(url TEXT, day TEXT, ts TEXT, grp TEXT, attempts TEXT, accepted_by TEXT,
   active_block TEXT, trace_sha256 TEXT, judge TEXT, method_version TEXT, PRIMARY KEY(url, day));
 CREATE TABLE IF NOT EXISTS residential_queue(url TEXT PRIMARY KEY, reason TEXT, source TEXT, queued TEXT,
@@ -117,7 +119,43 @@ def connect(run: str) -> sqlite3.Connection:
     c.execute("PRAGMA journal_mode=WAL")
     c.execute("PRAGMA busy_timeout=60000")
     c.executescript(SCHEMA)
+    migrate(c)
     return c
+
+
+ADDED_COLUMNS = {"rechecks": ("section_status", "section_outcome"),
+                 "confirmations": ("section_confirmation", "section_status", "section_outcome")}
+
+
+def migrate(c: sqlite3.Connection) -> None:
+    """Colonne aggiunte dopo le prime misure del 1/12 (verdetto della sola sezione): si aggiungono e si ricalcolano
+    dalle prove salvate (robots.txt della sezione dall'archivio, noindex e blocco dalla misura)."""
+    added = False
+    for table, cols in ADDED_COLUMNS.items():
+        have = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
+        for col in cols:
+            if col not in have:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN {col} TEXT")
+                added = True
+    todo = c.execute("SELECT r.entity_id, r.url, r.day, r.accessibility, r.active_block, r.robots_section_sha256, "
+                     "f.final_url, f.noindex, t.residential_scope FROM rechecks r JOIN fetches f ON f.url = r.url AND "
+                     "f.day = r.day JOIN targets t ON t.entity_id = r.entity_id AND t.url = r.url "
+                     "WHERE r.section_status IS NULL").fetchall()
+    for eid, url, day, acc, act, rsha, final, noindex, scope in todo:
+        text = None
+        if rsha and blob_path(rsha).exists():
+            text = blob_path(rsha).read_bytes().decode("utf-8")
+        v = section_verdicts(text, final or url, json.loads(noindex or "[]"), act or "", acc)
+        st, out = section_state(acc, v, scope or "")
+        c.execute("UPDATE rechecks SET section_status=?, section_outcome=? WHERE entity_id=? AND url=? AND day=?",
+                  (st, out, eid, url, day))
+    stale = c.execute("SELECT t.* FROM targets t JOIN confirmations k ON k.entity_id = t.entity_id AND k.url = t.url "
+                      "WHERE k.section_status IS NULL").fetchall()
+    cols = [d[1] for d in c.execute("PRAGMA table_info(targets)")]
+    for row in stale:
+        update_confirmation(c, dict(zip(cols, row)))
+    if added or todo or stale:
+        c.commit()
 
 
 def utc_day(now: datetime | None = None) -> str:
@@ -176,6 +214,15 @@ def section_state(accessibility: str, verdicts: dict, residential_scope: str = "
     if blocked:
         return "at_not_indexable", verdicts[blocked[0]]
     return "at_compliant", "indexable"
+
+
+def section_verdicts(robots_section: str | None, final_url: str, noindex: list, active_block: str,
+                     accessibility: str) -> dict:
+    """Verdetti della sola sezione (robots dell'host della sezione, noindex, blocchi): gli stessi ingressi della misura
+    di novembre (cross-pvl), per confrontare like with like; la catena con l'host istituzionale è a parte."""
+    return ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_section,
+                           section_path=urlsplit(final_url).path or "/", noindex_markers=noindex,
+                           active_block=active_block, accessibility=accessibility, same_host=True)
 
 
 def state_key(status: str, outcome: str) -> str:
@@ -435,7 +482,10 @@ def measure_url(url: str, targets: list[dict], pacer, robots: RobotsDay, day: st
                                    section_path=urlsplit(final).path or "/", noindex_markers=r.get("noindex") or [],
                                    active_block=act, accessibility=acc, same_host=same)
         status, outcome = section_state(acc, verdicts, t.get("residential_scope") or "")
-        out.append({"entity_id": t["entity_id"], "url": url, "day": day, "ts": ts, "status": status, "outcome": outcome,
+        sv = section_verdicts((rb_sec or {}).get("text"), final, r.get("noindex") or [], act, acc)
+        s_status, s_outcome = section_state(acc, sv, t.get("residential_scope") or "")
+        out.append({"section_status": s_status, "section_outcome": s_outcome,
+                    "entity_id": t["entity_id"], "url": url, "day": day, "ts": ts, "status": status, "outcome": outcome,
                     "accessibility": acc, "active_block": act,
                     "indexability": json.dumps(verdicts, ensure_ascii=False, sort_keys=True),
                     "engines_blocked": ",".join(ix.engines_blocked(verdicts)), "same_host": int(same),
@@ -455,26 +505,37 @@ FETCH_COLS = ("url", "day", "ts", "final_url", "http_status", "accessibility", "
 RECHECK_COLS = ("entity_id", "url", "day", "ts", "status", "outcome", "accessibility", "active_block", "indexability",
                 "engines_blocked", "same_host", "robots_home_host", "robots_home_state", "robots_home_sha256",
                 "robots_home_trace_sha256", "robots_section_host", "robots_section_state", "robots_section_sha256",
-                "robots_section_trace_sha256", "page_sha256", "trace_sha256", "origin_id", "method_version")
+                "robots_section_trace_sha256", "page_sha256", "trace_sha256", "origin_id", "method_version",
+                "section_status", "section_outcome")
+
+
+HISTORY_COLS = ("ts", "day", "status", "outcome", "section_status", "section_outcome", "page_sha256", "trace_sha256",
+                "robots_section_sha256", "robots_home_sha256", "robots_home_state")
 
 
 def update_confirmation(c: sqlite3.Connection, t: dict) -> dict:
-    rows = [dict(zip(("ts", "day", "status", "outcome", "page_sha256", "trace_sha256", "robots_section_sha256",
-                      "robots_home_sha256"), x))
-            for x in c.execute("SELECT ts, day, status, outcome, page_sha256, trace_sha256, robots_section_sha256, "
-                               "robots_home_sha256 FROM rechecks WHERE entity_id=? AND url=? ORDER BY ts",
-                               (t["entity_id"], t["url"]))]
+    """Conferma della catena (con il robots dell'host istituzionale) e della sola sezione; `changed_from_first`
+    confronta la sola sezione con la misura di novembre (stessi ingressi)."""
+    rows = [dict(zip(HISTORY_COLS, x)) for x in c.execute(
+        f"SELECT {', '.join(HISTORY_COLS)} FROM rechecks WHERE entity_id=? AND url=? ORDER BY ts",
+        (t["entity_id"], t["url"]))]
     if not rows:
         return {}
     k = confirm(rows)
+    ks = confirm([{"ts": r["ts"], "status": r["section_status"] or r["status"],
+                   "outcome": r["section_outcome"] or r["outcome"]} for r in rows])
     first = {"status": t.get("first_status", ""), "outcome": t.get("first_outcome", ""),
              "measured_on": t.get("first_measured_on", ""), "page_sha256": t.get("first_page_sha256", ""),
              "robots_sha256": t.get("first_robots_sha256", "")}
-    changed_first = int(bool(first["status"]) and (first["status"], first["outcome"]) != (k["status_code"], k["outcome_code"]))
-    c.execute("INSERT OR REPLACE INTO confirmations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    changed_first = int(bool(first["status"]) and
+                        (first["status"], first["outcome"]) != (ks["status_code"], ks["outcome_code"]))
+    c.execute("INSERT OR REPLACE INTO confirmations(entity_id, url, updated, confirmation, status, outcome, since, "
+              "ko_days, days_needed, measures, changed, changed_from_first, history, section_confirmation, "
+              "section_status, section_outcome) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
               (t["entity_id"], t["url"], now_utc(), k["status"], k["status_code"], k["outcome_code"], k["since"],
                ",".join(k["ko_days"]), k["days_needed"], k["measures"], int(k["changed"]), changed_first,
-               json.dumps({"first": first, "rechecks": rows}, ensure_ascii=False)))
+               json.dumps({"first": first, "rechecks": rows}, ensure_ascii=False), ks["status"], ks["status_code"],
+               ks["outcome_code"]))
     return k
 
 
@@ -821,6 +882,7 @@ def stats(c: sqlite3.Connection) -> dict:
     by_days = Counter(n for (n,) in c.execute("SELECT count(DISTINCT day) FROM rechecks GROUP BY entity_id, url"))
     conf = Counter(c.execute("SELECT confirmation FROM confirmations").fetchall())
     status = Counter(c.execute("SELECT status FROM confirmations").fetchall())
+    section_status = Counter(c.execute("SELECT section_status FROM confirmations").fetchall())
     net = [(k, d) for k, d in c.execute("SELECT confirmation, ko_days FROM confirmations")
            if k in (confirmation.CONFIRMED, confirmation.PROVISIONAL) and d]
     lad_t = c.execute("SELECT count(*) FROM ladder_targets").fetchone()[0]
@@ -833,6 +895,10 @@ def stats(c: sqlite3.Connection) -> dict:
             "fetches_by_day": dict(c.execute("SELECT day, count(*) FROM fetches GROUP BY day").fetchall()),
             "confirmation": {k[0]: v for k, v in conf.most_common()},
             "status": {k[0]: v for k, v in status.most_common()},
+            "section_only_status": {str(k[0]): v for k, v in section_status.most_common()},
+            "changed_from_first": c.execute("SELECT count(*) FROM confirmations WHERE changed_from_first=1").fetchone()[0],
+            "robots_home_blocks": c.execute("SELECT count(*) FROM confirmations WHERE outcome='blocked_robots_home'"
+                                            ).fetchone()[0],
             "network_outcomes": {"sections": len(net), "three_days": sum(1 for k, d in net if len(d.split(",")) >= 3)},
             "robots_states": dict(c.execute("SELECT state, count(*) FROM robots GROUP BY state").fetchall()),
             "ladder": {"targets": lad_t, "done": lad_d,
