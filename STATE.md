@@ -10,6 +10,12 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controprova residenziale, periodo conteso rimesso in coda (W1-1, 1/12 22:50 UTC):** METODO «Controprova residenziale».
+- 711 righe su 330 host (fra cui i 9 host della Difesa) spostate in `results_requeued` con
+  `countercheck.py requeue-contested`; copia in `lavoro/residential/countercheck-2026-11.pre-requeue-20261201T225055Z.sqlite`.
+  Verifica: la query della §3 W1-1 dà 0. Gli host rimessi in coda passano per primi dalla notte 1-2/12.
+- Controllo del mattino (agente principale, 07:05): vedi la voce W1-1 successiva.
+
 **Indice delle prove, evidence-index-0.2 (1/12 notte, W1-12 corretto dopo la verifica):** METODO «Indice delle prove».
 - **`find_trace(…, at=…)`.** Accetta la data sola (`measured_on` di run.json, giorno UTC) e converte gli scostamenti
   in UTC. Prima la data dava un errore e `+01:00` era ignorato.

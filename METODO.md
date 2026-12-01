@@ -371,6 +371,16 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
+- **Periodo conteso rimesso in coda (1/12 sera, pacchetto W1-1).** Dal 25/11 alla correzione del 30/11 (16:43 UTC) il
+  tunnel era conteso da una seconda sessione e da altri lavori: un errore di rete o un 5xx visto da casa in quel periodo
+  non dice nulla del sito. Il comando `countercheck.py requeue-contested` sposta nella tabella `results_requeued` (con
+  motivo e ora, mai cancellate) le righe `blocked_everywhere` con `ts` fra 2026-11-25T00:00Z e 2026-11-30T16:43:59Z ed
+  esito dal server di rete o 5xx (`timeout`, `connection_closed`, `connect_error`, `network_other`,
+  `network_disagreement`, `dns_error`, `http_5xx`). Prima fa una copia del DB (`countercheck-2026-11.pre-requeue-<UTC>.sqlite`);
+  non parte se la controprova gira (lock) né nella finestra 00-07. Eseguito il 1/12 alle 22:50 UTC: 711 righe su 330 host
+  (394 campioni su 299 host, fra cui i 9 host della Difesa; 317 URL di escalation su 42 host). Gli host con un URL
+  rimesso in coda e non ancora rifatto passano per primi nella notte successiva. Nessuna classificazione cambia.
+
 ## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.2 (1/12/2026, correzioni della 0.1 dello stesso giorno)
 
 Serve a rispettare le regole di cortesia anche quando più lavori del progetto girano insieme: il 1/12 la rimisura di
@@ -1157,6 +1167,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| residential-countercheck-0.1 (requeue 1/12) | 2026-12-01 | controprova: righe `blocked_everywhere` del periodo conteso (25/11 00:00Z - 30/11 16:43Z) con esito dal server di rete o 5xx spostate in `results_requeued` dopo una copia (711 righe, 330 host) e rifatte per prime; nessuna classificazione cambia (W1-1) |
 | evidence-index-0.2 | 2026-12-01 | indice delle prove, interrogazioni: `at` di `find_trace` in ISO 8601 con lo scostamento convertito in UTC e la data sola come giorno UTC (nella 0.1 errore o scostamento ignorato); ogni run porta `via` (`blob`, `body`, `text`), perché il legame traccia → run è per corpo finché le misure non registrano la traccia; riferimenti anche dai giri della pipeline dell'accesso civico (`lavoro/foia/runs/*/foia.sqlite`); errori espliciti dalla riga di comando; lettore dei blob invariato (0.1), nessuna misura né classificazione cambia (W1-12) |
 | ops-pace-0.2 | 2026-12-01 | correzioni della verifica di W1-0: la finestra 00-07 si guarda prima di ogni connessione via casa (`Slot.expired`, `should_yield`; `blacklist_check` si ferma e libera lo slot con `window_closed` o `yielded`), comando `tunnel pids`; `map … --ladder` e `run_cases_tunnel.py` contati fra i lavori legacy (3 connessioni), anche dall'L5 dell'imbuto; ripieghi in memoria del Pacer registrati (tabella `fallback`) e file del DB in `pacing status`; nel budget il lavoro non prende più il nome di un file; limiti dichiarati (lavori col ritmo proprio, DB scritto anche da ubuntu, fermata delle 07:00, verifica della lista nera lanciata solo dal giro FOIA); nessuna classificazione cambia (W1-0) |
 | foia-pipeline-0.1 | 2026-12-01 | pipeline dell'accesso civico (W1-9): giri con `run_id`, universo congelato con sha256 degli ingressi e data reale di misura; eccezioni come righe in errore e mai esiti, errori tecnici «non decidibile» e mai «non trovato»; partenza dalla ricetta validata dell'imbuto; secondo livello (sotto-pagine) con provenienza per campo; registro: file più recente e data dal file; moduli scaricati; traccia sha256 per passo; limiti ENT-R12/R13 (30 pagine, 10 documenti, 20 MB per ente, stop di 7 giorni per host); replay offline (pilota rigiocato: 200 esiti su 200 identici); instradamento con tipo d'ufficio, catena G2-G5 ed ENT-R34; schema interno civic_access/1.0 ed export ACO civic_access_aco/1.0, solo in `lavoro/` |

@@ -233,7 +233,8 @@ def cmd_run(a) -> int:
     by_host: dict[str, list[dict]] = defaultdict(list)
     for it in items():
         by_host[it["host"]].append(it)
-    hosts = sorted(by_host, key=lambda h: (min(ORDER.get(i["server_outcome"], 99) for i in by_host[h]), h))
+    first = requeued_pending_hosts(c)  # requeued hosts first (W1-1: before the night of 2-3/12)
+    hosts = sorted(by_host, key=lambda h: (h not in first, min(ORDER.get(i["server_outcome"], 99) for i in by_host[h]), h))
     todo = [h for h in hosts if any((i["source"], i["item_id"]) not in done for i in by_host[h])]
     if a.limit_hosts:
         todo = todo[: a.limit_hosts]
@@ -331,6 +332,76 @@ def cmd_requeue_suspect(a) -> int:
     return 0
 
 
+# contested period (W1-1, PVL-03/OPS-M1): from 25/11 to the 30/11 fix the tunnel was fought over by a second
+# session and by other jobs, so a network failure or a 5xx seen from home in that period says nothing about the site
+CONTESTED_SINCE, CONTESTED_UNTIL = "2026-11-25T00:00", "2026-11-30T16:44"  # UTC, until 30/11 16:43:59Z
+CONTESTED_OUTCOMES = ("timeout", "connection_closed", "connect_error", "network_other", "network_disagreement",
+                      "dns_error", "http_5xx")
+LOCK = DB.parent / "countercheck.lock"
+
+
+def ensure_requeued(c: sqlite3.Connection) -> list[str]:
+    """Table results_requeued: the columns of results plus reason and requeued_at (rows taken out of results
+    to be measured again; kept, never deleted)."""
+    cols = [r[1] for r in c.execute("PRAGMA table_info(results)")]
+    c.execute("CREATE TABLE IF NOT EXISTS results_requeued(reason TEXT, requeued_at TEXT)")
+    have = {r[1] for r in c.execute("PRAGMA table_info(results_requeued)")}
+    for col in cols:
+        if col not in have:
+            c.execute(f'ALTER TABLE results_requeued ADD COLUMN "{col}"')
+    return cols
+
+
+def requeued_pending_hosts(c: sqlite3.Connection) -> set[str]:
+    """Hosts with a requeued URL not measured again yet: the run does them first."""
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE name='results_requeued'").fetchone():
+        return set()
+    return {h for (h,) in c.execute("SELECT DISTINCT q.host FROM results_requeued q WHERE NOT EXISTS "
+                                    "(SELECT 1 FROM results r WHERE r.source=q.source AND r.item_id=q.item_id)")}
+
+
+def cmd_requeue_contested(a) -> int:
+    """Moves to results_requeued the 'KO from home' rows of the contested period with a network or 5xx
+    server outcome, after a backup copy; never while the counter-check runs nor inside the night window."""
+    import fcntl
+    from zoneinfo import ZoneInfo
+    if not a.anytime and datetime.now(ZoneInfo("Europe/Rome")).hour < 7:
+        print("finestra notturna 00-07: requeue rifiutato (--anytime per forzare a controprova ferma)")
+        return 2
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lf = open(LOCK, "a")
+    try:
+        fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("la controprova è in esecuzione (lock tenuto): requeue rifiutato")
+        return 2
+    try:
+        c = db()
+        where = (f"verdict='blocked_everywhere' AND ts >= ? AND ts < ? AND server_outcome IN "
+                 f"({','.join('?' * len(CONTESTED_OUTCOMES))})")
+        args = (CONTESTED_SINCE, CONTESTED_UNTIL, *CONTESTED_OUTCOMES)
+        n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {where}", args).fetchone()
+        if a.dry_run or not n[0]:
+            print(f"{n[0]} righe su {n[1]} host da rimettere in coda{' (prova a vuoto)' if a.dry_run else ''}")
+            return 0
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        bak = DB.with_name(f"{DB.stem}.pre-requeue-{stamp}.sqlite")
+        with sqlite3.connect(bak) as dst:
+            c.backup(dst)
+        cols = ensure_requeued(c)
+        names = ",".join(f'"{x}"' for x in cols)
+        reason = f"contested-tunnel {CONTESTED_SINCE}Z..{CONTESTED_UNTIL}Z network/5xx"
+        with c:
+            c.execute(f"INSERT INTO results_requeued(reason, requeued_at, {names}) "
+                      f"SELECT ?, ?, {names} FROM results WHERE {where}", (reason, now(), *args))
+            moved = c.execute(f"DELETE FROM results WHERE {where}", args).rowcount
+        print(f"copia {bak.name}; {moved} righe su {n[1]} host spostate in results_requeued ({reason})")
+        return 0
+    finally:
+        fcntl.flock(lf, fcntl.LOCK_UN)
+        lf.close()
+
+
 def summarize() -> dict:
     c = db()
     rows = c.execute("SELECT source, host, server_outcome, phase, verdict, accepted_by FROM results").fetchall()
@@ -418,10 +489,15 @@ def main() -> int:
     r.add_argument("--until", default="", help="HH:MM Europe/Rome: stop cleanly at that time (night window, rc 3)")
     sub.add_parser("status")
     sub.add_parser("requeue-suspect")
+    q = sub.add_parser("requeue-contested", help="rows of the contested tunnel period back in the queue")
+    q.add_argument("--dry-run", action="store_true")
+    q.add_argument("--anytime", action="store_true", help="also inside the 00-07 window (counter-check stopped)")
     sub.add_parser("report")
     a = ap.parse_args()
     if a.cmd == "run":
         return cmd_run(a)
+    if a.cmd == "requeue-contested":
+        return cmd_requeue_contested(a)
     if a.cmd == "requeue-suspect":
         return cmd_requeue_suspect(a)
     if a.cmd == "status":
