@@ -1689,7 +1689,9 @@ def cmd_residential(a):
     chunks = [todo[i::parallel] for i in range(parallel)]
     with ThreadPoolExecutor(parallel) as ex:
         list(ex.map(work, chunks))
-    return 0
+    # 0 solo a coda finita (un watchdog può segnare il lavoro come concluso); 4 se fermato da finestra, tunnel o altri
+    # lavori via casa: si riprende la notte dopo
+    return 4 if stop.is_set() or len(todo) < len(q) else 0
 
 
 def cmd_recompute(a):

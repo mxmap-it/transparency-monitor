@@ -10,6 +10,54 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Imbuto di scoperta AT, at-discovery-0.2 (1/12 sera, ripresa del pilota interrotto):** METODO «at-discovery-0.2»
+(pilota, precisione, run), `decisions/at-discovery-funnel-2026-12-01.md` (scelte 6-13 ⛔ da confermare da Fabio),
+commit 60d5743.
+- **Pilota chiuso** (`pilot-2026-12-01`, 180 enti). Rigiocati con la 0.2 i 27 irrisolti e un falso positivo.
+  - Trovata dalla home: 153 → 154 (L0 124, L2 12, L4 18).
+  - Non collegata: 2 → 1. Home irraggiungibile: 17 → 16. CAPTCHA: 0 → 2. Non raggiungibile dalla home: 8 → 7.
+  - 651 tentativi, 163 ricette, coda L5 di 18 enti.
+- **Precisione** (verifica a mano).
+  - Trovati solo in L4: 18/18 corretti (scuole su trasparenzascuole.it e spaggiari.eu).
+  - Trovati dalla home: 152/153 nella 0.1 (una federazione rimandava al CONI); nessun falso positivo noto nella 0.2.
+  - «Non raggiungibile» nella 0.1: 3/8 corretti (tedesco, iframe, dominio segnaposto, pagina vuota). Nella 0.2:
+    3 certi, 3 casi limite di struttura (sezione ridotta, solo menu, pagine parziali) e 1 in attesa di L5, su 7.
+- **Run completo AVVIATO** il 1/12 alle 22:11 (Roma), su indicazione della sessione del 1/12 sera. ⛔ AGENTS.md vuole il
+  via di Fabio per il giro completo: se va fermato, `kill 2665789` (lo script) e poi il processo Python
+  `discovery run --run full-2026-12`.
+  - Run `full-2026-12`, 23.813 enti da `discovery targets`: 13.645 non misurati e 10.168 con sezione non trovata dalla
+    home; 1.110 senza sito.
+  - L0-L4, 8 in parallelo, 5.528 gruppi di IP (il più grande ha 1.403 enti sullo stesso IP).
+  - PID dello script 2665789, log `lavoro/at-discovery/full-2026-12.log`, marcatore `full-2026-12.finished`.
+  - Ritmo iniziale circa 21 enti al minuto. Stima 24-40 ore, perché gli enti che salgono ai livelli col browser costano
+    di più: fine tra la sera del 2/12 e la mattina del 3/12.
+  - Ripresa come mxmap.it, dagli enti senza esito:
+    `cd ~/visibilita-pa && setsid nohup scripts/at_discovery_run.sh >/dev/null 2>&1 </dev/null &`
+  - Stato: `.venv/bin/python -m visibilita_pa.products.at.discovery report --run full-2026-12`.
+- **L5 residenziale pronto, non lanciato.** Come mxmap.it, tra le 00:00 e le 07:00:
+  `cd ~/visibilita-pa && setsid nohup scripts/at_discovery_l5.sh >/dev/null 2>&1 </dev/null &`
+  - Esce (rc 3) fuori finestra, a tunnel giù o senza connessioni libere.
+  - Conta gli altri lavori via casa e non supera 3 connessioni in tutto. Finché la controprova residenziale gira (3
+    connessioni, ripartita dal watchdog ogni notte), L5 non parte.
+  - Coda: home irraggiungibili (non segnaposto né credenziali), CAPTCHA, link AT respinti dal datacenter. Log
+    `lavoro/at-discovery/l5.log`; `residential_night_stop.sh` lo ferma alle 7.
+- **Nessun cron aggiunto.** Righe proposte per `scripts/jobs_watchdog.sh`, ⛔ da aggiungere solo con l'ok di Fabio:
+  - `job at-discovery-full-2026-12 lavoro/at-discovery/full-2026-12.lock lavoro/at-discovery/full-2026-12.finished
+    lavoro/at-discovery/full-2026-12.log .venv/bin/python -m visibilita_pa.products.at.discovery run --run full-2026-12
+    --entities lavoro/at-discovery/full-2026-12-entities.json --levels L0-L4 --parallel 8` (stesso lock dello script:
+    mai doppio);
+  - `night && tunnel_up && (setsid nohup scripts/at_discovery_l5.sh >/dev/null 2>&1 </dev/null &)` (lock e regole
+    nello script; rc 0 solo a coda finita).
+- **Da fare nel Monitor** (file dell'altro agente, non toccati):
+  - a fine run: `discovery export --run pilot-2026-12-01` e `--run full-2026-12`, che scrivono in
+    `lavoro/at-discovery/` gli esiti letti da `tools/make_real_data.py`;
+  - poi `map.py build` su `<run>-measure-entities.json` e `tools/at/additions.py`;
+  - negli esiti ci sono due chiavi nuove, `home_access` (`placeholder_page`, `empty_page`, `dns_error`…) e `l5_reason`;
+  - `tools/make_real_data.py` cita ancora `docs/AT-DISCOVERY-FUNNEL.md`, che non esiste (ora è METODO).
+- **Permessi dello sqlite.** Leggere `discovery.sqlite` come ubuntu creava `-shm`/`-wal` con maschera r--, e il run
+  falliva con «readonly database». Ora il database è 664 e i file WAL ereditano 664. Se ricapita:
+  `chmod 664 lavoro/at-discovery/discovery.sqlite-*`.
+
 **Revisione R1.4: decisioni di Fabio del 1/12 sera applicate** (`docs/REVIEW-R1.4-2026-12.md` §7, METODO `albo-1` e
 `pvl-home-check-0.1`, `decisions/albo-pretorio-2026-12-01.md`).
 - **C2/C3.** «Confermato» solo dopo la controprova da casa, ovunque.
