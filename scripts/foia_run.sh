@@ -10,6 +10,7 @@
 # - Attesa: non parte finché è vivo un processo di rete avviato prima del Pacer condiviso (W1-0, 1/12 22:04Z),
 #   cioè il run dell'imbuto `discovery run` che non vede il DB del ritmo: si riprova ogni 5 minuti, al massimo
 #   48 ore (WAIT_BEFORE, WAIT_MAX_S).
+# - Lista nera: `tools/ops/blacklist_check.py run --home skip` una volta per giro; con l'allarme (rc 1) non parte.
 # - Misura: `crawl run`; se Python esce con errore si riparte dopo 60 s, al massimo 3 volte. Gli enti finiti non si
 #   rifanno; quelli in errore si riprovano (al massimo 3 tentativi per ente).
 # - A fine giro: `export --validate` (non pubblica nulla) e stato.
@@ -58,6 +59,14 @@ while :; do
     waited=$((waited + 300))
 done
 
+# lista nera prima del giro (W1-0): solo dal server; allarme (rc 1) = l'IP del server è stato bloccato, non si parte
+if [ ! -f "$D/blacklist.done" ]; then
+    $PY tools/ops/blacklist_check.py run --home skip >> "$LOG" 2>&1 9>&-
+    brc=$?
+    echo "$(ts) blacklist_check rc=$brc" >> "$LOG"
+    [ "$brc" -eq 1 ] && { echo "$(ts) allarme lista nera: non parto (lavoro/blacklist/latest.json)" >> "$LOG"; exit 4; }
+    date -u +%FT%TZ > "$D/blacklist.done"
+fi
 if [ ! -f "$D/entities.json" ]; then
     echo "$(ts) universo: run=$RUN entities-from=${FROM:-tutti}" >> "$LOG"
     $PY -m visibilita_pa.products.foia.crawl universe --run-id "$RUN" ${FROM:+--entities-from "$FROM"} >> "$LOG" 2>&1 9>&- \
