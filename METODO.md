@@ -340,6 +340,102 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
     giorni vale come sempre.
   - Primo uso: `difesa-2026-12-01`, Ministero della Difesa e Forze armate.
 
+### Ricontrollo confermabile della mappa AT, versione at-map-0.4 (2/12/2026, pacchetto W1-2)
+
+**Correzioni della misura.** Valgono per `map.py build`, `cross-pvl`, `remeasure` e per il ricontrollo.
+- **Firme WAF solo sulle risposte respinte (AT-18).**
+  - Fino alla 0.3 `active_block` leggeva le firme anche su una pagina servita: l'header `x-iinfo` di Imperva sui
+    200, lo script `challenge-platform` che Cloudflare inietta nelle pagine normali, un riferimento a Radware. Così 16
+    sezioni della mappa cross-pvl (13 nel Monitor) risultavano «solo browser» pur rispondendo 200 al bot.
+  - Dalla 0.4 una risposta è **respinta** se non ha status, ha status ≥ 400, ha un titolo di blocco con corpo piccolo
+    oppure una firma di sfida (CAPTCHA, JS-challenge generica, che `sonda.firme` toglie già dalle pagine grandi). Solo
+    allora le firme dicono quale blocco.
+  - La scala di client della mappa usa lo stesso giudizio: `clients.judge_served` e `clients.run_ladder_served`,
+    giudizio `served-0.1`. `clients.kind`, `accepted`, `run_ladder` e `classify` non cambiano finché la controprova
+    residenziale li usa (fino al suo `.finished`); `map.access_outcome` non cambia.
+- **Stato del robots.txt (AT-M3).** `fetch_robots_full` registra status, errore, content-type, traccia e uno stato:
+  - `robots_ok`: 200 testuale, si applica;
+  - `robots_absent`: 4xx, nessun divieto (RFC 9309);
+  - `robots_unreachable`: 5xx, 429, rete, timeout, TLS.
+
+  RFC 9309 §2.3.1.4 chiederebbe di leggere un robots irraggiungibile come «tutto negato». Il verdetto di
+  indicizzabilità **non cambia**: resta «nessun divieto» come fino alla 0.3, e lo stato si registra accanto al
+  verdetto. Il testo del robots.txt si archivia come blob, con la stessa impronta di `robots_section_sha256` (sha256
+  del testo UTF-8).
+- **Tracce (AT-08, parte della mappa).**
+  - Ogni risorsa misurata porta `trace_sha256`, cioè la traccia curl archiviata (richieste, redirect, header e corpo).
+  - `robots.home` e `robots.section` portano stato e traccia; `ladder_traces` le tracce dei gradini.
+  - `clients.normalize` passa la traccia con la chiave ereditata di `checks.curl` (`traccia_sha256`, la legge anche la
+    controprova); per i gradini del browser senza traccia curl si archivia il corpo.
+  - Se curl non scrive la traccia (processo scaduto) si archivia l'esito stesso: nessuna misura resta senza prova.
+- **Tunnel solo con uno slot (AT-M1, parte della mappa).**
+  - La controprova dentro `map.py --ladder` (`residential_countercheck`) prende uno slot di `core/tunnel.py`: lavoro
+    `map-ladder`, finestra 00-07 Europe/Rome, 3 connessioni in tutto, priorità.
+  - Fuori finestra, senza slot, con lo slot da cedere o con il tunnel giù il caso va nella coda residenziale
+    (`lavoro/at-map/residential-queue.jsonl`) e resta candidato.
+  - `map … --ladder` resta fra i lavori legacy di `core/tunnel.LEGACY_JOBS` finché il registro degli slot non lo toglie;
+    dalla ops-pace-0.3 un processo che tiene uno slot conta solo per quello.
+
+**Ricontrollo** (`products/at/recheck.py`, `map.py recheck …`; gap AT-03, AT-02, AT-04).
+- **Universo congelato** (`recheck init --run 2026-12`):
+  - le 13.407 sezioni di `build/real/run.json` (generato il 1/12 alle 22:10Z, sha256 nel DB), cioè 13.049 coppie
+    ente-URL e 12.791 URL;
+  - l'host del sito istituzionale di ogni ente dagli ingressi dell'imbuto (IPA, `full-2026-12-entities.json`), con
+    ripiego sul perimetro dell'11/11; 289 coppie restano senza host istituzionale;
+  - i bersagli della scala: 1.084 URL `datacenter_blocked` della mappa cross-pvl (1.106 sezioni) e 14 URL «solo
+    browser».
+- **Passate.**
+  - Una misura per URL per giorno UTC, per 3 giorni diversi.
+  - Stesso client e stesso UA della prima misura (`checks.curl`, `UA_BOT`): il cambio di UA di D14 (iii) aspetta
+    l'inizio del ciclo.
+  - Per ogni URL: la pagina, il robots.txt dell'host della sezione e quello dell'host istituzionale dell'ente, una
+    lettura per host e giorno.
+  - Due misure dello stesso URL distano almeno 60 minuti. Ritmo: Pacer condiviso, ≥ 5 s per IP fra processi.
+- **Catena con l'host istituzionale (AT-02).** Per le sezioni trovate dai link PVL la 0.3 valutava solo il robots
+  dell'host della sezione. Il ricontrollo valuta la catena completa: se la sezione sta su un altro host, il robots.txt
+  del sito istituzionale deve lasciare ai motori la home («/»), altrimenti `blocked_robots_home`. Con lo stesso host
+  conta un robots solo.
+- **Stato per sezione** (`section_state`): gli stati del Monitor più `at_not_live`, con l'esito di accessibilità.
+  - Una sezione che la controprova ha visto bloccata ai datacenter resta `at_datacenter_blocked` finché il server è
+    respinto.
+  - Se il server ora passa, lo stato viene dalla misura: il blocco è cessato.
+- **Conferma** (`core.confirmation.confirm_series`, funzione nuova; le altre non cambiano).
+  - Esiti con la pagina che risponde (robots, noindex, WAF, indicizzabile): «confirmed» con due misure concordi a
+    ≥ 60 minuti.
+  - Esiti di rete o d'origine (DNS, connessione, timeout, connessione chiusa, 5xx, TLS, WAF che respinge il bot,
+    limite di traffico, CAPTCHA, bloccata ai datacenter): «confirmed» solo in 3 giorni UTC diversi, prima
+    `ko_provisional` con `ko_days`.
+  - Con 3 passate in 3 giorni UTC diversi valgono sia la regola dei 60 minuti di questo METODO sia le ≥ 3 misure in
+    giorni diversi di SPECIFICA §5.4, comunque si risponda a D1.
+  - Un esito di rete confermato dal server diventa «confermato» per il Monitor solo dopo la controprova da casa
+    (decisione del 1/12): finisce nella lista della coda residenziale.
+- **Storia.** Ogni coppia ente-URL ha in `confirmations`:
+  - stato, conferma e `ko_days`;
+  - `changed` (esiti diversi fra le passate) e `changed_from_first` (diverso dalla misura di novembre);
+  - `history`: la misura di novembre e ogni passata, con sha256 di pagina, traccia e robots.
+- **Imbuto in corso.** Il run `full-2026-12` dell'imbuto è partito prima del Pacer condiviso e non vede i turni degli
+  altri processi. Il ricontrollo rinvia gli URL il cui IP, o quello del sito istituzionale degli enti, è l'IP di una
+  home che l'imbuto deve ancora visitare, e li riprova ogni 10 minuti. Dopo il `.finished` dell'imbuto nessun rinvio.
+- **Scala dal server** (`map.py ladder-recheck`).
+  - Bot, UA da browser e Chromium headless, dal server, con il giudizio `served-0.1`. Mai il tunnel, mai il Chrome
+    condiviso.
+  - Ogni gradino registra status, tipo e traccia.
+  - I `blocked_waf_ip` (nessun client passa dal server) vanno nella lista della coda residenziale.
+- **Coda residenziale: solo la lista** (`recheck queue`).
+  - Contiene i candidati della scala, le sezioni con esito di rete o d'origine all'ultima misura e i casi messi in coda
+    da `map.py`.
+  - Non parte senza l'ok di Fabio (D8 g, D14), e allora solo con uno slot di `core/tunnel.py` nella finestra 00-07.
+- **Dove sta.** `lavoro/at-map/recheck-2026-12.sqlite`, tabelle `targets`, `fetches`, `robots`, `rechecks`,
+  `confirmations`, `ladder`, `ladder_targets`, `residential_queue` e `meta`. La mappa cross-pvl non si tocca.
+  - Verifica: `recheck verify` (criteri di chiusura di W1-2, campione di 100 tracce ritrovate nell'archivio).
+  - `select count(*) from rechecks where trace_sha256=''` deve dare 0. Nel piano la colonna si chiamava
+    `traccia_sha256`: il nome è inglese per AGENTS.md.
+- **Limiti.**
+  - L'universo è run.json del 1/12: le sezioni trovate dopo (imbuto, W2-3) restano fuori.
+  - Il robots dell'host istituzionale si legge su `https://<host IPA>/robots.txt` senza aprire la home: un ente che
+    redirige la home altrove (per esempio un `.gov.it` scaduto) può avere un robots diverso.
+  - Gli esiti del ricontrollo entrano nel Monitor solo con W2-2.
+
 ## Controprova residenziale, versione residential-countercheck-0.2 (2/12/2026, pacchetto W1-1; 0.1 del 22/11, campione confermato da Fabio 24/11)
 
 Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO per chiunque. Codice:
@@ -1386,6 +1482,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |
 | residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
 | ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
 | foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |

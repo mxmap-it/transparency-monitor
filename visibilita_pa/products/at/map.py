@@ -5,6 +5,7 @@
     python -m visibilita_pa.products.at.map export   --run R
     python -m visibilita_pa.products.at.map status   --run R
     python -m visibilita_pa.products.at.map remeasure --run R --host-re REGEX --label L [--limit N]
+    python -m visibilita_pa.products.at.map recheck … / ladder-recheck …   # products/at/recheck.py (at-map-0.4)
 
 For every entity: home page, AT link from the home (locate), L.190 URL, robots.txt of BOTH hosts
 (institutional and section), meta/X-Robots-Tag, per-identity indexability verdicts (indexability.py),
@@ -32,14 +33,18 @@ from urllib.parse import urljoin, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from visibilita_pa.core import clients  # noqa: E402
-from visibilita_pa.core.common import ROOT, UA_BOT, now_utc  # noqa: E402
+from visibilita_pa.core.common import ROOT, UA_BOT, now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
 
-METHOD = "at-map-0.3"  # 0.3 (1/12/2026): catena TLS incompleta completata via AIA (core/tls_aia.py), sottotipi TLS
+# 0.3 (1/12/2026): catena TLS incompleta completata via AIA (core/tls_aia.py), sottotipi TLS.
+# 0.4 (2/12/2026, W1-2): firme WAF lette solo sulle risposte respinte (AT-18), stato del robots.txt registrato
+# (AT-M3), tracce archiviate di pagina, robots e gradini (AT-08), via casa solo con uno slot di core/tunnel.py
+# (AT-M1), ricontrollo confermabile con robots.txt dell'host istituzionale (products/at/recheck.py, AT-03, AT-02).
+METHOD = "at-map-0.4"
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
@@ -88,7 +93,17 @@ def access_outcome(r: dict) -> str:
     return "ok_reachable"
 
 
+def rejected(r: dict) -> bool:
+    """Risposta respinta (at-map-0.4, AT-18): nessuno status, status ≥ 400, titolo di blocco con corpo piccolo, oppure
+    una firma di sfida (CAPTCHA, JS-challenge generica) su una pagina piccola. Le altre firme WAF su una pagina servita
+    (l'header `x-iinfo` di Imperva sui 200, lo script `challenge-platform` di Cloudflare) non sono un rifiuto."""
+    return not clients.served(r)
+
+
 def active_block(r: dict) -> str:
+    """Blocco attivo letto dalle firme, solo sulle risposte respinte (at-map-0.4; fino alla 0.3 anche sui 200)."""
+    if not rejected(r):
+        return ""
     firme = r.get("firme") or []
     if any("CAPTCHA" in f or "challenge" in f.lower() for f in firme):
         return "blocked_challenge"
@@ -97,16 +112,67 @@ def active_block(r: dict) -> str:
     return ""
 
 
-def fetch_robots(pacer: Pacer, host: str, cache: dict) -> tuple[str | None, str]:
-    """(text or None, sha256). Cached per host. 404/no-answer -> None (RFC 9309: nothing denied)."""
+ROBOTS_OK = "robots_ok"                   # 2xx testuale: si applica
+ROBOTS_ABSENT = "robots_absent"           # 4xx (o 2xx non testuale, troppi redirect): niente è negato (RFC 9309)
+ROBOTS_UNREACHABLE = "robots_unreachable"  # 5xx, 429, rete, timeout, TLS: RFC 9309 chiederebbe «tutto negato»
+ROBOTS_STATES = (ROBOTS_OK, ROBOTS_ABSENT, ROBOTS_UNREACHABLE)
+
+
+def robots_state(r: dict, text: str | None) -> str:
+    """Stato della lettura di robots.txt (at-map-0.4, AT-M3). Il verdetto di indicizzabilità NON cambia: un robots
+    irraggiungibile si legge ancora come «nessun divieto», ma lo stato si registra e si dichiara."""
+    status = r.get("status") or 0
+    if text is not None:
+        return ROBOTS_OK
+    if not status or status >= 500 or status == 429:
+        return ROBOTS_UNREACHABLE
+    return ROBOTS_ABSENT
+
+
+def ensure_trace(r: dict, url: str = "") -> str:
+    """sha256 della traccia archiviata della richiesta (`traccia_sha256` del risultato di checks.curl, chiave ereditata);
+    se curl non l'ha scritta (processo scaduto, curl assente) si archivia l'esito stesso, così ogni misura rimanda a
+    una prova nell'archivio. Nei dati nuovi il campo si chiama `trace_sha256`."""
+    if not r.get("traccia_sha256"):
+        rec = {"url": url or r.get("url", ""), "status": r.get("status"), "errore": r.get("errore") or "",
+               "codice_curl": r.get("codice_curl"), "secondi": r.get("secondi"), "ts": now_utc(),
+               "note": "nessuna traccia di curl: esito registrato"}
+        r["traccia_sha256"] = store_blob(json.dumps(rec, ensure_ascii=False, sort_keys=True).encode())
+    return r["traccia_sha256"]
+
+
+def fetch_robots_full(pacer: Pacer, host: str, cache: dict, origin_args: tuple = ()) -> dict:
+    """robots.txt dell'host con lo stato della lettura (at-map-0.4). Cache per host. Ritorna
+    {host, text, sha256, status, error, content_type, state, trace_sha256, last_modified, final_url, ts}:
+    `text` e `sha256` come `fetch_robots` (testo solo con 200 testuale; sha256 del testo UTF-8, l'impronta che
+    l'indice delle prove ritrova), il testo archiviato come blob, `trace_sha256` = traccia di curl."""
     if host in cache:
         return cache[host]
     with pacer(host):
-        r = checks.curl(f"https://{host}/robots.txt", UA_BOT)
-    text = r.get("_html") if (r.get("status") == 200 and "text" in (r.get("intest", {}).get("content-type") or "text")) else None
-    sha = hashlib.sha256(text.encode()).hexdigest() if text else ""
-    cache[host] = (text, sha)
+        r = checks.curl(f"https://{host}/robots.txt", UA_BOT, extra_args=tuple(origin_args))
+    intest = r.get("intest") or {}
+    text = r.get("_html") if (r.get("status") == 200 and "text" in (intest.get("content-type") or "text")) else None
+    sha = store_blob(text.encode()) if text else ""
+    cache[host] = {"host": host, "text": text, "sha256": sha, "status": r.get("status"),
+                   "error": (r.get("errore") or "")[:300], "content_type": intest.get("content-type", ""),
+                   "state": robots_state(r, text), "trace_sha256": ensure_trace(r, f"https://{host}/robots.txt"),
+                   "last_modified": intest.get("last-modified", ""), "final_url": r.get("finale") or "",
+                   "ts": now_utc()}
     return cache[host]
+
+
+def robots_evidence(d: dict | None) -> dict:
+    """Riassunto della lettura di robots.txt per la risorsa (senza il testo, che sta nell'archivio)."""
+    if not d:
+        return {}
+    return {k: d.get(k) for k in ("host", "state", "status", "error", "sha256", "trace_sha256")}
+
+
+def fetch_robots(pacer: Pacer, host: str, cache: dict) -> tuple[str | None, str]:
+    """(text or None, sha256). Cached per host. 404/no-answer -> None (RFC 9309: nothing denied).
+    Dalla 0.4 la cache contiene la lettura completa (`fetch_robots_full`)."""
+    d = fetch_robots_full(pacer, host, cache)
+    return d["text"], d["sha256"]
 
 
 def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
@@ -123,22 +189,53 @@ def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
 LADDER_TRIGGERS = {"waf_blocked", "captcha", "login_required", "rate_limited", "http_4xx"}
 
 
-def residential_countercheck(url: str, pacer: Pacer, pw=None) -> dict | None:
+TUNNEL_JOB = "map-ladder"  # nome del lavoro in core/tunnel.PRIORITY (scala di map e coda residenziale del recheck)
+_queue_lock = threading.Lock()
+
+
+def residential_queue_path() -> Path:
+    return WORK / "residential-queue.jsonl"
+
+
+def enqueue_residential(url: str, reason: str, source: str = "map") -> None:
+    """Mette un candidato blocked_waf_ip nella coda residenziale (una riga JSON): la coda NON parte da sola, si lancia
+    solo con l'ok di Fabio (D8/D14) e con uno slot del tunnel."""
+    rec = {"url": url, "reason": reason, "source": source, "queued": now_utc(), "method_version": METHOD}
+    with _queue_lock:
+        path = residential_queue_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def residential_countercheck(url: str, pacer: Pacer, pw=None, now=None) -> dict | None:
     """Second-origin confirmation of a blocked_waf_ip CANDIDATE (probe-0.2): re-runs the ladder
-    through the first home line whose reverse tunnel is up. None when no tunnel is up (the case
-    then stays a candidate for the nightly queue). Same shared pacer: one rhythm per host
-    whatever the origin. access_scope follows merge.py semantics."""
-    from visibilita_pa.core import origins
-    o = origins.first_residential_available()
-    if o is None:
+    through the first home line whose reverse tunnel is up. Same shared pacer: one rhythm per host
+    whatever the origin. access_scope follows merge.py semantics.
+    at-map-0.4 (AT-M1): only with a slot of core/tunnel.py (window 00-07 Europe/Rome, 3 connections for the whole
+    project, priority). Outside the window, without a slot, with the window closing or with no tunnel up: None,
+    and the case goes to the residential queue (`enqueue_residential`) instead of the tunnel. `now`: for tests."""
+    from visibilita_pa.core import origins, tunnel
+    slot = tunnel.acquire_slot(TUNNEL_JOB, now=now)
+    if slot is None:
+        enqueue_residential(url, "outside_window" if not tunnel.in_night_window(now) else "no_slot")
         return None
-    attempts = clients.run_ladder(url, pacer, pw=pw, origin=o)
+    with slot:
+        o = origins.first_residential_available()
+        if o is None:
+            enqueue_residential(url, "tunnel_down")
+            return None
+        if slot.should_yield(now):
+            enqueue_residential(url, "yielded")
+            return None
+        attempts = clients.run_ladder_served(url, pacer, pw=pw, origin=o)
     s = clients.summary(attempts)
     last = attempts[-1]
     scope = ("datacenter_blocked" if s["accepted_by"] else
              "unavailable_everywhere" if last["kind"] in ("network", "tls") else
              "blocked_everywhere")
-    return s | {"origin_id": o.id, "access_scope": scope, "ts": now_utc()}
+    return s | {"origin_id": o.id, "access_scope": scope, "ts": now_utc(), "traces": clients.traces(attempts),
+                "tunnel_slot": slot.index}
 
 
 def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool = False) -> dict:
@@ -217,8 +314,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         acc = access_outcome(r)
         act, lad = active_block(r), None
         if ladder and (act or acc in LADDER_TRIGGERS):
-            attempts = clients.run_ladder(final, pacer, pw=pw, first=clients.normalize("bot", r))
-            lad = clients.summary(attempts)
+            attempts = clients.run_ladder_served(final, pacer, pw=pw, first=clients.normalize("bot", r))
+            lad = clients.summary(attempts) | {"traces": clients.traces(attempts)}
             if lad["active_block"] in ix.ACTIVE_BLOCKS:
                 act = lad["active_block"]
             if lad["accepted_by"]:
@@ -229,8 +326,10 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 if lad["residential"] and lad["residential"]["accepted_by"]:
                     acc = "ok_reachable"  # live from home: the block is on the datacenter IP
         sec_host = _host(final)
-        robots_home, sha_home = fetch_robots(pacer, home_host, robots_cache) if home_host else (None, "")
-        robots_sec, sha_sec = (robots_home, sha_home) if sec_host == home_host else fetch_robots(pacer, sec_host, robots_cache)
+        rb_home = fetch_robots_full(pacer, home_host, robots_cache) if home_host else None
+        rb_sec = rb_home if sec_host == home_host else fetch_robots_full(pacer, sec_host, robots_cache)
+        robots_home, sha_home = (rb_home["text"], rb_home["sha256"]) if rb_home else (None, "")
+        robots_sec, sha_sec = rb_sec["text"], rb_sec["sha256"]
         home_link_path = (urlsplit(at_link["url"]).path or "/") if at_link else "/"
         ver_acc = "ok_reachable" if (lad and act in ix.ACTIVE_BLOCKS) else acc
         verdicts = ix.indexability(robots_home=robots_home, home_link_path=home_link_path,
@@ -245,12 +344,14 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 via_final = "known_url"  # sezione esistente non raggiunta dalla home: resta secondaria
         else:
             extra_disc = {}
-        extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"]} if lad else {}
+        extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"], "ladder_traces": lad["traces"]} if lad else {}
         if lad and lad.get("residential"):
             extra["residential"] = lad["residential"]
         resources.append(resource("at_section", final, via if via_final == "redirect" and via == "anac_l190" else via_final,
                                   home_host, accessibility=acc, indexability=verdicts,
                                   robots_home_sha256=sha_home, robots_section_sha256=sha_sec,
+                                  robots={"home": robots_evidence(rb_home), "section": robots_evidence(rb_sec)},
+                                  trace_sha256=ensure_trace(r, url),
                                   page_sha256=r.get("sha256_corpo") or "",
                                   evidence={"origin_id": "server", "client": (lad or {}).get("accepted_by") or "bot",
                                             "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
@@ -396,7 +497,8 @@ def cmd_cross_pvl(a):
                 done(outcome if outcome != "ok_reachable" else "not_at_section")
                 continue
             sec_host = _host(r.get("finale") or url)
-            robots_sec, sha_sec = fetch_robots(pacer, sec_host, robots_cache)
+            rb_sec = fetch_robots_full(pacer, sec_host, robots_cache)
+            robots_sec, sha_sec = rb_sec["text"], rb_sec["sha256"]
             verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_sec,
                                        section_path=urlsplit(r.get("finale") or url).path or "/",
                                        noindex_markers=r.get("noindex") or [], active_block=active_block(r),
@@ -404,6 +506,8 @@ def cmd_cross_pvl(a):
             m["resources"].append(resource("at_section", r.get("finale") or url, "pvl_link", "",
                                            accessibility="ok_reachable", indexability=verdicts,
                                            robots_section_sha256=sha_sec, page_sha256=r.get("sha256_corpo") or "",
+                                           robots={"section": robots_evidence(rb_sec)},
+                                           trace_sha256=ensure_trace(r, url),
                                            evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
                                                      "method_version": METHOD, "engines_blocked": ix.engines_blocked(verdicts)}))
             m["anomalies"] = ix.anomalies("", m["resources"])
@@ -734,6 +838,11 @@ def cmd_remeasure(a):
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ("recheck", "ladder-recheck"):
+        # ricontrollo confermabile (at-map-0.4): `map recheck <passo> …` e `map ladder-recheck …`
+        from visibilita_pa.products.at import recheck
+        return recheck.main(argv[1:] if argv[0] == "recheck" else ["ladder", *argv[1:]])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["build", "cross-pvl", "cross-pvl-residential", "export", "status",
                                             "remeasure"])

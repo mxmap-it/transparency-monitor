@@ -53,10 +53,15 @@ def accepted(a: dict) -> bool:
 
 
 def normalize(client: str, r: dict) -> dict:
+    """`traccia_sha256` (at-map-0.4, W1-2): la traccia archiviata del tentativo, passata con la chiave ereditata del
+    risultato di `checks.curl` come gli altri campi del tentativo (curl: richieste, redirect, header e corpo;
+    Playwright: `corpo_sha256`, il corpo archiviato quando la pagina è respinta). Nei dati nuovi (`traces`, mappa,
+    ricontrollo) si chiama `trace_sha256`. Campo in più: `kind` e `accepted` non cambiano."""
     a = {"client": client, "status": r.get("status"), "firme": r.get("firme") or [],
          "errore": (r.get("errore") or "")[:300], "titolo": r.get("titolo") or "",
          "finale": r.get("finale") or "", "byte": r.get("byte") or 0,
          "sha256_corpo": r.get("sha256_corpo") or "", "secondi": r.get("secondi"),
+         "traccia_sha256": r.get("traccia_sha256") or r.get("corpo_sha256") or "",
          "block_title": checks.blocco_nel_titolo(r), "_html": r.get("_html", "")}
     a["kind"] = kind(a)
     a["accepted"] = accepted(a)
@@ -143,6 +148,67 @@ def summary(attempts: list[dict]) -> dict:
             "active_block": classify(attempts),
             "tls_chain_incomplete": any(a["kind"] == "tls" for a in attempts)
                                     and any(a["accepted"] for a in attempts)}
+
+
+# --- firme lette solo sulle risposte respinte (at-map-0.4, W1-2, gap AT-18) -----------------------------------
+# `kind`/`accepted` qui sopra contano ogni firma WAF anche su una pagina servita (200 con l'header `x-iinfo` di
+# Imperva, lo script `challenge-platform` che Cloudflare inietta nelle pagine normali, un riferimento a Radware):
+# la pagina passa, ma risulta «waf» e la scala sale fino a un falso `blocked_waf_ip`. Restano invariate finché la
+# controprova residenziale le usa (fino al suo `.finished`); la mappa AT dalla 0.4 usa queste funzioni nuove.
+# Una risposta è SERVITA se ha status 2xx/3xx, nessun titolo di blocco con corpo piccolo e nessuna firma di sfida
+# (CAPTCHA o JS-challenge generica, che `sonda.firme` toglie già dalle pagine grandi): lì le firme non contano.
+
+CHALLENGE_SIGNATURES = ("CAPTCHA", "JS-challenge generica")
+JUDGE = "served-0.1"
+
+
+def served(a: dict) -> bool:
+    """Vero se la risposta è una pagina servita: le firme WAF che porta non sono un rifiuto (pura)."""
+    status = a.get("status") or 0
+    if not (200 <= status < 400):
+        return False
+    if a.get("block_title") or checks.blocco_nel_titolo(a):
+        return False
+    return not any(f in CHALLENGE_SIGNATURES for f in (a.get("firme") or []))
+
+
+def kind_served(a: dict) -> str:
+    """Come `kind`, ma le firme contano solo sulle risposte respinte (pura)."""
+    return "ok" if served(a) else kind(a)
+
+
+def judge_served(a: dict) -> dict:
+    """Copia del tentativo normalizzato con `kind` e `accepted` ricalcolati da `kind_served` (`judge` = versione)."""
+    b = dict(a)
+    b["kind"] = kind_served(b)
+    status = b.get("status") or 0
+    b["accepted"] = b["kind"] == "ok" and 200 <= status < 300 and not b.get("block_title")
+    b["judge"] = JUDGE
+    return b
+
+
+def run_ladder_served(url: str, pacer, pw=None, clients=LADDER[:3], first: dict | None = None,
+                      origin=None, attempt_fn=None) -> list[dict]:
+    """Come `run_ladder`, con ogni tentativo giudicato da `judge_served`: si ferma alla prima pagina servita.
+    `classify` e `summary` si applicano al risultato senza cambiamenti. `attempt_fn` serve ai test."""
+    host = urlsplit(url).hostname or ""
+    do = attempt_fn or attempt
+    attempts: list[dict] = [judge_served(first)] if first else []
+    for client in clients[len(attempts):]:
+        if attempts and attempts[-1]["accepted"]:
+            break
+        if attempts and attempts[-1]["kind"] == "network" and len(attempts) >= 2:
+            break
+        with pacer(host):
+            attempts.append(judge_served(do(client, url, pw, origin=origin)))
+    return attempts
+
+
+def traces(attempts: list[dict]) -> list[dict]:
+    """Prove dei gradini: client, status, sha256 della traccia archiviata e del corpo (per l'indice delle prove)."""
+    return [{"client": a.get("client", ""), "status": a.get("status"),
+             "trace_sha256": a.get("traccia_sha256") or "", "body_sha256": a.get("sha256_corpo") or ""}
+            for a in attempts]
 
 
 # --- discovery with the browser (route 3: rendered home, then internal search) ---------------------

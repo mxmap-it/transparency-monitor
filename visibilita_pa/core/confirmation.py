@@ -46,3 +46,52 @@ def needs_measure_today(series: list[tuple[str, str]], is_network, today: str, m
     """True se il caso è provvisorio e oggi (giorno UTC) non è ancora stato misurato."""
     r = three_day(series, is_network, min_days)
     return r["status"] == PROVISIONAL and today not in r["ko_days"]
+
+
+# --- conferma del ricontrollo AT (at-map-0.4, W1-2): funzioni nuove, quelle sopra non cambiano ------------------
+
+MIN_GAP_SECONDS = 3600  # 1.2.0: due misure concordi a ≥ 60 minuti per WAF, robots e noindex
+MEASURED = "measured"   # una misura sola, o esito cambiato all'ultima misura: nessuna conferma ancora
+
+
+def seconds_between(ts1: str, ts2: str) -> float:
+    """Secondi fra due ts ISO UTC ('2026-12-02T08:00:00Z'); errore se non si leggono."""
+    from datetime import datetime
+    def parse(ts):
+        return datetime.fromisoformat((ts or "").replace("Z", "+00:00"))
+    return (parse(ts2) - parse(ts1)).total_seconds()
+
+
+def confirm_series(series: list[tuple[str, str]], is_network, min_gap_seconds: float = MIN_GAP_SECONDS,
+                   min_days: int = MIN_DAYS) -> dict:
+    """Conferma di una serie di misure dello stesso oggetto (sezione AT), con la regola giusta per l'ultimo esito.
+
+    series = [(ts, esito), ...] in ordine di misura. Si guarda la coda della serie che concorda con l'ultimo esito:
+    - esito di rete (`is_network`): la coda è fatta di esiti di rete (anche diversi fra loro, come in `three_day`);
+      CONFIRMED se copre ≥ min_days giorni UTC diversi, altrimenti PROVISIONAL con `days_needed`;
+    - altro esito (pagina che risponde: robots, noindex, WAF, indicizzabile): la coda è fatta dello stesso esito;
+      CONFIRMED se la prima e l'ultima misura della coda distano ≥ min_gap_seconds, altrimenti MEASURED.
+    Ritorna {"status", "outcome", "ko_days", "days_needed", "since", "measures", "agreeing", "changed"}:
+    `since` = ts della prima misura della coda, `changed` = la serie contiene esiti diversi."""
+    if not series:
+        raise ValueError("serie vuota")
+    last = series[-1][1]
+    net = bool(is_network(last))
+    tail: list[tuple[str, str]] = []
+    for ts, outcome in reversed(series):
+        if (net and is_network(outcome)) or (not net and outcome == last):
+            tail.append((ts, outcome))
+        else:
+            break
+    tail.reverse()
+    out = {"outcome": last, "since": tail[0][0], "measures": len(series), "agreeing": len(tail),
+           "changed": len({o for _, o in series}) > 1, "ko_days": [], "days_needed": 0}
+    if net:
+        days = sorted({day_of(ts) for ts, _ in tail})
+        out["ko_days"] = days
+        if len(days) >= min_days:
+            return out | {"status": CONFIRMED}
+        return out | {"status": PROVISIONAL, "days_needed": min_days - len(days)}
+    if len(tail) >= 2 and seconds_between(tail[0][0], tail[-1][0]) >= min_gap_seconds:
+        return out | {"status": CONFIRMED}
+    return out | {"status": MEASURED}

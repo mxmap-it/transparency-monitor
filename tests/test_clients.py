@@ -139,3 +139,48 @@ def test_tls_kind_escalates_to_browser():
     finally:
         clients.attempt = orig
     assert clients.classify(out2) == "tls_error"
+
+
+def test_served_judge_reads_signatures_only_on_rejected_answers():
+    """at-map-0.4 (AT-18), funzioni nuove: `kind`/`accepted` non cambiano (la controprova le usa ancora)."""
+    imperva_200 = A("bot", 200, firme=["Imperva/Incapsula"])
+    assert imperva_200["kind"] == "waf" and not imperva_200["accepted"]          # invariato
+    j = clients.judge_served(imperva_200)
+    assert j["kind"] == "ok" and j["accepted"] and j["judge"] == clients.JUDGE
+    assert imperva_200["kind"] == "waf"                                            # copia, l'originale resta
+    assert clients.judge_served(A("bot", 403, firme=["Imperva/Incapsula"]))["kind"] == "waf"
+    assert clients.judge_served(A("bot", 200, firme=["CAPTCHA"], byte=3000, titolo="verifica"))["kind"] == "captcha"
+    assert clients.judge_served(A("bot", 200, titolo="Access Denied", byte=2000))["kind"] == "waf"
+    assert clients.judge_served(A("bot", None, errore="curl: (28) timeout"))["kind"] == "network"
+    assert clients.judge_served(A("bot", 429))["kind"] == "rate"
+    assert not clients.judge_served(A("bot", 301))["accepted"]  # 3xx finale (troppi redirect): servita ma non accettata
+
+
+def test_run_ladder_served_stops_at_first_served_page():
+    seen = []
+
+    def fake_attempt(client, url, pw=None, origin=None):
+        seen.append(client)
+        return clients.normalize(client, {"status": 200, "firme": ["Cloudflare challenge"], "titolo": "AT",
+                                          "byte": 90000, "traccia_sha256": f"t-{client}"})
+    first = A("bot", 403, firme=["Cloudflare challenge"], titolo="Just a moment...", byte=5000)
+    at = clients.run_ladder_served("https://x.it/at", lambda h: contextlib.nullcontext(), first=first,
+                                   attempt_fn=fake_attempt)
+    assert seen == ["browser_ua"] and [a["client"] for a in at] == ["bot", "browser_ua"]
+    assert clients.classify(at) == "blocked_waf_ua"
+    s = clients.summary(at)
+    assert s["accepted_by"] == "browser_ua"
+    assert clients.traces(at)[1] == {"client": "browser_ua", "status": 200, "trace_sha256": "t-browser_ua",
+                                     "body_sha256": ""}
+    # la scala di prima, sulla stessa pagina, sarebbe salita fino a un falso blocco per IP
+    legacy = [first, clients.normalize("browser_ua", {"status": 200, "firme": ["Cloudflare challenge"],
+                                                      "titolo": "AT", "byte": 90000})]
+    assert not legacy[1]["accepted"]
+
+
+def test_normalize_carries_trace():
+    """La traccia passa con la chiave ereditata di checks.curl (la legge anche la controprova, W1-1)."""
+    a = clients.normalize("bot", {"status": 200, "traccia_sha256": "abc"})
+    assert a["traccia_sha256"] == "abc"
+    assert clients.normalize("browser_headless", {"status": 403, "corpo_sha256": "def"})["traccia_sha256"] == "def"
+    assert clients.traces([a])[0]["trace_sha256"] == "abc"

@@ -140,11 +140,75 @@ def test_access_outcome():
     assert atmap.active_block({"firme": []}) == ""
 
 
-def test_residential_countercheck(monkeypatch):
-    """blocked_waf_ip candidate + tunnel up: the ladder re-runs from the residential origin and
-    the result carries origin_id and merge-semantics access_scope; no tunnel -> None (stays a
-    candidate for the nightly queue)."""
-    from visibilita_pa.core import clients, origins
+def test_active_block_only_on_rejected_answers():
+    """at-map-0.4 (AT-18): un 200 servito con l'header x-iinfo (Imperva) o lo script challenge-platform di Cloudflare
+    non è un blocco; lo è un 403 con le stesse firme, un titolo di blocco con corpo piccolo, una sfida CAPTCHA."""
+    page = {"status": 200, "titolo": "Amministrazione trasparente", "byte": 80000}
+    assert atmap.active_block(page | {"firme": ["Imperva/Incapsula"]}) == ""
+    assert atmap.active_block(page | {"firme": ["Cloudflare challenge"]}) == ""
+    assert atmap.active_block(page | {"firme": ["Radware/ShieldSquare"]}) == ""
+    assert atmap.access_outcome(page | {"codice_curl": 0, "firme": ["Imperva/Incapsula"]}) == "ok_reachable"
+    assert atmap.active_block({"status": 403, "firme": ["Imperva/Incapsula"]}) == "blocked_waf_ua"
+    assert atmap.active_block({"status": 403, "firme": ["Cloudflare challenge"]}) == "blocked_challenge"
+    assert atmap.active_block({"status": 200, "titolo": "Access denied", "byte": 900,
+                               "firme": ["Imperva/Incapsula"]}) == "blocked_waf_ua"
+    assert atmap.active_block({"status": 200, "titolo": "verifica", "byte": 3000, "firme": ["CAPTCHA"]}) == "blocked_challenge"
+    # indicizzabilità della pagina servita: nessun blocco attivo
+    v = ix.indexability(**K | {"active_block": atmap.active_block(page | {"firme": ["Imperva/Incapsula"]}),
+                               "same_host": True})
+    assert v["Googlebot"] == "indexable"
+
+
+def test_fetch_robots_states(monkeypatch):
+    """at-map-0.4 (AT-M3): robots 503 o rete = robots_unreachable, 404 = robots_absent, 200 = robots_ok; il verdetto
+    resta «nessun divieto» (RFC 9309 non applicata alla lettera, dichiarato in METODO); traccia sempre presente."""
+    import contextlib
+    blobs = {}
+
+    def fake_blob(b):
+        import hashlib
+        h = hashlib.sha256(b).hexdigest()
+        blobs[h] = b
+        return h
+    monkeypatch.setattr(atmap, "store_blob", fake_blob)
+    answers = {"a.it": {"status": 503, "codice_curl": 0, "traccia_sha256": "t503", "intest": {}},
+               "b.it": {"status": None, "codice_curl": 28, "errore": "timeout"},
+               "c.it": {"status": 404, "codice_curl": 0, "traccia_sha256": "t404", "intest": {}},
+               "d.it": {"status": 200, "codice_curl": 0, "traccia_sha256": "t200", "_html": ROBOTS_DENY_ALL,
+                        "intest": {"content-type": "text/plain"}}}
+    monkeypatch.setattr(atmap.checks, "curl", lambda url, ua, **kw: dict(answers[url.split("/")[2]]))
+    P = lambda host: contextlib.nullcontext()  # noqa: E731
+    a = atmap.fetch_robots_full(P, "a.it", {})
+    assert a["state"] == "robots_unreachable" and a["text"] is None and a["trace_sha256"] == "t503"
+    b = atmap.fetch_robots_full(P, "b.it", {})
+    assert b["state"] == "robots_unreachable" and b["trace_sha256"] in blobs  # niente traccia di curl: esito archiviato
+    assert atmap.fetch_robots_full(P, "c.it", {})["state"] == "robots_absent"
+    d = atmap.fetch_robots_full(P, "d.it", {})
+    assert d["state"] == "robots_ok" and blobs[d["sha256"]] == ROBOTS_DENY_ALL.encode()  # testo archiviato
+    assert atmap.fetch_robots(P, "d.it", {}) == (ROBOTS_DENY_ALL, d["sha256"])
+    v = ix.indexability(**K | {"robots_section": a["text"], "same_host": True})
+    assert v["Googlebot"] == "indexable"
+
+
+class _Slot:
+    index = 1
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def should_yield(self, now=None):
+        return False
+
+
+def test_residential_countercheck(monkeypatch, tmp_path):
+    """blocked_waf_ip candidate + slot + tunnel up: the ladder re-runs from the residential origin and
+    the result carries origin_id and merge-semantics access_scope; no tunnel -> None and the case goes to the
+    residential queue."""
+    import json
+    from visibilita_pa.core import clients, origins, tunnel
     from visibilita_pa.products.at import map as atmap
 
     class P:  # pacer stub
@@ -152,23 +216,46 @@ def test_residential_countercheck(monkeypatch):
             import contextlib
             return contextlib.nullcontext()
 
+    monkeypatch.setattr(atmap, "WORK", tmp_path)
+    monkeypatch.setattr(tunnel, "acquire_slot", lambda job, **kw: _Slot())
     monkeypatch.setattr(origins, "first_residential_available", lambda: None)
     assert atmap.residential_countercheck("https://x.it/at", P()) is None
+    q = [json.loads(x) for x in (tmp_path / "residential-queue.jsonl").read_text().splitlines()]
+    assert q[0]["url"] == "https://x.it/at" and q[0]["reason"] == "tunnel_down"
 
     monkeypatch.setattr(origins, "first_residential_available", lambda: origins.residential("fabio"))
-    ok = clients.normalize("bot", {"status": 200, "titolo": "AT", "byte": 50000})
+    ok = clients.normalize("bot", {"status": 200, "titolo": "AT", "byte": 50000, "traccia_sha256": "tr"})
     seen = {}
     def fake_ladder(url, pacer, pw=None, clients=None, first=None, origin=None):
         seen["origin"] = origin
         return [ok]
-    monkeypatch.setattr(atmap.clients, "run_ladder", fake_ladder)
+    monkeypatch.setattr(atmap.clients, "run_ladder_served", fake_ladder)
     r = atmap.residential_countercheck("https://x.it/at", P())
     assert seen["origin"].id == "residential/fabio"
     assert r["access_scope"] == "datacenter_blocked" and r["accepted_by"] == "bot"
+    assert r["traces"][0]["trace_sha256"] == "tr" and r["tunnel_slot"] == 1
 
     rej = clients.normalize("bot", {"status": 403, "titolo": "denied", "byte": 1000})
-    monkeypatch.setattr(atmap.clients, "run_ladder", lambda *a, **k: [rej])
+    monkeypatch.setattr(atmap.clients, "run_ladder_served", lambda *a, **k: [rej])
     assert atmap.residential_countercheck("https://x.it/at", P())["access_scope"] == "blocked_everywhere"
+
+
+def test_residential_countercheck_queues_outside_window(monkeypatch, tmp_path):
+    """at-map-0.4 (AT-M1): alle 12:00 niente tunnel, nemmeno con il tunnel su: il caso va in coda."""
+    import json
+    from datetime import datetime
+    from visibilita_pa.core import origins, tunnel
+    monkeypatch.setattr(atmap, "WORK", tmp_path)
+    monkeypatch.setattr(origins, "first_residential_available", lambda: origins.residential("fabio"))
+    called = []
+    monkeypatch.setattr(atmap.clients, "run_ladder_served", lambda *a, **k: called.append(1) or [])
+    noon = datetime(2026, 12, 2, 12, 0, tzinfo=tunnel.TZ)
+    assert tunnel.acquire_slot(atmap.TUNNEL_JOB, now=noon) is None
+    assert atmap.residential_countercheck("https://x.it/at", lambda h: __import__("contextlib").nullcontext(),
+                                          now=noon) is None
+    assert called == []
+    q = [json.loads(x) for x in (tmp_path / "residential-queue.jsonl").read_text().splitlines()]
+    assert q == [q[0]] and q[0]["reason"] == "outside_window" and q[0]["method_version"] == atmap.METHOD
 
 
 def test_entity_verdict_rules():

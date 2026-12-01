@@ -80,3 +80,28 @@ def test_finale_usa_la_regola_dei_3_giorni(monkeypatch):
     assert f["B"]["conferma"] == "ko_provisional (1/3 giorni)"           # due giri nello stesso giorno: un giorno solo
     assert f["C"]["conferma"].startswith("non riprodotto") and f["C"]["k"]["esito"] == "accessibile"
     assert f["D"]["conferma"] == "confermato" and "ko_days" not in f["D"]  # WAF: resta la conferma a 60 min
+
+
+def test_confirm_series_page_outcomes_need_60_minutes():
+    """at-map-0.4 (W1-2): robots, noindex, WAF e indicizzabile confermati da due misure concordi a ≥ 60 min."""
+    s = [("2026-12-02T08:00:00Z", "noindex"), ("2026-12-02T08:30:00Z", "noindex")]
+    assert conf.confirm_series(s, net)["status"] == conf.MEASURED
+    s.append(("2026-12-02T09:00:00Z", "noindex"))
+    r = conf.confirm_series(s, net)
+    assert r["status"] == conf.CONFIRMED and r["since"] == "2026-12-02T08:00:00Z" and r["agreeing"] == 3
+    r = conf.confirm_series(s + [("2026-12-03T09:00:00Z", "indexable")], net)
+    assert r["status"] == conf.MEASURED and r["changed"] and r["outcome"] == "indexable"
+    assert conf.confirm_series([("2026-12-02T08:00:00Z", "indexable")], net)["status"] == conf.MEASURED
+
+
+def test_confirm_series_network_outcomes_need_three_days():
+    s = [("2026-12-02T08:00:00Z", "indexable"), ("2026-12-02T09:00:00Z", "irraggiungibile"),
+         ("2026-12-03T09:00:00Z", "tls invalido")]
+    r = conf.confirm_series(s, net)
+    assert r["status"] == conf.PROVISIONAL and r["ko_days"] == ["2026-12-02", "2026-12-03"] and r["days_needed"] == 1
+    r = conf.confirm_series(s + [("2026-12-04T23:59:00Z", "irraggiungibile")], net)
+    assert r["status"] == conf.CONFIRMED and r["outcome"] == "irraggiungibile" and len(r["ko_days"]) == 3
+    # un giorno buono in mezzo azzera la coda: si ricomincia a contare
+    r = conf.confirm_series(s + [("2026-12-04T08:00:00Z", "indexable"), ("2026-12-05T08:00:00Z", "irraggiungibile")], net)
+    assert r["status"] == conf.PROVISIONAL and r["ko_days"] == ["2026-12-05"]
+    assert conf.seconds_between("2026-12-02T08:00:00Z", "2026-12-02T09:00:00Z") == 3600
