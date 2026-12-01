@@ -40,7 +40,7 @@ td.num,th.num{text-align:right}
 .bar{display:flex;height:13px;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
 .bar div{height:100%}
 .tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}.tw>table{margin:0}
-code,td{overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}td.num,th.num{white-space:nowrap}a{color:var(--accent)}
 footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
 """
 
