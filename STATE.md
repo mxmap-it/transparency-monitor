@@ -1,5 +1,19 @@
 # STATE — punto di ripresa (visibilita-pa)
 
+**Notte 30/11-1/12 e revisione R1.4 (1/12):**
+- **Notte persa.** Tunnel stabile tutta la notte: 1080 tenuta da `residenziale`, chiave nuova. Ma la controprova ha fatto solo ~120 URL. Quasi tutti sono `invalid_url`, cioè link PVL malformati, ed è corretto così.
+- **Causa.** I 3 thread sono rimasti in loop fino alle 07:00 su 3 host con dominio inesistente: casadivetro.regione.campania.it, acquistionline.trenitalia.it e trasparenza.cloud.publisys.it. Via SOCKS un dominio che non risolve dà «connection to proxy closed». Il codice del 30/11 lo trattava come un guasto del tunnel, quindi aspettava e riprovava all'infinito.
+- **Correzione (commit 5fa4d40).** Se dopo un errore del proxy le prove del tunnel passano, l'URL si riprova una volta e poi si registra `blocked_everywhere`. Provata su un sito morto e su cmvs.etrasparenza.it (`datacenter_blocked`). `requeue-suspect` non tocca più gli errori del proxy registrati dopo questa correzione.
+- **Avanzamento.** La controprova è al 47% (25.756 URL).
+- **Vecchio tunnel.** `tunnel.ps1` su un PC di casa si ricollega ancora come mxmap.it ogni ~16 s: 3.201 accessi dal 30/11 alle 17:00. È innocuo, perché `PermitListen none` gli nega la porta, ma il task pianificato va tolto da Fabio.
+- **Revisione R1.4.** Fatta con il Chrome condiviso. Il rapporto è `docs/REVIEW-R1.4-2026-12.md` (hub «Revisione R1.4»).
+  - trasparenza-pa.net ha corretto il robots.txt il 29/11 (Last-Modified 14:29 GMT): 2.763 dei 3.932 enti «non indicizzabili» vanno rimisurati.
+  - 307 risorse AT sono `trasparenza-pa.net/error.html`, cioè falsi positivi della mappa.
+  - Il 61% dei CIG C2/C3 «confermati» non è ancora controprovato da casa.
+  - Il grafico delle violazioni PVL conta i KO di un solo giorno: 993.036 contro 826.810.
+  - Sul telefono 12 pagine su 18 scorrono di lato.
+  - 4 decisioni aperte per Fabio (§7 del rapporto).
+
 **Tunnel conteso e finestra notturna (30/11):**
 - **Cosa è successo.** Dal 25/11 un vecchio `tunnel.ps1`, che si collega come utente mxmap.it con la chiave SHA256:iRig04…, si è ripreso la 1080 su un PC di casa. Il servizio comune `residenziale` ne restava fuori. Dal 30/11 alle 11:00 il servizio comune si presenta con una chiave nuova e sconosciuta (SHA256:KbO1SUNq…), che va chiesta a Fabio. Alle 17:43 la chiave nuova (casa-id_ed25519_tunnel) è stata autorizzata e la 1080 è tornata al servizio comune. `PermitListen none` è riattivato per mxmap.it. Verifica: google via tunnel 6/6 in circa 1,2 s, uscita 212.66.116.2; cmvs.etrasparenza.it dà 200 da casa e 403 dal server.
 - **Effetto sulla controprova.** Il 25-26/11 ci sono stati 5.767 falsi KO «connection to proxy closed», più una finestra con KO all'86-100%. `requeue-suspect` ha rimesso in coda 8.673 righe; la copia prima è `countercheck-2026-11.before-requeue-2026-11-30.sqlite`. Il marcatore della controprova è stato tolto, e così quello di cross-pvl-residential, che riprende solo le coppie nuove.
