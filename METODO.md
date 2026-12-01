@@ -806,22 +806,91 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   modello e prompt registrati, solo pagine archiviate, PROBING P6).
 - **Limiti per ente** (ENT-R12, ENT-R13). Sono costanti per il crawler: 30 pagine, 10 documenti, 20 MB per
   documento; stop di 7 giorni per l'host su 403, 429 o CAPTCHA (`host_block_signal`).
-- **Valutazione offline** sui corpi archiviati del pilota (`archivio/blobs`, 14:20-14:33Z del 1/12). Rigiocabili
-  193 enti su 200: per 7 manca il corpo della pagina di partenza.
-  - trasparenza-pa.net: dei 26 «non trovato», 20 trovano il link «Accesso civico» nell'HTML statico e 4 con la
-    regola di conoscenza; 2 partono da una pagina d'errore di un'altra piattaforma.
-  - I 14 conformi «da piè di pagina» non sono più conformi. Degli altri 22 conformi, 18 restano conformi e 4
-    diventano candidati: hanno solo il testo di legge e la PEC nel piè di pagina, fuori dai tag `<footer>`.
-  - I 79 «ufficio non indicato» diventano 61 candidati, 12 non decidibili (9 portlet di
-    trasparenza-valutazione-merito.it, 3 pagine senza contenuto statico), 5 non trovati (pagina sbagliata:
-    dag.mef.gov.it, schede di bandi Halley) e 1 conforme (Regione Lazio). Dei 61, 19 sono indici con sotto-pagine,
-    che W1-9 apre.
-  - Sul flusso del pilota senza rete: conformi 36 → 19, candidati (prima «omessa pubblicazione») 79 → 78,
-    non trovati 57 → 58, non decidibili 28 → 45. I numeri veri vengono dal pilota rifatto da W1-9
-    (`foia-pilot-2026-12b`), che apre le pagine nuove e le sotto-pagine.
+- **Valutazione offline** sui corpi archiviati del pilota (`archivio/blobs`, 14:20-14:33Z del 1/12). Sono due analisi
+  diverse e i loro numeri non si sommano (correzione del 2/12, verifica di W1-8).
+  - **Per pagina**, sulle 115 pagine dell'accesso civico archiviate (i 36 conformi e i 79 «ufficio non indicato»
+    del pilota):
+    - i 14 conformi «da piè di pagina» non sono più conformi. Degli altri 22, 18 restano conformi e 4 diventano
+      candidati: hanno solo il testo di legge e la PEC nel piè di pagina, fuori dai tag `<footer>`;
+    - i 79 «ufficio non indicato» diventano 61 candidati, 12 non decidibili (9 portlet di
+      trasparenza-valutazione-merito.it, 3 pagine senza contenuto statico), 5 non trovati (pagina sbagliata:
+      dag.mef.gov.it, schede di bandi Halley) e 1 conforme (Regione Lazio). Dei 61, 19 sono indici con
+      sotto-pagine, che W1-9 apre;
+    - trasparenza-pa.net, dei 26 «non trovato»: 20 hanno il link «Accesso civico» scritto nell'HTML (sulla
+      partenza o su «Altri contenuti»), 4 lo ricavano solo dalla regola di conoscenza, 2 partono da una pagina
+      d'errore di un'altra piattaforma (Argo).
+  - **Sul flusso del pilota** (stessa navigazione, senza rete), sui 193 enti rigiocabili: conformi 36 → 19,
+    candidati (prima «omessa pubblicazione») 76 → 78, cioè 60 dagli «ufficio non indicato» e 18 dai conformi; non
+    trovati 53 → 58; non decidibili 28 → 38.
+    - Gli altri 7 enti (Assisi, Castelli Calepio, Chiavenna, Farindola, Foresto Sparso, Rogolo, Tavullia) non sono
+      rigiocabili perché manca il corpo della pagina di partenza. Nel pilota erano 3 «ufficio non indicato» e 4
+      «non trovato»; non si contano fra i non decidibili.
+    - Nel flusso la regola di conoscenza scatta già sulla partenza. Dei 24 enti di trasparenza-pa.net che trovano
+      la pagina, il crawler registra `knowledge_rule` per 14 e `link_text` per 10. Per 10 di quei 14 il link
+      scritto c'è su «Altri contenuti»; per gli altri 4 «Altri contenuti» dà error.html (3) o non è archiviata
+      (1). La prova scritta prima della regola è nella foia-0.2.1.
+    - La pagina node=26178 non è archiviata, quindi nel replay quei 24 enti restano «non trovato». I numeri veri
+      vengono dal pilota rifatto da W1-9 (`foia-pilot-2026-12b`), che apre le pagine nuove e le sotto-pagine.
 - **Test.** `tests/test_foia_rules.py`: 47 test, 33 su HTML reale. Le fixture sono in `tests/fixture/foia/real/`:
   23 pagine del pilota e un indice GVCC, ridotte, con sha256 e URL in `SOURCES.json` e con caselle nominative e
   nomi di persona sostituiti. A queste si aggiungono due pagine GVCC sintetiche.
+
+## Accesso civico, regole d'estrazione foia-0.2.1 (2/12/2026 notte, correzioni della verifica di W1-8)
+
+- **Perché.** La verifica indipendente di W1-8 ha trovato una confidenza troppo alta per i recapiti associati
+  all'ufficio solo a livello di pagina, falsi soft-404 e altri difetti minori. Le regole cambiano senza rete
+  (`visibilita_pa/products/foia/rules.py`, `METHOD = "foia-0.2.1"`).
+  - Sui corpi archiviati del pilota gli esiti non cambiano. Sulle 115 pagine dell'accesso civico restano 19
+    conformi, 79 candidati, 12 non decidibili e 5 non trovati; il flusso del pilota dà gli stessi esiti della
+    foia-0.2.
+  - Cambiano il tipo d'ufficio, la confidenza e la provenienza dei campi.
+- **Confidenza per campo.** Il livello dei recapiti dell'ufficio segue l'associazione:
+  - `high` nello stesso blocco;
+  - `medium` entro 300 caratteri;
+  - `low` a livello di pagina («va presentata al…» con il recapito altrove).
+
+  Una PEC uguale a una PEC IPA dell'ente resta `high` (ENT-R34). Nella foia-0.2 la PEC associata a livello di
+  pagina era `medium` (0,75, sopra la soglia 0,7 di ENT-R52), contro la tabella dei livelli. Sulle 115 pagine i
+  recapiti d'ufficio sopra la soglia passano da 18 a 14: sono 4 scuole con l'associazione a livello di pagina.
+- **Pagine d'errore.** Il «404» da solo vale solo nel titolo e nell'h1. Nel corpo delle pagine corte servono frasi:
+  «errore 404», «404 not found», «pagina non trovata»… Un telefono («0783 404 111»), una delibera n. 404 o la
+  dimensione di un allegato non fanno più una pagina d'errore. Il caso reale del pilota è «(404 KB)» nel registro
+  dell'USP Brindisi.
+- **Tipo d'ufficio.**
+  - «Responsabile della trasparenza» (anche «per la trasparenza», «Responsabile Trasparenza») è l'RPCT: l. 190/2012
+    art. 1 c. 7, ruoli unificati dal d.lgs. 97/2016. Non è un ufficio dedicato, e questo conta per la regola G2 di
+    ACO, che instrada sull'ufficio dedicato. «Ufficio Trasparenza» resta `dedicated`.
+  - Sulle 115 pagine cambia il tipo di 9 pagine (6 conformi e 3 candidati). Fra i conformi gli uffici `dedicated`
+    passano da 6 a 0 e gli `rpct` da 10 a 16.
+  - `other` («altro») viene dalla mappatura di ACO (06 § 3) e non dalla spec open data 0.1, il cui enum è dedicato,
+    urp, protocollo, rpct, non_indicato. Lo schema dell'export di W1-9 dichiara la differenza.
+- **Ufficio legato alle richieste.** Un ufficio con il recapito nel suo blocco o vicino vale solo se la menzione sta
+  entro 400 caratteri da una parola d'azione o da «accesso civico». In alternativa basta che lo stesso ufficio
+  (stesso tipo, o stesso nome se il tipo è `other`) sia menzionato così altrove nella pagina.
+  - Il caso reale è un indice AT che manda le richieste all'RPCT e ne dà il recapito nel blocco dei contatti in fondo.
+  - Su una pagina corta (fino a 400 caratteri) con il `<title>` sull'accesso civico tutto il contenuto è in tema.
+  - Nella foia-0.2 bastava un blocco «Ufficio X – email» qualsiasi. Sui corpi del pilota nessun esito cambia; la
+    precisione va misurata sul gold set (W1-10).
+- **Contenuto principale.** L'`<header>` dentro una `<section>` (fuori da main e article) è il titolo della sezione,
+  quindi è contenuto, salvo `role=banner` o una nav al suo interno; nei 384 corpi archiviati non ce n'è nessuno.
+  Una pagina corta con ufficio e recapito non è più «contenuto vuoto» (non decidibile).
+- **Dati personali** (ENT-R41).
+  - Le PEC nominative contano come recapito ma non si conservano, come già le email nominative: né per l'ufficio,
+    né per RPCT e potere sostitutivo, né fra le PEC del sito. Sono nominative le PEC con due parole di sole lettere
+    («nome.cognome@pec…») senza indizi d'ufficio o d'ente. Nei corpi del pilota non ce n'è nessuna; le 7 PEC con
+    quella forma sono d'ente (istituzionale.verbania, sigle come dg-a) e restano.
+  - L'estratto del blocco (`contact_block.text`) non tiene le caselle nominative né i nomi preceduti da un titolo.
+  - Dal modello linguistico (W1-8b) dei ruoli resta solo il ruolo; il nome dell'ufficio passa per i filtri delle
+    regole e un valore con forma di nome di persona si scarta.
+- **Provenienza del link su trasparenza-pa.net.** `find_access_link(…, knowledge=False)` non usa la regola di
+  conoscenza. Un crawler che la chiama così sulla partenza e su «Altri contenuti», e chiama
+  `knowledge_url(partenza, "access")` solo alla fine, registra la prova scritta quando c'è.
+  - Sui 26 «non trovato» del pilota: 20 `link_text` (10 sulla partenza e 10 su «Altri contenuti»), 4 dalla regola
+    (3 con «Altri contenuti» che dà error.html, 1 con «Altri contenuti» non archiviata), 2 senza link.
+  - Il crawler attuale (W1-9) chiama la funzione senza parametro e registra 14 `knowledge_rule` e 10 `link_text`:
+    adottare la nuova chiamata è lavoro di W1-9. Senza parametro il comportamento è quello della foia-0.2.
+- **Test.** `tests/test_foia_rules.py`: 53 test. Le fixture reali sono 26: in più l'indice AT di unich.it e il
+  registro dell'USP Brindisi, con sha256 e URL in `SOURCES.json` e caselle nominative e nomi sostituiti.
 
 ## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.2 (2/12/2026, pacchetto W1-9; la prima versione è del 1/12)
 
@@ -1223,6 +1292,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |
 | foia-pipeline-0.2 | 2026-12-02 | correzioni della verifica di W1-9, prima del pilota rifatto: errore tecnico su una sotto-pagina che poteva dare l'ufficio (generalizzato, semplice, altra pagina d'accesso) → «non decidibile» (`technical_error:subpage:<tipo>`) invece di «candidato» o «non trovato»; ufficio dalla prima pagina con ufficio e recapito (nella 0.1 vinceva la pagina dell'accesso civico anche senza recapito); registro «fermo» dal solo testo con il file più recente non scaricato → «data non leggibile»; confidenza per campo dalla pagina del campo; commit del codice nei manifest; replay che non riscrive giri misurati; righe in errore contate nell'export; `aco/LEGGIMI.md`; guardia del giro completo (`--full-run-approved`, D8). Replay foia-0.2 del pilota: candidati 79 → 30, non trovati 37 → 33, non decidibili 65 → 118, conformi 19; con le regole del pilota ancora 200 esiti su 200 identici |
 | residential-countercheck-0.1 (requeue 1/12) | 2026-12-01 | controprova: righe `blocked_everywhere` del periodo conteso (25/11 00:00Z - 30/11 16:43Z) con esito dal server di rete o 5xx spostate in `results_requeued` dopo una copia (711 righe, 330 host) e rifatte per prime; nessuna classificazione cambia (W1-1) |
 | evidence-index-0.2 | 2026-12-01 | indice delle prove, interrogazioni: `at` di `find_trace` in ISO 8601 con lo scostamento convertito in UTC e la data sola come giorno UTC (nella 0.1 errore o scostamento ignorato); ogni run porta `via` (`blob`, `body`, `text`), perché il legame traccia → run è per corpo finché le misure non registrano la traccia; riferimenti anche dai giri della pipeline dell'accesso civico (`lavoro/foia/runs/*/foia.sqlite`); errori espliciti dalla riga di comando; lettore dei blob invariato (0.1), nessuna misura né classificazione cambia (W1-12) |

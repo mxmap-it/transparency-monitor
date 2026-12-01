@@ -1,4 +1,4 @@
-"""Regole di estrazione dell'accesso civico (visibilita_pa/products/foia/rules.py, foia-0.2).
+"""Regole di estrazione dell'accesso civico (visibilita_pa/products/foia/rules.py, foia-0.2.1).
 
 Fixture reali in tests/fixture/foia/real/: pagine del pilota del 1/12/2026 riprese dai corpi archiviati (fonte e sha256
 in SOURCES.json), ridotte (senza script, stili e attributi non strutturali) e con caselle nominative e nomi di
@@ -72,6 +72,12 @@ def test_tpn_knowledge_rule_when_the_page_has_no_link():
     html, url = real("tpn_start.html")
     assert R.find_access_link(html, url) == ("https://trasparenza-pa.net/?codcli=SS16447&node=26178",
                                              "knowledge_rule")
+    # prova scritta prima della regola (foia-0.2.1): la partenza non ha il link, «Altri contenuti» sì
+    assert R.find_access_link(html, url, knowledge=False) == ("", "")
+    other_html, other_url = real("tpn_other_contents.html")
+    assert R.find_access_link(other_html, other_url, knowledge=False) == (
+        "https://trasparenza-pa.net/?codcli=SS16447&node=26178", "link_text")
+    assert R.knowledge_url(url, "access") == "https://trasparenza-pa.net/?codcli=SS16447&node=26178"
     assert R.knowledge_url("https://www.trasparenza-pa.net/?codcli=SC1&node=44", "other_contents") == \
         "https://www.trasparenza-pa.net/?codcli=SC1&node=68"
     assert R.knowledge_url("https://www.comune.x.it/?codcli=SC1", "access") == ""
@@ -151,8 +157,31 @@ def test_page_level_contact_when_the_block_says_where_to_send():
     # «La richiesta… va presentata al Responsabile della trasparenza» + PEC della scuola altrove nel contenuto
     f = facts("sfera_school_page_contacts.html")
     assert R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT
-    assert f["contact_block"]["via"] == "page" and f["office_type"] == "dedicated"
-    assert f["fields"]["office_name"]["level"] == "low"
+    # «Responsabile della trasparenza» è l'RPCT (l. 190/2012 art. 1 c. 7; d.lgs. 97/2016), non un ufficio dedicato
+    assert f["contact_block"]["via"] == "page" and f["office_type"] == "rpct"
+    # associazione solo a livello di pagina: tutti i campi «low», sotto la soglia d'instradamento (ENT-R52)
+    for k in ("office_name", "office_type", "office_pec"):
+        assert f["fields"][k]["level"] == "low" and f["fields"][k]["confidence"] < R.ROUTING_MIN_CONFIDENCE, k
+    assert f["fields"]["office_pec"]["value"] == "enis018002@pec.istruzione.it"
+    # con la PEC IPA dell'ente la stessa casella sale a «high» (ENT-R34)
+    assert R.field_confidence(f, {"enis018002@pec.istruzione.it"})["office_pec"]["level"] == "high"
+
+
+def test_office_far_from_requests_needs_the_same_office_near_them():
+    # indice AT reale: il testo manda le richieste di accesso semplice all'RPCT; nome e casella dell'RPCT stanno nel
+    # blocco dei contatti in fondo, a più di 400 caratteri: vale, perché lo stesso ufficio è legato alle richieste
+    f = facts("unich_index_rpct_contacts_far.html")
+    assert R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT
+    assert f["office_type"] == "rpct" and f["contact_block"]["via"] == "block" and f["contact_block"]["personal"] == 1
+    # un ufficio qualsiasi con la sua email, lontano dalle richieste e mai legato a esse, non vale (foia-0.2.1)
+    long = "Testo descrittivo senza indicazioni operative. " * 12
+    html = (f"<main><h1>Accesso civico</h1><p>Il diritto di accesso civico è disciplinato dal decreto. {long}</p>"
+            "<p>Ufficio Tributi - tributi@comune.esempio.it</p></main>")
+    d = R.outcome_detail(True, True, R.page_facts(html, BASE))
+    assert (d["outcome"], d["reason"]) == (R.OFFICE_MISSING_CANDIDATE, "office_not_recognised")
+    near = html.replace("<p>Ufficio Tributi", "<p>La richiesta va inviata all'Ufficio Segreteria").replace(
+        "tributi@", "segreteria@")
+    assert R.outcome_detail(True, True, R.page_facts(near, BASE))["outcome"] == R.COMPLIANT
 
 
 def test_block_with_office_and_contacts_and_typed_forms():
@@ -188,6 +217,40 @@ def test_feedback_widget_is_not_an_error_page():
 def test_wrong_page_is_not_found_not_a_violation():
     d = detail("dag_mef_home_off_topic.html")
     assert (d["outcome"], d["reason"]) == (R.NOT_FOUND, "access_page_off_topic")
+
+
+def test_bare_404_in_the_body_is_not_a_soft_404():
+    # «(404 KB)» nella dimensione di un allegato, su una pagina reale corta: non è una pagina d'errore
+    html, url = real("usp_brindisi_register_404kb.html")
+    assert "404 KB" in html and R.page_error(html) == ""
+    page_ = ("<html><head><title>Accesso civico</title></head><body><main><h1>Accesso civico</h1><p>{}</p></main>"
+             "</body></html>")
+    for body in ("L'istanza va presentata all'Ufficio Protocollo, tel. 0783 404 111, PEC protocollo@pec.comune.x.it",
+                 "Regolamento approvato con delibera n. 404 del 2017. L'istanza va presentata all'Ufficio Protocollo, "
+                 "PEC protocollo@pec.comune.x.it"):
+        f = R.page_facts(page_.format(body), BASE)
+        assert f["page_error"] == "" and R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT, body
+    # le pagine d'errore vere restano tali: frase nel corpo, oppure «404» nel titolo o nell'h1
+    assert R.page_error("<main><h1>Errore</h1><p>Errore 404: la pagina richiesta non esiste.</p></main>") == "not_found"
+    assert R.page_error("<html><head><title>404</title></head><body><p>Spiacenti.</p></body></html>") == "not_found"
+    assert R.page_error("<body><h1>404</h1><p>Torna alla home</p></body>") == "not_found"
+
+
+def test_section_header_is_content_and_short_pages_with_contacts_are_not_empty():
+    # l'header di una section è il titolo della sezione, non il banner del sito
+    html = ("<html><head><title>Comune di Esempio</title></head><body><header><nav><a href='/'>Home</a></nav></header>"
+            "<section><header><h1>Accesso civico</h1></header><p>Le richieste vanno inviate all'Ufficio Segreteria, "
+            "PEC segreteria@pec.comune.esempio.it</p></section></body></html>")
+    f = R.page_facts(html, BASE)
+    assert f["mentions_access"] and R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT
+    banner = html.replace("<section><header>", "<section><header><nav><a href='/a'>Menu</a></nav>")
+    assert not R.page_facts(banner, BASE)["mentions_access"]  # con una nav dentro è il banner: si salta
+    # pagina corta (< 80 caratteri) con ufficio e recapito: non è «vuota», e il <title> fa da tema
+    short = ("<html><head><title>Accesso civico</title></head><body><main><p>Ufficio Segreteria</p>"
+             "<p>segreteria@comune.esempio.it</p></main></body></html>")
+    f = R.page_facts(short, BASE)
+    assert f["content_scope"] != "empty" and R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT
+    assert R.page_facts(short.replace("<p>segreteria@comune.esempio.it</p>", ""), BASE)["content_scope"] == "empty"
 
 
 def test_portlet_page_without_static_content_is_not_decidable():
@@ -228,6 +291,20 @@ def test_substitute_role_without_person_name():
     f = facts("aslbi_substitute_role.html")
     assert f["has_substitute"] and f["substitute"]["role"] == "Direttore Amministrativo"
     assert "Cognome" not in json.dumps(f, ensure_ascii=False)
+
+
+def test_personal_pec_counts_but_is_not_kept():
+    # PEC nominativa: conta come recapito ma non si conserva, né per l'ufficio né per RPCT e potere sostitutivo
+    pecs, _ = R.functional_emails("mario.rossi@pec.comune.x.it regione.lazio@legalmail.it comune.x@pec.it "
+                                  "istituzionale.verbania@legalmail.it dg-a@pec.cultura.gov.it")
+    assert pecs == ["regione.lazio@legalmail.it", "comune.x@pec.it", "istituzionale.verbania@legalmail.it",
+                    "dg-a@pec.cultura.gov.it"]
+    text = ("Responsabile della prevenzione della corruzione: Segretario generale, PEC mario.rossi@pec.comune.x.it. "
+            "Le richieste vanno inviate all'Ufficio Segreteria, PEC mario.rossi@pec.comune.x.it")
+    f = R.page_facts(f"<main><h1>Accesso civico</h1><p>{text}</p></main>", BASE)
+    assert f["rpct"] == {"role": "Segretario generale", "contact": ""}
+    assert R.outcome_detail(True, True, f)["outcome"] == R.COMPLIANT and f["contact_block"]["personal"] == 1
+    assert "mario.rossi" not in json.dumps(f)
 
 
 def test_segretario_as_office_and_substitute():
@@ -287,6 +364,28 @@ def test_llm_hook_only_on_residual_and_never_changes_outcome():
     assert m["fields"]["office_name"] == f["fields"]["office_name"]  # non residuo: non si tocca
     assert R.outcome_detail(True, True, m) == R.outcome_detail(True, True, f)
     assert R.llm_residual(facts("tvm_portlet_empty.html")) == []
+
+
+def test_llm_values_never_keep_person_names():
+    # ENT-R41: dal modello solo ruoli e caselle funzionali, anche quando propone un nome
+    base = {"fields": {}, "mentions_access": True}
+    m = R.merge_llm(base, {"rpct_role": "Dott. Mario Rossi, Segretario generale", "office_name": "Sig.ra Anna Bianchi",
+                           "substitute_role": "Mario Rossi", "office_email": "mario.rossi@comune.x.it",
+                           "rpct_contact": "PEC: mario.rossi@pec.comune.x.it"}, "model-x", "a" * 64, "b" * 64)
+    assert {k: v["value"] for k, v in m["fields"].items()} == {"rpct_role": "Segretario generale"}
+    m = R.merge_llm(base, {"office_name": "Ufficio Affari Generali - dott. Mario Rossi", "substitute_role":
+                           "Responsabile del Servizio Finanziario", "office_pec": "protocollo@pec.comune.x.it"},
+                    "model-x", "a" * 64, "b" * 64)
+    assert {k: v["value"] for k, v in m["fields"].items()} == {
+        "office_name": "Ufficio Affari Generali", "substitute_role": "Responsabile del Servizio Finanziario",
+        "office_pec": "protocollo@pec.comune.x.it"}
+    assert R.looks_like_person("ROSSI MARIO") and not R.looks_like_person("Segreteria Generale")
+
+
+def test_contact_block_text_without_personal_data():
+    f = facts("unich_index_rpct_contacts_far.html")
+    assert "nome.cognome@" not in f["contact_block"]["text"] and "Nome Cognome" not in f["contact_block"]["text"]
+    assert "[casella nominativa]" in f["contact_block"]["text"] and "Prof. [nome]" in f["contact_block"]["text"]
 
 
 def test_dashboard_still_renders_pilot_rows():
@@ -399,6 +498,8 @@ def test_office_type_table():
         ("Ufficio Relazioni con il Pubblico", "", "urp"), ("URP", "", "urp"),
         ("Ufficio Protocollo", "", "protocol"), ("Protocollo generale", "", "protocol"),
         ("Responsabile della prevenzione della corruzione e della trasparenza", "", "rpct"), ("RPCT", "", "rpct"),
+        ("Responsabile della trasparenza", "", "rpct"), ("Responsabile per la trasparenza", "", "rpct"),
+        ("Responsabile Trasparenza", "trasparenza@x.it", "rpct"), ("", "trasparenza@pec.x.it", "dedicated"),
         ("Settore Affari Generali", "", "other"), ("Settore Affari Generali", "protocollo@pec.x.it", "protocol"),
         ("", "accessocivico@pec.x.it", "dedicated"), ("", "", "not_indicated"), ("", "info@x.it", "not_indicated"),
     ]:
@@ -429,4 +530,4 @@ def test_identifiers_in_english():
             *(k for k, _ in R.KIND_RX), *f["fields"]]
     for k in keys:
         assert re.fullmatch(r"[a-z][a-z0-9_]*", k), k
-    assert R.METHOD == "foia-0.2" and R.PILOT_METHOD == "foia-pilot-0.1"
+    assert R.METHOD == "foia-0.2.1" and R.PILOT_METHOD == "foia-pilot-0.1"

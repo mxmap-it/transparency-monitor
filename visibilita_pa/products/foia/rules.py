@@ -1,4 +1,5 @@
-"""Regole di estrazione della misura dell'accesso civico (foia-0.2; il pilota era foia-pilot-0.1, docs/FOIA-PILOT.md).
+"""Regole di estrazione della misura dell'accesso civico (foia-0.2.1, correzioni della verifica di W1-8 sulla foia-0.2;
+il pilota era foia-pilot-0.1, docs/FOIA-PILOT.md).
 
 Funzioni pure, senza rete: link alla sottosezione «Accesso civico» (anche in tedesco, Alto Adige), contenuto
 principale della pagina (senza header, nav, footer e aside), ufficio e recapiti cercati nello stesso blocco, tipo
@@ -11,9 +12,10 @@ Base normativa: normativa/FOIA-ACCESSO-CIVICO.md. Contratto esterno: spec open d
 Contratto con crawl.py e dashboards/foia.py: le firme di `page_facts`, `outcome` e delle altre funzioni del pilota
 restano uguali; si aggiungono solo chiavi e funzioni. `OUTCOMES` resta la tupla del pilota 0.1, letta dalla dashboard.
 
-Dati personali: si tengono solo caselle funzionali (PEC, o email il cui nome locale non sembra «nome.cognome»);
-di RPCT e potere sostitutivo solo ruolo e recapito istituzionale, mai il nome (ENT-R41); del registro solo la data
-più recente; il nome dell'ufficio si ferma prima di eventuali nomi di persona («dott.», «sig.», due puntini).
+Dati personali: si tengono solo caselle funzionali (email e PEC il cui nome locale non sembra «nome.cognome»: le
+altre contano come recapito ma non si conservano); di RPCT e potere sostitutivo solo ruolo e recapito istituzionale,
+mai il nome (ENT-R41), anche quando li propone il modello linguistico; del registro solo la data più recente; il nome
+dell'ufficio si ferma prima di eventuali nomi di persona («dott.», «sig.», due puntini).
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urljoin, urlsplit
 
-METHOD = "foia-0.2"
+METHOD = "foia-0.2.1"
 PILOT_METHOD = "foia-pilot-0.1"
 
 # --- esiti (asse legale) e stato del registro (asse soft law, contato a parte) ---------------------------------
@@ -75,9 +77,11 @@ OFFICE_TYPE_EXPORT = {"dedicated": "dedicato", "urp": "urp", "protocol": "protoc
 # livelli: high = regola esatta o stesso blocco; medium = vicinanza nel testo; low = pagina intera, piè di pagina o
 # modello linguistico. I valori numerici sono a priori: li sostituisce la calibrazione sul gold set (W1-10).
 PRIOR_CONFIDENCE = {"high": 0.9, "medium": 0.75, "low": 0.4}
+LEVEL_BY_VIA = {"block": "high", "proximity": "medium", "page": "low"}  # ufficio e recapiti associati
 ROUTING_MIN_CONFIDENCE = 0.7
 VIAS = ("block", "proximity", "page", "site_chrome", "ipa_match", "knowledge_rule", "llm")
 NEAR_CHARS = 300  # «entro N = 300 caratteri» (ACO 06 § 3)
+ANCHOR_CHARS = 400  # distanza massima fra la menzione dell'ufficio e una parola d'azione o «accesso civico»
 
 # --- limiti per ente e per host (ENT-R12, ENT-R13): li applica il crawler ----------------------------------------
 MAX_PAGES_PER_ENTITY = 30
@@ -113,6 +117,19 @@ PEC_DOMAIN = re.compile(r"(^|\.)(pec|legalmail|postacert|cert|certmail|pecmail|c
 PERSONAL_LOCAL = re.compile(r"^[a-z]+[._-][a-z]+\d*$", re.I)  # nome.cognome
 FUNCTIONAL_HINT = re.compile(r"(protocollo|urp|segreteria|ufficio|info|trasparenza|anticorruzione|accesso|"
                              r"rpct|direzione|affari|generali|comune|amministrazione|pec|posta|mail|servizi)", re.I)
+# PEC nominativa: due parole di sole lettere (≥ 3). Le PEC d'ente hanno spesso la stessa forma (istituzionale.verbania,
+# regione.lazio) o sono sigle (dg-a, mn-abr): servono gli indizi d'ente, oltre a FUNCTIONAL_HINT.
+PERSONAL_PEC_LOCAL = re.compile(r"[a-z]{3,}[._-][a-z]{3,}", re.I)
+ENTITY_HINT = re.compile(r"(?:^|[._-])(?:istituzional|regione|provincia|citta|unione|consorzi|comunit|asl|asp|ausl|"
+                         r"ulss|ats|asst|azienda|ospedal|universit|ateneo|istitut|scuol|liceo|ministero|prefettura|"
+                         r"questura|tribunal|procura|camera|ordine|ente|parco|agenzi|autorit|archivi|museo|bibliotec|"
+                         r"soprintend|dipartiment|segretari|sindac|presiden|giunta|consigli|gabinetto|dirigen|"
+                         r"commissari|polizia|tecnic|ragioneria|tribut|anagrafe|personale|sociali|lavori|pubblic|"
+                         r"urbanistic|ediliz|suap|ambiente|cultura|elettoral|demografic|finanz|bilancio|economato|"
+                         r"contabil|patrimonio|contratt|appalti|gare|legale|avvocatura|risorse|sport|turismo|commercio|"
+                         r"cimiter|manutenzion|viabilit|mobilit|informatic|innovazione|comunicazione|stampa|"
+                         r"gemeinde|bezirk|sekretar|protokoll|verwaltung|amt|b(?:ue|ü)rger|stadt|markt|schul|landes)",
+                         re.I)
 PHONE = re.compile(r"\b(?:tel(?:efono)?\.?|telefon)\s*:?\s*((?:\+39\s?)?0\d[\d\s./-]{4,12}\d)", re.I)
 OFFICE = re.compile(r"\b(Ufficio\s+[A-ZÀ-Üa-z][^.;:\n<>()|]{2,80}|"
                     r"(?i:ufficio\s+(?:per\s+le\s+)?(?:protocollo(?:\s+generale)?|relazioni\s+con\s+il\s+pubblico|"
@@ -172,6 +189,12 @@ SOFT_404 = re.compile(r"\b404\b|pagina\s+non\s+(?:trovata|esistente|disponibile)
                       r"non\s+(?:è|e'|e`)\s+stat[ao]\s+(?:trovat|possibile\s+trovare)|la\s+pagina\s+(?:richiesta|"
                       r"che\s+stai\s+cercando)\s+non|contenuto\s+non\s+(?:trovato|disponibile)|"
                       r"nicht\s+gefunden|seite\s+existiert\s+nicht", re.I)
+# nel corpo (pagine corte) solo frasi: un «404» nudo può essere un telefono («0783 404 111») o una delibera (n. 404)
+SOFT_404_BODY = re.compile(r"(?:errore|error|codice|fehler)\s*:?\s*404\b|\b404\s*[-–:]?\s*(?:not\s+found|pagina|page|"
+                           r"nicht)|pagina\s+non\s+(?:trovata|esistente|disponibile)|page\s+not\s+found|"
+                           r"non\s+(?:è|e'|e`)\s+stat[ao]\s+(?:trovat|possibile\s+trovare)|la\s+pagina\s+(?:richiesta|"
+                           r"che\s+stai\s+cercando)\s+non|contenuto\s+non\s+(?:trovato|disponibile)|"
+                           r"seite\s+(?:wurde\s+)?nicht\s+gefunden|seite\s+existiert\s+nicht", re.I)
 ERROR_PAGE = re.compile(r"si\s+(?:è|e')\s+verificato\s+un\s+errore|errore\s+(?:interno|del\s+server|imprevisto)|"
                         r"internal\s+server\s+error|service\s+unavailable|\berror\s+50\d\b|\berrore\s+50\d\b|"
                         r"riprova(?:re)?\s+pi[uù]\s+tardi|si\s+prega\s+di\s+riprovare|ein\s+fehler\s+ist\s+aufgetreten",
@@ -236,9 +259,12 @@ def knowledge_url(url: str, kind: str) -> str:
     return f"{p.scheme or 'https'}://{p.netloc}/?codcli={codcli[0]}&node={k[kind]}"
 
 
-def find_access_link(html: str, base: str) -> tuple[str, str]:
+def find_access_link(html: str, base: str, knowledge: bool = True) -> tuple[str, str]:
     """(URL, come) del link alla sottosezione «Accesso civico»: testo, poi URL, poi regola di conoscenza della
-    piattaforma. come: link_text | link_href | knowledge_rule."""
+    piattaforma. come: link_text | link_href | knowledge_rule.
+    Con `knowledge=False` la regola di conoscenza non scatta: il crawler che vuole registrare la prova scritta quando
+    c'è chiama così la partenza e «Altri contenuti», e solo alla fine `knowledge_url(partenza, "access")` (foia-0.2.1;
+    con il default la regola scatta già sulla partenza, come nella foia-0.2)."""
     cands = []
     here = base.split("#")[0].rstrip("/")
     for t, u in links(html, base):
@@ -251,7 +277,7 @@ def find_access_link(html: str, base: str) -> tuple[str, str]:
             cands.append((0 if exact else 1, "link_text", u))
         elif ACCESS_HREF.search(u) and not FILE_EXT.search(u):
             cands.append((2, "link_href", u))
-    if not cands:
+    if not cands and knowledge:
         k = knowledge_url(base, "access")
         if k and k.rstrip("/") != here:
             cands.append((3, "knowledge_rule", k))
@@ -336,13 +362,22 @@ def _deobfuscate(text: str) -> str:
     return OBFUSCATED_DOT.sub(".", OBFUSCATED_AT.sub("@", text or ""))
 
 
+def personal_pec(addr: str) -> bool:
+    """PEC nominativa («mario.rossi@pec…»): due parole di sole lettere, senza indizi di casella d'ufficio o d'ente."""
+    local = (addr or "").split("@", 1)[0]
+    return bool(PERSONAL_PEC_LOCAL.fullmatch(local)) and not FUNCTIONAL_HINT.search(local) \
+        and not ENTITY_HINT.search(local)
+
+
 def functional_emails(text: str) -> tuple[list[str], list[str]]:
-    """(PEC, email istituzionali funzionali) nel testo; le caselle «nome.cognome» non PEC si scartano."""
+    """(PEC, email istituzionali funzionali) nel testo; le caselle «nome.cognome», anche PEC, si scartano (chi le
+    deve contare come recapito usa `_contacts_in`)."""
     pecs, mails = [], []
     for a in dict.fromkeys(m.lower().strip(".") for m in EMAIL.findall(_deobfuscate(text))):
         local = a.split("@", 1)[0]
         if is_pec(a):
-            pecs.append(a)
+            if not personal_pec(a):
+                pecs.append(a)
         elif not PERSONAL_LOCAL.fullmatch(local) or FUNCTIONAL_HINT.search(local):
             mails.append(a)
     return pecs, mails
@@ -494,10 +529,21 @@ def _chrome_by_attr(n: _Node) -> bool:
     return bool(tokens & _CHROME_WEAK) and not tokens & _MAIN_TOKENS
 
 
+def _page_header(n: _Node) -> bool:
+    """<header> della pagina (banner), da saltare: fuori da main, article e section; dentro una section solo se ha
+    role=banner o contiene una nav (l'header di una section è il titolo della sezione, cioè contenuto)."""
+    if _has_ancestor(n, {"main", "article"}):
+        return False
+    if not _has_ancestor(n, {"section"}):
+        return True
+    return (n.attrs.get("role") or "").lower() == "banner" or any(
+        x.tag == "nav" or (x.attrs.get("role") or "").lower() == "navigation" for x in _iter(n) if x is not n)
+
+
 def _content(tree: _Tree) -> tuple[_Node, set, str]:
     """(radice del contenuto, nodi di contorno da saltare, ambito): <main> o role=main se c'è e ha testo, altrimenti
-    il body; si saltano nav, aside, footer, l'header fuori da main/article e i contenitori con id o classe di menu,
-    intestazione, piè di pagina o briciole (mai un contenitore con più di metà del testo)."""
+    il body; si saltano nav, aside, footer, l'header della pagina (`_page_header`) e i contenitori con id o classe di
+    menu, intestazione, piè di pagina o briciole (mai un contenitore con più di metà del testo)."""
     mains = [n for n in _iter(tree.root) if n.tag == "main" or (n.attrs.get("role") or "").lower() == "main"]
     root, scope = tree.root, "body"
     if mains:
@@ -509,7 +555,7 @@ def _content(tree: _Tree) -> tuple[_Node, set, str]:
     for n in _iter(root):
         if n is root or n.tag in ("html", "body") or any(a in chrome for a in _ancestors(n, root)):
             continue
-        if n.tag in _CHROME_TAGS or (n.tag == "header" and not _has_ancestor(n, {"main", "article"})):
+        if n.tag in _CHROME_TAGS or (n.tag == "header" and _page_header(n)):
             chrome.add(n)
         elif _chrome_by_attr(n) and len(_text(n)) <= total / 2:
             chrome.add(n)
@@ -585,11 +631,12 @@ def page_error(html: str) -> str:
 
 
 def _page_error(tree: "_Tree", body: str) -> str:
+    """Titolo e h1 con le forme brevi («404», «not found»); il corpo, se corto, solo con frasi (SOFT_404_BODY)."""
     title = _WS.sub(" ", "".join(tree.title)).strip()
     heads = " ".join(_text(n) for n in _iter(tree.root) if n.tag == "h1")[:600]
     short = body if len(body) <= 1500 else ""
-    for kind, rx in (("not_found", SOFT_404), ("error", ERROR_PAGE)):
-        if rx.search(title) or rx.search(heads) or (short and rx.search(short)):
+    for kind, rx, rx_body in (("not_found", SOFT_404, SOFT_404_BODY), ("error", ERROR_PAGE, ERROR_PAGE)):
+        if rx.search(title) or rx.search(heads) or (short and rx_body.search(short)):
             return kind
     return ""
 
@@ -657,8 +704,9 @@ def _office_type_of(s: str) -> str:
     low = (s or "").lower()
     if re.search(rf"accesso\s*civico|accessocivico|\bfoia\b|b{_U}rgerzugang", low):
         return "dedicated"
+    # «Responsabile della trasparenza» è l'RPCT (l. 190/2012 art. 1 c. 7, ruoli unificati dal d.lgs. 97/2016)
     if re.search(r"\br\.?p\.?c\.?t\.?\b|prevenzione\s+della\s+corruzione|anticorruzione|antikorruption|"
-                 r"transparenzverantwortlich", low):
+                 r"transparenzverantwortlich|responsabile\s+(?:(?:della|per\s+la|alla|di)\s+)?trasparenza", low):
         return "rpct"
     if re.search(rf"\bu\.?r\.?p\.?\b|relazioni\s+con\s+il\s+pubblico|b{_U}rgerschalter|b{_U}rgerservice", low):
         return "urp"
@@ -722,7 +770,9 @@ def _forms(links_: list[tuple[str, str]]) -> tuple[list[dict], str]:
 
 
 def _subpages(links_: list[tuple[str, str]], base: str) -> list[dict]:
-    """Sotto-pagine dell'accesso civico (semplice, generalizzato, documentale, riesame) nel contenuto principale."""
+    """Sotto-pagine dell'accesso civico (semplice, generalizzato, documentale, riesame) fra i link dati: page_facts
+    passa prima quelli del contenuto principale e poi gli altri della pagina, menu e piè di pagina compresi (alcune
+    piattaforme elencano le sotto-pagine solo nel menu della sezione)."""
     here = base.split("#")[0].rstrip("/")
     out, seen = [], set()
     for t, u in links_:
@@ -752,17 +802,50 @@ def _is_empty(blocks: list[dict]) -> bool:
     return True
 
 
-def _pick_office(text: str, blocks: list[dict]) -> dict:
+def _office_key(name: str) -> str:
+    """Chiave per riconoscere lo stesso ufficio in due punti della pagina: il tipo, o il nome se il tipo è «altro»."""
+    t = _office_type_of(name)
+    return t if t != "other" else _WS.sub(" ", (name or "").lower()).strip()[:60]
+
+
+TITLED_NAME = re.compile(r"\b((?:[Dd]ott|[Dd]r|[Ss]ig|[Ii]ng|[Aa]vv|[Pp]rof|[Gg]eom|[Rr]ag)\.?(?:ssa|ra)?\.?)\s*"
+                         r"[A-ZÀ-Ü][\w'’-]+(?:\s+[A-ZÀ-Ü][\w'’-]+){0,2}")
+
+
+def _redact(text: str) -> str:
+    """Estratto del blocco senza dati personali (ENT-R41): caselle nominative e nomi preceduti da un titolo."""
+    pecs, mails = functional_emails(text)
+    keep = set(pecs) | set(mails)
+    text = EMAIL.sub(lambda m: m.group(0) if m.group(0).lower().strip(".") in keep else "[casella nominativa]", text)
+    return TITLED_NAME.sub(lambda m: m.group(1) + " [nome]", text)
+
+
+def _anchors(text: str, titled: bool = False) -> list[int]:
+    """Posizioni delle parole d'azione e delle menzioni dell'accesso civico nel testo del contenuto. Se il <title>
+    parla di accesso civico e il contenuto è corto (≤ ANCHOR_CHARS), tutta la pagina è in tema: ancora in testa."""
+    out = [m.start() for m in ACTION.finditer(text)] + [m.start() for m in ACCESS_TEXT.finditer(text)]
+    return out + [0] if titled and len(text) <= ANCHOR_CHARS else out
+
+
+def _pick_office(text: str, blocks: list[dict], titled: bool = False) -> dict:
     """Menzione d'ufficio scelta e recapiti associati (via): `block` se un recapito sta nello stesso blocco, `proximity`
     se entro 300 caratteri, `page` se il blocco dell'ufficio dice dove presentare la richiesta («va presentata al…»,
     fuori dal testo di legge e da riesame o potere sostitutivo) e il recapito sta altrove nel contenuto principale.
-    A parità vince la più vicina a una parola d'azione o all'accesso civico; le citazioni dell'art. 5 c.3 («ufficio che
-    detiene i dati… altro ufficio indicato») valgono meno e non prendono i recapiti della pagina."""
-    acts = [m.start() for m in ACTION.finditer(text)] + [m.start() for m in ACCESS_TEXT.finditer(text)]
+    In ogni caso l'ufficio deve essere legato alle richieste (foia-0.2.1): la menzione sta entro 400 caratteri da una
+    parola d'azione (istanza, richiesta, presentare, rivolgersi, contattare…) o da «accesso civico» (`_anchors`),
+    oppure lo stesso ufficio (stesso tipo, o stesso nome se il tipo è «altro») è menzionato così altrove nella pagina
+    (il blocco dei contatti in fondo). Un ufficio qualsiasi con la sua email, lontano da ogni riferimento alle
+    richieste, non è l'ufficio per l'accesso civico. A parità vince la più vicina a quelle parole; le citazioni
+    dell'art. 5 c.3 («ufficio che detiene i dati… altro ufficio indicato») valgono meno e non prendono i recapiti della
+    pagina."""
+    acts = _anchors(text, titled)
     page_contacts = _contacts_in(text, [a for b in blocks for a in b["mailto"]])
     rank = {"block": 0, "proximity": 1, "page": 2, "": 3}
     best = None
-    for s, e, name in _office_mentions(text):
+    mentions = _office_mentions(text)
+    dists = [min((abs(s - a) for a in acts), default=10 ** 6) for s, _, _ in mentions]
+    anchored = {_office_key(n) for (_, _, n), d in zip(mentions, dists) if d <= ANCHOR_CHARS}
+    for (s, e, name), d_act in zip(mentions, dists):
         blk = next((b for b in blocks if b["start"] <= s <= b["end"]), None)
         pecs, mails, pers = _contacts_in(blk["text"], blk["mailto"]) if blk else ([], [], 0)
         via = "block" if (pecs or mails or pers) else ""
@@ -771,20 +854,19 @@ def _pick_office(text: str, blocks: list[dict]) -> dict:
             near = [b for b in blocks if b["end"] >= lo and b["start"] <= hi]
             pecs, mails, pers = _contacts_in(text[lo:hi], [a for b in near for a in b["mailto"]])
             via = "proximity" if (pecs or mails or pers) else ""
-        d_act = min((abs(s - a) for a in acts), default=10 ** 6)
-        if d_act > 400 and not via:
-            continue  # menzione lontana da azioni e recapiti: voce di menu o di testo generico
+        if d_act > ANCHOR_CHARS and (not via or _office_key(name) not in anchored):
+            continue  # ufficio mai legato alle richieste: voce di menu, rubrica o testo generico, anche con recapito
         law = bool(LAW_QUOTE.search(text[max(0, s - 250): e + 250]))
         btxt = (blk or {}).get("text", "")
         if not via and not law and any(page_contacts) and DIRECTIVE.search(btxt) \
                 and not OTHER_ROLE_CONTEXT.search(btxt):
             (pecs, mails, pers), via = page_contacts, "page"
-        score = (rank[via], law, d_act if d_act <= 400 else 10 ** 6)
+        score = (rank[via], law, d_act)
         if best is None or score < best[0]:
             phone = PHONE.search(btxt if via == "block" else text[max(0, s - NEAR_CHARS): e + NEAR_CHARS])
             best = (score, {"office": name, "via": via, "pec": pecs[:3], "email": mails[:3], "personal": pers,
                             "phone": _WS.sub(" ", phone.group(1)).strip() if phone else "",
-                            "text": btxt[:300] if via == "block" else text[max(0, s - 100): e + 200][:300],
+                            "text": _redact(btxt[:300] if via == "block" else text[max(0, s - 100): e + 200][:300]),
                             "law_quote": law})
     return best[1] if best else {}
 
@@ -799,13 +881,13 @@ def page_facts(html: str, base: str) -> dict:
     blocks = _blocks(root, chrome)
     text = "\n".join(b["text"] for b in blocks)
     title = _WS.sub(" ", "".join(tree.title)).strip()
-    if _is_empty(blocks):
+    pick = _pick_office(text, blocks, titled=bool(ACCESS_TEXT.search(title)))
+    if _is_empty(blocks) and not pick.get("via"):  # una pagina corta con ufficio e recapito non è vuota
         scope = "empty"
     main_mailto = [a for b in blocks for a in b["mailto"]]
     pecs, mails = functional_emails(text + " " + " ".join(main_mailto))
     all_pecs, all_mails = functional_emails(text_of(html) + " " + " ".join(
         re.findall(r"mailto:([^\"'?>\s]+)", html or "", re.I)))
-    pick = _pick_office(text, blocks)
     office = pick.get("office", "") if pick.get("via") else (office_name(text) or pick.get("office", ""))
     block_pec, block_mail = pick.get("pec", []), pick.get("email", [])
     pecs = list(dict.fromkeys(block_pec + pecs))
@@ -844,16 +926,16 @@ def field_confidence(facts: dict, ipa_pecs: set[str] | frozenset = frozenset()) 
             out[field] = {"value": value, "via": via, "level": level, "confidence": PRIOR_CONFIDENCE[level]}
     cb = facts.get("contact_block") or {}
     via = cb.get("via", "")
-    put("office_name", facts.get("office_name", ""), via or "page", "high" if via == "block" else
-        "medium" if via == "proximity" else "low")
-    put("office_type", facts.get("office_type", "") if facts.get("office_name") else "",
-        via or "page", "high" if via == "block" else "medium" if via == "proximity" else "low")
+    level = LEVEL_BY_VIA.get(via, "low")  # block = high, proximity = medium, page (o nessuna) = low
+    put("office_name", facts.get("office_name", ""), via or "page", level)
+    put("office_type", facts.get("office_type", "") if facts.get("office_name") else "", via or "page", level)
     for kind in ("pec", "email"):
         vals = cb.get(kind) or []
         if vals:
             v = vals[0]
-            lvl = "high" if (v in ipa or via == "block") else "medium"
-            put(f"office_{kind}", v, "ipa_match" if v in ipa else via, lvl)
+            # un recapito associato all'ufficio solo a livello di pagina resta «low» (sotto la soglia ENT-R52),
+            # salvo che coincida con una PEC IPA dell'ente (ENT-R34)
+            put(f"office_{kind}", v, "ipa_match" if v in ipa else via, "high" if v in ipa else level)
         elif kind == "pec" and facts.get("site_pec"):
             v = facts["site_pec"][0]
             put("office_pec", v, "ipa_match" if v in ipa else "site_chrome", "high" if v in ipa else "low")
@@ -1004,9 +1086,34 @@ def llm_residual(facts: dict) -> list[str]:
     return [k for k in LLM_FIELDS if k not in fields or fields[k].get("via") == "site_chrome"]
 
 
+HONORIFIC = re.compile(r"^\s*(?:dott(?:\.?ssa|oressa)?|dr|sig(?:\.?ra|nora|\.?na)?|ing|avv|prof(?:\.?ssa)?|geom|rag|"
+                       r"arch|on)\b\.?", re.I)
+PERSON_NAME = re.compile(r"[A-ZÀ-Ü][a-zà-ÿ'’]+(?:\s+[A-ZÀ-Ü][a-zà-ÿ'’]+){1,3}|[A-ZÀ-Ü'’]{2,}(?:\s+[A-ZÀ-Ü'’]{2,}){1,3}")
+OFFICE_WORD = re.compile(r"ufficio|servizio|settore|area|direzione|segreteria|sportello|\burp\b|protocollo|"
+                         r"responsabile|segretari|dirigente|sindac|presiden|rettore|diret|\bcapo\b|unit[àa]|rpct|"
+                         r"trasparenza|anticorruzione|\bamt\b|sekret|b\S{1,2}rger|protokoll|gemeinde", re.I)
+
+
+def looks_like_person(s: str) -> bool:
+    """Valore con forma di nome di persona: titolo in testa («Dott.», «Sig.ra») o due-quattro parole con l'iniziale
+    maiuscola (o tutte maiuscole) senza parole d'ufficio o di ruolo."""
+    s = (s or "").strip()
+    return bool(HONORIFIC.match(s)) or (bool(PERSON_NAME.fullmatch(s)) and not OFFICE_WORD.search(s))
+
+
+def _role_only(v: str) -> str:
+    """Solo il ruolo (ROLE) da un valore che può contenere un nome; "" se resta solo un nome (ENT-R41)."""
+    r = ROLE.search(v)
+    if r:
+        return NAME_CUT.sub("", r.group(1)).strip()
+    v = NAME_CUT.sub("", v).strip()
+    return "" if not v or looks_like_person(v) else v
+
+
 def merge_llm(facts: dict, extracted: dict, model: str, prompt_sha256: str, page_sha256: str) -> dict:
     """Fatti con i campi proposti dal modello (solo quelli del residuo), via «llm» e livello «low»; l'esito non cambia.
-    Si tengono solo ruoli e caselle funzionali (ENT-R41)."""
+    Si tengono solo ruoli e caselle funzionali (ENT-R41): dei ruoli resta il ruolo senza il nome, il nome dell'ufficio
+    passa per gli stessi filtri delle regole, e un valore con forma di nome di persona si scarta."""
     out = {**facts, "fields": dict(facts.get("fields") or {})}
     for k in llm_residual(facts):
         v = (extracted or {}).get(k)
@@ -1015,6 +1122,11 @@ def merge_llm(facts: dict, extracted: dict, model: str, prompt_sha256: str, page
         if k.endswith(("_pec", "_email", "_contact")):
             pecs, mails = functional_emails(v)
             v = (pecs or mails or [""])[0]
+        elif k.endswith("_role"):
+            v = _role_only(v)
+        elif k == "office_name":
+            v = _clean_office(v)
+            v = "" if looks_like_person(v) else v
         if v:
             out["fields"][k] = {"value": v[:200], "via": "llm", "level": "low", "confidence": PRIOR_CONFIDENCE["low"]}
     out["llm"] = {"model": model, "prompt_sha256": prompt_sha256, "page_sha256": page_sha256}

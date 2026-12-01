@@ -10,6 +10,23 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Accesso civico, regole foia-0.2.1 (W1-8 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico, regole
+d'estrazione foia-0.2.1». Senza rete; nessun job lanciato.
+- **Corretti.** Confidenza dei recapiti associati a livello di pagina (ora `low`, sotto la soglia di ENT-R52); falsi
+  soft-404 da un «404» nel corpo; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste; header di
+  una section; pagine corte; PEC nominative; nomi nei valori del modello e nell'estratto del blocco. METODO foia-0.2:
+  analisi per pagina e flusso separate, i 7 enti non rigiocabili fuori dai non decidibili.
+- **Effetto sui corpi del pilota.** Esiti invariati (115 pagine: 19 / 79 / 12 / 5); 9 pagine cambiano tipo d'ufficio
+  (`dedicated` → `rpct`); recapiti d'ufficio sopra 0,7 da 18 a 14.
+- **Aperto.**
+  - W1-9: usare `find_access_link(…, knowledge=False)` su partenza e «Altri contenuti» e `knowledge_url` solo alla
+    fine; trattare error.html a partenza e su «Altri contenuti» come errore tecnico (oggi «non trovato»); importare
+    `rules.OFFICE_TYPE_EXPORT` in export.py invece della copia; aggiornare in METODO i numeri dell'instradamento
+    (uffici dedicati passati a rpct). `foia-pilot-2026-12b`, se parte dopo questo commit, gira con foia-0.2.1.
+  - W1-16 o W2-6: `normativa/FOIA-ACCESSO-CIVICO.md` (riga 86) dice ancora «`foia_office_missing` = omessa
+    pubblicazione».
+  - W1-10: misurare sul gold set la precisione della regola «ufficio legato alle richieste».
+
 **Controprova residenziale, periodo conteso rimesso in coda (W1-1, 1/12 22:50 UTC):** METODO «Controprova residenziale».
 - 711 righe su 330 host (fra cui i 9 host della Difesa) spostate in `results_requeued` con
   `countercheck.py requeue-contested`; copia in `lavoro/residential/countercheck-2026-11.pre-requeue-20261201T225055Z.sqlite`.
@@ -163,8 +180,10 @@ foia-0.2». Senza rete; nessun job lanciato.
   `foia_office_missing_candidate` al posto di «omessa pubblicazione»; link `/?codcli=…&node=…` di trasparenza-pa.net
   e regola di conoscenza node 26178/68; tedesco; moduli tipizzati; registro più recente; sotto-pagine, confidenza
   per campo e innesto del modello linguistico. Test: `tests/test_foia_rules.py` (47).
-- **Valutazione offline** sui corpi del pilota: trasparenza-pa.net 24 «non trovato» su 26 ora col link (20 testo, 4
-  regola); 14 conformi «da piè di pagina» → 0; conformi 36 → 19, candidati 79 → 78, non decidibili 28 → 45.
+- **Valutazione offline** sui corpi del pilota (corretta il 2/12, due analisi distinte). Per pagina:
+  trasparenza-pa.net 24 «non trovato» su 26 col link (20 scritto, 4 dalla regola); 14 conformi «da piè di
+  pagina» → 0. Sul flusso, 193 enti rigiocabili: conformi 36 → 19, candidati 76 → 78, non trovati 53 → 58,
+  non decidibili 28 → 38; 7 enti senza corpo di partenza a parte.
 - **Da fare.**
   - W1-9: pilota `foia-pilot-2026-12b` con queste regole, poi i numeri veri in METODO.
   - W1-10: calibrare `PRIOR_CONFIDENCE` sul gold set.

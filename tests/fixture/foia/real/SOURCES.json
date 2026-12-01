@@ -190,5 +190,21 @@
   "trace_blob": "fc8f1ff500cf34af1d4c4df09e96a754ea08e4d5ff07ad28182cc3e9cb3f2320",
   "entity_id": "",
   "note": "indice AT in tedesco (GVCC, Alto Adige), byte latin-1 originali"
+ },
+ "unich_index_rpct_contacts_far.html": {
+  "url": "https://amministrazionetrasparente.unich.it/",
+  "measured": "2026-12-01",
+  "body_sha256": "c06257c225d4f61edcc5bd8a69a1c948ec1eee2ddde2e51f65e745df8319d44a",
+  "trace_blob": "6c4a9861728008fe454e255d5120a3d1302b7c8c87b634e4fce8903deca5b404",
+  "entity_id": "93002750698",
+  "note": "indice AT: RPCT legato alle richieste nel testo, recapiti nel blocco dei contatti in fondo (foia-0.2.1)"
+ },
+ "usp_brindisi_register_404kb.html": {
+  "url": "https://www.istruzionebrindisi.it/amm-trasparente/altri-contenuti-registro-degli-accessi/",
+  "measured": "2026-12-01",
+  "body_sha256": "a5a30e50793078e79ee0bdd6a5cf14f36845d7e8fadb7e6312910364471405af",
+  "trace_blob": "2db3ef7eff0689ecb74008153ded4844623176abdc87372ed7fe15026e3b9e0f",
+  "entity_id": "80001730748",
+  "note": "«(404 KB)» nella dimensione di un allegato: non è una soft-404 (foia-0.2.1)"
  }
 }
