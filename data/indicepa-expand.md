@@ -1,25 +1,36 @@
 # indicepa-expand — enti che dovrebbero stare in IndicePA
 
 Stazioni appaltanti presenti nel registro ANAC (dati L. 190/2012) ma assenti da IndicePA. Per ciascuna il dataset
-dice se, secondo il criterio del metodo `indicepa-expand-extension-0.4`, dovrebbe essere iscritta in IndicePA e
-perché, oppure perché no. Pagina pubblica con elenco ricercabile:
+dice se, secondo il criterio del metodo `indicepa-expand-extension-0.5`, dovrebbe essere iscritta in IndicePA e
+perché, oppure perché no: articolazione di un ente (ricondotta all'ente di appartenenza), soppressa o accorpata (con
+il successore in IndicePA), cessata, già in IndicePA con un altro codice, quotata, di diritto privato. Pagina pubblica
+con ricerca, filtri, grafici e scheda per organizzazione:
 https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/
 
 Classificazione **proposta**, in attesa della validazione giuridica: non è un accertamento di violazione.
 
 ## Dati
 
-Run [`runs/indicepa-expand-extension-2026-11/`](runs/indicepa-expand-extension-2026-11/):
+Run corrente [`runs/indicepa-expand-extension-2026-12/`](runs/indicepa-expand-extension-2026-12/) (metodo 0.5,
+2/12/2026); il run precedente [`runs/indicepa-expand-extension-2026-11/`](runs/indicepa-expand-extension-2026-11/)
+(metodo 0.4) resta pubblicato e immutabile ed è il run di confronto.
 
 | file | contenuto |
 |---|---|
-| `extension.csv` | enti inclusi (dovrebbero stare in IndicePA), con motivo, livello e basi normative |
-| `not-included.csv` | organizzazioni non incluse, con il motivo |
-| `extension.json` | entrambi gli elenchi, conteggi, etichette italiane dei codici |
-| `manifest.json` | sha256 di ogni file e dei database di ingresso, comando di generazione, commit del codice |
-| `README.md` | conteggi, colonne, sha256 |
+| `extension.csv` | enti inclusi (dovrebbero stare in IndicePA), con motivo, regola, prova, livello e basi normative |
+| `not-included.csv` | organizzazioni non incluse, con il motivo, la regola, la prova e l'ente di riferimento |
+| `changes-from-2026-11.csv` | CF il cui motivo cambia rispetto al run 0.4 (motivo vecchio e nuovo, regola) |
+| `extension.json` | tutte le righe, conteggi, etichette italiane dei codici, registro dei motivi |
+| `manifest.json` | sha256 di ogni file e degli ingressi, commit del codice, registri dei motivi e delle regole con le fonti |
+| `README.md` | conteggi, regole, colonne, fonti, sha256 |
 
 Solo organizzazioni: le persone fisiche sono escluse; nessuna PEC, email o nome di persona.
+
+Conteggi del run 0.5: 6.932 organizzazioni; **982 incluse** (controllo pubblico MEF 732, categoria di PA 208, ente
+pubblico economico 42); 2.485 articolazioni (di un ente IPA 1.923, di un ente autonomo 562); 3.465 altre non incluse
+(soppresse o accorpate con successore in IPA 1.718, cessate 403, già in IPA 80, quotate 10, partecipazioni di minoranza
+85, enti di diritto privato 32, nessuna prova di controllo pubblico 656, natura non determinabile 481). Rispetto al run
+0.4: 2.504 motivi cambiati, 1.788 esiti (incluse 2.768 → 982).
 
 ## Criterio (in breve)
 
@@ -53,8 +64,21 @@ trasparente» propri, o che per legge dovrebbe averli (musei e istituti del Mini
 speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissari straordinari con sito proprio…),
 è un ente a sé e segue i criteri normali. Le colonne `autonomy` e `autonomy_basis` dicono l'ente collegato e la base.
 
+Dalla versione 0.5 lo **sfoltimento è fatto da regole riproducibili**, ciascuna con le fonti ufficiali congelate
+(URL, data, sha256) e la prova per riga (colonne `rule_id`, `rule_evidence`): uffici della Polizia di Stato e
+comandi dei Vigili del fuoco riconosciuti dal sito del file L.190; reparti delle Forze armate, uffici interforze,
+Carabinieri, Guardia di Finanza e Guardia costiera; uffici di Giustizia, Cultura, Salute, MIT e altri ministeri;
+scuole statali cessate o accorpate (storico IndicePA e anagrafi MIM 2015/16-2026/27), scuole annesse ai convitti e
+uffici scolastici; camere di commercio accorpate, comuni fusi, aziende sanitarie riordinate, autorità portuali e altri
+enti soppressi con il successore in IndicePA; quotate per strumenti finanziari, fondazioni e associazioni, ordini
+professionali. Decisione: `decisions/indicepa-expand-pruning-2026-12-01.md` del repository del codice.
+
 ### Versioni
 
+- `indicepa-expand-extension-0.5` (2/12/2026, decisione dell'agente su delega di Fabio, richiesta del 1/12 sera):
+  sfoltimento con regole riproducibili per famiglia, motivi `merged_into_ipa_entity` e `private_law_body`, colonne
+  `rule_id`, `rule_evidence`, `parent_relation`, `flags`, file dei cambiamenti. Effetto: incluse 2.768 → 982,
+  articolazioni 2.127 → 2.485, altre non incluse 2.037 → 3.465. Run `indicepa-expand-extension-2026-12`.
 - Correzione del 1/12/2026 sera, stesso metodo `indicepa-expand-extension-0.4` (pubblicazione senza password,
   `decisions/publication-2026-12-01.md`): denominazioni non pubblicate 1 → 11. Oltre a quella tolta a mano, si
   toglie la denominazione di società di persone (s.n.c., s.a.s., s.d.f., «& C.»), imprese di famiglia («e figli»,
@@ -83,6 +107,10 @@ Il metodo completo è in `METODO.md` del repository del codice, sezione «Estens
 
 ## Fonti
 
+Le fonti del run 0.5 (comprese quelle nuove delle regole: storici IndicePA, anagrafi MIM, CIG ANAC 2024-2025, ISTAT,
+Gazzetta Ufficiale e Normattiva) sono nel README e nel manifest del run, chiave `sources`; le copie nuove stanno in
+`lavoro/release/2026-12/inputs/` con `SHA256SUMS` e `SOURCES.md`. La tabella qui sotto è quella del run 0.4.
+
 Ogni fonte ha URL, data di download o di lettura, copia locale e sha256 della copia. Le copie stanno in `lavoro/`,
 fuori da git. La provenienza di ogni colonna è nel README del run, tabella «Provenienza delle colonne», e in
 `manifest.json`, chiave `column_provenance`.
@@ -105,6 +133,50 @@ fuori da git. La provenienza di ogni colonna è nel README del run, tabella «Pr
 | Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py) | — | 2026-12-01 | `lavoro/ipa/legacy-govit-2026-12-01.csv` | `50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36` | non usato da questo export (Monitor) |
 
 ## Come riprodurre
+
+### Run 0.5 (`indicepa-expand-extension-2026-12`)
+
+Servono un checkout pulito al commit del manifest (`code.commit` = `8b5e17a`) e la cartella `DATA` con le copie locali
+delle fonti (sha256 nel README del run; le copie nuove in `lavoro/release/2026-12/inputs/` con `SHA256SUMS`).
+
+```
+git clone https://github.com/mxmap-it/transparency-monitor && cd transparency-monitor
+git checkout 8b5e17a
+DATA=/percorso/della/cartella/con/lavoro
+OUT=/percorso/di/uscita
+(cd tools/indicepa_expand && ../../.venv/bin/python -m pruning.run --data-root $DATA --check)
+.venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv \
+    --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --rules visibilita_pa/registry/office_rules.csv \
+    --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv \
+    --level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out $OUT/office-map-2026-12-01.csv
+.venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA \
+    --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite \
+    --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite \
+    --office-map $OUT/office-map-2026-12-01.csv --out $OUT/run
+sha256sum $OUT/office-map-2026-12-01.csv $OUT/run/*
+```
+
+Il primo comando rifà le regole di sfoltimento dalle fonti congelate e controlla che coincidano con le tabelle del
+registro (`office_rules.csv`, `entity_status.csv`). sha256 attesi:
+
+| file | sha256 |
+|---|---|
+| `office-map-2026-12-01.csv` | `d7f4e626f7d73b2d73fd8ab2d6b3aa3a87a5961ae51f3d5509fccfdaf6308864` |
+| `extension.csv` | `9450a144474ff0ad3470edf2aa329367d586acdc9f59b754e82e023eb929ea51` |
+| `not-included.csv` | `2606cbf5ca67f0e7816a364111dd7b2c512b621c470b5ad91af0d11112bd9add` |
+| `extension.json` | `1f6f364903dd809387dafe24a6f38a2f3d0c0d6a2741e449332d7c86e2e62bc4` |
+| `changes-from-2026-11.csv` | `d0c3564ccdeda13d4cb2603f6fe61aa8055fa11b73c8e62dc8f1b37b13d5a311` |
+| `README.md` | `74cccb8cffb0fbb420310abc646577937fcf174f56c25811e5cdf8f9ab3a9b34` |
+| `manifest.json` | `75a24cc55338c54bc7fafa2231fe99455973aac312ab08e91dbee255b48af521` |
+
+**Prova del 2/12/2026 notte.** Clone pulito del repository nella cartella di lavoro temporanea della sessione, al
+commit `8b5e17a`, con `DATA` = la cartella del server, comandi qui sopra così come sono: le regole coincidono con il
+registro («registro coerente con le regole»), e mappa degli uffici, `extension.csv`, `not-included.csv`,
+`extension.json`, `changes-from-2026-11.csv`, `README.md` e `manifest.json` sono **identici byte per byte** a quelli
+pubblicati (confronto con `cmp`). Due esecuzioni consecutive dell'export danno gli stessi sha256.
+
+### Run 0.4 (`indicepa-expand-extension-2026-11`)
+
 
 Il codice è in questo stesso repository (`mxmap-it/transparency-monitor`), un livello sopra `data/`. Servono un
 checkout pulito al commit del manifest (`code.commit` = `b4c474c`) e la cartella `DATA` con le copie

@@ -10,6 +10,23 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**indicepa-expand 0.5 (2/12 notte, richiesta di Fabio del 1/12 sera: sfoltire polizia, esercito, scuole; UI
+ricercabile):** run `indicepa-expand-extension-2026-12` pubblicato (`data/LATEST`), pagina pubblica rifatta.
+- **Effetto.** Incluse 2.768 → 982; articolazioni 2.127 → 2.485; altre non incluse 2.037 → 3.465 (successore in IPA
+  1.718, cessate 403, già in IPA 80…). 2.504 motivi cambiati. Il run 0.4 resta pubblicato e immutabile.
+- **Come.** Regole per famiglia in `tools/indicepa_expand/pruning/`, verificate da una seconda passata indipendente;
+  fonti congelate in `lavoro/release/2026-12/inputs/` (SHA256SUMS, SOURCES.md); tabelle `registry/office_rules.csv`
+  ed `entity_status.csv` (`python -m pruning.run --check`). Decisione: `decisions/indicepa-expand-pruning-2026-12-01.md`
+  (scelte dell'agente e casi da rivedere: uffici scolastici con AT, leggi regionali non congelate, successori incerti).
+- **Riproducibilità.** Clone pulito a `8b5e17a`: regole e run identici byte per byte (`data/indicepa-expand.md`).
+- **Pagina.** https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/ — ricerca con suggerimenti, faccette,
+  grafici cliccabili, scheda con la prova, cambiamenti, regole e fonti, stato nell'URL. Verificata con Chrome headless
+  a 1440 e 390 px, chiaro e scuro: nessun errore in console, nessuno scorrimento orizzontale.
+- **Aperto per Fabio.** Un ente autonomo per USR? Adottare `office_rules.csv` nel Monitor (`build_office_map.py
+  --rules`)? Proposte senza verdetto (CF entrati in IPA dopo l'11/11, partite IVA di enti IPA, comuni fusi prima del
+  2023, enti S13 non inclusi).
+
+
 **Controprova residenziale 0.2 e sorveglianza (W1-1, 2/12 notte):** METODO «Controprova residenziale» (revisione 0.2)
 e «Ritmo e tunnel» (ops-pace-0.3).
 - **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i 330 host
