@@ -1,0 +1,42 @@
+"""Which AT-map resources count towards an entity's AT verdict.
+
+Decisions:
+- decisions/albo-pretorio-2026-12-01.md (Fabio, 1/12/2026): the albo pretorio (legal notice board, art. 32
+  l. 69/2009) may lawfully be closed to search-engine indexing. An albo resource is still recorded and shown,
+  but it never makes the entity non-compliant with art. 9 d.lgs. 33/2013.
+- review R1.4 (docs/REVIEW-R1.4-2026-12.md): a platform error page (e.g. trasparenza-pa.net/error.html, where an
+  expired PVL link lands) and a search-engine results URL pasted in the PVL are not AT sections at all.
+"""
+from __future__ import annotations
+
+import re
+from urllib.parse import urlsplit
+
+ALBO_SEGMENT = re.compile(r"^(albo[-_ ]?pretorio|albopretorio|albo[-_ ]?on[-_ ]?line|albo)$", re.I)
+ERROR_PAGE = re.compile(r"/(error|errore|404)\.html?$", re.I)
+SEARCH_HOST = re.compile(r"(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.com)$", re.I)
+
+# reasons; "albo_pretorio" keeps the resource on the page, the other two drop it from the map
+ALBO = "albo_pretorio"
+NOT_A_SECTION = ("error_page", "search_engine_url")
+
+
+def resource_rule(url: str) -> str | None:
+    """None for an ordinary AT resource, otherwise the reason it does not count towards the verdict."""
+    try:
+        p = urlsplit(url or "")
+    except ValueError:
+        return None
+    host, path = (p.hostname or "").lower(), p.path or "/"
+    if SEARCH_HOST.search(host) and (path.startswith("/search") or "q=" in (p.query or "")):
+        return "search_engine_url"
+    if ERROR_PAGE.search(path):
+        return "error_page"
+    segments = [s for s in path.split("/") if s]
+    if any(ALBO_SEGMENT.match(s) for s in segments):
+        return ALBO
+    return None
+
+
+def counts_for_verdict(url: str) -> bool:
+    return resource_rule(url) is None
