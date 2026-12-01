@@ -5,7 +5,7 @@ Legge il run riproducibile scritto da export_extension.py (se manca lo genera) e
   build/public/indicepa-expand/data/page.json      righe compatte per la tabella della pagina
   build/public/indicepa-expand/data/<file del run> copia dei file scaricabili (CSV, JSON, manifest, README)
 
-La versione interna resta build/indicepa-expand/index.html (build_dashboard.py). Uso:
+La base dati di lavoro (solo conteggi) resta build/indicepa-expand/index.html (build_dashboard.py). Uso:
     .venv/bin/python tools/indicepa_expand/build_public_page.py [--run DIR] [--out DIR]
 Chiamato anche da tools/build_hub.py (cron orario).
 """

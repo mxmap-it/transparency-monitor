@@ -1,7 +1,8 @@
-"""Dashboard interna dei risultati del giro PVL livello 1 (pvl-L1, C2-C4).
+"""Dashboard dei risultati del giro PVL livello 1 (pvl-L1, C2-C4).
 
 Legge `lavoro/pvl-level1/<run>/level1.csv` (export del run) e scrive `build/pvl-level1/index.html`.
-Interna: dati reali non ancora validati (ROADMAP R2.5/R3), servita solo dal cruscotto con password.
+Dati reali, stati proposti e non validati (ROADMAP R2.5/R3); pubblica dal 1/12/2026 sera (decisione di Fabio,
+decisions/publication-2026-12-01.md), anche in /public/pvl-level1/.
 Un esito di rete è KO solo se `confirmation` = confirmed (3 giorni diversi, METODO 1.3.0). Decisione di Fabio del
 1/12/2026 (revisione R1.4): il KO su 3 giorni dal server diventa «irraggiungibile, confermato» solo dopo la
 controprova da casa; prima è candidato. La regola per URL è products/pvl/home_check.py, la stessa del Transparency
@@ -165,12 +166,13 @@ def render(run: str, a: dict, summary: dict) -> str:
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>PVL livello 1</title><style>{CSS}</style></head><body><main>
-<p class="mut"><a href="../index.html">← hub</a></p>
+<p class="mut"><a href="../index.html">← indice</a></p>
 <h1>PVL livello 1 — run {e(run)}</h1>
 <p class="mut">metodo {e(summary.get('method_version', ''))} · export {e(summary.get('generated', ''))} · pagina generata {gen}</p>
-<div class="note">Dati reali, <b>uso interno</b>: stati proposti, non validati (ROADMAP R2.5). Un esito di rete è KO
+<div class="note">Dati reali: stati <b>proposti, non validati</b> (ROADMAP R2.5). Un esito di rete è KO
 solo se si ripete in 3 giorni diversi dal server (METODO 1.3.0). Dal 1/12/2026 (decisione di Fabio, revisione R1.4)
-un link è <b>irraggiungibile, confermato</b> solo dopo la controprova da casa: finché manca resta <b>candidato</b>.
+un link è <b>irraggiungibile, confermato</b> solo dopo la controprova da una connessione residenziale («da casa»):
+finché manca resta <b>candidato</b>.
 Il certificato TLS non valido non dipende dall'origine ed è fuori dalla controprova per metodo. Regola per URL:
 <code>{e(home_check.METHOD)}</code>, la stessa del Transparency Monitor (che conta i CIG, qui si contano gli URL).</div>
 <div class="tiles">{t}</div>

@@ -2,9 +2,11 @@
 
 Uso: python -m visibilita_pa.dashboards.build [--data run.json] [--out dest]   (anche posizionali: [run.json] [dest])
 Default: build/dummy/run.json -> build/site/. Con dati dummy ogni pagina porta il banner di revisione.
-Run veri (tools/make_real_data.py -> build/real/run.json -> build/site-real/): banner di revisione interna, fonti in
-ogni pagina, stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati.
-Le pagine sono quelle della SPECIFICA §2: panoramica, ente, RUP (bozza non pubblica), piattaforma/hoster,
+Run veri (tools/make_real_data.py -> build/real/run.json -> build/site-real/, pubblico dal 1/12/2026 sera per
+decisione di Fabio, decisions/publication-2026-12-01.md): banner con gli stati proposti (R2.5), fonti in ogni pagina,
+stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati; le denominazioni
+dei soggetti privati con nomi di persona non si pubblicano (core/privacy.py, anche qui per i run.json vecchi).
+Le pagine sono quelle della SPECIFICA §2: panoramica, ente, RUP (solo nel disegno con dati finti), piattaforma/hoster,
 violazione, cambiamenti, articoli, metodo.
 """
 from __future__ import annotations
@@ -17,6 +19,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from visibilita_pa.core import privacy  # noqa: E402
 
 CSS = """
 :root{--bg:#fafaf8;--fg:#1a1a1a;--muted:#5b5b56;--card:#fff;--line:#e3e2dd;--accent:#1a5fb4;
@@ -303,8 +307,8 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
     dummy = ('<div class="dummy">⚠ <b>DATI FINTI (dummy)</b> generati per la revisione del disegno con Fabio '
              '(ROADMAP R1.4): distribuzioni prese dal pilota, nomi e numeri inventati.</div>') if run.get("dummy") else ""
     if run.get("review"):
-        dummy = ('<div class="dummy">⚠ <b>VERSIONE INTERNA DI REVISIONE</b> (ROADMAP R1.4) sui dati veri di novembre '
-                 '2026: non pubblicare. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti</b> fino alla '
+        dummy = ('<div class="dummy">⚠ <b>VERSIONE DI REVISIONE</b> (ROADMAP R1.4) sui dati veri di novembre '
+                 '2026. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
@@ -430,7 +434,7 @@ def build_index(run, dest):
     body += "<h2>Qualità del dato (scala di confidenza)</h2>"
     if run.get("review"):
         body += (f'<div class="note">In questa versione di revisione i conteggi includono <b>tutti i livelli</b>; '
-                 f'la vista pubblica conterà solo gli esiti {cfchip("confirmed")}. Oggi <b>{num(excl)}</b> enti hanno '
+                 f'verso gli enti conteranno solo gli esiti {cfchip("confirmed")}. Oggi <b>{num(excl)}</b> enti hanno '
                  f'un esito AT non ancora confermato (<a href="approfondimento.html">coda di approfondimento</a>). '
                  f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
                  f'campi misurati, mai assegnato a mano.</div>')
@@ -781,7 +785,7 @@ def build_entities(run, dest):
         b += offices_html(x)
         b += linked_html(x)
         if x.get("rup"):
-            b += ("<h3>RUP (vista non pubblica: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
+            b += ("<h3>RUP (solo nel disegno con dati finti: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")
         b += "<h2>Storico e cambiamenti</h2><table><tr><th>mese</th><th>stato AT</th><th class=num>violazioni PVL</th></tr>"
         for h in x["history"]:
@@ -994,12 +998,12 @@ def inline(s: str) -> str:
 
 
 def build_insight(run, dest):
-    """Pagina interna «Approfondimento»: la coda di ciò che NON è ancora confermato
+    """Pagina «Approfondimento»: la coda di ciò che NON è ancora confermato
     (confidence-0.1 regola 3: candidate + unknown ordinati = che cosa manca)."""
     ents = run["entities"]
     at_t, pvl_t = cf_at_tally(ents), cf_pvl_tally(ents)
     queue = [x for x in ents if x["confidence"]["at"] in ("candidate", "unknown")]
-    b = ("<h1>Approfondimento (vista interna)</h1>"
+    b = ("<h1>Approfondimento</h1>"
          "<blockquote>Tutto ciò che ha confidenza più bassa di «confermato», con il costo stimato per salire "
          "di livello. Scala " + e(run.get("confidence_version", "confidence-0.1")) +
          ": il livello è derivato dai campi misurati, ricalcolabile su ogni run senza rimisurare.</blockquote>")
@@ -1057,13 +1061,14 @@ def build_insight(run, dest):
 
 def build_method(run, dest):
     md = (ROOT / "METODO.md").read_text(encoding="utf-8")
-    page(dest, "metodo.html", "Metodo", autonomy_note(run) + md_min(md), run)
+    page(dest, "metodo.html", "Metodo", autonomy_note(run) + md_min(privacy.mask_ipv4(md)), run)
 
 
 def build_rup(run, dest):
-    b = ("<h1>RUP (bozza, NON pubblica)</h1><blockquote>Vista per RUP con nome e iniziale del cognome "
-         "(decisione 5/11). Resta fuori dal sito pubblico finché Fabio non decide (ANALISI A4): nel ciclo "
-         "le violazioni per RUP viaggiano nella notifica all'ente, tramite l'RPCT.</blockquote>"
+    b = ("<h1>RUP (bozza del disegno, dati finti)</h1><blockquote>Vista per RUP con nome e iniziale del cognome "
+         "(decisione 5/11), solo nel disegno con dati finti: sui dati veri non c'è finché Fabio non decide "
+         "(ANALISI A4); nel ciclo le violazioni per RUP viaggiano nella notifica all'ente, tramite "
+         "l'RPCT.</blockquote>"
          "<table><tr><th>RUP</th><th>ente</th><th class=num>CIG</th><th class=num>violazioni</th></tr>")
     rups = [(r, x) for x in run["entities"] for r in x["rup"]]
     for r, x in sorted(rups, key=lambda t: -t[0]["violations"])[:40]:
@@ -1071,6 +1076,26 @@ def build_rup(run, dest):
               f'<td class=num>{r["cigs"]}</td><td class=num>{r["violations"]}</td></tr>')
     b += "</table>"
     page(dest, "rup.html", "RUP (bozza)", b, run)
+
+
+def withhold_private_names(run: dict) -> int:
+    """Denominazioni di soggetti privati con nomi di persona (società di persone, imprese di famiglia, condomini):
+    non si pubblicano, nemmeno da un run.json scritto prima della regola (core/privacy.py). Ritorna quante."""
+    hidden = {}
+    for x in run["entities"]:
+        name = privacy.public_name(x["name"], public_body=not privacy.is_private_ipa_category(x.get("category")))
+        if name != x["name"]:
+            hidden[x["entity_id"]], x["name"] = name, name
+    if hidden:
+        for c in run.get("changes") or []:
+            c["name"] = hidden.get(c.get("entity_id"), c.get("name"))
+        for v in (run.get("violations") or {}).values():
+            for t in v.get("top") or []:
+                t["name"] = hidden.get(t.get("entity_id"), t.get("name"))
+        for x in run["entities"]:
+            for c in x["at"].get("changes") or []:
+                c["name"] = hidden.get(c.get("entity_id"), c.get("name"))
+    return len(hidden)
 
 
 def main(argv=None):
@@ -1084,6 +1109,8 @@ def main(argv=None):
     src = a.data or a.data_pos or ROOT / "build" / "dummy" / "run.json"
     dest = a.out or a.out_pos or ROOT / "build" / "site"
     run = json.loads(src.read_text(encoding="utf-8"))
+    if not run.get("dummy"):
+        withhold_private_names(run)
     dest.mkdir(parents=True, exist_ok=True)
     if run.get("css_file"):
         (dest / "style.css").write_text(CSS, encoding="utf-8")

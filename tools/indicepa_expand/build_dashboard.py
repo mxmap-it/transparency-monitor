@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import re
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -19,6 +20,9 @@ FIELDS = ["name", "website", "at_url", "pvl_host", "address", "pec", "email",
 LABEL = {"name": "nome", "website": "sito web", "at_url": "sezione AT", "pvl_host": "host PVL",
          "address": "indirizzo", "pec": "PEC", "email": "email",
          "mail_system": "sistema di posta", "obligation_class": "classe di obbligo"}
+# campi del registro che possono contenere dati di persone (nome di una ditta, indirizzo, caselle di posta)
+HIDDEN_LOG_FIELDS = {"name", "address", "pec", "email"}
+PERSONAL_CF = re.compile(r"[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]", re.I)
 CF_COLOR = {"confirmed": "var(--ok)", "measured": "var(--accent)",
             "candidate": "var(--warn)", "unknown": "var(--muted)"}
 
@@ -106,11 +110,14 @@ def main(argv=None):
         f"<tr><td>{esc(ts)}</td><td>{esc(src)}</td><td class=num>{ne}</td><td class=num>{nf}</td>"
         f"<td class=muted>{esc(note)}</td></tr>" for ts, src, ne, nf, note in
         cur.execute("SELECT * FROM snapshots ORDER BY ts DESC LIMIT 30"))
+    # pagina pubblica dal 1/12/2026 sera: del registro si mostrano solo i campi senza dati personali, e mai le righe
+    # di persone fisiche (codice fiscale di 16 caratteri)
     logrows = "".join(
         f"<tr><td class=muted>{esc(ts)}</td><td>{esc(cf)}</td><td>{esc(f)}</td>"
-        f"<td>{esc(v)[:80]}</td><td class=muted>{esc(src)} · {esc(act)}</td></tr>"
+        f"<td>{'<span class=muted>valore non mostrato</span>' if f in HIDDEN_LOG_FIELDS else esc(v)[:80]}</td>"
+        f"<td class=muted>{esc(src)} · {esc(act)}</td></tr>"
         for ts, cf, f, v, src, act in
-        cur.execute("SELECT * FROM log ORDER BY ts DESC LIMIT 60"))
+        cur.execute("SELECT * FROM log ORDER BY ts DESC LIMIT 60") if not PERSONAL_CF.fullmatch(cf or ""))
     # discovery queue
     q_nosite = cur.execute(
         "SELECT COUNT(*) FROM entities e WHERE NOT EXISTS "
@@ -135,7 +142,7 @@ def main(argv=None):
 <title>indicepa-expand</title><style>{CSS}</style></head><body><main>
 <h1>indicepa-expand</h1>
 <p class=muted>Ricostruzione dei dati degli enti fuori IndicePA (decisione perimetro-2026-11-11 p.1).
-Pagina di lavoro con password: la base dati della ricostruzione, con le fonti e il registro delle variazioni.
+Pagina di lavoro: la base dati della ricostruzione (solo conteggi), con le fonti e il registro delle variazioni.
 Verso l'esterno contano solo i fatti <b>confermati</b>; la pagina pubblica, con metodo, norme, elenco e dati
 scaricabili riproducibili, è <a href="../public/indicepa-expand/index.html">enti che dovrebbero stare in IndicePA</a>.</p>
 <div class=cards>

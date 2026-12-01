@@ -563,7 +563,11 @@ validazione giuridica (R2.5).
 
 - **Universo.** I CF di `expand.sqlite` (stazioni appaltanti ANAC L.190 assenti da IPA alla riconciliazione
   dell'11/11). Le persone fisiche escono dai file: CF di 16 caratteri o natura «imprese individuali»; una
-  denominazione che può essere un nome di persona si toglie (elenco rivisto a mano nel codice).
+  denominazione che può essere un nome di persona si toglie, la riga resta con il codice fiscale: elenco rivisto a
+  mano nel codice e, dal 1/12/2026 sera (pubblicazione senza password), la regola di `core/privacy.py`: fuori dalle
+  categorie pubbliche, ragione sociale di società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di imprese di famiglia
+  («e figli», «F.lli») e di condomini. La classificazione non cambia. Lo stesso vale nel Transparency Monitor per i
+  soggetti privati di IndicePA (gestori di pubblici servizi, stazioni appaltanti, società).
 - **Categoria.** Quella del registro ANAC (anagrafe tributaria); se vuota, la natura AUSA.
 - **Regole, in ordine** (il primo motivo che vale decide; tra i motivi di inclusione vince la prova più solida e
   gli altri restano in `other_reasons`):
@@ -1066,7 +1070,7 @@ misura tutto.
   è uguale da ogni IP ed è fuori dalla controprova per metodo (residential-countercheck-0.1). Se la catena si
   completa via AIA, il link è raggiungibile con un avviso tecnico (tls-aia-0.1).
 - **Una sola regola per URL, `pvl-home-check-0.1`** (`products/pvl/home_check.py`, 1/12/2026 sera). La usano sia il
-  Transparency Monitor (che conta i CIG) sia la dashboard interna PVL livello 1 (che conta gli URL). Anche quella
+  Transparency Monitor (che conta i CIG) sia la dashboard PVL livello 1 (che conta gli URL). Anche quella
   dashboard chiama ora «KO su 3 giorni dal server» i 56.315 KO del giro di novembre e li divide dopo la controprova:
   - 16.717 irraggiungibili, confermati;
   - 10.764 candidati;

@@ -393,13 +393,13 @@ def report() -> Path:
     page = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Controprova residenziale</title><style>{CSS}h3{{font-size:14px;margin:18px 0 8px}}</style></head><body><main>
-<p class="mut"><a href="../index.html">← hub</a></p>
+<p class="mut"><a href="../index.html">← indice</a></p>
 <h1>Controprova residenziale</h1>
 <p class="mut">metodo {METHOD} · pagina generata {gen}</p>
-<div class="note">Gli URL che dal server risultano KO (WAF, CAPTCHA, errori di rete, 5xx) vengono riprovati dall'IP di casa
-di Fabio attraverso il tunnel. Per ogni host si provano prima 2 URL e, se da casa passano, tutti. Ogni URL che passa da casa
-viene subito riprovato anche dal server: se dal server è ancora KO il blocco dipende dall'IP del datacenter, altrimenti
-il sito nel frattempo è cambiato. <b>Uso interno</b>: stati proposti, non validati.</div>
+<div class="note">Gli URL che dal server risultano KO (WAF, CAPTCHA, errori di rete, 5xx) vengono riprovati da una
+connessione residenziale. Per ogni host si provano prima 2 URL e, se dalla connessione residenziale passano, tutti. Ogni
+URL che passa viene subito riprovato anche dal server: se dal server è ancora KO il blocco dipende dall'IP del
+datacenter, altrimenti il sito nel frattempo è cambiato. Stati <b>proposti, non validati</b> (ROADMAP R2.5).</div>
 {''.join(parts)}
 </main></body></html>"""
     OUT.parent.mkdir(parents=True, exist_ok=True)

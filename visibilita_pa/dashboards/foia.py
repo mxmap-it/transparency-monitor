@@ -1,9 +1,15 @@
-"""Pagina interna «Accesso civico (sperimentale)» del pilota foia-pilot-0.1 (docs/FOIA-PILOT.md).
+"""Pagina «Accesso civico (sperimentale)» del pilota foia-pilot-0.1 (docs/FOIA-PILOT.md).
 
     .venv/bin/python -m visibilita_pa.dashboards.foia [--out build/foia/index.html]
 
-Legge `lavoro/foia/foia-pilot-2026-12.sqlite`. Solo nell'hub con password, mai in /public. Esiti legali e stato
-del registro (soft law) sono due assi separati: il registro non è mai una violazione.
+Legge `lavoro/foia/foia-pilot-2026-12.sqlite`. Pubblica dal 1/12/2026 sera, anche in /public/foia/ (decisione di
+Fabio di togliere la password a tutto il cruscotto, decisions/publication-2026-12-01.md): misura sperimentale, esiti
+non validati e fuori dal Monitor. Esiti legali e stato del registro (soft law) sono due assi separati: il registro
+non è mai una violazione.
+
+Una pagina di sfida anti-bot (es. validate.perfdrive.com di Radware) non è la sezione AT: se la prova del pilota è
+l'URL di una sfida, l'URL non si mostra (porta i cookie della sfida nella query) e l'esito diventa «non decidibile»
+(`challenge_evidence`). La correzione vera va nel crawler; qui vale anche per il database del pilota già scritto.
 """
 from __future__ import annotations
 
@@ -13,12 +19,18 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.products.foia import rules as R  # noqa: E402
 
 OUT = ROOT / "build" / "foia" / "index.html"
+WORK = ROOT / "lavoro" / "foia"
+DB = WORK / "foia-pilot-2026-12.sqlite"  # giro del pilota foia-pilot-0.1
+# host e marcatori delle pagine di sfida anti-bot (WAF): mai una prova, mai un URL da pubblicare
+CHALLENGE_HOSTS = ("perfdrive.com", "captcha-delivery.com", "hcaptcha.com", "recaptcha.net")
+CHALLENGE_MARKERS = ("/cdn-cgi/challenge-platform", "__cf_chl", "/_Incapsula_Resource", "/.well-known/sgcaptcha")
 LABEL_SHORT = {R.COMPLIANT: "conforme", R.OFFICE_MISSING: "ufficio non indicato", R.NOT_FOUND: "non trovato",
                R.NOT_DECIDABLE: "non decidibile", R.REGISTER_PRESENT: "aggiornato", R.REGISTER_MISSING: "assente",
                R.REGISTER_STALE: "fermo > 6 mesi", R.REGISTER_UNDATED: "data non leggibile"}
@@ -77,7 +89,27 @@ def load(db: Path) -> list[dict]:
     return rows
 
 
+def challenge_evidence(url: str | None) -> bool:
+    """URL di una pagina di sfida anti-bot (host della sfida o marcatore nel percorso)."""
+    if not url:
+        return False
+    host = urlsplit(url).hostname or ""
+    return host.endswith(CHALLENGE_HOSTS) or any(m in url for m in CHALLENGE_MARKERS)
+
+
+def drop_challenge_evidence(r: dict) -> dict:
+    """Una sfida anti-bot non è una lettura della sezione AT: esito «non decidibile», nessuna prova mostrata."""
+    urls = [r.get("evidence_url"), r.get("access_url"), r.get("register_url")]
+    if not any(challenge_evidence(u) for u in urls):
+        return r
+    return {**r, "outcome": R.NOT_DECIDABLE, "missing_elements": [], "register_state": "", "facts": {},
+            "evidence_url": "", "evidence_sha256": "", "evidence_date": "", "access_url": "", "register_url": "",
+            "outcome_note": "challenge_evidence"}
+
+
 def render(rows: list[dict], review: dict | None = None) -> str:
+    rows = [drop_challenge_evidence(r) for r in rows]
+    methods = ", ".join(sorted({r.get("method_version", "") for r in rows if r.get("method_version")})) or R.METHOD
     oc = Counter(r.get("outcome", "") for r in rows)
     rc = Counter(r.get("register_state", "") for r in rows if r.get("register_state"))
     plat: dict[str, Counter] = defaultdict(Counter)
@@ -109,10 +141,11 @@ def render(rows: list[dict], review: dict | None = None) -> str:
 <title>Accesso civico (sperimentale)</title><style>{CSS}</style></head><body><main>
 <p class="small muted"><a href="../index.html">visibilita-pa</a> · accesso civico</p>
 <h1>Accesso civico (sperimentale)</h1>
-<div class="pilot" role="note"><b>Pilota, uso interno.</b> Misura sperimentale su un campione di {len(rows)} enti
-(metodo <code>{e(R.METHOD)}</code>): non è un dato del Transparency Monitor, non cambia i suoi numeri e non è
-pubblicata. L'ufficio per l'accesso civico è un obbligo di pubblicazione; il registro degli accessi è una
-raccomandazione ANAC (soft law) e non è mai una violazione.</div>
+<div class="pilot" role="note"><b>Pilota sperimentale.</b> Misura su un campione di {len(rows)} enti
+(metodo <code>{e(methods)}</code>): esiti <b>non validati</b>, da verificare ente per ente (la verifica a mano in fondo
+alla pagina trova errori del crawler); non è un dato del Transparency Monitor e non cambia i suoi numeri. L'ufficio
+per l'accesso civico è un obbligo di pubblicazione; il registro degli accessi è una raccomandazione ANAC (soft law) e
+non è mai una violazione. Una pagina di sfida anti-bot al posto della sezione AT vale «non decidibile».</div>
 <h2>Esiti (obbligo di pubblicazione)</h2><div class="cards">{cards}</div>
 <h2>Registro degli accessi (raccomandazione, contato a parte)</h2><div class="cards">{reg}</div>
 <h2>Per piattaforma della sezione AT</h2><div class="tw"><table><tr><th>piattaforma</th>
@@ -147,7 +180,6 @@ con completamento AIA.</li>
 
 
 def build(db: Path | None = None, out: Path = OUT) -> Path:
-    from visibilita_pa.products.foia.crawl import DB, WORK
     rows = load(db or DB)
     rv = WORK / "manual-review-2026-12.json"
     review = json.loads(rv.read_text(encoding="utf-8")) if rv.exists() else None

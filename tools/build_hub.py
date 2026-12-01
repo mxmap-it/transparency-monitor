@@ -1,10 +1,19 @@
-"""Cruscotto interno del progetto (hub): stato, lavori, gate aperti, dashboard e storia.
+"""Cruscotto del progetto (hub): stato, lavori, gate aperti, dashboard e storia.
 
-Genera pagine statiche in `build/` (servite da Caddy con password, vedi `docs/WEB.md`):
-  build/index.html    hub: dashboard, lavori in corso, gate ⛔, artifact, ultimi commit
-  build/state.html    STATE.md
+Genera pagine statiche in `build/`, servite da Caddy (vedi `docs/WEB.md`). Dal 1/12/2026 sera tutto il cruscotto è
+pubblico, senza password (decisione di Fabio, decisions/publication-2026-12-01.md; prima solo /public/, decisione
+del 18/11): quello che finisce in `build/` deve poter essere letto da chiunque.
+  build/index.html    hub: dashboard, lavori in corso, gate ⛔, ultimi commit
+  build/state.html    STATE.md (e gli altri documenti resi qui sotto)
   build/roadmap.html  ROADMAP.md
-  build/public/       pagine pubbliche senza password (decisions/publication-2026-11-18.md)
+  build/public/       indice di tutte le dashboard; link simbolici verso le build (site-real, pvl-level1,
+                      residential, foia, site, exemptions…), pagina pubblica di indicepa-expand, rapporti statici
+
+Regole per ciò che si pubblica (core/privacy.py):
+  - l'uscita del tunnel residenziale non si scrive mai (è la connessione di casa di una persona): la card del tunnel
+    dice solo se l'uscita è residenziale; gli IPv4 pubblici nei documenti resi e nelle code dei log diventano
+    «[IP omesso]», tranne quello del server;
+  - da /opt/residenziale/casa si copiano solo gli script del tunnel (niente copie .bak).
 
 Solo stdlib, sola lettura dei dati. Uso: .venv/bin/python tools/build_hub.py
 """
@@ -22,35 +31,36 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from visibilita_pa.core.privacy import SERVER_IPS, mask_ipv4  # noqa: E402
 from visibilita_pa.dashboards.build import inline, md_min  # noqa: E402
 
 OUT = ROOT / "build"
 
 # (path relativo a build/, titolo, descrizione)
 DASHBOARDS = [
-    ("review-r1-4.html", "Revisione R1.4 delle dashboard (1/12)",
-     "Verifica visiva con il Chrome del server: trasparenza-pa.net ha corretto il robots il 29/11, KO non controprovati, totali, telefono"),
-    ("finalization.html", "Chiusura del ciclo di novembre",
-     "Ritest dall'IP di casa, dataset pronti per il repo dati, dashboard da pubblicare, decisioni di Fabio"),
-    ("site-real/index.html", "Transparency Monitor — dati veri (revisione)",
-     "Prima versione sui run reali di novembre, interna per la revisione R1.4 con Fabio"),
-    ("site/index.html", "Transparency Monitor (dummy)",
-     "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
+    ("site-real/index.html", "Transparency Monitor — dati veri",
+     "Run reali di novembre 2026, pubblico dal 1/12 sera (anche in public/site-real/); stati proposti, non validati (R2.5)"),
     ("pvl-level1/index.html", "PVL livello 1 — risultati",
-     "Giro 2026-11-pvl: esiti, KO su 3 giorni e controprova da casa (confermati, candidati), host peggiori (uso interno)"),
+     "Giro 2026-11-pvl: esiti, KO su 3 giorni e controprova residenziale (confermati, candidati), host peggiori"),
     ("residential/index.html", "Controprova residenziale",
-     "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
-    ("residential-setup.html", "Tunnel residenziale: installazione",
-     "Come installare il tunnel comune del server su un PC di casa (script in public/setup/casa/)"),
-    ("indicepa-expand/index.html", "indicepa-expand (interna)",
+     "KO dal server riprovati da una connessione residenziale: blocchi del datacenter vs siti KO per tutti"),
+    ("foia/index.html", "Accesso civico (sperimentale)",
+     "Pilota su ~200 enti: ufficio per l'accesso civico (obbligo) e registro degli accessi (soft law); esiti non validati"),
+    ("public/indicepa-expand/index.html", "Enti che dovrebbero stare in IndicePA",
+     "Obiettivo, metodo, norme, elenco ricercabile, CSV/JSON con sha256"),
+    ("indicepa-expand/index.html", "indicepa-expand — base dati",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
-    ("public/indicepa-expand/index.html", "Enti che dovrebbero stare in IndicePA (pubblica)",
-     "Pagina pubblica: obiettivo, metodo, norme, elenco ricercabile, CSV/JSON con sha256"),
     ("exemptions.html", "Esenzioni PVL",
      "Analisi E1-E15 sui CIG: esenti, non decidibili, non conformità candidate"),
     ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
-    ("foia/index.html", "Accesso civico (sperimentale)",
-     "Pilota su ~200 enti: ufficio per l'accesso civico (obbligo) e registro degli accessi (soft law); solo interna"),
+    ("site/index.html", "Transparency Monitor — disegno R1.4 con dati finti",
+     "Il disegno delle dashboard con nomi e numeri inventati (anche in public/site/, link già condivisi)"),
+    ("review-r1-4.html", "Revisione R1.4 delle dashboard (1/12)",
+     "Verifica visiva con il Chrome del server: trasparenza-pa.net ha corretto il robots il 29/11, KO non controprovati, totali, telefono"),
+    ("finalization.html", "Chiusura del ciclo di novembre",
+     "Ritest residenziale, dataset pronti per il repo dati, dashboard da pubblicare, decisioni di Fabio"),
+    ("residential-setup.html", "Tunnel residenziale: installazione",
+     "Come installare il tunnel comune del server su un PC (script in public/setup/casa/)"),
 ]
 
 
@@ -95,12 +105,15 @@ def sqlite_count(path: Path, table: str):
 
 
 def tunnel() -> dict:
-    """Tunnel residenziale (SOCKS 127.0.0.1:1080 aperto dal PC di casa): IP d'uscita se risponde."""
+    """Tunnel residenziale (SOCKS locale aperto da un PC di casa): se risponde e se esce da un IP diverso da quello
+    del server. L'IP d'uscita non si scrive mai: l'hub è pubblico (decisions/publication-2026-12-01.md)."""
     r = subprocess.run(["curl", "-s", "-m", "15", "--socks5-hostname", "127.0.0.1:1080", "https://ifconfig.me"],
                        capture_output=True, text=True)
     ip = r.stdout.strip() if r.returncode == 0 else ""
-    return dict(name="Tunnel residenziale (PC di casa)", state="running" if ip else "error",
-                detail=f"uscita da {ip}" if ip else "non risponde: PC spento/in sospensione o tunnel.ps1 fermo",
+    detail = ("uscita residenziale attiva" if ip and ip not in SERVER_IPS else
+              "risponde, ma esce dall'IP del server" if ip else
+              "non risponde: PC spento/in sospensione o tunnel.ps1 fermo")
+    return dict(name="Tunnel residenziale", state="running" if ip else "error", detail=detail,
                 log="tools/residential/tunnel.ps1", ts=0, lines=[])
 
 
@@ -135,7 +148,8 @@ def jobs() -> list[dict]:
         ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped"))
     out.append(dict(name="Controprova residenziale (cross-pvl + PVL L1)", state=st,
                     detail=(f"{sqlite_count(ROOT / 'lavoro/residential/countercheck-2026-11.sqlite', 'results') or 0:,} "
-                            "URL provati da casa su 38.297 candidati (campione di 2 per host, tutti se passano)")
+                            "URL provati dalla connessione residenziale su 38.297 candidati (campione di 2 per host, "
+                            "tutti se passano)")
                     .replace(",", "."), log="log/residential-countercheck.log",
                     ts=p.stat().st_mtime if p.exists() else 0, lines=lines))
     for name, rel, pat in [
@@ -147,6 +161,9 @@ def jobs() -> list[dict]:
         st = "running" if running(pat) else ("error" if any(ERROR_RE.search(x) for x in lines) else "stopped")
         out.append(dict(name=name, state=st, detail=lines[-1] if lines else "", log=rel,
                         ts=p.stat().st_mtime if p.exists() else 0, lines=[]))
+    # le code dei log escono sull'hub pubblico: nessun IPv4 pubblico (es. «exit ip» della controprova)
+    for j in out:
+        j["detail"], j["lines"] = mask_ipv4(j["detail"]), [mask_ipv4(x) for x in j["lines"]]
     return out
 
 
@@ -191,6 +208,8 @@ td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
 .doc p,.doc li{max-width:75ch}.doc{overflow-wrap:anywhere}
 """
 
+TUNNEL_SCRIPT_SUFFIXES = {".ps1", ".cmd"}  # script del tunnel copiati in public/setup/casa/
+
 STATE_LABEL = {"done": "concluso", "running": "attivo", "error": "fermo con errore", "stopped": "fermo"}
 
 
@@ -220,32 +239,68 @@ def build_index() -> str:
                  f"<div class='mut'><code>{e(j['log'])}</code>{when}</div>{logs}</div>")
     b.append("</div><h2>Gate aperti ⛔ (decisioni di Fabio)</h2><ul class='plain'>")
     b += [f"<li>{g}</li>" for g in gates()]
-    b.append("</ul><h2>Pagine pubbliche (senza password)</h2><p><a href='public/index.html'>public/</a>"
-             " — Transparency Monitor (dummy), indicepa-expand, Esenzioni PVL, sintesi del 7/11</p>"
+    b.append("</ul><h2>Indice pubblico</h2><p><a href='public/index.html'>public/</a>"
+             " — tutte le dashboard, con il Transparency Monitor sui dati veri come prima voce. Dal 1/12/2026 sera "
+             "tutto il cruscotto è senza password (decisions/publication-2026-12-01.md).</p>"
              "<h2>Ultimi commit</h2><table class='log'>")
     b += [f"<tr><td>{e(h)}</td><td>{e(d)}</td><td>{e(s)}</td></tr>" for h, d, s in git_log()]
     b.append("</table>")
     return shell("visibilita-pa — hub", "".join(b))
 
 
-# Pagine rese pubbliche per decisione di Fabio (18/11): link simbolici verso le build, più un indice.
-# exemptions-cube.*: cubo aggregato scaricabile dalla pagina pubblica (scritto da dashboards/exemptions.py)
-# indicepa-expand non è più un link alla dashboard interna: dal 1/12 ha una pagina pubblica sua
-# (tools/indicepa_expand/build_public_page.py, con i file scaricabili del run riproducibile)
-PUBLIC_LINKS = ["site", "exemptions.html", "exemptions-cube.csv", "exemptions-cube.json"]
+# /public/: link simbolici verso le build, più un indice (decisioni di Fabio del 18/11 e del 1/12/2026 sera).
+# - site resta il disegno R1.4 con dati finti: i link a /public/site/ condivisi dal 18/11 non si rompono
+#   (rup.html e le schede finte esistono solo lì); il Monitor sui dati veri è /public/site-real/;
+# - pvl-level1, residential, foia: dal 1/12 sera pubblici (i loro «← hub» portano a questo indice);
+# - exemptions-cube.*: cubo aggregato scaricabile dalla pagina pubblica (scritto da dashboards/exemptions.py);
+# - indicepa-expand è una cartella vera, non un link: pagina pubblica sua (tools/indicepa_expand/build_public_page.py,
+#   con i file scaricabili del run riproducibile); la base dati di lavoro è /indicepa-expand/.
+# Hub, STATE e ROADMAP stanno fuori da /public/ (i loro link relativi puntano alla radice): l'indice li collega con
+# «../», che funziona perché anche la radice è senza password.
+PUBLIC_LINKS = ["site", "site-real", "pvl-level1", "residential", "foia", "exemptions.html", "exemptions-cube.csv",
+                "exemptions-cube.json"]
 PUBLIC_INDEX = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>visibilita-pa — dashboard</title><style>
+<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<title>Transparency Monitor — dashboard</title><style>
 :root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--mut:#9d9c96;--line:#33322f;--acc:#7aa2ff;color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:16px}
-a{color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}a{color:var(--acc);overflow-wrap:anywhere}
+h2{font-size:15px;margin:26px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
 .card b{display:block}.mut{color:var(--mut);font-size:13px}</style></head><body><main>
-<h1>visibilita-pa — osservatorio PVL e Amministrazione trasparente</h1>
-<p class="mut">Lavori in corso. Stati e conteggi sono <b>proposte non validate</b>: metodo e norme in revisione (validazione giuridica non ancora fatta).</p>
-<div class="card"><b><a href="site/index.html">Transparency Monitor</a></b>Disegno delle dashboard pubbliche, con <b>dati finti</b>.</div>
-<div class="card"><b><a href="indicepa-expand/index.html">Enti che dovrebbero stare in IndicePA</a></b>Stazioni appaltanti assenti da IndicePA con obblighi di trasparenza: metodo, norme, elenco ricercabile e dati scaricabili.</div>
-<div class="card"><b><a href="monitoraggio-2026-11-07.html">Monitoraggio PVL e AT (sintesi 7/11)</a></b>Sintesi di metodo: tunnel residenziale, difformità registrate, prova su quattro livelli. Datata 7/11.</div>
-<div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e stato di esenzione proposto.</div>
+<h1>Transparency Monitor — osservatorio PVL e Amministrazione trasparente</h1>
+<p class="mut">Progetto visibilita-pa, lavori in corso. Stati e conteggi sono <b>proposti, non validati</b>: metodo e
+norme sono in revisione e la validazione giuridica (R2.5) non è ancora fatta. Ciò che non è misurato è ignoto, mai una
+violazione.</p>
+<h2>Dati veri</h2>
+<div class="card"><b><a href="site-real/index.html">Transparency Monitor — dati di novembre 2026</a></b>Sezioni
+«Amministrazione trasparente» e Pubblicità a valore legale (PVL) degli enti del perimetro IndicePA: panoramica, schede
+per ente, piattaforme, violazioni proposte, cambiamenti, metodo.</div>
+<div class="card"><b><a href="pvl-level1/index.html">PVL livello 1 — raggiungibilità dei link</a></b>Giro
+2026-11-pvl: link ai documenti di gara pubblicati in PVL, KO su 3 giorni dal server e controprova residenziale.</div>
+<div class="card"><b><a href="residential/index.html">Controprova residenziale</a></b>URL KO dal server riprovati da
+una connessione residenziale: blocchi riservati ai datacenter e siti irraggiungibili per tutti.</div>
+<div class="card"><b><a href="foia/index.html">Accesso civico (sperimentale)</a></b>Pilota su 200 enti: ufficio per
+l'accesso civico e registro degli accessi. Misura sperimentale, esiti non validati e fuori dal Monitor.</div>
+<div class="card"><b><a href="indicepa-expand/index.html">Enti che dovrebbero stare in IndicePA</a></b>Stazioni
+appaltanti assenti da IndicePA con obblighi di trasparenza: metodo, norme, elenco ricercabile e dati scaricabili.</div>
+<div class="card"><b><a href="../indicepa-expand/index.html">indicepa-expand — base dati</a></b>La base dati della
+ricostruzione degli enti fuori IndicePA: copertura per campo, fonti e registro delle variazioni.</div>
+<div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e
+stato di esenzione proposto.</div>
+<h2>Metodo e disegno</h2>
+<div class="card"><b><a href="monitoraggio-2026-11-07.html">Monitoraggio PVL e AT (sintesi 7/11)</a></b>Sintesi di
+metodo: tunnel residenziale, difformità registrate, prova su quattro livelli. Datata 7/11.</div>
+<div class="card"><b><a href="site/index.html">Transparency Monitor — disegno R1.4 con dati finti</a></b>Il disegno
+delle dashboard con nomi e numeri inventati, rimasto per i link già condivisi.</div>
+<h2>Stato dei lavori</h2>
+<div class="card"><b><a href="../index.html">Hub del progetto</a></b>Lavori in corso, gate aperti, tutte le dashboard,
+ultimi commit.</div>
+<div class="card"><b><a href="../state.html">STATE</a></b> · <a href="../roadmap.html">ROADMAP</a> ·
+<a href="../review-r1-4.html">revisione R1.4</a> · <a href="../finalization.html">chiusura del ciclo di novembre</a></div>
+<p class="mut">Codice e dati: <a href="https://github.com/mxmap-it/transparency-monitor">github.com/mxmap-it/transparency-monitor</a>
+(dati CC BY 4.0).</p>
 </main></body></html>
 """
 
@@ -276,21 +331,26 @@ def main() -> int:
                       ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html"),
                       ("docs/FINALIZATION-2026-11.md", "finalization.html"),
                       ("docs/REVIEW-R1.4-2026-12.md", "review-r1-4.html")]:
-        body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
+        body = f"<div class='doc'>{md_min(mask_ipv4((ROOT / src).read_text()))}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
     # tunnel scripts to download on a new home PC: public (Fabio 24/11, the password did not work from
     # PowerShell); they hold no secret, the server only accepts SSH keys authorized one by one
     # since 24/11 the shared service of the server (/opt/residenziale, user `residenziale`) is the only
     # tunnel: two tunnels on the same port 1080 were fighting each other
+    # solo gli script, mai le copie di riserva (*.bak*) che restano nella cartella di origine
     casa = OUT / "public" / "setup" / "casa"
     casa.mkdir(parents=True, exist_ok=True)
     for src in Path("/opt/residenziale/casa").glob("*"):
-        shutil.copyfile(src, casa / src.name)
+        if src.suffix in TUNNEL_SCRIPT_SUFFIXES and src.is_file():
+            shutil.copyfile(src, casa / src.name)
+    for stale in casa.glob("*"):
+        if stale.suffix not in TUNNEL_SCRIPT_SUFFIXES:
+            stale.unlink()
     for old in (OUT / "setup", OUT / "public" / "setup"):
         for name in ("tunnel.ps1", "install-tunnel.ps1"):
             (old / name).unlink(missing_ok=True)
     build_public()
-    try:  # pilota accesso civico: solo nell'hub con password, mai in /public; un errore non ferma l'hub
+    try:  # pilota accesso civico (sperimentale, pubblico dal 1/12 sera); un errore non ferma l'hub
         from visibilita_pa.dashboards import foia
         foia.build()
     except Exception as exc:  # noqa: BLE001

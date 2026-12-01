@@ -13,6 +13,10 @@ l'ente collegato e la base dell'autonomia.
 0.4 (1/12/2026 sera, decisione di Fabio): le unità di un ente autonomo (Guardia costiera, Vigili del fuoco,
 Esercito, Marina, Aeronautica) sono articolazioni di quell'ente: motivo `office_of_autonomous_entity`, con l'ente
 nelle colonne `parent_*`; l'ente autonomo stesso segue la classificazione normale.
+Dati personali (1/12/2026 sera, pubblicazione senza password, decisions/publication-2026-12-01.md): oltre all'elenco
+rivisto a mano (WITHHELD_NAMES), la denominazione di un'organizzazione che non è di categoria pubblica si toglie
+quando è quella di una società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di un'impresa di famiglia («e figli»,
+«F.lli») o di un condominio (`core/privacy.py`): la riga resta con il codice fiscale. Classificazione invariata.
 
     .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
 
@@ -42,6 +46,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from visibilita_pa.core import privacy  # noqa: E402
 from visibilita_pa.products.at.rules import ALBO, resource_rule  # noqa: E402
 from visibilita_pa.registry import ipa_offices  # noqa: E402
 
@@ -77,7 +82,9 @@ TUEL_MARK = "D.LGS 18 AGOSTO 2000"   # «S.p.A., aziende speciali e consorzi» d
 COMPANY = re.compile(r"^SOCIET")
 # persone fisiche: CF di 16 caratteri, oppure natura «imprese individuali» (partita IVA di 11 cifre di una persona)
 INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
-# denominazioni controllate a mano che potrebbero essere un nome di persona: la riga resta, il nome no
+# denominazioni controllate a mano che potrebbero essere un nome di persona: la riga resta, il nome no; le altre
+# le trova la regola di core/privacy.py (società di persone, imprese di famiglia, condomini) fuori dalle categorie
+# pubbliche: lì «F.lli» è una scuola intitolata e «SNC» un indirizzo senza numero civico
 WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
 
 INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
@@ -194,7 +201,9 @@ SOURCES = [
 # colonna -> (fonti, come si ricava)
 COLUMN_PROVENANCE = {
     "cf": (["anac_l190"], "codice fiscale della stazione appaltante"),
-    "name": (["anac_l190", "ausa"], "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"),
+    "name": (["anac_l190", "ausa"], "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona "
+                                    "(elenco rivisto a mano; società di persone, imprese di famiglia e condomini "
+                                    "fuori dalle categorie pubbliche)"),
     "category_source": (["anac_l190", "ausa"], "categoria giuridica del registro ANAC; se vuota, natura AUSA"),
     "region": (["anac_l190"], "regione del registro ANAC"),
     "municipality": (["ausa"], "comune dall'indirizzo AUSA"),
@@ -357,7 +366,9 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
         if is_personal_cf(cf) or INDIVIDUAL.search(category):
             skipped["natural_person"] += 1
             continue
-        if cf in WITHHELD_NAMES:
+        name = name or first(f, "name")
+        if cf in WITHHELD_NAMES or privacy.withheld_name_reason(
+                name, public_body=category.upper() in PA_CATEGORIES | EPE_CATEGORIES):
             name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
         reconcile = first(f, "reconcile_class")
         link = offices.get(cf)
@@ -375,7 +386,7 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
             at_url, at_conf = best(f.get("at_url") or [])
             at_src = "beta_probe" if at_url else ""
         rows.append({
-            "cf": cf, "name": "" if cf in WITHHELD_NAMES else (name or first(f, "name")), "category_source": category, "region": region or "",
+            "cf": cf, "name": name, "category_source": category, "region": region or "",
             "municipality": addr.group(2).title() if addr else "", "province": addr.group(3).title() if addr else "",
             "included": included, "reason": reason, "other_reasons": ";".join(others), "confidence": conf,
             "transparency_basis": TRANSPARENCY_BASIS[reason], "ipa_basis": ipa_basis(reason, category),
