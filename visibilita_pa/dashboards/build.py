@@ -115,8 +115,9 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL 
                   ("datacenter_blocked", "link bloccato solo ai datacenter"),
                   ("unreachable_pending", "link KO non ancora confermato"),
                   ("generic", "link generico (C5)"), ("ok", "link raggiungibile"),
-                  ("link_legacy_govit", "link a un dominio .gov.it scaduto (difetto del link)"),
-                  ("link_internal_host", "link a un host interno o di collaudo (difetto del link)"),
+                  ("link_host_typo", "link con l'indirizzo scritto male (violazione)"),
+                  ("link_legacy_govit", "link a un dominio .gov.it scaduto (violazione)"),
+                  ("link_internal_host", "link a un host interno o di collaudo (violazione)"),
                   ("link_not_sampled", "link non nel campione L1"),
                   ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
@@ -124,7 +125,8 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL 
 
 # chiavi PVL che sono violazioni (tutti i livelli): la loro somma è il riquadro, la ciambella e la tabella per classe;
 # un KO di un solo giorno (`unreachable_pending`) non è una violazione (regola dei 3 giorni)
-PVL_VIOLATION_KEYS = ("c1bis_missing", "c1_missing", "unreachable", "unreachable_candidate", "generic")
+PVL_VIOLATION_KEYS = ("c1bis_missing", "c1_missing", "unreachable", "unreachable_candidate", "generic",
+                      "link_internal_host", "link_host_typo", "link_legacy_govit")
 # la scala di confidenza riguarda il dato misurato, non la qualificazione giuridica (revisione R1.4 §3)
 CF_SCOPE = ("La confidenza descrive il dato misurato, non la qualificazione giuridica: C1-bis e C1 sono letture "
             "misurate dello snapshot ANAC, ma i loro stati giuridici restano proposti fino alla validazione legale "
@@ -144,6 +146,12 @@ HOW_MEASURED = {
     "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
     "unreachable": "livello 1: link KO dal server in 3 giorni diversi e KO anche dalla controprova da casa "
                    "(l'URL stesso o il campione del suo host); esclusi i link bloccati solo ai datacenter",
+    "link_internal_host": "host del link ai documenti di gara con un'etichetta interna o di collaudo (`int`, `*-val`, "
+                          "`redazione-*`): nessuno lo può aprire dall'esterno; METODO legacy-govit-0.2",
+    "link_host_typo": "host del link che non risolve nel DNS ed è una variante sbagliata di un host vivo dell'ente "
+                      "(solo `www.` di differenza, o elenco esplicito di refusi rivisto a mano); METODO legacy-govit-0.2",
+    "link_legacy_govit": "host .gov.it del link che non risolve nel DNS né con né senza `www.` (dominio scaduto); "
+                         "METODO legacy-govit-0.2",
     "unreachable_candidate": "livello 1: link KO dal server in 3 giorni diversi, non ancora riprovato da casa; "
                              "finché manca la controprova resta candidato (circa 2 KO su 3 si sono rivelati "
                              "blocchi del datacenter)",
@@ -498,7 +506,7 @@ def linked_html(x: dict) -> str:
             "<p class=muted>Uffici legati all'ente che hanno sito e sezione «Amministrazione trasparente» propri, o "
             "che per legge dovrebbero averli: sono enti a sé, con CIG e AT propri, <b>non</b> contati qui "
             "(decisione del 1/12/2026).</p><table><tr><th>ente autonomo collegato</th><th>CF</th><th>corpo o rete</th>"
-            "<th class=num>CIG</th><th>sezione AT</th><th>base dell'autonomia</th></tr>" +
+            "<th class=num>CIG (con le articolazioni)</th><th>sezione AT</th><th>base dell'autonomia</th></tr>" +
             "".join(f"<tr><td>{name(o)}</td><td><code>{e(o['entity_id'])}</code></td><td>{e(o['group']) or '—'}</td>"
                     f"<td class=num>{num(o['cigs'])}</td><td>{at(o)}</td><td class=muted>{e(o['basis'])}</td></tr>"
                     for o in rows) + "</table>")
@@ -545,7 +553,7 @@ def pvl_html(x: dict, run: dict) -> str:
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
     b += "<div class=cards>"
     for k, l in cards:
-        if k in p and not (k in ("link_legacy_govit", "link_internal_host") and not p[k]):
+        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo") and not p[k]):
             b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
     b += "</div>"
     if run.get("review"):

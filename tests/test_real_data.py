@@ -544,16 +544,27 @@ def test_legacy_govit_site_note_and_link_defects(sources):
     run2 = json.loads(out.read_text(encoding="utf-8"))
     ents = {x["entity_id"]: x for x in run2["entities"]}
     a = ents["00000000001"]
-    # solo il link ai documenti di gara; nessuna violazione in più
+    # link scritti male = violazioni con tipo proprio (Fabio 1/12 sera), solo il link ai documenti di gara; il tipo
+    # prevale sullo stato del livello 1 (B1 era «bloccato ai datacenter», B2 «irraggiungibile»)
     assert (a["pvl"]["link_legacy_govit"], a["pvl"]["link_internal_host"]) == (1, 1)
     before = next(x for x in run["entities"] if x["entity_id"] == "00000000001")
-    assert build.pvl_viol(a["pvl"]) == build.pvl_viol(before["pvl"])
+    assert a["pvl"]["unreachable"] == 0 and a["pvl"]["datacenter_blocked"] == 0
+    assert build.pvl_viol(a["pvl"]) == build.pvl_viol(before["pvl"]) + 1
+    v = {x["violation_type"]: x["count"] for x in run2["violations"].values() if x.get("violation_type")}
+    assert v["invalid_link_legacy_govit"] == 1 and v["invalid_link_internal_host"] == 1
+    assert v["invalid_link_host_typo"] == 0
+    assert a["confidence"]["pvl"]["measured"] >= 2
     assert ents["00000000003"]["site_note"].endswith("sostituito da www.gamma.edu.it")
     assert ents["00000000002"]["site_note"].endswith("sito non trovato")
     assert any(n.startswith("Domini .gov.it scaduti: 2 enti") for n in run2["notes"])
+    tile = sum(build.pvl_viol(x["pvl"]) for x in run2["entities"])
+    assert tile == sum(build.cf_pvl_tally(run2["entities"]).values()) == \
+        sum(v["count"] or 0 for v in run2["violations"].values() if v["product"] == "pvl")
     site = tmp / "site-govit"
     assert build.main(["--data", str(out), "--out", str(site)]) == 0
     h = (site / "enti" / "00000000001.html").read_text(encoding="utf-8")
-    assert "dominio .gov.it scaduto (difetto del link)" in h
+    assert "dominio .gov.it scaduto (violazione)" in h
+    viol = (site / "violazioni.html").read_text(encoding="utf-8")
+    assert "link PVL a un dominio .gov.it scaduto" in viol and "refuso dell" in viol
     assert "dominio .gov.it scaduto" not in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")
     assert "Sito IPA: sito dichiarato in IPA scaduto" in (site / "enti" / "00000000003.html").read_text(encoding="utf-8")

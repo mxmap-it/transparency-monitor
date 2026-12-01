@@ -26,9 +26,11 @@ Regole (decisione 24/11 e AGENTS.md):
   separati (es. Ministero della Difesa, 1/12) che si aggiungono alla mappa e ai cambiamenti senza toccare il DB
   della rimisura in corso;
 - domini .gov.it scaduti (decisione 1/12): un sito IPA .gov.it che non risolve è «sito dichiarato in IPA scaduto,
-  sostituito da X» (X confermato sulla pagina, usato per la piattaforma) o «sito non trovato», mai violazione; un
-  link PVL a un .gov.it morto o a un host interno è un difetto del link contato a parte (`link_legacy_govit`,
-  `link_internal_host`), non una nuova categoria di violazione;
+  sostituito da X» (X confermato sulla pagina, usato per la piattaforma) o «sito non trovato», mai violazione;
+- link PVL scritti male (legacy-govit-0.2, decisione di Fabio 1/12 sera): un CIG il cui link ai documenti di gara
+  punta a un host interno, a un refuso di un host vivo o a un .gov.it scaduto È una violazione con tipo proprio
+  (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), mai un semplice
+  «irraggiungibile»: il tipo prevale sullo stato del livello 1, livello `measured`;
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -385,9 +387,16 @@ def cig_links(link_cig: Path, level0_parquet: Path) -> list[tuple[str, str, str]
         WHERE coalesce(p.documenti_di_gara_link, '') <> ''""").fetchall()
 
 
-def pvl_link_counts(rows, states: dict, hosts: dict, entities: set) -> tuple[dict, dict]:
-    """Per ente: {state: CIG}. Per host: {state: CIG} (articoli). Un CIG con più link prende lo stato peggiore."""
-    order = {s: i for i, s in enumerate(("ko_confirmed", "ko_confirmed_residential_pending") + URL_STATES[1:])}
+LINK_TYPES = ("invalid_link_internal_host", "invalid_link_host_typo", "invalid_link_legacy_govit")
+
+
+def pvl_link_counts(rows, states: dict, hosts: dict, entities: set,
+                    typed: dict | None = None) -> tuple[dict, dict]:
+    """Per ente: {state: CIG}. Per host: {state: CIG} (articoli). Un CIG con più link prende lo stato peggiore.
+    typed: {(CF, CIG): tipo} dei link scritti male (legacy-govit-0.2): il tipo prevale su ogni stato del livello 1."""
+    typed = typed or {}
+    order = {s: i for i, s in enumerate(LINK_TYPES + ("ko_confirmed", "ko_confirmed_residential_pending")
+                                        + URL_STATES[1:])}
     ids: dict[str, str] = {}
     per_cig: dict[tuple[str, str], tuple[str, str]] = {}
     for eid, cig, link in rows:
@@ -397,7 +406,7 @@ def pvl_link_counts(rows, states: dict, hosts: dict, entities: set) -> tuple[dic
             n = normalise(link)
             ids[link] = url_id(link) if n and not n.startswith(INVALID) else ""
         uid = ids[link]
-        st = states.get(uid, "not_sampled") if uid else "not_sampled"
+        st = typed.get((eid, cig)) or (states.get(uid, "not_sampled") if uid else "not_sampled")
         cur = per_cig.get((eid, cig))
         if cur is None or order[st] < order[cur[0]]:
             per_cig[(eid, cig)] = (st, hosts.get(uid, ""))
@@ -420,6 +429,10 @@ PVL_RECORDS = {
     "unreachable": {"outcome": "unreachable", "ko_days": 3},
     # 3 giorni dal server, controprova da casa in corso: una sola origine, candidato
     "unreachable_candidate": {"outcome": "unreachable", "ko_days": 3, "countercheck_pending": True},
+    # link scritti male (legacy-govit-0.2): host interno, refuso, .gov.it scaduto; dato deterministico, misurato
+    "link_internal_host": {"outcome": "invalid_link_host"},
+    "link_host_typo": {"outcome": "invalid_link_host"},
+    "link_legacy_govit": {"outcome": "invalid_link_host"},
 }
 
 
@@ -432,6 +445,9 @@ def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
          "unreachable_pending": links.get("ko_pending", 0),
          "datacenter_blocked": links.get("datacenter_blocked", 0),
          "link_unknown": links.get("unknown", 0), "link_not_sampled": links.get("not_sampled", 0),
+         "link_internal_host": links.get("invalid_link_internal_host", 0),
+         "link_host_typo": links.get("invalid_link_host_typo", 0),
+         "link_legacy_govit": links.get("invalid_link_legacy_govit", 0),
          "generic": None,  # C5 non ancora misurato
          "ok": links.get("ok", 0), "has_link": g("ok_has_link"),
          "to_verify_under_5k": g("to_verify_direct_award_under_5k"),
@@ -496,20 +512,27 @@ def office_breakdown(office_parent: dict[str, str], links: dict, level0: dict, l
     return out
 
 
-def autonomous_breakdown(autonomous: dict, level0: dict, maps: dict, inside: set[str]) -> dict[str, list[dict]]:
-    """{CF ente: [enti autonomi collegati]}: mostrati nella scheda dell'ente, mai sommati (decisione 1/12)."""
+def autonomous_breakdown(autonomous: dict, level0: dict, maps: dict, inside: set[str],
+                         members: dict | None = None) -> dict[str, list[dict]]:
+    """{CF ente: [enti autonomi collegati]}: mostrati nella scheda dell'ente, mai sommati (decisione 1/12). I CIG
+    di un corpo o di una forza armata comprendono quelli delle sue articolazioni (`members`, 0.3)."""
     out: dict[str, list[dict]] = {}
+    members = members or {}
     for parent, lks in autonomous.items():
         rows = []
         for lk in lks:
             row, doc = level0.get(lk.office_cf), maps.get(lk.office_cf)
-            if not row and not doc:
+            mem = members.get(lk.office_cf, [])
+            if not row and not doc and not any(m in level0 for m in mem):
                 continue
-            secs = [r for r in (doc or {}).get("resources", []) if r.get("kind") == "at_section"
+            secs = [r for c in [lk.office_cf] + mem for r in (maps.get(c) or {}).get("resources", [])
+                    if r.get("kind") == "at_section" and r.get("accessibility") == "ok_reachable"
                     and rules.resource_rule(r.get("url", "")) is None]
             rows.append({"entity_id": lk.office_cf,
                          "name": ((row or {}).get("entity_name") or lk.office_name or lk.office_cf).strip(),
-                         "group": lk.group, "basis": lk.basis, "cigs": int((row or {}).get("cigs") or 0),
+                         "group": lk.group, "basis": lk.basis,
+                         "cigs": sum(int((level0.get(c) or {}).get("cigs") or 0) for c in [lk.office_cf] + mem),
+                         "members": len(mem),
                          "in_perimeter": lk.office_cf in inside, "at_url": secs[0]["url"] if secs else ""})
         if rows:
             out[parent] = sorted(rows, key=lambda o: (o["group"], -o["cigs"], o["name"]))
@@ -524,20 +547,19 @@ def load_legacy_sites(path: Path) -> dict[str, dict]:
         return {r["cf"]: r for r in csv.DictReader(f) if r["status"] in ("replaced", "not_found")}
 
 
-LINK_DEFECT_KEYS = {"invalid_link_legacy_govit": "link_legacy_govit", "invalid_link_internal_host": "link_internal_host"}
-
-
-def load_link_defects(path: Path, office_parent: dict[str, str]) -> dict[str, dict[str, set]]:
-    """{CF ente: {chiave pvl: CIG}} dei link ai documenti di gara a .gov.it morti o host interni; le articolazioni
-    contano nell'ente di appartenenza."""
-    out: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
+def load_link_types(path: Path) -> dict[tuple[str, str], str]:
+    """{(CF, CIG): tipo di violazione} dei link ai documenti di gara scritti male (tools/legacy_govit.py pvl).
+    Per un CIG con più tipi vale il primo di LINK_TYPES."""
+    out: dict[tuple[str, str], str] = {}
     if not path or not Path(path).exists():
         return out
     with open(path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["field"] == "documenti_di_gara_link" and r["defect"] in LINK_DEFECT_KEYS:
-                cf = office_parent.get(r["cf"], r["cf"])
-                out[cf][LINK_DEFECT_KEYS[r["defect"]]].add(r["cig"])
+            vt = r.get("violation_type") or r.get("defect")
+            if r["field"] == "documenti_di_gara_link" and vt in LINK_TYPES:
+                k = (r["cf"], r["cig"])
+                if k not in out or LINK_TYPES.index(vt) < LINK_TYPES.index(out[k]):
+                    out[k] = vt
     return out
 
 
@@ -607,7 +629,13 @@ PVL_CLASSES = [  # (chiave pvl, classe, norma)
     ("unreachable_candidate", "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)",
      "art. 27 c.3; art. 85 c.4"),
     ("generic", "link PVL generico, non all'atto (C5)", "del. 529/2025"),
+    ("link_internal_host", "link PVL a un host interno o di collaudo", "art. 85 c.4; art. 27 c.3"),
+    ("link_host_typo", "link PVL con l'indirizzo scritto male (refuso dell'host)", "art. 85 c.4; art. 27 c.3"),
+    ("link_legacy_govit", "link PVL a un dominio .gov.it scaduto", "art. 85 c.4; art. 27 c.3"),
 ]
+# codice stabile del tipo di violazione (notifiche, esposti, export)
+VIOLATION_TYPE = {"link_internal_host": "invalid_link_internal_host", "link_host_typo": "invalid_link_host_typo",
+                  "link_legacy_govit": "invalid_link_legacy_govit"}
 
 
 def change_rows(at: dict, cf: str, name: str) -> list[dict]:
@@ -639,12 +667,12 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
               changes: dict | None = None, offices: dict | None = None, linked: dict | None = None,
-              legacy_sites: dict | None = None, link_defects: dict | None = None) -> dict:
+              legacy_sites: dict | None = None) -> dict:
     """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts e changes arrivano già
     aggregati all'ente."""
     ents, all_changes = [], []
     changes, offices, linked = changes or {}, offices or {}, linked or {}
-    legacy_sites, link_defects = legacy_sites or {}, link_defects or {}
+    legacy_sites = legacy_sites or {}
     for row in perimeter:
         cf = row["cf"]
         rec = ipa.get(cf) or {}
@@ -652,8 +680,6 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
         site = (old or {}).get("successor") or ("" if old else row.get("ipa_site") or rec.get("Sito_istituzionale", ""))
         at = at_entity(maps.get(cf), site, changes.get(cf))
         p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()))
-        for key in LINK_DEFECT_KEYS.values():  # difetti del link: visibili, non violazioni
-            p[key] = len((link_defects.get(cf) or {}).get(key, ()))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
         name = row.get("name") or rec.get("Denominazione_ente", "") or cf
@@ -712,7 +738,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                          "note": "non ancora misurato (livello 2 PVL)"}
             continue
         n = sum(x["pvl"][key] for x in ents)
-        viol[cls] = {"code": key, "norm": norm, "product": "pvl", "count": n, "unit": "CIG", "trend": [n],
+        viol[cls] = {"code": key, "violation_type": VIOLATION_TYPE.get(key, key), "norm": norm, "product": "pvl",
+                     "count": n, "unit": "CIG", "trend": [n],
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"][key]}
                              for x in sorted(ents, key=lambda x: -x["pvl"][key])[:20] if x["pvl"][key]]}
     # articoli generati dai dati
@@ -741,7 +768,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.2",
+            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.3 · legacy-govit-0.2",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "entities": ents, "platforms": plats, "violations": viol,
@@ -797,14 +824,15 @@ def legacy_note(ents: list[dict]) -> str:
     """Riga sotto i riquadri sui domini .gov.it scaduti (siti IPA e link PVL)."""
     rep = sum(1 for x in ents if x.get("site_note", "").startswith("sito dichiarato in IPA scaduto, sostituito"))
     nf = sum(1 for x in ents if x.get("site_note", "").endswith("sito non trovato"))
-    lg_, it_ = (sum(x["pvl"].get(k, 0) for x in ents) for k in ("link_legacy_govit", "link_internal_host"))
-    if not (rep or nf or lg_ or it_):
+    lg_, ty_, it_ = (sum(x["pvl"].get(k, 0) for x in ents)
+                     for k in ("link_legacy_govit", "link_host_typo", "link_internal_host"))
+    if not (rep or nf or lg_ or ty_ or it_):
         return ""
     return (f"Domini .gov.it scaduti: {fmt(rep + nf)} enti dichiarano in IPA un sito .gov.it che non esiste più "
             f"({fmt(rep)} con il sito nuovo trovato e confermato, {fmt(nf)} senza: «sito non trovato», mai una "
-            f"violazione). Link PVL ai documenti di gara: {fmt(lg_)} CIG puntano a un dominio .gov.it scaduto e "
-            f"{fmt(it_)} a un host interno o di collaudo; sono difetti del link, già compresi negli stati PVL, non "
-            f"una nuova categoria di violazione.")
+            f"violazione). Link PVL scritti male (violazioni con tipo proprio): {fmt(ty_)} CIG con un refuso "
+            f"dell'host, {fmt(lg_)} verso un dominio .gov.it scaduto, {fmt(it_)} verso un host interno o di "
+            f"collaudo.")
 
 
 def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
@@ -844,11 +872,12 @@ def main(argv=None) -> int:
     res = load_residential(paths["residential"])
     states, hosts, coverage = load_level1(paths["level1"], res)
     rows = cig_links(paths["link_cig"], paths["level0_parquet"])
-    link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent))
+    link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent),
+                                              load_link_types(paths["pvl_link_defects"]))
     offices = office_breakdown(office_parent, office_links, level0, link_counts, maps)
-    linked = autonomous_breakdown(ipa_offices.autonomous_by_parent(office_links, inside), level0, maps, inside)
+    linked = autonomous_breakdown(ipa_offices.autonomous_by_parent(office_links, inside), level0, maps, inside,
+                                  ipa_offices.members_of(office_links))
     legacy_sites = load_legacy_sites(paths["legacy_govit"])
-    link_defects = load_link_defects(paths["pvl_link_defects"], office_parent)
     ipa_sites = {r["cf"]: r.get("ipa_site") or (ipa.get(r["cf"]) or {}).get("Sito_istituzionale", "")
                  for r in perimeter}
     meta = sources_meta(paths, maps_meta, res[2], coverage)
@@ -877,7 +906,7 @@ def main(argv=None) -> int:
     run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
                     aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
-                    linked, legacy_sites, link_defects)
+                    linked, legacy_sites)
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)

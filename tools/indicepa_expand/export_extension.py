@@ -1,4 +1,4 @@
-"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.3).
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.4).
 
 Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
 secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
@@ -10,6 +10,9 @@ un ente a sé: motivo `office_of_ipa_entity`, con l'ente di appartenenza; vale p
 0.3 (1/12/2026, decisione di Fabio): un ufficio con autonomia propria (sito e sezione AT propri, o autonomo per
 legge: `autonomy = autonomous` nella mappa) è un ente a sé e torna alla classificazione normale; le colonne dicono
 l'ente collegato e la base dell'autonomia.
+0.4 (1/12/2026 sera, decisione di Fabio): le unità di un ente autonomo (Guardia costiera, Vigili del fuoco,
+Esercito, Marina, Aeronautica) sono articolazioni di quell'ente: motivo `office_of_autonomous_entity`, con l'ente
+nelle colonne `parent_*`; l'ente autonomo stesso segue la classificazione normale.
 
     .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
 
@@ -47,7 +50,7 @@ _er = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_er)
 Redactor, is_personal_cf, CODE_REPO = _er.Redactor, _er.is_personal_cf, _er.CODE_REPO
 
-METHOD_VERSION = "indicepa-expand-extension-0.3"
+METHOD_VERSION = "indicepa-expand-extension-0.4"
 RUN_ID = "indicepa-expand-extension-2026-11"
 COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
@@ -76,7 +79,7 @@ INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
 WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
 
 INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
-EXCLUDED_REASONS = ("office_of_ipa_entity", "listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
+EXCLUDED_REASONS = ("office_of_ipa_entity", "office_of_autonomous_entity", "listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
                     "ceased", "already_in_ipa")
 
 # basi normative: testo dei riferimenti come in OBLIGATION-CLASS-2026-11.md; «da verificare» se il repo non le dà
@@ -93,6 +96,7 @@ TRANSPARENCY_BASIS = {
     "ceased": "",
     "already_in_ipa": "",
     "office_of_ipa_entity": "obblighi in capo all'ente di appartenenza, già in IndicePA",
+    "office_of_autonomous_entity": "obblighi in capo all'ente autonomo di appartenenza (corpo o forza armata)",
 }
 IPA_BASIS = {
     "public_administration_category": "d.lgs. 82/2005 (CAD) art. 6-ter e art. 2 c.2 lett. a: iscrizione "
@@ -114,6 +118,7 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
         "ceased": "Cessato",
         "already_in_ipa": "Già in IndicePA",
         "office_of_ipa_entity": "Articolazione di un ente già in IPA",
+        "office_of_autonomous_entity": "Articolazione di un ente autonomo (corpo o forza armata)",
     },
     "office_match": {"ipa_sfe": "dataset SFE di IndicePA", "override": "eccezione rivista a mano"},
     "autonomy": {"office": "articolazione di un ente IPA", "autonomous": "ente autonomo collegato a un ente IPA"},
@@ -192,7 +197,8 @@ def classify(category: str, f: dict, reconcile: str,
     """(incluso, motivo principale, altri motivi, confidenza) per un'organizzazione. Un'articolazione di un ente
     già in IPA esce prima di ogni altra regola (0.2)."""
     if office:
-        return False, "office_of_ipa_entity", [], OFFICE_CONFIDENCE[office.match]
+        reason = "office_of_ipa_entity" if office.parent_ipa_code else "office_of_autonomous_entity"
+        return False, reason, [], OFFICE_CONFIDENCE[office.match]
     obl = f.get("obligation_class") or []
     obl_value, obl_conf = (obl[0][0], obl[0][2]) if obl else ("", "")
     ausa_stato = first(f, "ausa_stato")
@@ -323,8 +329,9 @@ def summary(rows: list[dict], meta: dict) -> dict:
         "included_by_reason": {k: inc.get(k, 0) for k in INCLUDED_REASONS},
         "not_included_by_reason": {k: exc.get(k, 0) for k in EXCLUDED_REASONS},
         "included_by_confidence": {k: conf.get(k, 0) for k in ("confirmed", "measured", "candidate", "unknown")},
-        "offices_by_parent": dict(sorted(Counter(r["parent_name"] for r in rows if r["reason"] ==
-                                                 "office_of_ipa_entity").items(), key=lambda kv: (-kv[1], kv[0]))),
+        "offices_by_parent": dict(sorted(Counter(r["parent_name"] for r in rows if r["reason"] in
+                                                 ("office_of_ipa_entity", "office_of_autonomous_entity")).items(),
+                                         key=lambda kv: (-kv[1], kv[0]))),
         "autonomous_by_reason": dict(sorted(Counter(r["reason"] for r in rows
                                                     if r["autonomy"] == "autonomous").items())),
         "autonomous_included": sum(1 for r in rows if r["autonomy"] == "autonomous" and r["included"]),
@@ -385,6 +392,10 @@ def readme(m: dict) -> str:
               "`autonomy_basis`: base dell'autonomia (norma o sezione AT propria)",
               "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
               "## Versioni del metodo", "",
+              "- `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo "
+              "(Guardia costiera, Vigili del fuoco) ed Esercito, Marina e Aeronautica autonomi dal Ministero della "
+              "Difesa; le loro unità escono con il motivo `office_of_autonomous_entity`; altri uffici con sito e "
+              "sezione AT propri diventano enti autonomi.",
               "- `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): l'autonomia prevale su SFE/IPA. "
               "Un ufficio con sito e sezione «Amministrazione trasparente» propri, o autonomo per legge (musei e "
               "istituti del Ministero della cultura dotati di autonomia speciale, Agenzia Industrie Difesa, Guardia "

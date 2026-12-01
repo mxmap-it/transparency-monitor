@@ -24,6 +24,11 @@ qualunque cosa dicano SFE o IPA. Nelle eccezioni la colonna `autonomy = autonomo
 ha la base (`basis`: norma o sezione AT trovata) e la fonte (`source`). L'ente autonomo tiene CIG e AT propri, non
 si aggrega e resta collegato all'ente di cui faceva parte (`autonomy = autonomous` nella mappa), che lo mostra come
 «ente autonomo collegato».
+**Corpi e Forze armate (0.3, decisione di Fabio del 1/12 sera).** Un ente autonomo può avere articolazioni proprie:
+Guardia costiera e Vigili del fuoco sono **un** ente autonomo per corpo; Esercito, Marina e Aeronautica sono enti
+autonomi separati dal Ministero della Difesa. Le loro unità sono righe `action = aggregate`, `autonomy = office` con
+`parent_cf` = CF dell'ente autonomo (senza codice IPA): prevalgono su SFE e si sommano al corpo o alla forza, non al
+ministero.
 Il modulo legge solo codici e denominazioni: nessun nome di persona, nessuna casella di posta.
 """
 from __future__ import annotations
@@ -120,7 +125,7 @@ def read_overrides(path: Path = OVERRIDES) -> list[dict]:
             raise ValueError(f"{path}: azione sconosciuta {r.get('action')!r} per {r.get('office_cf')}")
         if not (r.get("reason") or "").strip():
             raise ValueError(f"{path}: manca il motivo per {r.get('office_cf')}")
-        if r["action"] == ACTION_AGGREGATE and not (r.get("parent_ipa_code") and r.get("parent_cf")):
+        if r["action"] == ACTION_AGGREGATE and not r.get("parent_cf"):
             raise ValueError(f"{path}: manca l'ente di appartenenza per {r.get('office_cf')}")
     return rows
 
@@ -148,8 +153,22 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
         rep["autonomous"].append(cf)
         if s:
             rep["autonomous_overruling_sfe"].append(cf)
+    # articolazioni di un ente autonomo (corpo, forza armata): prevalgono su SFE (0.3)
+    members = {_cf(r["office_cf"]): r for r in overrides if r.get("action") == ACTION_AGGREGATE
+               and _cf(r.get("parent_cf")) in autonomous}
+    rep["autonomous_members"] = []
+    for cf, r in sorted(members.items()):
+        if cf in ipa_entities or cf in autonomous:
+            rep["skipped_ipa_entity"].append(cf)
+            continue
+        head = links.get(_cf(r["parent_cf"]))
+        links[cf] = OfficeLink(cf, (r.get("office_name") or (sfe[cf].office_name if cf in sfe else "")).strip(), "",
+                               _cf(r["parent_cf"]), head.office_name if head else (r.get("parent_name") or "").strip(),
+                               MATCH_OVERRIDE, (r.get("reason") or "").strip(), AUTONOMY_OFFICE,
+                               (r.get("group") or "").strip(), "")
+        rep["autonomous_members"].append(cf)
     for cf, link in sfe.items():
-        if cf in autonomous:
+        if cf in autonomous or cf in members:
             continue
         if cf in ipa_entities:
             rep["skipped_ipa_entity"].append(cf)
@@ -157,7 +176,7 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
         links[cf] = link
     for r in overrides:
         cf = _cf(r["office_cf"])
-        if cf in autonomous:
+        if cf in autonomous or cf in members:
             continue
         if cf in sfe:
             rep["override_shadowed_by_sfe"].append(cf)
@@ -202,6 +221,16 @@ def parents_in(links: dict[str, OfficeLink], entities: set[str]) -> dict[str, st
     autonomi non si aggregano."""
     return {cf: lk.parent_cf for cf, lk in links.items()
             if lk.autonomy == AUTONOMY_OFFICE and lk.parent_cf in entities and cf not in entities}
+
+
+def members_of(links: dict[str, OfficeLink]) -> dict[str, list[str]]:
+    """{CF ente autonomo: [CF delle sue articolazioni]} (corpi, forze armate)."""
+    auto = {cf for cf, lk in links.items() if lk.autonomy == AUTONOMY_AUTONOMOUS}
+    out: dict[str, list[str]] = {}
+    for cf, lk in sorted(links.items()):
+        if lk.autonomy == AUTONOMY_OFFICE and lk.parent_cf in auto:
+            out.setdefault(lk.parent_cf, []).append(cf)
+    return out
 
 
 def offices_only(links: dict[str, OfficeLink]) -> dict[str, OfficeLink]:

@@ -1,4 +1,4 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.3).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.4).
 
 Legge il run riproducibile scritto da export_extension.py (se manca lo genera) e scrive:
   build/public/indicepa-expand/index.html          pagina statica (obiettivo, metodo, norme, dashboard, download)
@@ -122,6 +122,9 @@ REASON_TEXT = {  # spiegazione estesa di ogni motivo
                              "MEF: non si può dire se l'ente debba stare in IPA. Livello «ignoto».",
     "ceased": "Registrazione AUSA «cessata» (o stato cessato nel censimento MEF): un ente cessato non va iscritto.",
     "already_in_ipa": "Alla riconciliazione con il dump IPA risulta già presente in IndicePA.",
+    "office_of_autonomous_entity": "Unità di un ente autonomo collegato a un ente IPA (Guardia costiera, Vigili "
+                                   "del fuoco, Esercito, Marina, Aeronautica): gli obblighi sono dell'ente autonomo, "
+                                   "indicato nella riga.",
     "office_of_ipa_entity": "Ufficio di un ente già in IndicePA (reparto, comando, questura, prefettura, ufficio "
                             "giudiziario…) che fa gare con un codice fiscale proprio. Non è un ente a sé: gli "
                             "obblighi di trasparenza sono dell'ente di appartenenza, indicato nella riga. Fonte: "

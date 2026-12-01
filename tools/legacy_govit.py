@@ -3,17 +3,17 @@
     .venv/bin/python tools/legacy_govit.py ipa     # siti IPA .gov.it che non risolvono, sostituti confermati
     .venv/bin/python tools/legacy_govit.py pvl     # link PVL a .gov.it morti o a host interni, per CIG
     .venv/bin/python tools/legacy_govit.py pvl-successors  # sito sostitutivo dei .gov.it morti della PVL
-    .venv/bin/python tools/legacy_govit.py drafts  # bozze per l'RPCT (NON si inviano), solo link PVL sbagliati
+    .venv/bin/python tools/legacy_govit.py ipa-successors  # sostituti da fonti ufficiali (MIM, avvisi ANAC)
+    .venv/bin/python tools/legacy_govit.py drafts  # DISATTIVATO: comunicazioni sospese
     .venv/bin/python tools/legacy_govit.py at-entities  # elenco per map.py build sui siti sostitutivi
 
 Uscite (in lavoro/, fuori dal repo pubblico):
   lavoro/ipa/legacy-govit-2026-12-01.csv (+ .json)          lato IPA, un ente per riga
   lavoro/pvl-govit/link-defects-2026-12-01.csv (+ hosts, .json)  lato PVL, un (CF, CIG, link) per riga
-  lavoro/notifiche-pvl-govit-2026-12/                        bozze .txt e index.csv (contengono PEC: non pubblicare)
 
 Regole del metodo: visibilita_pa/registry/legacy_govit.py e METODO.md «Domini .gov.it scaduti». Rete: una
 risoluzione DNS per host; per i candidati sostitutivi una pagina per host (≥5 s tra richieste allo stesso host),
-UA del progetto, nessun login. Le segnalazioni le prepara questo script ma non le invia nessuno: decide Fabio.
+UA del progetto, nessun login. Comunicazioni sospese: decisione dopo i risultati aggregati.
 """
 from __future__ import annotations
 
@@ -46,12 +46,14 @@ PVL_OUT = PVL_DIR / f"link-defects-{DAY}.csv"
 HOSTS_OUT = PVL_DIR / f"link-hosts-{DAY}.csv"
 SUCC_OUT = PVL_DIR / f"successors-{DAY}.csv"
 OFFICE_MAP = L / "ipa" / "office-map-2026-12-01.csv"
-DRAFTS = L / "notifiche-pvl-govit-2026-12"
 PACE = 5.5
 
 IPA_COLUMNS = ["cf", "ipa_code", "name", "category", "declared_site", "declared_host", "status", "successor",
-               "evidence", "checked_url", "note"]
-DEFECT_COLUMNS = ["cf", "cig", "notice_id", "published", "field", "link", "host", "defect"]
+               "evidence", "checked_url", "note", "successor_source"]
+MIM = L / "mim" / "SCUANAGRAFESTAT20252620250901.csv"
+# `defect` (storico) e `violation_type` (stabile, per notifiche ed esposti) hanno lo stesso codice
+DEFECT_COLUMNS = ["cf", "cig", "notice_id", "published", "field", "link", "host", "defect", "violation_type",
+                  "correct_host"]
 
 
 def sha256_file(p: Path) -> str:
@@ -139,7 +141,8 @@ def cmd_ipa(a) -> int:
         out.append({"cf": cf, "ipa_code": e["ipa_code"], "name": e["name"], "category": e["category"],
                     "declared_site": e["site"], "declared_host": h, "status": st, "successor": s["successor"],
                     "evidence": s["evidence"], "checked_url": s["checked_url"],
-                    "note": lg.LABELS[st].format(successor=s["successor"]) if st in lg.LABELS else ""})
+                    "note": lg.LABELS[st].format(successor=s["successor"]) if st in lg.LABELS else "",
+                    "successor_source": "domain_pattern" if s["successor"] else ""})
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, IPA_COLUMNS, lineterminator="\n")
@@ -161,63 +164,84 @@ def cmd_ipa(a) -> int:
 HOST_SQL = r"lower(regexp_extract(trim({c}), '^(?:[a-zA-Z][a-zA-Z0-9+.-]*://)?(?:[^@/]*@)?([^/:?#\s]+)', 1))"
 
 
+def head_of(cf: str, links: dict) -> str:
+    """Ente aggregato di un CF: l'ente di appartenenza per un'articolazione (anche di un ente autonomo), altrimenti
+    il CF stesso."""
+    lk = links.get(cf)
+    return lk.parent_cf if lk and lk.autonomy == ipa_offices.AUTONOMY_OFFICE and lk.parent_cf else cf
+
+
 def cmd_pvl(a) -> int:
     import duckdb
+    ipa = read_ipa(a.ipa)
+    links = ipa_offices.load_map(OFFICE_MAP)
+    typos = lg.read_typos()
     d = duckdb.connect()
     d.execute("SET threads=2; SET memory_limit='3GB'")
     src = f"read_csv('{a.link_cig}', header=true, all_varchar=true)"
-    hosts = [h for (h,) in d.execute(f"""
-        SELECT DISTINCT h FROM (SELECT {HOST_SQL.format(c='documenti_di_gara_link')} h FROM {src}
-                                UNION SELECT {HOST_SQL.format(c='indirizzo_internet_sa')} FROM {src})
-        WHERE h LIKE '%.gov.it' OR h LIKE '%.int.%' OR h LIKE '%-val.%' OR h LIKE 'redazione-%'
-           OR h LIKE '%.redazione-%'""").fetchall() if h]
-    govit = [h for h in hosts if lg.is_govit(h)]
-    alive = lg.resolve_many({v for h in govit for v in lg.variants(h)})
-    defect = {}
-    for h in hosts:
-        if lg.internal_host(h):
-            defect[h] = lg.LINK_INTERNAL
-        elif lg.dead_domain(h, alive):
-            defect[h] = lg.LINK_LEGACY
-    d.execute("CREATE TEMP TABLE bad(host VARCHAR, defect VARCHAR)")
-    d.executemany("INSERT INTO bad VALUES (?, ?)", list(defect.items()))
-    rows = d.execute(f"""
-        WITH x AS (
+    d.execute(f"""CREATE TEMP TABLE x AS
           SELECT cf_sa cf, cig, id_avviso notice_id, data_pubblicazione published, 'documenti_di_gara_link' field,
                  trim(documenti_di_gara_link) link, {HOST_SQL.format(c='documenti_di_gara_link')} host FROM {src}
           UNION ALL
           SELECT cf_sa, cig, id_avviso, data_pubblicazione, 'indirizzo_internet_sa',
-                 trim(indirizzo_internet_sa), {HOST_SQL.format(c='indirizzo_internet_sa')} FROM {src})
-        SELECT DISTINCT x.cf, x.cig, x.notice_id, x.published, x.field, x.link, x.host, bad.defect
-        FROM x JOIN bad USING (host) ORDER BY 1, 2, 3, 5""").fetchall()
+                 trim(indirizzo_internet_sa), {HOST_SQL.format(c='indirizzo_internet_sa')} FROM {src}""")
+    pairs = d.execute("""SELECT DISTINCT cf, host FROM x WHERE host LIKE '%gov.it' OR host LIKE '%.int.%'
+        OR host LIKE '%-val.%' OR host LIKE 'redazione-%' OR host LIKE '%.redazione-%' OR host LIKE '%,%'
+        OR host LIKE 'ww.%' OR host LIKE 'wwww.%' OR host LIKE 'www-%'""").fetchall()
+    pairs = [(cf, h) for cf, h in pairs if h]
+    govit = {h for _, h in pairs if lg.is_govit(h)}
+    alive = lg.resolve_many({v for h in govit for v in lg.variants(h)} | set(typos.values()))
+    fam_hosts: dict[str, set] = defaultdict(set)  # host usati dallo stesso ente aggregato
+    for cf, h in pairs:
+        fam_hosts[head_of(cf, links)].add(h)
+    for cf, e in ipa.items():
+        if e["site"]:
+            fam_hosts[cf].add(lg.host_of(e["site"]))
+    typed = {}
+    for cf, h in pairs:
+        kind, fix = lg.classify_link_host(h, alive, fam_hosts[head_of(cf, links)], typos)
+        if kind:
+            typed[(cf, h)] = (kind, fix)
+    d.execute("CREATE TEMP TABLE bad(cf VARCHAR, host VARCHAR, defect VARCHAR, correct_host VARCHAR)")
+    d.executemany("INSERT INTO bad VALUES (?, ?, ?, ?)", [(cf, h, k, f) for (cf, h), (k, f) in typed.items()])
+    rows = d.execute("""SELECT DISTINCT x.cf, x.cig, x.notice_id, x.published, x.field, x.link, x.host, bad.defect,
+                               bad.defect, bad.correct_host
+        FROM x JOIN bad USING (cf, host) ORDER BY 1, 2, 3, 5""").fetchall()
     PVL_DIR.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(DEFECT_COLUMNS)
         w.writerows(rows)
-    per_host = defaultdict(lambda: {"cigs": set(), "cfs": set()})
-    for cf, cig, _, _, _, _, h, _ in rows:
-        per_host[h]["cigs"].add(cig)
-        per_host[h]["cfs"].add(cf)
+    per_host = defaultdict(lambda: {"cigs": set(), "cfs": set(), "defect": "", "fix": ""})
+    for cf, cig, _, _, field, _, h, k, _, fix in rows:
+        ph = per_host[h]
+        ph["cigs"].add(cig)
+        ph["cfs"].add(cf)
+        ph["defect"], ph["fix"] = k, fix
     with open(HOSTS_OUT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["host", "defect", "resolves", "cigs", "cfs"])
-        for h in sorted(defect):
-            w.writerow([h, defect[h], int(bool(alive.get(h))), len(per_host[h]["cigs"]), len(per_host[h]["cfs"])])
-    summ = {"day": DAY, "link_cig": {"path": str(a.link_cig), "sha256": sha256_file(a.link_cig)},
-            "hosts_govit": len(govit), "hosts_govit_dead": sum(1 for h in govit if lg.dead_domain(h, alive)),
-            "hosts_govit_typo_variant_alive": sum(1 for h in govit if not alive.get(h)
-                                                  and not lg.dead_domain(h, alive)),
-            "hosts_by_defect": dict(Counter(defect.values())),
-            "cigs_by_defect": {k: len({r[1] for r in rows if r[7] == k}) for k in lg.LINK_DEFECTS},
-            "cfs_by_defect": {k: len({r[0] for r in rows if r[7] == k}) for k in lg.LINK_DEFECTS},
+        w.writerow(["host", "violation_type", "correct_host", "resolves", "cigs", "cfs"])
+        for h in sorted(per_host):
+            ph = per_host[h]
+            w.writerow([h, ph["defect"], ph["fix"], int(bool(alive.get(h))), len(ph["cigs"]), len(ph["cfs"])])
+    doc = [r for r in rows if r[4] == "documenti_di_gara_link"]
+    plain = sorted(h for h in govit if not alive.get(h) and not any(k[1] == h for k in typed))
+    summ = {"day": DAY, "method": "legacy-govit-0.2",
+            "link_cig": {"path": str(a.link_cig), "sha256": sha256_file(a.link_cig)},
+            "typos": {"path": str(lg.TYPOS.relative_to(ROOT)), "sha256": sha256_file(lg.TYPOS), "rows": len(typos)},
+            "hosts_govit": len(govit),
+            "hosts_by_type": dict(Counter(ph["defect"] for ph in per_host.values())),
+            "cigs_by_type": {k: len({r[1] for r in rows if r[7] == k}) for k in lg.LINK_DEFECTS},
+            "cigs_by_type_documents_link": {k: len({r[1] for r in doc if r[7] == k}) for k in lg.LINK_DEFECTS},
+            "cfs_by_type": {k: len({r[0] for r in rows if r[7] == k}) for k in lg.LINK_DEFECTS},
+            "govit_not_resolving_untyped": plain,
             "output": {"path": str(a.out.relative_to(ROOT)), "sha256": sha256_file(a.out), "rows": len(rows)}}
     a.out.with_suffix(".json").write_text(json.dumps(summ, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(summ, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in summ.items() if k != "link_cig"}, ensure_ascii=False, indent=1))
     return 0
 
 
-# --- bozze di segnalazione ---------------------------------------------------------------------------------
+# --- destinatari (riusabili per future comunicazioni) -------------------------------------------------------
 
 def read_defects(path: Path = PVL_OUT) -> list[dict]:
     if not path.exists():
@@ -227,8 +251,8 @@ def read_defects(path: Path = PVL_OUT) -> list[dict]:
 
 
 def target_of(cf: str, ipa: dict, links: dict) -> tuple[str, str]:
-    """(CF da segnalare, ruolo): l'ente stesso se è in IPA o autonomo; l'ente di appartenenza per un'articolazione
-    (decisione 1/12/2026)."""
+    """(CF dell'ente a cui si riferisce un CIG, ruolo): l'ente stesso se è in IPA o autonomo; l'ente di
+    appartenenza per un'articolazione (anche di un corpo o di una forza armata)."""
     if cf in ipa:
         return cf, "self"
     lk = links.get(cf)
@@ -239,120 +263,104 @@ def target_of(cf: str, ipa: dict, links: dict) -> tuple[str, str]:
     return cf, "self_not_in_ipa"
 
 
-ROLE_TEXT = {
-    "self": "",
-    "parent_of_office": ("I CIG sono stati acquisiti da uffici di codesta amministrazione con codice fiscale proprio "
-                         "({offices}); la segnalazione è indirizzata a codesta amministrazione, di cui gli uffici "
-                         "fanno parte secondo l'Indice dei domicili digitali (IPA, unità organizzative SFE)."),
-    "autonomous": ("L'ente ha sito e sezione «Amministrazione trasparente» propri ed è considerato ente autonomo, "
-                   "collegato a {parent}."),
-    "self_not_in_ipa": "L'ente non risulta iscritto nell'Indice dei domicili digitali (IPA).",
-}
-LEGAL = ("Ai sensi dell'art. 85, comma 4, del d.lgs. 31 marzo 2023, n. 36, dopo la pubblicazione nella Banca dati "
-         "nazionale dei contratti pubblici le stazioni appaltanti rendono accessibili i documenti di gara attraverso "
-         "il collegamento ipertestuale comunicato alla Banca dati, garantendone l'accesso e la disponibilità fino al "
-         "completamento della procedura e all'esecuzione del contratto; per i contratti sotto soglia l'art. 50, "
-         "commi 8 e 9, rinvia alle medesime modalità. L'art. 27, comma 3, richiede che la documentazione sia "
-         "costantemente accessibile attraverso il collegamento con la Banca dati, e la delibera ANAC n. 263/2023 "
-         "(art. 6.2) ribadisce la regola.")
-
-
-def draft_text(t: dict) -> str:
-    lines = [
-        "BOZZA — NON INVIATA",
-        "",
-        f"A: {t['pec'] or '[PEC non presente in IPA: da reperire]'}",
-        f"Oggetto: Pubblicità a valore legale — collegamenti ai documenti di gara non raggiungibili ({t['name']})",
-        "",
-        "Al Responsabile della prevenzione della corruzione e della trasparenza",
-        f"{t['name']} (C.F. {t['cf']})",
-        "",
-        "Nell'ambito di un monitoraggio indipendente della pubblicità a valore legale dei contratti pubblici "
-        "(Transparency Monitor), segnaliamo che per i CIG elencati sotto il collegamento ai documenti di gara "
-        "comunicato alla Banca dati nazionale dei contratti pubblici (BDNCP) punta a un indirizzo che il pubblico "
-        "non può raggiungere.",
-    ]
-    role = ROLE_TEXT[t["role"]].format(offices=", ".join(t["source_cfs"]), parent=t.get("parent_name") or "")
-    if role:
-        lines += ["", role]
-    if t.get("pec_note"):
-        lines += ["", t["pec_note"]]
-    lines += ["", "Collegamenti da correggere:"]
-    for h, info in sorted(t["hosts"].items()):
-        why = ("il dominio non esiste più (il nome non risolve nel DNS)" if info["defect"] == lg.LINK_LEGACY
-               else "è un host interno o di collaudo, non accessibile dall'esterno")
-        fix = (f" Il sito attuale risulta {info['successor']}: il collegamento va sostituito con l'indirizzo "
-               f"corrispondente su quel sito." if info.get("successor") else
-               " Il collegamento va sostituito con l'indirizzo pubblico dei documenti di gara.")
-        lines.append(f"- {h}: {why}.{fix} CIG interessati: {len(info['cigs'])}.")
-    lines += ["", "Riferimenti normativi:", LEGAL, "",
-              "Chiediamo di aggiornare i collegamenti nella BDNCP (tramite la piattaforma di approvvigionamento "
-              "digitale utilizzata) o di rendere di nuovo accessibili i documenti agli indirizzi comunicati.",
-              "", "Elenco dei CIG e degli avvisi (CIG; id avviso; data di pubblicazione; collegamento comunicato):"]
-    for r in sorted(t["rows"], key=lambda r: (r["published"], r["cig"])):
-        lines.append(f"- {r['cig']}; {r['notice_id']}; {(r['published'] or '')[:10]}; {r['link']}")
-    lines += ["", "Distinti saluti.", "", "[firma del progetto]", ""]
-    return "\n".join(lines)
+COMMUNICATIONS_SUSPENDED = ("comunicazioni sospese: decisione dopo i risultati aggregati (Fabio, 1/12/2026 sera). "
+                            "Il comando `drafts` è disattivato e non genera nulla.")
 
 
 def cmd_drafts(a) -> int:
-    ipa = read_ipa(a.ipa)
-    links = ipa_offices.load_map(OFFICE_MAP)
-    succ = {}
-    if SUCC_OUT.exists():
-        with open(SUCC_OUT, encoding="utf-8") as f:
-            succ = {(r["host"], r["cf"]): r["successor"] for r in csv.DictReader(f)}
-    l0 = {}
-    if LEVEL0.exists():
-        with open(LEVEL0, encoding="utf-8") as f:
-            l0 = {r["entity_id"]: r["entity_name"].strip() for r in csv.DictReader(f)}
-    targets: dict[str, dict] = {}
-    for r in read_defects(a.defects):
-        if r["field"] != "documenti_di_gara_link":
-            continue  # si segnala solo il collegamento ai documenti di gara (art. 85 c.4)
-        tcf, role = target_of(r["cf"], ipa, links)
-        e = ipa.get(tcf) or {}
-        lk = links.get(r["cf"])
-        pec, pec_note = e.get("pec", ""), ""
-        if not pec and lk and lk.autonomy == ipa_offices.AUTONOMY_AUTONOMOUS and ipa.get(lk.parent_cf, {}).get("pec"):
-            # ente autonomo fuori da IPA: si scrive alla PEC dell'ente collegato, e la bozza lo dice
-            pec = ipa[lk.parent_cf]["pec"]
-            pec_note = (f"La presente è inviata alla PEC di {lk.parent_name}, ente a cui l'ufficio è collegato, perché "
-                        f"l'ufficio non ha un domicilio digitale proprio nell'Indice IPA; si chiede di inoltrarla al "
-                        f"Responsabile competente.")
-        t = targets.setdefault(tcf, {"cf": tcf, "name": e.get("name") or l0.get(tcf) or tcf, "pec": pec,
-                                     "pec_note": pec_note, "role": role,
-                                     "parent_name": lk.parent_name if lk else "",
-                                     "source_cfs": set(), "hosts": {}, "rows": [], "cigs": set()})
-        t["source_cfs"].add(r["cf"])
-        h = t["hosts"].setdefault(r["host"], {"defect": r["defect"], "cigs": set(),
-                                              "successor": succ.get((r["host"], tcf), "")})
-        h["cigs"].add(r["cig"])
-        t["cigs"].add(r["cig"])
-        t["rows"].append(r)
-    DRAFTS.mkdir(parents=True, exist_ok=True)
-    for old in DRAFTS.glob("*.txt"):
-        old.unlink()
-    index = []
-    for tcf, t in sorted(targets.items()):
-        t["source_cfs"] = sorted(t["source_cfs"] - ({tcf} if t["role"] != "parent_of_office" else set()))
-        (DRAFTS / f"{tcf}.txt").write_text(draft_text(t), encoding="utf-8")
-        index.append({"cf": tcf, "entity_name": t["name"], "pec": t["pec"], "n_cig": len(t["cigs"]),
-                      "wrong_hosts": ";".join(sorted(t["hosts"])),
-                      "suggested_fix": ";".join(f"{h}->{i['successor']}" for h, i in sorted(t["hosts"].items())
-                                                if i["successor"]),
-                      "notified_as": t["role"], "source_cfs": ";".join(t["source_cfs"])})
-    with open(DRAFTS / "index.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, ["cf", "entity_name", "pec", "n_cig", "wrong_hosts", "suggested_fix", "notified_as",
-                               "source_cfs"], lineterminator="\n")
+    print(COMMUNICATIONS_SUSPENDED, file=sys.stderr)
+    return 2
+
+
+def mim_sites(path: Path = MIM) -> dict[str, list[str]]:
+    """{codice meccanografico: [host del sito]} dall'anagrafe MIM delle scuole statali (SITOWEBSCUOLA); per un
+    istituto valgono anche i siti dichiarati dalle sue sedi (CODICEISTITUTORIFERIMENTO), prima quello della sede
+    direttiva."""
+    out: dict[str, list[str]] = defaultdict(list)
+    if not path.exists():
+        return out
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    rows.sort(key=lambda r: r.get("INDICAZIONESEDEDIRETTIVO") != "SI")
+    for r in rows:
+        h = lg.host_of(r.get("SITOWEBSCUOLA") or "") if "." in (r.get("SITOWEBSCUOLA") or "") else ""
+        for code in (r["CODICESCUOLA"], r["CODICEISTITUTORIFERIMENTO"]):
+            if h and h not in out[code.upper()]:
+                out[code.upper()].append(h)
+    return out
+
+
+def anac_sa_hosts(link_cig: Path, cfs: set[str]) -> dict[str, list[str]]:
+    """{CF: [host di indirizzo_internet_sa]} dichiarati dall'ente stesso negli avvisi ANAC, i più usati prima."""
+    import duckdb
+    d = duckdb.connect()
+    d.execute("SET threads=2; SET memory_limit='3GB'")
+    d.execute("CREATE TEMP TABLE c(cf VARCHAR)")
+    d.executemany("INSERT INTO c VALUES (?)", [(c,) for c in cfs])
+    rows = d.execute(f"""SELECT cf_sa, {HOST_SQL.format(c='indirizzo_internet_sa')} h, count(*) n
+        FROM read_csv('{link_cig}', header=true, all_varchar=true) JOIN c ON c.cf = cf_sa
+        GROUP BY 1, 2 ORDER BY 1, 3 DESC, 2""").fetchall()
+    out: dict[str, list[str]] = defaultdict(list)
+    for cf, h, _ in rows:
+        if h and "." in h:
+            out[cf].append(h)
+    return out
+
+
+def cmd_ipa_successors(a) -> int:
+    """Sostituti dei siti «non trovati» da fonti ufficiali (decisione di Fabio, 1/12 sera): per le scuole il sito
+    dell'anagrafe MIM (SITOWEBSCUOLA per codice meccanografico), per gli altri l'`indirizzo_internet_sa` che l'ente
+    dichiara negli avvisi ANAC. Ogni sito si conferma sulla pagina con la stessa regola (CF, codice meccanografico,
+    denominazione), una pagina per host, ≥5 s tra richieste allo stesso host."""
+    with open(IPA_OUT, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    todo = [r for r in rows if r["status"] == lg.STATUS_NOT_FOUND]
+    mim = mim_sites()
+    sa = anac_sa_hosts(a.link_cig, {r["cf"] for r in todo})
+    cand = {}
+    for r in todo:
+        hs = [("mim_anagrafe", h) for h in mim.get(lg.school_code(r["ipa_code"]), [])]
+        hs += [("anac_indirizzo_internet_sa", h) for h in sa.get(r["cf"], [])]
+        seen, out = set(), []
+        for src, h in hs:
+            if h != r["declared_host"] and h.removeprefix("www.") not in seen:
+                seen.add(h.removeprefix("www."))
+                out.append((src, h))
+        cand[r["cf"]] = out[:4]
+    alive = lg.resolve_many({h for v in cand.values() for _, h in v})
+
+    def work(r):
+        for src, h in cand[r["cf"]]:
+            if not alive.get(h):
+                continue
+            url, text = fetch_home(h)
+            ev = lg.confirm(text, r["cf"], r["name"], r["ipa_code"]) if text else ""
+            if ev:
+                return r["cf"], {"successor": h, "evidence": ev, "checked_url": url, "successor_source": src}
+        return r["cf"], None
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        found = dict(ex.map(work, todo))
+    n = Counter()
+    for r in rows:
+        f = found.get(r["cf"]) if r["status"] == lg.STATUS_NOT_FOUND else None
+        if f:
+            r.update(f, status=lg.STATUS_REPLACED,
+                     note=lg.LABELS[lg.STATUS_REPLACED].format(successor=f["successor"]))
+            n[f["successor_source"]] += 1
+        r.setdefault("successor_source", "")
+    with open(IPA_OUT, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, IPA_COLUMNS, lineterminator="\n")
         w.writeheader()
-        w.writerows(index)
-    (DRAFTS / "README.txt").write_text(
-        "Bozze di segnalazione all'RPCT per collegamenti PVL a domini .gov.it scaduti o a host interni.\n"
-        "NON INVIATE. Generate da tools/legacy_govit.py drafts; contengono le PEC degli enti (pubbliche) ma restano\n"
-        "fuori dal repository pubblico (lavoro/ è in .gitignore). L'invio lo decide Fabio.\n", encoding="utf-8")
-    print(f"{len(index)} bozze in {DRAFTS}; per ruolo {dict(Counter(i['notified_as'] for i in index))}; "
-          f"senza PEC {sum(1 for i in index if not i['pec'])}; CIG {sum(i['n_cig'] for i in index)}")
+        w.writerows(rows)
+    summ = json.loads(IPA_OUT.with_suffix(".json").read_text(encoding="utf-8"))
+    summ["by_status"] = dict(Counter(r["status"] for r in rows))
+    summ["replaced_by_source"] = dict(Counter(r["successor_source"] for r in rows if r["status"] == lg.STATUS_REPLACED))
+    summ["replaced_by_evidence"] = dict(Counter(r["evidence"] for r in rows if r["status"] == lg.STATUS_REPLACED))
+    summ["official_sources"] = {"mim_anagrafe": {"path": str(MIM.relative_to(ROOT)), "sha256": sha256_file(MIM)},
+                                "anac_indirizzo_internet_sa": {"path": str(a.link_cig)}}
+    summ["output"] = {"path": str(IPA_OUT.relative_to(ROOT)), "sha256": sha256_file(IPA_OUT)}
+    IPA_OUT.with_suffix(".json").write_text(json.dumps(summ, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{sum(n.values())} sostituti trovati su {len(todo)} siti non trovati: {dict(n)}")
     return 0
 
 
@@ -371,7 +379,7 @@ def cmd_pvl_successors(a) -> int:
                         by_host[v] = r["successor"]
                     by_cf[r["cf"]] = r["successor"]
     pairs = sorted({(r["host"], target_of(r["cf"], ipa, links)[0]) for r in read_defects(a.defects)
-                    if r["defect"] == lg.LINK_LEGACY})
+                    if r["defect"] in (lg.LINK_LEGACY, lg.LINK_TYPO)})
     cands = {c for h, _ in pairs for x in lg.candidates(h, False) for c in (x, "www." + x)}
     alive = lg.resolve_many(cands)
     out = []
@@ -409,7 +417,7 @@ def cmd_at_entities(a) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=["ipa", "pvl", "pvl-successors", "drafts", "at-entities"])
+    ap.add_argument("cmd", choices=["ipa", "ipa-successors", "pvl", "pvl-successors", "drafts", "at-entities"])
     ap.add_argument("--ipa", type=Path, default=IPA_DUMP)
     ap.add_argument("--link-cig", type=Path, default=LINK_CIG)
     ap.add_argument("--defects", type=Path, default=PVL_OUT)
@@ -421,6 +429,8 @@ def main(argv=None) -> int:
     if a.cmd == "pvl":
         a.out = a.out or PVL_OUT
         return cmd_pvl(a)
+    if a.cmd == "ipa-successors":
+        return cmd_ipa_successors(a)
     if a.cmd == "pvl-successors":
         return cmd_pvl_successors(a)
     if a.cmd == "drafts":

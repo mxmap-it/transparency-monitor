@@ -330,7 +330,37 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-## Articolazioni di enti IPA, versione office-aggregation-0.2 (1/12/2026, decisioni di Fabio; 0.1 sotto)
+## Articolazioni di enti IPA, versione office-aggregation-0.3 (1/12/2026, decisioni di Fabio; 0.2 e 0.1 sotto)
+
+**0.3 — corpi, Forze armate e uffici con sito proprio** (decisione di Fabio del 1/12 sera).
+- **Corpi.** Un solo ente autonomo per corpo, e le unità si sommano al corpo, non al ministero.
+  - Guardia costiera: CF 80417530583, Comando generale del Corpo delle capitanerie di porto, collegato a `m_inf`,
+    98 unità.
+  - Vigili del fuoco: CF 80219290584, Dipartimento dei Vigili del fuoco, collegato a `m_it`, 29 unità.
+  - Nessuno dei due corpi è in IPA, quindi il CF è quello dell'ufficio di vertice in SFE.
+- **Forze armate.** Esercito (97175430582), Marina (97447760584) e Aeronautica (97981460583) sono enti autonomi
+  separati dal Ministero della Difesa.
+  - **CF.** È quello dell'Ufficio generale del Centro di responsabilità amministrativa di ciascuna forza in SFE.
+  - **Base.** Sito e sezione AT propri (`esercito.difesa.it`, `marina.difesa.it`, `aeronautica.difesa.it`) e un
+    centro di responsabilità amministrativa proprio.
+  - **Reparti.**
+    - Si classificano risalendo l'albero delle unità organizzative IPA (`Codice_uni_uo_padre`, solo codici e
+      denominazioni): «Stato Maggiore dell'Esercito» e «Ufficio Generale CRA - Aeronautica Militare».
+    - Gli altri per denominazione (Marina: «Marina», `MARI…`, «Nave», «Navale», «Arsenale»…).
+    - Esito: Esercito 228, Marina 96, Aeronautica 79.
+    - Restano al Ministero gli uffici interforze e centrali (Stato maggiore della Difesa, Segretariato generale,
+      giustizia militare, contingenti all'estero…). L'Agenzia Industrie Difesa resta autonoma.
+    - L'Arma dei Carabinieri resta `cc`.
+- **Uffici con sezione AT su un dominio proprio** (regola di Fabio: «proprio sito con sezione AT», anche senza
+  autonomia giuridica documentata).
+  - 28 CF: archivi di Stato, SABAP Venezia, direzioni regionali e segretariati MiC, uffici scolastici, Tribunale di
+    Cuneo, Motorizzazione di Verona, Protezione civile, Consiglio di presidenza della giustizia tributaria…
+  - Sono esclusi i casi con la sola prova di una coppia PVL dubbia, cioè una sezione su un dominio di un altro ente
+    (`anticorruzione.it`, `prefettura.interno.gov.it`…) o su piattaforme generiche (`trasparenza-pa.net`,
+    `trasparenzapa.it`). L'elenco degli esclusi è nella decisione.
+- **Tecnica.** Le unità di un ente autonomo sono righe `aggregate`/`office` con `parent_cf` = ente autonomo; queste
+  righe prevalgono su SFE. Nella scheda dell'ente IPA l'ente autonomo collegato mostra i CIG con le sue
+  articolazioni, senza sommarli.
 
 **0.2 — l'autonomia prevale su SFE e IPA** (seconda decisione di Fabio del 1/12). Un ufficio con autonomia
 propria, cioè con un sito istituzionale proprio e quindi una sezione AT propria, oppure che per legge dovrebbe
@@ -404,7 +434,7 @@ soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggreg
   delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
   nella decisione.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.3 (1/12/2026, proposta)
+## Estensione di IndicePA, versione indicepa-expand-extension-0.4 (1/12/2026, proposta)
 
 Risponde alla richiesta di Fabio (1/12): quali enti fuori IndicePA dovrebbero starci, e perché; oppure perché no.
 Codice: `tools/indicepa_expand/export_extension.py` (run `indicepa-expand-extension-2026-11`), pagina pubblica
@@ -423,7 +453,8 @@ validazione giuridica (R2.5).
      `office_match`; livello `measured` da SFE, `candidate` da un'eccezione rivista a mano. Prevale su ogni altro
      motivo, anche su «cessato». Dalla 0.3 un ente autonomo collegato (`autonomy = autonomous`) non è
      un'articolazione: segue le regole 1-7 come ogni altro ente; le colonne `autonomy` e `autonomy_basis` dicono
-     l'ente collegato e la base dell'autonomia;
+     l'ente collegato e la base dell'autonomia. Dalla 0.4 un'unità di un ente autonomo (corpo, forza armata) esce
+     con `office_of_autonomous_entity`, con l'ente autonomo nelle colonne `parent_*`;
   1. già in IPA alla riconciliazione → non incluso `already_in_ipa`;
   2. AUSA «CESSATO» o stato MEF cessato → non incluso `ceased`;
   3. `obligation_class=controllo_pubblico` (MEF 2023, non quotata) → incluso `public_control_mef`, livello della
@@ -445,7 +476,33 @@ validazione giuridica (R2.5).
 - **Riproducibilità:** nessuna data di esecuzione nei file; `generated` è l'ultima osservazione del DB; il
   manifest riporta sha256 dei file e dei due database di ingresso e il comando.
 
-## Domini .gov.it scaduti e host interni, versione legacy-govit-0.1 (1/12/2026, decisione di Fabio)
+## Domini .gov.it scaduti, link scritti male e host interni, versione legacy-govit-0.2 (1/12/2026, decisioni di Fabio)
+
+**0.2 — un link PVL scritto male È una violazione** (decisione di Fabio del 1/12 sera), con un tipo esplicito, mai
+un semplice «irraggiungibile». Il tipo si decide per (ente, host), in quest'ordine
+(`legacy_govit.classify_link_host`):
+
+| tipo | regola |
+|---|---|
+| `invalid_link_internal_host` | sotto il dominio registrato c'è un'etichetta `int`, `*-val` o `redazione-*` |
+| `invalid_link_host_typo` | l'host non risolve nel DNS e (a) differisce **solo per `www.`** da un host vivo dello stesso ente, cioè un host usato in altri link PVL dall'ente o da un ufficio aggregato allo stesso ente, o dichiarato in IPA; oppure (b) è nell'elenco esplicito `visibilita_pa/registry/link_host_typos.csv`, 25 varianti riviste a mano con l'host corretto vivo |
+| `invalid_link_legacy_govit` | host `.gov.it` che non risolve né con né senza `www.` e non è un refuso |
+
+- **«Non serve».** Vuol dire solo «non risolve nel DNS»: ai refusi non si fanno richieste HTTP.
+- **Ambito della regola (a).** Vale per gli host `.gov.it`.
+- **Effetto.** Il tipo prevale sullo stato del livello 1 per il link ai documenti di gara del CIG. Ogni tipo ha una
+  riga sua nella pagina delle violazioni ed entra nei totali (`link_internal_host`, `link_host_typo`,
+  `link_legacy_govit` nel blocco `pvl` di `run.json`, `violation_type` nelle classi).
+- **Livello e codice.** Livello `measured`, perché il dato è deterministico. Il codice stabile `violation_type` sta
+  anche in `lavoro/pvl-govit/link-defects-*.csv`, riusabile per segnalazioni ed esposti.
+- **Sostituti dei siti IPA non trovati, da fonti ufficiali** (`tools/legacy_govit.py ipa-successors`):
+  - per le scuole, `SITOWEBSCUOLA` dell'anagrafe MIM delle scuole statali (`lavoro/mim/`, per codice
+    meccanografico);
+  - per gli altri enti, l'`indirizzo_internet_sa` dichiarato dall'ente negli avvisi ANAC.
+  - La conferma sulla pagina segue la stessa regola, e la mappa AT si fa sui siti confermati.
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati. Il comando `drafts` è disattivato.
+
+**0.1:**
 
 Il dominio `.gov.it` è riservato alle amministrazioni centrali: scuole e molti enti locali sono passati ad altri
 domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il vecchio indirizzo. Decisione:
@@ -466,22 +523,21 @@ domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il v
 - **Lato PVL** (`invalid_link_legacy_govit`, `invalid_link_internal_host`).
   - **Dominio scaduto:** il link ai documenti di gara (o l'indirizzo internet della stazione appaltante) punta a un
     host `.gov.it` che, con o senza `www.`, non risolve. Un refuso su un dominio vivo (es. `guardiacostiera.gov.it`
-    senza `www`) non è un dominio scaduto e resta un link irraggiungibile come gli altri.
+    senza `www`) non è un dominio scaduto: dalla 0.2 è un refuso (`invalid_link_host_typo`).
   - **Host interno o di collaudo:** sotto il dominio registrato c'è un'etichetta `int`, un'etichetta che finisce in
     `-val` o che comincia con `redazione-`.
-  - **Che cosa sono.** Sono difetti del link: nel Monitor si contano a parte (`link_legacy_govit`,
-    `link_internal_host`, solo per il link ai documenti di gara) senza creare una nuova categoria di violazione. La
-    violazione resta quella misurata dal livello 1, cioè link irraggiungibile.
+  - **Che cosa sono.** Nella 0.1 erano difetti del link contati a parte; dalla 0.2 sono violazioni con tipo
+    proprio (vedi sopra).
   - **Mappa AT.** Un host interno non è mai una sezione AT (`products/at/rules.py`, regola `internal_host`).
-- **Bozze di segnalazione** (solo link PVL sbagliati, mai inviate senza Fabio):
-  - una per ente, all'RPCT, alla PEC istituzionale dell'ente in IPA;
-  - per un'articolazione si scrive all'ente di appartenenza, per un ente autonomo all'ente stesso;
-  - stanno in `lavoro/notifiche-pvl-govit-2026-12/`, fuori dal repository pubblico.
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati (Fabio, 1/12/2026 sera).
 
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
-| legacy-govit-0.1 | 2026-12-01 | siti IPA .gov.it scaduti (`ipa_site_legacy_govit`, sito sostitutivo confermato sulla pagina o «sito non trovato», mai violazione); link PVL a .gov.it scaduti o host interni come difetti del link contati a parte; host interni mai sezioni AT; bozze di segnalazione non inviate (decisione di Fabio) |
+| legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
+| office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |
+| indicepa-expand-extension-0.4 | 2026-12-01 | motivo `office_of_autonomous_entity` per le unità di corpi e Forze armate (decisione di Fabio) |
+| legacy-govit-0.1 | 2026-12-01 | siti IPA .gov.it scaduti (`ipa_site_legacy_govit`, sito sostitutivo confermato sulla pagina o «sito non trovato», mai violazione); link PVL a .gov.it scaduti o host interni come difetti del link contati a parte; host interni mai sezioni AT (decisione di Fabio) |
 | 1.0.0 | 2026-11-03 | prima versione (pilota 2 × 200 enti, censimento completo) |
 | 1.1.0-beta | 2026-11-04 | verifica estesa: identità, due origini, conferma in due giri, log grezzi, caratterizzazione, terza via PVL |
 | 1.2.0 | 2026-11-04 | correzioni dalla diagnosi della beta (DIAGNOSI-BETA.md): ritmo per IP nel giro, conferma per esito a ≥ 60 min, niente ripiego sull'host L.190, TLS mai WAF, tls_finale dopo redirect, firme Seeweb, UA nuovi, errori completi |
@@ -703,9 +759,9 @@ misura tutto.
 - **Confidenza e stato giuridico.** Il livello di confidenza descrive il dato misurato: C1-bis e C1 sono letture
   misurate dello snapshot del mirror ANAC, ma i loro stati giuridici restano proposti fino alla validazione R2.5.
 - **Perimetro.** Il Monitor conta le stazioni appaltanti del perimetro IPA; la pagina pubblica delle esenzioni conta
-  tutto il mirror ANAC. La differenza (47.570 CIG C1-bis + C1 a novembre; 98.482 prima dell'aggregazione delle
-  articolazioni del 1/12, 40.658 con la 0.1 che aggregava anche gli enti autonomi) è di stazioni appaltanti fuori
-  da IPA. Le articolazioni di enti IPA (sezione
+  tutto il mirror ANAC. La differenza (68.882 CIG C1-bis + C1 a novembre con office-aggregation-0.3; 98.482 prima
+  dell'aggregazione delle articolazioni del 1/12) è di stazioni appaltanti fuori da IPA, compresi gli enti autonomi
+  (Forze armate, corpi, musei autonomi…). Le articolazioni di enti IPA (sezione
   «Articolazioni di enti IPA») sono contate nel loro ente.
 
 ## Registro delle revisioni (pvl)

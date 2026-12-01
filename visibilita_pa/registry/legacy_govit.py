@@ -13,6 +13,18 @@ centrali. Lo stesso vale per i link pubblicati nella PVL, dove compaiono anche h
   collaudo (`invalid_link_internal_host`) è un difetto del link, non una sezione AT e non una nuova categoria di
   violazione.
 
+**Violazioni tipizzate (legacy-govit-0.2, decisione di Fabio del 1/12/2026 sera).** Un link PVL scritto male È una
+violazione, con un tipo esplicito e mai un semplice «irraggiungibile». Tre tipi, in quest'ordine:
+1. `invalid_link_internal_host`: host interno o di collaudo (sotto il dominio registrato un'etichetta `int`, `*-val`
+   o `redazione-*`);
+2. `invalid_link_host_typo`: l'host non risolve nel DNS e (a) differisce solo per `www.` da un host vivo dello
+   stesso ente (host che l'ente stesso, o un ufficio dello stesso ente aggregato, usa in altri link PVL o dichiara
+   in IPA), oppure (b) è nell'elenco esplicito di varianti sbagliate `link_host_typos.csv`, rivisto a mano, con
+   l'host corretto vivo;
+3. `invalid_link_legacy_govit`: host `.gov.it` che non risolve, né con né senza `www.`, e non è un refuso.
+«Non risolve» è l'unico criterio di «non serve»: non si fanno richieste HTTP ai refusi. Il dato è deterministico:
+livello `measured`.
+
 Solo codici, host e denominazioni di enti: nessun dato personale.
 """
 from __future__ import annotations
@@ -21,12 +33,16 @@ import re
 import socket
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import urlsplit
+import csv
 
 DEFECT_IPA = "ipa_site_legacy_govit"
 LINK_LEGACY = "invalid_link_legacy_govit"
 LINK_INTERNAL = "invalid_link_internal_host"
-LINK_DEFECTS = (LINK_LEGACY, LINK_INTERNAL)
+LINK_TYPO = "invalid_link_host_typo"
+LINK_DEFECTS = (LINK_INTERNAL, LINK_TYPO, LINK_LEGACY)
+TYPOS = Path(__file__).with_name("link_host_typos.csv")
 STATUS_REPLACED = "replaced"          # sito scaduto, sostituto confermato sulla pagina
 STATUS_NOT_FOUND = "not_found"        # sito scaduto, nessun sostituto confermato
 STATUS_RESOLVES = "resolves"          # il .gov.it risolve: nessun difetto
@@ -39,7 +55,39 @@ LABELS = {
     STATUS_NOT_FOUND: "sito dichiarato in IPA scaduto, sito non trovato",
     LINK_LEGACY: "link a un dominio .gov.it che non esiste più",
     LINK_INTERNAL: "link a un host interno o di collaudo, non raggiungibile dal pubblico",
+    LINK_TYPO: "link con l'indirizzo scritto male (host inesistente, variante di un host vivo)",
 }
+
+
+def read_typos(path: Path = TYPOS) -> dict[str, str]:
+    """{host sbagliato: host corretto} dall'elenco esplicito rivisto a mano."""
+    if not path or not Path(path).exists():
+        return {}
+    with open(path, encoding="utf-8", newline="") as f:
+        return {r["typo_host"].strip().lower(): r["correct_host"].strip().lower() for r in csv.DictReader(f)}
+
+
+def classify_link_host(host: str, alive: dict[str, bool], entity_hosts: set[str],
+                       typos: dict[str, str]) -> tuple[str, str]:
+    """(tipo di violazione, host corretto) per l'host di un link PVL; ("", "") se l'host non ha difetti.
+
+    alive: risoluzione DNS degli host .gov.it e delle varianti www (resolve_many); entity_hosts: host usati o
+    dichiarati dallo stesso ente (aggregato)."""
+    h = (host or "").lower()
+    if not h:
+        return "", ""
+    if internal_host(h):
+        return LINK_INTERNAL, ""
+    if h in typos and alive.get(typos[h], True):
+        return LINK_TYPO, typos[h]
+    if not is_govit(h) or alive.get(h, True):
+        return "", ""
+    for v in variants(h)[1:]:
+        if alive.get(v) and v in entity_hosts:
+            return LINK_TYPO, v
+    if dead_domain(h, alive):
+        return LINK_LEGACY, ""
+    return "", ""
 
 
 def host_of(url: str) -> str:

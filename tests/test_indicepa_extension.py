@@ -84,6 +84,8 @@ def work():
         w.writerow(["80007120399", "15 Stormo", "m_d", "80234710582", "Ministero della Difesa", "ipa_sfe", "SFE X"])
         w.writerow(["80019570722", "QUESTURA DI BARI", "XZR4RNHR", "80202230589", "Polizia di Stato", "override",
                     "Questura", "office", "", ""])
+        # unità di un ente autonomo (0.4): esce con office_of_autonomous_entity
+        w.writerow(["00000000006", "Circolo", "", "00000000011", "Parco", "override", "unità", "office", "Parco", ""])
         # ente autonomo collegato (0.3): resta classificato come ogni altro ente
         w.writerow(["00000000011", "Parco", "r_x", "80000000000", "Regione X", "override", "at_map: https://p.example/at",
                     "autonomous", "", "sito e sezione AT propri"])
@@ -122,8 +124,7 @@ def test_classificazione(work):
     assert r["00000000003"]["ipa_basis"] == "da verificare"
     assert (r["00000000004"]["included"], r["00000000004"]["reason"]) == ("false", "listed_company")
     assert r["00000000005"]["reason"] == "minority_stake"
-    assert (r["00000000006"]["reason"], r["00000000006"]["confidence"]) == ("no_public_control_evidence",
-                                                                            "unknown")
+    assert r["00000000006"]["reason"] == "office_of_autonomous_entity"
     assert r["00000000007"]["reason"] == "undetermined_category"
     assert r["00000000008"]["reason"] == "ceased"
     assert r["00000000009"]["reason"] == "already_in_ipa"
@@ -142,8 +143,10 @@ def test_classificazione(work):
     assert s["natural_persons_excluded"] == 2 and s["entities_in_db"] == len(ENTITIES)
     assert s["included"] == 4 and s["not_included"] == 8
     assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
-    assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Polizia di Stato": 1}
-    assert m["method_version"] == "indicepa-expand-extension-0.3"
+    assert s["not_included_by_reason"]["office_of_autonomous_entity"] == 1
+    assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Parco": 1, "Polizia di Stato": 1}
+    assert m["method_version"] == "indicepa-expand-extension-0.4"
+    assert (r["00000000006"]["reason"], r["00000000006"]["parent_name"]) == ("office_of_autonomous_entity", "Parco")
     p = r["00000000011"]
     assert (p["included"], p["reason"], p["autonomy"], p["parent_name"], p["autonomy_basis"]) == \
         ("true", "public_administration_category", "autonomous", "Regione X", "sito e sezione AT propri")

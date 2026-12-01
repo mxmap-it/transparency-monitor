@@ -14,9 +14,7 @@ Fabio ha approvato la pulizia dei vecchi domini `.gov.it` degli enti non central
 - **Lato PVL.** Un link a un host `.gov.it` morto o a un host interno o di collaudo (`.int.`, `-val`,
   `redazione-`) è un difetto del link (`invalid_link_legacy_govit`, `invalid_link_internal_host`). Non è una sezione
   AT e non è una nuova categoria di violazione.
-- **Segnalazioni.** Solo per gli enti con link PVL sbagliati si preparano **bozze**: una per ente, all'RPCT,
-  alla PEC istituzionale dell'ente in IPA. **Non si invia niente.** Per gli uffici aggregati si scrive all'ente di
-  appartenenza, oppure all'ente autonomo secondo `decisions/office-aggregation-2026-12-01.md`.
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati.
 
 ## Come si applica
 
@@ -24,5 +22,39 @@ Fabio ha approvato la pulizia dei vecchi domini `.gov.it` degli enti non central
 - **Elenchi** (in `lavoro/`, fuori dal repository pubblico):
   - `lavoro/ipa/legacy-govit-2026-12-01.csv`;
   - `lavoro/pvl-govit/link-defects-2026-12-01.csv` e `link-hosts-2026-12-01.csv`;
-  - bozze in `lavoro/notifiche-pvl-govit-2026-12/`, con `index.csv`.
 - **Numeri del 1/12.** Sono nei file `.json` accanto agli elenchi e in STATE.md.
+
+## Seconda decisione (Fabio, 1/12/2026 sera, legacy-govit-0.2)
+
+- **Un link PVL scritto male È una violazione**, con un tipo esplicito e mai un semplice «irraggiungibile»:
+  - `invalid_link_internal_host`: host interno o di collaudo;
+  - `invalid_link_host_typo`: refuso, cioè l'host non risolve e differisce solo per `www.` da un host vivo dello
+    stesso ente, oppure è nell'elenco esplicito `visibilita_pa/registry/link_host_typos.csv`, rivisto a mano;
+  - `invalid_link_legacy_govit`: `.gov.it` scaduto.
+
+  Ogni tipo compare nelle statistiche, nella pagina delle violazioni, nelle schede degli enti, in `run.json` e
+  negli export (`violation_type`), con livello `measured`. Regola precisa: METODO, `legacy-govit-0.2`.
+- **Sostituti dei 118 siti IPA «non trovati»** da fonti ufficiali: per le scuole l'anagrafe MIM (`SITOWEBSCUOLA`),
+  per gli altri enti l'`indirizzo_internet_sa` dei loro avvisi ANAC. Ogni sito si conferma sulla pagina.
+- **Comunicazioni sospese:** decisione dopo i risultati aggregati. Le bozze PEC sono state cancellate e il comando
+  `drafts` è disattivato.
+
+### Esito (1/12)
+
+**Link PVL al documento di gara, tutti i CF:**
+
+| tipo | CIG |
+|---|---:|
+| host interno | 261 |
+| refuso | 380 |
+| `.gov.it` scaduto | 226 |
+
+Nel perimetro del Monitor sono 7, 214 e 105 CIG. Quattro host che non risolvono restano link irraggiungibili non
+tipizzati, perché la variante `www.` non è un host dell'ente: `www.inps.gov.it`, `www.lombardia.cultura.gov.it`,
+`www.digifema.mit.gov.it`, `www.sabapimsv.cultura.gov.it`.
+
+**Sostituti:** 13 su 118, tutti scuole dall'anagrafe MIM. Restano 105 «sito non trovato»:
+
+- 61 scuole assenti dall'anagrafe o senza sito lì;
+- 18 scuole con un sito MIM non confermato sulla pagina;
+- 26 altri enti senza un `indirizzo_internet_sa` diverso dal dominio scaduto.

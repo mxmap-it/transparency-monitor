@@ -90,6 +90,24 @@ def test_build_rules(inputs):
     assert rep["override_parent_mismatch"] == ["80000000001"]
 
 
+def test_units_roll_up_into_autonomous_corps(inputs):
+    _, sfe, ipa, _ = inputs
+    ovr = [  # corpo autonomo collegato all'Arma; un'unità SFE dell'Arma passa al corpo, non all'Arma
+        {"office_cf": "90000000001", "office_name": "Corpo X", "action": "separate", "autonomy": "autonomous",
+         "group": "Corpo X", "parent_ipa_code": "cc", "parent_cf": "80236190585", "parent_name": "Arma",
+         "reason": "r", "basis": "sito e AT propri", "source": "at_map: u"},
+        {"office_cf": "80233350588", "office_name": "Legione", "action": "aggregate", "autonomy": "office",
+         "group": "Corpo X", "parent_ipa_code": "", "parent_cf": "90000000001", "parent_name": "Corpo X",
+         "reason": "unità del corpo", "basis": "", "source": ""}]
+    links, rep = io.build(io.read_sfe(sfe)[0], ovr, io.read_ipa_entities(ipa))
+    u = links["80233350588"]
+    assert (u.autonomy, u.parent_ipa_code, u.parent_cf, u.parent_name) == ("office", "", "90000000001", "Corpo X")
+    assert rep["autonomous_members"] == ["80233350588"]
+    assert io.members_of(links) == {"90000000001": ["80233350588"]}
+    assert io.parents_in(links, {"80236190585"}) == {}               # non si somma all'Arma
+    assert [lk.office_cf for lk in io.autonomous_by_parent(links, {"80236190585"})["80236190585"]] == ["90000000001"]
+
+
 def test_overrides_need_reason_and_parent(tmp_path):
     def bad(row, msg):
         p = _csv(tmp_path / "o.csv", io.OVERRIDE_COLUMNS, [row])
@@ -149,6 +167,8 @@ def test_shipped_overrides_are_valid():
     for r in rows:
         assert re.fullmatch(r"\d{11}", r["office_cf"]), r
         if r["action"] == "aggregate" or r["autonomy"] == "autonomous":
-            assert re.fullmatch(r"\d{11}", r["parent_cf"]) and r["parent_ipa_code"], r
+            assert re.fullmatch(r"\d{11}", r["parent_cf"]), r
+        if r["autonomy"] == "autonomous":
+            assert r["parent_ipa_code"], r
         if r["autonomy"] == "autonomous":
             assert r["basis"] and r["source"], r

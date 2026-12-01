@@ -233,3 +233,64 @@ personalità giuridica propria. L'AID è autonoma.
 **Da rivedere (Fabio).** Bisogna decidere se Esercito, Marina e Aeronautica, che hanno sito e AT propri, debbano
 diventare enti autonomi secondo la regola sopra. Oggi la sezione sul dominio dell'ente conta come sezione
 dell'ente.
+
+## Terza decisione (Fabio, 1/12/2026 sera, office-aggregation-0.3)
+
+1. **Un ente autonomo per corpo.** Le unità si sommano al corpo, e il corpo è separato dal ministero.
+
+   | corpo | CF | ente collegato | unità |
+   |---|---|---|---:|
+   | Corpo delle capitanerie di porto - Guardia costiera (Comando generale) | 80417530583 | `m_inf` | 98 |
+   | Corpo nazionale dei vigili del fuoco (Dipartimento dei Vigili del fuoco) | 80219290584 | `m_it` | 29 |
+
+   **Base:** sito e sezione AT del corpo, `guardiacostiera.gov.it` e `trasparenza.vigilfuoco.it`. Nessuno dei due è
+   in IPA, quindi il CF è quello dell'ufficio di vertice in SFE.
+2. **Esercito, Marina e Aeronautica sono enti autonomi**, separati dal Ministero della Difesa, ciascuno con il suo
+   sito e la sua sezione AT.
+   - **CF.** È quello dell'Ufficio generale CRA di ciascuna forza in SFE: Esercito 97175430582, Marina 97447760584,
+     Aeronautica 97981460583.
+   - **Classificazione dei reparti.**
+     - Esercito: 226 dall'albero IPA delle unità organizzative («Stato Maggiore dell'Esercito»), 2 per
+       denominazione; 228 in tutto.
+     - Aeronautica: 74 dall'albero («Ufficio Generale CRA - Aeronautica Militare»), 5 per denominazione; 79 in
+       tutto.
+     - Marina: 96, per denominazione, perché nell'albero i suoi reparti sono nodi di primo livello.
+   - **Ministero della Difesa.** Restano 75 uffici: interforze e centrali, cioè Segredifesa, Stato maggiore della
+     Difesa, giustizia militare, contingenti e rappresentanze all'estero, Circolo ufficiali, Centro alti studi,
+     COVI, COFS, Comando cyber. L'AID resta autonoma; l'Arma dei Carabinieri resta `cc`.
+   - **Incerti, rimasti al Ministero:**
+     - 80011100874, 41° Stormo e Aviazione antisommergibile: componente aerea della Marina, ma «Stormo» è
+       dell'Aeronautica;
+     - DEPOMUNI Santo Stefano e del Poggio, depositi munizioni probabilmente della Marina;
+     - Stazione VLF NATO Tavolara;
+     - Reggimento di manovra interforze;
+     - Scuola telecomunicazioni delle Forze armate.
+3. **Uffici con sezione AT su dominio proprio senza autonomia giuridica documentata: autonomi.** Base: «proprio
+   sito con sezione AT». Sono 28 CF:
+   - Rappresentanza del Governo per la Sardegna, Dipartimento della Protezione civile, Politiche giovanili;
+   - archivi di Stato di Cagliari, Trieste e Bologna, SABAP Venezia;
+   - Direzione regionale musei Emilia-Romagna, segretariati di Campania e Basilicata, Biblioteca nazionale di
+     Potenza, ICBSA;
+   - Tribunale di Cuneo, Consiglio di presidenza della giustizia tributaria, Motorizzazione di Verona;
+   - 13 uffici scolastici: Brindisi, Piemonte (3 CF sullo stesso sito), Nuoro, Veneto, FVG, Taranto,
+     Emilia-Romagna, Liguria, Abruzzo, Potenza, Calabria.
+
+   **Esclusi:** la prova è solo una coppia PVL verso il dominio di un altro ente o una piattaforma generica.
+   - **Dominio di un altro ente:**
+     - Fondo assistenza PS e uffici di Polizia, Carabinieri e GdF verso `prefettura.interno.gov.it`;
+     - reparti della Difesa e del DAP verso `anticorruzione.it` o `interno.gov.it`;
+     - SABAP verso `trasparenza.lavoro.gov.it`; DR musei Lazio verso `trasparenza.mit.gov.it`;
+     - prefetture verso `sigeg`, `www1.prefettura.it`, `regione.vda.it`, `sicopat2`;
+     - Direzione agenzie MEF verso `finanze.gov.it`; ispettorati MIMIT verso `trasparenza.mise.gov.it` (AT del
+       ministero stesso);
+     - Ufficio del Soprintendente speciale sisma verso `sisma2016.gov.it` (sito del commissario).
+   - **Piattaforma generica:**
+     - Autocentro PS Firenze e Tribunale di Lanciano su `trasparenzapa.it`;
+     - Istituzione XIX Vestina su `tinnvision.cloud`;
+     - scuole annesse ai convitti e uffici scolastici su `trasparenza-pa.net` (Palermo, Ragusa, Caltanissetta).
+4. **AT delle Forze armate.** Le sezioni misurate il 1/12 si attaccano alle forze:
+   - Marina e Aeronautica sono in regola;
+   - Esercito è `tls_invalid` il 1/12, quindi non è una sezione viva e lo stato è «non misurato» (regola dei 3
+     giorni).
+
+   Il Ministero della Difesa resta con la sezione AT di `www.difesa.it`, in regola.

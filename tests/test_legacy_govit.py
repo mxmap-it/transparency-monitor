@@ -45,42 +45,40 @@ def test_internal_host_is_not_an_at_section():
     assert rules.resource_rule("https://www.guardiacostiera.gov.it/portale/amministrazione-trasparente") is None
 
 
-def _defects(path, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(tool.DEFECT_COLUMNS)
-        w.writerows(rows)
+def test_targets_and_drafts_disabled(capsys):
+    ipa = {"80234710582": {"ipa_code": "m_d", "name": "Ministero della Difesa", "category": "C1", "site": "", "pec": ""}}
+    links = {"80007120399": ipa_offices.OfficeLink("80007120399", "15 Stormo", "", "97981460583",
+                                                   "Aeronautica Militare", "override", "reparto"),
+             "97981460583": ipa_offices.OfficeLink("97981460583", "Aeronautica Militare", "m_d", "80234710582",
+                                                   "Ministero della Difesa", "override", "x", "autonomous",
+                                                   "Aeronautica Militare", "sito e AT propri")}
+    assert tool.target_of("80007120399", ipa, links) == ("97981460583", "parent_of_office")
+    assert tool.target_of("97981460583", ipa, links) == ("97981460583", "autonomous")
+    assert tool.head_of("80007120399", links) == "97981460583" and tool.head_of("97981460583", links) == "97981460583"
+    # comunicazioni sospese (Fabio, 1/12 sera): il comando non genera nulla
+    assert tool.main(["drafts"]) == 2
+    assert "comunicazioni sospese" in capsys.readouterr().err
 
 
-def test_drafts_target_and_text(tmp_path, monkeypatch):
-    ipa = {"80234710582": {"ipa_code": "m_d", "name": "Ministero della Difesa", "category": "C1", "site": "",
-                           "pec": "udc@postacert.difesa.it"}}
-    links = {"80007120399": ipa_offices.OfficeLink("80007120399", "15 Stormo", "m_d", "80234710582",
-                                                   "Ministero della Difesa", "ipa_sfe", "SFE X"),
-             "80417530583": ipa_offices.OfficeLink("80417530583", "Comando generale", "m_inf", "97532760580",
-                                                   "Ministero delle infrastrutture", "override", "at_map: x",
-                                                   "autonomous", "Guardia costiera", "sito proprio")}
-    assert tool.target_of("80007120399", ipa, links) == ("80234710582", "parent_of_office")
-    assert tool.target_of("80417530583", ipa, links) == ("80417530583", "autonomous")
-    assert tool.target_of("80234710582", ipa, links) == ("80234710582", "self")
-    d = tmp_path / "defects.csv"
-    _defects(d, [["80007120399", "Z1", "AV1", "2025-03-01", "documenti_di_gara_link", "https://old.gov.it/g/1",
-                  "old.gov.it", lg.LINK_LEGACY],
-                 ["80007120399", "Z2", "AV2", "2025-03-02", "indirizzo_internet_sa", "https://old.gov.it",
-                  "old.gov.it", lg.LINK_LEGACY]])
-    monkeypatch.setattr(tool, "DRAFTS", tmp_path / "drafts")
-    monkeypatch.setattr(tool, "IPA_OUT", tmp_path / "none.csv")
-    monkeypatch.setattr(tool, "read_ipa", lambda p: ipa)
-    monkeypatch.setattr(tool.ipa_offices, "load_map", lambda p: links)
-    assert tool.main(["drafts", "--defects", str(d)]) == 0
-    idx = list(csv.DictReader(open(tmp_path / "drafts" / "index.csv", encoding="utf-8")))
-    assert [(r["cf"], r["n_cig"], r["notified_as"], r["source_cfs"]) for r in idx] == \
-        [("80234710582", "1", "parent_of_office", "80007120399")]           # solo il link ai documenti di gara
-    t = (tmp_path / "drafts" / "80234710582.txt").read_text(encoding="utf-8")
-    assert t.startswith("BOZZA — NON INVIATA") and "udc@postacert.difesa.it" in t
-    assert "Al Responsabile della prevenzione della corruzione e della trasparenza" in t
-    assert "art. 85, comma 4" in t and "Z1; AV1; 2025-03-01; https://old.gov.it/g/1" in t
-    assert "80007120399" in t and "Z2" not in t
+def test_classify_link_host_types():
+    alive = {"www.guardiacostiera.gov.it": True, "guardiacostiera.gov.it": False, "trasparenza.mit.gov.it": True,
+             "www.inps.gov.it": False, "inps.gov.it": True, "www.icfoo.gov.it": False, "icfoo.gov.it": False}
+    typos = {"traparenza.mit.gov.it": "trasparenza.mit.gov.it"}
+    fam = {"www.guardiacostiera.gov.it"}
+    assert lg.classify_link_host("redazione-sito.int.guardiacostiera.gov.it", alive, fam, typos) == \
+        (lg.LINK_INTERNAL, "")
+    assert lg.classify_link_host("guardiacostiera.gov.it", alive, fam, typos) == \
+        (lg.LINK_TYPO, "www.guardiacostiera.gov.it")                     # solo www di differenza, host dell'ente
+    assert lg.classify_link_host("traparenza.mit.gov.it", alive, set(), typos) == \
+        (lg.LINK_TYPO, "trasparenza.mit.gov.it")                         # elenco esplicito
+    assert lg.classify_link_host("www.inps.gov.it", alive, set(), typos) == ("", "")   # variante viva ma non dell'ente
+    assert lg.classify_link_host("www.icfoo.gov.it", alive, set(), typos) == (lg.LINK_LEGACY, "")
+    assert lg.classify_link_host("www.guardiacostiera.gov.it", alive, fam, typos) == ("", "")
+
+
+def test_shipped_typo_list():
+    typos = lg.read_typos()
+    assert len(typos) >= 20 and all(v and v != k for k, v in typos.items())
 
 
 def test_identifiers_in_english():

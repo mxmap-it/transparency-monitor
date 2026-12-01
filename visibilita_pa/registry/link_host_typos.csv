@@ -1,0 +1,26 @@
+typo_host,correct_host,reason
+wwww.mef.gov.it,www.mef.gov.it,quattro w
+ww.interno.gov.it,www.interno.gov.it,due w
+ww.gdf.gov.it,www.gdf.gov.it,due w
+www-mimit.gov.it,www.mimit.gov.it,trattino al posto del punto
+trasparenza,cultura.gov.it,trasparenza.cultura.gov.it,virgola al posto del punto
+prefettura,interno.gov.it,prefettura.interno.gov.it,virgola al posto del punto
+traspare.za.cultura.gov.it,trasparenza.cultura.gov.it,punto al posto di una lettera
+trsparenza.cultura.gov.it,trasparenza.cultura.gov.it,lettera mancante
+trasparenz.cultura.gov.it,trasparenza.cultura.gov.it,lettera mancante
+trasparenza.cuktura.gov.it,trasparenza.cultura.gov.it,lettera sbagliata
+traparenza.mit.gov.it,trasparenza.mit.gov.it,lettera mancante
+trasparente.mit.gov.it,trasparenza.mit.gov.it,desinenza sbagliata
+prefettura.intrno.gov.it,prefettura.interno.gov.it,lettera mancante
+prefetture.interno.gov.it,prefettura.interno.gov.it,plurale al posto del singolare
+www.intero.gov.it,www.interno.gov.it,lettera mancante
+www.minit.gov.it,www.mimit.gov.it,lettera sbagliata
+www.guardiacosiera.gov.it,www.guardiacostiera.gov.it,lettera mancante
+www.guerdiacostiera.gov.it,www.guardiacostiera.gov.it,lettera sbagliata
+gurdiacostiera.gov.it,www.guardiacostiera.gov.it,lettera mancante e www mancante
+www.villae.vultura.gov.it,villae.cultura.gov.it,lettera sbagliata nel dominio
+soprintenzabrescia.cultura.gov.it,soprintendenzabrescia.cultura.gov.it,lettere mancanti
+sorpintendenzaravenna.cultura.gov.it,soprintendenzaravenna.cultura.gov.it,lettere invertite
+sabap-imsv.cultura.gov.it,sabapimsv.cultura.gov.it,trattino in più
+www.archiviodistatodigenova.cultura.gov.it,archiviodistatogenova.cultura.gov.it,parola in più
+openbdap.mef.gov.it,openbdap.rgs.mef.gov.it,etichetta rgs mancante

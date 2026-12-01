@@ -7,7 +7,8 @@ qui diventa un record per sezione in `lavoro/at-map/additions-2026-12.jsonl`, co
 tools/make_real_data.py aggiunge la risorsa alla mappa dell'ente e il record ai cambiamenti.
 
 Gli entity_id dei run di misura possono avere un suffisso («80234710582-esercito»): la sezione si attacca al CF
-prima del trattino. Entrano solo sezioni AT vive (`ok_reachable`) che contano secondo products/at/rules.py; le
+prima del trattino, salvo `--attach ID=CF` (es. le Forze armate, enti autonomi dal 1/12 sera:
+`--attach 80234710582-marina=97447760584`). Entrano solo sezioni AT vive (`ok_reachable`) che contano secondo products/at/rules.py; le
 altre si contano nel resoconto (`not_live`), non diventano risorse.
 
     .venv/bin/python tools/at/additions.py --run difesa-2026-12 --run difesa-forces-2026-12 \\
@@ -34,12 +35,13 @@ AT_DIR = ROOT / "lavoro" / "at-map"
 CAUSE = "sezione misurata in un run separato (non presente nella mappa di novembre)"
 
 
-def records(run_db: Path, label: str) -> tuple[list[dict], list[dict]]:
+def records(run_db: Path, label: str, attach: dict | None = None) -> tuple[list[dict], list[dict]]:
     """(record da aggiungere, sezioni non vive) dal DB di un run di `map.py build`."""
+    attach = attach or {}
     con = sqlite3.connect(f"file:{run_db}?mode=ro", uri=True)
     out, not_live = [], []
     for eid, ts, data in con.execute("SELECT entity_id, ts, data FROM maps ORDER BY entity_id"):
-        cf = eid.split("-")[0]
+        cf = attach.get(eid) or eid.split("-")[0]
         for r in json.loads(data).get("resources", []):
             if r.get("kind") != "at_section" or rules.resource_rule(r.get("url", "")) is not None:
                 continue
@@ -82,11 +84,13 @@ def main(argv=None) -> int:
     ap.add_argument("--run", action="append", required=True, help="run di map.py build (lavoro/at-map/<run>.sqlite)")
     ap.add_argument("--label", required=True)
     ap.add_argument("--out", type=Path, default=AT_DIR / "additions-2026-12.jsonl")
+    ap.add_argument("--attach", action="append", default=[], help="ID_di_misura=CF a cui attaccare le sezioni")
     a = ap.parse_args(argv)
+    attach = dict(x.split("=", 1) for x in a.attach)
     recs, not_live = [], []
     for run in a.run:
         db = Path(run) if run.endswith(".sqlite") else AT_DIR / f"{run}.sqlite"
-        r, n = records(db, a.label)
+        r, n = records(db, a.label, attach)
         recs += r
         not_live += n
     n = write(a.out, recs, a.label)
