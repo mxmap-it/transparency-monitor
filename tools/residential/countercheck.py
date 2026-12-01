@@ -156,7 +156,7 @@ def wait_tunnel(origin, max_wait: int = TUNNEL_WAIT) -> bool:
     return False
 
 
-def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dict:
+def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str, retried: bool = False) -> dict:
     url, host = it["url"], it["host"]
     with pacer(host):
         first = clients.attempt("bot", url, origin=origin)
@@ -175,16 +175,22 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str) -> dic
         return dict(home_error=err[:200], home_accepted=0, home_kind="invalid_url", home_status=None,
                     accepted_by="", active_block="", ladder=json.dumps(s["clients"]), server_now_accepted=None,
                     server_now_kind=None, verdict="invalid_url", exit_ip=exit_ip, ts=now(), method_version=METHOD)
-    # an error of the SOCKS proxy itself is a tunnel failure, never a verdict on the site (25-26/11: 5.767 rows)
+    # an error of the SOCKS proxy is a tunnel failure only while the tunnel probes fail too: with the tunnel up,
+    # "connection to proxy closed" means the home end could not open the connection (DNS or TCP failure at home;
+    # e.g. a domain that no longer exists). 25-26/11: second tunnel on 1080; 1/12: endless loop on 3 dead hosts.
     proxy_fail = any("proxy" in (a.get("errore") or "").lower() for a in attempts)
-    if not ok and (proxy_fail or not tunnel_ok(origin)):
+    if proxy_fail:
+        _probe.update(ts=0.0, ok=False)  # fresh probe, not the cached one
+    if not ok and ((proxy_fail and not retried) or not tunnel_ok(origin)):
         _probe.update(ts=0.0, ok=False)
+        if proxy_fail and tunnel_ok(origin):  # tunnel fine: redo the URL once, then keep the verdict
+            return check_one(it, origin, pacer, pw_box, exit_ip, retried=True)
         # a failure seen while the tunnel is down says nothing about the site: wait, then redo the URL
         print(f"{now()} tunnel non risponde durante {url}: attendo fino a {TUNNEL_WAIT // 60} min", flush=True)
         if not wait_tunnel(origin):
             raise TunnelLost(url)
         print(f"{now()} tunnel di nuovo su: riprovo {url}", flush=True)
-        return check_one(it, origin, pacer, pw_box, exit_ip)
+        return check_one(it, origin, pacer, pw_box, exit_ip, retried)
     srv_ok, srv_kind = None, None
     if ok:  # same moment, from the server: separates an origin block from a site fixed since
         with pacer(host):
@@ -315,8 +321,9 @@ def cmd_requeue_suspect(a) -> int:
                   "AND home_error IS NULL").rowcount
     # 30/11: SOCKS proxy errors (a second tunnel was fighting for port 1080) and every KO of the window in which
     # the KO share jumped to 86-100% (25/11 19:30 - 26/11 01:00 UTC)
-    n += c.execute("DELETE FROM results WHERE verdict='blocked_everywhere' AND (lower(home_error) LIKE '%proxy%' "
-                   "OR ts BETWEEN '2026-11-25T19:30' AND '2026-11-26T01:00')").rowcount
+    # (only rows before the 1/12 fix: since then a proxy error is recorded only with the tunnel probes passing)
+    n += c.execute("DELETE FROM results WHERE verdict='blocked_everywhere' AND ((lower(home_error) LIKE '%proxy%' "
+                   "AND ts < '2026-12-01T07') OR ts BETWEEN '2026-11-25T19:30' AND '2026-11-26T01:00')").rowcount
     m = c.execute("UPDATE results SET verdict='invalid_url', home_kind='invalid_url' "
                   "WHERE verdict='blocked_everywhere' AND home_error LIKE 'URL rejected%'").rowcount
     c.commit()
