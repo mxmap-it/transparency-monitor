@@ -49,6 +49,8 @@ DASHBOARDS = [
     ("exemptions.html", "Esenzioni PVL",
      "Analisi E1-E15 sui CIG: esenti, non decidibili, non conformità candidate"),
     ("exemptions-2.html", "Esenzioni PVL (v2)", "Seconda versione della dashboard esenzioni"),
+    ("foia/index.html", "Accesso civico (sperimentale)",
+     "Pilota su ~200 enti: ufficio per l'accesso civico (obbligo) e registro degli accessi (soft law); solo interna"),
 ]
 
 
@@ -286,6 +288,11 @@ def main() -> int:
         for name in ("tunnel.ps1", "install-tunnel.ps1"):
             (old / name).unlink(missing_ok=True)
     build_public()
+    try:  # pilota accesso civico: solo nell'hub con password, mai in /public; un errore non ferma l'hub
+        from visibilita_pa.dashboards import foia
+        foia.build()
+    except Exception as exc:  # noqa: BLE001
+        print(f"accesso civico (sperimentale) non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
     print(f"hub scritto in {OUT}")
     return 0
 
