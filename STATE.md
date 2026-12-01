@@ -29,7 +29,8 @@
 - **Per W2-6/W2-7:** `versions.monitor_method_version()` dà pvl-0.1.2, ma i dati del Monitor vengono dal run pvl-0.1
   (`lavoro/pvl-level0/summary.json`). Nel `method_version` di `run.json` la parte PVL L0 va presa dal summary della
   fonte, come fa già `sources`.
-- **Per W1-14 o W2-6:** in `core/versions.py` la voce `unregistered:exemptions-0.1` di `KNOWN` è risolta e va tolta.
+- **`core/versions.py`:** la voce `unregistered:exemptions-0.1` di `KNOWN` l'ha già tolta W1-14 (a91d2f9), che ha
+  aggiunto anche `run_method_version()` per il `method_version` dei run.
 
 **Invarianza, coerenza e versioni, invariance-0.2 (W1-14 corretto dopo la verifica, 2/12 notte):** METODO
 «Invarianza, coerenza e registro delle versioni».
