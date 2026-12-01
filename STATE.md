@@ -10,6 +10,33 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Accesso civico, pipeline foia-pipeline-0.1 (W1-9, 1/12 notte):** METODO «Accesso civico: pipeline»,
+commit 05046e8 e 4a2b123.
+- **Codice.** `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, schemi `schemas/civic_access/1.0` e
+  `schemas/civic_access_aco/1.0`, `scripts/foia_run.sh`. Test: `tests/test_foia_{crawl,routing,export}.py` (53).
+- **Replay del pilota** (`crawl replay --run foia-pilot-2026-12 --flow pilot --rules-ref 815a162`). Esiti identici
+  200 su 200; registro identico 192 su 200, perché 8 file non erano archiviati. Uscita in
+  `lavoro/foia/runs/foia-pilot-2026-12-replay-pilot/`. L'anteprima con foia-0.2 è in `…-replay-pipeline/`:
+  233 passi su 629 non archiviati (sotto-pagine e pagine nuove), quindi non è una misura.
+- **Export** con `--validate`: 0 errori sul pilota e sui due replay (`lavoro/foia/runs/<run>/export/`). Pagine
+  condivise: 8.
+- **Pilota rifatto `foia-pilot-2026-12b` AVVIATO in attesa** il 1/12 alle 22:28Z, come mxmap.it (PID dello script
+  2927286). Parte da solo quando il `discovery run` avviato prima del Pacer condiviso (PID 2678147) è finito o
+  riavviato, al massimo dopo 48 ore. Poi: lista nera dal server, universo, misura (200 enti, circa 15-25 minuti),
+  export `--validate`.
+  - Log: `lavoro/foia/runs/foia-pilot-2026-12b/run.log`.
+  - Stop: `kill $(cat lavoro/foia/runs/foia-pilot-2026-12b/script.pid)`, poi il Python
+    `crawl run --run-id foia-pilot-2026-12b`, se è partito.
+  - Ripresa a mano, come mxmap.it:
+    `cd ~/visibilita-pa && setsid nohup scripts/foia_run.sh foia-pilot-2026-12b lavoro/foia/pilot-sample-2026-12.json 8 >/dev/null 2>&1 </dev/null &`
+    Gli enti finiti non si rifanno; quelli in errore si riprovano fino a 3 volte. Nessun watchdog in cron: va in D8.
+  - Stato: `.venv/bin/python -m visibilita_pa.products.foia.crawl status --run foia-pilot-2026-12b`.
+- **Da fare.**
+  - W1-10: gold set e richiamo con intervallo; poi `--calibration` dell'export e `violation_validated`.
+  - Fabio (D12): differenze dello schema dalla spec 0.1, da riportare in analisi-spesa-ict e accessociviconline.
+  - Canale di ritorno da ACO (FOIA-20): serve un formato concordato con accessociviconline.
+  - Giro completo: D8.
+
 **Schede di decisione D1-D15 e normativa (W1-16, 1/12 notte):** `decisions/pending-2026-12/` (README con l'elenco
 e la riga di risposta rapida), commit e78f7ae.
 - **Schede.** 15 schede con domanda chiusa, opzioni, proposta e numeri di `run.json` (run `2026-11-review`, generato
