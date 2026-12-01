@@ -54,8 +54,10 @@ METHOD_VERSION = "indicepa-expand-extension-0.4"
 RUN_ID = "indicepa-expand-extension-2026-11"
 COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
-DEFAULT_DB = ROOT / "lavoro" / "indicepa-expand" / "expand.sqlite"
-DEFAULT_AT_DB = ROOT / "lavoro" / "at-map" / "cross-pvl-2026-11.sqlite"
+# ingressi congelati (copie di sola lettura del 1/12/2026): la mappa AT viva cambia con la rimisura
+INPUTS = ROOT / "lavoro" / "release" / "2026-11" / "inputs"
+DEFAULT_DB = INPUTS / "expand-2026-12-01.sqlite"
+DEFAULT_AT_DB = INPUTS / "cross-pvl-2026-11.snapshot-2026-12-01.sqlite"
 DEFAULT_OFFICE_MAP = ROOT / "lavoro" / "ipa" / "office-map-2026-12-01.csv"
 DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-11" / "runs" / RUN_ID
 
@@ -129,6 +131,109 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
 
 SITE_CHECK_SOURCES = ("confirm_crawl_residential2", "confirm_crawl_residential", "confirm_crawl")
 CONF_RANK = {"confirmed": 0, "measured": 1, "candidate": 2}
+
+# --- fonti e provenienza (richiesta di Fabio del 1/12: ogni campo con la sua fonte, tutto riproducibile) ----------
+# path: copia locale (sha256 calcolato all'export, se il file c'è); used_for: come entra nell'export
+SOURCES = [
+    {"id": "anac_l190", "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca", "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "used_for": "universo (CF delle stazioni appaltanti), denominazione, categoria, regione, host del file L.190"},
+    {"id": "ipa_enti", "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti", "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "used_for": "riconciliazione (assenti da IPA, già in IPA), enti di appartenenza delle articolazioni"},
+    {"id": "ipa_sfe", "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01", "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "used_for": "articolazioni di enti IPA (mappa degli uffici)"},
+    {"id": "ipa_ou", "name": "IndicePA, dataset «Unità organizzative» (solo codici e padre, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative", "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/ou-2026-12-01/ou-ministries.json",
+     "used_for": "assegnazione dei reparti alle Forze armate (eccezioni riviste a mano)"},
+    {"id": "ausa", "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti", "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "used_for": "codice AUSA, natura giuridica, stato (attivo/cessato), indirizzo (comune, provincia)"},
+    {"id": "mef_2023", "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file "
+            "non annotato al download)", "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "used_for": "classe di obbligo (controllo pubblico, minoranza, quotata), quota pubblica, tipo di controllo, "
+                 "stato giuridico"},
+    {"id": "site_crawl", "name": "Crawl dei siti dal server e controprova da casa (indicepa-expand, ≥5 s per host)",
+     "url": "", "downloaded": "2026-11-11/2026-11-26", "path": "",
+     "used_for": "conferma del sito, seconda validazione del controllo pubblico (registrati in expand.sqlite)"},
+    {"id": "expand_db", "name": "indicepa-expand, database dei fatti (copia congelata del 1/12/2026)",
+     "url": "", "downloaded": "2026-12-01", "path": "lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite",
+     "used_for": "ingresso diretto dell'export: tutti i fatti sopra, con fonte e livello per fatto"},
+    {"id": "at_map", "name": "Mappa AT dai link PVL, run cross-pvl-2026-11 (copia congelata del 1/12/2026)",
+     "url": "", "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite",
+     "used_for": "sezione «Amministrazione trasparente» trovata dai link PVL"},
+    {"id": "dpcm_57_2024", "name": "DPCM 15 marzo 2024, n. 57, art. 24 (istituti MiC dotati di autonomia speciale)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57",
+     "downloaded": "2026-12-01 (letto)", "path": "",
+     "used_for": "enti autonomi del Ministero della cultura (base nelle eccezioni)"},
+    {"id": "office_overrides", "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "", "path": "visibilita_pa/registry/office_overrides.csv",
+     "used_for": "articolazioni non in SFE, enti autonomi (con base e fonte per riga), reparti di corpi e forze"},
+    {"id": "office_map", "name": "Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, "
+                                 "office_overrides)", "url": "", "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/office-map-2026-12-01.csv",
+     "used_for": "motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy"},
+    {"id": "mim_anagrafe", "name": "MIM, anagrafe delle scuole statali a.s. 2025/26",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv",
+     "downloaded": "2026-12-01", "path": "lavoro/mim/SCUANAGRAFESTAT20252620250901.csv",
+     "used_for": "non usato da questo export (sostituti dei siti .gov.it scaduti nel Monitor)"},
+    {"id": "legacy_govit", "name": "Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py)",
+     "url": "", "downloaded": "2026-12-01", "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
+     "used_for": "non usato da questo export (Monitor)"},
+]
+# colonna -> (fonti, come si ricava)
+COLUMN_PROVENANCE = {
+    "cf": (["anac_l190"], "codice fiscale della stazione appaltante"),
+    "name": (["anac_l190", "ausa"], "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"),
+    "category_source": (["anac_l190", "ausa"], "categoria giuridica del registro ANAC; se vuota, natura AUSA"),
+    "region": (["anac_l190"], "regione del registro ANAC"),
+    "municipality": (["ausa"], "comune dall'indirizzo AUSA"),
+    "province": (["ausa"], "provincia dall'indirizzo AUSA"),
+    "included": (["expand_db", "office_map"], "esito del criterio (METODO, «Estensione di IndicePA»)"),
+    "reason": (["ipa_enti", "ausa", "mef_2023", "anac_l190", "office_map"], "primo motivo del criterio che vale"),
+    "other_reasons": (["mef_2023", "anac_l190"], "altri motivi di inclusione"),
+    "confidence": (["mef_2023", "site_crawl", "office_map"], "livello della prova del motivo principale"),
+    "transparency_basis": ([], "riferimento normativo del motivo (tabella nel codice, fonte OBLIGATION-CLASS)"),
+    "ipa_basis": ([], "base dell'iscrizione in IPA per il motivo («da verificare» se non documentata)"),
+    "legal_status": (["mef_2023", "ausa"], "stato MEF, altrimenti stato AUSA"),
+    "in_liquidation": (["mef_2023"], "stato MEF in liquidazione o procedura concorsuale"),
+    "mef_public_share": (["mef_2023"], "quota pubblica diretta"),
+    "mef_control_type": (["mef_2023"], "tipo di controllo dichiarato dalle PA socie"),
+    "control_check": (["site_crawl"], "seconda validazione del controllo pubblico sul sito"),
+    "website": (["anac_l190", "site_crawl"], "sito al livello più alto disponibile"),
+    "website_confidence": (["site_crawl"], "livello del sito"),
+    "website_check": (["site_crawl"], "esito del crawl di conferma"),
+    "at_section_url": (["at_map", "anac_l190"], "sezione AT dalla mappa dei link PVL, altrimenti candidata della beta"),
+    "at_section_source": (["at_map"], "at_map o beta_probe"),
+    "at_section_confidence": (["at_map"], "measured per la mappa, livello del fatto per la beta"),
+    "ausa_code": (["ausa"], "codice AUSA"),
+    "parent_ipa_code": (["office_map", "ipa_sfe", "office_overrides"], "ente IPA di appartenenza o collegato"),
+    "parent_cf": (["office_map", "ipa_sfe", "office_overrides"], "CF dell'ente di appartenenza o collegato"),
+    "parent_name": (["office_map", "ipa_enti", "office_overrides"], "denominazione dell'ente di appartenenza"),
+    "office_match": (["office_map"], "ipa_sfe o override"),
+    "autonomy": (["office_map", "office_overrides"], "office o autonomous"),
+    "autonomy_basis": (["office_overrides", "dpcm_57_2024"], "base dell'autonomia (norma o sezione AT propria)"),
+}
+
+
+def sources_with_sha(data_root: Path = ROOT) -> list[dict]:
+    """Fonti con sha256 della copia locale: i file in `lavoro/` (fuori da git) si cercano sotto `data_root`, quelli
+    del repository sotto ROOT."""
+    out = []
+    for s in SOURCES:
+        p = ((data_root if s["path"].startswith("lavoro/") else ROOT) / s["path"]) if s["path"] else None
+        out.append({**s, "sha256": sha256_file(p) if p and p.exists() else ""})
+    return out
 ADDR_RE = re.compile(r",\s*(\d{5}),\s*(.+?)\s*\(([^()]*)\)\s*$")
 
 COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province", "included", "reason",
@@ -391,6 +496,15 @@ def readme(m: dict) -> str:
               "collegato all'ente IPA delle colonne `parent_*`: classificato come ogni altro ente); "
               "`autonomy_basis`: base dell'autonomia (norma o sezione AT propria)",
               "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
+              "## Fonti", "",
+              "| fonte | URL | scaricata o letta | copia locale | sha256 | uso |", "|---|---|---|---|---|---|"]
+    lines += [f"| {s['name']} | {s['url'] or '—'} | {s['downloaded'] or '—'} | `{s['path']}` | "
+              f"`{s['sha256'] or '—'}` | {s['used_for']} |".replace("| `` |", "| — |") for s in m["sources"]]
+    lines += ["", "La riga «Eccezioni riviste a mano» è nel repository del codice al commit indicato sopra.", "",
+              "## Provenienza delle colonne", "", "| colonna | fonti | come si ricava |", "|---|---|---|"]
+    lines += [f"| `{c}` | {', '.join(f'`{x}`' for x in src) or '—'} | {how} |"
+              for c, (src, how) in COLUMN_PROVENANCE.items()]
+    lines += ["",
               "## Versioni del metodo", "",
               "- `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo "
               "(Guardia costiera, Vigili del fuoco) ed Esercito, Marina e Aeronautica autonomi dal Ministero della "
@@ -409,16 +523,26 @@ def readme(m: dict) -> str:
               "Gli altri criteri non cambiano.",
               "- `indicepa-expand-extension-0.1` (1/12/2026): prima versione.", "",
               "## Come rigenerare", "",
-              "Nel repo del codice (`" + CODE_REPO + "`), al commit indicato sopra, con i due database di "
-              "ingresso elencati in `manifest.json` (`generation.inputs`, con sha256):", "",
-              "```", m["generation"]["command"], "```", "",
-              "Con gli stessi ingressi gli sha256 dei file sono identici (nessuna data di esecuzione nei dati).",
-              ""]
+              "Da un checkout pulito del repo del codice (`" + CODE_REPO + "`) al commit indicato sopra, con le "
+              "copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):", "",
+              "```",
+              "git checkout " + m["code"]["commit"],
+              ".venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv "
+              "--ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv "
+              "--level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv",
+              ".venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA "
+              "--db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite "
+              "--at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite "
+              "--office-map OUT/office-map-2026-12-01.csv --out OUT/run",
+              "sha256sum OUT/run/*", "```", "",
+              "Gli sha256 attesi sono quelli della tabella «File» e di `manifest.json`: i file non contengono la data "
+              "di esecuzione né percorsi locali, quindi coincidono byte per byte. La prova è registrata in "
+              "`data/indicepa-expand.md` («Come riprodurre»).", ""]
     return "\n".join(lines)
 
 
 def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT,
-           office_map: Path | None = DEFAULT_OFFICE_MAP) -> dict:
+           office_map: Path | None = DEFAULT_OFFICE_MAP, data_root: Path = ROOT) -> dict:
     rows, meta = build_rows(db, at_db, office_map)
     out.mkdir(parents=True, exist_ok=True)
     red = Redactor()
@@ -439,16 +563,10 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
     for name, e in files.items():
         p = out / name
         e.update(sha256=sha256_file(p), bytes=p.stat().st_size)
-    inputs = [{"path": str(Path(db).resolve().relative_to(ROOT)) if Path(db).resolve().is_relative_to(ROOT)
-               else Path(db).name, "sha256": sha256_file(Path(db))}]
-    if at_db and Path(at_db).exists():
-        inputs.append({"path": str(Path(at_db).resolve().relative_to(ROOT))
-                       if Path(at_db).resolve().is_relative_to(ROOT) else Path(at_db).name,
-                       "sha256": sha256_file(Path(at_db))})
-    if office_map and Path(office_map).exists():
-        inputs.append({"path": str(Path(office_map).resolve().relative_to(ROOT))
-                       if Path(office_map).resolve().is_relative_to(ROOT) else Path(office_map).name,
-                       "sha256": sha256_file(Path(office_map))})
+    # ruolo e nome del file, non il percorso: il manifest non dipende da dove si trova il checkout
+    inputs = [{"role": role, "file": Path(f).name, "sha256": sha256_file(Path(f))}
+              for role, f in (("expand_db", db), ("at_map", at_db), ("office_map", office_map))
+              if f and Path(f).exists()]
     m = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": RUN_ID, "generated": meta["generated"],
          "method_version": METHOD_VERSION,
          "code": {"repo": CODE_REPO, "commit": git("rev-parse", "--short", "HEAD") or "unknown",
@@ -457,6 +575,8 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
          "generation": {"command": COMMAND, "inputs": inputs,
                         "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"},
          "summary": s,
+         "sources": sources_with_sha(data_root),
+         "column_provenance": {c: {"sources": src, "derivation": how} for c, (src, how) in COLUMN_PROVENANCE.items()},
          "personal_data": {"natural_persons_excluded": s["natural_persons_excluded"],
                            "redactions": red.take(),
                            "policy": "solo organizzazioni; nessuna PEC, email o nome di persona; codici fiscali "
@@ -475,9 +595,10 @@ def main(argv=None) -> int:
     ap.add_argument("--at-db", default=str(DEFAULT_AT_DB))
     ap.add_argument("--office-map", default=str(DEFAULT_OFFICE_MAP))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--data-root", default=str(ROOT), help="cartella che contiene lavoro/ (per lo sha256 delle fonti)")
     a = ap.parse_args(argv)
     m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out),
-               Path(a.office_map) if a.office_map else None)
+               Path(a.office_map) if a.office_map else None, Path(a.data_root))
     s = m["summary"]
     print(f"{RUN_ID}: {s['organisations']} organizzazioni, incluse {s['included']} {s['included_by_reason']}, "
           f"non incluse {s['not_included']} {s['not_included_by_reason']}")

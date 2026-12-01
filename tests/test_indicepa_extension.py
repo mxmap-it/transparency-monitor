@@ -176,6 +176,16 @@ def test_export_riproducibile(work):
     assert a["generation"]["command"] == ext.COMMAND
     assert [i["sha256"] for i in a["generation"]["inputs"]] == [ext.sha256_file(db), ext.sha256_file(at),
                                                                 ext.sha256_file(d / "offices.csv")]
+    assert [(i["role"], i["file"]) for i in a["generation"]["inputs"]] == \
+        [("expand_db", "expand.sqlite"), ("at_map", "at.sqlite"), ("office_map", "offices.csv")]
+    # fonti e provenienza di ogni colonna (richiesta di Fabio del 1/12)
+    assert {s["id"] for s in a["sources"]} >= {"anac_l190", "ipa_enti", "ipa_sfe", "ausa", "mef_2023",
+                                               "mim_anagrafe", "dpcm_57_2024", "office_overrides", "office_map",
+                                               "legacy_govit"}
+    assert set(a["column_provenance"]) == set(ext.COLUMNS)
+    assert all(set(v["sources"]) <= {s["id"] for s in ext.SOURCES} for v in a["column_provenance"].values())
+    readme = (d / "a" / "README.md").read_text(encoding="utf-8")
+    assert "## Fonti" in readme and "## Provenienza delle colonne" in readme and "--data-root" in readme
     assert a["generated"] == TS                                     # dai dati, non dall'ora dell'esecuzione
 
 
@@ -193,6 +203,7 @@ def test_pagina_pubblica(work):
         assert (out / "data" / name).exists()
         assert m["files"][name]["sha256"] in t                      # sha256 mostrato sulla pagina
     assert ext.COMMAND in t and "github.com/mxmap-it/transparency-monitor" in t
+    assert 'id="fonti"' in t and "#come-riprodurre" in t and "Dipartimento del Tesoro" in t
     assert "Vista interna" not in t
     assert "Controllo pubblico (censimento MEF 2023)" in t and "confermato" in t
     assert "Articolazione di un ente già in IPA" in t and "fatture elettroniche" in t

@@ -341,8 +341,15 @@ def render_page(m: dict, body: dict) -> str:
         f"{' · ' + n_it(m['files'][f]['rows']) + ' righe' if f in m['files'] and 'rows' in m['files'][f] else ''}</div>"
         f"<div class='sha'>{'sha256 ' + m['files'][f]['sha256'] if f in m['files'] else 'sha256 dei file nel manifest'}"
         f"</div></div>" for f, t in DOWNLOADS)
-    inputs = "".join(f"<li><code>{esc(i['path'])}</code> <span class='sha'>sha256 {esc(i['sha256'])}</span></li>"
-                     for i in m["generation"]["inputs"])
+    inputs = "".join(f"<li><code>{esc(i.get('file') or i.get('path', ''))}</code> ({esc(i.get('role', ''))}) "
+                     f"<span class='sha'>sha256 {esc(i['sha256'])}</span></li>" for i in m["generation"]["inputs"])
+    sources = "".join(
+        f"<tr><td data-l='fonte'><b>{esc(s['name'])}</b>"
+        f"{'<br><a href=' + chr(39) + esc(s['url']) + chr(39) + '>' + esc(s['url']) + '</a>' if s.get('url', '').startswith('http') else ''}</td>"
+        f"<td data-l='data'>{esc(s.get('downloaded') or '—')}</td>"
+        f"<td data-l='uso' class='small'>{esc(s.get('used_for', ''))}"
+        f"{'<div class=sha>sha256 ' + esc(s['sha256']) + '</div>' if s.get('sha256') else ''}</td></tr>"
+        for s in m.get("sources", []))
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Enti fuori IndicePA</title>
@@ -501,6 +508,12 @@ fiscale.</p>
 <p>I file contengono esattamente l'elenco di questa pagina. Sono generati da uno script con versione del metodo e
 <code>run_id</code> fissi: con gli stessi ingressi gli sha256 non cambiano.</p>
 <div class="dl">{dl}</div>
+<h3 id="fonti">Fonti</h3>
+<p class="small muted">Ogni colonna dei file ha la sua fonte: tabella «Provenienza delle colonne» nel
+<a href="{GITHUB_RUN}">README del run</a> e chiave <code>column_provenance</code> di <code>manifest.json</code>.</p>
+<table class="plain stack"><tr><th>fonte</th><th>scaricata o letta</th><th>uso e sha256 della copia</th></tr>{sources}</table>
+<p>Istruzioni di riproduzione, con i comandi esatti e la prova byte per byte:
+<a href="{GITHUB_DOC}#come-riprodurre">{GITHUB_DOC.replace('https://', '')}#come-riprodurre</a>.</p>
 <h3>Comando di generazione</h3>
 <pre>{esc(m['generation']['command'])}</pre>
 <p class="small">Codice: repository del progetto <code>{esc(m['code']['repo'])}</code>, commit
