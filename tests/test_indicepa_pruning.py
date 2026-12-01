@@ -1,0 +1,313 @@
+"""indicepa-expand, metodo 0.5: regole di sfoltimento (tools/indicepa_expand/pruning/) su ingressi sintetici, e
+coerenza delle tabelle del registro (office_rules.csv, entity_status.csv). Le cartelle di prova stanno sotto
+lavoro/ (regola del server: niente /tmp)."""
+import csv
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import uuid
+import zipfile
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
+from pruning import ceased, defence, interior, justice_other, non_pa, rules, run, schools, sources  # noqa: E402
+from pruning.common import Ctx, Decision, scrub  # noqa: E402
+from visibilita_pa.registry import ipa_offices  # noqa: E402
+
+REG = ROOT / "visibilita_pa" / "registry"
+
+
+def row(cf, name, reason="public_administration_category", included="true", **kw):
+    r = {"cf": cf, "name": name, "reason": reason, "included": included, "autonomy": "", "parent_ipa_code": "",
+         "parent_cf": "", "category_source": "AMMINISTRAZIONI PUBBLICHE", "legal_status": "", "province": "",
+         "at_section_url": "", "at_section_source": "", "region": ""}
+    r.update(kw)
+    return r
+
+
+def ipa(code, cf, name, cat="C1", **kw):
+    r = {"Codice_IPA": code, "Codice_fiscale_ente": cf, "Denominazione_ente": name, "Codice_Categoria": cat,
+         "Codice_MIUR": "", "Codice_comune_ISTAT": "", "Codice_catastale_comune": "", "Sito_istituzionale": "",
+         **{f"Mail{i}": "" for i in range(1, 6)}}
+    r.update(kw)
+    return r
+
+
+@pytest.fixture
+def tmp():
+    d = ROOT / "lavoro" / "pytest-pruning" / uuid.uuid4().hex[:8]
+    d.mkdir(parents=True)
+    yield d
+    shutil.rmtree(d, ignore_errors=True)
+    try:
+        d.parent.rmdir()
+    except OSError:
+        pass
+
+
+def fake_ctx(tmp, runrows, l190=None, ausa=None, ipa_rows=None, **extra):
+    ctx = Ctx(tmp, tmp)
+    ipa_rows = ipa_rows or []
+    ctx.__dict__.update(
+        run={r["cf"]: r for r in runrows}, l190=l190 or {}, ausa_all=ausa or {}, ipa_1111=ipa_rows, ipa_1201=ipa_rows,
+        ipa_cf_1111={}, ipa_cf_1201={}, ipa_code_1111={r["Codice_IPA"]: r for r in ipa_rows},
+        ipa_code_1201={r["Codice_IPA"]: r for r in ipa_rows}, sfe=[], sfe_cfs={}, overrides={}, facts={},
+        ou_interior=[], ou=[], ipa_history={}, mef={})
+    ctx.__dict__.update(extra)
+    return ctx
+
+
+# --- famiglia interno ------------------------------------------------------------------------------------------
+
+def test_interno_host_l190(tmp):
+    runrows = [row("80000000001", "QUESTURA DI PROVA"), row("80000000002", "COMANDO PROVINCIALE VIGILI DEL FUOCO"),
+               row("80000000003", "POLIZIA LOCALE DI PROVA"), row("80000000004", "CORPO VVF VOLONTARI", province="Trento"),
+               row("80000000005", "COMANDO PROVINCIALE VVF", reason="office_of_ipa_entity", included="false")]
+    l190 = {"80000000001": [{"url_l190": "https://questure.poliziadistato.it/x.xml", "denominazione": ""}],
+            "80000000002": [{"url_l190": "http://www.vigilfuoco.it/trasparenza/PROVA_2016.xml", "denominazione": ""}],
+            "80000000003": [{"url_l190": "https://www.poliziadistato.it/x.xml", "denominazione": ""}],
+            "80000000004": [{"url_l190": "http://www.vigilfuoco.it/trasparenza/TRENTO_2016.xml", "denominazione": ""}],
+            "80000000005": [{"url_l190": "http://www.vigilfuoco.it/trasparenza/PROVA_2016.xml", "denominazione": ""}]}
+    ausa = {"80000000002": [{"provincia_nome": "PROVA", "citta_nome": "PROVA", "citta_codice": "099001",
+                             "denominazione": "", "stato": "ATTIVO", "indirizzo_odonimo": ""}],
+            "80000000004": [{"provincia_nome": "TRENTO", "citta_nome": "TRENTO", "citta_codice": "022205",
+                             "denominazione": "", "stato": "ATTIVO", "indirizzo_odonimo": ""}]}
+    ds = {d.cf: d for d in interior.run(fake_ctx(tmp, runrows, l190, ausa))}
+    assert set(ds) == {"80000000001", "80000000002"}       # polizia locale, VVF trentini, già articolazioni: fuori
+    q, v = ds["80000000001"], ds["80000000002"]
+    assert (q.rule_id, q.reason, q.parent_ipa_code, q.parent_cf) == \
+        ("police_l190_host", "office_of_ipa_entity", "XZR4RNHR", "80202230589")
+    assert (v.rule_id, v.reason, v.parent_ipa_code, v.parent_cf, v.group) == \
+        ("fire_brigade_l190_host", "office_of_autonomous_entity", "", "80219290584", interior.VVF_GROUP)
+    assert "«PROVA» = luogo del comando: sì" in v.evidence and "@" not in q.evidence + v.evidence
+
+
+# --- famiglia difesa -------------------------------------------------------------------------------------------
+
+def test_difesa_host_l190(tmp):
+    runrows = [row("80000000011", "185 REGGIMENTO"), row("80000000012", "QUARTIER GENERALE ITALIANO"),
+               row("80000000013", "TELEPASS S.P.A.", included="false", reason="undetermined_category"),
+               row("80000000014", "COMANDO LEGIONE CARABINIERI"),
+               row("80000000015", "NAVE PROVA", reason="office_of_ipa_entity", included="false", parent_ipa_code="m_d")]
+    l190 = {"80000000011": [{"url_l190": "https://www.eserctio.difesa.it/x/dataset.xml"}],
+            "80000000012": [{"url_l190": "https://www.difesa.it/Amministrazionetrasparente/qualsiasi/x.xml"}],
+            "80000000013": [{"url_l190": "https://www.esercito.difesa.it/x.xml"}],
+            "80000000014": [{"url_l190": "https://www.carabinieri.it/x.xml"}],
+            "80000000015": [{"url_l190": "https://www.marina.difesa.it/cincnav/x.xml"}]}
+    ipa_rows = [ipa("m_d", "80234710582", "Ministero della Difesa"), ipa("cc", "80236190585", "Arma dei Carabinieri"),
+                ipa("gdf", "80194230589", "Guardia di Finanza")]
+    ds = {d.cf: d for d in defence.run(fake_ctx(tmp, runrows, l190, ipa_rows=ipa_rows))}
+    assert set(ds) == {"80000000011", "80000000012", "80000000014", "80000000015"}   # Telepass: nome contraddice
+    assert (ds["80000000011"].rule_id, ds["80000000011"].parent_cf) == ("armed_forces_l190_host", "97175430582")
+    assert "refuso" not in ds["80000000011"].evidence    # la nota sul refuso vale solo per il CF verificato
+    assert (ds["80000000012"].rule_id, ds["80000000012"].parent_ipa_code) == ("defence_joint_l190", "m_d")
+    assert (ds["80000000014"].rule_id, ds["80000000014"].parent_ipa_code) == ("carabinieri_l190_host", "cc")
+    assert (ds["80000000015"].rule_id, ds["80000000015"].parent_cf) == ("armed_forces_unit_at_ministry", "97447760584")
+
+
+# --- famiglia giustizia e uffici statali -----------------------------------------------------------------------
+
+def test_giustizia_uffici_e_camere(tmp):
+    runrows = [row("80000000021", "ARCHIVIO NOTARILE DISTRETTUALE"),
+               row("80000000022", "CENTRO PRIMA ACCOGLIENZA"), row("80000000023", "CENTRO PRIMA ACCOGLIENZA"),
+               row("80000000024", "SCUOLA DI FORMAZIONE POLIZIA PENITENZIARIA"),
+               row("80000000025", "CAMERA DI COMMERCIO DI PAVIA"),
+               row("80000000026", "AZIENDA SPECIALE DELLA CAMERA DI COMMERCIO DI PROVA"),
+               row("80000000027", "AUTORITA' PORTUALE DI GENOVA")]
+    l190 = {"80000000022": [{"url_l190": "https://www.giustizia.it/x.xml"}],
+            "80000000023": [{"url_l190": "https://www.comune.prova.it/x.xml"}]}
+    ausa = {"80000000025": [{"provincia_codice": "IT-PV", "citta_codice": "018110", "citta_nome": "PAVIA",
+                             "stato": "ATTIVO"}]}
+    ipa_rows = [ipa("m_dg", "80184430587", "Ministero della Giustizia"), ipa("GY7G6Z8F", "02667710202", "CCIAA CMP"),
+                ipa("aspmalo", "02443880998", "AdSP Mar Ligure occidentale")]
+    ds = justice_other.run(fake_ctx(tmp, runrows, l190, ausa, ipa_rows))
+    by = {d.cf: d for d in ds if d.kind != "flag"}
+    assert {cf: d.rule_id for cf, d in by.items()} == {
+        "80000000021": "justice_office", "80000000022": "justice_office", "80000000024": "justice_office",
+        "80000000025": "chamber_of_commerce_merged", "80000000027": "port_authority_merged"}
+    assert "80000000023" not in by                    # «prima accoglienza» senza file L.190 su giustizia.it
+    assert (by["80000000025"].reason, by["80000000025"].parent_ipa_code) == ("merged_into_ipa_entity", "GY7G6Z8F")
+    assert {d.cf for d in ds if d.flag == "chamber_special_company"} == {"80000000026"}
+
+
+# --- famiglia non PA ---------------------------------------------------------------------------------------------
+
+def mef_row(cf, **kw):
+    r = {"Amministrazione Codice Fiscale": "80000000000", "Quota partecipazione diretta (%)": "100",
+         "Tipo controllo": "controllo solitario", "Partecipata Forma Giuridica": "Società per azioni",
+         "Emittente Strumenti Quotati": "NO", "Società controllata da una quotata": "NO",
+         "Società controllata da una quotata dichiarata": "NO", "GAL": "NO", "Partecipata Codice Fiscale": cf}
+    r.update(kw)
+    return r
+
+
+def test_non_pa(tmp):
+    runrows = [row("00000000031", "QUOTATA SPA", reason="public_control_mef"),
+               row("00826040156", "SEA", reason="public_control_mef"),
+               row("00000000032", "FONDAZIONE PROVA", reason="public_control_mef", category_source="FONDAZIONI"),
+               row("05804521002", "SACE", reason="public_control_mef"),
+               row("80013000478", "COLLEGIO IPASVI")]
+    mef = {"00000000031": [mef_row("00000000031", **{"Emittente Strumenti Quotati": "SI"})],
+           "00826040156": [mef_row("00826040156", **{"Emittente Strumenti Quotati": "SI"})],
+           "00000000032": [mef_row("00000000032", **{"Partecipata Forma Giuridica": "Fondazione"})],
+           "05804521002": [mef_row("05804521002", **{"Emittente Strumenti Quotati": "SI"})]}
+    ipa_rows = [ipa("ciifp", "94270640488", "OPI interprovinciale Firenze Pistoia", "C14")]
+    ds = {d.cf: d for d in non_pa.run(fake_ctx(tmp, runrows, ipa_rows=ipa_rows, mef=mef))}
+    assert (ds["00000000031"].reason, ds["00000000031"].rule_id) == ("listed_company", "listed_instruments")
+    assert (ds["00826040156"].kind, ds["00826040156"].flag) == ("flag", "listed_public_service_review")
+    assert ds["00000000032"].reason == "private_law_body"
+    assert "05804521002" not in ds                 # nell'elenco ISTAT S13: resta
+    assert (ds["80013000478"].reason, ds["80013000478"].parent_ipa_code) == ("merged_into_ipa_entity", "ciifp")
+
+
+# --- scuole: funzioni ----------------------------------------------------------------------------------------------
+
+def test_scuole_funzioni():
+    assert schools.geo_check("119", "111") == "compatible_province"          # province sarde (verificatore)
+    assert schools.geo_check("015", "108") == "compatible_province" and schools.geo_check("001", "002") == "mismatch"
+    assert schools.name_type("ISTITUTO COMPRENSIVO STATALE") == {"IC"}
+    assert schools.name_type("2 CIRCOLO DIDATTICO") == {"EE"}
+    assert schools.mim_host("​www.icprova.edu.it/pagina") == "icprova.edu.it"   # caratteri invisibili tolti
+    assert schools.STATE_SCHOOL.search("IC VICO EQUENSE 3 A. SCARLATTI") and \
+        not schools.NOT_STATE.search("IC VICO EQUENSE 3 A. SCARLATTI")                 # «SCARL» a parola intera
+    assert schools.STATE_SCHOOL.search("POLO ARTISTICO STATALE DI LATINA")
+    assert schools.ordinal("68 CIRCOLO DIDATTICO NAPOLI") == 68
+
+
+def test_scuole_successore_e_convitto(tmp):
+    ctx = fake_ctx(tmp, [], ipa_rows=[ipa("istsc_aaic000002", "90000000002", "IC Nuovo", "L33",
+                                          Codice_MIUR="AAIC000002"),
+                                      ipa("istsc_aavc010000", "90000000003", "Convitto", "L33",
+                                          Codice_MIUR="AAVC010000")])
+    mim = schools.Mim.__new__(schools.Mim)
+    plessi = [("201516", "AAIC000001", "AAEE000011", "A001", "ROMA 1", "P1"),
+              ("201516", "AAIC000001", "AAEE000012", "A001", "ROMA 2", "P2"),
+              ("202627", "AAIC000002", "AAEE000011", "A001", "ROMA 1", "P1"),
+              ("202627", "AAIC000002", "AAEE000012", "A001", "ROMA 2", "P2"),
+              ("202627", "AAPC000003", "AAPC000003", "A001", "CORSO 3", "Liceo"),
+              ("202627", "AAVC010000", "AAVC010000", "A001", "CORSO 4", "Convitto")]
+    mim.ist = {(p[0], p[1]): {"name": p[5], "hosts": set(), "comuni": {p[3]}, "omni": set(), "annexed": False}
+               for p in plessi}
+    mim.ist[("202627", "AAPC000003")].update(annexed=True, comune_sede="A001")
+    mim.plessi = plessi
+    mim.years = sorted({p[0] for p in plessi})
+    from collections import defaultdict
+    mim.by_ist, mim.by_addr, mim.by_school, mim.codes_years = (defaultdict(list), defaultdict(set), defaultdict(set),
+                                                               defaultdict(list))
+    for p in plessi:
+        mim.by_ist[(p[0], p[1])].append(p)
+        mim.by_addr[(p[0], p[3], p[4])].add(p[1])
+        mim.by_school[(p[0], p[2])].add(p[1])
+    for (y, c) in mim.ist:
+        mim.codes_years[c].append(y)
+    fw, st = mim.forward("AAIC000001")
+    assert st.startswith("ceased_in_mim_after_201516") and fw[0][0] == "AAIC000002" and fw[0][2] == 2
+    res = schools.Resolver(ctx, mim)
+    assert res.resolve("AAIC000002")[1] == "ipa_codice_miur"
+    x, how = res.resolve("AAPC000003")                         # scuola annessa: il convitto dello stesso comune
+    assert (x["Codice_IPA"], how) == ("istsc_aavc010000", "ipa_convitto_annesso")
+
+
+# --- cessati: funzioni -----------------------------------------------------------------------------------------------
+
+def test_cessati_cig_e_comuni(tmp):
+    (tmp / "lavoro/release/2026-12/inputs/anac-cig").mkdir(parents=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["cig", "data_pubblicazione", "cf_amministrazione_appaltante", "CF_SA_DELEGANTE"])
+    w.writerows([["A1", "2024-03-01", "00000000041", ""], ["A1", "2024-02-01", "00000000041", ""],
+                 ["A2", "2025-11-01", "99999999999", "00000000041"], ["A3", "2025-01-01", "00000000042", ""]])
+    with zipfile.ZipFile(tmp / "lavoro/release/2026-12/inputs/anac-cig/cig_csv_2024_01.zip", "w") as z:
+        z.writestr("cig_csv_2024_01.csv", buf.getvalue())
+    ctx = fake_ctx(tmp, [])
+    idx = ceased.cig_index(ctx, {"00000000041"})
+    assert idx == {"00000000041": {"A1": "2024-02-01", "A2": "2025-11-01"}}   # CIG distinti, data più vecchia
+    assert ceased._norm_com("COMUNE DI SANT'ANGELO (PROVA)") == "SANT ANGELO"
+
+
+# --- consolidamento -----------------------------------------------------------------------------------------------
+
+def test_consolidamento_precedenza(tmp):
+    ctx = fake_ctx(tmp, [row("1", "A"), row("2", "B"), row("3", "C")])
+    ctx.__dict__["overrides"] = {"3": {"office_cf": "3"}}
+    ds = [Decision("1", "ipa_cancelled_body", "status", "ceased", evidence="x"),
+          Decision("1", "justice_office", "office", "office_of_ipa_entity", "m_dg", "80184430587", "Giustizia",
+                   evidence="ufficio", office_name="A", extra={"text": "Ufficio"}),
+          Decision("1", "removed_from_ipa", "flag", flag="removed_from_ipa", evidence="cancellato"),
+          Decision("2", "chamber_of_commerce_merged", "status", "merged_into_ipa_entity", "cc_x", "9", "Camera",
+                   confidence="measured", evidence="DM"),
+          Decision("2", "chamber_special_company", "flag", flag="chamber_special_company", evidence="az"),
+          Decision("3", "police_l190_host", "office", "office_of_ipa_entity", "XZR4RNHR", "8", "PS")]
+    office, status, rep = run.consolidate(ctx, ds)
+    assert [o["office_cf"] for o in office] == ["1"] and office[0]["rule_id"] == "justice_office"
+    assert rep["manual_override_wins"] == ["3"]          # la riga rivista a mano prevale
+    st = {s["cf"]: s for s in status}
+    assert "1" not in st                                 # articolazione senza altre segnalazioni (removed_from_ipa tolta)
+    assert (st["2"]["reason"], st["2"]["parent_relation"], st["2"]["flags"]) == \
+        ("merged_into_ipa_entity", "successor", "chamber_special_company")
+
+
+def test_eccezioni_e_regole_senza_doppioni(tmp):
+    a, b = tmp / "a.csv", tmp / "b.csv"
+    head = ",".join(ipa_offices.RULE_COLUMNS)
+    a.write_text(head + "\n123,X,aggregate,office,,m_x,9,Ente,motivo,,fonte,,\n", encoding="utf-8")
+    b.write_text(head + "\n123,X,aggregate,office,,m_x,9,Ente,motivo,,fonte,regola,measured\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        ipa_offices.read_overrides(a, b)
+    b.write_text(head + "\n124,Y,aggregate,office,,m_x,9,Ente,motivo,,prova per riga,regola,measured\n",
+                 encoding="utf-8")
+    links, _ = ipa_offices.build({}, ipa_offices.read_overrides(a, b), {"9": ("m_x", "Ente")})
+    assert (links["124"].rule_id, links["124"].confidence) == ("regola", "measured")
+    assert links["124"].source == "motivo — prova per riga" and links["123"].source == "motivo"
+
+
+# --- registro: coerenza delle tabelle pubblicate --------------------------------------------------------------------
+
+def test_registro_coerente():
+    with open(REG / "office_rules.csv", encoding="utf-8", newline="") as f:
+        office = list(csv.DictReader(f))
+    with open(REG / "entity_status.csv", encoding="utf-8", newline="") as f:
+        status = list(csv.DictReader(f))
+    manual = {r["office_cf"] for r in ipa_offices.read_overrides()}
+    ipa_offices.read_overrides(ipa_offices.OVERRIDES, ipa_offices.RULES)     # nessun CF in entrambi i file
+    known = {r["id"] for r in rules.PRUNING_RULES}
+    assert all(r["rule_id"] in known and r["confidence"] in ("measured", "candidate") for r in office)
+    assert not manual & {r["office_cf"] for r in office}
+    reasons = {"office_of_ipa_entity", "office_of_autonomous_entity", "already_in_ipa", "merged_into_ipa_entity",
+               "ceased", "listed_company", "private_law_body", "public_administration_category"}
+    for s in status:
+        assert (s["reason"] in reasons and s["rule_id"] in known) or (not s["reason"] and s["flags"]), s["cf"]
+        assert set(filter(None, s["flags"].split(";"))) <= set(rules.FLAGS)
+        if s["reason"] in ("merged_into_ipa_entity",) and s["parent_cf"]:
+            assert s["parent_relation"] == "successor"
+    assert len({s["cf"] for s in status}) == len(status)
+    for t in (REG / "office_rules.csv", REG / "entity_status.csv"):
+        assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}", t.read_text(encoding="utf-8")), t.name
+    ids = {s["id"] for s in sources.SOURCES}
+    import export_extension as ext
+    ids |= {s["id"] for s in ext.SOURCES}
+    for r in rules.PRUNING_RULES + rules.BASE_RULES:
+        assert r["sources"] and set(r["sources"]) <= ids, r["id"]
+        assert re.fullmatch(r"[a-z0-9_]+", r["id"])
+
+
+def test_scrub():
+    assert scrub("PEC abc.def@pec.istruzione.it e @x") == "PEC casella su pec.istruzione.it e @x"
+
+
+@pytest.mark.skipif(not os.environ.get("VPA_SLOW") or not (ROOT / sources.INPUTS_REL).exists(),
+                    reason="riproduzione completa delle regole (≈90 s, fonti congelate in lavoro/): VPA_SLOW=1")
+def test_registro_riproducibile():
+    assert run.main(["--check"]) == 0
+
+
+def test_identificatori_in_inglese():
+    for k in [*rules.FLAGS, *(r["id"] for r in rules.PRUNING_RULES), *run.STATUS_COLUMNS, *run.OFFICE_COLUMNS]:
+        assert re.fullmatch(r"[a-z0-9_]+", k), k
+    assert json.dumps(rules.PRECEDENCE)

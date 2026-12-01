@@ -2,7 +2,10 @@
 misura la copertura sulle stazioni appaltanti fuori dal perimetro IPA (decisione di Fabio del 1/12/2026,
 decisions/office-aggregation-2026-12-01.md).
 
-    .venv/bin/python tools/build_office_map.py [--sfe CSV] [--ipa CSV] [--overrides CSV] [--out CSV]
+    .venv/bin/python tools/build_office_map.py [--sfe CSV] [--ipa CSV] [--overrides CSV] [--rules CSV] [--out CSV]
+
+`--rules visibilita_pa/registry/office_rules.csv` aggiunge le articolazioni decise dalle regole di
+indicepa-expand-extension-0.5 (tools/indicepa_expand/pruning/); senza, la mappa è quella della 0.4 (Monitor).
 
 Scrive:
   lavoro/ipa/office-map-2026-12-01.csv    office_cf, office_name, parent_ipa_code, parent_cf, parent_name, match, source,
@@ -32,6 +35,7 @@ DEFAULTS = {
     "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",
     "ipa": L / "ipa" / "enti-2026-11-11.csv",
     "overrides": io.OVERRIDES,
+    "rules": None,
     "perimeter": L / "at-map" / "ipa-reconcile-2026-11-11" / "perimeter.csv",
     "level0_entities": L / "pvl-level0" / "by_entity.csv",
     "out": L / "ipa" / "office-map-2026-12-01.csv",
@@ -91,13 +95,14 @@ def coverage(links: dict, perimeter: Path, level0: Path) -> dict:
 def run(a) -> dict:
     sfe, ambiguous = io.read_sfe(a.sfe)
     ipa = io.read_ipa_entities(a.ipa)
-    links, rep = io.build(sfe, io.read_overrides(a.overrides), ipa)
+    links, rep = io.build(sfe, io.read_overrides(a.overrides, *([a.rules] if a.rules else [])), ipa)
     io.write_map(a.out, links)
     summary = {
         "schema": "visibilita-pa.office-map/0.1",
         "decision": "decisions/office-aggregation-2026-12-01.md",
         "inputs": [{"role": k, "path": rel(getattr(a, k)), "sha256": sha256_file(getattr(a, k))}
-                   for k in ("sfe", "ipa", "overrides", "perimeter", "level0_entities") if Path(getattr(a, k)).exists()],
+                   for k in ("sfe", "ipa", "overrides", "rules", "perimeter", "level0_entities")
+                   if getattr(a, k) and Path(getattr(a, k)).exists()],
         "output": {"path": rel(a.out), "sha256": sha256_file(a.out), "rows": len(links)},
         "by_match": dict(Counter(lk.match for lk in links.values() if lk.autonomy == io.AUTONOMY_OFFICE)),
         "autonomous": dict(Counter(lk.group or lk.parent_ipa_code for lk in links.values()

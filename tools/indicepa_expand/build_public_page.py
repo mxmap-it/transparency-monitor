@@ -1,33 +1,49 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.4).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.5).
 
-Legge il run riproducibile scritto da export_extension.py (se manca lo genera) e scrive:
-  build/public/indicepa-expand/index.html          pagina statica (obiettivo, metodo, norme, dashboard, download)
-  build/public/indicepa-expand/data/page.json      righe compatte per la tabella della pagina
-  build/public/indicepa-expand/data/<file del run> copia dei file scaricabili (CSV, JSON, manifest, README)
+Legge il run pubblicato (data/runs/<run_id>/, scritto da export_extension.py; se manca, quello in lavoro/ o lo
+genera) e il run di confronto (data/runs/indicepa-expand-extension-2026-11, metodo 0.4), e scrive:
+  build/public/indicepa-expand/index.html        pagina statica: testata, KPI, imbuto, esplorazione (ricerca,
+                                                 faccette, grafici, elenco, scheda), cambiamenti, regole e fonti,
+                                                 metodo, norme, dati e riproduzione; numeri citabili già nell'HTML
+  build/public/indicepa-expand/data/page.json    righe compatte a dizionari (schema indicepa-expand.page/2)
+  build/public/indicepa-expand/data/details.json evidenza per riga (caricata solo all'apertura di una scheda)
+  build/public/indicepa-expand/data/<file del run> copia dei file scaricabili
+Specifica: scratchpad «ipaexp05/design.md» del 1/12/2026, riassunta in METODO.md. CSS e JS sono in public_page/,
+inseriti inline (nessuna libreria, nessuna CDN); la Content-Security-Policy ha l'hash dello script.
 
-La base dati di lavoro (solo conteggi) resta build/indicepa-expand/index.html (build_dashboard.py). Uso:
-    .venv/bin/python tools/indicepa_expand/build_public_page.py [--run DIR] [--out DIR]
-Chiamato anche da tools/build_hub.py (cron orario).
+    .venv/bin/python tools/indicepa_expand/build_public_page.py [--run DIR] [--baseline DIR] [--out DIR]
+Chiamato anche da tools/build_hub.py (build_public). Deterministico: stesso run, stessi byte.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import csv
+import hashlib
 import html
 import json
 import re
 import shutil
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
 import export_extension as ext  # noqa: E402
+from pruning import rules as pruning_rules  # noqa: E402
 
+HERE = Path(__file__).resolve().parent / "public_page"
 DEFAULT_OUT = ROOT / "build" / "public" / "indicepa-expand"
-DOWNLOADS = [("extension.csv", "CSV — enti inclusi"), ("not-included.csv", "CSV — organizzazioni non incluse"),
-             ("extension.json", "JSON — inclusi e non inclusi"), ("manifest.json", "Manifest (sha256)")]
-GITHUB_RUN = f"{ext.DATA_REPO}/tree/main/data/runs/{ext.RUN_ID}"
-GITHUB_DOC = f"{ext.DATA_REPO}/blob/main/data/indicepa-expand.md"
+DEFAULT_RUN = ROOT / "data" / "runs" / ext.RUN_ID
+DEFAULT_BASELINE = ext.DEFAULT_BASELINE
+REPO_URL = ext.DATA_REPO
+GITHUB_DOC = f"{REPO_URL}/blob/main/data/indicepa-expand.md"
+RUN_FILES = ["extension.csv", "not-included.csv", "extension.json", ext.CHANGES_FILE, "manifest.json", "README.md"]
+DOWNLOADS = [("extension.csv", "CSV — da iscrivere in IndicePA"), ("not-included.csv", "CSV — non incluse, con il motivo"),
+             (ext.CHANGES_FILE, "CSV — cambiamenti rispetto al run 0.4"), ("extension.json", "JSON — tutte le righe"),
+             ("manifest.json", "Manifest (sha256, regole, fonti)"), ("README.md", "README del run")]
+PAGE_SCHEMA = "indicepa-expand.page/2"
 
 CATEGORY_LABELS = {  # categoria grezza (anagrafe tributaria) -> testo leggibile
     "ENTI PUBBLICI NON ECONOMICI": "Ente pubblico non economico",
@@ -54,6 +70,93 @@ CATEGORY_LABELS = {  # categoria grezza (anagrafe tributaria) -> testo leggibile
     "2000, N.267 (TESTO UNICO DELLE LEGGI SULL'ORDINAMENTO DEGLI ENTI LOCALI)":
         "S.p.A., azienda speciale o consorzio del TUEL (d.lgs. 267/2000)",
 }
+OUTCOMES = [("included", "Da iscrivere in IndicePA", "Incluse"),
+            ("office", "Articolazione di un ente (ricondotta all'ente di appartenenza)", "Articolazioni"),
+            ("excluded", "Altra non inclusa, con il motivo", "Altre non incluse")]
+LEGEND = {"included": "Da iscrivere", "office": "Articolazioni", "excluded": "Altre non incluse"}
+REGION_TILES = [  # (valore nel run, codice, sigla, colonna, riga): mappa a caselle 5×8
+    ("Valle d'Aosta", "valle-d-aosta", "VDA", 1, 0), ("Lombardia", "lombardia", "LOM", 2, 0),
+    ("Trentino-Alto Adige", "trentino-alto-adige", "TAA", 3, 0), ("Piemonte", "piemonte", "PIE", 1, 1),
+    ("Emilia-Romagna", "emilia-romagna", "EMR", 2, 1), ("Veneto", "veneto", "VEN", 3, 1),
+    ("Friuli-Venezia Giulia", "friuli-venezia-giulia", "FVG", 4, 1), ("Liguria", "liguria", "LIG", 1, 2),
+    ("Toscana", "toscana", "TOS", 2, 2), ("Marche", "marche", "MAR", 3, 2), ("Umbria", "umbria", "UMB", 2, 3),
+    ("Abruzzo", "abruzzo", "ABR", 3, 3), ("Sardegna", "sardegna", "SAR", 0, 4), ("Lazio", "lazio", "LAZ", 2, 4),
+    ("Molise", "molise", "MOL", 3, 4), ("Puglia", "puglia", "PUG", 4, 4), ("Campania", "campania", "CAM", 3, 5),
+    ("Basilicata", "basilicata", "BAS", 4, 5), ("Calabria", "calabria", "CAL", 4, 6), ("Sicilia", "sicilia", "SIC", 3, 7),
+]
+BRANCHES = [("justice", "Giustizia"), ("interior", "Interno, Polizia di Stato, Vigili del fuoco"),
+            ("defence", "Difesa e Carabinieri"), ("culture", "Cultura"), ("education", "Istruzione e scuole"),
+            ("transport", "Infrastrutture, trasporti, Guardia costiera"),
+            ("economy", "Economia e finanze, Guardia di Finanza"), ("health", "Salute e aziende sanitarie"),
+            ("agriculture", "Agricoltura"), ("labour_environment", "Lavoro e ambiente"),
+            ("presidency", "Presidenza del Consiglio, Avvocatura dello Stato"),
+            ("local", "Regioni, comuni, camere di commercio"), ("other", "Altri enti")]
+BRANCH_BY_CODE = {"m_dg": "justice", "cds": "justice", "m_it": "interior", "XZR4RNHR": "interior", "m_d": "defence",
+                  "cc": "defence", "m_bac": "culture", "m_pi": "education", "cnstc": "education", "m_inf": "transport",
+                  "m_ef": "economy", "gdf": "economy", "m_sa": "health", "m_paf": "agriculture", "PCM": "presidency",
+                  "avvst": "presidency", "inlavoro": "labour_environment", "m_amte": "labour_environment",
+                  "m_lps": "labour_environment"}
+BRANCH_PREFIXES = [("istsc_", "education"), ("r_", "local"), ("c_", "local"), ("cciaa", "local")]
+BRANCH_BY_RULE = {"school_ipa_history": "education", "school_mim_website": "education", "school_mim_name": "education",
+                  "school_type_only": "education", "school_annexed_to_boarding": "education",
+                  "school_office_mim": "education", "student_aid_merged": "education",
+                  "municipality_merged": "local", "municipality_other_cf": "local", "local_body_suppressed": "local",
+                  "chamber_of_commerce_merged": "local", "health_reform": "health", "port_authority_merged": "transport"}
+FAMILIES = {"base": "Criterio di base (0.4)", "interior": "Interno", "defence": "Difesa", "justice_other":
+            "Giustizia e uffici statali", "schools": "Scuole e MIM", "ceased": "Enti cessati", "non_pa": "Enti non PA"}
+SOURCE_SHORT = {"anac_l190": "ANAC L.190", "ausa": "AUSA", "ipa_enti": "IndicePA", "ipa_sfe": "IndicePA SFE",
+                "mef_2023": "MEF 2023", "site_crawl": "crawl", "expand_db": "indicepa-expand", "at_map": "mappa AT",
+                "office_overrides": "eccezioni", "office_map": "mappa uffici", "office_rules": "regole",
+                "entity_status": "regole", "dpcm_57_2024": "DPCM 57/2024"}
+CHECK_LABELS = {"confirmed": "controllo pubblico confermato sul sito", "signals": "solo segnali deboli (d.lgs. 33, L. 190)",
+                "no_signals": "nessun segnale sul sito", "error": "sito non raggiungibile, anche da connessione domestica"}
+CURL = {"6": "nome a dominio non risolto", "7": "connessione rifiutata", "28": "tempo scaduto", "35": "errore TLS",
+        "52": "risposta vuota", "60": "certificato non valido", "92": "errore HTTP/2", "97": "errore del proxy"}
+
+LEGAL = [  # (riferimento, che cosa dice, fonte)
+    ("d.lgs. 33/2013, art. 2-bis c.1", "obblighi di trasparenza pieni per le PA dell'art. 1 c.2 d.lgs. 165/2001",
+     "diagnosi/indicepa-expand/OBLIGATION-CLASS-2026-11.md §1"),
+    ("d.lgs. 33/2013, art. 2-bis c.2 lett. a", "enti pubblici economici e ordini professionali: obblighi «in quanto "
+     "compatibili»", "OBLIGATION-CLASS-2026-11.md §1; testo vigente congelato (Normattiva, 1/12/2026)"),
+    ("d.lgs. 33/2013, art. 2-bis c.2 lett. b", "società in controllo pubblico, escluse le quotate", "testo vigente "
+     "congelato (Normattiva, 1/12/2026)"),
+    ("d.lgs. 33/2013, art. 2-bis c.2 lett. c", "associazioni, fondazioni ed enti privati con bilancio oltre 500.000 euro "
+     "finanziati in maggioranza da PA e con organi designati da PA", "testo vigente congelato (Normattiva, 1/12/2026)"),
+    ("d.lgs. 33/2013, art. 2-bis c.3", "società solo partecipate: obblighi limitati all'attività di pubblico interesse",
+     "OBLIGATION-CLASS-2026-11.md §1"),
+    ("d.lgs. 82/2005 (CAD), art. 6-ter e art. 2 c.2", "l'IPA censisce (a) le PA dell'art. 1 c.2 d.lgs. 165/2001; (b) i "
+     "gestori di pubblici servizi; (c) le società a controllo pubblico escluse le quotate", "testo vigente congelato "
+     "(Normattiva, 1/12/2026)"),
+    ("d.lgs. 175/2016 (TUSP), art. 2 c.1 lett. b, m, p", "controllo, società a controllo pubblico, società quotate "
+     "(anche per strumenti finanziari diversi dalle azioni emessi al 31/12/2015)", "testo vigente congelato (Normattiva)"),
+    ("d.lgs. 165/2001, art. 1 c.2", "definizione delle amministrazioni pubbliche", "OBLIGATION-CLASS-2026-11.md §1"),
+    ("L. 190/2012, art. 1 c.32", "obbligo delle stazioni appaltanti di pubblicare i dati dei contratti: è il titolo per "
+     "cui le organizzazioni sono nel registro ANAC", "OBLIGATION-CLASS-2026-11.md §1"),
+    ("L. 121/1981, art. 31 (d.P.R. 208/2001)", "questure, reparti e uffici della Polizia di Stato sono articolazioni "
+     "dell'amministrazione della pubblica sicurezza", "testo congelato (Normattiva, 1/12/2026)"),
+    ("d.lgs. 139/2006, art. 1", "il Corpo nazionale dei vigili del fuoco è incardinato nel Ministero dell'interno",
+     "testo congelato (Normattiva, 1/12/2026)"),
+    ("d.lgs. 219/2016 e DM MISE 16/2/2018", "accorpamento delle camere di commercio (allegati A e B)",
+     "GU SG n. 57 del 9/3/2018, congelata"),
+    ("d.lgs. 169/2016", "le autorità portuali diventano autorità di sistema portuale (allegato A)",
+     "GU SG n. 203 del 31/8/2016, congelata"),
+    ("DM 294/2016; DL 109/2018 art. 12; DL 24/2022 art. 2", "autorità di bacino distrettuali; ANSF → ANSFISA; Unità per "
+     "la campagna vaccinale → Ministero della salute", "GU e Normattiva, congelati"),
+    ("L. 196/2009 art. 1 c.3; DM 55/2013 art. 3", "elenco ISTAT delle amministrazioni pubbliche (S13); uffici di "
+     "fatturazione elettronica in IPA", "ISTAT, elenco S13 2026 (GU 30/9/2026), congelato"),
+]
+TO_VERIFY = [
+    "la base normativa dell'iscrizione in IPA degli enti pubblici economici;",
+    "le leggi regionali dei riordini sanitari (Lombardia, Veneto, FVG, Sardegna, Piemonte, Lazio, Liguria 2026, Marche, "
+    "Calabria) e degli accorpamenti degli enti per il diritto allo studio: citate con gli estremi, testo non congelato "
+    "(livello «candidato»);",
+    "i decreti istitutivi delle camere di commercio del Gran Sasso, del Molise e della Maremma e Tirreno (Teramo, "
+    "Isernia, Grosseto);",
+    "il testo della L. 190/2014 art. 1 c.381 (INEA → CREA), non scaricabile per intero da Normattiva;",
+    "le scuole riconosciute solo dal nome (regola `school_type_only`) e i successori segnalati come incerti;",
+    "le reti degli uffici scolastici del MIM: un ente autonomo per USR, come per i corpi, è da decidere;",
+    "la validazione giuridica complessiva della classificazione (R2.5).",
+]
 
 
 def category_label(raw: str) -> str:
@@ -64,484 +167,644 @@ def category_label(raw: str) -> str:
         return CATEGORY_LABELS[raw]
     s = raw.lower().replace("amministarzione", "amministrazione")
     s = re.sub(r"([a-z])a'", r"\1à", s)
-    s = re.sub(r"([a-z])e'", r"\1è", s).replace("dell'", "dell'")
+    s = re.sub(r"([a-z])e'", r"\1è", s)
     return s[:1].upper() + s[1:]
 
 
-PAGE_COLS = ["cf", "name", "category", "region", "municipality", "province", "included", "reason",
-             "other_reasons", "confidence", "in_liquidation", "website", "website_confidence", "at_section_url",
-             "at_section_source", "parent_name", "autonomy"]
-
-
-def page_rows(body: dict) -> list[list]:
-    out = []
-    for r in body["included"] + body["not_included"]:
-        out.append([r["cf"], r["name"], category_label(r["category_source"]), r["region"], r["municipality"],
-                    r["province"], 1 if r["included"] else 0, r["reason"], r["other_reasons"], r["confidence"],
-                    1 if r["in_liquidation"] else 0, r["website"], r["website_confidence"], r["at_section_url"],
-                    r["at_section_source"], r.get("parent_name", ""), r.get("autonomy", "")])
-    return out
+def slug(s: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", html.unescape(s or "").lower().replace("'", "-")).strip("-")
+    return s or "nd"
 
 
 def esc(s) -> str:
     return html.escape(str(s if s is not None else ""))
 
 
-def n_it(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+def n_it(n) -> str:
+    return f"{int(n):,}".replace(",", ".")
 
 
-# --- testi della pagina ---------------------------------------------------------------------------------------
-
-REASON_TEXT = {  # spiegazione estesa di ogni motivo
-    "public_control_mef": "Nel censimento MEF delle partecipazioni pubbliche 2023 almeno un'amministrazione socia "
-                          "dichiara un tipo di controllo, oppure le quote dirette pubbliche superano il 50%. Le "
-                          "società in controllo pubblico hanno gli obblighi di trasparenza delle PA «in quanto "
-                          "compatibili» (art. 2-bis c.2 lett. b d.lgs. 33/2013) e l'IPA le censisce (art. 2 c.2 "
-                          "lett. c CAD). Confermato se il sito dell'ente conferma il controllo pubblico.",
-    "public_administration_category": "La categoria giuridica (anagrafe tributaria, dal registro ANAC) è «ente "
-                                      "pubblico non economico», «amministrazione pubblica», comune, unione di "
-                                      "comuni, scuola o ente ospedaliero: in larga parte amministrazioni dell'art. "
-                                      "1 c.2 d.lgs. 165/2001, per cui l'iscrizione in IPA è obbligatoria e non c'è "
-                                      "esenzione dagli obblighi di trasparenza. È un'inferenza dalla categoria: "
-                                      "livello «candidato».",
-    "public_economic_entity_category": "La categoria giuridica è «ente pubblico economico»: obblighi di trasparenza "
-                                       "«in quanto compatibili» (art. 2-bis c.2 lett. a d.lgs. 33/2013). La base per "
-                                       "l'iscrizione in IPA va verificata. Livello «candidato».",
-    "listed_company": "Società quotata secondo il censimento MEF: l'art. 2-bis c.2 lett. b d.lgs. 33/2013 esclude "
-                      "le quotate, e l'IPA censisce le società a controllo pubblico escluse le quotate.",
-    "minority_stake": "Partecipazione pubblica senza controllo (censimento MEF): obblighi di trasparenza limitati "
-                      "all'attività di pubblico interesse (art. 2-bis c.3) e nessun obbligo di iscrizione in IPA "
-                      "documentato.",
-    "no_public_control_evidence": "Soggetto di diritto privato (società, associazione, fondazione, consorzio, "
-                                  "cooperativa…) assente dal censimento MEF: con le fonti attuali non c'è prova di "
-                                  "controllo pubblico. Alcuni potrebbero rientrare nell'art. 2-bis c.2 lett. c "
-                                  "(enti privati finanziati o controllati da PA): da verificare.",
-    "undetermined_category": "Categoria assente, sconosciuta o non decidibile (ad esempio «altri enti con "
-                             "personalità giuridica», consorzi tra enti locali, aziende speciali) e nessun dato "
-                             "MEF: non si può dire se l'ente debba stare in IPA. Livello «ignoto».",
-    "ceased": "Registrazione AUSA «cessata» (o stato cessato nel censimento MEF): un ente cessato non va iscritto.",
-    "already_in_ipa": "Alla riconciliazione con il dump IPA risulta già presente in IndicePA.",
-    "office_of_autonomous_entity": "Unità di un ente autonomo collegato a un ente IPA (Guardia costiera, Vigili "
-                                   "del fuoco, Esercito, Marina, Aeronautica): gli obblighi sono dell'ente autonomo, "
-                                   "indicato nella riga.",
-    "office_of_ipa_entity": "Ufficio di un ente già in IndicePA (reparto, comando, questura, prefettura, ufficio "
-                            "giudiziario…) che fa gare con un codice fiscale proprio. Non è un ente a sé: gli "
-                            "obblighi di trasparenza sono dell'ente di appartenenza, indicato nella riga. Fonte: "
-                            "dataset IndicePA delle unità organizzative che ricevono fatture elettroniche (SFE), "
-                            "livello «misurato»; poche eccezioni riviste a mano sulla denominazione, livello "
-                            "«candidato». Prevale su ogni altro motivo.",
-}
-
-LEGAL = [  # (riferimento, che cosa dice, fonte nel repository)
-    ("d.lgs. 33/2013, art. 2-bis c.1",
-     "obblighi di trasparenza pieni per le PA dell'art. 1 c.2 d.lgs. 165/2001",
-     "diagnosi/indicepa-expand/OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 33/2013, art. 2-bis c.2 lett. a",
-     "enti pubblici economici e ordini professionali: obblighi «in quanto compatibili»",
-     "OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 33/2013, art. 2-bis c.2 lett. b",
-     "società in controllo pubblico, escluse le quotate: obblighi «in quanto compatibili»",
-     "OBLIGATION-CLASS-2026-11.md §1; decisions/perimetro-2026-11-11.md p.2"),
-    ("d.lgs. 33/2013, art. 2-bis c.2 lett. c",
-     "associazioni, fondazioni ed enti privati con bilancio oltre 500.000 euro finanziati in maggioranza da PA o "
-     "con organi nominati da PA", "OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 33/2013, art. 2-bis c.3",
-     "società solo partecipate: obblighi limitati all'attività di pubblico interesse",
-     "OBLIGATION-CLASS-2026-11.md §1; decisions/perimetro-2026-11-11.md p.2"),
-    ("delibera ANAC 1134/2017", "criteri applicativi dell'art. 2-bis per società ed enti partecipati",
-     "OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 175/2016 (TUSP), art. 2 lett. b, m, n",
-     "definizioni di controllo (art. 2359 c.c., anche congiunto), società a controllo pubblico, società a "
-     "partecipazione pubblica", "OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 82/2005 (CAD), art. 6-ter e art. 2 c.2",
-     "l'IPA censisce (a) le PA dell'art. 1 c.2 d.lgs. 165/2001, iscrizione obbligatoria; (b) i gestori di "
-     "pubblici servizi; (c) le società a controllo pubblico escluse le quotate",
-     "OBLIGATION-CLASS-2026-11.md §1"),
-    ("d.lgs. 165/2001, art. 1 c.2", "definizione delle amministrazioni pubbliche",
-     "OBLIGATION-CLASS-2026-11.md §1"),
-    ("L. 190/2012, art. 1 c.32; delibere ANAC 264-266/2023",
-     "obbligo delle stazioni appaltanti di pubblicare i dati dei contratti: è il titolo per cui i 6.933 enti sono "
-     "nel registro ANAC", "OBLIGATION-CLASS-2026-11.md §1"),
-    ("D.L. 179/2012, art. 33-ter", "AUSA, anagrafe unica delle stazioni appaltanti: iscrizione obbligatoria",
-     "OBLIGATION-CLASS-2026-11.md §1"),
-]
-TO_VERIFY = [
-    "la base normativa dell'iscrizione in IPA degli enti pubblici economici (il repository documenta solo le "
-    "lettere a, b, c dell'art. 2 c.2 CAD);",
-    "la base dell'iscrizione in IPA degli enti non societari in controllo pubblico (fondazioni, consorzi, aziende "
-    "speciali) che il censimento MEF classifica come controllati;",
-    "l'applicazione dell'art. 2-bis c.2 lett. c ai soggetti privati assenti dal censimento MEF;",
-    "l'uso dell'elenco ISTAT S13 come conferma della natura di PA (fonte prevista, non ancora usata);",
-    "la validazione giuridica complessiva della classificazione (R2.5).",
-]
-
-CSS = """
-:root{--bg:#f7f7f4;--fg:#1c1c1a;--muted:#5f5f59;--card:#fff;--line:#e2e1db;--chip:#eef0f4;--accent:#1f5bb8;
---ok:#18794a;--ok-bg:#e3f3ea;--mid:#1f5bb8;--mid-bg:#e5eefb;--warn:#8a5a00;--warn-bg:#fbf0d9;--unk:#5f5f59;
---unk-bg:#ecebe6;--bad:#a8321f;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--fg:#ebeae5;--muted:#a4a39c;
---card:#1f1f1d;--line:#363531;--chip:#2a2c31;--accent:#80aef5;--ok:#6fd39b;--ok-bg:#183326;--mid:#8db7f7;
---mid-bg:#1c2b44;--warn:#e7b25a;--warn-bg:#3a2d14;--unk:#b5b4ad;--unk-bg:#2c2b28;--bad:#f08a78;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#151514;--fg:#ebeae5;--muted:#a4a39c;--card:#1f1f1d;--line:#363531;--chip:#2a2c31;
---accent:#80aef5;--ok:#6fd39b;--ok-bg:#183326;--mid:#8db7f7;--mid-bg:#1c2b44;--warn:#e7b25a;--warn-bg:#3a2d14;
---unk:#b5b4ad;--unk-bg:#2c2b28;--bad:#f08a78;color-scheme:dark}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:16px 16px 56px}
-a{color:var(--accent);overflow-wrap:anywhere}h1{font-size:26px;line-height:1.25;margin:12px 0 6px}
-h2{font-size:20px;margin:34px 0 8px;padding-top:6px;border-top:1px solid var(--line)}h3{font-size:16px;margin:18px 0 6px}
-p,li{max-width:78ch}code{overflow-wrap:anywhere;word-break:break-word}.muted{color:var(--muted)}.small{font-size:13px}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0 4px}
-.note{background:var(--warn-bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.card .l{color:var(--muted);font-size:13px}
-table.plain{border-collapse:collapse;width:100%;background:var(--card);font-size:14px;margin:8px 0}
-table.plain th,table.plain td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-table.plain th{background:var(--chip);font-weight:600}table.plain td{overflow-wrap:anywhere}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.c-confirmed{background:var(--ok-bg);color:var(--ok)}.c-measured{background:var(--mid-bg);color:var(--mid)}
-.c-candidate{background:var(--warn-bg);color:var(--warn)}.c-unknown{background:var(--unk-bg);color:var(--unk)}
-.controls{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px;margin:12px 0}
-.controls label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:3px;min-width:0}
-input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
-button{cursor:pointer;width:auto}button:hover{border-color:var(--accent)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 10px;font-size:14px}
-#rows{border-collapse:collapse;width:100%;background:var(--card);font-size:14px;table-layout:fixed}
-#rows th,#rows td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-#rows th{background:var(--chip);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0}
-#rows th[aria-sort=ascending]::after{content:" ▲";font-size:10px}#rows th[aria-sort=descending]::after{content:" ▼";font-size:10px}
-#rows td a{font-size:13px}#rows .cf{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted)}
-#rows .why{font-size:13px}.why small{display:block;color:var(--muted)}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0}
-.dl a.btn{display:block;text-align:center;background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;border-radius:8px;padding:10px}
-code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
-pre{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.sha{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere;color:var(--muted)}
-footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:10px}
-@media (max-width:760px){
- .controls{grid-template-columns:1fr 1fr}.controls label.q{grid-column:1/-1}
- #rows thead{display:none}#rows,#rows tbody,#rows tr,#rows td{display:block;width:100%}
- #rows tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--card)}
- #rows td{border:0;padding:3px 0}#rows td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12.5px}
- table.plain{font-size:13px}table.plain th,table.plain td{padding:5px 6px}
- table.stack tr:first-child{display:none}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
- table.stack tr{border-bottom:1px solid var(--line);padding:6px 0}table.stack td{border:0;padding:2px 6px}
- table.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
-}
-"""
-
-JS = r"""
-(function(){
-const L=JSON.parse(document.getElementById('labels').textContent);
-const $=s=>document.querySelector(s);
-const st={rows:[],cols:{},shown:50,sort:['name',1]};
-const q=$('#q'),fi=$('#f-inc'),fr=$('#f-reason'),fc=$('#f-conf'),fg=$('#f-region'),fa=$('#f-at');
-const body=$('#rows tbody'),count=$('#count'),more=$('#more');
-function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function host(u){try{const x=new URL(u);return x.host.replace(/^www\./,'')+(x.pathname.length>1?'/…':'')}catch(e){return u}}
-function link(u){return u?`<a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(host(u))}</a>`:'<span class="muted">—</span>'}
-function badge(c){return c?`<span class="badge c-${esc(c)}">${esc(L.confidence[c]||c)}</span>`:''}
-function g(r,k){return r[st.cols[k]]}
-function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
-function filtered(){
-  const t=norm(q.value.trim()),inc=fi.value,re=fr.value,co=fc.value,rg=fg.value,at=fa.value;
-  return st.rows.filter(r=>{
-    if(inc!=='all'&&String(g(r,'included'))!==inc)return false;
-    if(re&&g(r,'reason')!==re&&!(g(r,'other_reasons')||'').split(';').includes(re))return false;
-    if(co&&g(r,'confidence')!==co)return false;
-    if(rg&&g(r,'region')!==rg)return false;
-    if(at==='at_map'&&g(r,'at_section_source')!=='at_map')return false;
-    if(at==='any'&&!g(r,'at_section_url'))return false;
-    if(at==='none'&&g(r,'at_section_url'))return false;
-    if(t&&!r._s.includes(t))return false;return true});
-}
-const CONF_ORDER={confirmed:0,measured:1,candidate:2,unknown:3};
-function sortKey(r,k){if(k==='name'&&!g(r,'name'))return st.sort[1]>0?'\uffff':'';if(k==='confidence')return CONF_ORDER[g(r,k)]??9;if(k==='reason')return L.reason[g(r,k)]||'';
-  if(k==='territory')return (g(r,'region')||'~')+' '+(g(r,'municipality')||'');return norm(g(r,k)).replace(/^[^a-z0-9]+/,'')}
-function render(){
-  const list=filtered();const [k,d]=st.sort;
-  list.sort((a,b)=>{const x=sortKey(a,k),y=sortKey(b,k);return (x<y?-1:x>y?1:0)*d||(g(a,'cf')<g(b,'cf')?-1:1)});
-  count.textContent=fmt(list.length)+(list.length===1?' ente':' enti');
-  body.innerHTML=list.slice(0,st.shown).map(r=>{
-    const others=(g(r,'other_reasons')||'').split(';').filter(Boolean).map(x=>L.reason[x]||x).join(', ');
-    const terr=[g(r,'municipality'),g(r,'province')&&g(r,'province')!==g(r,'municipality')?'('+g(r,'province')+')':'',g(r,'region')].filter(Boolean).join(' ');
-    const liq=g(r,'in_liquidation')?' <small>in liquidazione o procedura concorsuale</small>':'';
-    const at=g(r,'at_section_url')?link(g(r,'at_section_url'))+`<br><small class="muted">${esc(L.at_source[g(r,'at_section_source')]||'')}</small>`:'<span class="muted">non trovata</span>';
-    return `<tr><td data-l="Ente"><b>${esc(g(r,'name'))||'<span class="muted">denominazione non disponibile</span>'}</b><br><span class="cf">CF ${esc(g(r,'cf'))}</span></td>`+
-    `<td data-l="Categoria">${esc(g(r,'category'))}</td><td data-l="Territorio">${esc(terr)||'<span class="muted">—</span>'}</td>`+
-    `<td data-l="${g(r,'included')?'Perché in IPA':'Perché no'}" class="why">${g(r,'included')?'':'<b>Non incluso</b> · '}${esc(L.reason[g(r,'reason')]||g(r,'reason'))}${g(r,'parent_name')&&g(r,'autonomy')!=='autonomous'?` <b>${esc(g(r,'parent_name'))}</b>`:''}${g(r,'autonomy')==='autonomous'?`<small>ente autonomo collegato a ${esc(g(r,'parent_name'))}</small>`:''}<small>${esc(L.basis[g(r,'reason')]||'')}</small>${others?`<small>anche: ${esc(others)}</small>`:''}${liq}</td>`+
-    `<td data-l="Livello">${badge(g(r,'confidence'))}</td>`+
-    `<td data-l="Sito">${link(g(r,'website'))}${g(r,'website')?'<br>'+badge(g(r,'website_confidence')):''}</td>`+
-    `<td data-l="Sezione AT">${at}</td></tr>`}).join('')||'<tr><td colspan="7">Nessun ente con questi filtri.</td></tr>';
-  more.hidden=list.length<=st.shown;more.textContent='Mostra altri '+Math.min(100,list.length-st.shown)+' (di '+fmt(list.length)+')';
-  document.querySelectorAll('#rows th[data-k]').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===k?(d>0?'ascending':'descending'):'none'));
-}
-function reset(){st.shown=50;render()}
-[q,fi,fr,fc,fg,fa].forEach(el=>el.addEventListener(el===q?'input':'change',reset));
-$('#sort').addEventListener('change',e=>{const [k,d]=e.target.value.split(':');st.sort=[k,+d];reset()});
-document.querySelectorAll('#rows th[data-k]').forEach(th=>th.addEventListener('click',()=>{
-  const k=th.dataset.k;st.sort=[k,st.sort[0]===k?-st.sort[1]:1];reset()}));
-more.addEventListener('click',()=>{st.shown+=100;render()});
-document.querySelectorAll('[data-filter-reason]').forEach(a=>a.addEventListener('click',e=>{
-  e.preventDefault();const r=a.dataset.filterReason;fi.value=a.dataset.inc;fr.value=r;fc.value='';q.value='';
-  $('#dashboard').scrollIntoView();reset()}));
-fetch('data/page.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
-  d.cols.forEach((c,i)=>st.cols[c]=i);
-  st.rows=d.rows.map(r=>{r._s=norm([r[st.cols.cf],r[st.cols.name],r[st.cols.municipality],r[st.cols.category],r[st.cols.website],r[st.cols.parent_name]].join(' '));return r});
-  [...new Set(st.rows.map(r=>g(r,'region')).filter(Boolean))].sort().forEach(v=>fg.add(new Option(v,v)));
-  $('#loading').hidden=true;render()}).catch(e=>{$('#loading').textContent='Dati non disponibili ('+e.message+').'});
-})();
-"""
+def signed(n: int) -> str:
+    return ("+" if n > 0 else "−" if n < 0 else "±") + n_it(abs(n))
 
 
-def build(run_dir: Path = ext.DEFAULT_OUT, out: Path = DEFAULT_OUT) -> Path:
-    if not (run_dir / "manifest.json").exists():
-        ext.export(out=run_dir)
-    m = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
-    body = json.loads((run_dir / "extension.json").read_text(encoding="utf-8"))
-    if out.is_symlink():  # fino al 1/12 era un link alla dashboard interna
-        out.unlink()
-    data = out / "data"
-    data.mkdir(parents=True, exist_ok=True)
-    for name in ("extension.csv", "not-included.csv", "extension.json", "manifest.json", "README.md"):
-        shutil.copyfile(run_dir / name, data / name)
-    (data / "page.json").write_text(json.dumps({"cols": PAGE_COLS, "rows": page_rows(body)}, ensure_ascii=False,
-                                               separators=(",", ":")), encoding="utf-8")
-    (out / "index.html").write_text(render_page(m, body), encoding="utf-8")
-    return out / "index.html"
+def read_rows(d: Path) -> list[dict]:
+    out = []
+    for name in ("extension.csv", "not-included.csv"):
+        with open(d / name, encoding="utf-8", newline="") as f:
+            out += list(csv.DictReader(f))
+    return sorted(out, key=lambda r: r["cf"])
 
 
-def render_page(m: dict, body: dict) -> str:
-    s = m["summary"]
-    lab = ext.LABELS
-    basis = {k: v for k, v in body["transparency_basis"].items()}
-    labels_js = json.dumps({"reason": lab["reason"], "confidence": lab["confidence"], "at_source": lab["at_source"],
-                            "basis": basis}, ensure_ascii=False).replace("</", "<\\/")
-    inc_rows = "".join(
-        f"<tr><td><a href='#dashboard' data-filter-reason='{k}' data-inc='1'>{esc(lab['reason'][k])}</a>"
-        f"<br><span class='small muted'>{esc(REASON_TEXT[k])}</span></td><td class=num>{n_it(n)}</td></tr>"
-        for k, n in s["included_by_reason"].items())
-    exc_rows = "".join(
-        f"<tr><td><a href='#dashboard' data-filter-reason='{k}' data-inc='0'>{esc(lab['reason'][k])}</a>"
-        f"<br><span class='small muted'>{esc(REASON_TEXT[k])}</span></td><td class=num>{n_it(n)}</td></tr>"
-        for k, n in s["not_included_by_reason"].items())
+class Dict:
+    """Dizionario per prima apparizione: valore → indice."""
+
+    def __init__(self):
+        self.items: list = []
+        self.idx: dict = {}
+
+    def add(self, key, item=None) -> int:
+        if key in (None, ""):
+            return -1
+        if key not in self.idx:
+            self.idx[key] = len(self.items)
+            self.items.append(key if item is None else item)
+        return self.idx[key]
+
+
+# --- page.json ------------------------------------------------------------------------------------------------
+
+def build_page_data(m: dict, body: dict, rows: list[dict], base: dict[str, dict], base_m: dict | None) -> tuple[dict, dict]:
+    reasons = {r["code"]: dict(r, current=True) for r in body["reasons"]}
+    for b in base.values():   # motivi che esistono solo nel run di confronto
+        reasons.setdefault(b["reason"], {"code": b["reason"], "outcome": "included" if b["included"] == "true" else
+                                         "excluded", "precedence": 99, "label": b["reason"], "explanation": "",
+                                         "transparency_basis": "", "current": False})
+    reason_list = sorted(reasons.values(), key=lambda r: (not r["current"], r["precedence"], r["code"]))
+    reason_idx = {r["code"]: i for i, r in enumerate(reason_list)}
+    src_list = []
+    for s in m["sources"]:
+        src_list.append({"id": s["id"], "name": s["name"], "short": SOURCE_SHORT.get(s["id"], s["id"]),
+                         "url": s.get("url", ""), "downloaded": s.get("downloaded", ""), "sha256": s.get("sha256", "")})
+    src_idx = {s["id"]: i for i, s in enumerate(src_list)}
+    rule_list = []
+    for r in m["rules"]:
+        rule_list.append({"id": r["id"], "label": r["label"], "text": r["text"], "family": r["family"],
+                          "rows": r["rows"], "decision": r["decision"], "proposal": r.get("proposal", ""),
+                          "verdict": r.get("verdict", ""), "sources": [src_idx[s["id"]] for s in r["sources"]
+                                                                       if s["id"] in src_idx]})
+    rule_idx = {r["id"]: i for i, r in enumerate(rule_list)}
+    conf = [{"code": k, "label": v} for k, v in ext.LABELS["confidence"].items()]
+    conf_idx = {c["code"]: i for i, c in enumerate(conf)}
+    tiles = {t[0]: t for t in REGION_TILES}
+    unknown = {r["region"] for r in rows if r["region"] and r["region"] not in tiles}
+    if unknown:
+        raise ValueError(f"regioni senza casella nella mappa: {sorted(unknown)}")
+    region_list = [{"code": t[1], "label": t[0], "tile": t[2], "x": t[3], "y": t[4]} for t in REGION_TILES]
+    region_idx = {t[0]: i for i, t in enumerate(REGION_TILES)}
+    prov_region = defaultdict(Counter)
+    for r in rows:
+        if r["province"] and r["region"]:
+            prov_region[r["province"]][region_idx[r["region"]]] += 1
+    provinces = Dict()
+    cats, legal, mefctl, autobasis, ipab, muni = Dict(), Dict(), Dict(), Dict(), Dict(), Dict()
+    wconf, wcheck = Dict(), Dict()
+    flags_d = [{"code": k, "label": v} for k, v in ext.LABELS["flags"].items()]
+    flag_idx = {f["code"]: i for i, f in enumerate(flags_d)}
+    relation = [{"code": k, "label": v} for k, v in ext.LABELS["parent_relation"].items()]
+    rel_idx = {x["code"]: i for i, x in enumerate(relation)}
+    office_match = [{"code": k, "label": v} for k, v in ext.LABELS["office_match"].items()]
+    om_idx = {x["code"]: i for i, x in enumerate(office_match)}
+    autonomy = [{"code": k, "label": v} for k, v in ext.LABELS["autonomy"].items()]
+    au_idx = {x["code"]: i for i, x in enumerate(autonomy)}
+    at_src = [{"code": k, "label": v} for k, v in ext.LABELS["at_source"].items()]
+    at_idx = {x["code"]: i for i, x in enumerate(at_src)}
+    control = [{"code": k, "label": v} for k, v in CHECK_LABELS.items()]
+    ctrl_idx = {x["code"]: i for i, x in enumerate(control)}
+    # enti di riferimento: nodo per CF; «up» = ente di riferimento della riga dell'ente stesso (ente autonomo)
+    by_cf = {r["cf"]: i for i, r in enumerate(rows)}
+    parents = Dict()
+    for r in rows:
+        if r["parent_cf"]:
+            parents.add(r["parent_cf"], {"cf": r["parent_cf"], "ipa": r["parent_ipa_code"], "name": r["parent_name"]})
+    for p in parents.items:
+        row = by_cf.get(p["cf"], -1)
+        p["row"] = row
+        up_cf = rows[row]["parent_cf"] if row >= 0 else ""
+        p["up"] = parents.idx.get(up_cf, -1) if up_cf and up_cf != p["cf"] else -1
+    # ramo: codice IPA, prefisso, eredità dall'ente sopra, regola delle righe collegate, altro
+    rule_votes = defaultdict(Counter)
+    for r in rows:
+        if r["parent_cf"]:
+            rule_votes[parents.idx[r["parent_cf"]]][BRANCH_BY_RULE.get(r["rule_id"], "")] += 1
+
+    def branch_of(i: int, depth: int = 0) -> str:
+        p = parents.items[i]
+        if p["ipa"] in BRANCH_BY_CODE:
+            return BRANCH_BY_CODE[p["ipa"]]
+        for pre, b in BRANCH_PREFIXES:
+            if p["ipa"].startswith(pre):
+                return b
+        if p["up"] >= 0 and depth < 6:
+            return branch_of(p["up"], depth + 1)
+        votes = [(n, b) for b, n in rule_votes[i].items() if b]
+        return max(votes)[1] if votes else "other"
+
+    roots = defaultdict(list)
+    kids = defaultdict(list)
+    for i, p in enumerate(parents.items):
+        p["branch"] = branch_of(i)
+        if p["up"] >= 0:
+            kids[p["up"]].append(i)
+        else:
+            roots[p["branch"]].append(i)
+    note_counts = defaultdict(Counter)
+    for r in rows:
+        if r["parent_cf"]:
+            k = ("SFE" if r["rule_id"] == "office_ipa_sfe" else "eccezioni" if r["rule_id"].startswith("office_")
+                 else "regole")
+            note_counts[parents.idx[r["parent_cf"]]][k] += 1
+    for i, p in enumerate(parents.items):
+        p["kids"] = sorted(kids.get(i, []))
+        nc = note_counts[i]
+        p["note"] = " · ".join(f"{k} {n_it(nc[k])}" for k in ("SFE", "regole", "eccezioni") if nc.get(k)) if len(nc) > 1 \
+            else ""
+    cols = ["cf", "name", "alias", "reason", "other", "rule", "conf", "cat", "region", "prov", "mun", "legal", "liq",
+            "share", "mefctl", "ctrl", "web", "webconf", "webchk", "at", "atsrc", "atconf", "ausa", "parent", "rel",
+            "match", "auto", "autobasis", "ipabasis", "flags", "prev"]
+    aliases = _aliases()
+    out_rows, details = [], {}
+    for r in rows:
+        cat = cats.add(r["category_source"] or "", {"code": slug(category_label(r["category_source"])),
+                                                    "raw": r["category_source"], "label": category_label(r["category_source"])})
+        if cat < 0:
+            cat = cats.add("__none__", {"code": "non-indicata", "raw": "", "label": "Non indicata"})
+        reg = region_idx.get(r["region"], -1)
+        prov = -1
+        if r["province"]:
+            pr = prov_region.get(r["province"])
+            prov = provinces.add(r["province"], {"code": slug(r["province"]), "label": r["province"],
+                                                 "region": pr.most_common(1)[0][0] if pr else -1})
+        try:
+            share = round(float(r["mef_public_share"].replace(",", ".")), 2) if r["mef_public_share"] else None
+        except ValueError:
+            share = None
+        chk = r["website_check"]
+        wc = -1
+        if chk:
+            m_ = re.match(r"error curl_rc(\d+)", chk)
+            wl = {"match_cf": "codice fiscale trovato nel sito", "match_name": "denominazione trovata nel sito",
+                  "no_match": "sito raggiunto, nessuna corrispondenza"}.get(chk) or (
+                f"sito non raggiungibile ({CURL.get(m_.group(1), 'errore di rete')}, codice curl {m_.group(1)})"
+                if m_ else chk)
+            wc = wcheck.add(chk, {"code": chk, "label": wl})
+        b = base.get(r["cf"])
+        prev = -2 if b is None else (-1 if b["reason"] == r["reason"] else reason_idx[b["reason"]])
+        out_rows.append([
+            r["cf"], r["name"], aliases.get(r["cf"], ""), reason_idx[r["reason"]],
+            [reason_idx[x] for x in r["other_reasons"].split(";") if x], rule_idx[r["rule_id"]],
+            conf_idx.get(r["confidence"], conf_idx["unknown"]), cat, reg, prov, muni.add(r["municipality"]),
+            legal.add(r["legal_status"]), 1 if r["in_liquidation"] == "true" else 0, share,
+            mefctl.add(r["mef_control_type"]), ctrl_idx.get(r["control_check"], -1), r["website"],
+            wconf.add(r["website_confidence"]), wc, r["at_section_url"], at_idx.get(r["at_section_source"], -1),
+            conf_idx.get(r["at_section_confidence"], -1), r["ausa_code"],
+            parents.idx.get(r["parent_cf"], -1) if r["parent_cf"] else -1, rel_idx.get(r["parent_relation"], -1),
+            om_idx.get(r["office_match"], -1), au_idx.get(r["autonomy"], -1), autobasis.add(r["autonomy_basis"]),
+            ipab.add(r["ipa_basis"]), [flag_idx[f] for f in r["flags"].split(";") if f], prev])
+        if r["rule_evidence"]:
+            details[r["cf"]] = r["rule_evidence"]
+    branch_roots = {b: sorted(v) for b, v in sorted(roots.items())}
+    page = {
+        "schema": PAGE_SCHEMA,
+        "run": {"run_id": m["run_id"], "method_version": m["method_version"], "generated": m["generated"],
+                "status": m.get("status", "published"), "license": m["license"], "legal_note": m["legal_note"],
+                "files": {k: v for k, v in m["files"].items()}, "csv_columns": body["columns"]},
+        "baseline": {"run_id": base_m["run_id"] if base_m else "", "method_version": base_m["method_version"] if base_m
+                     else "", "generated": base_m["generated"] if base_m else "",
+                     "same_as_run": bool(base_m) and base_m["run_id"] == m["run_id"]},
+        "links": {"repo": REPO_URL, "doc": GITHUB_DOC},
+        "dims": {
+            "outcome": [{"code": c, "label": lab, "short": sh, "legend": LEGEND[c]} for c, lab, sh in OUTCOMES],
+            "reason": reason_list, "rule": rule_list, "source": src_list, "confidence": conf,
+            "family": [{"code": k, "label": v} for k, v in FAMILIES.items()],
+            "category": cats.items, "region": region_list, "province": provinces.items, "municipality": muni.items,
+            "parent": parents.items, "branch": [{"code": c, "label": lab} for c, lab in BRANCHES],
+            "branch_roots": branch_roots, "flag": flags_d, "relation": relation, "office_match": office_match,
+            "autonomy": autonomy, "at_source": at_src, "control_check": control, "legal_status": legal.items,
+            "mef_control_type": mefctl.items, "website_confidence": wconf.items, "website_check": wcheck.items,
+            "autonomy_basis": autobasis.items, "ipa_basis": ipab.items},
+        "provenance": m["column_provenance"],
+        "columns": cols, "rows": out_rows}
+    return page, details
+
+
+def _aliases() -> dict[str, str]:
+    """Nome leggibile delle articolazioni senza denominazione utile (office_rules.csv, colonna office_name)."""
+    p = ROOT / "visibilita_pa" / "registry" / "office_rules.csv"
+    out = {}
+    if p.exists():
+        with open(p, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                out[r["office_cf"]] = r["office_name"]
+    return out
+
+
+# --- HTML statico --------------------------------------------------------------------------------------------------
+
+def outcome_counts(rows: list[dict]) -> Counter:
+    return Counter(ext.REASON_OUTCOME.get(r["reason"], "included" if r["included"] == "true" else "excluded")
+                   for r in rows)
+
+
+def kpis(s: dict, oc: Counter, boc: Counter | None, m: dict) -> str:
+    n_par = len({r for r in s.get("offices_by_parent", {})})
+
+    def d(k):
+        return f"<div class='d'>{signed(oc[k] - boc[k])} rispetto al run 0.4</div>" if boc else ""
+    return f"""<div class="kpis">
+<a class="kpi" href="#explore" data-apply=""><div class="l">organizzazioni fuori IndicePA</div><div class="v">{n_it(s['organisations'])}</div><div class="d">persone fisiche escluse: {n_it(s['natural_persons_excluded'])}</div></a>
+<a class="kpi hero" href="#explore" data-apply="outcome=included"><div class="l"><span class="sw" style="background:var(--s-included)"></span>da iscrivere in IndicePA</div><div class="v">{n_it(oc['included'])}</div>{d('included')}</a>
+<a class="kpi" href="#explore" data-apply="outcome=office"><div class="l"><span class="sw" style="background:var(--s-office)"></span>articolazioni ricondotte a un ente</div><div class="v">{n_it(oc['office'])}</div><div class="d">di {n_it(n_par)} enti</div>{d('office')}</a>
+<a class="kpi" href="#explore" data-apply="outcome=excluded"><div class="l"><span class="sw" style="background:var(--s-excluded)"></span>altre non incluse</div><div class="v">{n_it(oc['excluded'])}</div>{d('excluded')}</a>
+<a class="kpi" href="#explore" data-apply="outcome=included&amp;at=at_map"><div class="l">incluse con sezione AT trovata</div><div class="v">{n_it(s['included_with_at_section'])}</div><div class="d">dai link della PVL</div></a>
+</div>"""
+
+
+def funnel(rows: list[dict], reasons: list[dict]) -> str:
+    total = len(rows)
+    by = Counter(r["reason"] for r in rows)
+    lab = {r["code"]: r["label"] for r in reasons}
+    steps = [r for r in reasons if r["precedence"] <= 5]
+    out = ["<div class='funnel' role='list'>",
+           f"<a class='step total' role='listitem' href='#explore' data-apply=''><span class='lab'>Fuori IndicePA</span>"
+           f"<span class='num'>{n_it(total)}</span><span class='track'><span class='ctx' style='width:100%'></span></span></a>"]
+    left = total
+    for r in steps:
+        n = by.get(r["code"], 0)
+        if not n:
+            continue
+        rest = left - n
+        var = "--s-office" if r["outcome"] == "office" else "--s-excluded"
+        out.append(f"<a class='step' role='listitem' href='#explore' data-apply='reason={r['code']}' "
+                   f"title='{n / total * 100:.1f}% del totale'><span class='lab'>− {esc(r['label'])}</span>"
+                   f"<span class='num'>−{n_it(n)}</span><span class='track'><span class='ctx' style='width:{rest / total * 100:.3f}%'>"
+                   f"</span><span style='width:{n / total * 100:.3f}%;background:var({var})'></span></span></a>")
+        left = rest
+    inc = sum(n for k, n in by.items() if ext.REASON_OUTCOME[k] == "included")
+    exc = left - inc
+    out.append(f"<a class='step total' role='listitem' href='#explore' data-apply=''><span class='lab'>= Da classificare</span>"
+               f"<span class='num'>{n_it(left)}</span><span class='track'><span class='ctx' style='width:{left / total * 100:.3f}%'></span></span></a>")
+    inc_codes = [r["code"] for r in reasons if r["outcome"] == "included"]
+    exc_codes = [r["code"] for r in reasons if r["outcome"] == "excluded" and r["precedence"] > 5]
+    out.append(f"<a class='step result' role='listitem' href='#explore' data-apply='outcome=included'><span class='lab'>"
+               f"Da iscrivere in IndicePA</span><span class='num'>{n_it(inc)}</span><span class='track'><span style='width:"
+               f"{inc / total * 100:.3f}%;background:var(--s-included)'></span></span></a>")
+    out.append("<div class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in inc_codes if by.get(c))
+               + "</div>")
+    out.append(f"<a class='step result' role='listitem' href='#explore' data-apply='reason={','.join(exc_codes)}'>"
+               f"<span class='lab'>Non incluse dopo la classificazione</span><span class='num'>{n_it(exc)}</span>"
+               f"<span class='track'><span style='width:{exc / total * 100:.3f}%;background:var(--s-excluded)'></span>"
+               f"</span></a>")
+    out.append("<div class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in exc_codes if by.get(c))
+               + "</div></div>")
+    return "\n".join(out)
+
+
+def changes_section(m: dict, rows: list[dict], base_rows: dict, oc: Counter, boc: Counter | None,
+                    page: dict) -> str:
+    if not boc:
+        return "<p>Questo è il run di riferimento: nessun confronto.</p>"
+    ch = m["changes"]
+    rlab = {r["id"]: r for r in m["rules"]}
+    reason_lab = {r["code"]: r["label"] for r in page["dims"]["reason"]}
+    reason_out = {r["code"]: r["outcome"] for r in page["dims"]["reason"]}
+    # dumbbell: tre esiti, prima e dopo
+    w, h, x0, x1 = 760, 150, 230, 700
+    mx = max(max(oc.values()), max(boc.values()), 1)
+    sc = lambda v: x0 + (x1 - x0) * v / mx  # noqa: E731
+    svg = [f"<svg class='dumbbell' viewBox='0 0 {w} {h}' role='img' aria-labelledby='db-t'><title id='db-t'>Organizzazioni "
+           f"per esito, run 0.4 e questo run</title>"]
+    for k, (code, lab, _) in enumerate(OUTCOMES):
+        y = 30 + k * 42
+        a, b = boc[code], oc[code]
+        var = {"included": "--s-included", "office": "--s-office", "excluded": "--s-excluded"}[code]
+        svg.append(f"<text x='0' y='{y + 4}'>{esc(lab.split(' (')[0])}</text>")
+        svg.append(f"<line x1='{sc(a):.1f}' x2='{sc(b):.1f}' y1='{y}' y2='{y}' stroke='var(--s-context)' stroke-width='2'/>")
+        svg.append(f"<circle cx='{sc(a):.1f}' cy='{y}' r='6' fill='var(--s-context)' stroke='var(--card)' stroke-width='2'/>")
+        svg.append(f"<circle cx='{sc(b):.1f}' cy='{y}' r='6' fill='var({var})' stroke='var(--card)' stroke-width='2'/>")
+        lx, rx = (sc(a), sc(b)) if a <= b else (sc(b), sc(a))
+        lv, rv = (a, b) if a <= b else (b, a)
+        svg.append(f"<text x='{lx - 10:.1f}' y='{y - 10}' text-anchor='end' class='mut'>{n_it(lv)}</text>")
+        svg.append(f"<text x='{rx + 10:.1f}' y='{y - 10}'>{n_it(rv)} ({signed(b - a)})</text>")
+    svg.append("</svg>")
+    twin = ("<table class='plain'><caption>Prima e dopo, per esito</caption><thead><tr><th scope='col'>esito</th>"
+            "<th class='num' scope='col'>run 0.4</th><th class='num' scope='col'>questo run</th><th class='num' "
+            "scope='col'>differenza</th></tr></thead><tbody>" + "".join(
+                f"<tr><th scope='row'>{esc(lab)}</th><td class='num'>{n_it(boc[c])}</td><td class='num'>{n_it(oc[c])}</td>"
+                f"<td class='num'>{signed(oc[c] - boc[c])}</td></tr>" for c, lab, _ in OUTCOMES) + "</tbody></table>")
+    # spostamenti per regola
+    pairs = defaultdict(Counter)
+    for r in rows:
+        b = base_rows.get(r["cf"])
+        if b and (b["reason"] != r["reason"] or b["included"] != r["included"]):
+            pairs[r["rule_id"]][(b["reason"], r["reason"])] += 1
+    order = sorted(pairs, key=lambda k: (-sum(pairs[k].values()), k))
+    items = []
+    for rid in order:
+        rr = rlab.get(rid, {"label": rid, "text": "", "sources": []})
+        n = sum(pairs[rid].values())
+        mx2 = max(pairs[rid].values())
+        lis = "".join(
+            f"<li><span>{esc(reason_lab.get(a, a))} → <b>{esc(reason_lab.get(b, b))}</b></span><span class='num'>{n_it(c)}</span>"
+            f"<span class='bar' style='width:{c / mx2 * 100:.2f}%;background:var(--s-{reason_out.get(b, 'excluded')})'></span></li>"
+            for (a, b), c in sorted(pairs[rid].items(), key=lambda kv: (-kv[1], kv[0])))
+        items.append(f"<li><b>{esc(rr['label'])}</b> <span class='code'>{esc(rid)}</span> · {n_it(n)} organizzazioni"
+                     f" · <a class='small' href='#rule-{esc(rid)}'>regola e fonti</a>"
+                     f"<ul class='pairs'>{lis}</ul><a href='#explore' class='btn small' data-apply='changed=yes&amp;rule={esc(rid)}'>"
+                     f"Vedi le {n_it(n)} organizzazioni</a></li>")
+    # per ramo
+    pmap = {p["cf"]: p for p in page["dims"]["parent"]}
+    br = Counter()
+    for r in rows:
+        b = base_rows.get(r["cf"])
+        if b and b["included"] == "true" and r["included"] == "false" and r["parent_cf"] in pmap:
+            br[pmap[r["parent_cf"]]["branch"]] += 1
+    blab = dict(BRANCHES)
+    branch_rows = "".join(f"<li><a href='#explore' data-apply='changed=yes&amp;branch={b}'>{esc(blab[b])}</a> "
+                          f"<span class='num'>{n_it(n)}</span></li>" for b, n in br.most_common())
+    return f"""<p>Dal run {esc(m['baseline_run_id'])} (metodo 0.4, pubblicato e congelato il 1/12/2026) a questo run
+(metodo {esc(m['method_version'])}): <b>{n_it(ch['changed_reason'])}</b> organizzazioni hanno cambiato motivo,
+<b>{n_it(ch['changed_outcome'])}</b> hanno cambiato esito (da incluse a non incluse {n_it(ch['included_to_not_included'])},
+da non incluse a incluse {n_it(ch['not_included_to_included'])}). CF nuovi: {n_it(ch['new'])}; non più presenti:
+{n_it(ch['removed'])}.</p>
+<figure class="chart"><header><h3>Prima e dopo, per esito</h3></header>{''.join(svg)}
+<details><summary class="small">Tabella</summary>{twin}</details></figure>
+<h3 style="margin-top:18px">Spostamenti per regola</h3>
+<ul class="moves">{''.join(items)}</ul>
+<h3>Uscite dalle incluse, per ramo dell'ente di riferimento</h3>
+<ul class="small">{branch_rows or '<li>nessuna</li>'}</ul>
+<p class="small">Elenco per CF: <a href="data/{esc(ext.CHANGES_FILE)}" download>{esc(ext.CHANGES_FILE)}</a> (sha256
+<span class="sha">{esc(m['files'][ext.CHANGES_FILE]['sha256'])}</span>). Il run 0.4 resta pubblicato e immutabile:
+<a href="{REPO_URL}/tree/main/data/runs/{esc(m['baseline_run_id'])}">data/runs/{esc(m['baseline_run_id'])}</a>.</p>"""
+
+
+def rules_section(m: dict) -> str:
+    rows = []
+    for r in m["rules"]:
+        srcs = "".join(
+            f"<li><a href='#src-{esc(x['id'])}'>{esc(SOURCE_SHORT.get(x['id'], x['name'][:60]))}</a>"
+            f" <span class='small muted'>{esc((x.get('downloaded') or '')[:10])}</span>"
+            f"{' <span class=sha title=' + chr(39) + esc(x['sha256']) + chr(39) + '>' + esc(x['sha256'][:12]) + '…</span>' if x.get('sha256') else ''}"
+            f"</li>" for x in r["sources"])
+        dec = (f"<a href='{REPO_URL}/blob/main/{esc(r['decision'])}'>{esc(r['decision'].split('/')[-1])}</a>"
+               if r.get("decision") else "—")
+        verdict = f"<div class='small muted'>proposta {esc(r['proposal'])}, verifica: {esc(r['verdict'])}</div>" \
+            if r.get("proposal") else ""
+        rows.append(f"<tr id='rule-{esc(r['id'])}'><td data-l='regola'><b>{esc(r['label'])}</b><div class='code'>{esc(r['id'])}</div>"
+                    f"<div class='small muted'>{esc(FAMILIES.get(r['family'], r['family']))}</div></td>"
+                    f"<td data-l='che cosa fa' class='small'>{esc(r['text'])}{verdict}</td>"
+                    f"<td data-l='fonti'><ul class='small' style='margin:0;padding-left:16px'>{srcs}</ul></td>"
+                    f"<td data-l='decisione' class='small'>{dec}</td>"
+                    f"<td data-l='organizzazioni' class='num'><a href='#explore' data-apply='rule={esc(r['id'])}'>"
+                    f"{n_it(r['rows'])}</a></td></tr>")
+    return ("<table class='plain stack'><thead><tr><th>regola</th><th>che cosa fa</th><th>fonti (data, sha256 della "
+            "copia congelata; URL nella tabella delle fonti)</th><th>decisione</th><th class='num'>organizzazioni</th>"
+            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
+
+
+def data_section(m: dict) -> str:
+    cards = []
+    for f, t in DOWNLOADS:
+        e = m["files"].get(f)
+        if not e:
+            continue
+        rows = f" · {n_it(e['rows'])} righe" if "rows" in e else ""
+        cards.append(f"<div class='card'><a class='dlb' href='data/{esc(f)}' download>{esc(t)}</a>"
+                     f"<div class='small muted' style='margin-top:6px'>{esc(f)} · {n_it(e['bytes'])} byte{rows}</div>"
+                     f"<div class='sha'>sha256 {esc(e['sha256'])}</div>"
+                     f"<button type='button' class='linkbtn' data-verify='{esc(f)}' data-sha='{esc(e['sha256'])}'>"
+                     f"Verifica sha256 nel browser</button><span class='small' aria-live='polite'></span></div>")
+    mf = "manifest.json"
+    cards.append(f"<div class='card'><a class='dlb' href='data/{mf}' download>Manifest (sha256, regole, fonti)</a>"
+                 f"<div class='small muted' style='margin-top:6px'>porta gli sha256 di tutti gli altri file</div></div>")
+    inputs = "".join(f"<li><code>{esc(i['file'])}</code> ({esc(i['role'])}) <span class='sha'>sha256 {esc(i['sha256'])}</span></li>"
+                     for i in m["generation"]["inputs"])
+    srcs = "".join(
+        f"<tr id='src-{esc(s['id'])}'><td data-l='fonte'><b>{esc(s['name'])}</b> <span class='code'>{esc(s['id'])}</span>"
+        f"{'<br><a href=' + chr(39) + esc(s['url']) + chr(39) + ' rel=' + chr(39) + 'nofollow noopener' + chr(39) + '>' + esc(s['url'][:90]) + '</a>' if s.get('url', '').startswith('http') else ''}</td>"
+        f"<td data-l='data'>{esc(s.get('downloaded') or '—')}</td><td data-l='uso' class='small'>{esc(s.get('used_for', ''))}"
+        f"<div class='sha'>{('sha256 ' + esc(s['sha256'])) if s.get('sha256') else ''}</div></td></tr>" for s in m["sources"])
+    cite = (f"Transparency Monitor, indicepa-expand, run {m['run_id']}, metodo {m['method_version']}, "
+            f"https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/, licenza CC BY 4.0")
+    return f"""<div class="dl">{''.join(cards)}</div>
+<h3>Vista corrente</h3>
+<p class="fb-row"><button type="button" class="btn" id="copy-view">Copia il link a questa vista</button>
+<label class="small muted">Scarica la vista <select id="dl-view" aria-label="Scarica la vista"><option value="">scegli…</option>
+<option value="csv">CSV (colonne di extension.csv)</option><option value="json">JSON</option></select></label></p>
+<p class="small muted">File derivato dalla pagina; per citare usa i file del run con sha256.</p>
+<h3>Citazione</h3><p><span id="cite">{esc(cite)}</span> <button type="button" class="linkbtn" data-copy="{esc(cite)}">copia</button></p>
+<h3>Riproduzione</h3>
+<p>Istruzioni e prova byte per byte: <a href="{GITHUB_DOC}#come-riprodurre">data/indicepa-expand.md#come-riprodurre</a>.
+Comando di generazione:</p><pre>{esc(m['generation']['command'])}</pre>
+<p class="small">Codice: <code>{esc(m['code']['repo'])}</code>, commit <code>{esc(m['code']['commit'])}</code>
+({esc(m['code'].get('note', ''))}); metodo in <code>METODO.md</code>, sezione «Estensione di IndicePA». Ingressi:</p>
+<ul class="small">{inputs}</ul>
+<details class="blk" open><summary>Fonti ({len(m['sources'])})</summary>
+<p class="small muted">Ogni colonna dei file ha la sua fonte: tabella «Provenienza delle colonne» nel README del run e
+chiave <code>column_provenance</code> del manifest.</p>
+<table class="plain stack"><thead><tr><th>fonte</th><th>scaricata o letta</th><th>uso e sha256 della copia</th></tr></thead>
+<tbody>{srcs}</tbody></table></details>"""
+
+
+def method_section(m: dict, s: dict) -> str:
     conf = s["included_by_confidence"]
-    cv = s["control_validation"]
-    # riconciliazione dei controllati MEF con gli inclusi per controllo pubblico (revisione R1.4 §6)
-    cv_total, cv_inc = sum(cv.values()), s["included_by_reason"].get("public_control_mef", 0)
     legal_rows = "".join(f"<tr><td data-l='riferimento'><b>{esc(a)}</b></td><td data-l='che cosa dice'>{esc(b)}</td>"
-                         f"<td class='small' data-l='fonte'><code>{esc(c)}</code></td></tr>" for a, b, c in LEGAL)
-    reason_opts = "".join(f"<option value='{k}'>{esc(lab['reason'][k])}</option>"
-                          for k in ext.INCLUDED_REASONS + ext.EXCLUDED_REASONS)
-    conf_opts = "".join(f"<option value='{k}'>{esc(v)}</option>" for k, v in lab["confidence"].items())
-    dl = "".join(
-        f"<div class='card'><a class='btn' href='data/{f}' download>{esc(t)}</a>"
-        f"<div class='small muted' style='margin-top:6px'>{n_it(m['files'][f]['bytes']) + ' byte' if f in m['files'] else ''}"
-        f"{' · ' + n_it(m['files'][f]['rows']) + ' righe' if f in m['files'] and 'rows' in m['files'][f] else ''}</div>"
-        f"<div class='sha'>{'sha256 ' + m['files'][f]['sha256'] if f in m['files'] else 'sha256 dei file nel manifest'}"
-        f"</div></div>" for f, t in DOWNLOADS)
-    inputs = "".join(f"<li><code>{esc(i.get('file') or i.get('path', ''))}</code> ({esc(i.get('role', ''))}) "
-                     f"<span class='sha'>sha256 {esc(i['sha256'])}</span></li>" for i in m["generation"]["inputs"])
-    sources = "".join(
-        f"<tr><td data-l='fonte'><b>{esc(s['name'])}</b>"
-        f"{'<br><a href=' + chr(39) + esc(s['url']) + chr(39) + '>' + esc(s['url']) + '</a>' if s.get('url', '').startswith('http') else ''}</td>"
-        f"<td data-l='data'>{esc(s.get('downloaded') or '—')}</td>"
-        f"<td data-l='uso' class='small'>{esc(s.get('used_for', ''))}"
-        f"{'<div class=sha>sha256 ' + esc(s['sha256']) + '</div>' if s.get('sha256') else ''}</td></tr>"
-        for s in m.get("sources", []))
+                         f"<td class='small' data-l='fonte'>{esc(c)}</td></tr>" for a, b, c in LEGAL)
+    return f"""<details class="blk"><summary>Fonti (9)</summary><ol>
+<li><b>Registro ANAC delle comunicazioni L. 190/2012</b> (anni 2015-2023): codice fiscale, denominazione, categoria
+giuridica, regione, indirizzo del file L.190 dichiarato dalla stazione appaltante.</li>
+<li><b>IndicePA</b>: dataset «enti» dell'11/11/2026 (riconciliazione) e del 1/12/2026; «Unità organizzative che
+ricevono fatture elettroniche» (SFE); «Unità organizzative»; storici delle PEC e dei domicili digitali cessati.</li>
+<li><b>AUSA</b>, anagrafe unica delle stazioni appaltanti: indirizzo, comune ISTAT, stato attivo o cessato.</li>
+<li><b>Censimento MEF delle partecipazioni pubbliche 2023</b>: controllo dichiarato, quote, forma giuridica, strumenti
+quotati, stato.</li>
+<li><b>MIM, anagrafe delle scuole statali</b> degli anni scolastici 2015/16-2026/27: codici meccanografici, plessi,
+sedi di omnicomprensivo, scuole annesse ai convitti, siti delle scuole.</li>
+<li><b>ISTAT</b>: comuni attivi e soppressi, variazioni amministrative dal 1991, elenco S13 delle amministrazioni
+pubbliche 2026.</li>
+<li><b>ANAC, dataset dei CIG 2024 e 2025</b>: attività dopo la cancellazione o la soppressione.</li>
+<li><b>Gazzetta Ufficiale e Normattiva</b>: testi delle norme citate dalle regole, congelati con sha256.</li>
+<li><b>Crawl dei siti e mappa AT</b> (novembre 2026): conferma del sito, seconda validazione del controllo pubblico,
+sezione «Amministrazione trasparente» dai link della PVL.</li></ol></details>
+<details class="blk" open><summary>Passi del metodo (7)</summary><ol>
+<li>Riconciliazione con IndicePA sul codice fiscale: restano le organizzazioni assenti; le persone fisiche escono.</li>
+<li><b>Articolazioni</b> (dalla 0.2): un CF che è un ufficio di un ente già in IPA (SFE, eccezioni riviste a mano,
+regole della 0.5) non è un ente a sé; le unità di un ente autonomo (corpi, forze armate, istituti MiC con autonomia
+speciale) sono articolazioni di quell'ente (0.4). L'autonomia prevale: un ufficio con sito e sezione AT propri è un
+ente a sé (0.3).</li>
+<li><b>Sfoltimento per regole</b> (0.5): per famiglia (Interno, Difesa, Giustizia e uffici statali, scuole e MIM,
+enti cessati, enti non PA) regole riproducibili con la fonte decidono articolazioni, successori in IPA, cessazioni,
+CF già in IPA con un altro identificativo, quotate per strumenti finanziari, enti di diritto privato. Ogni riga ha la
+regola e la prova.</li>
+<li>Abbinamento con AUSA: registrazione «cessata» → cessato.</li>
+<li>Classe di obbligo dal censimento MEF (quotata, controllo pubblico, minoranza) e seconda validazione sul sito.</li>
+<li>Inclusione: controllo pubblico MEF; categoria di amministrazione pubblica; ente pubblico economico.</li>
+<li>Sito e sezione AT per ogni organizzazione; segnalazioni che non cambiano il motivo (da verificare).</li></ol></details>
+<details class="blk"><summary>Livelli di confidenza</summary>
+<table class="plain"><thead><tr><th>livello</th><th>significato</th><th class="num">incluse</th></tr></thead><tbody>
+<tr><td><span class="badge c-confirmed">confermato</span></td><td>due fonti indipendenti concordano (MEF e sito)</td><td class="num">{n_it(conf['confirmed'])}</td></tr>
+<tr><td><span class="badge c-measured">misurato</span></td><td>una fonte ufficiale o un dato deterministico (MEF, SFE, host del file L.190, storico IPA, anagrafe MIM)</td><td class="num">{n_it(conf['measured'])}</td></tr>
+<tr><td><span class="badge c-candidate">candidato</span></td><td>inferenza (categoria, denominazione, tabella rivista senza testo di legge congelato)</td><td class="num">{n_it(conf['candidate'])}</td></tr>
+<tr><td><span class="badge c-unknown">ignoto</span></td><td>le fonti non permettono di decidere (solo tra le non incluse)</td><td class="num">{n_it(conf['unknown'])}</td></tr>
+</tbody></table></details>
+<details class="blk"><summary>Limiti (6)</summary><ul>
+<li>Il censimento MEF è una fotografia al 2023, autodichiarata dalle PA socie.</li>
+<li>La categoria giuridica viene dall'anagrafe tributaria e coincide solo in larga parte con le PA dell'art. 1 c.2
+d.lgs. 165/2001: quei casi sono «candidati».</li>
+<li>Le regole per host del file L.190 usano l'ultimo URL dichiarato: un CF riassegnato nel tempo può avere un nome e un
+URL di anni diversi (non osservato).</li>
+<li>Le scuole riconosciute solo dal nome e i successori votati sui plessi possono sbagliare il successore; l'esclusione
+resta (il CF non è quello di una scuola attuale). Le righe incerte sono segnalate.</li>
+<li>Lo storico IPA parte dal 2019-2023: le cancellazioni più vecchie non ci sono.</li>
+<li>Sito e sezione AT mancanti non vogliono dire che non esistano: le nostre fonti non li hanno trovati.</li></ul></details>
+<h2 id="law">Riferimenti normativi</h2>
+<p class="small muted">Il testo è la nostra sintesi, non una citazione; la colonna «fonte» dice dove si legge.</p>
+<table class="plain stack"><thead><tr><th>riferimento</th><th>che cosa dice</th><th>fonte</th></tr></thead><tbody>{legal_rows}</tbody></table>
+<h3>Da verificare</h3><ul>{''.join(f'<li>{esc(t)}</li>' for t in TO_VERIFY)}</ul>"""
+
+
+def page_html(m: dict, body: dict, rows: list[dict], base_rows: dict, base_m: dict | None, page: dict,
+              css: str, js: str) -> str:
+    s = m["summary"]
+    oc = outcome_counts(rows)
+    boc = outcome_counts(list(base_rows.values())) if base_rows else None
+    script_hash = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
+    csp = (f"default-src 'self'; script-src 'sha256-{script_hash}'; style-src 'unsafe-inline'; img-src 'self' data:; "
+           f"connect-src 'self'; base-uri 'none'; form-action 'none'")
+    seg = "".join(f"<button type='button' role='radio' data-o='{c}' aria-checked='false' disabled>{lab}<span class='c'>"
+                  f"</span></button>" for c, lab in (("all", "Tutte"), ("included", "Incluse"), ("office", "Articolazioni"),
+                                                    ("excluded", "Altre")))
+    sorts = [("outcome", "Esito, poi nome"), ("relevance", "Pertinenza"), ("name", "Nome"), ("territory", "Territorio"),
+             ("reason", "Motivo"), ("confidence", "Livello, dal più solido"), ("category", "Categoria"),
+             ("parent", "Ente di riferimento"), ("cf", "Codice fiscale"), ("changed", "Cambiate prima")]
+    sort_opts = "".join(f"<option value='{k}'>{esc(v)}</option>" for k, v in sorts)
+    gen = (m.get("generated") or "")[:10]
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <title>Enti fuori IndicePA</title>
-<meta name="description" content="Stazioni appaltanti assenti da IndicePA che, per obblighi di trasparenza, dovrebbero esserci: metodo, norme, elenco e dati scaricabili.">
-<style>{CSS}</style></head><body><main>
+<meta name="description" content="Stazioni appaltanti assenti da IndicePA: chi dovrebbe esserci, chi è un ufficio di un ente, chi è cessato o accorpato. Ricerca, grafici, regole con le fonti, dati scaricabili.">
+<link rel="icon" href="data:,">
+<style>{css}</style></head><body>
+<a class="skip" href="#results-head">Salta all'elenco</a>
+<header><div class="wrap">
 <p class="small muted"><a href="../index.html">visibilita-pa</a> · indicepa-expand</p>
 <h1>Enti che dovrebbero stare in IndicePA</h1>
-<p>Stazioni appaltanti presenti nel registro ANAC ma assenti da IndicePA, con il motivo per cui dovrebbero esserci,
-oppure per cui no. Run <code>{esc(m['run_id'])}</code>, metodo <code>{esc(m['method_version'])}</code>, dati
-aggiornati al {esc((m.get('generated') or '')[:10])}.</p>
-<div class="note"><b>Classificazione proposta, non validata giuridicamente.</b> Non è un accertamento di
-violazione: indica dove le fonti pubbliche fanno ritenere che un ente sia tenuto all'iscrizione in IndicePA e agli
-obblighi di trasparenza. Il livello di ogni riga dice quanto è solida la prova.</div>
-<nav class="toc"><a href="#obiettivo">Obiettivo</a><a href="#metodo">Metodo</a><a href="#norme">Riferimenti
-normativi</a><a href="#dashboard">Elenco degli enti</a><a href="#esclusi">Non inclusi</a><a href="#dati">Dati e
-riproduzione</a></nav>
-<div class="cards">
-<div class="card"><div class="n">{n_it(s['entities_in_db'])}</div><div class="l">stazioni appaltanti in ANAC assenti da IndicePA (11/11/2026); {n_it(s['organisations'])} organizzazioni esaminate</div></div>
-<div class="card"><div class="n">{n_it(s['included'])}</div><div class="l">dovrebbero stare in IndicePA secondo questo criterio</div></div>
-<div class="card"><div class="n">{n_it(conf['confirmed'] + conf['measured'])}</div><div class="l">di cui con prova confermata o misurata (controllo pubblico); {n_it(conf['candidate'])} candidati per categoria</div></div>
-<div class="card"><div class="n">{n_it(s['not_included'])}</div><div class="l">non incluse, ciascuna con il motivo</div></div>
-<div class="card"><div class="n">{n_it(s['included_with_at_section'])}</div><div class="l">incluse con sezione «Amministrazione trasparente» trovata dai link PVL</div></div>
+<p>Stazioni appaltanti del registro ANAC assenti da IndicePA: chi dovrebbe esserci, chi è un ufficio di un ente già
+iscritto (ricondotto all'ente di appartenenza), chi è cessato, accorpato o già in IndicePA con un altro codice, e
+perché. Cerca, filtra e apri la scheda di ogni organizzazione.</p>
+<div class="status-note" role="note"><b>Classificazione proposta, non validata giuridicamente.</b> Non accerta
+violazioni; il livello di ogni riga dice quanto è solida la prova. Run <code>{esc(m['run_id'])}</code> · metodo
+<code>{esc(m['method_version'])}</code> · dati al {esc(gen)} · licenza CC BY 4.0.
+<details><summary>Come leggere questa pagina</summary><ul class="small">
+<li><span class="legend-dot" style="background:var(--s-included)"></span><b>Da iscrivere in IndicePA</b>: secondo il
+metodo l'organizzazione dovrebbe essere iscritta, con il motivo.</li>
+<li><span class="legend-dot" style="background:var(--s-office)"></span><b>Articolazione</b>: ufficio con codice fiscale
+proprio di un ente già in IndicePA o di un ente autonomo; gli obblighi sono dell'ente.</li>
+<li><span class="legend-dot" style="background:var(--s-excluded)"></span><b>Altra non inclusa</b>: cessata, accorpata
+(il successore è in IndicePA), già in IndicePA, quotata, di diritto privato o non determinabile.</li></ul></details></div>
+<nav class="toc" aria-label="Indice"><a href="#explore">Esplora</a><a href="#changes">Cosa è cambiato</a>
+<a href="#rules">Regole e fonti</a><a href="#method">Metodo</a><a href="#law">Norme</a><a href="#data">Dati</a></nav>
+</div></header>
+<main>
+<h2 id="summary-h">In sintesi</h2>
+{kpis(s, oc, boc, m)}
+<h3>Dall'elenco ANAC all'elenco proposto</h3>
+{funnel(rows, page['dims']['reason'][:len(body['reasons'])])}
+<p class="small muted">Persone fisiche escluse dall'elenco: {n_it(s['natural_persons_excluded'])}. Denominazioni non
+pubblicate perché potrebbero essere un nome di persona: {n_it(s.get('names_withheld', 0))}.</p>
+
+<section id="explore" aria-labelledby="explore-h">
+<h2 id="explore-h">Esplora</h2>
+<div id="filter-bar" role="search">
+<div class="fb-row">
+<div class="search"><input id="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false"
+aria-controls="suggest" aria-label="Cerca per nome, codice fiscale, comune, ente di riferimento, codice IPA" placeholder="Cerca: nome, CF, comune, ente, codice IPA…" autocomplete="off" disabled>
+<ul id="suggest" role="listbox" hidden></ul></div>
+<button type="button" class="btn" id="facet-btn" aria-expanded="false" aria-controls="facet-panel" disabled>Filtri</button>
+<span class="count" id="count"></span><a href="#results-head" class="small">Elenco ↓</a>
 </div>
-
-<h2 id="obiettivo">Obiettivo della ricerca</h2>
-<p>IndicePA (IPA) è il registro di riferimento delle pubbliche amministrazioni, dei gestori di pubblici servizi e
-delle società a controllo pubblico (art. 6-ter del Codice dell'amministrazione digitale, d.lgs. 82/2005). Da IPA
-si ricavano domicilio digitale e codici per la fatturazione elettronica, ed è la base su cui si misura chi pubblica
-che cosa: chi non è in IPA sfugge ai controlli sistematici, compreso il nostro monitoraggio della Pubblicità a
-valore legale e delle sezioni «Amministrazione trasparente».</p>
-<p>{n_it(s['entities_in_db'])} codici fiscali risultano stazioni appaltanti nel registro ANAC (hanno trasmesso, o
-dovevano trasmettere, i dati dei contratti ai sensi dell'art. 1 c.32 L. 190/2012) ma non compaiono in IPA. La
-domanda è: <b>quali di loro hanno gli stessi obblighi di trasparenza delle PA (d.lgs. 33/2013) e dovrebbero quindi
-essere iscritti in IPA, e perché?</b> Per gli altri si dice perché restano fuori: articolazione di un ente già in IPA, partecipazione di minoranza,
-società quotata, nessuna prova di controllo pubblico, natura non determinabile, ente cessato.</p>
-
-<h2 id="metodo">Metodo</h2>
-<h3>Fonti</h3>
-<ol>
-<li><b>Registro ANAC delle stazioni appaltanti (dati L. 190/2012)</b>: codice fiscale, denominazione, categoria
-giuridica (anagrafe tributaria), regione, sito da cui l'ente pubblicava il file.</li>
-<li><b>IndicePA</b>, dump «enti» (23.772 enti): riconciliazione sul codice fiscale dell'11/11/2026.</li>
-<li><b>IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche»</b> (SFE, scaricato il
-1/12/2026 da <a href="https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche">indicepa.gov.it/ipa-dati</a>):
-per ogni ufficio che riceve fatture elettroniche, il codice fiscale usato per la fatturazione e l'ente IPA di cui fa
-parte. Serve a riconoscere le articolazioni di enti già in IPA.</li>
-<li><b>AUSA</b>, anagrafe unica delle stazioni appaltanti (open data ANAC del 3/11/2026, 48.040 codici fiscali):
-indirizzo, stato attivo o cessato, codice AUSA.</li>
-<li><b>Censimento MEF delle partecipazioni pubbliche, anno 2023</b> (Dipartimento del Tesoro): per ogni
-partecipata il tipo di controllo dichiarato dalle PA socie, le quote dirette, lo stato giuridico, il flag di
-società quotata.</li>
-<li><b>Crawl dei siti</b> dal server (almeno 5 secondi tra due richieste allo stesso host): conferma del sito
-(codice fiscale o denominazione nella pagina) e segnali di controllo pubblico sulla home page.</li>
-<li><b>Controprova residenziale</b>: gli errori di rete del server sono stati riprovati da una connessione
-domestica, per separare i siti che respingono solo i datacenter dai siti irraggiungibili per tutti.</li>
-<li><b>Mappa delle sezioni AT</b> dai link della Piattaforma per la pubblicità a valore legale (giro di novembre
-2026): sezione «Amministrazione trasparente» quando trovata.</li>
-</ol>
-<h3>Passi</h3>
-<ol>
-<li>Riconciliazione con IPA sul codice fiscale: restano gli enti assenti (3 risultano già presenti).</li>
-<li><b>Articolazioni di enti già in IPA</b> (dal metodo 0.2): molti codici fiscali sono uffici di un ente che è
-già in IPA con il suo codice fiscale, per esempio i reparti di Esercito, Marina e Aeronautica (Ministero della
-Difesa), i comandi dei Carabinieri, le Questure (Polizia di Stato), le Prefetture e i comandi dei Vigili del fuoco
-(Ministero dell'Interno), gli uffici giudiziari (Ministero della Giustizia). Se il dataset SFE di IndicePA
-attribuisce il codice fiscale a un ufficio di un ente IPA, l'organizzazione esce con il motivo «articolazione di un
-ente già in IPA» e il nome dell'ente: gli obblighi di trasparenza e l'iscrizione sono dell'ente, non dell'ufficio.
-Per i codici fiscali che SFE non conosce vale un piccolo elenco di eccezioni riviste a mano, ciascuna con il suo
-motivo (<code>visibilita_pa/registry/office_overrides.csv</code>). Questo motivo prevale su tutti gli altri: lo
-stesso criterio vale nel Transparency Monitor, dove i CIG di questi uffici sono contati nell'ente di
-appartenenza.
-Dal metodo 0.3 l'<b>autonomia prevale</b> su SFE e IPA: un ufficio con sito istituzionale e sezione
-«Amministrazione trasparente» propri, o che per legge dovrebbe averli (musei e istituti del Ministero della cultura
-dotati di autonomia speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissari straordinari
-con sito proprio…), è un <b>ente a sé</b> e viene classificato come ogni altro, con l'indicazione dell'ente
-collegato. La base di ciascuno è nel file delle eccezioni.</li>
-<li>Abbinamento con AUSA sul codice fiscale: chi ha la registrazione «cessata» esce dall'elenco.</li>
-<li>Classe di obbligo dal censimento MEF: <i>quotata</i> se emette azioni quotate; <i>controllo pubblico</i> se
-almeno una PA dichiara un tipo di controllo o le quote dirette pubbliche superano il 50%; altrimenti
-<i>partecipazione di minoranza</i>.</li>
-<li><b>Seconda validazione</b> del controllo pubblico sul sito dell'ente: un link «Società trasparente» o
-«Amministrazione trasparente», oppure la dichiarazione di socio unico pubblico, in house, capitale interamente
-pubblico. MEF più riscontro sul sito porta il livello a «confermato». Esito sui controllati MEF:
-{n_it(cv.get('confirmed', 0))} confermati, {n_it(cv.get('signals', 0))} con soli segnali deboli (d.lgs. 33, L. 190),
-{n_it(cv.get('no_signals', 0))} senza segnali, {n_it(cv.get('error', 0))} siti irraggiungibili anche dalla
-connessione domestica. Dei {n_it(cv_total)} controllati MEF, {n_it(cv_inc)} sono tra gli inclusi
-({n_it(conf.get('confirmed', 0))} confermati e {n_it(conf.get('measured', 0))} misurati); gli altri
-{n_it(cv_total - cv_inc)} escono per un motivo che prevale (articolazione di un ente, cessato, già in IndicePA).</li>
-<li>Criterio di inclusione, in quest'ordine: controllo pubblico MEF; categoria di amministrazione pubblica (ente
-pubblico non economico, amministrazione pubblica, comune, unione di comuni, scuola, ente ospedaliero); ente
-pubblico economico. Se più motivi valgono, il principale è quello con la prova più solida e gli altri restano
-indicati.</li>
-<li>Per ogni ente: sito ricostruito con il suo livello e sezione AT, dalla mappa dei link PVL o, in mancanza,
-candidata dalla sonda della beta.</li>
-</ol>
-<h3>Livelli di confidenza</h3>
-<table class="plain"><tr><th>livello</th><th>significato</th><th class=num>enti inclusi</th></tr>
-<tr><td><span class="badge c-confirmed">confermato</span></td><td>due fonti indipendenti concordano: censimento MEF e sito dell'ente</td><td class=num>{n_it(conf['confirmed'])}</td></tr>
-<tr><td><span class="badge c-measured">misurato</span></td><td>una fonte ufficiale (censimento MEF), non ancora riscontrata sul sito</td><td class=num>{n_it(conf['measured'])}</td></tr>
-<tr><td><span class="badge c-candidate">candidato</span></td><td>dedotto per inferenza dalla categoria giuridica; per i siti: proposto, non ancora riscontrato dal crawl</td><td class=num>{n_it(conf['candidate'])}</td></tr>
-<tr><td><span class="badge c-unknown">ignoto</span></td><td>le fonti non permettono di decidere (solo tra i non inclusi)</td><td class=num>{n_it(conf['unknown'])}</td></tr>
-</table>
-<h3>Limiti</h3>
-<ul>
-<li>Il censimento MEF è una fotografia al 2023, autodichiarata dalle PA socie: chi non risponde non c'è, le quote
-indirette non sono sommate (il tipo di controllo dichiarato le compensa in parte).</li>
-<li>La categoria giuridica viene dall'anagrafe tributaria: «ente pubblico non economico» e «amministrazione
-pubblica» coincidono <i>in larga parte</i>, non sempre, con le PA dell'art. 1 c.2 d.lgs. 165/2001. Per questo quei
-casi sono «candidati».</li>
-<li>La seconda validazione legge solo la home page con espressioni semplici; un sito irraggiungibile non conferma
-né smentisce.</li>
-<li>L'elenco ISTAT S13 non è ancora usato; lo stato «cessato» viene da AUSA.</li>
-<li>Le articolazioni si riconoscono solo se l'ufficio riceve fatture elettroniche con quel codice fiscale (SFE) o è
-tra le eccezioni riviste a mano: un ufficio di un ente IPA che non compare in nessuna delle due fonti resta valutato
-come ente a sé.</li>
-<li>Sito e sezione AT mancanti non significano che non esistano: significano che le nostre fonti non li hanno
-trovati.</li>
-</ul>
-
-<h2 id="norme">Riferimenti normativi</h2>
-<p class="small muted">Solo riferimenti documentati nel repository del progetto; la colonna «fonte» indica dove.
-Il testo è la nostra sintesi, non una citazione.</p>
-<table class="plain stack"><tr><th>riferimento</th><th>che cosa dice</th><th>fonte nel repository</th></tr>{legal_rows}</table>
-<h3>Da verificare</h3>
-<ul>{''.join(f'<li>{esc(t)}</li>' for t in TO_VERIFY)}</ul>
-
-<h2 id="dashboard">Elenco degli enti</h2>
-<p class="small muted">Cerca per nome, codice fiscale, comune o sito. In partenza si vedono gli enti inclusi; il
-filtro «Elenco» mostra anche i non inclusi. Le persone fisiche sono escluse. Tocca un'intestazione per ordinare.</p>
-<div class="controls">
-<label class="q">Cerca<input id="q" type="search" placeholder="nome, CF, comune, sito…" autocomplete="off"></label>
-<label>Elenco<select id="f-inc"><option value="1">Inclusi</option><option value="0">Non inclusi</option><option value="all">Tutti</option></select></label>
-<label>Motivo<select id="f-reason"><option value="">Tutti i motivi</option>{reason_opts}</select></label>
-<label>Livello<select id="f-conf"><option value="">Tutti</option>{conf_opts}</select></label>
-<label>Regione<select id="f-region"><option value="">Tutte</option></select></label>
-<label>Sezione AT<select id="f-at"><option value="">Tutte</option><option value="at_map">Trovata dai link PVL</option><option value="any">Trovata o candidata</option><option value="none">Non trovata</option></select></label>
-<label>Ordina<select id="sort"><option value="name:1">Nome A-Z</option><option value="name:-1">Nome Z-A</option><option value="confidence:1">Livello, dal più solido</option><option value="territory:1">Regione e comune</option><option value="category:1">Categoria</option><option value="cf:1">Codice fiscale</option></select></label>
+<div id="facet-panel" hidden></div>
 </div>
-<div class="bar"><b id="count">…</b><span id="loading" class="muted">caricamento dei dati…</span></div>
-<table id="rows"><colgroup><col style="width:22%"><col style="width:12%"><col style="width:11%"><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:13%"></colgroup>
-<thead><tr><th data-k="name">Ente</th><th data-k="category">Categoria</th><th data-k="territory">Territorio</th><th data-k="reason">Motivo</th><th data-k="confidence">Livello</th><th data-k="website">Sito</th><th data-k="at_section_url">Sezione AT</th></tr></thead>
-<tbody></tbody></table>
-<p><button id="more" hidden>Mostra altri</button></p>
+<div class="fb-row" style="margin-top:8px"><div class="seg" id="outcome-seg" role="radiogroup" aria-label="Esito">{seg}</div></div>
+<div id="chips"></div>
+<p id="notice" class="notice" aria-live="polite"></p>
+<div id="explore-loading" class="loading">caricamento dell'elenco…</div>
+<noscript><p>L'esplorazione richiede JavaScript; i numeri sopra e i file in fondo sono completi.</p></noscript>
+<div id="explore-body" hidden>
+<div class="summary"><div class="legend" id="legend"></div><div class="thin" id="thin" aria-hidden="true"></div></div>
+<div class="band" id="band"></div>
+<div class="charts" id="charts"></div>
+<div class="results-head" id="results-head"><h3 id="res-title">Elenco</h3>
+<label>Ordina <select id="sort"><option value="">predefinito</option>{sort_opts}</select></label>
+<label>Per pagina <select id="size"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label>
+<a href="#data" class="small">Scarica la vista ↓</a></div>
+<div id="results"></div>
+<nav class="pager" id="pager" aria-label="Pagine"></nav>
+</div>
+<div id="live" class="skip" aria-live="polite"></div>
+</section>
 
-<h2 id="esclusi">Perché un ente è incluso o no</h2>
-<h3>Inclusi: {n_it(s['included'])}</h3>
-<table class="plain"><tr><th>motivo</th><th class=num>enti</th></tr>{inc_rows}</table>
-<p class="small muted">Tra gli inclusi, {n_it(s['included_in_liquidation'])} sono in liquidazione o in procedura
-concorsuale: restano dentro, perché l'obbligo vale finché l'ente esiste.</p>
-<h3>Non inclusi: {n_it(s['not_included'])}</h3>
-<table class="plain"><tr><th>motivo</th><th class=num>organizzazioni</th></tr>{exc_rows}</table>
-<p class="small muted">Persone fisiche escluse dall'elenco (codice fiscale personale o natura «imprese
-individuali»): {n_it(s['natural_persons_excluded'])}. Denominazioni non pubblicate perché potrebbero essere un nome
-di persona: {n_it(s.get('names_withheld', 0))}. Senza denominazione nelle fonti: le righe mostrano solo il codice
-fiscale.</p>
+<section id="changes" aria-labelledby="changes-h"><h2 id="changes-h">Cosa è cambiato rispetto al run 0.4</h2>
+{changes_section(m, rows, base_rows, oc, boc, page)}</section>
 
-<h2 id="dati">Dati e riproduzione</h2>
-<p>I file contengono esattamente l'elenco di questa pagina. Sono generati da uno script con versione del metodo e
-<code>run_id</code> fissi: con gli stessi ingressi gli sha256 non cambiano.</p>
-<div class="dl">{dl}</div>
-<h3 id="fonti">Fonti</h3>
-<p class="small muted">Ogni colonna dei file ha la sua fonte: tabella «Provenienza delle colonne» nel
-<a href="{GITHUB_RUN}">README del run</a> e chiave <code>column_provenance</code> di <code>manifest.json</code>.</p>
-<table class="plain stack"><tr><th>fonte</th><th>scaricata o letta</th><th>uso e sha256 della copia</th></tr>{sources}</table>
-<p>Istruzioni di riproduzione, con i comandi esatti e la prova byte per byte:
-<a href="{GITHUB_DOC}#come-riprodurre">{GITHUB_DOC.replace('https://', '')}#come-riprodurre</a>.</p>
-<h3>Comando di generazione</h3>
-<pre>{esc(m['generation']['command'])}</pre>
-<p class="small">Codice: repository del progetto <code>{esc(m['code']['repo'])}</code>, commit
-<code>{esc(m['code']['commit'])}</code>, script <code>tools/indicepa_expand/export_extension.py</code>; metodo
-descritto in <code>METODO.md</code>, sezione «Estensione di IndicePA». Ingressi:</p>
-<ul class="small">{inputs}</ul>
-<p>Dati e istruzioni di riproduzione su GitHub: <a href="{GITHUB_DOC}">{GITHUB_DOC.replace('https://', '')}</a>
-(file del run in <a href="{GITHUB_RUN}">runs/{esc(m['run_id'])}</a>). Licenza CC BY 4.0, citare «Transparency
-Monitor».</p>
-<footer>visibilita-pa · indicepa-expand · run {esc(m['run_id'])} · metodo {esc(m['method_version'])} ·
-nessuna PEC, email o nome di persona nei dati.</footer>
+<section id="rules" aria-labelledby="rules-h"><h2 id="rules-h">Regole applicate e fonti</h2>
+<p>Ogni organizzazione ha la regola che ha deciso il motivo; ogni regola cita le fonti ufficiali (URL, data di
+scarico, sha256 della copia congelata) e la decisione. Fonti ammesse: IndicePA, MIM, ANAC, MEF, ISTAT, Gazzetta
+Ufficiale e Normattiva; le tabelle riviste a mano (eccezioni, leggi regionali) hanno la fonte per riga nel
+repository.</p>
+{rules_section(m)}</section>
+
+<section id="method" aria-labelledby="method-h"><h2 id="method-h">Metodo</h2>
+{method_section(m, s)}</section>
+
+<section id="data" aria-labelledby="data-h"><h2 id="data-h">Dati e riproduzione</h2>
+{data_section(m)}</section>
+<footer><span>visibilita-pa · indicepa-expand · run {esc(m['run_id'])} · metodo {esc(m['method_version'])} · CC BY 4.0 ·
+nessuna PEC, email o nome di persona nei dati</span>
+<label class="theme small">Tema <select id="theme"><option value="auto">automatico</option><option value="light">chiaro</option><option value="dark">scuro</option></select></label></footer>
 </main>
-<script type="application/json" id="labels">{labels_js}</script>
-<script>{JS}</script>
+<dialog id="entity-dialog" aria-labelledby="dlg-title"><div class="dlg-head"><h2 id="dlg-title" tabindex="-1"></h2>
+<button type="button" class="dlg-close" aria-label="Chiudi la scheda">✕</button></div><div class="dlg-body"></div></dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<script>{js}</script>
 </body></html>
 """
 
 
+def _dump(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def build(run_dir: Path | None = None, out: Path = DEFAULT_OUT, baseline: Path | None = DEFAULT_BASELINE) -> Path:
+    if run_dir is None:
+        run_dir = DEFAULT_RUN if (DEFAULT_RUN / "manifest.json").exists() else ext.DEFAULT_OUT
+    run_dir = Path(run_dir)
+    if not (run_dir / "manifest.json").exists():
+        ext.export(out=run_dir)
+    m = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    body = json.loads((run_dir / "extension.json").read_text(encoding="utf-8"))
+    rows = read_rows(run_dir)
+    base_rows, base_m = {}, None
+    if baseline and (Path(baseline) / "manifest.json").exists() and Path(baseline).resolve() != run_dir.resolve():
+        base_m = json.loads((Path(baseline) / "manifest.json").read_text(encoding="utf-8"))
+        base_rows = {r["cf"]: r for r in read_rows(Path(baseline))}
+    page, details = build_page_data(m, body, rows, base_rows, base_m)
+    if out.is_symlink():  # fino al 1/12 era un link alla dashboard interna
+        out.unlink()
+    data = out / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    for name in RUN_FILES:
+        if (run_dir / name).exists():
+            shutil.copyfile(run_dir / name, data / name)
+    (data / "page.json").write_text(_dump(page) + "\n", encoding="utf-8")
+    (data / "details.json").write_text(_dump(details) + "\n", encoding="utf-8")
+    css = (HERE / "page.css").read_text(encoding="utf-8")
+    js = (HERE / "page.js").read_text(encoding="utf-8")
+    if "</script" in js.lower():
+        raise ValueError("page.js contiene «</script»")
+    p = out / "index.html"
+    p.write_text(page_html(m, body, rows, base_rows, base_m, page, css, js), encoding="utf-8")
+    return p
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--run", default=str(ext.DEFAULT_OUT))
+    ap.add_argument("--run", default="", help="cartella del run (predefinita: data/runs/<run_id>)")
+    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     a = ap.parse_args(argv)
-    p = build(Path(a.run), Path(a.out))
+    p = build(Path(a.run) if a.run else None, Path(a.out), Path(a.baseline) if a.baseline else None)
     print(f"scritta {p}")
     return 0
 

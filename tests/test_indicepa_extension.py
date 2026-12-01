@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import sys
 import uuid
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -105,9 +106,14 @@ def rows_by_cf(out: Path) -> dict:
     return rows
 
 
+def export(d, db, at, out="run", status=None, baseline=None):
+    # data_root = cartella di prova: niente sha256 delle copie in lavoro/ (veloce, fonti senza sha nel manifest)
+    return ext.export(db, at, d / out, d / "offices.csv", data_root=d, status_path=status, baseline=baseline)
+
+
 def test_classificazione(work):
     d, db, at = work
-    m = ext.export(db, at, d / "run", d / "offices.csv")
+    m = export(d, db, at)
     r = rows_by_cf(d / "run")
     assert (r["00000000001"]["included"], r["00000000001"]["reason"], r["00000000001"]["confidence"]) == \
         ("true", "public_control_mef", "confirmed")
@@ -145,7 +151,16 @@ def test_classificazione(work):
     assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
     assert s["not_included_by_reason"]["office_of_autonomous_entity"] == 1
     assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Parco": 1, "Polizia di Stato": 1}
-    assert m["method_version"] == "indicepa-expand-extension-0.4"
+    assert m["method_version"] == "indicepa-expand-extension-0.5"
+    # regola e legame con l'ente (0.5)
+    assert (o["rule_id"], o["parent_relation"]) == ("office_ipa_sfe", "office_of")
+    assert r["80019570722"]["rule_id"] == "office_override"
+    assert (r["00000000006"]["rule_id"], r["00000000006"]["parent_relation"]) == ("office_autonomous_override", "unit_of")
+    assert r["00000000011"]["parent_relation"] == "linked_to"
+    assert r["00000000001"]["rule_id"] == "mef_public_control" and r["00000000008"]["rule_id"] == "ceased_ausa_mef"
+    assert r["00000000009"]["rule_id"] == "ipa_reconcile" and r["00000000007"]["rule_id"] == "fallback_undetermined"
+    assert {x["id"] for x in m["rules"]} == {r_["rule_id"] for r_ in r.values()}
+    assert all(x["sources"] for x in m["rules"])
     assert (r["00000000006"]["reason"], r["00000000006"]["parent_name"]) == ("office_of_autonomous_entity", "Parco")
     p = r["00000000011"]
     assert (p["included"], p["reason"], p["autonomy"], p["parent_name"], p["autonomy_basis"]) == \
@@ -157,7 +172,7 @@ def test_classificazione(work):
 
 def test_niente_dati_personali(work):
     d, db, at = work
-    ext.export(db, at, d / "run", d / "offices.csv")
+    export(d, db, at)
     for name in ("extension.csv", "not-included.csv", "extension.json", "README.md", "manifest.json"):
         t = (d / "run" / name).read_text(encoding="utf-8")
         assert "MARIO ROSSI" not in t and "RSSMRA80A01H501U" not in t, name
@@ -167,52 +182,129 @@ def test_niente_dati_personali(work):
 
 def test_export_riproducibile(work):
     d, db, at = work
-    a = ext.export(db, at, d / "a", d / "offices.csv")
-    b = ext.export(db, at, d / "b", d / "offices.csv")
-    for name in ("extension.csv", "not-included.csv", "extension.json", "README.md"):
+    st = status_table(d)
+    a = export(d, db, at, "a", st)
+    b = export(d, db, at, "b", st)
+    for name in ("extension.csv", "not-included.csv", "extension.json", "README.md", ext.CHANGES_FILE):
         assert a["files"][name]["sha256"] == b["files"][name]["sha256"], name
         assert (d / "a" / name).read_bytes() == (d / "b" / name).read_bytes()
     assert a["run_id"] == ext.RUN_ID and a["method_version"] == ext.METHOD_VERSION
     assert a["generation"]["command"] == ext.COMMAND
     assert [i["sha256"] for i in a["generation"]["inputs"]] == [ext.sha256_file(db), ext.sha256_file(at),
-                                                                ext.sha256_file(d / "offices.csv")]
+                                                                ext.sha256_file(d / "offices.csv"), ext.sha256_file(st)]
     assert [(i["role"], i["file"]) for i in a["generation"]["inputs"]] == \
-        [("expand_db", "expand.sqlite"), ("at_map", "at.sqlite"), ("office_map", "offices.csv")]
+        [("expand_db", "expand.sqlite"), ("at_map", "at.sqlite"), ("office_map", "offices.csv"),
+         ("entity_status", "status.csv")]
     # fonti e provenienza di ogni colonna (richiesta di Fabio del 1/12)
     assert {s["id"] for s in a["sources"]} >= {"anac_l190", "ipa_enti", "ipa_sfe", "ausa", "mef_2023",
                                                "mim_anagrafe", "dpcm_57_2024", "office_overrides", "office_map",
-                                               "legacy_govit"}
+                                               "legacy_govit", "office_rules", "entity_status", "mim_school_registry",
+                                               "ipa_pec_history", "anac_cig_2024_2025", "istat_suppressed"}
     assert set(a["column_provenance"]) == set(ext.COLUMNS)
     assert all(set(v["sources"]) <= {s["id"] for s in ext.SOURCES} for v in a["column_provenance"].values())
+    assert a["status"] == "published" and a["baseline_run_id"] == ext.BASELINE_RUN_ID
     readme = (d / "a" / "README.md").read_text(encoding="utf-8")
     assert "## Fonti" in readme and "## Provenienza delle colonne" in readme and "--data-root" in readme
     assert a["generated"] == TS                                     # dai dati, non dall'ora dell'esecuzione
 
 
+def status_table(d: Path) -> Path:
+    """Tabella delle regole sintetica (formato di visibilita_pa/registry/entity_status.csv)."""
+    p = d / "status.csv"
+    rows = [  # cf, rule_id, reason, flags, parent_ipa_code, parent_cf, parent_name, relation, confidence, evidence
+        ["00000000002", "municipality_merged", "merged_into_ipa_entity", "", "c_x", "00000000099", "Comune Nuovo",
+         "successor", "measured", "ISTAT: soppresso"],
+        ["00000000003", "health_reform", "ceased", "", "", "", "", "", "candidate", "legge regionale"],
+        ["00000000001", "", "", "liquidation_no_cig", "", "", "", "", "", "nessun CIG"],
+        ["00000000007", "professional_order_include", "public_administration_category", "", "", "", "", "",
+         "candidate", "ordine professionale"],
+        ["80007120399", "school_ipa_history", "ceased", "", "", "", "", "", "measured", "non vale: è un'articolazione"],
+    ]
+    with open(p, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["cf", "name", "rule_id", "reason", "flags", "parent_ipa_code", "parent_cf", "parent_name",
+                    "parent_relation", "confidence", "evidence"])
+        for x in rows:
+            w.writerow([x[0], ""] + x[1:])
+    return p
+
+
+def test_regole_di_sfoltimento(work):
+    d, db, at = work
+    base = export(d, db, at, "base")
+    m = export(d, db, at, "run", status_table(d), d / "base")
+    r = rows_by_cf(d / "run")
+    x = r["00000000002"]
+    assert (x["included"], x["reason"], x["rule_id"], x["parent_relation"], x["parent_ipa_code"]) == \
+        ("false", "merged_into_ipa_entity", "municipality_merged", "successor", "c_x")
+    assert x["rule_evidence"] == "ISTAT: soppresso" and x["confidence"] == "measured"
+    assert (r["00000000003"]["reason"], r["00000000003"]["confidence"]) == ("ceased", "candidate")
+    assert (r["00000000007"]["included"], r["00000000007"]["reason"]) == ("true", "public_administration_category")
+    # una segnalazione non cambia il motivo
+    assert (r["00000000001"]["reason"], r["00000000001"]["flags"]) == ("public_control_mef", "liquidation_no_cig")
+    assert r["00000000001"]["rule_evidence"].startswith("segnalazione:")
+    # l'articolazione prevale sulla regola
+    assert r["80007120399"]["reason"] == "office_of_ipa_entity"
+    # file dei cambiamenti: motivo vecchio e nuovo per CF
+    with open(d / "run" / ext.CHANGES_FILE, newline="", encoding="utf-8") as f:
+        ch = {c["cf"]: c for c in csv.DictReader(f)}
+    assert set(ch) == {"00000000002", "00000000003", "00000000007"}
+    assert (ch["00000000002"]["from_reason"], ch["00000000002"]["to_reason"]) == ("public_administration_category",
+                                                                                  "merged_into_ipa_entity")
+    assert m["changes"]["changed_reason"] == 3 and m["changes"]["new"] == 0
+    assert m["changes"]["included_to_not_included"] == 2 and m["changes"]["not_included_to_included"] == 1
+    assert base["summary"]["by_outcome"]["included"] == 4 and m["summary"]["by_outcome"]["included"] == 3
+    assert m["summary"]["flags"] == {"liquidation_no_cig": 1}
+    with pytest.raises(ValueError):          # motivo sconosciuto nella tabella
+        bad = d / "bad.csv"
+        bad.write_text("cf,name,rule_id,reason,flags,parent_ipa_code,parent_cf,parent_name,parent_relation,confidence,"
+                       "evidence\n00000000002,,x,pippo,,,,,,,\n", encoding="utf-8")
+        ext.load_status(bad)
+
+
 def test_pagina_pubblica(work):
     d, db, at = work
-    ext.export(db, at, d / "run", d / "offices.csv")
+    export(d, db, at, "base")
+    export(d, db, at, "run", status_table(d), d / "base")
     out = d / "public" / "indicepa-expand"
     out.parent.mkdir(parents=True)
     out.symlink_to(d)                                               # com'era prima: link alla dashboard interna
-    p = page.build(d / "run", out)
+    p = page.build(d / "run", out, d / "base")
     assert not out.is_symlink()
     t = p.read_text(encoding="utf-8")
     m = json.loads((out / "data" / "manifest.json").read_text(encoding="utf-8"))
-    for name in ("extension.csv", "not-included.csv", "extension.json"):
+    for name in ("extension.csv", "not-included.csv", "extension.json", ext.CHANGES_FILE):
         assert (out / "data" / name).exists()
         assert m["files"][name]["sha256"] in t                      # sha256 mostrato sulla pagina
     assert ext.COMMAND in t and "github.com/mxmap-it/transparency-monitor" in t
-    assert 'id="fonti"' in t and "#come-riprodurre" in t and "Dipartimento del Tesoro" in t
-    assert "Vista interna" not in t
-    assert "Controllo pubblico (censimento MEF 2023)" in t and "confermato" in t
-    assert "Articolazione di un ente già in IPA" in t and "fatture elettroniche" in t
-    assert "indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche" in t
+    assert 'id="explore"' in t and 'id="changes"' in t and 'id="rules"' in t and "#come-riprodurre" in t
+    assert "Classificazione proposta, non validata giuridicamente" in t and "Dipartimento del Tesoro" in t
+    assert 'data-apply="rule=municipality_merged"' in t.replace("'", '"')
+    # numeri statici = manifest
+    assert f">{m['summary']['organisations']}<" in t and "Da iscrivere in IndicePA" in t
+    # una sola <script>, e la CSP ne porta l'hash
+    js = re.search(r"<script>(.*)</script>", t, re.S).group(1)
+    import base64
+    import hashlib
+    h = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
+    assert f"script-src 'sha256-{h}'" in t and t.count("</script>") == 1
     pj = json.loads((out / "data" / "page.json").read_text(encoding="utf-8"))
-    assert len(pj["rows"]) == len(ENTITIES) - 2
-    cats = {r[pj["cols"].index("cf")]: r[pj["cols"].index("category")] for r in pj["rows"]}
+    assert pj["schema"] == "indicepa-expand.page/2" and len(pj["rows"]) == m["entities"] == len(ENTITIES) - 2
+    cols = pj["columns"]
+    reasons = [x["code"] for x in pj["dims"]["reason"]]
+    got = Counter(reasons[r_[cols.index("reason")]] for r_ in pj["rows"])
+    exp = Counter({**m["summary"]["included_by_reason"], **m["summary"]["not_included_by_reason"]})
+    assert +got == +exp
+    cats = {r_[cols.index("cf")]: pj["dims"]["category"][r_[cols.index("cat")]]["label"] for r_ in pj["rows"]}
     assert cats["00000000002"] == "Amministrazione pubblica" and cats["00000000007"] == "Non indicata"
-    assert t.count("</script>") == 2                                # le etichette incorporate non chiudono lo script
+    prev = {r_[cols.index("cf")]: r_[cols.index("prev")] for r_ in pj["rows"]}
+    assert prev["00000000002"] >= 0 and prev["00000000004"] == -1      # cambiata / invariata
+    assert "@" not in (out / "data" / "page.json").read_text(encoding="utf-8")
+    det = json.loads((out / "data" / "details.json").read_text(encoding="utf-8"))
+    assert det["00000000002"] == "ISTAT: soppresso"
+    first = (out / "data" / "page.json").read_bytes()
+    page.build(d / "run", out, d / "base")
+    assert (out / "data" / "page.json").read_bytes() == first and p.read_text(encoding="utf-8") == t
 
 
 def test_etichette_categorie():
@@ -221,8 +313,11 @@ def test_etichette_categorie():
 
 
 def test_identificatori_in_inglese():
-    for k in [*ext.INCLUDED_REASONS, *ext.EXCLUDED_REASONS, *ext.COLUMNS, *page.PAGE_COLS, *ext.LABELS,
+    for k in [*ext.INCLUDED_REASONS, *ext.EXCLUDED_REASONS, *ext.COLUMNS, *ext.LABELS,
               *ext.IPA_BASIS, *ext.OFFICE_CONFIDENCE, *ext.LABELS["office_match"], *ext.LABELS["autonomy"]]:
         assert re.fullmatch(r"[a-z0-9_]+", k), k
     assert set(ext.LABELS["reason"]) == set(ext.INCLUDED_REASONS + ext.EXCLUDED_REASONS)
-    assert set(page.REASON_TEXT) == set(ext.LABELS["reason"])
+    assert set(ext.REASON_EXPLANATION) == set(ext.LABELS["reason"]) == set(ext.REASON_OUTCOME)
+    assert set(ext.REASON_PRECEDENCE) == set(ext.REASON_OUTCOME)
+    for k in [*ext.CHANGE_COLUMNS, *ext.LABELS["parent_relation"], *ext.LABELS["flags"], *ext.LABELS["rule"]]:
+        assert re.fullmatch(r"[a-z0-9_]+", k), k

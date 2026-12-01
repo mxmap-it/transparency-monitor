@@ -1,0 +1,5 @@
+cf,name_expected,istat_code_old,suppression_date,successor_ipa_code,evidence
+00501250062,COMUNE DI CUCCARO MONF TO,006064,01/02/2019,c_m420,nome troncato in ANAC; ISTAT Elenco comuni soppressi: Cuccaro Monferrato (AL) cod. 006064 soppresso il 01/02/2019 -> Lu e Cuccaro Monferrato cod. 006193
+00528860240,COMUNE DI CASTEGNERO,024027,2026,17UW94ZL,"fusione 2026 non ancora nei file ISTAT scaricati; IndicePA c_c056 cancellato 2026-04-03; successore IndicePA 17UW94ZL Comune di Castegnero Nanto (ISTAT 024129, CF 04634700241)"
+80005950243,COMUNE DI NANTO,024071,2026,17UW94ZL,"fusione 2026 non ancora nei file ISTAT scaricati; IndicePA c_f838 cancellato 2026-04-03; successore IndicePA 17UW94ZL Comune di Castegnero Nanto (ISTAT 024129, CF 04634700241)"
+82001910023,COMUNE DI RIVA VALDOBBI,002114,01/01/2019,c_a119,nome troncato in ANAC; ISTAT Elenco comuni soppressi: Riva Valdobbia (VC) cod. 002114 soppresso il 01/01/2019 -> Alagna Valsesia cod. 002002; IndicePA c_h329 cancellato 2019-06-06

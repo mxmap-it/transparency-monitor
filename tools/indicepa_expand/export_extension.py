@@ -1,4 +1,4 @@
-"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.4).
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.5).
 
 Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
 secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
@@ -18,15 +18,26 @@ rivisto a mano (WITHHELD_NAMES), la denominazione di un'organizzazione che non �
 quando è quella di una società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di un'impresa di famiglia («e figli»,
 «F.lli») o di un condominio (`core/privacy.py`): la riga resta con il codice fiscale. Se il sito o la sezione AT
 ripetono il nome tolto nell'indirizzo (es. il cognome nel dominio), si tolgono anche loro. Classificazione invariata.
+0.5 (1/12/2026 notte, decisione dell'agente su delega di Fabio, decisions/indicepa-expand-pruning-2026-12-01.md):
+sfoltimento con regole riproducibili (tools/indicepa_expand/pruning/). Le articolazioni decise dalle regole entrano
+nella mappa degli uffici (registry/office_rules.csv); gli altri motivi stanno in registry/entity_status.csv: successore
+in IPA (`merged_into_ipa_entity`), cessato o soppresso (`ceased`), già in IPA con un altro identificativo
+(`already_in_ipa`), quotata per strumenti finanziari (`listed_company`), ente di diritto privato non societario
+(`private_law_body`), ordine professionale da includere. Ogni riga ha la regola (`rule_id`), l'evidenza
+(`rule_evidence`), il tipo di legame con l'ente delle colonne `parent_*` (`parent_relation`) e le segnalazioni che non
+cambiano il motivo (`flags`). Il run porta `changes-from-2026-11.csv` (motivo nel run 0.4 e motivo nuovo per CF).
 
-    .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
+    .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH]
+        [--status PATH] [--baseline DIR] [--out DIR]
 
-Scrive in `lavoro/release/2026-11/runs/indicepa-expand-extension-2026-11/`:
+Scrive in `lavoro/release/2026-12/runs/indicepa-expand-extension-2026-12/`:
   extension.csv       enti inclusi (dovrebbero stare in IndicePA)
   not-included.csv    organizzazioni non incluse, con il motivo
   extension.json      entrambi gli elenchi, conteggi, basi normative, etichette italiane dei codici
+  changes-from-2026-11.csv  CF il cui motivo cambia rispetto al run 0.4 (motivo vecchio e nuovo, regola)
   README.md           descrizione per il repo dati
-  manifest.json       run-manifest/0.1 + sha256 dei file e degli ingressi + comando di generazione
+  manifest.json       run-manifest/0.1 + sha256 dei file e degli ingressi + comando di generazione + registri dei
+                      motivi e delle regole (con le fonti)
 
 Deterministico: nessuna data «di oggi» nei file di dati; con gli stessi ingressi gli sha256 non cambiano.
 """
@@ -56,16 +67,25 @@ _er = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_er)
 Redactor, is_personal_cf, CODE_REPO = _er.Redactor, _er.is_personal_cf, _er.CODE_REPO
 
-METHOD_VERSION = "indicepa-expand-extension-0.4"
-RUN_ID = "indicepa-expand-extension-2026-11"
+sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
+from pruning import rules as pruning_rules  # noqa: E402
+from pruning import sources as pruning_sources  # noqa: E402
+
+METHOD_VERSION = "indicepa-expand-extension-0.5"
+RUN_ID = "indicepa-expand-extension-2026-12"
+BASELINE_RUN_ID = "indicepa-expand-extension-2026-11"
 COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
 # ingressi congelati (copie di sola lettura del 1/12/2026): la mappa AT viva cambia con la rimisura
 INPUTS = ROOT / "lavoro" / "release" / "2026-11" / "inputs"
 DEFAULT_DB = INPUTS / "expand-2026-12-01.sqlite"
 DEFAULT_AT_DB = INPUTS / "cross-pvl-2026-11.snapshot-2026-12-01.sqlite"
-DEFAULT_OFFICE_MAP = ROOT / "lavoro" / "ipa" / "office-map-2026-12-01.csv"
-DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-11" / "runs" / RUN_ID
+# mappa degli uffici con le regole 0.5 (tools/build_office_map.py --rules visibilita_pa/registry/office_rules.csv)
+DEFAULT_OFFICE_MAP = ROOT / "lavoro" / "release" / "2026-12" / "office-map-2026-12-01.csv"
+DEFAULT_STATUS = ROOT / "visibilita_pa" / "registry" / "entity_status.csv"
+DEFAULT_BASELINE = ROOT / "data" / "runs" / BASELINE_RUN_ID
+DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-12" / "runs" / RUN_ID
+CHANGES_FILE = "changes-from-2026-11.csv"
 
 # --- criterio ------------------------------------------------------------------------------------------------
 # Categorie (anagrafe tributaria, dal registro ANAC; ripiego sulla natura AUSA) che OBLIGATION-CLASS §1 punto 3
@@ -89,8 +109,18 @@ INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
 WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
 
 INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
-EXCLUDED_REASONS = ("office_of_ipa_entity", "office_of_autonomous_entity", "listed_company", "minority_stake", "no_public_control_evidence", "undetermined_category",
-                    "ceased", "already_in_ipa")
+OFFICE_REASONS = ("office_of_ipa_entity", "office_of_autonomous_entity")
+EXCLUDED_REASONS = OFFICE_REASONS + ("already_in_ipa", "merged_into_ipa_entity", "ceased", "listed_company",
+                                     "minority_stake", "private_law_body", "no_public_control_evidence",
+                                     "undetermined_category")
+# registro dei motivi: esito (included | office | excluded) e precedenza nel criterio (classify)
+REASON_OUTCOME = {**{r: "included" for r in INCLUDED_REASONS}, **{r: "office" for r in OFFICE_REASONS},
+                  **{r: "excluded" for r in EXCLUDED_REASONS if r not in OFFICE_REASONS}}
+REASON_PRECEDENCE = {"office_of_ipa_entity": 1, "office_of_autonomous_entity": 2, "already_in_ipa": 3,
+                     "merged_into_ipa_entity": 4, "ceased": 5, "listed_company": 6, "private_law_body": 6,
+                     "public_control_mef": 7, "public_administration_category": 7,
+                     "public_economic_entity_category": 7, "minority_stake": 8, "no_public_control_evidence": 8,
+                     "undetermined_category": 8}
 
 # basi normative: testo dei riferimenti come in OBLIGATION-CLASS-2026-11.md; «da verificare» se il repo non le dà
 TRANSPARENCY_BASIS = {
@@ -105,6 +135,9 @@ TRANSPARENCY_BASIS = {
     "undetermined_category": "non determinabile con le fonti attuali",
     "ceased": "",
     "already_in_ipa": "",
+    "merged_into_ipa_entity": "obblighi in capo all'ente successore, già in IndicePA",
+    "private_law_body": "d.lgs. 33/2013 art. 2-bis c.2 lett. c (requisiti non misurati); iscrizione in IPA non dovuta "
+                        "per il CAD art. 2 c.2 lett. c, che riguarda solo le società",
     "office_of_ipa_entity": "obblighi in capo all'ente di appartenenza, già in IndicePA",
     "office_of_autonomous_entity": "obblighi in capo all'ente autonomo di appartenenza (corpo o forza armata)",
 }
@@ -125,16 +158,79 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
         "minority_stake": "Partecipazione pubblica di minoranza",
         "no_public_control_evidence": "Diritto privato, nessuna prova di controllo pubblico",
         "undetermined_category": "Natura giuridica non determinabile",
-        "ceased": "Cessato",
-        "already_in_ipa": "Già in IndicePA",
+        "ceased": "Cessato o soppresso",
+        "already_in_ipa": "Già in IndicePA (anche con un altro codice fiscale)",
+        "merged_into_ipa_entity": "Soppresso o accorpato: il successore è in IndicePA",
+        "private_law_body": "Ente di diritto privato non societario",
         "office_of_ipa_entity": "Articolazione di un ente già in IPA",
-        "office_of_autonomous_entity": "Articolazione di un ente autonomo (corpo o forza armata)",
+        "office_of_autonomous_entity": "Articolazione di un ente autonomo (corpo, forza armata, istituto)",
     },
-    "office_match": {"ipa_sfe": "dataset SFE di IndicePA", "override": "eccezione rivista a mano"},
+    "office_match": {"ipa_sfe": "dataset SFE di IndicePA", "override": "eccezione rivista a mano o regola"},
+    "parent_relation": {"office_of": "articolazione dell'ente", "unit_of": "unità dell'ente autonomo",
+                        "linked_to": "ente autonomo collegato all'ente", "successor": "successore",
+                        "same_entity": "stesso ente, già in IndicePA con un altro identificativo"},
+    "flags": {k: v[0] for k, v in pruning_rules.FLAGS.items()},
+    "rule": {r["id"]: r["label"] for r in pruning_rules.BASE_RULES + pruning_rules.PRUNING_RULES},
     "autonomy": {"office": "articolazione di un ente IPA", "autonomous": "ente autonomo collegato a un ente IPA"},
     "confidence": {"confirmed": "confermato", "measured": "misurato", "candidate": "candidato",
                    "unknown": "ignoto"},
     "at_source": {"at_map": "mappa AT (link PVL)", "beta_probe": "sonda della beta"},
+}
+
+REASON_EXPLANATION = {  # spiegazione estesa di ogni motivo (registro dei motivi del run, pagina pubblica)
+    "public_control_mef": "Nel censimento MEF delle partecipazioni pubbliche 2023 almeno un'amministrazione socia "
+                          "dichiara un tipo di controllo, oppure le quote dirette pubbliche superano il 50%. Le "
+                          "società in controllo pubblico hanno gli obblighi di trasparenza delle PA «in quanto "
+                          "compatibili» (art. 2-bis c.2 lett. b d.lgs. 33/2013) e l'IPA le censisce (art. 2 c.2 "
+                          "lett. c CAD). Confermato se il sito dell'ente conferma il controllo pubblico.",
+    "public_administration_category": "La categoria giuridica (anagrafe tributaria, dal registro ANAC) è «ente "
+                                      "pubblico non economico», «amministrazione pubblica», comune, unione di "
+                                      "comuni, scuola o ente ospedaliero: in larga parte amministrazioni dell'art. "
+                                      "1 c.2 d.lgs. 165/2001, per cui l'iscrizione in IPA è obbligatoria e non c'è "
+                                      "esenzione dagli obblighi di trasparenza. È un'inferenza dalla categoria: "
+                                      "livello «candidato».",
+    "public_economic_entity_category": "La categoria giuridica è «ente pubblico economico»: obblighi di trasparenza "
+                                       "«in quanto compatibili» (art. 2-bis c.2 lett. a d.lgs. 33/2013). La base per "
+                                       "l'iscrizione in IPA va verificata. Livello «candidato».",
+    "listed_company": "Società quotata secondo il censimento MEF (azioni o, dalla 0.5, strumenti finanziari diversi "
+                      "dalle azioni: TUSP art. 2 c.1 lett. p): l'art. 2-bis c.2 lett. b d.lgs. 33/2013 esclude le "
+                      "quotate, e l'IPA censisce le società a controllo pubblico escluse le quotate.",
+    "minority_stake": "Partecipazione pubblica senza controllo (censimento MEF): obblighi di trasparenza limitati "
+                      "all'attività di pubblico interesse (art. 2-bis c.3) e nessun obbligo di iscrizione in IPA "
+                      "documentato.",
+    "private_law_body": "Fondazione o associazione che il censimento MEF dà in controllo pubblico con il test delle "
+                        "società: il CAD (art. 2 c.2 lett. c) censisce in IPA solo le società a controllo pubblico, e "
+                        "l'ente non è nell'elenco ISTAT S13. Restano possibili obblighi di trasparenza (art. 2-bis c.2 "
+                        "lett. c), da misurare a parte.",
+    "no_public_control_evidence": "Soggetto di diritto privato (società, associazione, fondazione, consorzio, "
+                                  "cooperativa…) assente dal censimento MEF: con le fonti attuali non c'è prova di "
+                                  "controllo pubblico. Alcuni potrebbero rientrare nell'art. 2-bis c.2 lett. c "
+                                  "(enti privati finanziati o controllati da PA): da verificare.",
+    "undetermined_category": "Categoria assente, sconosciuta o non decidibile (ad esempio «altri enti con "
+                             "personalità giuridica», consorzi tra enti locali, aziende speciali) e nessun dato "
+                             "MEF: non si può dire se l'ente debba stare in IPA. Livello «ignoto».",
+    "ceased": "L'organizzazione non esiste più con questo codice fiscale: registrazione AUSA «cessata» o stato "
+              "cessato nel censimento MEF, oppure (dalla 0.5) soppressione per legge, cancellazione da IndicePA "
+              "senza attività successiva, scuola che non è più un'istituzione autonoma, quando il successore non si "
+              "può determinare. Un ente cessato non va iscritto.",
+    "already_in_ipa": "L'ente è già in IndicePA: alla riconciliazione con il dump IPA, oppure (dalla 0.5) con un "
+                      "altro codice fiscale (partita IVA, CF nuovo della stessa scuola o dello stesso comune, ente "
+                      "indicato nelle colonne parent_*).",
+    "merged_into_ipa_entity": "L'organizzazione è stata soppressa, fusa o accorpata e il successore è già in "
+                              "IndicePA (colonne parent_*): camere di commercio accorpate, comuni fusi, scuole "
+                              "accorpate dal dimensionamento, aziende sanitarie riordinate, autorità portuali, enti "
+                              "statali soppressi. La prova (legge, storico IPA, anagrafe MIM, ISTAT) è nella colonna "
+                              "rule_evidence.",
+    "office_of_autonomous_entity": "Unità di un ente autonomo collegato a un ente IPA (Guardia costiera, Vigili "
+                                   "del fuoco, Esercito, Marina, Aeronautica, istituti MiC con autonomia speciale…): "
+                                   "gli obblighi sono dell'ente autonomo, indicato nella riga.",
+    "office_of_ipa_entity": "Ufficio di un ente già in IndicePA (reparto, comando, questura, prefettura, ufficio "
+                            "giudiziario, ufficio scolastico…) che fa gare con un codice fiscale proprio. Non è un "
+                            "ente a sé: gli obblighi di trasparenza sono dell'ente di appartenenza, indicato nella "
+                            "riga. Fonti: dataset IndicePA delle unità organizzative che ricevono fatture "
+                            "elettroniche (SFE), eccezioni riviste a mano e, dalla 0.5, regole riproducibili (host "
+                            "del file L.190, denominazione per tipo di ufficio, anagrafe MIM). Prevale su ogni altro "
+                            "motivo.",
 }
 
 SITE_CHECK_SOURCES = ("confirm_crawl_residential2", "confirm_crawl_residential", "confirm_crawl")
@@ -187,14 +283,22 @@ SOURCES = [
      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
      "downloaded": "", "path": "visibilita_pa/registry/office_overrides.csv",
      "used_for": "articolazioni non in SFE, enti autonomi (con base e fonte per riga), reparti di corpi e forze"},
+    {"id": "office_rules", "name": "Articolazioni decise dalle regole di sfoltimento 0.5 (tools/indicepa_expand/pruning)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_rules.csv",
+     "downloaded": "", "path": "visibilita_pa/registry/office_rules.csv",
+     "used_for": "articolazioni con regola, fonte ed evidenza per riga (rule_id, rule_evidence)"},
+    {"id": "entity_status", "name": "Motivi e segnalazioni decisi dalle regole di sfoltimento 0.5 (tools/indicepa_expand/pruning)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/entity_status.csv",
+     "downloaded": "", "path": "visibilita_pa/registry/entity_status.csv",
+     "used_for": "successore in IPA, cessato, già in IPA con altro CF, quotata, ente di diritto privato, segnalazioni"},
     {"id": "office_map", "name": "Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, "
-                                 "office_overrides)", "url": "", "downloaded": "2026-12-01",
-     "path": "lavoro/ipa/office-map-2026-12-01.csv",
+                                 "office_overrides, office_rules)", "url": "", "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/office-map-2026-12-01.csv",
      "used_for": "motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy"},
     {"id": "mim_anagrafe", "name": "MIM, anagrafe delle scuole statali a.s. 2025/26",
      "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv",
      "downloaded": "2026-12-01", "path": "lavoro/mim/SCUANAGRAFESTAT20252620250901.csv",
-     "used_for": "non usato da questo export (sostituti dei siti .gov.it scaduti nel Monitor)"},
+     "used_for": "anagrafe 2025/26 delle regole sulle scuole (le altre annate: mim_school_registry)"},
     {"id": "legacy_govit", "name": "Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py)",
      "url": "", "downloaded": "2026-12-01", "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
      "used_for": "non usato da questo export (Monitor)"},
@@ -210,7 +314,8 @@ COLUMN_PROVENANCE = {
     "municipality": (["ausa"], "comune dall'indirizzo AUSA"),
     "province": (["ausa"], "provincia dall'indirizzo AUSA"),
     "included": (["expand_db", "office_map"], "esito del criterio (METODO, «Estensione di IndicePA»)"),
-    "reason": (["ipa_enti", "ausa", "mef_2023", "anac_l190", "office_map"], "primo motivo del criterio che vale"),
+    "reason": (["ipa_enti", "ausa", "mef_2023", "anac_l190", "office_map", "entity_status"],
+               "primo motivo del criterio che vale"),
     "other_reasons": (["mef_2023", "anac_l190"], "altri motivi di inclusione"),
     "confidence": (["mef_2023", "site_crawl", "office_map"], "livello della prova del motivo principale"),
     "transparency_basis": ([], "riferimento normativo del motivo (tabella nel codice, fonte OBLIGATION-CLASS)"),
@@ -233,6 +338,13 @@ COLUMN_PROVENANCE = {
     "office_match": (["office_map"], "ipa_sfe o override"),
     "autonomy": (["office_map", "office_overrides"], "office o autonomous"),
     "autonomy_basis": (["office_overrides", "dpcm_57_2024"], "base dell'autonomia (norma o sezione AT propria)"),
+    "rule_id": (["office_map", "entity_status"], "regola che ha deciso il motivo principale (registro `rules` del "
+                                                 "manifest, con le fonti)"),
+    "rule_evidence": (["office_rules", "entity_status", "ipa_sfe"], "prova per riga della regola (host del file L.190, "
+                                                                     "UO IPA, legge, storico IPA, anagrafe MIM…)"),
+    "parent_relation": (["office_map", "entity_status"], "legame con l'ente delle colonne parent_*: office_of, unit_of, "
+                                                         "linked_to, successor, same_entity"),
+    "flags": (["entity_status"], "segnalazioni che non cambiano il motivo (codici, etichette in labels.flags)"),
 }
 
 
@@ -250,7 +362,8 @@ COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province"
            "other_reasons", "confidence", "transparency_basis", "ipa_basis", "legal_status", "in_liquidation",
            "mef_public_share", "mef_control_type", "control_check", "website", "website_confidence",
            "website_check", "at_section_url", "at_section_source", "at_section_confidence", "ausa_code",
-           "parent_ipa_code", "parent_cf", "parent_name", "office_match", "autonomy", "autonomy_basis"]
+           "parent_ipa_code", "parent_cf", "parent_name", "office_match", "autonomy", "autonomy_basis",
+           "rule_id", "rule_evidence", "parent_relation", "flags"]
 # livello dell'abbinamento a un ente IPA: SFE è una fonte ufficiale (misurato); un'eccezione rivista a mano sulla
 # denominazione è un'inferenza (candidato)
 OFFICE_CONFIDENCE = {ipa_offices.MATCH_SFE: "measured", ipa_offices.MATCH_OVERRIDE: "candidate"}
@@ -307,21 +420,37 @@ def first(f: dict, field: str) -> str:
     return vals[0][0] if vals else ""
 
 
-def classify(category: str, f: dict, reconcile: str,
-             office: ipa_offices.OfficeLink | None = None) -> tuple[bool, str, list[str], str]:
-    """(incluso, motivo principale, altri motivi, confidenza) per un'organizzazione. Un'articolazione di un ente
-    già in IPA esce prima di ogni altra regola (0.2)."""
+INCLUDE_RULE = {"public_control_mef": "mef_public_control", "public_administration_category": "category_public_administration",
+                "public_economic_entity_category": "category_public_economic_entity"}
+
+
+def office_rule(link: ipa_offices.OfficeLink) -> str:
+    if link.rule_id:
+        return link.rule_id
+    if link.match == ipa_offices.MATCH_SFE:
+        return "office_ipa_sfe"
+    return "office_override" if link.parent_ipa_code else "office_autonomous_override"
+
+
+def classify(category: str, f: dict, reconcile: str, office: ipa_offices.OfficeLink | None = None,
+             status: dict | None = None) -> tuple[bool, str, list[str], str, str]:
+    """(incluso, motivo principale, altri motivi, confidenza, regola) per un'organizzazione. Ordine: articolazione
+    (mappa degli uffici, 0.2-0.5), già in IPA alla riconciliazione, motivo deciso da una regola di sfoltimento (0.5,
+    `entity_status.csv`), cessato in AUSA o MEF, motivi di inclusione, esclusioni MEF e di categoria."""
     if office:
         reason = "office_of_ipa_entity" if office.parent_ipa_code else "office_of_autonomous_entity"
-        return False, reason, [], OFFICE_CONFIDENCE[office.match]
+        return False, reason, [], office.confidence or OFFICE_CONFIDENCE[office.match], office_rule(office)
+    if reconcile == "in_ipa":
+        return False, "already_in_ipa", [], "measured", "ipa_reconcile"
+    if status and status.get("reason"):
+        reason = status["reason"]
+        return reason in INCLUDED_REASONS, reason, [], status["confidence"] or "candidate", status["rule_id"]
     obl = f.get("obligation_class") or []
     obl_value, obl_conf = (obl[0][0], obl[0][2]) if obl else ("", "")
     ausa_stato = first(f, "ausa_stato")
     mef_stato = first(f, "mef_stato")
-    if reconcile == "in_ipa":
-        return False, "already_in_ipa", [], "measured"
     if ausa_stato == "CESSATO" or "essat" in mef_stato:
-        return False, "ceased", [], "measured"
+        return False, "ceased", [], "measured", "ceased_ausa_mef"
     reasons = []
     if obl_value == "controllo_pubblico":
         reasons.append(("public_control_mef", obl_conf))
@@ -331,14 +460,14 @@ def classify(category: str, f: dict, reconcile: str,
         reasons.append(("public_economic_entity_category", "candidate"))
     if reasons:
         reasons.sort(key=lambda r: CONF_RANK.get(r[1], 9))
-        return True, reasons[0][0], [r[0] for r in reasons[1:]], reasons[0][1]
+        return True, reasons[0][0], [r[0] for r in reasons[1:]], reasons[0][1], INCLUDE_RULE[reasons[0][0]]
     if obl_value == "quotata":
-        return False, "listed_company", [], obl_conf
+        return False, "listed_company", [], obl_conf, "mef_listed"
     if obl_value == "partecipata_minoritaria":
-        return False, "minority_stake", [], obl_conf
+        return False, "minority_stake", [], obl_conf, "mef_minority"
     if category and TUEL_MARK not in category and PRIVATE_LAW.match(category):
-        return False, "no_public_control_evidence", [], "unknown"
-    return False, "undetermined_category", [], "unknown"
+        return False, "no_public_control_evidence", [], "unknown", "category_private_law"
+    return False, "undetermined_category", [], "unknown", "fallback_undetermined"
 
 
 def ipa_basis(reason: str, category: str) -> str:
@@ -351,7 +480,23 @@ def ipa_basis(reason: str, category: str) -> str:
     return ""
 
 
-def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> tuple[list[dict], dict]:
+def load_status(path: Path | None) -> dict[str, dict]:
+    """{cf: riga} di visibilita_pa/registry/entity_status.csv (vuoto se il file manca: criterio 0.4)."""
+    if not path or not Path(path).exists():
+        return {}
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = {r["cf"]: r for r in csv.DictReader(fh)}
+    bad = {r["reason"] for r in rows.values() if r["reason"]} - set(INCLUDED_REASONS + EXCLUDED_REASONS)
+    if bad:
+        raise ValueError(f"{path}: motivi sconosciuti {sorted(bad)}")
+    unknown_flags = {f for r in rows.values() for f in r["flags"].split(";") if f} - set(LABELS["flags"])
+    if unknown_flags:
+        raise ValueError(f"{path}: segnalazioni senza etichetta {sorted(unknown_flags)}")
+    return rows
+
+
+def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None,
+               status_path: Path | None = None) -> tuple[list[dict], dict]:
     con = ro(db)
     facts = load_facts(con)
     ents = con.execute("SELECT cf, name, category, region FROM entities ORDER BY cf").fetchall()
@@ -360,6 +505,7 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
     con.close()
     at = at_sections(at_db, {e[0] for e in ents})
     offices = ipa_offices.load_map(office_map)
+    statuses = load_status(status_path)
     rows, skipped = [], Counter()
     for cf, name, category, region in ents:
         f = facts.get(cf, {})
@@ -376,7 +522,8 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
         reconcile = first(f, "reconcile_class")
         link = offices.get(cf)
         office = link if link and link.autonomy == ipa_offices.AUTONOMY_OFFICE else None
-        included, reason, others, conf = classify(category, f, reconcile, office)
+        st = statuses.get(cf)
+        included, reason, others, conf, rule_id = classify(category, f, reconcile, office, st)
         addr = ADDR_RE.search(first(f, "address"))
         site, site_conf = best(f.get("website") or [])
         checks = {s: v for v, s, _ in f.get("site_check") or []}
@@ -393,6 +540,25 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
             site, site_conf, check = "", "", ""
         if withheld and privacy.mentions_name(at_url, withheld):
             at_url, at_src, at_conf = "", "", ""
+        # ente di riferimento: articolazione o ente autonomo collegato (mappa), oppure successore o stesso ente (regola)
+        p_code, p_cf, p_name, relation = "", "", "", ""
+        if link:
+            p_code, p_cf, p_name = link.parent_ipa_code, link.parent_cf, link.parent_name
+            relation = ("linked_to" if link.autonomy == ipa_offices.AUTONOMY_AUTONOMOUS else
+                        "office_of" if reason == "office_of_ipa_entity" else "unit_of")
+        if not office and st and st.get("reason") and st.get("parent_cf"):
+            p_code, p_cf, p_name, relation = st["parent_ipa_code"], st["parent_cf"], st["parent_name"], \
+                st["parent_relation"]
+        if office:
+            evidence = office.source if office.rule_id or office.match == ipa_offices.MATCH_SFE else \
+                f"eccezione rivista a mano: {office.source}"
+        elif st and st.get("reason"):
+            evidence = st["evidence"]
+        else:
+            evidence = ""
+        flags = st["flags"] if st else ""
+        if flags and not (st and st.get("reason")) and st.get("evidence") and not office:
+            evidence = "segnalazione: " + st["evidence"]
         rows.append({
             "cf": cf, "name": name, "category_source": category, "region": region or "",
             "municipality": addr.group(2).title() if addr else "", "province": addr.group(3).title() if addr else "",
@@ -405,10 +571,11 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
             "website": site, "website_confidence": site_conf, "website_check": check.split(" @")[0],
             "at_section_url": at_url or "", "at_section_source": at_src,
             "at_section_confidence": at_conf if at_url else "", "ausa_code": first(f, "ausa_code"),
-            "parent_ipa_code": link.parent_ipa_code if link else "", "parent_cf": link.parent_cf if link else "",
-            "parent_name": link.parent_name if link else "", "office_match": office.match if office else "",
+            "parent_ipa_code": p_code, "parent_cf": p_cf, "parent_name": p_name,
+            "office_match": office.match if office else "",
             "autonomy": link.autonomy if link else "",
             "autonomy_basis": link.basis if link and link.autonomy == ipa_offices.AUTONOMY_AUTONOMOUS else "",
+            "rule_id": rule_id, "rule_evidence": evidence, "parent_relation": relation, "flags": flags,
         })
     meta = {"generated": gen, "entities_in_db": len(ents), "skipped": dict(skipped)}
     return rows, meta
@@ -465,23 +632,94 @@ def summary(rows: list[dict], meta: dict) -> dict:
         "included_with_at_section": sum(1 for r in rows if r["included"] and r["at_section_source"] == "at_map"),
         # seconda validazione del controllo pubblico (validate_control.py), su tutti i controllo_pubblico MEF
         "control_validation": dict(sorted(Counter(r["control_check"] for r in rows if r["control_check"]).items())),
+        "by_outcome": {k: sum(1 for r in rows if REASON_OUTCOME[r["reason"]] == k)
+                       for k in ("included", "office", "excluded")},
+        "by_rule": dict(sorted(Counter(r["rule_id"] for r in rows).items())),
+        "flags": dict(sorted(Counter(f for r in rows for f in r["flags"].split(";") if f).items())),
+        "included_with_flags": sum(1 for r in rows if r["included"] and r["flags"]),
     }
 
 
+def read_run(d: Path) -> dict[str, dict]:
+    """{cf: riga} di un run pubblicato (extension.csv + not-included.csv)."""
+    out = {}
+    for name in ("extension.csv", "not-included.csv"):
+        p = Path(d) / name
+        if p.exists():
+            with open(p, encoding="utf-8", newline="") as fh:
+                out.update({r["cf"]: r for r in csv.DictReader(fh)})
+    return out
+
+
+CHANGE_COLUMNS = ["cf", "name", "from_included", "from_reason", "to_included", "to_reason", "rule_id",
+                  "to_parent_ipa_code", "to_parent_name"]
+
+
+def changes(rows: list[dict], base: dict[str, dict]) -> tuple[list[dict], dict]:
+    """Righe il cui motivo o esito cambia rispetto al run di confronto, e riepilogo (per coppia di motivi e per
+    regola). Un CF assente dal run di confronto ha from_reason vuoto."""
+    out = []
+    for r in rows:
+        b = base.get(r["cf"])
+        if b is not None and b["reason"] == r["reason"] and b["included"] == _cell(r["included"]):
+            continue
+        out.append({"cf": r["cf"], "name": r["name"], "from_included": b["included"] if b else "",
+                    "from_reason": b["reason"] if b else "", "to_included": _cell(r["included"]),
+                    "to_reason": r["reason"], "rule_id": r["rule_id"], "to_parent_ipa_code": r["parent_ipa_code"],
+                    "to_parent_name": r["parent_name"]})
+    cur = {r["cf"] for r in rows}
+    s = {"baseline_run_id": BASELINE_RUN_ID, "changed_reason": len(out),
+         "changed_outcome": sum(1 for c in out if c["from_included"] != c["to_included"]),
+         "included_to_not_included": sum(1 for c in out if c["from_included"] == "true" and c["to_included"] == "false"),
+         "not_included_to_included": sum(1 for c in out if c["from_included"] == "false" and c["to_included"] == "true"),
+         "new": sum(1 for c in out if not c["from_reason"]), "removed": len(set(base) - cur),
+         "by_pair": dict(sorted(Counter(f"{c['from_reason']} → {c['to_reason']}" for c in out).items(),
+                                key=lambda kv: (-kv[1], kv[0]))),
+         "by_rule": dict(sorted(Counter(c["rule_id"] for c in out).items(), key=lambda kv: (-kv[1], kv[0])))}
+    return out, s
+
+
+def rules_registry(rows: list[dict], data_root: Path) -> list[dict]:
+    """Regole usate nel run, con conteggio e fonti (URL, data, sha256 della copia congelata)."""
+    used = Counter(r["rule_id"] for r in rows)
+    src = {x["id"]: x for x in sources_with_sha(data_root)}
+    for x in pruning_sources.with_sha(data_root):
+        src.setdefault(x["id"], {**x, "downloaded": x.get("retrieved", "")})
+    out = []
+    for r in pruning_rules.BASE_RULES + pruning_rules.PRUNING_RULES:
+        if not used.get(r["id"]):
+            continue
+        out.append({"id": r["id"], "family": r["family"], "label": r["label"], "text": r["text"],
+                    "reasons": r["reasons"], "rows": used[r["id"]], "proposal": r.get("proposal", ""),
+                    "verdict": r.get("verdict", ""), "decision": r.get("decision", ""),
+                    "sources": [{k: src[i].get(k, "") for k in ("id", "name", "url", "downloaded", "path", "sha256")}
+                                for i in r["sources"] if i in src]})
+    missing = set(used) - {r["id"] for r in out}
+    if missing:
+        raise ValueError(f"regole senza registro: {sorted(missing)}")
+    return out
+
+
+def reasons_registry() -> list[dict]:
+    return [{"code": k, "outcome": REASON_OUTCOME[k], "precedence": REASON_PRECEDENCE[k],
+             "label": LABELS["reason"][k], "explanation": REASON_EXPLANATION[k],
+             "transparency_basis": TRANSPARENCY_BASIS[k]}
+            for k in sorted(REASON_OUTCOME, key=lambda k: (REASON_PRECEDENCE[k], k))]
+
+
 def readme(m: dict) -> str:
-    s = m["summary"]
-    f = m["files"]
+    s, f, ch = m["summary"], m["files"], m["changes"]
     lines = [
-        "# indicepa-expand — enti che dovrebbero stare in IndicePA (novembre 2026)", "",
+        "# indicepa-expand — enti che dovrebbero stare in IndicePA (dicembre 2026, metodo 0.5)", "",
         "Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in "
         "IndicePA, e che secondo il criterio del metodo `" + METHOD_VERSION + "` dovrebbero esserci, con il "
-        "motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. "
-        "Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA (reparti, comandi, "
-        "questure, uffici giudiziari… con codice fiscale proprio) non sono enti a sé: sono tra le non incluse "
-        "con il motivo `office_of_ipa_entity` e l'ente di appartenenza.", "",
-        f"- **run_id**: `{m['run_id']}`",
+        "motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo e la regola "
+        "che l'ha deciso. Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA o di enti "
+        "autonomi (reparti, comandi, questure, uffici giudiziari, uffici scolastici, scuole annesse ai convitti…) "
+        "non sono enti a sé; le organizzazioni soppresse o accorpate hanno il successore in IndicePA.", "",
+        f"- **run_id**: `{m['run_id']}`; run di confronto: `{m['baseline_run_id']}` (metodo 0.4, invariato)",
         f"- **Metodo**: `{m['method_version']}` (METODO.md del repo del codice, sezione «Estensione di "
-        f"IndicePA»; commit `{m['code']['commit']}`)",
+        f"IndicePA»; decisione `{pruning_rules.DECISION}`; commit `{m['code']['commit']}`)",
         f"- **Dati aggiornati al**: {m['generated']}",
         "- **Licenza**: CC BY 4.0 — citare «Transparency Monitor»",
         "- **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); "
@@ -493,6 +731,21 @@ def readme(m: dict) -> str:
     lines += [f"  - `{k}`: {v}" for k, v in s["included_by_reason"].items()]
     lines += [f"- non incluse: {s['not_included']}"]
     lines += [f"  - `{k}`: {v}" for k, v in s["not_included_by_reason"].items()]
+    lines += [f"- incluse con almeno una segnalazione da verificare: {s['included_with_flags']}", "",
+              "## Cosa cambia rispetto al run 0.4", "",
+              f"- organizzazioni con un motivo diverso: {ch['changed_reason']}; con l'esito cambiato: "
+              f"{ch['changed_outcome']} (da incluse a non incluse {ch['included_to_not_included']}, da non incluse "
+              f"a incluse {ch['not_included_to_included']}); CF nuovi {ch['new']}, non più presenti {ch['removed']}",
+              f"- elenco per CF in `{CHANGES_FILE}`; per regola:", ""]
+    lines += ["| regola | righe cambiate |", "|---|---:|"]
+    lines += [f"| `{k}` | {v} |" for k, v in ch["by_rule"].items()]
+    lines += ["", "## Regole e fonti", "",
+              "Ogni riga ha la regola che ha deciso il motivo (`rule_id`) e la prova (`rule_evidence`). Le regole, con "
+              "le fonti (URL, data, sha256 della copia congelata), sono nel manifest, chiave `rules`.", "",
+              "| regola | righe | che cosa fa | fonti |", "|---|---:|---|---|"]
+    for r in m["rules"]:
+        srcs = ", ".join(f"`{x['id']}`" for x in r["sources"]) or "—"
+        lines.append(f"| `{r['id']}` | {r['rows']} | {r['label']}: {r['text']} | {srcs} |")
     lines += ["", "## File", "", "| file | righe | sha256 |", "|---|---:|---|"]
     for name, e in f.items():
         lines.append(f"| `{name}` | {e.get('rows', '')} | `{e['sha256']}` |")
@@ -500,6 +753,11 @@ def readme(m: dict) -> str:
               "- `included`: `true` se l'ente dovrebbe stare in IndicePA",
               "- `reason`: motivo principale (" + ", ".join(f"`{k}`" for k in INCLUDED_REASONS + EXCLUDED_REASONS)
               + "); `other_reasons`: altri motivi di inclusione",
+              "- `rule_id`, `rule_evidence`: regola che ha deciso il motivo e prova per riga",
+              "- `parent_ipa_code`, `parent_cf`, `parent_name`, `parent_relation`: ente di riferimento e legame "
+              "(`office_of` articolazione, `unit_of` unità di un ente autonomo, `linked_to` ente autonomo collegato, "
+              "`successor` successore, `same_entity` stesso ente con un altro identificativo)",
+              "- `flags`: segnalazioni che non cambiano il motivo (etichette in `labels.flags` di `extension.json`)",
               "- `confidence`: `confirmed` (confermato) | `measured` (misurato) | `candidate` (candidato) | "
               "`unknown` (ignoto)",
               "- `transparency_basis`, `ipa_basis`: riferimenti normativi; «da verificare» dove il metodo non li "
@@ -508,93 +766,104 @@ def readme(m: dict) -> str:
               "- `website`, `website_confidence`, `website_check`: sito ricostruito e verifica del crawl",
               "- `at_section_url`, `at_section_source`: sezione «Amministrazione trasparente» (`at_map` = trovata "
               "dai link PVL; `beta_probe` = candidata della beta)",
-              "- `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match`: per le articolazioni, l'ente IPA di "
-              "appartenenza e la fonte dell'abbinamento (`ipa_sfe` = dataset SFE di IndicePA, livello `measured`; "
-              "`override` = eccezione rivista a mano, livello `candidate`)",
-              "- `autonomy`: `office` (articolazione: motivo `office_of_ipa_entity`) o `autonomous` (ente autonomo "
-              "collegato all'ente IPA delle colonne `parent_*`: classificato come ogni altro ente); "
-              "`autonomy_basis`: base dell'autonomia (norma o sezione AT propria)",
-              "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
+              "- `office_match`, `autonomy`, `autonomy_basis`: fonte dell'abbinamento a un ente e autonomia",
+              "", "Etichette italiane dei codici: chiave `labels` di `extension.json`; registro dei motivi con esito "
+              "e spiegazione: chiave `reasons`.", "",
               "## Fonti", "",
               "| fonte | URL | scaricata o letta | copia locale | sha256 | uso |", "|---|---|---|---|---|---|"]
-    lines += [f"| {s['name']} | {s['url'] or '—'} | {s['downloaded'] or '—'} | `{s['path']}` | "
-              f"`{s['sha256'] or '—'}` | {s['used_for']} |".replace("| `` |", "| — |") for s in m["sources"]]
-    lines += ["", "La riga «Eccezioni riviste a mano» è nel repository del codice al commit indicato sopra.", "",
+    lines += [f"| {x['name']} | {x['url'] or '—'} | {x.get('downloaded') or '—'} | `{x['path']}` | "
+              f"`{x['sha256'] or '—'}` | {x['used_for']} |".replace("| `` |", "| — |") for x in m["sources"]]
+    lines += ["", "Le righe del registro (`visibilita_pa/registry/…`) sono nel repository del codice al commit indicato "
+              "sopra. Le fonti con più file (anagrafi MIM, file CIG) hanno come sha256 il digest dell'elenco «sha256  "
+              "nome» dei file; l'elenco è in `lavoro/release/2026-12/inputs/SHA256SUMS`.", "",
               "## Provenienza delle colonne", "", "| colonna | fonti | come si ricava |", "|---|---|---|"]
     lines += [f"| `{c}` | {', '.join(f'`{x}`' for x in src) or '—'} | {how} |"
               for c, (src, how) in COLUMN_PROVENANCE.items()]
     lines += ["",
               "## Versioni del metodo", "",
-              "- `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo "
-              "(Guardia costiera, Vigili del fuoco) ed Esercito, Marina e Aeronautica autonomi dal Ministero della "
-              "Difesa; le loro unità escono con il motivo `office_of_autonomous_entity`; altri uffici con sito e "
-              "sezione AT propri diventano enti autonomi.",
-              "- `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): l'autonomia prevale su SFE/IPA. "
-              "Un ufficio con sito e sezione «Amministrazione trasparente» propri, o autonomo per legge (musei e "
-              "istituti del Ministero della cultura dotati di autonomia speciale, Agenzia Industrie Difesa, Guardia "
-              "costiera, Vigili del fuoco, commissari straordinari con sito proprio…), è un ente a sé: torna alla "
-              "classificazione normale, con l'ente collegato e la base (colonne `autonomy`, `autonomy_basis`).",
-              "- `indicepa-expand-extension-0.2` (1/12/2026, decisione di Fabio): nuovo motivo di esclusione "
-              "`office_of_ipa_entity` («articolazione di un ente già in IPA»), prima di ogni altro motivo, con "
-              "l'ente di appartenenza (colonne `parent_*`, `office_match`). Fonte: dataset IndicePA "
-              "«Unità organizzative che ricevono fatture elettroniche» (SFE: codice fiscale dell'ufficio e "
-              "ente IPA di cui fa parte), più poche eccezioni riviste a mano per i CF che SFE non conosce. "
-              "Gli altri criteri non cambiano.",
-              "- `indicepa-expand-extension-0.1` (1/12/2026): prima versione.", "",
+              "- `indicepa-expand-extension-0.5` (1/12/2026 notte, decisione dell'agente su delega di Fabio): "
+              "sfoltimento con regole riproducibili per famiglia (Interno, Difesa, Giustizia e uffici statali, "
+              "scuole e MIM, enti cessati, enti non PA), nuovi motivi `merged_into_ipa_entity` e "
+              "`private_law_body`, colonne `rule_id`, `rule_evidence`, `parent_relation`, `flags`, file dei "
+              "cambiamenti. Il run 0.4 resta pubblicato e immutabile.",
+              "- `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): unità di corpi e Forze armate "
+              "con il motivo `office_of_autonomous_entity`.",
+              "- `indicepa-expand-extension-0.3`, `0.2`, `0.1` (1/12/2026): enti autonomi, articolazioni di enti IPA, "
+              "prima versione.", "",
               "## Come rigenerare", "",
               "Da un checkout pulito del repo del codice (`" + CODE_REPO + "`) al commit indicato sopra, con le "
               "copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):", "",
               "```",
               "git checkout " + m["code"]["commit"],
+              "(cd tools/indicepa_expand && ../../.venv/bin/python -m pruning.run --data-root $DATA --check)",
               ".venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv "
-              "--ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv "
+              "--ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --rules visibilita_pa/registry/office_rules.csv "
+              "--perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv "
               "--level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv",
               ".venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA "
               "--db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite "
               "--at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite "
               "--office-map OUT/office-map-2026-12-01.csv --out OUT/run",
               "sha256sum OUT/run/*", "```", "",
-              "Gli sha256 attesi sono quelli della tabella «File» e di `manifest.json`: i file non contengono la data "
-              "di esecuzione né percorsi locali, quindi coincidono byte per byte. La prova è registrata in "
+              "Il primo comando rifà le regole dalle fonti congelate e controlla che coincidano con le tabelle del "
+              "registro. Gli sha256 attesi sono quelli della tabella «File» e di `manifest.json`: i file non contengono "
+              "la data di esecuzione né percorsi locali, quindi coincidono byte per byte. La prova è registrata in "
               "`data/indicepa-expand.md` («Come riprodurre»).", ""]
     return "\n".join(lines)
 
 
 def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT,
-           office_map: Path | None = DEFAULT_OFFICE_MAP, data_root: Path = ROOT) -> dict:
-    rows, meta = build_rows(db, at_db, office_map)
+           office_map: Path | None = DEFAULT_OFFICE_MAP, data_root: Path = ROOT,
+           status_path: Path | None = DEFAULT_STATUS, baseline: Path | None = DEFAULT_BASELINE) -> dict:
+    rows, meta = build_rows(db, at_db, office_map, status_path)
     out.mkdir(parents=True, exist_ok=True)
     red = Redactor()
     inc = [r for r in rows if r["included"]]
     exc = [r for r in rows if not r["included"]]
     write_csv(out / "extension.csv", inc, red)
     write_csv(out / "not-included.csv", exc, red)
+    base = read_run(baseline) if baseline else {}
+    ch_rows, ch = changes(rows, base)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(CHANGE_COLUMNS)
+    for c in ch_rows:
+        w.writerow([red.text(_cell(c[k])) for k in CHANGE_COLUMNS])
+    (out / CHANGES_FILE).write_text(buf.getvalue(), encoding="utf-8")
     s = summary(rows, meta)
+    rreg = rules_registry(rows, data_root)
     body = {"run_id": RUN_ID, "method_version": METHOD_VERSION, "generated": meta["generated"],
             "summary": s, "labels": LABELS, "transparency_basis": TRANSPARENCY_BASIS, "ipa_basis": IPA_BASIS,
-            "columns": COLUMNS,
+            "reasons": reasons_registry(), "columns": COLUMNS,
             "included": [{c: red.obj(r[c]) for c in COLUMNS} for r in inc],
             "not_included": [{c: red.obj(r[c]) for c in COLUMNS} for r in exc]}
     (out / "extension.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n",
                                         encoding="utf-8")
     files = {"extension.csv": {"rows": len(inc)}, "not-included.csv": {"rows": len(exc)},
-             "extension.json": {"rows": len(rows)}}
+             "extension.json": {"rows": len(rows)}, CHANGES_FILE: {"rows": len(ch_rows)}}
     for name, e in files.items():
         p = out / name
         e.update(sha256=sha256_file(p), bytes=p.stat().st_size)
     # ruolo e nome del file, non il percorso: il manifest non dipende da dove si trova il checkout
     inputs = [{"role": role, "file": Path(f).name, "sha256": sha256_file(Path(f))}
-              for role, f in (("expand_db", db), ("at_map", at_db), ("office_map", office_map))
+              for role, f in (("expand_db", db), ("at_map", at_db), ("office_map", office_map),
+                              ("entity_status", status_path))
               if f and Path(f).exists()]
+    srcs = sources_with_sha(data_root)
+    have = {x["id"] for x in srcs}
+    srcs += [{"id": x["id"], "name": x["name"], "url": x["url"], "downloaded": x.get("retrieved", ""),
+              "path": x["path"], "used_for": x["used_for"], "sha256": x["sha256"],
+              **({"files": x["files"]} if "files" in x else {})}
+             for x in pruning_sources.with_sha(data_root) if x["id"] not in have]
     m = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": RUN_ID, "generated": meta["generated"],
-         "method_version": METHOD_VERSION,
+         "method_version": METHOD_VERSION, "status": "published", "baseline_run_id": BASELINE_RUN_ID,
          "code": {"repo": CODE_REPO, "commit": git("rev-parse", "--short", "HEAD") or "unknown",
-                  "note": "tools/indicepa_expand/export_extension.py"},
+                  "note": "tools/indicepa_expand/export_extension.py, tools/indicepa_expand/pruning/"},
          "entities": len(rows), "files": files, "immutable": True, "license": "CC BY 4.0",
          "generation": {"command": COMMAND, "inputs": inputs,
                         "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"},
-         "summary": s,
-         "sources": sources_with_sha(data_root),
+         "summary": s, "changes": ch, "reasons": reasons_registry(), "rules": rreg,
+         "sources": srcs,
          "column_provenance": {c: {"sources": src, "derivation": how} for c, (src, how) in COLUMN_PROVENANCE.items()},
          "personal_data": {"natural_persons_excluded": s["natural_persons_excluded"],
                            "redactions": red.take(),
@@ -613,14 +882,19 @@ def main(argv=None) -> int:
     ap.add_argument("--db", default=str(DEFAULT_DB))
     ap.add_argument("--at-db", default=str(DEFAULT_AT_DB))
     ap.add_argument("--office-map", default=str(DEFAULT_OFFICE_MAP))
+    ap.add_argument("--status", default=str(DEFAULT_STATUS), help="visibilita_pa/registry/entity_status.csv")
+    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE), help="run di confronto (cartella pubblicata)")
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--data-root", default=str(ROOT), help="cartella che contiene lavoro/ (per lo sha256 delle fonti)")
     a = ap.parse_args(argv)
     m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out),
-               Path(a.office_map) if a.office_map else None, Path(a.data_root))
+               Path(a.office_map) if a.office_map else None, Path(a.data_root),
+               Path(a.status) if a.status else None, Path(a.baseline) if a.baseline else None)
     s = m["summary"]
     print(f"{RUN_ID}: {s['organisations']} organizzazioni, incluse {s['included']} {s['included_by_reason']}, "
           f"non incluse {s['not_included']} {s['not_included_by_reason']}")
+    print(f"cambiamenti rispetto a {BASELINE_RUN_ID}: {m['changes']['changed_reason']} motivi, "
+          f"{m['changes']['changed_outcome']} esiti")
     for name, e in m["files"].items():
         print(f"  {name}  {e['sha256']}  {e['bytes']} byte")
     return 0

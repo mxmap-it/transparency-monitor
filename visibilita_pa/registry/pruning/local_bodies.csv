@@ -1,0 +1,28 @@
+cf,name_expected,law_id,effective_date,successor_ipa_code,successor_note
+00123060311,PROVINCIA DI GORIZIA,fvg_lr_2016_20,2017-10-01,edrg,poi Ente di decentramento regionale di Gorizia
+00137050936,AMMINISTRAZIONE PROVINCIALE DI PORDENONE,fvg_lr_2016_20,2017-10-01,edrp,poi Ente di decentramento regionale di Pordenone
+01174270916,AMMINISTRAZIONE PROVINCIALE DELL'OGLIASTRA,sar_lr_2016_2,2016-04-01,1ZLO0OIB,territorio alla Provincia di Nuoro dal 2016; nuova Provincia dell'Ogliastra (altro CF) dal 2025 (L.R. Sardegna 7/2021)
+02034880902,PROVINCIA OLBIA TEMPIO,sar_lr_2016_2,2016-04-01,WBMNADVC,territorio alla Provincia di Sassari dal 2016; Provincia Gallura Nord-Est Sardegna (altro CF) dal 2025
+02120090150,PROVINCIA DI MILANO,l_2014_56,2015-01-01,cmmi,Città metropolitana di Milano
+02218500037,COMUNITA' MONTANA DEL VERBANO,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+02287530303,"COMUNITA' MONTANA DEL TORRE, NATISONE E COLLIO",fvg_lr_2014_26,2016-01-01,,funzioni alle UTI poi Comunità di montagna (L.R. FVG 21/2019)
+03302770049,COMUNITA' MONTANA VALLI DEL MONVISO,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+03303330041,COMUNITA MONTANA ALTO TANARO CEBANO MONREGALESE,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+03303600047,COMUNITA' MONTANA DELLE ALPI DEL MARE,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+03303610046,COMUNITA' MONTANA VALLI GRANA E MAIRA,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+80003250448,COMUNITA' MONTANA DEI SIBILLINI,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+80007070040,COMUNITA' MONTANA VALLE STURA,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+80011310325,AMMINISTRAZIONE PROVINCIALE DI TRIESTE,fvg_lr_2016_20,2018-01-01,edrts,poi Ente di decentramento regionale di Trieste
+81001410042,COMUNITA' MONTANA ALTA LANGA,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+81001760438,COMUNITA' MONTANA AMBITO 5 MARCA DI CAMERINO,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+82004630412,COMUNITA' MONTANA ALTO E MEDIO METAURO,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+82005390412,COMUNITA' MONTANA DEL MONTEFELTRO,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+83002550016,"COMUNITA' MONTANA VALLI DI LANZO,CERONDA E CASTERNONE",pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+83006070433,COMUNITA' MONTANA AMBITO 4,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+83012360430,COMUNITA' MONTANA DEI MONTI AZZURRI,mar_lr_2013_35,2015-01-01,,trasformata in unione montana con CF diverso
+84002910242,COMUNITA' MONTANA DALL'ASTICO AL BRENTA,ven_lr_2012_40,2013-01-01,,sostituita da unione montana
+90000160052,COMUNITA MONTANA LANGA ASTIGIANA VAL BORMIDA,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+90020980067,COMUNITA' MONTANA APPENNINO ALERAMICO OBERTENGO,pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+92016380021,"COMUNITA MONTANA VAL SESSERA,VALLE DI MOSSO E PREALPI BIELLESI",pie_lr_2012_11,2012-10-01,,funzioni alle unioni montane
+93002260300,COMUNITA' MONTANA DELLA CARNIA,fvg_lr_2014_26,2016-01-01,,funzioni alle UTI poi Comunità di montagna (L.R. FVG 21/2019)
+93014310309,"COMUNITA' MONTANA DEL GEMONESE, CANAL DEL FERRO E VAL CANALE",fvg_lr_2014_26,2016-01-01,,funzioni alle UTI poi Comunità di montagna (L.R. FVG 21/2019)

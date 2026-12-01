@@ -780,7 +780,50 @@ soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggreg
   delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
   nella decisione.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.4 (1/12/2026, proposta)
+## Estensione di IndicePA, versione indicepa-expand-extension-0.5 (2/12/2026, proposta; 0.4 sotto)
+
+**0.5 — sfoltimento con regole riproducibili** (richiesta di Fabio del 1/12 sera: «sfoltire gli enti riconducibili a
+polizia, esercito o scuole del Ministero dell'istruzione», con autonomia di decisione; decisione dell'agente su
+delega: `decisions/indicepa-expand-pruning-2026-12-01.md`). Run `indicepa-expand-extension-2026-12`; il run 0.4
+`indicepa-expand-extension-2026-11` resta pubblicato e immutabile ed è il run di confronto.
+- **Regole per famiglia** (`tools/indicepa_expand/pruning/`): Interno (host del file L.190 su `poliziadistato.it` o
+  `vigilfuoco.it`), Difesa (host su `esercito`, `marina`, `aeronautica.difesa.it`, `www.difesa.it`,
+  `carabinieri.it`, `gdf.gov.it`, `guardiacostiera.(gov.)it`), Giustizia e uffici statali (denominazione per tipo
+  di ufficio, UO IPA omologa nel comune), scuole e MIM (storico IPA, anagrafi MIM 2015/16-2026/27, sito, nome e
+  comune), enti cessati (ISTAT comuni soppressi, storico IPA con CIG 2024-2025, tabelle riviste per legge), enti non
+  PA (MEF 2023, elenco ISTAT S13 2026). Ogni regola ha `rule_id`, fonti (URL, data, sha256 della copia congelata in
+  `lavoro/release/2026-12/inputs/`, SHA256SUMS accanto) e verdetto della verifica indipendente; i verdetti
+  «respinto» (controllate da quotate, enti «dormienti», scuole attive tenute) non si applicano.
+- **Registro.** Le regole scrivono due tabelle versionate: `visibilita_pa/registry/office_rules.csv`
+  (articolazioni, stesso formato di `office_overrides.csv` più `rule_id` e `confidence`; entrano nella mappa degli
+  uffici con `tools/build_office_map.py --rules`) e `visibilita_pa/registry/entity_status.csv` (altri motivi e
+  segnalazioni, una riga per CF). Una riga rivista a mano prevale sempre su una regola; un CF non sta in due file.
+  `python -m pruning.run --check` (da `tools/indicepa_expand/`) rifà le regole dalle fonti e controlla le tabelle.
+  Tabelle per nome riviste, con la fonte per riga: `visibilita_pa/registry/pruning/` (leggi, riforme sanitarie,
+  enti locali soppressi, alias di comuni, abbinamenti S13). La riga `separate` del «9 Reparto volo» è sostituita dalla
+  regola della Polizia di Stato.
+- **Motivi nuovi**: `merged_into_ipa_entity` (soppresso, fuso o accorpato, successore in IPA nelle colonne
+  `parent_*`) e `private_law_body` (fondazione o associazione: il CAD art. 2 c.2 lett. c vale solo per le società).
+  `ceased` comprende anche le soppressioni senza successore unico; `already_in_ipa` anche lo stesso ente con un altro
+  CF; `listed_company` anche gli emittenti di strumenti quotati; un ordine professionale assente da IPA entra come
+  `public_administration_category`.
+- **Ordine del criterio**: articolazione (mappa) → già in IPA alla riconciliazione → motivo di una regola
+  (`entity_status.csv`) → cessato AUSA/MEF → inclusione → esclusioni MEF e di categoria. Tra regole: articolazioni,
+  già in IPA, successore o cessazione per legge, scuole, cancellazioni da IPA, controllo pubblico
+  (`pruning/rules.py`, `PRECEDENCE`).
+- **Colonne nuove**: `rule_id`, `rule_evidence` (prova per riga, senza caselle di posta), `parent_relation`
+  (`office_of`, `unit_of`, `linked_to`, `successor`, `same_entity`), `flags` (segnalazioni che non cambiano il
+  motivo: cancellato da IPA senza seconda fonte, azienda speciale camerale, liquidazione senza CIG, controllo di
+  minoranza, successore incerto…). File nuovo del run: `changes-from-2026-11.csv`.
+- **Effetto** (run 2026-12 rispetto al run 2026-11): incluse 2.768 → 982; articolazioni 2.127 → 2.485; altre non
+  incluse 2.037 → 3.465; 2.504 motivi cambiati, 1.788 esiti. Dettaglio per regola nel README del run e nella
+  decisione.
+- **Pagina pubblica** (`build_public_page.py`, CSS e JS in `public_page/`): ricerca con suggerimenti, faccette con
+  conteggi disgiuntivi, grafici cliccabili (motivo, mappa delle regioni, province, categoria, ente di riferimento per
+  ramo, regole, prove), elenco paginato, scheda dell'ente con la prova, cambiamenti rispetto al run 0.4, regole con le
+  fonti, stato nell'URL; tre esiti con colori validati (incluse, articolazioni, altre).
+
+**0.4** (1/12/2026, proposta):
 
 Risponde alla richiesta di Fabio (1/12): quali enti fuori IndicePA dovrebbero starci, e perché; oppure perché no.
 Codice: `tools/indicepa_expand/export_extension.py` (run `indicepa-expand-extension-2026-11`), pagina pubblica
@@ -1505,6 +1548,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | office-aggregation-0.4 | 2026-12-01 | enti autonomi non in IPA nel perimetro del Monitor, con pagina, etichetta e riquadro esplicativo; elenco MiC verificato sul DPCM 57/2024 art. 24 (Normattiva) e sulla pagina MiC, con comma, lettera e numero per riga; Bargello articolazione della Galleria dell'Accademia; 41° Stormo all'Aeronautica, DEPOMUNI e VLF Tavolara alla Marina (risposte di Fabio) |
 | legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
 | office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |
+| indicepa-expand-extension-0.5 | 2026-12-02 | sfoltimento con regole riproducibili per famiglia (Interno, Difesa, Giustizia e uffici statali, scuole e MIM, enti cessati, enti non PA), fonti congelate con sha256, tabelle del registro `office_rules.csv` ed `entity_status.csv`; motivi `merged_into_ipa_entity` e `private_law_body`; colonne `rule_id`, `rule_evidence`, `parent_relation`, `flags`; file dei cambiamenti; pagina pubblica con ricerca, faccette e grafici; incluse 2.768 → 982 (decisione su delega di Fabio, richiesta del 1/12) |
 | indicepa-expand-extension-0.4 | 2026-12-01 | motivo `office_of_autonomous_entity` per le unità di corpi e Forze armate (decisione di Fabio) |
 | legacy-govit-0.1 | 2026-12-01 | siti IPA .gov.it scaduti (`ipa_site_legacy_govit`, sito sostitutivo confermato sulla pagina o «sito non trovato», mai violazione); link PVL a .gov.it scaduti o host interni come difetti del link contati a parte; host interni mai sezioni AT (decisione di Fabio) |
 | 1.0.0 | 2026-11-03 | prima versione (pilota 2 × 200 enti, censimento completo) |

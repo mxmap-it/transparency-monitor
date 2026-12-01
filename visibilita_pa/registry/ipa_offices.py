@@ -29,11 +29,17 @@ Guardia costiera e Vigili del fuoco sono **un** ente autonomo per corpo; Esercit
 autonomi separati dal Ministero della Difesa. Le loro unità sono righe `action = aggregate`, `autonomy = office` con
 `parent_cf` = CF dell'ente autonomo (senza codice IPA): prevalgono su SFE e si sommano al corpo o alla forza, non al
 ministero.
+**Regole (indicepa-expand-extension-0.5, decisione dell'agente su delega di Fabio del 1/12/2026 sera).** Le
+articolazioni decise da regole riproducibili (host del file L.190, denominazione per tipo di ufficio, anagrafe MIM…)
+stanno in `office_rules.csv`, stesso formato delle eccezioni più `rule_id` e `confidence`; le scrive
+`tools/indicepa_expand/pruning/run.py`. Un CF non può stare in entrambi i file (`read_overrides` di tutti e due lo
+rifiuta). Decisione: `decisions/indicepa-expand-pruning-2026-12-01.md`.
 Il modulo legge solo codici e denominazioni: nessun nome di persona, nessuna casella di posta.
 """
 from __future__ import annotations
 
 import csv
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -48,10 +54,12 @@ AUTONOMY_AUTONOMOUS = "autonomous"
 AUTONOMIES = (AUTONOMY_OFFICE, AUTONOMY_AUTONOMOUS)
 
 OVERRIDES = Path(__file__).with_name("office_overrides.csv")
+RULES = Path(__file__).with_name("office_rules.csv")
 OVERRIDE_COLUMNS = ["office_cf", "office_name", "action", "autonomy", "group", "parent_ipa_code", "parent_cf",
                     "parent_name", "reason", "basis", "source"]
+RULE_COLUMNS = OVERRIDE_COLUMNS + ["rule_id", "confidence"]
 COLUMNS = ["office_cf", "office_name", "parent_ipa_code", "parent_cf", "parent_name", "match", "source", "autonomy",
-           "group", "basis"]
+           "group", "basis", "rule_id", "confidence"]
 
 
 @dataclass(frozen=True)
@@ -66,6 +74,8 @@ class OfficeLink:
     autonomy: str = AUTONOMY_OFFICE   # office: si aggrega; autonomous: ente a sé collegato all'ente
     group: str = ""       # per gli autonomi: corpo o rete di cui fanno parte (es. Guardia costiera)
     basis: str = ""       # per gli autonomi: base dell'autonomia (norma o sezione AT propria)
+    rule_id: str = ""     # regola di office_rules.csv che ha deciso la riga (vuoto: SFE o eccezione rivista)
+    confidence: str = ""  # livello dato dalla regola (vuoto: dal tipo di abbinamento)
 
     def row(self) -> dict:
         return asdict(self)
@@ -108,11 +118,18 @@ def read_sfe(path: Path) -> tuple[dict[str, OfficeLink], dict[str, set[str]]]:
     return links, ambiguous
 
 
-def read_overrides(path: Path = OVERRIDES) -> list[dict]:
-    if not path or not Path(path).exists():
-        return []
-    with open(path, encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
+def read_overrides(path: Path = OVERRIDES, *more: Path) -> list[dict]:
+    """Righe delle eccezioni (e, se dati, di altri file nello stesso formato, es. office_rules.csv). Un CF compare
+    una volta sola in tutti i file."""
+    rows = []
+    for p in (path, *more):
+        if p and Path(p).exists():
+            with open(p, encoding="utf-8", newline="") as f:
+                rows += list(csv.DictReader(f))
+    seen = Counter(_cf(r.get("office_cf")) for r in rows)
+    dup = sorted(cf for cf, n in seen.items() if n > 1)
+    if dup:
+        raise ValueError(f"CF in più righe delle eccezioni o delle regole: {' '.join(dup)}")
     for r in rows:
         if (r.get("autonomy") or "") not in ("",) + AUTONOMIES:
             raise ValueError(f"{path}: autonomia sconosciuta {r.get('autonomy')!r} per {r.get('office_cf')}")
@@ -128,6 +145,15 @@ def read_overrides(path: Path = OVERRIDES) -> list[dict]:
         if r["action"] == ACTION_AGGREGATE and not r.get("parent_cf"):
             raise ValueError(f"{path}: manca l'ente di appartenenza per {r.get('office_cf')}")
     return rows
+
+
+def _source(r: dict) -> str:
+    """Fonte di una riga `aggregate` nella mappa: il motivo dell'eccezione; per le righe delle regole, motivo e prova
+    per riga (la colonna `source` di office_rules.csv)."""
+    reason = (r.get("reason") or "").strip()
+    if (r.get("rule_id") or "").strip() and (r.get("source") or "").strip():
+        return f"{reason} — {r['source'].strip()}"
+    return reason
 
 
 def build(sfe: dict[str, OfficeLink], overrides: list[dict],
@@ -149,7 +175,7 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
         pcf, pname = by_code.get(code, ("", ""))
         links[cf] = OfficeLink(cf, (r.get("office_name") or (s.office_name if s else "")).strip(), code, pcf, pname,
                                MATCH_OVERRIDE, r["source"].strip(), AUTONOMY_AUTONOMOUS, (r.get("group") or "").strip(),
-                               r["basis"].strip())
+                               r["basis"].strip(), (r.get("rule_id") or "").strip(), (r.get("confidence") or "").strip())
         rep["autonomous"].append(cf)
         if s:
             rep["autonomous_overruling_sfe"].append(cf)
@@ -164,8 +190,9 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
         head = links.get(_cf(r["parent_cf"]))
         links[cf] = OfficeLink(cf, (r.get("office_name") or (sfe[cf].office_name if cf in sfe else "")).strip(), "",
                                _cf(r["parent_cf"]), head.office_name if head else (r.get("parent_name") or "").strip(),
-                               MATCH_OVERRIDE, (r.get("reason") or "").strip(), AUTONOMY_OFFICE,
-                               (r.get("group") or "").strip(), "")
+                               MATCH_OVERRIDE, _source(r), AUTONOMY_OFFICE,
+                               (r.get("group") or "").strip(), "", (r.get("rule_id") or "").strip(),
+                               (r.get("confidence") or "").strip())
         rep["autonomous_members"].append(cf)
     for cf, link in sfe.items():
         if cf in autonomous or cf in members:
@@ -192,7 +219,8 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
             rep["override_parent_mismatch"].append(cf)  # ente non in IPA o CF diverso: non si aggrega
             continue
         links[cf] = OfficeLink(cf, (r.get("office_name") or "").strip(), code, _cf(r["parent_cf"]),
-                               by_code[code][1], MATCH_OVERRIDE, r["reason"].strip())
+                               by_code[code][1], MATCH_OVERRIDE, _source(r),
+                               rule_id=(r.get("rule_id") or "").strip(), confidence=(r.get("confidence") or "").strip())
         rep["override_aggregate"] += 1
     rep["offices"] = sum(1 for lk in links.values() if lk.autonomy == AUTONOMY_OFFICE)
     return links, rep
