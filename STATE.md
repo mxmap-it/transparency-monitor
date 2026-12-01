@@ -10,6 +10,24 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Indice delle prove, evidence-index-0.1 (1/12 notte, pacchetto W1-12):** METODO «Indice delle prove».
+- **Indice.** `lavoro/evidence/body-index.sqlite`, fuori da git, non si pubblica.
+  - Alle 22:19Z: 92.876 blob indicizzati (90.997 tracce curl, 1.879 HTML grezzi), 0 errori d'integrità.
+  - 103.436 riferimenti a run, da at-map, additions, imbuto, accesso civico, censimento e beta.
+- **run.json.** Ritrovati il 99,94% dei `page_sha256` (mancano 7 corpi oltre 3 MB, troncati nella traccia) e il 100%
+  dei `robots_sha256`.
+- **Criterio di W1-12.** `find_trace('88fdea8f…')` dà 17 tracce, fra cui ec024cd6 (robots di trasparenza-pa.net del
+  18/11). Con `--at 2026-11-18T15:01:32Z` ec024cd6 è la prima.
+- **Aggiornare a mano**, offline e come mxmap.it: pochi secondi se incrementale, 5-10 minuti da zero. Nessun cron:
+  l'archivio cresce con `full-2026-12`, quindi si rilancia prima di usare l'indice.
+  `sudo -u mxmap.it -H bash -lc 'cd /home/mxmap.it/visibilita-pa && nice -n 10 ionice -c3 .venv/bin/python tools/evidence/build_index.py'`.
+  Per la copertura: `--stats --run-json build/real/run.json`.
+- **Aperti.**
+  - Le prove della beta (32.073 dump) stanno nell'archivio di analisi-spesa-ict (177 GB) e non sono indicizzate:
+    `--archive` lo permette, con ok.
+  - DOM e screenshot dell'imbuto e registri dell'accesso civico non sono nell'archivio (W1-9).
+  - I corpi oltre 3 MB non sono verificabili per sha256.
+
 **Accesso civico, regole d'estrazione foia-0.2 (W1-8, 1/12 notte):** METODO «Accesso civico, regole d'estrazione
 foia-0.2». Senza rete; nessun job lanciato.
 - **Cosa cambia.** Contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco;
