@@ -229,9 +229,12 @@ def test_funnel_pending_hosts(tmp_path):
                   [("A", json.dumps({"home_url": "https://busy-home.it"})), ("B", json.dumps({"home_url": "http://done.it"}))])
     c.execute("INSERT INTO entity_status VALUES('full', 'B', 'found_from_home')")
     c.commit()
-    assert rc.funnel_pending_hosts(db, "full") == {"busy-home.it"}
+    assert rc.funnel_pending_hosts(db, "full", running=lambda run: True) == {"busy-home.it"}
+    # imbuto fermato (nessun processo vivo): nessun rinvio, anche senza .finished
+    assert rc.funnel_pending_hosts(db, "full", running=lambda run: False) is None
     (tmp_path / "full.finished").write_text("")
-    assert rc.funnel_pending_hosts(db, "full") is None
+    assert rc.funnel_pending_hosts(db, "full", running=lambda run: True) is None
+    assert rc.funnel_running("full-2026-12-nessuno") is False
 
 
 def test_run_defers_hosts_in_funnel_queue(monkeypatch, tmp_path):

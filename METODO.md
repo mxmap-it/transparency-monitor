@@ -415,7 +415,8 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
   - `history`: la misura di novembre e ogni passata, con sha256 di pagina, traccia e robots.
 - **Imbuto in corso.** Il run `full-2026-12` dell'imbuto è partito prima del Pacer condiviso e non vede i turni degli
   altri processi. Il ricontrollo rinvia gli URL il cui IP, o quello del sito istituzionale degli enti, è l'IP di una
-  home che l'imbuto deve ancora visitare, e li riprova ogni 10 minuti. Dopo il `.finished` dell'imbuto nessun rinvio.
+  home che l'imbuto deve ancora visitare, e li riprova ogni 10 minuti. Dopo il `.finished` dell'imbuto, o se nessun
+  processo `discovery run` del run è vivo (imbuto fermato), nessun rinvio.
 - **Scala dal server** (`map.py ladder-recheck`).
   - Bot, UA da browser e Chromium headless, dal server, con il giudizio `served-0.1`. Mai il tunnel, mai il Chrome
     condiviso.

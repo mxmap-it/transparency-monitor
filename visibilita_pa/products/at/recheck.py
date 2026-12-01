@@ -302,10 +302,24 @@ def cmd_init(a) -> int:
 
 # --- rinvio degli host in coda all'imbuto ---------------------------------------------------------------------
 
-def funnel_pending_hosts(discovery_db: Path = DISCOVERY_DB, run: str = DISCOVERY_RUN) -> set[str] | None:
-    """Host delle home che l'imbuto deve ancora visitare (enti del run senza esito). None = nessun rinvio (DB assente
-    o `.finished` presente)."""
-    if (discovery_db.parent / f"{run}.finished").exists() or not discovery_db.exists():
+def funnel_running(run: str = DISCOVERY_RUN) -> bool:
+    """Vero se un processo `discovery run --run <run>` (L0-L4 dell'imbuto) è vivo, di qualunque utente."""
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
+        except OSError:
+            continue
+        if "products.at.discovery run" in cmd and f"--run {run}" in cmd:
+            return True
+    return False
+
+
+def funnel_pending_hosts(discovery_db: Path = DISCOVERY_DB, run: str = DISCOVERY_RUN, running=funnel_running) -> set[str] | None:
+    """Host delle home che l'imbuto deve ancora visitare (enti del run senza esito). None = nessun rinvio: DB assente,
+    `.finished` presente, oppure nessun processo dell'imbuto vivo (un imbuto fermato non blocca il ricontrollo)."""
+    if (discovery_db.parent / f"{run}.finished").exists() or not discovery_db.exists() or not running(run):
         return None
     try:
         c = sqlite3.connect(f"file:{discovery_db}?mode=ro", uri=True, timeout=30)
