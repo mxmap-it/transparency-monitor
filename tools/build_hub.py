@@ -28,6 +28,8 @@ OUT = ROOT / "build"
 
 # (path relativo a build/, titolo, descrizione)
 DASHBOARDS = [
+    ("review-r1-4.html", "Revisione R1.4 delle dashboard (1/12)",
+     "Verifica visiva con il Chrome del server: trasparenza-pa.net ha corretto il robots il 29/11, KO non controprovati, totali, telefono"),
     ("finalization.html", "Chiusura del ciclo di novembre",
      "Ritest dall'IP di casa, dataset pronti per il repo dati, dashboard da pubblicare, decisioni di Fabio"),
     ("site-real/index.html", "Transparency Monitor — dati veri (revisione)",
@@ -257,7 +259,8 @@ def main() -> int:
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
     for src, dest in [("STATE.md", "state.html"), ("ROADMAP.md", "roadmap.html"),
                       ("docs/RESIDENTIAL-SETUP.md", "residential-setup.html"),
-                      ("docs/FINALIZATION-2026-11.md", "finalization.html")]:
+                      ("docs/FINALIZATION-2026-11.md", "finalization.html"),
+                      ("docs/REVIEW-R1.4-2026-12.md", "review-r1-4.html")]:
         body = f"<div class='doc'>{md_min((ROOT / src).read_text())}</div>"
         (OUT / dest).write_text(shell(f"visibilita-pa — {src}", body), encoding="utf-8")
     # tunnel scripts to download on a new home PC: public (Fabio 24/11, the password did not work from
