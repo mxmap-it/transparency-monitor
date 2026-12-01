@@ -290,3 +290,23 @@
   (URL condiviso da gare diverse) ⛔ da validare. Rapporto: `esiti/pvl-dedup/2026-11-05/RAPPORTO.md`.
   Host grandi (asmecomm ~43 h a 5 s/URL) → campionamento per modello: regola scritta in METODO.md (≥ 1 URL per mese di copertura, decisione di Fabio 5/11), esempio asmecomm 31 URL.
 - **R3.2-R3.3 fatte (5/11)**: `core/origins.py` (server, tor/<slot>), `products/pvl/level1.py` (C2-C4, pvl-L1-0.1: sample, measure, recheck, export con stabilità C4). Prova di fumo su 8 URL server+Tor: da Tor WAF/silenzi che dal server non ci sono, quindi Tor serve come conferma, non come base. 79 test verdi. ⛔ R3.4: Fabio decide la dimensione del primo campione (seme e soglia nel manifesto).
+
+## Rimisura trasparenza-pa.net completata (1/12, 16:16)
+
+La rimisura `tpn-robots-2026-11-29` è terminata con 2.923 risorse su 2.747 enti:
+
+| Esito | Risorse |
+|---|---:|
+| ora indicizzabili | 2.490 |
+| non più sezione AT | 425 |
+| timeout | 8 |
+
+Effetti dopo la rigenerazione di run.json, site-real e hub:
+
+- AT non indicizzabile: 1.156 enti (erano 3.932 alla misura di novembre);
+- in regola: 8.339;
+- non misurato: 13.645;
+- bloccata ai datacenter: 744;
+- tutti i 2.118 enti su trasparenza-pa.net risultano in regola.
+
+Dettaglio in docs/REVIEW-R1.4-2026-12.md §1.

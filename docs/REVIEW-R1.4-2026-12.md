@@ -43,6 +43,21 @@ il file è cambiato su tutti gli host della piattaforma:
 - **Difetto della mappa AT.** 307 risorse hanno come URL `https://trasparenza-pa.net/error.html`. È la pagina di
   errore su cui finisce un link PVL scaduto, non una sezione AT. Va esclusa: non è né sezione né violazione.
   `/error.html` resta escluso anche nel robots nuovo, quindi quei 307 resterebbero falsi «non indicizzabili».
+- **Esito della rimisura (1/12/2026, finita alle 16:16 CET).** Etichetta `tpn-robots-2026-11-29`; la rimisura
+  è partita dal server senza tunnel, con almeno 5 s tra le richieste.
+  - **Risorse rimisurate:** 2.923, per 2.747 enti. Le registrazioni con le prove sha256 prima e dopo sono in
+    `lavoro/at-map/changes-2026-12.jsonl`.
+  - **Da «bloccata ai motori» a «indicizzabile»:** 2.490 risorse.
+  - **Non più sezioni AT:** 425 risorse. Sono pagine che oggi non sono una sezione AT (`not_at_section`), quasi tutte
+    pagine d'errore o link scaduti.
+  - **Timeout:** 8 risorse, da riprovare.
+  - **Nel Monitor:**
+    - tutti i 2.118 enti su trasparenza-pa.net risultano in regola;
+    - gli enti «sezione AT non indicizzabile» scendono da 3.932 (misura di novembre) a **1.156**;
+    - gli enti «in regola» sono **8.339**;
+    - 102 enti passano a «non misurato», perché la loro unica sezione non è più una sezione AT.
+  
+  Il cambiamento è il primo caso della pagina Cambiamenti.
 - **La regola «qualunque motore bloccato».** Pesa pochissimo: 7 enti su 3.932, cioè 5 con il solo Bingbot bloccato
   e 2 con il solo Googlebot. Gli altri 3.925 bloccano tutti i motori. Si può tenere, scrivendo nel Metodo che
   basta un motore.
