@@ -11,6 +11,8 @@ def test_candidate_signals():
     assert cf.level({"inferred": True}) == "candidate"                       # pvl-L1 sampling by model
     assert cf.level({"non_probative": True}) == "candidate"                  # ai_fetch index-vs-fetch
     assert cf.level({"active_block": "blocked_waf_ip"}) == "candidate"       # single origin (at-map A3)
+    # KO for 3 days from the server, not yet retried from home (review R1.4)
+    assert cf.level({"outcome": "unreachable", "ko_days": 3, "countercheck_pending": True}) == "candidate"
 
 
 def test_network_three_day_rule():

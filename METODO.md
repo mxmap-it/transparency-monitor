@@ -523,6 +523,23 @@ misura tutto.
   Lì il campione per mese si stratifica anche per ente (il segmento `c{n}` è il codice ISTAT del comune).
   Questa estensione va validata prima dell'uso.
 
+### Conteggio delle violazioni nelle dashboard (revisione R1.4, approvata da Fabio il 1/12/2026)
+
+- **C2/C3 confermato.** Un link irraggiungibile per un esito di rete entra in «irraggiungibile, confermato» solo se
+  è KO in 3 giorni diversi dal server **e** la controprova residenziale lo ha visto KO anche da casa: l'URL stesso
+  (`blocked_everywhere`, `invalid_url`) oppure il campione del suo host tutto KO da casa. Se un URL del campione
+  passa da casa, la controprova riprova tutti gli URL dell'host e quelli non ancora riprovati restano in coda.
+  Finché manca la controprova il CIG è **candidato** (`unreachable_candidate`, una sola origine) e ha una riga
+  sua: «KO dal server, controprova da casa in corso». Gli esiti HTTP (404, 410…) non dipendono dall'origine e non
+  aspettano la controprova.
+- **KO di un solo giorno** (`unreachable_pending`) ed esiti discordi (`link_unknown`) **non sono violazioni**: non
+  entrano né nel riquadro, né nella ciambella per livello, né nella tabella per classe. I tre totali coincidono
+  (test `tests/test_real_data.py::test_pvl_totals_agree`).
+- **Confidenza e stato giuridico.** Il livello di confidenza descrive il dato misurato: C1-bis e C1 sono letture
+  misurate dello snapshot del mirror ANAC, ma i loro stati giuridici restano proposti fino alla validazione R2.5.
+- **Perimetro.** Il Monitor conta le stazioni appaltanti del perimetro IPA; la pagina pubblica delle esenzioni conta
+  tutto il mirror ANAC. La differenza (98.482 CIG C1-bis + C1 a novembre) è di stazioni appaltanti fuori da IPA.
+
 ## Registro delle revisioni (pvl)
 | versione | data | cambiamento |
 |---|---|---|
@@ -531,3 +548,4 @@ misura tutto.
 | pvl-L1-0.2 | 2026-11-06 | OONI (urlgetter, build autonomo) decide il basso livello su ogni esito non diretto dal server; nuovi esiti `network_other` (C3) e `network_disagreement` (di rete, regola dei 3 giorni); OONI misura l'ultimo salto del meta refresh; vedi PROBING-METHOD §5 |
 | probe-0.1 (bozza) | 2026-11-06 | probing a matrice origine × client, residenziale notturno, screenshot di chiusura, OONI: vedi PROBING-METHOD.md; non ancora in vigore |
 | pvl-L1-0.1 | 2026-11-05 | livello 1 C2-C4: esiti e segnali, origini server/Tor, meta refresh, `origin_error`, regola dei 3 giorni, stabilità C4, comando `sample`; provato su 8 URL |
+| dashboard R1.4 | 2026-12-01 | C2/C3 confermato solo dopo la controprova da casa, altrimenti candidato (`countercheck_pending` in confidence-0.1); KO di un solo giorno ed esiti discordi fuori dal conteggio delle violazioni; nota sul perimetro IPA (revisione R1.4, approvata da Fabio) |

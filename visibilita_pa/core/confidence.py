@@ -27,10 +27,12 @@ NETWORK_OUTCOMES = frozenset({
 
 def level(r: dict) -> str:
     """Confidence level of one outcome record (pure). Recognized fields, all optional:
-    outcome, inferred, non_probative, active_block, access_scope, ko_days, confirmation."""
+    outcome, inferred, non_probative, active_block, access_scope, ko_days, confirmation,
+    countercheck_pending (KO seen from the server only: the residential countercheck has not retried it yet,
+    review R1.4 approved by Fabio 1/12/2026 -> single origin, candidate even after the 3-day rule)."""
     if (r.get("outcome") or "") in UNKNOWN_OUTCOMES:
         return "unknown"
-    if r.get("inferred") or r.get("non_probative"):
+    if r.get("inferred") or r.get("non_probative") or r.get("countercheck_pending"):
         return "candidate"
     # blocked_waf_ip is a candidate by definition until seen from a second origin (at-map-0.2)
     if r.get("active_block") == "blocked_waf_ip" and not r.get("access_scope"):

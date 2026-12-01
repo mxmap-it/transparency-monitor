@@ -92,6 +92,98 @@ def test_pvl_block_generic_unmeasured_and_tally():
     assert p["generic"] is None and p["unreachable"] == 2 and p["datacenter_blocked"] == 1
     assert build.pvl_viol(p) == 2 + 1 + 2  # C1-bis + C1 + KO confermati; mai i bloccati ai datacenter
     assert t == {"confirmed": 2, "measured": 3, "candidate": 0, "unknown": 0}
+    assert sum(t.values()) == build.pvl_viol(p)
+
+
+def test_pvl_candidate_and_one_day_ko_are_not_confirmed_violations():
+    # R1.4: KO dal server non ancora riprovato da casa = candidato; KO di un solo giorno = nessuna violazione
+    p, t = mr.pvl_block({"cigs": "9", "ok_has_link": "9"},
+                        Counter({"ko_confirmed": 1, "ko_confirmed_residential_pending": 2, "ko_pending": 4,
+                                 "unknown": 1, "ok": 1}))
+    assert (p["unreachable"], p["unreachable_candidate"], p["unreachable_pending"]) == (1, 2, 4)
+    assert t == {"confirmed": 1, "measured": 0, "candidate": 2, "unknown": 0}
+    assert sum(t.values()) == build.pvl_viol(p) == 3
+
+
+def _level1(tmp_path, rows):
+    f = tmp_path / "l1.csv"
+    _write_csv(f, ["url_id", "host", "outcome", "characteristic", "confirmation"], rows)
+    return f
+
+
+def test_ko_confirmed_only_after_home_countercheck(tmp_path):
+    rows = [["u1", "dead.it", "timeout", "C3", "confirmed (3 days)"],     # host campionato, tutto KO da casa
+            ["u2", "mixed.it", "timeout", "C3", "confirmed (3 days)"],    # host con un URL passato da casa
+            ["u3", "never.it", "timeout", "C3", "confirmed (3 days)"],    # host mai provato
+            ["u4", "never.it", "http_not_found", "C3", "confirmed (3 days)"],  # KO HTTP: nessuna controprova
+            ["u5", "never.it", "timeout", "C3", "confirmed (3 days)"]]    # provato lui stesso: KO da casa
+    res = ({"x1": "blocked_everywhere", "x2": "blocked_everywhere", "x3": "datacenter_blocked",
+            "u5": "blocked_everywhere"},
+           {"dead.it": Counter({"blocked_everywhere": 2}),
+            "mixed.it": Counter({"blocked_everywhere": 1, "datacenter_blocked": 1})}, {})
+    states, _, cov = mr.load_level1(_level1(tmp_path, rows), res)
+    assert states == {"u1": "ko_confirmed", "u2": "ko_confirmed_residential_pending",
+                      "u3": "ko_confirmed_residential_pending", "u4": "ko_confirmed", "u5": "ko_confirmed"}
+    assert cov == Counter({"host_sampled": 1, "pending": 2})
+
+
+def test_error_pages_dropped_albo_shown_but_not_counted():
+    albo = section("www.comune.x.it", ROBOTS_BLOCKED)
+    albo["url"] = "https://www.comune.x.it/albo-pretorio/atti"
+    err = section("trasparenza-pa.net", ROBOTS_BLOCKED)
+    err["url"] = "https://trasparenza-pa.net/error.html"
+    at = mr.at_entity({"resources": [section("www.comune.x.it", ALL_INDEXABLE), albo, err]}, "www.comune.x.it")
+    assert at["status"] == "at_compliant" and at["verdict"] == "compliant_art9"
+    assert [r["rule"] for r in at["resources"]] == ["", "albo_pretorio"]   # error.html fuori dalla mappa
+    only_albo = mr.at_entity({"resources": [albo]}, "www.comune.x.it")
+    assert only_albo["status"] == "at_not_measured" and len(only_albo["resources"]) == 1
+
+
+CHANGE = {"entity_id": "E1", "url": "https://trasparenza-pa.net/at", "host": "trasparenza-pa.net",
+          "before": {"outcome": "blocked_robots_section", "status": "at_not_indexable", "robots_sha256": "a" * 64,
+                     "measured_on": "2026-11-18"},
+          "after": {"outcome": "indexable", "status": "at_compliant", "robots_sha256": "b" * 64,
+                    "measured_on": "2026-12-01"},
+          "robots_last_modified": "Sun, 29 Nov 2026 14:29:00 GMT", "detected": "2026-12-01T10:00:00Z",
+          "cause": "robots_changed"}
+
+
+def test_changes_file_missing_or_partial(tmp_path):
+    assert mr.load_changes(tmp_path / "missing.jsonl") == []
+    f = tmp_path / "changes.jsonl"
+    f.write_text(json.dumps({**CHANGE, "detected": "2026-11-30T00:00:00Z"}) + "\n" + json.dumps(CHANGE) + "\n"
+                 + '{"entity_id": "E2", "url": "https://x', encoding="utf-8")  # ultima riga a metà
+    recs = mr.load_changes(f)
+    assert len(recs) == 1 and recs[0]["detected"] == CHANGE["detected"]
+
+
+def test_after_state_is_current_and_change_is_recorded():
+    doc = {"updated": "2026-11-18T10:00:00Z", "resources": [section("trasparenza-pa.net", ROBOTS_BLOCKED)]}
+    at = mr.at_entity(doc, "www.comune.x.it", mr.changes_by_entity([CHANGE])["E1"])
+    assert at["status"] == "at_compliant" and at["original_status"] == "at_not_indexable"
+    assert at["measured_on"] == "2026-12-01" and at["resources"][0]["remeasured"]
+    assert at["resources"][0]["robots_sha256"] == "b" * 64
+    rows = mr.change_rows(at, "E1", "Comune X")
+    assert len(rows) == 1 and rows[0]["direction"] == "improved" and rows[0]["date"] == "2026-12-01"
+    # record senza `after` (rimisura non ancora fatta): resta la misura della mappa
+    pending = {**CHANGE, "after": None}
+    at2 = mr.at_entity(doc, "www.comune.x.it", mr.changes_by_entity([pending])["E1"])
+    assert at2["status"] == "at_not_indexable" and mr.change_rows(at2, "E1", "X") == []
+
+
+
+def test_section_no_longer_live_after_remeasure():
+    # la rimisura ha già aggiornato la mappa: la sezione ora atterra su error.html (at_not_live)
+    gone = section("trasparenza-pa.net", ROBOTS_BLOCKED, accessibility="not_at_section")
+    rec = {**CHANGE, "after": {"outcome": "not_at_section", "status": "at_not_live", "robots_sha256": "",
+                               "measured_on": "2026-12-01T07:00:00Z"}}
+    doc = {"resources": [section("www.comune.x.it", ALL_INDEXABLE), gone]}
+    at = mr.at_entity(doc, "www.comune.x.it", mr.changes_by_entity([rec])["E1"])
+    assert at["status"] == "at_compliant" and at["original_status"] == "at_not_indexable"
+    rows = mr.change_rows(at, "E1", "X")
+    assert [(r["before_status"], r["after_status"], r["direction"]) for r in rows] == [
+        ("at_not_indexable", "at_not_live", "changed")]
+    assert "at_not_live" in build.STATUS_LABEL
 
 
 def test_provider():
@@ -133,8 +225,12 @@ def sources(tmp_path):
         f.write("cf,categoria\n00000000001,Comuni e loro Consorzi e Associazioni\n")
     m = sqlite3.connect(s / "map.sqlite")
     m.execute("CREATE TABLE maps(entity_id TEXT PRIMARY KEY, ts TEXT, data TEXT)")
+    albo = section("www.comune.beta.it", ROBOTS_BLOCKED)
+    albo["url"] = "https://www.comune.beta.it/albo-pretorio"
+    err = section("trasparenza-pa.net", ROBOTS_BLOCKED)
+    err["url"] = "https://trasparenza-pa.net/error.html"
     for eid, res in (("00000000001", [section("www.trasparenza-pa.net", ROBOTS_BLOCKED)]),
-                     ("00000000002", [section("www.comune.beta.it", ALL_INDEXABLE)]),
+                     ("00000000002", [section("www.comune.beta.it", ALL_INDEXABLE), albo, err]),
                      ("00000000009", [section("x.it", ROBOTS_BLOCKED)])):
         m.execute("INSERT INTO maps VALUES (?,?,?)", (eid, "2026-11-18T10:00:00Z",
                                                      json.dumps({"entity_id": eid, "updated": "2026-11-18T10:00:00Z",
@@ -143,7 +239,8 @@ def sources(tmp_path):
     m.close()
     _write_csv(s / "by_entity.csv", ["entity_id", "cigs", "ok_has_link", "C1bis_no_pvl_notice", "C1_no_link"],
                [["00000000001", "5", "3", "1", "1"], ["00000000003", "2", "2", "0", "0"]])
-    (s / "level0.json").write_text(json.dumps({"method_version": "pvl-0.1", "generated": "2026-11-05T16:28:29Z"}))
+    (s / "level0.json").write_text(json.dumps({"method_version": "pvl-0.1", "generated": "2026-11-05T16:28:29Z",
+                                               "totals": {"C1bis_no_pvl_notice": 3, "C1_no_link": 2}}))
     links = {"B1": "https://gare.alfa.it/1", "B2": "https://gare.alfa.it/2", "B3": "https://albo.alfa.it/3",
              "B4": "https://gare.gamma.it/4", "B5": "https://gare.gamma.it/5"}
     _write_csv(s / "link_cig.csv", ["cig", "documenti_di_gara_link"], [[c, u] for c, u in links.items()])
@@ -174,8 +271,10 @@ def sources(tmp_path):
             "--beta", s / "beta.csv.gz", "--at-map", s / "map.sqlite", "--level0-entities", s / "by_entity.csv",
             "--level0-summary", s / "level0.json", "--level0-parquet", s / "level0.parquet",
             "--level1", s / "level1.csv", "--level1-summary", s / "none.json", "--link-cig", s / "link_cig.csv",
-            "--residential", s / "res.sqlite", "--out", tmp_path / "real" / "run.json"]
+            "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl",
+            "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
+    (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
     return json.loads((tmp_path / "real" / "run.json").read_text(encoding="utf-8")), tmp_path
 
 
@@ -190,12 +289,53 @@ def test_run_shape_and_counts(sources):
     assert a["category"] == "Comuni e loro Consorzi e Associazioni"
     # B1 bloccato solo ai datacenter, B2 KO anche da casa, B3 ok
     assert (a["pvl"]["unreachable"], a["pvl"]["datacenter_blocked"], a["pvl"]["ok"]) == (1, 1, 1)
-    # B4 KO confermato, host mai provato da casa: resta KO ma segnato in attesa di controprova; B5 non campionato
-    assert g["pvl"]["unreachable"] == 1 and g["pvl"]["unreachable_residential_pending"] == 1
+    # B4 KO dal server per 3 giorni, host mai provato da casa: candidato, non confermato (R1.4); B5 non campionato
+    assert g["pvl"]["unreachable"] == 0 and g["pvl"]["unreachable_candidate"] == 1
+    assert g["confidence"]["pvl"] == {"confirmed": 0, "measured": 0, "candidate": 1, "unknown": 0}
+    # l'albo chiuso ai motori resta nella scheda ma l'ente è in regola; error.html esce dalla mappa
+    assert b["at"]["status"] == "at_compliant" and [r["rule"] for r in b["at"]["resources"]] == ["", "albo_pretorio"]
     assert g["pvl"]["link_not_sampled"] == 1 and g["page"] is True
     assert b["pvl"]["measured"] is False and b["page"] is True  # pagina per la misura AT
     assert "rup" not in a and run["rup"] is False and not run["dummy"]
     assert [s["run_id"] for s in run["sources"]][1:] == ["cross-pvl-2026-11", "pvl-level0", "", "countercheck-2026-11"]
+
+
+def test_pvl_totals_agree(sources):
+    # R1.4 §3: riquadro, ciambella per livello e tabella per classe danno lo stesso totale
+    run, _ = sources
+    tile = sum(build.pvl_viol(x["pvl"]) for x in run["entities"])
+    donut = sum(build.cf_pvl_tally(run["entities"]).values())
+    classes = sum(v["count"] or 0 for v in run["violations"].values() if v["product"] == "pvl")
+    assert tile == donut == classes == 1 + 1 + 1 + 1  # C1-bis, C1, B2 confermato, B4 candidato
+
+
+def test_perimeter_note(sources):
+    run, _ = sources
+    assert run["notes"][0].startswith("Perimetro: i 1 CIG C1-bis e i 1 CIG C1")
+    assert "differenza di 3 CIG" in run["notes"][0]
+
+
+def test_changes_end_to_end(sources):
+    run, tmp = sources
+    args = json.loads((tmp / "args.json").read_text())
+    ch = tmp / "src" / "changes.jsonl"
+    ch.write_text(json.dumps({**CHANGE, "entity_id": "00000000001", "url": "https://www.trasparenza-pa.net/at",
+                              "host": "www.trasparenza-pa.net"}) + "\n", encoding="utf-8")
+    args[args.index("--at-changes") + 1] = str(ch)
+    out = tmp / "real2" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    run2 = json.loads(out.read_text(encoding="utf-8"))
+    a = next(x for x in run2["entities"] if x["entity_id"] == "00000000001")
+    assert a["at"]["status"] == "at_compliant"
+    assert a["history"] == [{"month": "2026-11-18", "at_status": "at_not_indexable", "pvl_violations": None}]
+    assert [c["entity_id"] for c in run2["changes"]] == ["00000000001"]
+    assert run2["changes"][0]["direction"] == "improved"
+    site = tmp / "site2"
+    assert build.main(["--data", str(out), "--out", str(site)]) == 0
+    h = (site / "cambiamenti.html").read_text(encoding="utf-8")
+    assert "migliorato" in h and "robots.txt modificato" in h and "Primo run" not in h
+    assert "Cambiamenti delle sezioni" in (site / "enti" / "00000000001.html").read_text(encoding="utf-8")
 
 
 def test_real_site(sources):
@@ -215,6 +355,20 @@ def test_real_site(sources):
     assert "proposto" in idx and "non ancora misurata" in idx
     # 1 solo ente non in regola: lo scuola non misurata non conta
     assert '<div class="n">1</div><div class="l">enti con sezione AT non in regola (tra i misurati)</div>' in idx
+    # R1.4: un mese solo = «primo mese»; ogni tabella in un contenitore che scorre; dettagli tecnici richiudibili
+    assert "primo mese" in idx and "trend 1 mese" not in idx and "Perimetro:" in idx
+    assert "non la qualificazione giuridica" in idx
+    for name, h in pages.items():
+        assert h.count("<table") == h.count('<div class="tw"><table'), name
+    ent = pages["enti/00000000001.html"]
+    assert "<details><summary>Dettagli tecnici del livello</summary>" in ent
+    assert "albo pretorio: chiusura ai motori ammessa" in pages["enti/00000000002.html"]
+    pl = pages["piattaforme.html"]
+    assert "da approfondire" not in pl and "<th>misurata</th>" in pl and "2026-11-18" in pl
+    viol = pages["violazioni.html"]
+    assert "controprova da casa in corso" in viol and "scala dei client" in viol and "robots.txt" in viol
+    css = (out / "style.css").read_text(encoding="utf-8")
+    assert ".tw{" in css and "white-space:nowrap" in css
 
 
 def test_dummy_build_still_works(tmp_path):

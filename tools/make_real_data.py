@@ -8,6 +8,12 @@ Regole (decisione 24/11 e AGENTS.md):
 - stati giuridici (C1-bis, C1, esenzioni) etichettati «proposto» fino alla validazione legale R2.5;
 - un link PVL è KO solo con `confirmation` = confirmed (regola dei 3 giorni); `datacenter_blocked` della
   controprova residenziale è uno stato a parte (raggiungibile da casa, bloccato ai client dei datacenter);
+- revisione R1.4 (approvata da Fabio il 1/12): un KO di rete entra in C2/C3 solo dopo che la controprova da casa
+  lo ha visto KO anche da casa; prima è «candidato» (`unreachable_candidate`); un KO di un solo giorno non è una
+  violazione e non entra nei conteggi delle violazioni;
+- mappa AT: pagine di errore e URL di motori di ricerca non sono sezioni AT; l'albo pretorio resta visibile ma non
+  conta per lo stato dell'ente (`products/at/rules.py`, decisions/albo-pretorio-2026-12-01.md); la rimisura
+  registrata in `lavoro/at-map/changes-2026-12.jsonl` (se presente) dà lo stato corrente e i cambiamenti;
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -27,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
+from visibilita_pa.products.at import rules  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id  # noqa: E402
 
 L = ROOT / "lavoro"
@@ -43,6 +50,7 @@ DEFAULTS = {
     "level1_summary": L / "pvl-level1" / "2026-11-pvl" / "summary.json",
     "link_cig": Path("/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv"),
     "residential": L / "residential" / "countercheck-2026-11.sqlite",
+    "at_changes": L / "at-map" / "changes-2026-12.jsonl",
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -89,39 +97,126 @@ def provider(section_host: str, ipa_site: str) -> str:
     return registrable(h)
 
 
-def at_entity(doc: dict | None, ipa_site: str) -> dict:
-    """Blocco `at` + segnali di confidenza + piattaforma di un ente, dalla sua mappa (o None se non misurato)."""
+# esito della rimisura (record `after` dei cambiamenti) -> stato della sezione
+OUTCOME_STATUS = {"indexable": "at_compliant", "datacenter_blocked": "at_datacenter_blocked",
+                  **{v: "at_not_indexable" for v in ROBOTS_VERDICTS}, **{v: "at_browser_only" for v in WAF_VERDICTS}}
+
+
+def change_state(state: dict | None) -> tuple[str, str, dict] | None:
+    """(status, outcome, signals) da uno stato `before`/`after` dei cambiamenti; None se non riconducibile a
+    una sezione viva (in quel caso resta la misura della mappa)."""
+    if not state:
+        return None
+    out = state.get("outcome") or ""
+    st = state.get("status") if state.get("status") in AT_RANK else OUTCOME_STATUS.get(out)
+    if not st:
+        return None
+    if st == "at_datacenter_blocked":
+        return st, out or "datacenter_blocked", {"active_block": "blocked_waf_ip", "access_scope": "datacenter_blocked"}
+    if st == "at_browser_only":
+        return st, out, {"active_block": out}
+    return st, out or ("indexable" if st == "at_compliant" else ""), {"outcome": "accessible"}
+
+
+def load_changes(path: Path) -> list[dict]:
+    """Record della rimisura AT (una riga JSON per sezione). Il file può mancare o essere a metà (lo scrive un
+    lavoro in corso): righe illeggibili o senza ente/URL si saltano; per la stessa sezione vale l'ultima."""
+    if not path or not path.exists():
+        return []
+    last: dict[tuple[str, str], dict] = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for ln in f:
+            try:
+                rec = json.loads(ln)
+            except ValueError:
+                continue
+            if not isinstance(rec, dict) or not rec.get("entity_id") or not (rec.get("url") or rec.get("host")):
+                continue
+            key = (rec["entity_id"], rec.get("url") or rec.get("host"))
+            if key not in last or (rec.get("detected") or "") >= (last[key].get("detected") or ""):
+                last[key] = rec
+    return list(last.values())
+
+
+def changes_by_entity(records: list[dict]) -> dict[str, dict]:
+    """{entity_id: {url: record}}: i record si abbinano alle sezioni della mappa per URL."""
+    out: dict[str, dict] = defaultdict(dict)
+    for rec in records:
+        if rec.get("url"):
+            out[rec["entity_id"]][rec["url"]] = rec
+    return out
+
+
+def change_direction(before: str, after: str) -> str:
+    if before not in AT_RANK or after not in AT_RANK or before == after:
+        return "changed"
+    return "improved" if AT_RANK[after] < AT_RANK[before] else "worsened"
+
+
+def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> dict:
+    """Blocco `at` + segnali di confidenza + piattaforma di un ente, dalla sua mappa (o None se non misurato).
+
+    changes: {url: record} della rimisura (map.py remeasure). Lo stato `after` è quello corrente (la rimisura
+    aggiorna anche la mappa salvata: qui vale anche se il file arriva prima della mappa); `original_status` è lo
+    stato dell'ente con gli stati `before`, cioè alla misura di novembre."""
+    changes = changes or {}
     if not doc:
         return {"status": AT_NOT_MEASURED, "outcome": "not_measured", "platform": "not_measured",
                 "signals": {"outcome": "not_decidable", "reason": "at_map_not_run"}, "resources": [],
-                "verdict": "", "measured_on": ""}
-    live = [r for r in doc.get("resources", []) if r.get("kind") == "at_section"
-            and (r.get("accessibility") or "") == "ok_reachable"]
-    if not live:  # nessuna sezione viva: la mappa da sola non decide
-        return {"status": AT_NOT_MEASURED, "outcome": "not_decidable", "platform": "not_measured",
-                "signals": {"outcome": "not_decidable"}, "resources": [], "verdict": "no_live_section",
-                "measured_on": (doc.get("updated") or "")[:10]}
-    states = [(section_state(r), r) for r in live]
-    (status, outcome, signals), worst = max(states, key=lambda t: AT_RANK[t[0][0]])
+                "verdict": "", "measured_on": "", "original_status": AT_NOT_MEASURED, "changes": []}
+    # pagine di errore e URL di motori di ricerca non sono sezioni AT: escono dalla mappa
+    kept = [r for r in doc.get("resources", []) if rules.resource_rule(r.get("url", "")) not in rules.NOT_A_SECTION]
+    live = [r for r in kept if r.get("kind") == "at_section" and (r.get("accessibility") or "") == "ok_reachable"]
+    rows = []  # (stato corrente, risorsa, record di rimisura)
+    for r in live:
+        rec = changes.get(r.get("url", ""))
+        rows.append((change_state((rec or {}).get("after")) or section_state(r), r, rec))
     resources = []
-    for (st, out, _), r in states:
+    for (st, out, _), r, rec in rows:
+        after = (rec or {}).get("after") or {}
         resources.append({"resource_id": r.get("resource_id", ""), "kind": r.get("kind", ""),
                           "host": r.get("host", ""), "url": r.get("url", ""),
                           "relation": provider(r.get("host", ""), ipa_site),
                           "discovered_via": r.get("discovered_via", ""), "outcome": out, "status": st,
-                          "engines_blocked": ix.engines_blocked(r.get("indexability") or {}),
+                          "rule": rules.resource_rule(r.get("url", "")) or "",
+                          "engines_blocked": [] if st == "at_compliant" else
+                          ix.engines_blocked(r.get("indexability") or {}),
                           "page_sha256": r.get("page_sha256", ""),
-                          "robots_sha256": r.get("robots_section_sha256", ""),
-                          "measured_on": (r.get("last_seen") or (r.get("evidence") or {}).get("ts") or "")[:10]})
+                          "robots_sha256": after.get("robots_sha256") or r.get("robots_section_sha256", ""),
+                          "measured_on": (after.get("measured_on") or r.get("last_seen") or
+                                          (r.get("evidence") or {}).get("ts") or "")[:10],
+                          "remeasured": bool(rec or r.get("remeasured"))})
+    # cambiamenti dell'ente: tutte le sezioni rimisurate che contano o sono albo (anche se ora non sono più vive)
+    recs = [rec for url, rec in changes.items() if rules.resource_rule(url) not in rules.NOT_A_SECTION]
+    # stato alla misura di novembre: sezioni vive con il loro stato `before`, più quelle che non lo sono più
+    before = {url: change_state(rec.get("before")) for url, rec in changes.items()
+              if rules.resource_rule(url) is None}
+    original = [before.get(r.get("url", "")) or section_state(r)
+                for r in live if rules.resource_rule(r.get("url", "")) is None]
+    original += [st for url, st in before.items() if st and url not in {r.get("url") for r in live}]
+    original_status = max((t[0] for t in original), key=AT_RANK.get) if original else AT_NOT_MEASURED
+    # l'albo pretorio resta nella scheda ma non decide lo stato dell'ente (decisione di Fabio 1/12)
+    counting = [t for t in rows if rules.resource_rule(t[1].get("url", "")) is None]
+    measured_on = max([(doc.get("updated") or "")[:10]] + [x["measured_on"] for x in resources if x["remeasured"]])
+    if not counting:  # nessuna sezione viva che conti: la mappa da sola non decide
+        return {"status": AT_NOT_MEASURED, "outcome": "not_decidable", "platform": "not_measured",
+                "signals": {"outcome": "not_decidable"}, "resources": resources,
+                "verdict": "no_live_section", "measured_on": measured_on,
+                "original_status": original_status, "changes": recs}
+    (status, outcome, signals), worst, _ = max(counting, key=lambda t: AT_RANK[t[0][0]])
+    verdict = ix.entity_verdict([r for r in kept if rules.resource_rule(r.get("url", "")) is None])["verdict"]
+    if any(t[2] for t in counting):  # lo stato corrente viene dalla rimisura
+        verdict = "compliant_art9" if status == "at_compliant" else "violation_art9"
     return {"status": status, "outcome": outcome, "signals": signals, "resources": resources,
-            "platform": provider(worst.get("host", ""), ipa_site),
-            "verdict": ix.entity_verdict(doc.get("resources", []))["verdict"],
-            "measured_on": (doc.get("updated") or "")[:10]}
+            "platform": provider(worst.get("host", ""), ipa_site), "verdict": verdict,
+            "measured_on": measured_on, "original_status": original_status, "changes": recs}
 
 
 # --- PVL livello 1: stato per URL ------------------------------------------------------------------
 # priorità per CIG con più link: vince lo stato peggiore
 URL_STATES = ("ko_confirmed", "datacenter_blocked", "ko_pending", "unknown", "ok", "not_sampled")
+# verdetti della controprova che dicono «KO anche da casa» per l'host campionato (METODO, controprova residenziale)
+HOME_PASSED = {"datacenter_blocked", "recovered"}
 # esiti che la controprova residenziale prende in carico (tools/residential/countercheck.py)
 RESIDENTIAL_ELIGIBLE = {"http_5xx", "connection_closed", "connect_error", "network_other", "rate_limited",
                         "network_disagreement", "dns_error", "timeout"}
@@ -158,7 +253,11 @@ def load_residential(path: Path) -> tuple[dict, dict, dict]:
 
 
 def load_level1(path: Path, residential: dict) -> tuple[dict, dict, Counter]:
-    """({url_id: state}, {url_id: host}, Counter of KO-confirmed eligible URLs by residential coverage)."""
+    """({url_id: state}, {url_id: host}, Counter of KO-confirmed eligible URLs by residential coverage).
+
+    Revisione R1.4 (Fabio, 1/12): un KO di rete resta `ko_confirmed` solo se la controprova lo ha visto KO anche
+    da casa: l'URL stesso, oppure il campione del suo host è tutto KO da casa (se almeno un URL del campione passa,
+    la controprova riprova tutti gli URL dell'host e gli altri sono ancora in coda)."""
     import duckdb
     d = duckdb.connect()
     d.execute("SET threads=2; SET memory_limit='2GB'")
@@ -169,9 +268,12 @@ def load_level1(path: Path, residential: dict) -> tuple[dict, dict, Counter]:
     for uid, host, outcome, ch, cf in rows:
         st = url_state(outcome, ch, cf, by_url.get(uid, ""))
         if st == "ko_confirmed" and outcome in RESIDENTIAL_ELIGIBLE and uid not in by_url:
-            # non provato da casa: l'host è stato campionato (nessun URL passato) o è ancora in coda
-            st = "ko_confirmed" if by_host_res.get(host) else "ko_confirmed_residential_pending"
-            coverage["host_sampled" if by_host_res.get(host) else "pending"] += 1
+            hv = by_host_res.get(host) or {}
+            if hv.get("blocked_everywhere") and not HOME_PASSED & {k for k, n in hv.items() if n}:
+                coverage["host_sampled"] += 1   # campione dell'host tutto KO da casa
+            else:
+                st = "ko_confirmed_residential_pending"
+                coverage["pending"] += 1
         states[uid], hosts[uid] = st, host
     return states, hosts, coverage
 
@@ -213,12 +315,15 @@ def pvl_link_counts(rows, states: dict, hosts: dict, entities: set) -> tuple[dic
 
 
 # record rappresentativi per la scala di confidenza: il livello resta derivato da confidence.level
+# Solo le chiavi che sono violazioni: la somma del tally è pvl_viol(p) (riquadro, ciambella e tabella coincidono).
+# Un KO di un solo giorno (`unreachable_pending`) e un esito discorde (`link_unknown`) non sono violazioni.
 PVL_RECORDS = {
     "c1bis_missing": {"outcome": "notice_absent_in_mirror"},      # una lettura dello snapshot: misurato
     "c1_missing": {"outcome": "link_absent_in_mirror"},
-    "unreachable": {"outcome": "unreachable", "ko_days": 3},       # regola dei 3 giorni soddisfatta
-    "unreachable_pending": {"outcome": "unreachable", "ko_days": 1},
-    "link_unknown": {"outcome": "network_disagreement"},
+    # 3 giorni dal server e KO anche da casa: confermato
+    "unreachable": {"outcome": "unreachable", "ko_days": 3},
+    # 3 giorni dal server, controprova da casa in corso: una sola origine, candidato
+    "unreachable_candidate": {"outcome": "unreachable", "ko_days": 3, "countercheck_pending": True},
 }
 
 
@@ -226,8 +331,8 @@ def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
     """(blocco `pvl`, tally di confidenza delle violazioni PVL) di un ente."""
     g = lambda k: int((l0 or {}).get(k) or 0)  # noqa: E731
     p = {"cigs": g("cigs"), "c1bis_missing": g("C1bis_no_pvl_notice"), "c1_missing": g("C1_no_link"),
-         "unreachable": links.get("ko_confirmed", 0) + links.get("ko_confirmed_residential_pending", 0),
-         "unreachable_residential_pending": links.get("ko_confirmed_residential_pending", 0),
+         "unreachable": links.get("ko_confirmed", 0),
+         "unreachable_candidate": links.get("ko_confirmed_residential_pending", 0),
          "unreachable_pending": links.get("ko_pending", 0),
          "datacenter_blocked": links.get("datacenter_blocked", 0),
          "link_unknown": links.get("unknown", 0), "link_not_sampled": links.get("not_sampled", 0),
@@ -296,40 +401,79 @@ def _read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-AT_CLASSES = [  # (status, classe, norma)
+AT_CLASSES = [  # (status, classe, norma); come si misura: dashboards/build.py HOW_MEASURED
     ("at_not_indexable", "sezione AT non indicizzabile (robots/noindex)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_browser_only", "sezione AT respinta ai client automatici (WAF/challenge)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_datacenter_blocked", "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)",
      "art. 9 c.1 d.lgs. 33/2013"),
 ]
+AT_MISSING = "at_missing"  # sezione irraggiungibile, assente o introvabile: non misurata
 PVL_CLASSES = [  # (chiave pvl, classe, norma)
     ("c1bis_missing", "avviso PVL assente (C1-bis, proposto)", "del. ANAC 529/2025"),
     ("c1_missing", "link PVL mancante (C1, proposto)", "art. 88 c.1; del. 263 art. 6.2"),
-    ("unreachable", "link PVL irraggiungibile, confermato su 3 giorni (C2/C3)", "art. 27 c.3; art. 85 c.4"),
+    ("unreachable", "link PVL irraggiungibile, confermato su 3 giorni e da casa (C2/C3)", "art. 27 c.3; art. 85 c.4"),
+    ("unreachable_candidate", "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)",
+     "art. 27 c.3; art. 85 c.4"),
     ("generic", "link PVL generico, non all'atto (C5)", "del. 529/2025"),
 ]
 
 
+def change_rows(at: dict, cf: str, name: str) -> list[dict]:
+    """Cambiamenti di un ente (record di rimisura con stato prima/dopo diverso), con codici inglesi.
+    Stati: quelli di map.section_status (anche `at_not_live`, sezione che non risponde più come sezione viva)."""
+    out = []
+    for rec in at.get("changes") or []:
+        b, a = rec.get("before") or {}, rec.get("after") or {}
+        if not a:
+            continue  # rimisura non ancora fatta
+        bst = b.get("status") or (change_state(b) or ("",))[0]
+        ast = a.get("status") or (change_state(a) or ("",))[0]
+        if (bst, b.get("outcome"), b.get("robots_sha256")) == (ast, a.get("outcome"), a.get("robots_sha256")):
+            continue
+        date = (rec.get("detected") or a.get("measured_on") or "")[:10]
+        out.append({"month": date[:7], "date": date, "entity_id": cf, "name": name,
+                    "host": rec.get("host", ""), "url": rec.get("url", ""),
+                    "rule": rules.resource_rule(rec.get("url", "")) or "",
+                    "before_status": bst, "after_status": ast,
+                    "before_outcome": b.get("outcome", ""), "after_outcome": a.get("outcome", ""),
+                    "before_measured_on": (b.get("measured_on") or "")[:10],
+                    "after_measured_on": (a.get("measured_on") or "")[:10],
+                    "robots_before": b.get("robots_sha256", ""), "robots_after": a.get("robots_sha256", ""),
+                    "robots_last_modified": rec.get("robots_last_modified", ""), "cause": rec.get("cause", ""),
+                    "label": rec.get("label", ""), "direction": change_direction(bst, ast)})
+    return out
+
+
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
-              level0: dict, link_counts: dict, link_hosts: dict, meta: dict) -> dict:
-    ents = []
+              level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
+              changes: dict | None = None) -> dict:
+    ents, all_changes = [], []
+    changes = changes or {}
     for row in perimeter:
         cf = row["cf"]
         rec = ipa.get(cf) or {}
-        at = at_entity(maps.get(cf), row.get("ipa_site") or rec.get("Sito_istituzionale", ""))
+        at = at_entity(maps.get(cf), row.get("ipa_site") or rec.get("Sito_istituzionale", ""), changes.get(cf))
         p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
+        name = row.get("name") or rec.get("Denominazione_ente", "") or cf
+        ch = change_rows(at, cf, name)
+        all_changes += ch
+        history = []
+        if ch and at["original_status"] != at["status"]:
+            # stato dell'ente alla misura di novembre, prima della rimisura
+            history.append({"month": min(c["before_measured_on"] or c["date"] for c in ch),
+                            "at_status": at["original_status"], "pvl_violations": None})
         ents.append({
-            "entity_id": cf, "name": row.get("name") or rec.get("Denominazione_ente", "") or cf,
+            "entity_id": cf, "name": name,
             "category": cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota"),
             "region": region_of(rec.get("Codice_comune_ISTAT", "")) or "regione ignota",
             "platform": at["platform"], "page": has_page,
             "confidence": {"at": confidence.level(at["signals"]), "at_signals": at["signals"], "pvl": ptally},
             "at": {"outcome": at["outcome"], "status": at["status"], "resources": at["resources"],
-                   "verdict": at["verdict"], "measured_on": at["measured_on"],
+                   "verdict": at["verdict"], "measured_on": at["measured_on"], "changes": ch,
                    "search": "non misurata", "paths_agree": "non misurate"},
-            "pvl": p, "history": [], "notices": []})
+            "pvl": p, "history": history, "notices": []})
     # piattaforme = hoster delle sezioni AT misurate
     plats: dict[str, dict] = {}
     for x in ents:
@@ -354,31 +498,31 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
     viol = {}
     for st, cls, norm in AT_CLASSES:
         grp = [x for x in ents if x["at"]["status"] == st]
-        viol[cls] = {"norm": norm, "product": "at", "count": len(grp), "unit": "enti", "trend": [len(grp)],
+        viol[cls] = {"code": st, "norm": norm, "product": "at", "count": len(grp), "unit": "enti", "trend": [len(grp)],
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"]["cigs"]}
                              for x in sorted(grp, key=lambda x: (-x["pvl"]["cigs"], x["name"]))[:20]]}
     viol["sezione AT irraggiungibile, assente o introvabile dalla home"] = {
-        "norm": "artt. 6-9 d.lgs. 33/2013", "product": "at", "count": None, "unit": "enti", "trend": [],
+        "code": AT_MISSING, "norm": "artt. 6-9 d.lgs. 33/2013", "product": "at", "count": None, "unit": "enti", "trend": [],
         "note": "non misurata: la mappa di novembre parte dai link PVL e registra solo sezioni vive (giro AT completo R4.5 da fare)"}
     for key, cls, norm in PVL_CLASSES:
         if key == "generic":
-            viol[cls] = {"norm": norm, "product": "pvl", "count": None, "unit": "CIG", "trend": [],
+            viol[cls] = {"code": key, "norm": norm, "product": "pvl", "count": None, "unit": "CIG", "trend": [],
                          "note": "non ancora misurato (livello 2 PVL)"}
             continue
         n = sum(x["pvl"][key] for x in ents)
-        viol[cls] = {"norm": norm, "product": "pvl", "count": n, "unit": "CIG", "trend": [n],
+        viol[cls] = {"code": key, "norm": norm, "product": "pvl", "count": n, "unit": "CIG", "trend": [n],
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"][key]}
                              for x in sorted(ents, key=lambda x: -x["pvl"][key])[:20] if x["pvl"][key]]}
     # articoli generati dai dati
-    ko_hosts = sorted(((h, c.get("ko_confirmed", 0) + c.get("ko_confirmed_residential_pending", 0))
-                       for h, c in link_hosts.items()), key=lambda t: -t[1])
+    ko_hosts = sorted(((h, c.get("ko_confirmed", 0)) for h, c in link_hosts.items()), key=lambda t: -t[1])
     dc_hosts = sorted(((h, c.get("datacenter_blocked", 0)) for h, c in link_hosts.items()), key=lambda t: -t[1])
     arts = []
     if ko_hosts and ko_hosts[0][1]:
         arts.append({"slug": "hoster-pvl-irraggiungibili",
                      "title": "Gli host PVL con più CIG dal link irraggiungibile (confermato su 3 giorni)",
                      "lead": "Host dei documenti di gara con più CIG il cui link è risultato irraggiungibile in 3 giorni "
-                             "diversi (campione PVL livello 1 di novembre). Dove il gestore è uno, la correzione è una.",
+                             "diversi dal server e anche dalla controprova da casa (campione PVL livello 1 di novembre). "
+                             "Dove il gestore è uno, la correzione è una.",
                      "data": [{"host": h, "cigs_unreachable": n} for h, n in ko_hosts[:15] if n]})
     if dc_hosts and dc_hosts[0][1]:
         arts.append({"slug": "hoster-pvl-datacenter",
@@ -398,7 +542,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1",
             "confidence_version": "confidence-0.1 (proposta)",
             "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "entities": ents, "platforms": plats, "violations": viol, "changes": [], "articles": arts,
+            "entities": ents, "platforms": plats, "violations": viol,
+            "changes": sorted(all_changes, key=lambda c: (c["date"], c["name"])), "articles": arts,
             "months": ["2026-11"], "sources": meta["sources"], "notes": meta.get("notes", [])}
 
 
@@ -427,6 +572,25 @@ def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter
     return {"sources": src}
 
 
+def fmt(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
+    """Riga sotto i riquadri: i C1-bis/C1 del Monitor sono quelli del perimetro IPA, la pagina pubblica delle
+    esenzioni conta tutta ANAC (revisione R1.4 §3)."""
+    tot = level0_summary.get("totals") or {}
+    if not tot.get("C1bis_no_pvl_notice"):
+        return ""
+    c1bis, c1 = (sum(x["pvl"][k] for x in ents) for k in ("c1bis_missing", "c1_missing"))
+    a_c1bis, a_c1 = int(tot["C1bis_no_pvl_notice"]), int(tot.get("C1_no_link") or 0)
+    diff = a_c1bis + a_c1 - c1bis - c1
+    return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 qui contati sono delle stazioni appaltanti "
+            f"del perimetro IPA. La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
+            f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
+            f"fuori da IPA.")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "real" / "run.json")
@@ -447,7 +611,17 @@ def main(argv=None) -> int:
     meta = sources_meta(paths, maps_meta, res[2], coverage)
     out_of_perimeter = len(set(maps) - {r["cf"] for r in perimeter})
     meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro IPA (indicepa-expand) non sono inclusi."]
-    run = build_run(paths, perimeter, ipa, cats, maps, level0, link_counts, link_hosts, meta)
+    change_recs = load_changes(paths["at_changes"])
+    if change_recs:
+        meta["sources"].append({"name": "Rimisura AT (cambiamenti)", "run_id": paths["at_changes"].stem,
+                                "date": max((r.get("detected") or "")[:10] for r in change_recs),
+                                "path": str(paths["at_changes"]).replace(str(ROOT) + "/", ""),
+                                "detail": f"{len(change_recs)} sezioni rimisurate"})
+    run = build_run(paths, perimeter, ipa, cats, maps, level0, link_counts, link_hosts, meta,
+                    changes_by_entity(change_recs))
+    note = perimeter_note(run["entities"], _read_json(paths["level0_summary"]))
+    if note:
+        run["notes"].insert(0, note)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
     st = Counter(x["at"]["status"] for x in run["entities"])

@@ -56,6 +56,14 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid va
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
 .note{font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);
 border-radius:8px;padding:8px 12px;margin:10px 0}
+.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}.tw>table{margin:0}
+main{overflow-wrap:break-word}code{overflow-wrap:anywhere;word-break:break-word}
+.tw code{overflow-wrap:normal;word-break:normal}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.chip,.cf,.badge{white-space:nowrap}td .chip{display:inline-block;margin:1px 0}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px dashed var(--muted);
+color:var(--muted)}
+details>summary{cursor:pointer;color:var(--muted)}
 """
 
 # confidence-0.1 (decisions/confidence-0.1.md): etichette e colori dei livelli derivati
@@ -82,11 +90,12 @@ STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma no
               "fonti discordanti": "warn",
               # codici dei run veri (tools/make_real_data.py)
               "at_compliant": "ok", "at_not_indexable": "warn", "at_browser_only": "warn",
-              "at_datacenter_blocked": "warn", "at_not_measured": "muted"}
+              "at_datacenter_blocked": "warn", "at_not_measured": "muted", "at_not_live": "muted"}
 STATUS_LABEL = {"at_compliant": "sezioni vive indicizzabili", "at_not_indexable": "accessibile ma non indicizzabile",
                 "at_browser_only": "accessibile solo a browser",
                 "at_datacenter_blocked": "raggiungibile da casa, bloccata ai datacenter",
-                "at_not_measured": "non ancora misurata"}
+                "at_not_measured": "non ancora misurata",
+                "at_not_live": "non più sezione viva"}  # solo nei cambiamenti (map.py remeasure)
 STATUS_COLOR = {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)", "muted": "var(--muted)"}
 # esiti AT dei run veri (verdetti at-map-0.2, products/at/indexability.VERDICTS) e nomi dei gestori
 OUTCOME_LABEL = {"indexable": "indicizzabile", "blocked_robots_home": "bloccata dal robots.txt del sito istituzionale",
@@ -101,13 +110,48 @@ PLATFORM_LABEL = {"own_site": "sito proprio dell'ente", "other_third_party": "al
 # schede PVL della pagina ente: run veri (stati giuridici «proposti», R2.5)
 PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL (C1-bis, proposto)"),
                   ("c1_missing", "avviso senza link (C1, proposto)"),
-                  ("unreachable", "link irraggiungibile, confermato 3 giorni"),
+                  ("unreachable", "link irraggiungibile, confermato (3 giorni e da casa)"),
+                  ("unreachable_candidate", "link KO dal server, controprova da casa in corso (candidato)"),
                   ("datacenter_blocked", "link bloccato solo ai datacenter"),
                   ("unreachable_pending", "link KO non ancora confermato"),
                   ("generic", "link generico (C5)"), ("ok", "link raggiungibile"),
                   ("link_not_sampled", "link non nel campione L1"),
                   ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
+
+
+# chiavi PVL che sono violazioni (tutti i livelli): la loro somma è il riquadro, la ciambella e la tabella per classe;
+# un KO di un solo giorno (`unreachable_pending`) non è una violazione (regola dei 3 giorni)
+PVL_VIOLATION_KEYS = ("c1bis_missing", "c1_missing", "unreachable", "unreachable_candidate", "generic")
+# la scala di confidenza riguarda il dato misurato, non la qualificazione giuridica (revisione R1.4 §3)
+CF_SCOPE = ("La confidenza descrive il dato misurato, non la qualificazione giuridica: C1-bis e C1 sono letture "
+            "misurate dello snapshot ANAC, ma i loro stati giuridici restano proposti fino alla validazione legale "
+            "(R2.5).")
+# «come si misura» per classe di violazione (codici `code` di tools/make_real_data.py)
+HOW_MEASURED = {
+    "at_not_indexable": "un passaggio dal server sulle sezioni trovate dai link PVL (at-map-0.2): si leggono il "
+                        "robots.txt del sito istituzionale e dell'host della sezione e i meta/header noindex, per "
+                        "ogni motore; basta un motore bloccato",
+    "at_browser_only": "la sezione respinge i client automatici: si sale la scala dei client (bot dichiarato, "
+                       "Chromium headless, Chrome reale) e si registra il primo che passa; se passa solo un browser "
+                       "la sezione è «solo a browser»",
+    "at_datacenter_blocked": "il server è respinto, la controprova residenziale (stesso URL da una connessione di "
+                             "casa) passa: la sezione è bloccata ai client dei datacenter, quindi anche a motori e IA",
+    "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
+    "c1bis_missing": "livello 0: lettura dello snapshot del mirror ANAC, CIG senza avviso nella PVL",
+    "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
+    "unreachable": "livello 1: link KO dal server in 3 giorni diversi e KO anche dalla controprova da casa "
+                   "(l'URL stesso o il campione del suo host); esclusi i link bloccati solo ai datacenter",
+    "unreachable_candidate": "livello 1: link KO dal server in 3 giorni diversi, non ancora riprovato da casa; "
+                             "finché manca la controprova resta candidato (circa 2 KO su 3 si sono rivelati "
+                             "blocchi del datacenter)",
+    "generic": "non ancora misurato (livello 2 PVL)",
+}
+# cambiamenti tra due misure (codici di tools/make_real_data.py; i run dummy portano già il testo)
+DIRECTION_LABEL = {"improved": "migliorato", "worsened": "peggiorato", "changed": "cambiato"}
+CAUSE_LABEL = {"robots_changed": "robots.txt modificato", "robots_txt_changed": "robots.txt modificato",
+               "noindex_changed": "noindex modificato", "waf_changed": "WAF modificato"}
+RULE_BADGE = {"albo_pretorio": "albo pretorio: chiusura ai motori ammessa"}
 
 
 def lab(status: str) -> str:
@@ -121,7 +165,7 @@ def at_bad(x: dict) -> bool:
 
 def pvl_viol(p: dict) -> int:
     """CIG con violazione PVL (tutti i livelli); le chiavi non misurate (None) non contano."""
-    return sum(p.get(k) or 0 for k in ("c1bis_missing", "c1_missing", "unreachable", "generic"))
+    return sum(p.get(k) or 0 for k in PVL_VIOLATION_KEYS)
 
 
 def num(v) -> str:
@@ -152,8 +196,10 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
                  '2026: non pubblicare. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
+    body = wrap_tables(body)
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
 <title>{e(title)} — Transparency Monitor</title>{style}</head><body>
 <header><div class="in"><b>Transparency Monitor</b> <span class="muted">· osservatorio PVL e Amministrazione trasparente</span>
 <nav>{nav}</nav></div></header><main>{dummy}{body}
@@ -166,8 +212,23 @@ ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo
     p.write_text(doc, encoding="utf-8")
 
 
+def wrap_tables(body: str) -> str:
+    """Ogni tabella in un contenitore che scorre di lato da solo: sul telefono la pagina non scorre (R1.4 §5)."""
+    body = re.sub(r"<table(?=[ >])", '<div class="tw"><table', body)
+    return body.replace("</table>", "</table></div>")
+
+
 def chip(status: str) -> str:
     return f'<span class="chip {STATUS_CLS.get(status, "")}">{e(lab(status))}</span>'
+
+
+def trend_html(vals, months: int) -> str:
+    """Barrette del trend; con un solo mese una barra sola non dice nulla: «primo mese» (R1.4 §4)."""
+    if not vals:
+        return ""
+    if months == 1 or len(vals) == 1:
+        return '<span class=muted>primo mese</span>'
+    return spark(vals)
 
 
 def spark(vals) -> str:
@@ -273,18 +334,23 @@ def build_index(run, dest):
     body += ('<div class="card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
              cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{num(pvl_t[lv])}</b> CIG</div>' for lv in CF_LEVELS) + "</div>")
     body += "</div>" + cflegend()
+    if run.get("review"):
+        body += (f'<p class=muted>{e(CF_SCOPE)} Sezioni AT: un blocco per IP è confermato solo dalla controprova da '
+                 'casa e ogni altro esito AT viene da un solo passaggio dal server, quindi pochi enti sono già '
+                 '«confermati»: non è un errore del grafico.</p>')
     body += "<h2>Stato delle sezioni «Amministrazione trasparente»</h2>"
     body += bar([(st.get(s, 0), STATUS_COLOR[c]) for s, c in STATUS_CLS.items()])
     body += "<table><tr><th>stato (tassonomia §5.4)</th><th class=num>enti</th><th class=num>%</th></tr>"
     for s, n in st.most_common():
         body += f"<tr><td>{chip(s)}</td><td class=num>{num(n)}</td><td class=num>{100 * n / len(ents):.0f}%</td></tr>"
     months = len(run.get("months") or []) or 5
+    head = "trend" if months == 1 else f"trend {months} mesi"
     body += ("</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th>"
-             f"<th class=num>casi</th><th>trend {months} {'mese' if months == 1 else 'mesi'}</th></tr>")
+             f"<th class=num>casi</th><th>{head}</th></tr>")
     for cls, v in run["violations"].items():
         unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
         body += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td><td class=muted>{e(v["norm"])}</td>'
-                 f"<td class=num>{num(v['count'])}{unit}</td><td>{spark(v['trend']) if v['trend'] else ''}</td></tr>")
+                 f"<td class=num>{num(v['count'])}{unit}</td><td>{trend_html(v['trend'], months)}</td></tr>")
     body += "</table><h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th>confidenza (AT)</th></tr>"
     reg = Counter(x["region"] for x in ents)
     regbad = Counter(x["region"] for x in ents if at_bad(x))
@@ -388,14 +454,19 @@ def resources_html(x: dict, run: dict) -> str:
                 'Stato <b>ignoto</b>, non una violazione.</p>')
     return ("<table><tr><th>sezione</th><th>gestore</th><th>scoperta via</th><th>esito</th><th>motori bloccati</th>"
             "<th>misurata</th><th>prove (sha256)</th></tr>" +
-            "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a></td>'
+            "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a>'
+                    f'{" <span class=badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
                     f'<td>{e(r.get("discovered_via", ""))}</td><td>{chip(r.get("status", ""))} '
                     f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
-                    f'<td>{e(", ".join(r.get("engines_blocked") or []) or "—")}</td><td>{e(r.get("measured_on", ""))}</td>'
+                    f'<td>{e(", ".join(r.get("engines_blocked") or []) or "—")}</td>'
+                    f'<td>{e(r.get("measured_on", ""))}{" <span class=muted>(rimisura)</span>" if r.get("remeasured") else ""}</td>'
                     f'<td class=muted><code>{e((r.get("page_sha256") or "")[:12])}</code>'
                     f'{" robots <code>" + e(r["robots_sha256"][:12]) + "</code>" if r.get("robots_sha256") else ""}</td></tr>'
-                    for r in res) + "</table>")
+                    for r in res) + "</table>" +
+            ('<p class=muted>L\'albo pretorio resta nella scheda ma non conta per lo stato AT dell\'ente: può essere '
+             'chiuso ai motori senza violare l\'art. 9 c.1 d.lgs. 33/2013 (decisione del 1/12/2026).</p>'
+             if any(r.get("rule") == "albo_pretorio" for r in res) else ""))
 
 
 def pvl_html(x: dict, run: dict) -> str:
@@ -414,10 +485,12 @@ def pvl_html(x: dict, run: dict) -> str:
     if run.get("review"):
         b += ('<p class=muted>C1-bis e C1 sono letture dello snapshot del mirror ANAC (misurati, non ancora '
               'confermati sulla PVL); gli stati giuridici sono <b>proposti</b> fino alla validazione R2.5. '
-              f'Link irraggiungibili: solo esiti confermati in 3 giorni diversi'
-              f'{"; di cui " + num(p["unreachable_residential_pending"]) + " non ancora passati dalla controprova residenziale" if p.get("unreachable_residential_pending") else ""}. '
+              'Link irraggiungibili confermati: KO in 3 giorni diversi dal server e KO anche dalla controprova da '
+              'casa; quelli non ancora riprovati da casa sono contati a parte come candidati. Un KO di un solo '
+              'giorno non è una violazione. '
               '«Bloccato solo ai datacenter»: la controprova da una connessione domestica lo apre, quindi non è '
               'contato come irraggiungibile. Il campione L1 non copre ogni link: «non nel campione» = non misurato.</p>')
+        b += f'<p class=muted>{e(CF_SCOPE)}</p>'
     cfx = x["confidence"]
     if any(cfx["pvl"].values()):
         b += ("<p>Confidenza delle violazioni PVL:</p>" + cfbar(cfx["pvl"]) + cflegend() +
@@ -443,9 +516,10 @@ def build_entities(run, dest):
         b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {cfchip(cfx['at'])}</h2>"
         sig = cfx.get("at_signals") or {}
         if sig:
-            b += ('<p class=muted>Perché questo livello: ' +
+            b += (f'<p class=muted>Livello di confidenza: <b>{e(CF_LABEL[cfx["at"]])}</b> ({e(CF_DESC[cfx["at"]])}).</p>'
+                  '<details><summary>Dettagli tecnici del livello</summary><p class=muted>' +
                   ", ".join(f"<code>{e(k)}={e(v)}</code>" for k, v in sig.items() if v not in ("", None)) +
-                  f' → <b>{e(CF_LABEL[cfx["at"]])}</b> ({e(CF_DESC[cfx["at"]])}).</p>')
+                  "</p></details>")
         b += resources_html(x, run)
         if run.get("review"):
             b += "<p class=muted>Ricerca interna e coincidenza delle vie ANAC/home: non ancora misurate.</p>"
@@ -458,9 +532,13 @@ def build_entities(run, dest):
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")
         b += "<h2>Storico e cambiamenti</h2><table><tr><th>mese</th><th>stato AT</th><th class=num>violazioni PVL</th></tr>"
         for h in x["history"]:
-            b += f"<tr><td>{e(h['month'])}</td><td>{chip(h['at_status'])}</td><td class=num>{h['pvl_violations']}</td></tr>"
-        b += f"<tr><td><b>{e(run['run_id'][:7])}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{num(pvl_viol(p))}</td></tr></table>"
-        if not x["history"] and run.get("review"):
+            pv = "—" if h["pvl_violations"] is None else num(h["pvl_violations"])
+            b += f"<tr><td>{e(h['month'])}</td><td>{chip(h['at_status'])}</td><td class=num>{pv}</td></tr>"
+        now = x["at"].get("measured_on") if x["history"] and x["at"].get("measured_on") else run["run_id"][:7]
+        b += f"<tr><td><b>{e(now)}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{num(pvl_viol(p))}</td></tr></table>"
+        if x["at"].get("changes"):
+            b += "<h3>Cambiamenti delle sezioni</h3>" + changes_table(x["at"]["changes"], run, with_entity=False)
+        if not x["history"] and not x["at"].get("changes") and run.get("review"):
             b += "<p class=muted>Primo run: lo storico comincia da questo mese.</p>"
         b += "<h2>Notifiche</h2>"
         if x["notices"]:
@@ -484,15 +562,24 @@ def build_platforms(run, dest):
     groups = defaultdict(list)
     for x in run["entities"]:
         groups[x["platform"]].append(x)
+    if run.get("review"):
+        # «da approfondire» era sempre 0 e la confidenza uguale su ogni riga: al loro posto la data della misura
+        b = b.replace("<th>confidenza (AT)</th><th class=num>da approfondire</th>", "<th>misurata</th>")
     for n, p in sorted(run["platforms"].items(), key=lambda kv: -kv[1]["blocked"]):
         t = cf_at_tally(groups[n])
+        if run.get("review"):
+            days = sorted(x["at"].get("measured_on") or "" for x in groups[n] if x["at"].get("measured_on"))
+            when = (days[0] if days[0] == days[-1] else f"{days[0]} → {days[-1]}") if days else "—"
+            mid = f'<td style="white-space:nowrap">{e(when)}</td>'
+        else:
+            mid = f"<td>{cfbar(t)}</td><td class=num>{num(t['candidate'] + t['unknown'])}</td>"
         b += (f"<tr><td>{e(PLATFORM_LABEL.get(n, n))}</td><td class=num>{num(p['entities'])}</td>"
-              f"<td class=\"num bad\">{num(p['blocked'])}</td>"
-              f"<td>{cfbar(t)}</td><td class=num>{num(t['candidate'] + t['unknown'])}</td>"
+              f"<td class=\"num bad\">{num(p['blocked'])}</td>{mid}"
               f"<td class=muted>{e(p['fixable_note'])}</td></tr>")
-    b += "</table>" + cflegend()
-    b += ('<p class=muted>«Da approfondire» = enti con esito candidato o ignoto sulla piattaforma: dove il '
-          'gestore è lo stesso, spesso anche la controprova è una sola per tutti.</p>')
+    b += "</table>"
+    if not run.get("review"):
+        b += cflegend() + ('<p class=muted>«Da approfondire» = enti con esito candidato o ignoto sulla piattaforma: '
+                           'dove il gestore è lo stesso, spesso anche la controprova è una sola per tutti.</p>')
     page(dest, "piattaforme.html", "Piattaforme", b, run)
 
 
@@ -501,20 +588,19 @@ def build_violations(run, dest):
     t = cf_pvl_tally(run["entities"])
     b += ('<div class="note">Confidenza complessiva delle violazioni PVL: ' + cfbar(t) +
           " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
-          ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
+          ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.'
+          + (f' {e(CF_SCOPE)}' if run.get("review") else "") + '</div>')
+    months = len(run.get("months") or []) or 5
     for cls, v in run["violations"].items():
         unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
         b += (f'<h2 id="{e(slug(cls))}">{e(cls)}</h2><p><b>Norma:</b> {e(v["norm"])} · <b>prodotto:</b> '
               f'{e(v["product"].upper())} · <b>casi:</b> {num(v["count"])}{unit}</p>')
         if v.get("trend"):
-            b += spark(v["trend"])
+            b += f'<p>Trend: {trend_html(v["trend"], months)}</p>' if months == 1 else spark(v["trend"])
         if v.get("note"):
             b += f'<p class=muted>{e(v["note"])}</p>'
         if run.get("review"):
-            how = {"at": "un passaggio dal server sulle sezioni trovate dai link PVL (at-map-0.2); i blocchi per IP "
-                         "sono confermati solo dalla controprova residenziale",
-                   "pvl": "livello 0 = lettura dello snapshot del mirror ANAC; livello 1 = KO solo se confermato in "
-                          "3 giorni diversi, esclusi i link bloccati solo ai datacenter"}[v["product"]]
+            how = HOW_MEASURED.get(v.get("code", ""), "v. la pagina Metodo")
             b += (f'<p class=muted>Come si misura: {e(how)}. Dettagli nella pagina <a href="metodo.html">Metodo</a> '
                   f'({e(run["method_version"])}).</p>')
         else:
@@ -530,16 +616,55 @@ def build_violations(run, dest):
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 
+def change_what(c: dict) -> str:
+    """Testo del cambiamento: i run dummy lo portano già, quelli veri portano i codici prima/dopo."""
+    if c.get("what"):
+        return e(c["what"])
+    t = (f'<code>{e(c.get("host", ""))}</code>: {chip(c.get("before_status", ""))} → {chip(c.get("after_status", ""))}'
+         if c.get("before_status") or c.get("after_status") else f'<code>{e(c.get("host", ""))}</code>')
+    if c.get("cause"):
+        t += f' <span class=muted>({e(CAUSE_LABEL.get(c["cause"], c["cause"]))})</span>'
+    return t
+
+
+def changes_table(changes: list[dict], run: dict, with_entity: bool = True, up: str = "") -> str:
+    real = any("before_status" in c for c in changes)
+    b = ("<table><tr><th>" + ("data" if real else "mese") + "</th>" + ("<th>ente</th>" if with_entity else "") +
+         "<th>cambiamento</th><th>direzione</th>" + ("<th>prove (robots sha256 prima → dopo)</th>" if real else "") +
+         "</tr>")
+    for c in changes:
+        d = DIRECTION_LABEL.get(c["direction"], c["direction"])
+        cl = "ok" if d == "migliorato" else "bad" if d == "peggiorato" else "muted"
+        ev = ""
+        if real:
+            ev = (f'<td class=muted><code>{e((c.get("robots_before") or "")[:12]) or "—"}</code> → '
+                  f'<code>{e((c.get("robots_after") or "")[:12]) or "—"}</code>'
+                  f'{"<br>Last-Modified " + e(c["robots_last_modified"]) if c.get("robots_last_modified") else ""}</td>')
+        b += (f'<tr><td>{e(c.get("date") or c["month"])}</td>' +
+              (f'<td><a href="{up}enti/{e(c["entity_id"])}.html">{e(c["name"])}</a></td>' if with_entity else "") +
+              f'<td>{change_what(c)}</td><td class="{cl}">{e(d)}</td>{ev}</tr>')
+    return b + "</table>"
+
+
 def build_changes(run, dest):
     b = ("<h1>Registro dei cambiamenti</h1><p>Il diff di ogni run rispetto al precedente "
-         "(<code>changes/</code> nel repo dati): che cosa è migliorato, che cosa è peggiorato.</p>"
-         "<table><tr><th>mese</th><th>ente</th><th>cambiamento</th><th>direzione</th></tr>")
-    for c in run["changes"]:
-        cl = "ok" if c["direction"] == "migliorato" else "bad"
-        b += (f'<tr><td>{e(c["month"])}</td><td><a href="enti/{e(c["entity_id"])}.html">{e(c["name"])}</a></td>'
-              f'<td>{e(c["what"])}</td><td class="{cl}">{e(c["direction"])}</td></tr>')
-    b += "</table>"
-    if not run["changes"]:
+         "(<code>changes/</code> nel repo dati): che cosa è migliorato, che cosa è peggiorato.</p>")
+    ch = run["changes"]
+    if ch and any("before_status" in c for c in ch):
+        agg = Counter((c.get("host", ""), c.get("cause", ""), c["direction"]) for c in ch)
+        b += ("<h2>In sintesi</h2><table><tr><th>host</th><th>causa</th><th>direzione</th><th class=num>sezioni</th>"
+              "<th class=num>enti</th></tr>")
+        for (h, cause, d), n in agg.most_common(30):
+            ents = len({c["entity_id"] for c in ch if (c.get("host", ""), c.get("cause", ""), c["direction"]) == (h, cause, d)})
+            b += (f"<tr><td><code>{e(h)}</code></td><td>{e(CAUSE_LABEL.get(cause, cause) or '—')}</td>"
+                  f"<td>{e(DIRECTION_LABEL.get(d, d))}</td><td class=num>{num(n)}</td><td class=num>{num(ents)}</td></tr>")
+        b += ("</table><p class=muted>Ogni cambiamento confronta la misura di novembre con la rimisura della stessa "
+              "sezione; le prove sono gli sha256 del robots.txt prima e dopo e la sua data Last-Modified.</p>"
+              f"<details><summary>Tutti i cambiamenti ({num(len(ch))})</summary>" + changes_table(ch, run) +
+              "</details>")
+    else:
+        b += changes_table(ch, run)
+    if not ch:
         b += '<p class=muted>Primo run sui dati veri: il registro comincia dal prossimo run, nel confronto con questo.</p>'
     page(dest, "cambiamenti.html", "Cambiamenti", b, run)
 
