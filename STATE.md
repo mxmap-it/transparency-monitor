@@ -121,7 +121,13 @@ registro delle versioni».
     - mancano l'elenco completo degli enti per violazione, la Mappa AT e il trend mensile;
   - 3 esclusioni dichiarate (RUP, stato delle notifiche, rendiconto ANAC), mai mancanti.
 - **Test e CI.** `tests/conftest.py` manda i tmp_path in `lavoro/.pytest/auto-<utente>-<pid>`, cancellata se tutto
-  passa. La CI è in `.github/workflows/tests.yml` (Python 3.12, requirements.lock, Chromium di Playwright).
+  passa. La CI è in `.github/workflows/tests.yml` (Python 3.12, requirements.lock, Chromium di Playwright): verde
+  sul push di b4c474c, che contiene 9b37301 (https://github.com/mxmap-it/transparency-monitor/actions/runs/46758129586),
+  e su 514b87d. Prima i run si annullavano a vicenda per i push ravvicinati: da 514b87d un run non si interrompe più.
+  - Sul clone pulito: 369 passati, 10 saltati, 12 xfail. I 9 test del browser girano in CI e, sul server, come
+    mxmap.it (25/25).
+  - Quando W1-4 registra exemptions-0.2, la voce `unregistered:exemptions-0.1` di `versions.KNOWN` va tolta: il
+    registro la segnala come `resolved`.
 
 **Ritmo e tunnel condivisi fra processi, ops-pace-0.1 (W1-0, 1/12 notte):** METODO «Ritmo e tunnel condivisi
 fra processi».
