@@ -115,3 +115,121 @@ prodotti.
 | 80082050016 | Museo nazionale del Risorgimento (Torino) | ente con personalità giuridica propria |
 | 00299340174 | Banco nazionale di prova delle armi | ente pubblico distinto |
 | 12 CF | corpi dei vigili del fuoco volontari del Trentino | enti locali, non il Corpo nazionale |
+
+## Seconda decisione: l'autonomia prevale (Fabio, 1/12/2026, office-aggregation-0.2)
+
+Se un ufficio ha **autonomia propria**, è un **ente a sé**, qualunque cosa dicano SFE o IPA. Autonomia propria vuol
+dire un sito istituzionale proprio e quindi una sezione «Amministrazione trasparente» propria, oppure l'obbligo di
+legge di averla anche se manca.
+
+- **Nel Monitor.** Tiene CIG e AT propri e non si somma all'ente. Nella scheda dell'ente compare come «ente
+  autonomo collegato», con un link se ha una pagina, ma non è contato.
+- **In indicepa-expand.** Se non è in IPA torna alla classificazione normale (metodo 0.3) e non è
+  `office_of_ipa_entity`.
+- **Sezioni AT su altri domini.** Per Fabio il punto 2 della lista «Da rivedere» qui sotto è lo stesso caso: un
+  corpo con AT propria sul suo dominio è autonomo.
+
+**Dove si registra.** In `visibilita_pa/registry/office_overrides.csv`, colonne:
+
+| colonna | contenuto |
+|---|---|
+| `autonomy` | `autonomous` (oppure `office` per le articolazioni) |
+| `group` | corpo o rete |
+| `basis` | base dell'autonomia |
+| `source` | `legal_basis`, `at_map: <URL>` dalla mappa AT o dalle coppie PVL, `manual_check <data>: <URL>` |
+
+Queste righe prevalgono anche su SFE.
+
+### Enti autonomi (182 CF)
+
+| gruppo | CF | base | prova |
+|---|---:|---|---|
+| Corpo delle capitanerie di porto - Guardia costiera (sotto `m_inf` in SFE) | 99 | sito `guardiacostiera.gov.it` con AT del Corpo e pagine di trasparenza per capitaneria | mappa AT: `/portale/amministrazione-trasparente` e `legacy?requestUrl=/<capitaneria>/Pages/trasparenza…` |
+| Corpo nazionale dei vigili del fuoco (sotto `m_it`: direzioni regionali, uffici centrali, 7 comandi provinciali) | 30 | sito `vigilfuoco.it` con AT propria | mappa AT: `trasparenza.vigilfuoco.it`, `www.vigilfuoco.it/amministrazione-trasparente` |
+| Musei, parchi e complessi del Ministero della cultura con autonomia speciale | 37 | DM 23/12/2014 e successivi, DPCM 169/2019 art. 33, ora DPCM 57/2024 | AT su dominio proprio per molti: `colosseo.it`, `pompeiisites.org`, `trasparenza.uffizi.it`, `gallerieaccademia.it`, `barberinicorsini.org`, `museonazionaleromano.it`, `complessopilotta.it`, `palazzorealedinapoli.org`, `gndm.it`, `museonazionaledimatera.it`, `authorityonline.it` (Capodimonte, Villa Giulia, Sibari)… |
+| Istituti centrali MiC con autonomia speciale | 10 | DPCM 169/2019 art. 33, ora DPCM 57/2024 | Archivio centrale dello Stato, BNC Roma e Firenze, ICCD, ICCU, ICR, Opificio delle pietre dure, ICPAL, Istituto centrale per la grafica, Soprintendenza speciale di Roma |
+| Agenzia Industrie Difesa (97254170588) | 1 | personalità giuridica di diritto pubblico (d.lgs. 300/1999 art. 22, statuto) | AT propria `difesa.it/aid/trasparenza/amministrazione-trasparente/42287.html` (verifica del 1/12) |
+| Commissari straordinari del Governo presso la PCM | 4 | sito e AT propri | `sisma2016.gov.it`, `commissarioflegrei.gov.it`, `commissari.gov.it`, `sismaischia.portaletrasparenza.net`; IPA iscrive come enti a sé molti commissari |
+| PromoFirenze, azienda speciale della CCIAA di Firenze (06178350481) | 1 | azienda speciale (L. 580/1993 art. 2 c.5) con sito e AT propri | `promofirenze.it/amministrazione-trasparente/` (verifica del 1/12) |
+
+Il testo del DPCM 57/2024 non è stato riletto articolo per articolo: Normattiva non serve gli articoli senza
+sessione. L'elenco MiC segue i decreti di istituzione dei musei autonomi e va verificato sul testo vigente. Per
+questo la base dice «da verificare sul testo vigente».
+
+### Restano articolazioni (verificato)
+
+- Scuole annesse ai convitti: stessa istituzione scolastica, AT del convitto.
+- Istituzioni comunali di Arezzo e L'Aquila: senza personalità giuridica (TUEL art. 114) e senza sito proprio
+  trovato.
+- Esercito, Marina e Aeronautica: le sezioni AT stanno su sottodomini di `difesa.it` e le Forze armate non hanno
+  personalità giuridica propria. Sono sezioni del Ministero della Difesa e contano per `m_d` (vedi sotto).
+
+### Casi incerti (restano articolazioni finché Fabio non decide)
+
+1. **Commissari delegati presso le Regioni** (Liguria 95143700102 e 95209130103, Emilia-Romagna 91352270374,
+   Toscana 94200620485, Veneto 94106860276). IPA iscrive come enti a sé molti commissari delegati, ma per questi
+   non è stato trovato un sito proprio: le coppie PVL portano a siti di comuni.
+2. **Sezione AT su dominio proprio, senza autonomia giuridica documentata.**
+   - Archivi di Stato di Cagliari, Trieste e Bologna; SABAP Venezia.
+   - Direzione regionale musei Emilia-Romagna; Segretariati regionali di Campania e Basilicata.
+   - Biblioteca nazionale di Potenza; Tribunale di Cuneo; Motorizzazione di Verona (`dgtne.it`).
+   - Uffici scolastici: `istruzionebrindisi.it`, `istruzionepiemonte.it`, `usptaranto.it`, `csanuoro.it`…
+3. **Organi o dipartimenti con sito proprio.** Dipartimento della Protezione civile (`protezionecivile.gov.it`),
+   Dipartimento politiche giovanili, Rappresentanza del Governo per la Sardegna, Consiglio di presidenza della
+   giustizia tributaria (`giustizia-tributaria.it`).
+4. **Uffici del Ministero della cultura forse autonomi dopo il DPCM 57/2024.**
+   - Musei nazionali di Genova, Bologna e Perugia (Galleria nazionale dell'Umbria), Lucca, Pisa, Ferrara,
+     Ravenna, Siena; Musei del Vomero; Ville e residenze monumentali fiorentine.
+   - Parchi della Maremma; Ville monumentali della Tuscia; Musei di Capri, Praeneste-Gabii e Melfi-Venosa; Musei
+     archeologici di Venezia; Museo archeologico di Firenze; Pantheon e Castel Sant'Angelo; Parco di Sepino.
+   - Altri istituti centrali: archivi, beni sonori, patrimonio immateriale, archeologia, digitalizzazione,
+     valorizzazione, gestione dei rischi.
+   - Ufficio del Soprintendente speciale per il sisma 2016.
+5. **Fondo di assistenza per il personale della Polizia di Stato** (80183070582): ha personalità giuridica, ma
+   l'unica sezione trovata è una coppia PVL dubbia.
+6. **Livello dell'ente autonomo per i corpi.** Oggi ogni capitaneria e ogni direzione VVF è un ente autonomo a sé,
+   collegato al ministero. Si può decidere che l'ente sia il Corpo (Comando generale), con gli uffici come sue
+   articolazioni.
+
+## Misura dell'AT del Ministero della Difesa e delle Forze armate (1/12/2026)
+
+`www.difesa.it` non era nella mappa di novembre. Il lock della rimisura di trasparenza-pa.net (`remeasure.lock`) è
+tenuto da un lavoro in corso, che al 1/12 alle 09:46 UTC era a 1.000 sezioni su 2.868. Per questo la misura è fatta
+in run separati, con `map.py build`, dal server e a ≥5 s per host:
+
+- `difesa-2026-12`: Ministero della Difesa e Arma dei Carabinieri;
+- `difesa-forces-2026-12`: Esercito, Marina, Aeronautica e Carabinieri, con la scala di client.
+
+Le sezioni vive sono registrate in `lavoro/at-map/additions-2026-12.jsonl` con `label` `difesa-2026-12-01`
+(`tools/at/additions.py`).
+
+| sezione | ente | esito |
+|---|---|---|
+| `www.difesa.it/amministrazione-trasparente/amministrazionetrasparente/3707.html` | `m_d` (primaria) | indicizzabile da tutti i motori, accesso dal datacenter ok; robots.txt `Allow: /` |
+| `www.marina.difesa.it/documentazione/trasparente/Pagine/default.aspx` | `m_d` | indicizzabile, accesso ok |
+| `www.aeronautica.difesa.it/amministrazione-trasparente/` | `m_d` | indicizzabile, accesso ok |
+| `www.esercito.difesa.it/amministrazione-trasparente/amministrazione-trasparente/83078.html` | `m_d` | `tls_invalid` (vedi sotto) |
+| `www.carabinieri.it/in-vostro-aiuto/amm-trasp` | `cc` | `tls_invalid` il 1/12; sezione trovata viva il 18-19/11 dai link PVL dei comandi |
+| `www.difesa.it/aid/trasparenza/amministrazione-trasparente/42287.html` | Agenzia Industrie Difesa (autonoma) | AT propria |
+
+**Che cosa vuol dire `tls_invalid` qui.** Sui siti dell'Esercito e dei Carabinieri il server non invia il
+certificato intermedio («unable to verify the first certificate»). Le verifiche a mano sono state fatte con la
+verifica TLS disattivata, solo per leggere:
+
+- **Esercito:** robots.txt `Disallow` solo su `/assets/allegati/noindex/`, nessun noindex sulla pagina.
+- **Carabinieri:** il sito ora è un'app Angular. `/robots.txt` restituisce la pagina HTML, quindi non ci sono
+  regole. La sezione AT si vede solo dopo il rendering JavaScript (Chromium: titolo «Amministrazione Trasparente»,
+  nessun meta robots).
+
+Un esito di rete di un solo giorno non è un KO (regola dei 3 giorni), quindi queste due sezioni non entrano
+nella mappa come vive. Lo stato dei Carabinieri resta quello misurato a novembre: in regola. Il residenziale non è
+servito: nessun blocco ai datacenter.
+
+**Struttura.** La sezione AT del Ministero è una sola, su `www.difesa.it`. Marina, Aeronautica ed Esercito hanno
+sezioni AT dedicate sui loro sottodomini di `difesa.it`. L'Arma dei Carabinieri, ente IPA a sé (`cc`), ha la sua su
+`carabinieri.it`. Le sezioni delle Forze armate si attaccano al Ministero (`m_d`): stesso dominio, nessuna
+personalità giuridica propria. L'AID è autonoma.
+
+**Da rivedere (Fabio).** Bisogna decidere se Esercito, Marina e Aeronautica, che hanno sito e AT propri, debbano
+diventare enti autonomi secondo la regola sopra. Oggi la sezione sul dominio dell'ente conta come sezione
+dell'ente.

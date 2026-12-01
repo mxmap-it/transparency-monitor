@@ -272,6 +272,7 @@ def sources(tmp_path):
             "--level0-summary", s / "level0.json", "--level0-parquet", s / "level0.parquet",
             "--level1", s / "level1.csv", "--level1-summary", s / "none.json", "--link-cig", s / "link_cig.csv",
             "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
+            "--at-additions", s / "none-additions.jsonl",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -435,10 +436,16 @@ def with_offices(sources):
     s = tmp / "src"
     # 00000000019: ufficio dell'ente 00000000001 (in perimetro); 00000000029: ufficio di un ente fuori perimetro
     _write_csv(s / "offices.csv", mr.ipa_offices.COLUMNS,
-               [["00000000019", "Ufficio Alfa", "c_alfa", "00000000001", "Comune di Alfa", "ipa_sfe", "SFE ABC123"],
-                ["00000000029", "Ufficio Omega", "c_omega", "00000000099", "Omega", "ipa_sfe", "SFE XYZ999"]])
+               [["00000000019", "Ufficio Alfa", "c_alfa", "00000000001", "Comune di Alfa", "ipa_sfe", "SFE ABC123",
+                 "office", "", ""],
+                ["00000000029", "Ufficio Omega", "c_omega", "00000000099", "Omega", "ipa_sfe", "SFE XYZ999",
+                 "office", "", ""],
+                # ente autonomo collegato ad Alfa: non si somma, compare nella scheda
+                ["00000000039", "Museo Alfa", "c_alfa", "00000000001", "Comune di Alfa", "override",
+                 "at_map: https://museo.example/at", "autonomous", "Rete musei", "sito e sezione AT propri"]])
     with open(s / "by_entity.csv", "a", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows([["00000000019", "4", "0", "2", "1"], ["00000000029", "9", "0", "9", "0"]])
+        csv.writer(f).writerows([["00000000019", "4", "0", "2", "1"], ["00000000029", "9", "0", "9", "0"],
+                                 ["00000000039", "7", "0", "7", "0"]])
     m = sqlite3.connect(s / "map.sqlite")
     m.execute("INSERT INTO maps VALUES (?,?,?)", ("00000000019", "2026-11-18T10:00:00Z", json.dumps(
         {"entity_id": "00000000019", "updated": "2026-11-18T10:00:00Z",
@@ -466,7 +473,9 @@ def test_offices_counted_in_parent_not_as_entities(with_offices):
     assert [r["office_scope"] for r in a["at"]["resources"] if r["office_cf"]] == ["elsewhere"]
     # l'ufficio di un ente fuori perimetro non entra
     assert "00000000029" not in json.dumps(run["entities"])
-    assert run["notes"][1].startswith("Articolazioni: 1 codici fiscali")
+    assert run["notes"][1].startswith("Articolazioni: 1 codici fiscali") and "1 uffici con sito" in run["notes"][1]
+    assert [(o["entity_id"], o["cigs"], o["group"], o["in_perimeter"]) for o in a["linked_autonomous"]] == \
+        [("00000000039", 7, "Rete musei", False)]
     # il totale fuori perimetro scende dei CIG ricondotti all'ente
     assert "differenza di 3 CIG" in before["notes"][0] and "differenza di 0 CIG" in run["notes"][0]
 
@@ -478,7 +487,31 @@ def test_offices_on_entity_page_and_search(with_offices):
     h = (out / "enti" / "00000000001.html").read_text(encoding="utf-8")
     assert "Articolazioni con codice fiscale proprio (1)" in h and "00000000019" in h and "SFE di IndicePA" in h
     assert "articolazione 00000000019, non conta" in h
+    assert "Enti autonomi collegati (1)" in h and "fuori dal perimetro IPA" in h and "Museo Alfa" in h
     assert not (out / "enti" / "00000000019.html").exists()
     idx = json.loads((out / "enti" / "index.json").read_text(encoding="utf-8"))
     row = next(r for r in idx if r[0] == "00000000019")
     assert row[5] == "00000000001" and "articolazione di Comune di Alfa" in row[1]
+
+
+def test_at_additions_attach_and_record_change(sources):
+    run, tmp = sources
+    args = json.loads((tmp / "args.json").read_text())
+    s = tmp / "src"
+    r = section("www.comune.gamma.it", ALL_INDEXABLE)
+    rec = {"entity_id": "00000000003", "url": r["url"], "host": r["host"], "label": "prova-2026-12-01",
+           "detected": "2026-12-01T09:47:03Z", "cause": "sezione misurata in un run separato",
+           "before": {"status": "at_not_measured"},
+           "after": {"status": "at_compliant", "outcome": "indexable", "measured_on": "2026-12-01T09:47:03Z"},
+           "resource": r}
+    (s / "additions.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+    args[args.index("--at-additions") + 1] = str(s / "additions.jsonl")
+    out = tmp / "real-add" / "run.json"
+    args[args.index("--out") + 1] = str(out)
+    assert mr.main(args) == 0
+    run2 = json.loads(out.read_text(encoding="utf-8"))
+    g = next(x for x in run2["entities"] if x["entity_id"] == "00000000003")
+    assert g["at"]["status"] == "at_compliant" and [x["url"] for x in g["at"]["resources"]] == [r["url"]]
+    assert [(c["entity_id"], c["before_status"], c["after_status"]) for c in run2["changes"]] == \
+        [("00000000003", "at_not_measured", "at_compliant")]
+    assert any(src["name"] == "Misure AT aggiunte" for src in run2["sources"])

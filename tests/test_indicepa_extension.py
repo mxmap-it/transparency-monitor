@@ -83,7 +83,10 @@ def work():
         w.writerow(ipa_offices.COLUMNS)
         w.writerow(["80007120399", "15 Stormo", "m_d", "80234710582", "Ministero della Difesa", "ipa_sfe", "SFE X"])
         w.writerow(["80019570722", "QUESTURA DI BARI", "XZR4RNHR", "80202230589", "Polizia di Stato", "override",
-                    "Questura"])
+                    "Questura", "office", "", ""])
+        # ente autonomo collegato (0.3): resta classificato come ogni altro ente
+        w.writerow(["00000000011", "Parco", "r_x", "80000000000", "Regione X", "override", "at_map: https://p.example/at",
+                    "autonomous", "", "sito e sezione AT propri"])
     yield d, db, at
     shutil.rmtree(d, ignore_errors=True)
     try:
@@ -140,7 +143,12 @@ def test_classificazione(work):
     assert s["included"] == 4 and s["not_included"] == 8
     assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
     assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Polizia di Stato": 1}
-    assert m["method_version"] == "indicepa-expand-extension-0.2"
+    assert m["method_version"] == "indicepa-expand-extension-0.3"
+    p = r["00000000011"]
+    assert (p["included"], p["reason"], p["autonomy"], p["parent_name"], p["autonomy_basis"]) == \
+        ("true", "public_administration_category", "autonomous", "Regione X", "sito e sezione AT propri")
+    assert o["autonomy"] == "office" and o["autonomy_basis"] == ""
+    assert s["autonomous_by_reason"] == {"public_administration_category": 1} and s["autonomous_included"] == 1
     assert s["included_by_reason"]["public_control_mef"] == 1
 
 
@@ -200,7 +208,7 @@ def test_etichette_categorie():
 
 def test_identificatori_in_inglese():
     for k in [*ext.INCLUDED_REASONS, *ext.EXCLUDED_REASONS, *ext.COLUMNS, *page.PAGE_COLS, *ext.LABELS,
-              *ext.IPA_BASIS, *ext.OFFICE_CONFIDENCE, *ext.LABELS["office_match"]]:
+              *ext.IPA_BASIS, *ext.OFFICE_CONFIDENCE, *ext.LABELS["office_match"], *ext.LABELS["autonomy"]]:
         assert re.fullmatch(r"[a-z0-9_]+", k), k
     assert set(ext.LABELS["reason"]) == set(ext.INCLUDED_REASONS + ext.EXCLUDED_REASONS)
     assert set(page.REASON_TEXT) == set(ext.LABELS["reason"])

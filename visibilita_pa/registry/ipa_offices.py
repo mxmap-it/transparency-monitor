@@ -17,6 +17,13 @@ Fonti, in ordine:
    è sempre fatta a mano e scritta nel file.
 
 Un CF che è esso stesso un ente IPA (nel dump «enti» usato per il perimetro) non si aggrega mai.
+
+**Autonomia (0.2, decisione di Fabio del 1/12/2026).** Un ufficio con autonomia propria, cioè con un sito
+istituzionale proprio e quindi una sezione AT propria, oppure che per legge dovrebbe averla, è un **ente a sé**
+qualunque cosa dicano SFE o IPA. Nelle eccezioni la colonna `autonomy = autonomous` prevale anche su SFE; ogni riga
+ha la base (`basis`: norma o sezione AT trovata) e la fonte (`source`). L'ente autonomo tiene CIG e AT propri, non
+si aggrega e resta collegato all'ente di cui faceva parte (`autonomy = autonomous` nella mappa), che lo mostra come
+«ente autonomo collegato».
 Il modulo legge solo codici e denominazioni: nessun nome di persona, nessuna casella di posta.
 """
 from __future__ import annotations
@@ -31,10 +38,15 @@ MATCHES = (MATCH_SFE, MATCH_OVERRIDE)
 ACTION_AGGREGATE = "aggregate"
 ACTION_SEPARATE = "separate"
 ACTIONS = (ACTION_AGGREGATE, ACTION_SEPARATE)
+AUTONOMY_OFFICE = "office"
+AUTONOMY_AUTONOMOUS = "autonomous"
+AUTONOMIES = (AUTONOMY_OFFICE, AUTONOMY_AUTONOMOUS)
 
 OVERRIDES = Path(__file__).with_name("office_overrides.csv")
-OVERRIDE_COLUMNS = ["office_cf", "office_name", "action", "parent_ipa_code", "parent_cf", "parent_name", "reason"]
-COLUMNS = ["office_cf", "office_name", "parent_ipa_code", "parent_cf", "parent_name", "match", "source"]
+OVERRIDE_COLUMNS = ["office_cf", "office_name", "action", "autonomy", "group", "parent_ipa_code", "parent_cf",
+                    "parent_name", "reason", "basis", "source"]
+COLUMNS = ["office_cf", "office_name", "parent_ipa_code", "parent_cf", "parent_name", "match", "source", "autonomy",
+           "group", "basis"]
 
 
 @dataclass(frozen=True)
@@ -45,7 +57,10 @@ class OfficeLink:
     parent_cf: str
     parent_name: str
     match: str            # ipa_sfe | override
-    source: str           # «SFE <Codice_uni_uo>» oppure il motivo dell'eccezione
+    source: str           # «SFE <Codice_uni_uo>», il motivo dell'eccezione o le prove dell'autonomia
+    autonomy: str = AUTONOMY_OFFICE   # office: si aggrega; autonomous: ente a sé collegato all'ente
+    group: str = ""       # per gli autonomi: corpo o rete di cui fanno parte (es. Guardia costiera)
+    basis: str = ""       # per gli autonomi: base dell'autonomia (norma o sezione AT propria)
 
     def row(self) -> dict:
         return asdict(self)
@@ -94,6 +109,13 @@ def read_overrides(path: Path = OVERRIDES) -> list[dict]:
     with open(path, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
+        if (r.get("autonomy") or "") not in ("",) + AUTONOMIES:
+            raise ValueError(f"{path}: autonomia sconosciuta {r.get('autonomy')!r} per {r.get('office_cf')}")
+        if r.get("autonomy") == AUTONOMY_AUTONOMOUS:
+            if r.get("action") != ACTION_SEPARATE:
+                raise ValueError(f"{path}: un ente autonomo ha action=separate ({r.get('office_cf')})")
+            if not ((r.get("basis") or "").strip() and (r.get("source") or "").strip()):
+                raise ValueError(f"{path}: manca la base o la fonte dell'autonomia per {r.get('office_cf')}")
         if r.get("action") not in ACTIONS:
             raise ValueError(f"{path}: azione sconosciuta {r.get('action')!r} per {r.get('office_cf')}")
         if not (r.get("reason") or "").strip():
@@ -105,18 +127,38 @@ def read_overrides(path: Path = OVERRIDES) -> list[dict]:
 
 def build(sfe: dict[str, OfficeLink], overrides: list[dict],
           ipa_entities: dict[str, tuple[str, str]]) -> tuple[dict[str, OfficeLink], dict]:
-    """(mappa {CF articolazione: OfficeLink}, resoconto). SFE vince sulle eccezioni; nessun ente IPA aggregato."""
+    """(mappa {CF: OfficeLink}, resoconto). L'autonomia (`autonomy = autonomous`) prevale su tutto; poi SFE vince
+    sulle eccezioni; nessun ente IPA aggregato. Gli autonomi restano nella mappa con `autonomy = autonomous`."""
     links: dict[str, OfficeLink] = {}
     rep = {"sfe_offices": len(sfe), "skipped_ipa_entity": [], "override_shadowed_by_sfe": [],
-           "override_aggregate": 0, "override_separate": [], "override_parent_mismatch": []}
+           "override_aggregate": 0, "override_separate": [], "override_parent_mismatch": [],
+           "autonomous": [], "autonomous_overruling_sfe": []}
+    by_code = {code: (cf, name) for cf, (code, name) in ipa_entities.items()}
+    autonomous = {_cf(r["office_cf"]): r for r in overrides if r.get("autonomy") == AUTONOMY_AUTONOMOUS}
+    for cf, r in sorted(autonomous.items()):
+        if cf in ipa_entities:
+            rep["skipped_ipa_entity"].append(cf)  # già ente IPA a sé: niente da fare
+            continue
+        s = sfe.get(cf)
+        code = (r.get("parent_ipa_code") or "").strip() or (s.parent_ipa_code if s else "")
+        pcf, pname = by_code.get(code, ("", ""))
+        links[cf] = OfficeLink(cf, (r.get("office_name") or (s.office_name if s else "")).strip(), code, pcf, pname,
+                               MATCH_OVERRIDE, r["source"].strip(), AUTONOMY_AUTONOMOUS, (r.get("group") or "").strip(),
+                               r["basis"].strip())
+        rep["autonomous"].append(cf)
+        if s:
+            rep["autonomous_overruling_sfe"].append(cf)
     for cf, link in sfe.items():
+        if cf in autonomous:
+            continue
         if cf in ipa_entities:
             rep["skipped_ipa_entity"].append(cf)
             continue
         links[cf] = link
-    by_code = {code: (cf, name) for cf, (code, name) in ipa_entities.items()}
     for r in overrides:
         cf = _cf(r["office_cf"])
+        if cf in autonomous:
+            continue
         if cf in sfe:
             rep["override_shadowed_by_sfe"].append(cf)
             continue
@@ -133,7 +175,7 @@ def build(sfe: dict[str, OfficeLink], overrides: list[dict],
         links[cf] = OfficeLink(cf, (r.get("office_name") or "").strip(), code, _cf(r["parent_cf"]),
                                by_code[code][1], MATCH_OVERRIDE, r["reason"].strip())
         rep["override_aggregate"] += 1
-    rep["offices"] = len(links)
+    rep["offices"] = sum(1 for lk in links.values() if lk.autonomy == AUTONOMY_OFFICE)
     return links, rep
 
 
@@ -151,9 +193,25 @@ def load_map(path: Path | None) -> dict[str, OfficeLink]:
     if not path or not Path(path).exists():
         return {}
     with open(path, encoding="utf-8", newline="") as f:
-        return {r["office_cf"]: OfficeLink(**{k: r[k] for k in COLUMNS}) for r in csv.DictReader(f)}
+        return {r["office_cf"]: OfficeLink(**{k: r.get(k) or (AUTONOMY_OFFICE if k == "autonomy" else "")
+                                              for k in COLUMNS}) for r in csv.DictReader(f)}
 
 
 def parents_in(links: dict[str, OfficeLink], entities: set[str]) -> dict[str, str]:
-    """{CF articolazione: CF dell'ente} limitato agli enti di `entities` (es. il perimetro del Monitor)."""
-    return {cf: lk.parent_cf for cf, lk in links.items() if lk.parent_cf in entities and cf not in entities}
+    """{CF articolazione: CF dell'ente} limitato agli enti di `entities` (es. il perimetro del Monitor); gli enti
+    autonomi non si aggregano."""
+    return {cf: lk.parent_cf for cf, lk in links.items()
+            if lk.autonomy == AUTONOMY_OFFICE and lk.parent_cf in entities and cf not in entities}
+
+
+def offices_only(links: dict[str, OfficeLink]) -> dict[str, OfficeLink]:
+    return {cf: lk for cf, lk in links.items() if lk.autonomy == AUTONOMY_OFFICE}
+
+
+def autonomous_by_parent(links: dict[str, OfficeLink], entities: set[str]) -> dict[str, list[OfficeLink]]:
+    """{CF dell'ente: [enti autonomi collegati]} per gli enti di `entities`."""
+    out: dict[str, list[OfficeLink]] = {}
+    for cf, lk in sorted(links.items()):
+        if lk.autonomy == AUTONOMY_AUTONOMOUS and lk.parent_cf in entities:
+            out.setdefault(lk.parent_cf, []).append(lk)
+    return out

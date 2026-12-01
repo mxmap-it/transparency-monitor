@@ -1,4 +1,4 @@
-"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.2).
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.3).
 
 Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
 secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
@@ -7,6 +7,9 @@ OBLIGATION-CLASS-2026-11.md; quelle che il repository non documenta sono marcate
 0.2 (1/12/2026, decisione di Fabio): un CF che è un'articolazione di un ente già in IndicePA (mappa
 lavoro/ipa/office-map-*.csv di tools/build_office_map.py: dataset SFE di IndicePA ed eccezioni riviste a mano) non è
 un ente a sé: motivo `office_of_ipa_entity`, con l'ente di appartenenza; vale prima di ogni altro motivo.
+0.3 (1/12/2026, decisione di Fabio): un ufficio con autonomia propria (sito e sezione AT propri, o autonomo per
+legge: `autonomy = autonomous` nella mappa) è un ente a sé e torna alla classificazione normale; le colonne dicono
+l'ente collegato e la base dell'autonomia.
 
     .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
 
@@ -44,7 +47,7 @@ _er = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_er)
 Redactor, is_personal_cf, CODE_REPO = _er.Redactor, _er.is_personal_cf, _er.CODE_REPO
 
-METHOD_VERSION = "indicepa-expand-extension-0.2"
+METHOD_VERSION = "indicepa-expand-extension-0.3"
 RUN_ID = "indicepa-expand-extension-2026-11"
 COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
@@ -113,6 +116,7 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
         "office_of_ipa_entity": "Articolazione di un ente già in IPA",
     },
     "office_match": {"ipa_sfe": "dataset SFE di IndicePA", "override": "eccezione rivista a mano"},
+    "autonomy": {"office": "articolazione di un ente IPA", "autonomous": "ente autonomo collegato a un ente IPA"},
     "confidence": {"confirmed": "confermato", "measured": "misurato", "candidate": "candidato",
                    "unknown": "ignoto"},
     "at_source": {"at_map": "mappa AT (link PVL)", "beta_probe": "sonda della beta"},
@@ -126,7 +130,7 @@ COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province"
            "other_reasons", "confidence", "transparency_basis", "ipa_basis", "legal_status", "in_liquidation",
            "mef_public_share", "mef_control_type", "control_check", "website", "website_confidence",
            "website_check", "at_section_url", "at_section_source", "at_section_confidence", "ausa_code",
-           "parent_ipa_code", "parent_cf", "parent_name", "office_match"]
+           "parent_ipa_code", "parent_cf", "parent_name", "office_match", "autonomy", "autonomy_basis"]
 # livello dell'abbinamento a un ente IPA: SFE è una fonte ufficiale (misurato); un'eccezione rivista a mano sulla
 # denominazione è un'inferenza (candidato)
 OFFICE_CONFIDENCE = {ipa_offices.MATCH_SFE: "measured", ipa_offices.MATCH_OVERRIDE: "candidate"}
@@ -245,7 +249,8 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
         if cf in WITHHELD_NAMES:
             name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
         reconcile = first(f, "reconcile_class")
-        office = offices.get(cf)
+        link = offices.get(cf)
+        office = link if link and link.autonomy == ipa_offices.AUTONOMY_OFFICE else None
         included, reason, others, conf = classify(category, f, reconcile, office)
         addr = ADDR_RE.search(first(f, "address"))
         site, site_conf = best(f.get("website") or [])
@@ -270,8 +275,10 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
             "website": site, "website_confidence": site_conf, "website_check": check.split(" @")[0],
             "at_section_url": at_url or "", "at_section_source": at_src,
             "at_section_confidence": at_conf if at_url else "", "ausa_code": first(f, "ausa_code"),
-            "parent_ipa_code": office.parent_ipa_code if office else "", "parent_cf": office.parent_cf if office else "",
-            "parent_name": office.parent_name if office else "", "office_match": office.match if office else "",
+            "parent_ipa_code": link.parent_ipa_code if link else "", "parent_cf": link.parent_cf if link else "",
+            "parent_name": link.parent_name if link else "", "office_match": office.match if office else "",
+            "autonomy": link.autonomy if link else "",
+            "autonomy_basis": link.basis if link and link.autonomy == ipa_offices.AUTONOMY_AUTONOMOUS else "",
         })
     meta = {"generated": gen, "entities_in_db": len(ents), "skipped": dict(skipped)}
     return rows, meta
@@ -318,6 +325,9 @@ def summary(rows: list[dict], meta: dict) -> dict:
         "included_by_confidence": {k: conf.get(k, 0) for k in ("confirmed", "measured", "candidate", "unknown")},
         "offices_by_parent": dict(sorted(Counter(r["parent_name"] for r in rows if r["reason"] ==
                                                  "office_of_ipa_entity").items(), key=lambda kv: (-kv[1], kv[0]))),
+        "autonomous_by_reason": dict(sorted(Counter(r["reason"] for r in rows
+                                                    if r["autonomy"] == "autonomous").items())),
+        "autonomous_included": sum(1 for r in rows if r["autonomy"] == "autonomous" and r["included"]),
         "included_in_liquidation": sum(1 for r in rows if r["included"] and r["in_liquidation"]),
         "included_with_website": sum(1 for r in rows if r["included"] and r["website_confidence"] in
                                      ("measured", "confirmed")),
@@ -370,8 +380,16 @@ def readme(m: dict) -> str:
               "- `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match`: per le articolazioni, l'ente IPA di "
               "appartenenza e la fonte dell'abbinamento (`ipa_sfe` = dataset SFE di IndicePA, livello `measured`; "
               "`override` = eccezione rivista a mano, livello `candidate`)",
+              "- `autonomy`: `office` (articolazione: motivo `office_of_ipa_entity`) o `autonomous` (ente autonomo "
+              "collegato all'ente IPA delle colonne `parent_*`: classificato come ogni altro ente); "
+              "`autonomy_basis`: base dell'autonomia (norma o sezione AT propria)",
               "", "Etichette italiane dei codici: chiave `labels` di `extension.json`.", "",
               "## Versioni del metodo", "",
+              "- `indicepa-expand-extension-0.3` (1/12/2026, decisione di Fabio): l'autonomia prevale su SFE/IPA. "
+              "Un ufficio con sito e sezione «Amministrazione trasparente» propri, o autonomo per legge (musei e "
+              "istituti del Ministero della cultura dotati di autonomia speciale, Agenzia Industrie Difesa, Guardia "
+              "costiera, Vigili del fuoco, commissari straordinari con sito proprio…), è un ente a sé: torna alla "
+              "classificazione normale, con l'ente collegato e la base (colonne `autonomy`, `autonomy_basis`).",
               "- `indicepa-expand-extension-0.2` (1/12/2026, decisione di Fabio): nuovo motivo di esclusione "
               "`office_of_ipa_entity` («articolazione di un ente già in IPA»), prima di ogni altro motivo, con "
               "l'ente di appartenenza (colonne `parent_*`, `office_match`). Fonte: dataset IndicePA "

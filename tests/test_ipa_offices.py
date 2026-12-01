@@ -31,11 +31,17 @@ SFE = [
 IPA = [("80234710582", "m_d", "Ministero della Difesa"), ("80236190585", "cc", "Arma dei Carabinieri"),
        ("00000000001", "a", "Ente A"), ("00000000002", "b", "Ente B"), ("00000000003", "c_x", "Comune X"),
        ("00000000004", "c_y", "Comune Y"), ("80202230589", "XZR4RNHR", "Polizia di Stato")]
-OVR = [
-    ["80019570722", "QUESTURA DI BARI", "aggregate", "XZR4RNHR", "80202230589", "Polizia di Stato", "Questura"],
-    ["80007120399", "15 STORMO", "aggregate", "cc", "80236190585", "Arma dei Carabinieri", "SFE prevale"],
-    ["11345641002", "DIFESA SERVIZI SPA", "separate", "", "", "", "società distinta"],
-    ["80000000001", "UFFICIO", "aggregate", "m_d", "99999999999", "Ministero della Difesa", "CF ente sbagliato"],
+OVR = [  # office_cf, office_name, action, autonomy, group, parent_ipa_code, parent_cf, parent_name, reason, basis, source
+    ["80019570722", "QUESTURA DI BARI", "aggregate", "office", "", "XZR4RNHR", "80202230589", "Polizia di Stato",
+     "Questura", "", ""],
+    ["80007120399", "15 STORMO", "aggregate", "office", "", "cc", "80236190585", "Arma dei Carabinieri",
+     "SFE prevale", "", ""],
+    ["11345641002", "DIFESA SERVIZI SPA", "separate", "", "", "", "", "", "società distinta", "", ""],
+    ["80000000001", "UFFICIO", "aggregate", "office", "", "m_d", "99999999999", "Ministero della Difesa",
+     "CF ente sbagliato", "", ""],
+    # l'autonomia prevale su SFE (decisione 1/12): la Legione Allievi resta ente a sé, collegata all'Arma
+    ["80233350588", "LEGIONE ALLIEVI", "separate", "autonomous", "Scuole", "", "", "", "prova",
+     "sito e sezione AT propri", "at_map: https://legione.example/at"],
 ]
 
 
@@ -71,6 +77,10 @@ def test_build_rules(inputs):
     links, rep = io.build(io.read_sfe(sfe)[0], io.read_overrides(ovr), io.read_ipa_entities(ipa))
     assert set(links) == {"80007120399", "80233350588", "80019570722"}
     assert links["80007120399"].parent_ipa_code == "m_d"                    # SFE vince sull'eccezione
+    a = links["80233350588"]
+    assert (a.autonomy, a.parent_ipa_code, a.parent_cf, a.group, a.basis) == \
+        ("autonomous", "cc", "80236190585", "Scuole", "sito e sezione AT propri")
+    assert rep["autonomous_overruling_sfe"] == ["80233350588"] and rep["offices"] == 2
     assert rep["override_shadowed_by_sfe"] == ["80007120399"]
     q = links["80019570722"]
     assert (q.match, q.parent_cf, q.parent_name, q.source) == ("override", "80202230589", "Polizia di Stato",
@@ -81,15 +91,16 @@ def test_build_rules(inputs):
 
 
 def test_overrides_need_reason_and_parent(tmp_path):
-    p = _csv(tmp_path / "o.csv", io.OVERRIDE_COLUMNS, [["1", "X", "aggregate", "m_d", "80234710582", "M", ""]])
-    with pytest.raises(ValueError, match="motivo"):
-        io.read_overrides(p)
-    p = _csv(tmp_path / "o.csv", io.OVERRIDE_COLUMNS, [["1", "X", "aggregate", "", "", "", "perché"]])
-    with pytest.raises(ValueError, match="appartenenza"):
-        io.read_overrides(p)
-    p = _csv(tmp_path / "o.csv", io.OVERRIDE_COLUMNS, [["1", "X", "merge", "", "", "", "perché"]])
-    with pytest.raises(ValueError, match="azione"):
-        io.read_overrides(p)
+    def bad(row, msg):
+        p = _csv(tmp_path / "o.csv", io.OVERRIDE_COLUMNS, [row])
+        with pytest.raises(ValueError, match=msg):
+            io.read_overrides(p)
+    bad(["1", "X", "aggregate", "office", "", "m_d", "80234710582", "M", "", "", ""], "motivo")
+    bad(["1", "X", "aggregate", "office", "", "", "", "", "perché", "", ""], "appartenenza")
+    bad(["1", "X", "merge", "", "", "", "", "", "perché", "", ""], "azione")
+    bad(["1", "X", "separate", "autonomous", "", "", "", "", "perché", "", "at_map: x"], "base o la fonte")
+    bad(["1", "X", "aggregate", "autonomous", "", "", "", "", "perché", "norma", "x"], "action=separate")
+    bad(["1", "X", "separate", "maybe", "", "", "", "", "perché", "", ""], "autonomia sconosciuta")
 
 
 def test_map_roundtrip_and_parents_in(inputs, tmp_path):
@@ -98,8 +109,9 @@ def test_map_roundtrip_and_parents_in(inputs, tmp_path):
     io.write_map(tmp_path / "map.csv", links)
     assert io.load_map(tmp_path / "map.csv") == links
     assert io.load_map(tmp_path / "missing.csv") == {}
-    assert io.parents_in(links, {"80234710582", "80236190585"}) == {"80007120399": "80234710582",
-                                                                     "80233350588": "80236190585"}
+    assert io.parents_in(links, {"80234710582", "80236190585"}) == {"80007120399": "80234710582"}
+    assert [lk.office_cf for lk in io.autonomous_by_parent(links, {"80236190585"})["80236190585"]] == ["80233350588"]
+    assert "80233350588" not in io.offices_only(links)
 
 
 def test_builder_report_and_no_personal_data(inputs):
@@ -127,7 +139,7 @@ def test_builder_report_and_no_personal_data(inputs):
 
 
 def test_identifiers_in_english():
-    for k in [*io.COLUMNS, *io.OVERRIDE_COLUMNS, *io.MATCHES, *io.ACTIONS]:
+    for k in [*io.COLUMNS, *io.OVERRIDE_COLUMNS, *io.MATCHES, *io.ACTIONS, *io.AUTONOMIES]:
         assert re.fullmatch(r"[a-z0-9_]+", k), k
 
 
@@ -136,5 +148,7 @@ def test_shipped_overrides_are_valid():
     assert rows and len({r["office_cf"] for r in rows}) == len(rows)
     for r in rows:
         assert re.fullmatch(r"\d{11}", r["office_cf"]), r
-        if r["action"] == "aggregate":
+        if r["action"] == "aggregate" or r["autonomy"] == "autonomous":
             assert re.fullmatch(r"\d{11}", r["parent_cf"]) and r["parent_ipa_code"], r
+        if r["autonomy"] == "autonomous":
+            assert r["basis"] and r["source"], r

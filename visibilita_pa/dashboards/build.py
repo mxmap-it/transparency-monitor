@@ -479,6 +479,29 @@ def resources_html(x: dict, run: dict) -> str:
              if any(r.get("office_cf") for r in res) else ""))
 
 
+def linked_html(x: dict) -> str:
+    """Enti autonomi collegati (decisione 1/12/2026): solo un collegamento, non sommati all'ente."""
+    rows = x.get("linked_autonomous") or []
+    if not rows:
+        return ""
+
+    def name(o):
+        if o["in_perimeter"]:
+            return f'<a href="{e(o["entity_id"])}.html">{e(o["name"])}</a>'
+        return f'{e(o["name"])} <span class=muted>(fuori dal perimetro IPA)</span>'
+
+    def at(o):
+        return f'<a href="{e(o["at_url"])}" rel="nofollow noopener">sezione</a>' if o["at_url"] else "—"
+    return (f"<h2>Enti autonomi collegati ({num(len(rows))})</h2>"
+            "<p class=muted>Uffici legati all'ente che hanno sito e sezione «Amministrazione trasparente» propri, o "
+            "che per legge dovrebbero averli: sono enti a sé, con CIG e AT propri, <b>non</b> contati qui "
+            "(decisione del 1/12/2026).</p><table><tr><th>ente autonomo collegato</th><th>CF</th><th>corpo o rete</th>"
+            "<th class=num>CIG</th><th>sezione AT</th><th>base dell'autonomia</th></tr>" +
+            "".join(f"<tr><td>{name(o)}</td><td><code>{e(o['entity_id'])}</code></td><td>{e(o['group']) or '—'}</td>"
+                    f"<td class=num>{num(o['cigs'])}</td><td>{at(o)}</td><td class=muted>{e(o['basis'])}</td></tr>"
+                    for o in rows) + "</table>")
+
+
 OFFICE_MATCH_LABEL = {"ipa_sfe": "SFE di IndicePA", "override": "eccezione rivista a mano"}
 
 
@@ -569,6 +592,7 @@ def build_entities(run, dest):
                   'ogni esito linka le sue prove (sha256, tracce) <span class=muted>[nel run vero]</span></p>')
         b += pvl_html(x, run)
         b += offices_html(x)
+        b += linked_html(x)
         if x.get("rup"):
             b += ("<h3>RUP (vista non pubblica: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")

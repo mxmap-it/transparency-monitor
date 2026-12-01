@@ -5,7 +5,8 @@ decisions/office-aggregation-2026-12-01.md).
     .venv/bin/python tools/build_office_map.py [--sfe CSV] [--ipa CSV] [--overrides CSV] [--out CSV]
 
 Scrive:
-  lavoro/ipa/office-map-2026-12-01.csv    office_cf, office_name, parent_ipa_code, parent_cf, parent_name, match, source
+  lavoro/ipa/office-map-2026-12-01.csv    office_cf, office_name, parent_ipa_code, parent_cf, parent_name, match, source,
+                                          autonomy (office | autonomous), group, basis
   lavoro/ipa/office-map-2026-12-01.json   sha256 degli ingressi, resoconto, copertura (CF e CIG) per fonte e per ente
 
 Ingressi di default: dataset SFE di IndicePA scaricato il 1/12/2026 (lavoro/ipa/sfe-2026-12-01/, con SHA256SUMS),
@@ -67,11 +68,11 @@ def coverage(links: dict, perimeter: Path, level0: Path) -> dict:
         by_parent: dict[tuple, Counter] = defaultdict(Counter)
         for cf in cfs:
             lk = links.get(cf)
-            key = lk.match if lk else "unresolved"
+            key = ("autonomous" if lk.autonomy == io.AUTONOMY_AUTONOMOUS else lk.match) if lk else "unresolved"
             by_match[key]["cfs"] += 1
             for k in COUNTED:
                 by_match[key][k] += g(l0[cf], k)
-            if lk:
+            if lk and lk.autonomy == io.AUTONOMY_OFFICE:
                 p = by_parent[(lk.parent_ipa_code, lk.parent_cf, lk.parent_name)]
                 p["cfs"] += 1
                 p[lk.match] += 1
@@ -98,7 +99,9 @@ def run(a) -> dict:
         "inputs": [{"role": k, "path": rel(getattr(a, k)), "sha256": sha256_file(getattr(a, k))}
                    for k in ("sfe", "ipa", "overrides", "perimeter", "level0_entities") if Path(getattr(a, k)).exists()],
         "output": {"path": rel(a.out), "sha256": sha256_file(a.out), "rows": len(links)},
-        "by_match": dict(Counter(lk.match for lk in links.values())),
+        "by_match": dict(Counter(lk.match for lk in links.values() if lk.autonomy == io.AUTONOMY_OFFICE)),
+        "autonomous": dict(Counter(lk.group or lk.parent_ipa_code for lk in links.values()
+                                   if lk.autonomy == io.AUTONOMY_AUTONOMOUS)),
         "ambiguous_in_sfe": sorted(ambiguous),
         "report": {k: (sorted(v) if isinstance(v, list) else v) for k, v in rep.items()},
         "coverage": coverage(links, a.perimeter, a.level0_entities)
@@ -118,7 +121,8 @@ def main(argv=None) -> int:
         ap.add_argument("--" + k.replace("_", "-"), type=Path, default=v, dest=k)
     a = ap.parse_args(argv)
     s = run(a)
-    print(f"scritto {rel(a.out)}: {s['output']['rows']} articolazioni {s['by_match']}")
+    print(f"scritto {rel(a.out)}: {s['output']['rows']} righe; articolazioni {s['by_match']}; "
+          f"enti autonomi {s['autonomous']}")
     for scope, c in s["coverage"].items():
         print(f"\n{scope}: {fmt(c['cfs'])} CF, {fmt(c['cigs'])} CIG")
         for k, v in c["by_match"].items():

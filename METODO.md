@@ -287,6 +287,17 @@ pilota (223 enti della beta) prima di ogni cambio di classificazione.
   copia la base in `<run>.before-remeasure-<label>.sqlite`.
 - Primo uso: `tpn-robots-2026-11-29`, le ~2.900 sezioni su trasparenza-pa.net dopo il cambio del robots.txt del
   29/11/2026 (`User-agent: *` con Disallow solo su /cache/, /q/, /error.html).
+- **Misure aggiunte** (`tools/at/additions.py`, 1/12/2026). Servono quando una sezione manca dalla mappa e il DB
+  principale è occupato da un altro lavoro, cioè quando il lock `remeasure.lock` è tenuto.
+  - La misura si fa con `map.py build` in un run a parte (`lavoro/at-map/<run>.sqlite`), con la stessa logica e lo
+    stesso ritmo.
+  - Le sezioni vive diventano righe di `lavoro/at-map/additions-2026-12.jsonl`, nella forma dei cambiamenti: prima
+    `at_not_measured`, poi lo stato misurato, con `label` e la risorsa completa.
+  - `make_real_data` le aggiunge alla mappa dell'ente e ai cambiamenti.
+  - Gli id di misura con suffisso (`<CF>-esercito`) si attaccano al CF.
+  - Le sezioni non vive (es. `tls_invalid`) non diventano risorse; si annotano nella decisione e la regola dei 3
+    giorni vale come sempre.
+  - Primo uso: `difesa-2026-12-01`, Ministero della Difesa e Forze armate.
 
 ## Controprova residenziale, versione residential-countercheck-0.1 (22/11/2026, campione confermato da Fabio 24/11)
 
@@ -319,7 +330,35 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-## Articolazioni di enti IPA, versione office-aggregation-0.1 (1/12/2026, decisione di Fabio)
+## Articolazioni di enti IPA, versione office-aggregation-0.2 (1/12/2026, decisioni di Fabio; 0.1 sotto)
+
+**0.2 — l'autonomia prevale su SFE e IPA** (seconda decisione di Fabio del 1/12). Un ufficio con autonomia
+propria, cioè con un sito istituzionale proprio e quindi una sezione AT propria, oppure che per legge dovrebbe
+averla anche se manca, è un **ente a sé** qualunque cosa dicano SFE o IPA.
+- **Come si registra.** Riga di `visibilita_pa/registry/office_overrides.csv` con `autonomy = autonomous`
+  (`action = separate`), l'ente IPA collegato (`parent_*`), il corpo o la rete (`group`), la base (`basis`: norma
+  o sezione AT propria) e la fonte (`source`: `legal_basis`, `at_map: <URL>` dalla mappa AT o dalle coppie PVL,
+  `manual_check <data>: <URL>`). Prevale anche su SFE.
+- **Criterio prudente.** Si marca autonomo solo con una base: personalità giuridica o autonomia speciale per legge,
+  oppure un corpo con sito e AT propri su un dominio suo. Una sezione AT sul dominio dell'ente (sottodominio o
+  pagina, es. `esercito.difesa.it`, `prefettura.interno.gov.it`, `trasparenza.cultura.gov.it`) è la sezione
+  dell'ente, non prova di autonomia. Gli uffici con sezione AT su un dominio proprio ma senza autonomia giuridica
+  documentata (archivi di Stato, soprintendenze, uffici scolastici, tribunali…) restano articolazioni e sono nella
+  lista dei casi incerti della decisione.
+- **Al 1/12:** 182 CF autonomi:
+  - 99 uffici della Guardia costiera (`guardiacostiera.gov.it`);
+  - 30 del Corpo nazionale dei vigili del fuoco (`vigilfuoco.it`, `trasparenza.vigilfuoco.it`);
+  - 47 musei, parchi e istituti centrali del Ministero della cultura dotati di autonomia speciale (elenco da
+    verificare sul testo vigente del DPCM 57/2024);
+  - l'Agenzia Industrie Difesa (d.lgs. 300/1999 art. 22);
+  - 4 commissari straordinari della Presidenza del Consiglio con sito proprio;
+  - PromoFirenze (azienda speciale della CCIAA di Firenze, con AT propria).
+- **Effetto.** L'ente autonomo tiene CIG e AT propri e non si somma. Nella scheda dell'ente compare come «ente
+  autonomo collegato», con un link se ha una pagina, senza essere contato. Fuori da IPA, in indicepa-expand torna
+  alla classificazione normale (metodo indicepa-expand-extension-0.3).
+
+**0.1** (prima versione, ancora valida per le articolazioni):
+
 
 Molte stazioni appaltanti ANAC/AUSA hanno un codice fiscale proprio ma sono **uffici di un ente già in IndicePA**:
 reparti di Esercito, Marina e Aeronautica (Ministero della Difesa), comandi dei Carabinieri, Questure e reparti
@@ -349,14 +388,23 @@ soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggreg
     dell'Interno); su un altro dominio (`office_scope = elsewhere`) restano nella scheda ma non decidono;
   - i totali «fuori perimetro» scendono di conseguenza.
 - **Copertura al 1/12/2026** (stazioni appaltanti fuori dal perimetro IPA con CIG nel livello 0 PVL: 3.188 CF,
-  368.378 CIG): SFE 1.747 CF e 240.418 CIG, eccezioni 75 CF e 1.186 CIG, non risolti 1.366 CF e 126.774 CIG.
-  Con i CF assenti dal file del perimetro: 2.067 articolazioni di 68 enti, 254.353 CIG.
+  368.378 CIG). Con la 0.2:
+
+  | fonte | CF | CIG |
+  |---|---:|---:|
+  | SFE | 1.621 | 199.471 |
+  | eccezioni | 68 | 1.061 |
+  | enti autonomi | 133 | 41.072 |
+  | non risolti | 1.366 | 126.774 |
+
+  Con la 0.1 erano SFE 1.747 / 240.418 ed eccezioni 75 / 1.186. Contando anche i CF assenti dal file del
+  perimetro, nel Monitor entrano 1.899 articolazioni di 67 enti, per 211.845 CIG.
 - **Limiti.** Un ufficio che non riceve fatture elettroniche con il suo CF e non è tra le eccezioni resta ente a
   sé. SFE dice a quale ente un ufficio fattura, non la sua natura giuridica: alcuni casi da rivedere (commissari
   delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
   nella decisione.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.2 (1/12/2026, proposta)
+## Estensione di IndicePA, versione indicepa-expand-extension-0.3 (1/12/2026, proposta)
 
 Risponde alla richiesta di Fabio (1/12): quali enti fuori IndicePA dovrebbero starci, e perché; oppure perché no.
 Codice: `tools/indicepa_expand/export_extension.py` (run `indicepa-expand-extension-2026-11`), pagina pubblica
@@ -370,10 +418,12 @@ validazione giuridica (R2.5).
 - **Categoria.** Quella del registro ANAC (anagrafe tributaria); se vuota, la natura AUSA.
 - **Regole, in ordine** (il primo motivo che vale decide; tra i motivi di inclusione vince la prova più solida e
   gli altri restano in `other_reasons`):
-  0. (dalla 0.2) articolazione di un ente già in IPA (mappa `office-aggregation-0.1`, sezione sopra) → non
+  0. (dalla 0.2) articolazione di un ente già in IPA (mappa `office-aggregation-0.2`, sezione sopra) → non
      incluso `office_of_ipa_entity`, con l'ente in `parent_ipa_code`, `parent_cf`, `parent_name` e la fonte in
      `office_match`; livello `measured` da SFE, `candidate` da un'eccezione rivista a mano. Prevale su ogni altro
-     motivo, anche su «cessato»;
+     motivo, anche su «cessato». Dalla 0.3 un ente autonomo collegato (`autonomy = autonomous`) non è
+     un'articolazione: segue le regole 1-7 come ogni altro ente; le colonne `autonomy` e `autonomy_basis` dicono
+     l'ente collegato e la base dell'autonomia;
   1. già in IPA alla riconciliazione → non incluso `already_in_ipa`;
   2. AUSA «CESSATO» o stato MEF cessato → non incluso `ceased`;
   3. `obligation_class=controllo_pubblico` (MEF 2023, non quotata) → incluso `public_control_mef`, livello della
@@ -407,6 +457,8 @@ validazione giuridica (R2.5).
 | 1.3.0 | 2026-11-05 | esiti di rete (irraggiungibile, tls invalido, blocco silenzioso per IP): KO solo dopo ripetizione in ≥ 3 giorni UTC diversi, prima «ko_provisional»; nuovo comando `recheck` e campo `ko_days` (decisione di Fabio); classificazione invariata, attesi.json rigenerato per la sola versione, nessun esito di fixture cambiato |
 | residential-countercheck-0.1 | 2026-11-22 | controprova dall'IP di casa dei KO del server (cross-pvl, PVL L1); 24/11: tunnel verificato con 3 prove e attesa, nuova fonte `pvl-level1-access`, campione 2 URL per host confermato da Fabio; 30/11: errori del proxy = guasto del tunnel, verdetto `invalid_url`, finestra notturna |
 | indicepa-expand-extension-0.1 | 2026-12-01 | estensione di IndicePA: per ogni ente fuori IPA motivo di inclusione (controllo pubblico MEF, categoria di PA, ente pubblico economico) o di esclusione (quotata, minoranza, nessuna prova di controllo, natura non determinabile, cessato, già in IPA), livello, basi normative; persone fisiche escluse; export riproducibile e pagina pubblica (proposta, richiesta di Fabio) |
+| office-aggregation-0.2 | 2026-12-01 | l'autonomia prevale su SFE/IPA: uffici con sito e AT propri o autonomi per legge (Guardia costiera, Vigili del fuoco, musei e istituti MiC con autonomia speciale, AID, commissari straordinari, PromoFirenze: 182 CF) restano enti a sé, collegati all'ente («ente autonomo collegato»), con base e fonte; misure AT aggiunte da run separati (`additions-2026-12.jsonl`, Ministero della Difesa) (decisione di Fabio) |
+| indicepa-expand-extension-0.3 | 2026-12-01 | gli enti autonomi collegati tornano alla classificazione normale; colonne `autonomy`, `autonomy_basis` (decisione di Fabio) |
 | office-aggregation-0.1 | 2026-12-01 | articolazioni con CF proprio di enti già in IPA (dataset SFE di IndicePA, eccezioni riviste a mano): aggregate all'ente di appartenenza nel Monitor (CIG, PVL, sezioni AT come risorse dell'ente; contano solo sul dominio dell'ente) ed escluse come enti a sé (decisione di Fabio) |
 | indicepa-expand-extension-0.2 | 2026-12-01 | nuovo motivo di esclusione `office_of_ipa_entity` («articolazione di un ente già in IPA», con l'ente), prima di ogni altro; colonne `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match` (decisione di Fabio) |
 | at-map-0.2 (regole 1/12) | 2026-12-01 | perimetro del verdetto AT: errori e URL di ricerca fuori dalla mappa, albo pretorio registrato ma escluso dal verdetto (decisione di Fabio); comando `remeasure` con storia delle misure e registro dei cambi (rimisura trasparenza-pa.net dopo il robots.txt del 29/11) |
@@ -617,8 +669,9 @@ misura tutto.
 - **Confidenza e stato giuridico.** Il livello di confidenza descrive il dato misurato: C1-bis e C1 sono letture
   misurate dello snapshot del mirror ANAC, ma i loro stati giuridici restano proposti fino alla validazione R2.5.
 - **Perimetro.** Il Monitor conta le stazioni appaltanti del perimetro IPA; la pagina pubblica delle esenzioni conta
-  tutto il mirror ANAC. La differenza (40.658 CIG C1-bis + C1 a novembre; 98.482 prima dell'aggregazione delle
-  articolazioni del 1/12) è di stazioni appaltanti fuori da IPA. Le articolazioni di enti IPA (sezione
+  tutto il mirror ANAC. La differenza (47.570 CIG C1-bis + C1 a novembre; 98.482 prima dell'aggregazione delle
+  articolazioni del 1/12, 40.658 con la 0.1 che aggregava anche gli enti autonomi) è di stazioni appaltanti fuori
+  da IPA. Le articolazioni di enti IPA (sezione
   «Articolazioni di enti IPA») sono contate nel loro ente.
 
 ## Registro delle revisioni (pvl)

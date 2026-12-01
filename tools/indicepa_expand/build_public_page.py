@@ -1,4 +1,4 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.2).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.3).
 
 Legge il run riproducibile scritto da export_extension.py (se manca lo genera) e scrive:
   build/public/indicepa-expand/index.html          pagina statica (obiettivo, metodo, norme, dashboard, download)
@@ -70,7 +70,7 @@ def category_label(raw: str) -> str:
 
 PAGE_COLS = ["cf", "name", "category", "region", "municipality", "province", "included", "reason",
              "other_reasons", "confidence", "in_liquidation", "website", "website_confidence", "at_section_url",
-             "at_section_source", "parent_name"]
+             "at_section_source", "parent_name", "autonomy"]
 
 
 def page_rows(body: dict) -> list[list]:
@@ -79,7 +79,7 @@ def page_rows(body: dict) -> list[list]:
         out.append([r["cf"], r["name"], category_label(r["category_source"]), r["region"], r["municipality"],
                     r["province"], 1 if r["included"] else 0, r["reason"], r["other_reasons"], r["confidence"],
                     1 if r["in_liquidation"] else 0, r["website"], r["website_confidence"], r["at_section_url"],
-                    r["at_section_source"], r.get("parent_name", "")])
+                    r["at_section_source"], r.get("parent_name", ""), r.get("autonomy", "")])
     return out
 
 
@@ -269,7 +269,7 @@ function render(){
     const at=g(r,'at_section_url')?link(g(r,'at_section_url'))+`<br><small class="muted">${esc(L.at_source[g(r,'at_section_source')]||'')}</small>`:'<span class="muted">non trovata</span>';
     return `<tr><td data-l="Ente"><b>${esc(g(r,'name'))||'<span class="muted">denominazione non disponibile</span>'}</b><br><span class="cf">CF ${esc(g(r,'cf'))}</span></td>`+
     `<td data-l="Categoria">${esc(g(r,'category'))}</td><td data-l="Territorio">${esc(terr)||'<span class="muted">—</span>'}</td>`+
-    `<td data-l="${g(r,'included')?'Perché in IPA':'Perché no'}" class="why">${g(r,'included')?'':'<b>Non incluso</b> · '}${esc(L.reason[g(r,'reason')]||g(r,'reason'))}${g(r,'parent_name')?` <b>${esc(g(r,'parent_name'))}</b>`:''}<small>${esc(L.basis[g(r,'reason')]||'')}</small>${others?`<small>anche: ${esc(others)}</small>`:''}${liq}</td>`+
+    `<td data-l="${g(r,'included')?'Perché in IPA':'Perché no'}" class="why">${g(r,'included')?'':'<b>Non incluso</b> · '}${esc(L.reason[g(r,'reason')]||g(r,'reason'))}${g(r,'parent_name')&&g(r,'autonomy')!=='autonomous'?` <b>${esc(g(r,'parent_name'))}</b>`:''}${g(r,'autonomy')==='autonomous'?`<small>ente autonomo collegato a ${esc(g(r,'parent_name'))}</small>`:''}<small>${esc(L.basis[g(r,'reason')]||'')}</small>${others?`<small>anche: ${esc(others)}</small>`:''}${liq}</td>`+
     `<td data-l="Livello">${badge(g(r,'confidence'))}</td>`+
     `<td data-l="Sito">${link(g(r,'website'))}${g(r,'website')?'<br>'+badge(g(r,'website_confidence')):''}</td>`+
     `<td data-l="Sezione AT">${at}</td></tr>`}).join('')||'<tr><td colspan="7">Nessun ente con questi filtri.</td></tr>';
@@ -410,7 +410,12 @@ ente già in IPA» e il nome dell'ente: gli obblighi di trasparenza e l'iscrizio
 Per i codici fiscali che SFE non conosce vale un piccolo elenco di eccezioni riviste a mano, ciascuna con il suo
 motivo (<code>visibilita_pa/registry/office_overrides.csv</code>). Questo motivo prevale su tutti gli altri: lo
 stesso criterio vale nel Transparency Monitor, dove i CIG di questi uffici sono contati nell'ente di
-appartenenza.</li>
+appartenenza.
+Dal metodo 0.3 l'<b>autonomia prevale</b> su SFE e IPA: un ufficio con sito istituzionale e sezione
+«Amministrazione trasparente» propri, o che per legge dovrebbe averli (musei e istituti del Ministero della cultura
+dotati di autonomia speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissari straordinari
+con sito proprio…), è un <b>ente a sé</b> e viene classificato come ogni altro, con l'indicazione dell'ente
+collegato. La base di ciascuno è nel file delle eccezioni.</li>
 <li>Abbinamento con AUSA sul codice fiscale: chi ha la registrazione «cessata» esce dall'elenco.</li>
 <li>Classe di obbligo dal censimento MEF: <i>quotata</i> se emette azioni quotate; <i>controllo pubblico</i> se
 almeno una PA dichiara un tipo di controllo o le quote dirette pubbliche superano il 50%; altrimenti
