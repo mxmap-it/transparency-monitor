@@ -74,28 +74,77 @@ speciale, Agenzia Industrie Difesa, Guardia costiera, Vigili del fuoco, commissa
 
 Il metodo completo è in `METODO.md` del repository del codice, sezione «Estensione di IndicePA».
 
+## Fonti
+
+Ogni fonte ha URL, data di download o di lettura, copia locale e sha256 della copia. Le copie stanno in `lavoro/`,
+fuori da git. La provenienza di ogni colonna è nel README del run, tabella «Provenienza delle colonne», e in
+`manifest.json`, chiave `column_provenance`.
+
+| fonte | URL | scaricata o letta | copia locale | sha256 | uso |
+|---|---|---|---|---|---|
+| ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023) | https://dati.anticorruzione.it/rest/legge190/ricerca | 2026-11-03 | `lavoro/beta/enti.csv.gz` | `3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe` | universo (CF delle stazioni appaltanti), denominazione, categoria, regione, host del file L.190 |
+| IndicePA, dataset «enti» | https://indicepa.gov.it/ipa-dati/dataset/enti | 2026-11-11 | `lavoro/ipa/enti-2026-11-11.csv` | `41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19` | riconciliazione (assenti da IPA, già in IPA), enti di appartenenza delle articolazioni |
+| IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE) | https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche | 2026-12-01 | `lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv` | `f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03` | articolazioni di enti IPA (mappa degli uffici) |
+| IndicePA, dataset «Unità organizzative» (solo codici e padre, senza responsabili) | https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative | 2026-12-01 | `lavoro/ipa/ou-2026-12-01/ou-ministries.json` | `700fac4b4d5340cfcd5bd575b56e21e3767353207e85b70743b78d3a06766273` | assegnazione dei reparti alle Forze armate (eccezioni riviste a mano) |
+| ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti» | https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti | 2026-11-03 | `lavoro/ausa/stazioni-appaltanti_csv.csv` | `e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2` | codice AUSA, natura giuridica, stato (attivo/cessato), indirizzo (comune, provincia) |
+| MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023 | https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download) | 2026-11-11 | `lavoro/mef/dati_partecipazioni_anno_2023.csv` | `c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b` | classe di obbligo (controllo pubblico, minoranza, quotata), quota pubblica, tipo di controllo, stato giuridico |
+| Crawl dei siti dal server e controprova da casa (indicepa-expand, ≥5 s per host) | — | 2026-11-11/2026-11-26 | `—` | `—` | conferma del sito, seconda validazione del controllo pubblico (registrati in expand.sqlite) |
+| indicepa-expand, database dei fatti (copia congelata del 1/12/2026) | — | 2026-12-01 | `lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite` | `79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213` | ingresso diretto dell'export: tutti i fatti sopra, con fonte e livello per fatto |
+| Mappa AT dai link PVL, run cross-pvl-2026-11 (copia congelata del 1/12/2026) | — | 2026-12-01 | `lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite` | `92b79be22118eeb3fdc1f8f40357568bb6e8102edcb3b8a93752e0895b5fb04e` | sezione «Amministrazione trasparente» trovata dai link PVL |
+| DPCM 15 marzo 2024, n. 57, art. 24 (istituti MiC dotati di autonomia speciale) | https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57 | 2026-12-01 (letto) | `—` | `—` | enti autonomi del Ministero della cultura (base nelle eccezioni) |
+| Eccezioni riviste a mano (articolazioni, enti autonomi, reparti) | https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv | — | `visibilita_pa/registry/office_overrides.csv` | `b8f4e8d60494000b569c5aca1a2ae9e66da8fe18c0b2c282a9f00e7a3e7e98dc` | articolazioni non in SFE, enti autonomi (con base e fonte per riga), reparti di corpi e forze |
+| Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, office_overrides) | — | 2026-12-01 | `lavoro/ipa/office-map-2026-12-01.csv` | `6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4` | motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy |
+| MIM, anagrafe delle scuole statali a.s. 2025/26 | https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv | 2026-12-01 | `lavoro/mim/SCUANAGRAFESTAT20252620250901.csv` | `15cc3040ecdb004794a1e35e161784c924355d67294c750bd614e9176b92a42d` | non usato da questo export (sostituti dei siti .gov.it scaduti nel Monitor) |
+| Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py) | — | 2026-12-01 | `lavoro/ipa/legacy-govit-2026-12-01.csv` | `50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36` | non usato da questo export (Monitor) |
+
 ## Come riprodurre
 
-Il codice è in questo stesso repository (`mxmap-it/transparency-monitor`), un livello sopra `data/`.
+Il codice è in questo stesso repository (`mxmap-it/transparency-monitor`), un livello sopra `data/`. Servono un
+checkout pulito al commit del manifest (`code.commit` = `1b7aaa4`) e la cartella `DATA` con le copie
+locali delle fonti (sha256 nella tabella sopra). I due database di ingresso sono copie congelate del 1/12/2026 in
+`lavoro/release/2026-11/inputs/`.
 
-1. Fare il checkout del commit indicato in `manifest.json` (`code.commit`).
-2. Mettere i tre file di ingresso ai percorsi elencati in `manifest.json` (`generation.inputs`) e controllarne
-   lo sha256:
-   - `lavoro/indicepa-expand/expand.sqlite` (anagrafe ricostruita degli enti fuori IPA);
-   - `lavoro/at-map/cross-pvl-2026-11.sqlite` (mappa delle sezioni AT dai link PVL);
-   - `lavoro/ipa/office-map-2026-12-01.csv` (articolazioni di enti IPA), che si rigenera con
-     `.venv/bin/python tools/build_office_map.py` dal dataset SFE di IndicePA del 1/12/2026 (sha256 in
-     `office-map-2026-12-01.json`) e dal dump IPA «enti» dell'11/11/2026.
-3. Eseguire, dalla radice del repository del codice:
+```
+git clone https://github.com/mxmap-it/transparency-monitor && cd transparency-monitor
+git checkout 1b7aaa4
+DATA=/percorso/della/cartella/con/lavoro   # copie locali delle fonti
+OUT=/percorso/di/uscita
+.venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv \
+    --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv \
+    --level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out $OUT/office-map-2026-12-01.csv
+.venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA \
+    --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite \
+    --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite \
+    --office-map $OUT/office-map-2026-12-01.csv --out $OUT/run
+sha256sum $OUT/office-map-2026-12-01.csv $OUT/run/*
+```
 
-   ```
-   .venv/bin/python tools/indicepa_expand/export_extension.py
-   ```
+sha256 attesi:
 
-   oppure, per scrivere altrove: `--out <cartella>` (e `--db`, `--at-db`, `--office-map` per altri percorsi
-   degli ingressi).
-4. Confrontare gli sha256 dei file prodotti con quelli di `manifest.json`: con gli stessi ingressi coincidono,
-   perché i file non contengono la data di esecuzione (`generated` è l'ultima osservazione del database).
+| file | sha256 |
+|---|---|
+| `office-map-2026-12-01.csv` | `6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4` |
+| `extension.csv` | `f8fc5db91d839efbdb37102f635767196f044b01b6bfa05528663da360d2c07d` |
+| `not-included.csv` | `ac616ddcfe1225229c31bc8805ee7bbdff11f2cfa0d06af4f2e1cbb3931c1307` |
+| `extension.json` | `6ca29220dd1a1ce0f0efba52453ef06e1f4294758ab25d73428f1c96fa251944` |
+| `README.md` | `c19c21f35718759a4d6dea638ff2b7d4ab6bb54f4a2c13c9121d2eb1b3a3c16b` |
+| `manifest.json` | `88651822589018de4dbcf9fa9aaa8eb30c096a3d80219850b1930e11b142af6d` |
+
+I file non contengono la data di esecuzione né percorsi locali: con gli stessi ingressi coincidono byte per byte.
+
+**Prova del 1/12/2026.**
+- Clone pulito del repository nella cartella di lavoro temporanea della sessione, al commit `1b7aaa4`,
+  con `DATA` = la cartella del server.
+- Comandi qui sopra eseguiti così come sono.
+- Esito: `office-map-2026-12-01.csv`, `extension.csv`, `not-included.csv`, `extension.json`, `manifest.json` e
+  `README.md` sono **identici byte per byte** a quelli pubblicati (confronto con `cmp`).
+
+**Limiti.**
+- `expand.sqlite` è il database dei fatti costruito dalle fonti e dai crawl del 3-26/11 (`tools/indicepa_expand/`:
+  `build_db.py`, `ausa_match.py`, `mef_obligations.py`, `confirm_sites.py`, `validate_control.py`). I crawl
+  dipendono dallo stato dei siti in quei giorni e non si rifanno byte per byte: per questo il database entra come
+  copia congelata, con il suo sha256.
+- La mappa AT dal vivo cambia con le rimisure: anche lei entra come copia congelata.
 
 ## Licenza
 

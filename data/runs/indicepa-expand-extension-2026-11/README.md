@@ -3,7 +3,7 @@
 Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in IndicePA, e che secondo il criterio del metodo `indicepa-expand-extension-0.4` dovrebbero esserci, con il motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo. Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA (reparti, comandi, questure, uffici giudiziari… con codice fiscale proprio) non sono enti a sé: sono tra le non incluse con il motivo `office_of_ipa_entity` e l'ente di appartenenza.
 
 - **run_id**: `indicepa-expand-extension-2026-11`
-- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `44fb8f5`)
+- **Metodo**: `indicepa-expand-extension-0.4` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; commit `1b7aaa4`)
 - **Dati aggiornati al**: 2026-11-26T13:49:38Z
 - **Licenza**: CC BY 4.0 — citare «Transparency Monitor»
 - **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); non è un accertamento.
@@ -47,6 +47,62 @@ Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012)
 
 Etichette italiane dei codici: chiave `labels` di `extension.json`.
 
+## Fonti
+
+| fonte | URL | scaricata o letta | copia locale | sha256 | uso |
+|---|---|---|---|---|---|
+| ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023) | https://dati.anticorruzione.it/rest/legge190/ricerca | 2026-11-03 | `lavoro/beta/enti.csv.gz` | `3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe` | universo (CF delle stazioni appaltanti), denominazione, categoria, regione, host del file L.190 |
+| IndicePA, dataset «enti» | https://indicepa.gov.it/ipa-dati/dataset/enti | 2026-11-11 | `lavoro/ipa/enti-2026-11-11.csv` | `41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19` | riconciliazione (assenti da IPA, già in IPA), enti di appartenenza delle articolazioni |
+| IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE) | https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche | 2026-12-01 | `lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv` | `f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03` | articolazioni di enti IPA (mappa degli uffici) |
+| IndicePA, dataset «Unità organizzative» (solo codici e padre, senza responsabili) | https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative | 2026-12-01 | `lavoro/ipa/ou-2026-12-01/ou-ministries.json` | `700fac4b4d5340cfcd5bd575b56e21e3767353207e85b70743b78d3a06766273` | assegnazione dei reparti alle Forze armate (eccezioni riviste a mano) |
+| ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti» | https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti | 2026-11-03 | `lavoro/ausa/stazioni-appaltanti_csv.csv` | `e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2` | codice AUSA, natura giuridica, stato (attivo/cessato), indirizzo (comune, provincia) |
+| MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023 | https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download) | 2026-11-11 | `lavoro/mef/dati_partecipazioni_anno_2023.csv` | `c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b` | classe di obbligo (controllo pubblico, minoranza, quotata), quota pubblica, tipo di controllo, stato giuridico |
+| Crawl dei siti dal server e controprova da casa (indicepa-expand, ≥5 s per host) | — | 2026-11-11/2026-11-26 | — | `—` | conferma del sito, seconda validazione del controllo pubblico (registrati in expand.sqlite) |
+| indicepa-expand, database dei fatti (copia congelata del 1/12/2026) | — | 2026-12-01 | `lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite` | `79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213` | ingresso diretto dell'export: tutti i fatti sopra, con fonte e livello per fatto |
+| Mappa AT dai link PVL, run cross-pvl-2026-11 (copia congelata del 1/12/2026) | — | 2026-12-01 | `lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite` | `92b79be22118eeb3fdc1f8f40357568bb6e8102edcb3b8a93752e0895b5fb04e` | sezione «Amministrazione trasparente» trovata dai link PVL |
+| DPCM 15 marzo 2024, n. 57, art. 24 (istituti MiC dotati di autonomia speciale) | https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57 | 2026-12-01 (letto) | — | `—` | enti autonomi del Ministero della cultura (base nelle eccezioni) |
+| Eccezioni riviste a mano (articolazioni, enti autonomi, reparti) | https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv | — | `visibilita_pa/registry/office_overrides.csv` | `b8f4e8d60494000b569c5aca1a2ae9e66da8fe18c0b2c282a9f00e7a3e7e98dc` | articolazioni non in SFE, enti autonomi (con base e fonte per riga), reparti di corpi e forze |
+| Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, office_overrides) | — | 2026-12-01 | `lavoro/ipa/office-map-2026-12-01.csv` | `6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4` | motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy |
+| MIM, anagrafe delle scuole statali a.s. 2025/26 | https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv | 2026-12-01 | `lavoro/mim/SCUANAGRAFESTAT20252620250901.csv` | `15cc3040ecdb004794a1e35e161784c924355d67294c750bd614e9176b92a42d` | non usato da questo export (sostituti dei siti .gov.it scaduti nel Monitor) |
+| Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py) | — | 2026-12-01 | `lavoro/ipa/legacy-govit-2026-12-01.csv` | `50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36` | non usato da questo export (Monitor) |
+
+La riga «Eccezioni riviste a mano» è nel repository del codice al commit indicato sopra.
+
+## Provenienza delle colonne
+
+| colonna | fonti | come si ricava |
+|---|---|---|
+| `cf` | `anac_l190` | codice fiscale della stazione appaltante |
+| `name` | `anac_l190`, `ausa` | denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona |
+| `category_source` | `anac_l190`, `ausa` | categoria giuridica del registro ANAC; se vuota, natura AUSA |
+| `region` | `anac_l190` | regione del registro ANAC |
+| `municipality` | `ausa` | comune dall'indirizzo AUSA |
+| `province` | `ausa` | provincia dall'indirizzo AUSA |
+| `included` | `expand_db`, `office_map` | esito del criterio (METODO, «Estensione di IndicePA») |
+| `reason` | `ipa_enti`, `ausa`, `mef_2023`, `anac_l190`, `office_map` | primo motivo del criterio che vale |
+| `other_reasons` | `mef_2023`, `anac_l190` | altri motivi di inclusione |
+| `confidence` | `mef_2023`, `site_crawl`, `office_map` | livello della prova del motivo principale |
+| `transparency_basis` | — | riferimento normativo del motivo (tabella nel codice, fonte OBLIGATION-CLASS) |
+| `ipa_basis` | — | base dell'iscrizione in IPA per il motivo («da verificare» se non documentata) |
+| `legal_status` | `mef_2023`, `ausa` | stato MEF, altrimenti stato AUSA |
+| `in_liquidation` | `mef_2023` | stato MEF in liquidazione o procedura concorsuale |
+| `mef_public_share` | `mef_2023` | quota pubblica diretta |
+| `mef_control_type` | `mef_2023` | tipo di controllo dichiarato dalle PA socie |
+| `control_check` | `site_crawl` | seconda validazione del controllo pubblico sul sito |
+| `website` | `anac_l190`, `site_crawl` | sito al livello più alto disponibile |
+| `website_confidence` | `site_crawl` | livello del sito |
+| `website_check` | `site_crawl` | esito del crawl di conferma |
+| `at_section_url` | `at_map`, `anac_l190` | sezione AT dalla mappa dei link PVL, altrimenti candidata della beta |
+| `at_section_source` | `at_map` | at_map o beta_probe |
+| `at_section_confidence` | `at_map` | measured per la mappa, livello del fatto per la beta |
+| `ausa_code` | `ausa` | codice AUSA |
+| `parent_ipa_code` | `office_map`, `ipa_sfe`, `office_overrides` | ente IPA di appartenenza o collegato |
+| `parent_cf` | `office_map`, `ipa_sfe`, `office_overrides` | CF dell'ente di appartenenza o collegato |
+| `parent_name` | `office_map`, `ipa_enti`, `office_overrides` | denominazione dell'ente di appartenenza |
+| `office_match` | `office_map` | ipa_sfe o override |
+| `autonomy` | `office_map`, `office_overrides` | office o autonomous |
+| `autonomy_basis` | `office_overrides`, `dpcm_57_2024` | base dell'autonomia (norma o sezione AT propria) |
+
 ## Versioni del metodo
 
 - `indicepa-expand-extension-0.4` (1/12/2026 sera, decisione di Fabio): un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) ed Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa; le loro unità escono con il motivo `office_of_autonomous_entity`; altri uffici con sito e sezione AT propri diventano enti autonomi.
@@ -56,10 +112,13 @@ Etichette italiane dei codici: chiave `labels` di `extension.json`.
 
 ## Come rigenerare
 
-Nel repo del codice (`mxmap-it/transparency-monitor`), al commit indicato sopra, con i due database di ingresso elencati in `manifest.json` (`generation.inputs`, con sha256):
+Da un checkout pulito del repo del codice (`mxmap-it/transparency-monitor`) al commit indicato sopra, con le copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):
 
 ```
-.venv/bin/python tools/indicepa_expand/export_extension.py
+git checkout 1b7aaa4
+.venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv --level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv
+.venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite --office-map OUT/office-map-2026-12-01.csv --out OUT/run
+sha256sum OUT/run/*
 ```
 
-Con gli stessi ingressi gli sha256 dei file sono identici (nessuna data di esecuzione nei dati).
+Gli sha256 attesi sono quelli della tabella «File» e di `manifest.json`: i file non contengono la data di esecuzione né percorsi locali, quindi coincidono byte per byte. La prova è registrata in `data/indicepa-expand.md` («Come riprodurre»).
