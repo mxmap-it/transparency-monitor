@@ -10,6 +10,33 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controprova residenziale 0.2 e sorveglianza (W1-1, 2/12 notte):** METODO «Controprova residenziale» (revisione 0.2)
+e «Ritmo e tunnel» (ops-pace-0.3).
+- **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i 330 host
+  rimessi in coda per primi. La 0.2 parte al primo riavvio (tunnel perso o stallo), altrimenti la notte 2-3/12.
+  - Nessun job nuovo, nessuna riga di cron nuova: in `scripts/jobs_watchdog.sh` c'è solo la riga `health` prima del job.
+- **Novità della 0.2.** Slot del tunnel, parametri `--run`/`--level1-run`/`--cross-run`, fonte `pvl-level1-tls-waf`
+  (FortiWEB e simili, 15 URL), fonti esterne in `lavoro/residential/sources/*.csv` (per W1-3), sha256 del corpo,
+  `origin_snapshots`, screenshot di chiusura (uno per host e verdetto) e allarme di stallo in
+  `lavoro/residential/health.json`.
+- **Controllo del mattino** (07:05, agente principale), come mxmap.it da `~/visibilita-pa`:
+  - `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select substr(ts,1,13),count(*) from results where ts>='2026-12-01T23' group by 1"`;
+  - host contesi rifatti: `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select count(distinct q.host), count(distinct case when r.ts>='2026-12-01T23' then q.host end) from results_requeued q left join results r on r.source=q.source and r.item_id=q.item_id"` (atteso: 330 e 330);
+  - `.venv/bin/python tools/residential/countercheck.py status` (riga «rimessi in coda … ancora da rifare: 0 host»);
+  - `cat lavoro/residential/health.json` (nessun allarme `stalled`);
+  - `awk '$1>="2026-12-01T23"' log/residential-countercheck.log | grep -c "attendo fino a 20 min"` (atteso: pochi, non ripetuti sugli stessi URL);
+  - vecchio tunnel: `grep 'sshd\[' /var/log/auth.log | grep 'Accepted publickey for mxmap.it' | awk '$1>="2026-12-01T17:53"' | wc -l` (atteso 0: l'ultimo accesso di `tunnel.ps1` è del 1/12 17:52; serve il gruppo adm).
+- **Ripresa a mano.** La controprova riparte da sola alla mezz'ora (watchdog, solo 00-07). A mano, come mxmap.it e solo in
+  finestra: `flock -n lavoro/residential/countercheck.lock nice -n 10 .venv/bin/python tools/residential/countercheck.py run --until 07:00 >> log/residential-countercheck.log 2>&1`.
+  Stop: `pkill -TERM -f "python.*countercheck.py run"` (alle 07:00 lo fa `residential_night_stop.sh`).
+- **Aperto.**
+  - (W1-1, notti) `countercheck-2026-11.finished`: restano circa 7.900 host su 11.271 (3-5 notti utili).
+  - (W1-1, dopo il `.finished`) screenshot dei casi già chiusi: `countercheck.py screenshots --until 07:00`, 3.275 host × verdetto; la riga nel watchdog va in D8.
+  - (lavoro indicepa-expand in corso) `confirm_sites.py` e `validate_control.py` agli slot e al Pacer; requeue dei 1.061 rc97 di `expand.sqlite` (dopo una copia) con una riprova sola, dopo il `.finished` della controprova e di cross-pvl-residential.
+  - (D8/D14) AT-04 da casa, 2 notti sulle 1.106 sezioni `datacenter_blocked`: lavoro via casa di massa, serve l'ok.
+  - (W2-1, b) `home_check` deve leggere la fonte `pvl-level1-tls-waf`; W1-3 mette la lista HTTP in `lavoro/residential/sources/pvl-level1-http.csv`.
+  - (a) L5 conta la controprova anche con `pgrep` su «countercheck.py run» (3) oltre agli slot: doppio conteggio dal lato sicuro.
+
 **Accesso civico, foia-pipeline-0.2 (W1-9 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico:
 pipeline», commit f1a9a01.
 - **Correzioni.**
@@ -75,7 +102,7 @@ d'estrazione foia-0.2.1». Senza rete; nessun job lanciato.
 - 711 righe su 330 host (fra cui i 9 host della Difesa) spostate in `results_requeued` con
   `countercheck.py requeue-contested`; copia in `lavoro/residential/countercheck-2026-11.pre-requeue-20261201T225055Z.sqlite`.
   Verifica: la query della §3 W1-1 dà 0. Gli host rimessi in coda passano per primi dalla notte 1-2/12.
-- Controllo del mattino (agente principale, 07:05): vedi la voce W1-1 successiva.
+- Controllo del mattino (agente principale, 07:05): vedi la voce «Controprova residenziale 0.2» qui sopra.
 
 **Indice delle prove, evidence-index-0.2 (1/12 notte, W1-12 corretto dopo la verifica):** METODO «Indice delle prove».
 - **`find_trace(…, at=…)`.** Accetta la data sola (`measured_on` di run.json, giorno UTC) e converte gli scostamenti

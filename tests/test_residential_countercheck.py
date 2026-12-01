@@ -66,3 +66,250 @@ def test_requeue_contested_refused_while_running(tmp_path, monkeypatch):
     with open(tmp_path / "countercheck.lock", "a") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
         assert cc.cmd_requeue_contested(types.SimpleNamespace(dry_run=False, anytime=True)) == 2
+
+
+# --- residential-countercheck-0.2 (W1-1) -----------------------------------------------------------------------
+import csv  # noqa: E402
+import hashlib  # noqa: E402
+import os  # noqa: E402
+import sqlite3  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+import types  # noqa: E402
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+import pytest  # noqa: E402
+
+from visibilita_pa.core import tunnel  # noqa: E402
+
+NIGHT = datetime(2026, 12, 2, 3, 0, tzinfo=tunnel.TZ)
+
+
+@pytest.fixture(autouse=True)
+def _defaults():
+    yield
+    cc.configure()  # module state back to the November run
+
+
+def _csv(path, header, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def test_configure_parameters_and_defaults():
+    cc.configure("2026-12", "2026-12-pvl", "cross-pvl-2026-12")
+    assert cc.DB.name == "countercheck-2026-12.sqlite" and cc.LOCK.name == "countercheck-2026-12.lock"
+    assert cc.HEALTH.name == "health-2026-12.json" and cc.LEVEL1_RUN == "2026-12-pvl"
+    cc.configure()
+    assert cc.DB.name == "countercheck-2026-11.sqlite" and cc.LOCK.name == "countercheck.lock"
+    assert cc.HEALTH.name == "health.json" and cc.OUT.name == "index.html"
+    with pytest.raises(SystemExit):
+        cc.configure("../x")
+
+
+def test_external_sources_and_waf_certificates(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc, "ROOT", tmp_path)
+    cc.configure(sources_dir=tmp_path / "sources", tls_diagnosis=tmp_path / "tls.csv")
+    _csv(tmp_path / "lavoro/pvl-level1/2026-11-pvl/level1.csv",
+         ["url_id", "url", "host", "outcome", "confirmation", "status"],
+         [["u1", "https://acquistinretepa.it/a", "acquistinretepa.it", "tls_invalid", "confirmed (3 days)", "301"],
+          ["u2", "https://other.it/a", "other.it", "tls_invalid", "confirmed (3 days)", "301"],
+          ["u3", "https://x.it/a", "x.it", "timeout", "confirmed (3 days)", ""],
+          ["u4", "https://y.it/a", "y.it", "http_4xx", "", "403"]])
+    _csv(tmp_path / "tls.csv", ["host", "subtype", "leaf_issuer"],
+         [["acquistinretepa.it", "tls_hostname_mismatch", "C = CA, O = Fortinet Inc., OU = Fortinet, CN = FortiWEB"],
+          ["other.it", "tls_hostname_mismatch", "C = US, O = Let's Encrypt, CN = R3"]])
+    _csv(tmp_path / "sources/pvl-level1-http.csv", ["item_id", "url", "server_outcome"],
+         [["h1", "https://z.it/404", "http_not_found"], ["", "https://w.it/login", "login_required"],
+          ["h1", "https://z.it/dup", "http_not_found"]])
+    _csv(tmp_path / "sources/pvl-level1.csv", ["url", "server_outcome"], [["https://q.it/", "timeout"]])  # reserved
+    _csv(tmp_path / "sources/broken.csv", ["address"], [["https://q.it/"]])  # no url column
+    warnings = []
+    got = {(i["source"], i["item_id"]): i for i in cc.items(warn=warnings.append)}
+    assert set(got) == {("pvl-level1-tls-waf", "u1"), ("pvl-level1", "u3"), ("pvl-level1-access", "u4"),
+                        ("pvl-level1-http", "h1"),
+                        ("pvl-level1-http", hashlib.sha256(b"https://w.it/login").hexdigest())}
+    assert got[("pvl-level1-http", "h1")]["host"] == "z.it" and got[("pvl-level1-http", "h1")]["url"].endswith("404")
+    assert len(warnings) == 2  # reserved name and missing columns: skipped, never a crash
+
+
+def _fake_attempt(accepted, kind="ok", client="bot", body="<html>ok</html>", status=200):
+    return {"client": client, "status": status if accepted else 403, "kind": kind, "accepted": accepted,
+            "firme": [], "titolo": "", "errore": "", "sha256_corpo": hashlib.sha256(body.encode()).hexdigest(),
+            "_html": body}
+
+
+def test_check_one_records_body_evidence(monkeypatch):
+    home = _fake_attempt(True, body="<html>da casa</html>")
+    server = _fake_attempt(False, kind="waf", body="<html>respinto</html>")
+    calls = []
+
+    def attempt(client, url, pw=None, origin=None):
+        calls.append(origin)
+        return home if origin is not None else server
+    monkeypatch.setattr(cc.clients, "attempt", attempt)
+
+    class P:
+        def __call__(self, host):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    it = dict(source="pvl-level1", item_id="u", url="https://x.it/a", host="x.it", server_outcome="waf_blocked")
+    r = cc.check_one(it, types.SimpleNamespace(id="residential/fabio", curl_args=()), P(), {}, "ip")
+    assert r["verdict"] == "datacenter_blocked" and r["method_version"] == "residential-countercheck-0.2"
+    assert r["home_body_sha256"] == hashlib.sha256(b"<html>da casa</html>").hexdigest()
+    assert r["server_body_sha256"] == hashlib.sha256(b"<html>respinto</html>").hexdigest()
+    assert r["home_blob_sha256"] == ""  # curl: the body is in the trace archived by checks.curl
+    assert set(cc.EXTRA_COLS) - {"snapshot_id", "screenshot_home", "screenshot_server"} <= set(r)
+
+
+def test_evidence_stores_the_text_of_browser_rungs(monkeypatch):
+    stored = []
+    monkeypatch.setattr(cc, "store_blob", lambda b: stored.append(b) or hashlib.sha256(b).hexdigest())
+    ev = cc.evidence("home", _fake_attempt(True, client="browser_headless", body="<p>è</p>"))
+    assert ev["home_blob_sha256"] == hashlib.sha256("<p>è</p>".encode()).hexdigest() and len(stored) == 1
+
+
+def test_origin_snapshot_one_per_night_and_ip_never_raw(tmp_path):
+    c = sqlite3.connect(tmp_path / "x.sqlite")
+    c.execute("CREATE TABLE results(source TEXT, item_id TEXT, PRIMARY KEY(source, item_id))")
+    cc.migrate(c)
+    look = lambda ip: {"asn": "AS3269", "as_org": "TIM", "country": "IT", "lookup_error": ""}  # noqa: E731
+    a = cc.origin_snapshot(c, "residential/fabio", "203.0.113.7", lookup=look)
+    assert cc.origin_snapshot(c, "residential/fabio", "203.0.113.7", lookup=look) == a
+    b = cc.origin_snapshot(c, "residential/fabio", "203.0.113.8", lookup=look)
+    assert a != b and a.endswith("#1") and b.endswith("#2")
+    dump = "\n".join(c.iterdump())
+    assert "203.0.113" not in dump and "AS3269" in dump
+
+
+def test_migrate_adds_columns_only_when_asked(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc, "DB", tmp_path / "cc.sqlite")
+    c = cc.db()
+    cols = [r[1] for r in c.execute("PRAGMA table_info(results)")]
+    assert len(cols) == 19  # a 0.1 process (positional INSERT of 19 values) keeps working
+    cc.migrate(c)
+    assert [r[1] for r in c.execute("PRAGMA table_info(results)")] == list(cc.COLS)
+
+
+def test_take_slots_one_per_worker_only_at_night(tmp_path, monkeypatch):
+    monkeypatch.setattr(tunnel, "_cmdlines", lambda: [])
+    monkeypatch.setattr(tunnel, "SLOT_DIR", tmp_path)
+    got = cc.take_slots(3, 0, base=tmp_path, now_dt=NIGHT)
+    assert len(got) == 3 and all(s.job == "countercheck" for s in got)
+    assert cc.take_slots(1, 0, base=tmp_path, now_dt=NIGHT) == []  # the tunnel is full
+    for s in got:
+        s.release()
+    assert cc.take_slots(3, 0, base=tmp_path, now_dt=NIGHT.replace(hour=12)) == []  # outside 00-07
+
+
+def test_slot_holder_and_its_launchers_are_not_legacy(tmp_path, monkeypatch):
+    """ops-pace-0.3: the counter-check holding slots counts for its slots; its watchdog launchers (`bash -c`,
+    `flock`) and the same command line without slots (a 0.1 process) are still counted as legacy."""
+    monkeypatch.setattr(tunnel, "SLOT_DIR", tmp_path)
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; "
+            "from visibilita_pa.core import tunnel; tunnel._cmdlines = lambda: []; "
+            "s = tunnel.acquire_slot('countercheck', now=tunnel.datetime(2026, 12, 2, 3, 0, tzinfo=tunnel.TZ), "
+            "base=Path(sys.argv[2])); print(s.index, flush=True); sys.stdin.read()")
+    root = str(cc.ROOT)
+    p = subprocess.Popen([sys.executable, "-c", code, root, str(tmp_path)], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    try:
+        assert p.stdout.readline().strip() == "1"
+        cmd = ".venv/bin/python tools/residential/countercheck.py run --until 07:00"
+        monkeypatch.setattr(tunnel, "_cmdlines", lambda: [(p.pid, cmd), (os.getppid(), f"flock -n x nice {cmd}")])
+        assert tunnel.legacy_jobs() == []  # holder: its slots; our launcher: not counted against ourselves
+        assert tunnel.connections_in_use() == 1
+        monkeypatch.setattr(tunnel, "_cmdlines", lambda: [(p.pid, cmd), (999999, cmd)])
+        assert tunnel.connections_in_use() == 1 + 3  # same command without slots (a 0.1 process): legacy, 3
+    finally:
+        p.kill()
+        p.wait(timeout=10)
+
+
+def test_run_lock_refused_when_someone_else_holds_it(tmp_path, monkeypatch):
+    import fcntl
+    monkeypatch.setattr(cc, "LOCK", tmp_path / "countercheck.lock")
+    code = ("import fcntl, sys; f = open(sys.argv[1], 'a'); fcntl.flock(f, fcntl.LOCK_EX); print('ok', flush=True); "
+            "sys.stdin.read()")
+    p = subprocess.Popen([sys.executable, "-c", code, str(cc.LOCK)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         text=True)
+    try:
+        assert p.stdout.readline().strip() == "ok"
+        assert cc.lock_holders(cc.LOCK) == [p.pid]
+        with pytest.raises(SystemExit):
+            cc.acquire_run_lock()
+    finally:
+        p.kill()
+        p.wait(timeout=10)
+    lf = cc.acquire_run_lock()  # free: taken here
+    assert lf is not None and cc.lock_holders(cc.LOCK) == [os.getpid()]
+    assert cc.acquire_run_lock() is None  # held by ourselves (the watchdog's flock is our ancestor)
+    fcntl.flock(lf, fcntl.LOCK_UN)
+    lf.close()
+
+
+def test_plan_hosts_requeued_first():
+    by_host = {"a.it": [dict(source="s", item_id="1", server_outcome="waf_blocked")],
+               "b.it": [dict(source="s", item_id="2", server_outcome="timeout")],
+               "c.it": [dict(source="s", item_id="3", server_outcome="waf_blocked")]}
+    assert cc.plan_hosts(by_host, {}, {"b.it"}) == ["b.it", "a.it", "c.it"]
+    assert cc.plan_hosts(by_host, {("s", "1"): 1}, set()) == ["c.it", "b.it"]
+
+
+def test_webp_under_80_kb(tmp_path):
+    png = subprocess.run(["convert", "-size", "1280x800", "plasma:", "png:-"], capture_output=True, check=True).stdout
+    webp, q = cc.to_webp(png)
+    assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP" and len(webp) < cc.SHOT_MAX_BYTES and q in cc.SHOT_QUALITIES
+
+
+@pytest.fixture
+def local_site(tmp_path):
+    import http.server
+    import threading
+    (tmp_path / "www").mkdir()
+    (tmp_path / "www" / "index.html").write_text("<html><title>Comune</title><body><h1>Amministrazione trasparente"
+                                                 "</h1></body></html>", encoding="utf-8")
+    handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=str(tmp_path / "www"), **k)  # noqa
+    handler.log_message = None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+    srv.shutdown()
+
+
+def test_closing_screenshot_page_and_error_page(tmp_path, monkeypatch, local_site):
+    """PROBING-METHOD §4 and P8: viewport 1280x800 with the overlay band, WebP < 80 KB, sha256 recorded; a page that
+    does not open is photographed as Chromium's own error page."""
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+    monkeypatch.setattr(cc, "ROOT", tmp_path)
+    monkeypatch.setattr(cc, "SHOTS", tmp_path / "lavoro/residential/screenshots/2026-11")
+    import socket
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    closed = s.getsockname()[1]  # a port nobody listens on
+    s.close()
+    it = dict(source="pvl-level1", item_id="u", url=local_site, host="127.0.0.1")
+    with sync_playwright() as pw:
+        ok = cc.take_screenshot(pw, it, "citizen_view", None, "residential/fabio", "s#1", "datacenter_blocked")
+        if "Executable doesn't exist" in ok["error"]:
+            pytest.skip("chromium of Playwright not installed for this user (the counter-check runs as mxmap.it)")
+        ko = cc.take_screenshot(pw, dict(it, item_id="v", url=f"http://127.0.0.1:{closed}/"), "datacenter_view", None,
+                                "server", "", "datacenter_blocked")
+    for row in (ok, ko):
+        p = tmp_path / row["path"]
+        assert row["sha256"] and p.read_bytes()[8:12] == b"WEBP" and 0 < row["bytes"] < 80_000
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"] and row["quality"] == 60
+        assert row["overlay"].startswith(row["url"]) and "residential-countercheck-0.2" in row["overlay"]
+    assert ok["status"] == 200 and not ok["error"]
+    assert ko["status"] is None and "ERR_CONNECTION_REFUSED" in ko["error"]
+    assert ok["bytes"] != ko["bytes"]

@@ -1,4 +1,4 @@
-"""Slot condivisi del tunnel residenziale (W1-0, OPS-03 e AT-M1; versione ops-pace-0.2).
+"""Slot condivisi del tunnel residenziale (W1-0, OPS-03 e AT-M1; versione ops-pace-0.3, adozione della controprova W1-1).
 
 Il tunnel di casa (SOCKS 127.0.0.1:1080, /opt/residenziale/LEGGIMI.md) regge al massimo 3 connessioni per tutto
 il progetto, solo nella finestra notturna 00:00-07:00 Europe/Rome (decisione di Fabio, 30/11). Ogni connessione è
@@ -24,6 +24,9 @@ Regole:
   ammissione (`tunnel-admission.lock`): due lavori che chiedono insieme non superano mai il tetto. I lavori legacy
   che partono da soli (il watchdog avvia la controprova alle 00:00 senza chiedere) restano fuori da questa garanzia
   finché non adottano `acquire_slot` (W1-1); quando un lavoro adotta gli slot si toglie da `LEGACY_JOBS`. Dalla
+  ops-pace-0.3 la controprova (residential-countercheck-0.2) prende uno slot per filo: resta in `LEGACY_JOBS` per i
+  processi avviati prima, ma chi tiene uno slot e i suoi lanciatori (`bash -c`, `flock`, `nice`) non contano più come
+  legacy, e nemmeno i lanciatori di chi chiede lo slot. Dalla
   ops-pace-0.2 contano anche `map … --ladder` (AT-M1: tunnel a ogni ora, fino a `--parallel` connessioni) e
   `tools/residential/run_cases_tunnel.py` (fino a 24 fili), finché W1-2 non adotta gli slot.
 - **Priorità** (`PRIORITY`, dalla più alta): controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
@@ -48,7 +51,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-TUNNEL_VERSION = "ops-pace-0.2"
+TUNNEL_VERSION = "ops-pace-0.3"
 MAX_CONNECTIONS = 3
 NIGHT_WINDOW = (0, 7)  # ore Europe/Rome (decisione di Fabio, 30/11)
 TZ = ZoneInfo("Europe/Rome")
@@ -66,6 +69,7 @@ PRIORITY = ("countercheck", "cross-pvl-residential", "indicepa-recheck", "at-dis
 # lavori via casa che oggi non prendono slot: (espressione regolare cercata dopo «python» nella riga di comando, come
 # `pgrep -f`, lavoro, connessioni al massimo). I frammenti letterali sono quelli di discovery.TUNNEL_JOBS, scritti con
 # re.escape: `legacy_jobs(except_fragments=...)` li riconosce così.
+# la controprova 0.2 prende gli slot: questa voce conta solo un processo 0.1 ancora vivo (chi tiene uno slot è escluso)
 LEGACY_JOBS = ((re.escape("countercheck.py run"), "countercheck", 3),
                (re.escape("map cross-pvl-residential"), "cross-pvl-residential", 1),
                (re.escape("confirm_sites.py --retry-errors"), "indicepa-recheck", 1),
@@ -179,12 +183,35 @@ def _cmdlines() -> list[tuple[int, str]]:
     return out
 
 
-def legacy_jobs(except_fragments=()) -> list[dict]:
+def _parent(pid: int) -> int:
+    try:
+        return int(Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[1])
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def _lineage(pid: int) -> set[int]:
+    """Il processo e i suoi antenati (i lanciatori: `bash -c`, `flock`, `nice` del watchdog)."""
+    out: set[int] = set()
+    while pid > 1 and pid not in out:
+        out.add(pid)
+        pid = _parent(pid)
+    return out
+
+
+def legacy_jobs(except_fragments=(), base: Path | None = None) -> list[dict]:
     """Lavori via casa senza slot ora attivi, uno per voce di `LEGACY_JOBS` (come `pgrep -f`, qualunque utente).
-    `except_fragments`: frammenti letterali da non contare (chi li conta già da sé, es. discovery.TUNNEL_JOBS)."""
+    `except_fragments`: frammenti letterali da non contare (chi li conta già da sé, es. discovery.TUNNEL_JOBS).
+    Dalla ops-pace-0.3 (W1-1) non si contano il processo che chiede né i suoi lanciatori, e nemmeno chi tiene uno
+    slot con i suoi lanciatori: un lavoro che ha adottato gli slot (la controprova) conta per gli slot che tiene,
+    mentre la stessa riga di comando senza slot (un processo avviato prima del cambiamento) resta un lavoro legacy."""
     me = os.getpid()
     skip = {re.escape(f) for f in except_fragments}
-    procs = [(pid, cmd) for pid, cmd in _cmdlines() if pid != me]
+    mine = _lineage(me) | {me}
+    for h in held_slots(base):
+        if isinstance(h.get("pid"), int):
+            mine |= _lineage(h["pid"])
+    procs = [(pid, cmd) for pid, cmd in _cmdlines() if pid not in mine]
     out = []
     for pattern, job, conns in LEGACY_JOBS:
         if pattern in skip:
@@ -204,7 +231,7 @@ def legacy_connections(except_fragments=()) -> int:
 
 def connections_in_use(base: Path | None = None) -> int:
     """Connessioni del tunnel tenute dal progetto: slot + lavori legacy (al massimo `MAX_CONNECTIONS` ammesse)."""
-    return slots_in_use(base) + sum(j["connections"] for j in legacy_jobs())
+    return slots_in_use(base) + sum(j["connections"] for j in legacy_jobs(base=base))
 
 
 # --- priorità --------------------------------------------------------------------------------------------------
@@ -365,7 +392,7 @@ def acquire_slot(job: str, wait: float = 0.0, poll: float = 5.0, now: datetime |
 
 
 def status(base: Path | None = None) -> dict:
-    held, legacy = held_slots(base), legacy_jobs()
+    held, legacy = held_slots(base), legacy_jobs(base=base)
     used = len(held) + sum(j["connections"] for j in legacy)
     return {"version": TUNNEL_VERSION, "night_window": in_night_window(), "max_connections": MAX_CONNECTIONS,
             "connections_in_use": used, "free": max(0, MAX_CONNECTIONS - used), "slots": held,

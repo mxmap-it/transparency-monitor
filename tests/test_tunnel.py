@@ -61,7 +61,7 @@ def test_three_slots_fourth_refused():
 
 def test_slot_freed_when_process_dies(tmp_path):
     code = ("import sys; sys.path.insert(0, sys.argv[1]); from datetime import datetime; from pathlib import Path; "
-            "from visibilita_pa.core import tunnel; "
+            "from visibilita_pa.core import tunnel; tunnel._cmdlines = lambda: []; "  # i lavori veri della notte no
             "s = tunnel.acquire_slot('map-ladder', now=datetime(2026, 12, 2, 3, 0, tzinfo=tunnel.TZ), "
             "base=Path(sys.argv[2])); print(s.index, flush=True); sys.stdin.read()")
     p = subprocess.Popen([sys.executable, "-c", code, str(ROOT), str(tmp_path)], stdin=subprocess.PIPE,

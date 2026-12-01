@@ -42,6 +42,11 @@ night && tunnel_up && job indicepa-expand-retry-errors lavoro/indicepa-expand/co
     lavoro/indicepa-expand/retry-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/confirm_sites.py --retry-errors --limit 100000
 
+# stall watchdog of the counter-check (W1-1, OPS-04; the night of 30/11 was lost with the process alive): inside the
+# 00-07 window, alive for 40 min without a new result -> alarm in lavoro/residential/health.json (refreshed at every
+# pass, also by day) and stop; the job line below starts it again. One line in this log only on alarm.
+.venv/bin/python tools/residential/countercheck.py health --stall-minutes 40 --restart
+
 # residential counter-check of the server KO (cross-pvl + PVL L1); stops with rc 2 when the tunnel drops
 night && tunnel_up && job residential-countercheck-2026-11 lavoro/residential/countercheck.lock \
     lavoro/residential/countercheck-2026-11.finished log/residential-countercheck.log \

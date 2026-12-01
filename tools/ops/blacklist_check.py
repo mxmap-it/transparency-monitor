@@ -38,7 +38,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-METHOD = "ops-pace-0.2"
+METHOD = "ops-pace-0.3"  # 0.3: solo gli slot del tunnel (W1-1); verifica invariata
 JOB = "blacklist-check"
 COUNTERCHECK_DB = ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"
 OUT_DIR = ROOT / "lavoro" / "blacklist"

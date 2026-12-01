@@ -340,7 +340,7 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
     giorni vale come sempre.
   - Primo uso: `difesa-2026-12-01`, Ministero della Difesa e Forze armate.
 
-## Controprova residenziale, versione residential-countercheck-0.1 (22/11/2026, campione confermato da Fabio 24/11)
+## Controprova residenziale, versione residential-countercheck-0.2 (2/12/2026, pacchetto W1-1; 0.1 del 22/11, campione confermato da Fabio 24/11)
 
 Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO per chiunque. Codice:
 `tools/residential/countercheck.py`; risultati in `lavoro/residential/countercheck-2026-11.sqlite`.
@@ -381,7 +381,89 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   (394 campioni su 299 host, fra cui i 9 host della Difesa; 317 URL di escalation su 42 host). Gli host con un URL
   rimesso in coda e non ancora rifatto passano per primi nella notte successiva. Nessuna classificazione cambia.
 
-## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.2 (1/12/2026, correzioni della 0.1 dello stesso giorno)
+### Revisione 0.2 (2/12/2026, pacchetto W1-1)
+
+Nessun verdetto cambia significato. Cambiano le fonti, il modo di usare il tunnel e le prove registrate.
+
+- **Slot del tunnel.** Ogni filo prende uno slot di `core/tunnel.py`: al massimo 3, solo tra le 00:00 e le 07:00
+  Europe/Rome.
+  - Il primo slot si aspetta fino a 10 minuti, con il segnale di priorità. Senza slot la controprova non parte (rc 2):
+    il watchdog riprova alla mezz'ora successiva.
+  - Alle 07:00 ogni filo si ferma da sé (`Slot.expired`), oltre che con `--until 07:00`.
+  - Lock del run: `run` prende `countercheck.lock`, o lo trova già preso dal `flock` del watchdog che l'ha lanciato.
+    Così due controprove dello stesso run non girano mai insieme, nemmeno se una è lanciata a mano.
+- **Parametri** (OPS-05): `--run`, `--level1-run`, `--cross-run`, `--tls-diagnosis`, `--sources-dir`.
+  - Con i valori predefiniti i file sono quelli della 0.1: `countercheck-2026-11.sqlite`, `2026-11-pvl`,
+    `cross-pvl-2026-11`.
+  - Un run diverso ha DB, lock e `health-<run>.json` propri.
+- **Fonte `pvl-level1-tls-waf`.**
+  - Contiene i `tls_invalid` del PVL L1 sugli host il cui certificato è quello predefinito di un WAF o di un proxy TLS:
+    FortiWEB e Fortinet, WatchGuard «Fireware HTTPS Proxy», BIG-IP, Barracuda, Imperva.
+  - L'emittente si legge dalla diagnosi TLS del 1/12 (`lavoro/tls-diagnosis-2026-12-01.csv`, `leaf_issuer`).
+  - L'apparato può presentare quel certificato solo ad alcune origini, quindi l'errore può dipendere dall'IP.
+  - Oggi sono 15 URL: acquistinretepa.it, con il certificato FortiWEB, e gli host WatchGuard.
+  - Gli altri `tls_invalid` restano fuori, perché il certificato è lo stesso da ogni IP.
+- **Fonti esterne.** Ogni `lavoro/residential/sources/<nome>.csv` è una fonte di nome `<nome>`, con lo stesso campione
+  per host e la stessa scala di client.
+  - Colonne: `url` e `server_outcome`; `item_id` e `host` sono facoltative. Senza `item_id` vale lo sha256 dell'URL.
+  - Serve a W1-3 per la lista HTTP del PVL L1: per la correzione del critico, «confermato» solo dopo la controprova da
+    casa.
+  - Un file senza quelle colonne, o con il nome di una fonte interna, si salta con un avviso. La controprova non si
+    ferma.
+  - Una fonte grande allunga la controprova e ritarda il `.finished`, quindi anche cross-pvl-residential e i ripassi
+    che lo aspettano.
+- **Ordine.** Prima gli host con URL rimessi in coda e non ancora rifatti, poi come nella 0.1, con l'esito dal server
+  più rapido per primo. `tls_invalid` sta fra il 5xx e la connessione chiusa.
+- **Prove di ogni risposta** (OPS-15). Valgono per la risposta da casa e per la riprova dal server.
+  - `home_body_sha256` e `server_body_sha256`: sha256 del corpo. Il corpo, con la traccia curl, è già nell'archivio
+    (`checks.curl`), e l'indice delle prove (evidence-index) lo ritrova da questo sha256.
+  - `*_trace_sha256` si riempie quando il client passa la traccia (`clients.normalize`, W1-2).
+  - Per i gradini browser, che non hanno una traccia curl, si archivia il testo della pagina (`*_blob_sha256`,
+    `store_blob`).
+- **Origine per notte** (tabella `origin_snapshots`). Una riga per origine, notte (data Europe/Rome dell'avvio) e IP
+  d'uscita.
+  - Campi: ASN, titolare e paese (RIPEstat, interrogato dal server e mai via casa), `is_datacenter` = 0 per l'origine
+    residenziale, inizio e fine.
+  - L'IP di casa non si scrive, solo il suo sha256. L'IP resta, come nella 0.1, nella colonna locale `exit_ip`, che non
+    si esporta.
+  - Ogni risultato porta `snapshot_id`.
+- **Screenshot di chiusura** (PROBING-METHOD §4 e P8).
+  - Quando un caso si chiude come `blocked_everywhere` o `datacenter_blocked`, Chromium headless fotografa la pagina
+    vista da casa (`citizen_view`).
+  - Per `datacenter_blocked` fotografa anche la pagina vista dal server (`datacenter_view`): insieme documentano
+    l'accesso parziale.
+  - Formato: viewport 1280×800, solo la parte visibile, con una fascia in basso (URL, ora UTC, origine, versione del
+    metodo). WebP qualità 60, scesa a 45, 30 e 20 finché il file sta sotto 80 KB.
+  - sha256, byte e qualità vanno nella tabella `screenshots`; i file in `lavoro/residential/screenshots/<run>/`.
+  - Se Chromium non apre la pagina, si fotografa una pagina d'errore della controprova con il codice di Chromium (es.
+    `ERR_CONNECTION_TIMED_OUT`): la shell headless non ha una pagina d'errore propria.
+  - Uno screenshot fallito non cambia mai il verdetto: l'errore si registra.
+  - Volume (proposta): uno screenshot per host e verdetto (`--screenshots host`, predefinito), perché il campione e il
+    verdetto sono per host. `--screenshots all` li fa per ogni caso, `none` per nessuno.
+  - I casi chiusi prima della 0.2 si fotografano con il comando `screenshots`, uno per host e verdetto. Al 2/12 sono
+    2.122 host `datacenter_blocked` (16.099 URL) e 1.153 host `blocked_everywhere` (2.354 URL), da fare dopo il
+    `.finished`.
+  - Prova dal server il 2/12: la pagina 403 «Forbidden by geolocation» di Seeweb pesa 17,9 KB; una sezione
+    Amministrazione trasparente 43,0 KB.
+- **Sorveglianza** (OPS-04: la notte del 30/11 era andata persa con il processo vivo).
+  - `countercheck.py health` gira a ogni passaggio di `scripts/jobs_watchdog.sh`, ogni 30 minuti.
+  - Scrive `lavoro/residential/health.json`: stato, PID, età del processo, ultimo esito, ultimi 20 allarmi.
+  - Nella finestra 00-07, se il processo che tiene il lock del run è vivo da almeno 40 minuti e il DB non ha esiti
+    degli ultimi 40 minuti, scrive l'allarme `stalled` e ferma il processo (TERM, poi KILL dopo 30 s). Il watchdog lo
+    rilancia subito.
+  - Fuori finestra non ferma mai nulla. Tocca solo l'albero del processo che tiene il lock del run.
+- **Schema.**
+  - Le colonne nuove e le tabelle `origin_snapshots` e `screenshots` le aggiunge solo un comando che tiene il lock del
+    run (`run`, `screenshots`). Così un processo 0.1 ancora vivo, che scrive 19 valori in posizione, non le vede mai.
+  - `status`, `report` e `health` aprono il DB in sola lettura.
+- **Limiti.**
+  - `results.method_version` dice quale versione ha misurato ogni riga. Nella notte 1-2/12 il processo partito alle
+    00:00 è ancora la 0.1, con i rimessi in coda per primi; la 0.2 vale dal primo riavvio.
+  - La pagina `report` mostra i verdetti ma non ancora gli screenshot.
+  - Lo stato «confermato da casa» del PVL (`home_check`, pacchetto (b)) non legge ancora la fonte
+    `pvl-level1-tls-waf`. Per il PVL un `tls_invalid` resta «confermato» finché W2-1 non la integra.
+
+## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.3 (2/12/2026, adozione degli slot da parte della controprova; 0.2 e 0.1 del 1/12)
 
 Serve a rispettare le regole di cortesia anche quando più lavori del progetto girano insieme: il 1/12 la rimisura di
 trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno col suo ritmo. Nessuna
@@ -419,6 +501,18 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
   - L'L5 dell'imbuto somma a sua volta gli slot occupati ai suoi processi e, dalla 0.2, i lavori legacy che non
     conosce (`map … --ladder`, run_cases_tunnel), di qualunque utente; se non si leggono, considera il tunnel pieno.
   - Stato: `python -m visibilita_pa.core.tunnel status`.
+- **Adozione da parte della controprova (ops-pace-0.3, 2/12, pacchetto W1-1).** La controprova prende uno slot per
+  filo.
+  - Chi tiene uno slot conta per gli slot che tiene. Lui e i suoi lanciatori (`bash -c`, `flock`, `nice` del watchdog)
+    non contano più come lavori legacy.
+  - Anche i lanciatori del processo che chiede lo slot non contano contro di lui.
+  - La voce «countercheck.py run» resta in `LEGACY_JOBS` per un processo 0.1 ancora vivo e senza slot, che continua a
+    contare 3 connessioni.
+  - Ritmo, budget e verifica della lista nera non cambiano. Le costanti di `pacing.py` e `blacklist_check.py` passano a
+    ops-pace-0.3 solo per allineare la famiglia.
+  - I ripassi indicepa (`confirm_sites.py`, `validate_control.py`) non usano ancora gli slot: i loro file sono di un
+    altro lavoro in corso. Restano fra i lavori legacy.
+
 - **Priorità** fra chi aspetta uno slot: controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
   AT-04 da casa > `blacklist_check` > scala di map (`--ladder` e coda da casa del recheck) > L5 FOIA.
   - La posizione di L5 FOIA è proposta: il critico la chiede, l'ordine indicato non la nomina.
@@ -439,8 +533,8 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
   - Esito in `lavoro/blacklist/check-<UTC>.json` e `latest.json`, con i cambi rispetto alla verifica precedente.
     L'IP di casa non si scrive.
 - **Limiti.**
-  - I lavori legacy che partono da soli non chiedono lo slot finché non lo adottano (W1-1): il watchdog avvia la
-    controprova alle 00:00 senza chiedere.
+  - I lavori legacy che partono da soli non chiedono lo slot finché non lo adottano. Dalla 0.3 la controprova lo
+    chiede; i ripassi indicepa avviati dal watchdog no.
   - L'L5 dell'imbuto non prende slot: per gli altri lavori conta sempre 3 connessioni, anche se ne usa meno.
   - I processi avviati prima di questo cambiamento (run `full-2026-12`) tengono il ritmo solo al loro interno fino
     al riavvio.
@@ -1292,6 +1386,8 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
+| ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
 | foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |
 | foia-pipeline-0.2 | 2026-12-02 | correzioni della verifica di W1-9, prima del pilota rifatto: errore tecnico su una sotto-pagina che poteva dare l'ufficio (generalizzato, semplice, altra pagina d'accesso) → «non decidibile» (`technical_error:subpage:<tipo>`) invece di «candidato» o «non trovato»; ufficio dalla prima pagina con ufficio e recapito (nella 0.1 vinceva la pagina dell'accesso civico anche senza recapito); registro «fermo» dal solo testo con il file più recente non scaricato → «data non leggibile»; confidenza per campo dalla pagina del campo; commit del codice nei manifest; replay che non riscrive giri misurati; righe in errore contate nell'export; `aco/LEGGIMI.md`; guardia del giro completo (`--full-run-approved`, D8). Replay foia-0.2 del pilota: candidati 79 → 30, non trovati 37 → 33, non decidibili 65 → 118, conformi 19; con le regole del pilota ancora 200 esiti su 200 identici |
 | residential-countercheck-0.1 (requeue 1/12) | 2026-12-01 | controprova: righe `blocked_everywhere` del periodo conteso (25/11 00:00Z - 30/11 16:43Z) con esito dal server di rete o 5xx spostate in `results_requeued` dopo una copia (711 righe, 330 host) e rifatte per prime; nessuna classificazione cambia (W1-1) |
