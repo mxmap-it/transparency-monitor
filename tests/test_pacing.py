@@ -85,3 +85,213 @@ def test_ricerca_classificata_su_pagina_accettata():
     r = _riga({"playwright": {"status": 200, "ricerca": {"campi_visibili": [], "pulsanti": []}},
                "chrome-uc": {"status": 403, "ricerca": {"campi_visibili": ["#q"]}}})
     assert r["ricerca"] == "assente"  # il chrome-uc respinto non conta, conta il playwright accettato
+
+
+# --- W1-0: ritmo condiviso fra processi (ops-pace-0.1) -------------------------------------------------------
+
+import json  # noqa: E402
+import os  # noqa: E402
+import sqlite3  # noqa: E402
+import subprocess  # noqa: E402
+
+import pytest  # noqa: E402
+
+from visibilita_pa.core import pacing  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _db_isolato(tmp_path, monkeypatch):
+    """Ogni test usa un DB di pacing suo: mai lavoro/pacing/pacing.sqlite."""
+    monkeypatch.setenv(pacing.ENV_DB, str(tmp_path / "pacing.sqlite"))
+    monkeypatch.delenv(pacing.ENV_BUDGET, raising=False)
+
+
+CHILD = r"""
+import json, sys, time
+sys.path.insert(0, sys.argv[1])
+from visibilita_pa.core.pacing import Pacer
+db, interval, n, t0, host = sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6]
+p = Pacer(interval=interval, resolver=lambda h: "192.0.2.77", shared=db, job="child")
+while time.time() < t0:
+    time.sleep(0.005)
+out = []
+for _ in range(n):
+    with p(host):
+        s = time.time()
+        time.sleep(0.05)  # la «richiesta»
+        out.append((s, time.time()))
+print(json.dumps({"shared": p.shared, "turns": out}))
+"""
+
+
+def _due_processi(tmp_path, interval, n_each):
+    db = tmp_path / "shared.sqlite"
+    t0 = time.time() + 1.5
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    procs = [subprocess.Popen([sys.executable, "-c", CHILD, str(ROOT), str(db), str(interval), str(n_each), str(t0),
+                               host], stdout=subprocess.PIPE, text=True, env=env)
+             for host in ("a.example", "b.example")]  # due nomi host, stesso IP finto
+    res = [json.loads(p.communicate(timeout=60 + 3 * interval * n_each)[0]) for p in procs]
+    assert all(r["shared"] for r in res)
+    turns = sorted(t for r in res for t in r["turns"])
+    gaps = [turns[i + 1][0] - turns[i][1] for i in range(len(turns) - 1)]
+    return db, turns, gaps
+
+
+def test_due_processi_stesso_ip_condividono_il_ritmo(tmp_path):
+    interval = 0.3
+    db, turns, gaps = _due_processi(tmp_path, interval, 5)
+    assert len(turns) == 10
+    assert min(gaps) >= interval  # nessuna sovrapposizione e ≥ interval fra fine e inizio, anche fra processi
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT SUM(requests) FROM budget WHERE key = '192.0.2.77' AND job = 'child'").fetchone()[0] == 10
+    assert c.execute("SELECT holder FROM pace WHERE key = '192.0.2.77'").fetchone()[0] is None
+
+
+@pytest.mark.skipif(os.environ.get("VPA_SLOW_TESTS") != "1", reason="criterio di chiusura W1-0: circa 100 s, "
+                    "si lancia con VPA_SLOW_TESTS=1")
+def test_chiusura_w1_0_due_processi_20_richieste_5s(tmp_path):
+    db, turns, gaps = _due_processi(tmp_path, 5.0, 10)
+    assert len(turns) == 20
+    print(f"W1-0: 2 processi, {len(turns)} richieste, intervallo minimo misurato {min(gaps):.3f} s")
+    assert min(gaps) >= 5.0
+
+
+def test_istanze_diverse_nello_stesso_processo_si_aspettano(tmp_path):
+    db = tmp_path / "x.sqlite"
+    p1 = Pacer(interval=0.25, resolver=resolver, shared=db)
+    p2 = Pacer(interval=0.25, resolver=resolver, shared=db)
+    tempi = []
+
+    def uno(p, host):
+        with p(host):
+            tempi.append((time.monotonic(), "in"))
+            time.sleep(0.02)
+            tempi.append((time.monotonic(), "out"))
+
+    t = [threading.Thread(target=uno, args=(p1, "a.example")), threading.Thread(target=uno, args=(p2, "b.example"))]
+    for x in t:
+        x.start()
+    for x in t:
+        x.join()
+    tempi.sort()
+    assert [k for _, k in tempi] == ["in", "out", "in", "out"]
+    assert tempi[2][0] - tempi[1][0] >= 0.24
+
+
+def test_backoff_vale_per_gli_altri_processi(tmp_path):
+    db = tmp_path / "x.sqlite"
+    p1 = Pacer(interval=0.05, resolver=resolver, shared=db)
+    p2 = Pacer(interval=0.05, resolver=resolver, shared=db)
+    p1.backoff("a.example", 0.5)
+    t0 = time.monotonic()
+    with p2("b.example"):  # stesso IP, altra istanza
+        pass
+    assert time.monotonic() - t0 >= 0.45
+
+
+def test_turno_di_un_processo_morto_si_riprende_subito(tmp_path):
+    db = tmp_path / "x.sqlite"
+    p = Pacer(interval=0.05, resolver=resolver, shared=db)
+    with p("c.example"):  # crea lo schema
+        pass
+    c = sqlite3.connect(db)
+    c.execute("UPDATE pace SET holder = '999999999:morto', lease_until = ?, next_ts = 0", (time.time() + 60,))
+    c.commit()
+    t0 = time.monotonic()
+    with p("c.example"):
+        pass
+    assert time.monotonic() - t0 < 1.0
+
+
+def test_turno_di_un_processo_vivo_si_aspetta_fino_alla_scadenza(tmp_path):
+    db = tmp_path / "x.sqlite"
+    p = Pacer(interval=0.05, resolver=resolver, shared=db)
+    with p("c.example"):
+        pass
+    c = sqlite3.connect(db)
+    c.execute("UPDATE pace SET holder = ?, lease_until = ?, next_ts = 0", (f"{os.getpid()}:altro", time.time() + 0.6))
+    c.commit()
+    t0 = time.monotonic()
+    with p("c.example"):
+        pass
+    assert time.monotonic() - t0 >= 0.5
+
+
+def test_ripiego_in_memoria_se_il_db_non_si_apre(tmp_path, capsys):
+    (tmp_path / "file").write_text("non una cartella")
+    p = Pacer(interval=0.2, resolver=resolver, shared=tmp_path / "file" / "pacing.sqlite")
+    t0 = time.monotonic()
+    with p("a.example"):
+        pass
+    with p("b.example"):  # stesso IP: il ritmo in memoria resta
+        pass
+    assert time.monotonic() - t0 >= 0.2
+    assert p.shared is False and p.shared_error
+    assert "ritmo solo nel processo" in capsys.readouterr().err
+
+
+def test_budget_per_chiave_e_giorno_registrato(tmp_path):
+    db = tmp_path / "x.sqlite"
+    p1 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="uno")
+    p2 = Pacer(interval=0.01, resolver=resolver, shared=db, daily_budget=3, job="due")
+    for _ in range(3):
+        with p1("a.example"):
+            pass
+    with pytest.raises(pacing.BudgetExhausted):
+        with p1("a.example"):
+            pass
+    with pytest.raises(pacing.BudgetExhausted):  # il tetto è per chiave: vale per tutti i lavori
+        with p2("b.example"):
+            pass
+    with p2("c.example"):  # altro IP, altro budget
+        pass
+    c = sqlite3.connect(db)
+    rows = {(k, j): (n, r, cap) for k, j, n, r, cap in c.execute("SELECT key, job, requests, refused, cap FROM budget")}
+    assert rows[("192.0.2.10", "uno")] == (3, 1, 3)
+    assert rows[("192.0.2.10", "due")] == (0, 1, 3)
+    assert rows[("192.0.2.99", "due")] == (1, 0, 3)
+    assert c.execute("SELECT COUNT(*) FROM pace WHERE holder IS NOT NULL").fetchone()[0] == 0
+    st = pacing.status(db)
+    assert st["requests_by_job"] == {"uno": 3, "due": 1}
+
+
+def test_budget_senza_tetto_conta_e_basta(tmp_path, monkeypatch):
+    db = tmp_path / "x.sqlite"
+    p = Pacer(interval=0.01, resolver=resolver, shared=db, job="conta")
+    for _ in range(5):
+        with p("a.example"):
+            pass
+    assert sqlite3.connect(db).execute("SELECT requests, cap FROM budget").fetchall() == [(5, None)]
+    monkeypatch.setenv(pacing.ENV_BUDGET, "2")
+    pm = Pacer(interval=0.01, resolver=resolver, shared=False)  # tetto dalla variabile, anche in memoria
+    for _ in range(2):
+        with pm("c.example"):
+            pass
+    with pytest.raises(pacing.BudgetExhausted):
+        with pm("c.example"):
+            pass
+
+
+def test_db_condiviso_predefinito_e_spento(tmp_path, monkeypatch):
+    assert Pacer(interval=1, resolver=resolver).db_path == tmp_path / "pacing.sqlite"
+    assert Pacer(interval=0, resolver=resolver).db_path is None  # niente da distanziare
+    assert Pacer(interval=1, resolver=resolver, shared=False).db_path is None
+    monkeypatch.setenv(pacing.ENV_DB, "off")
+    assert Pacer(interval=1, resolver=resolver).db_path is None
+    monkeypatch.delenv(pacing.ENV_DB)
+    assert pacing.default_db_path() is None  # dentro pytest il DB vero non si tocca
+    monkeypatch.delenv("PYTEST_CURRENT_TEST")
+    assert pacing.default_db_path() == ROOT / "lavoro" / "pacing" / "pacing.sqlite"
+
+
+def test_identificatori_nuovi_in_inglese():
+    import re
+    src = (ROOT / "visibilita_pa/core/pacing.py").read_text() + (ROOT / "visibilita_pa/core/tunnel.py").read_text() \
+        + (ROOT / "tools/ops/blacklist_check.py").read_text()
+    names = set(re.findall(r"^(?:def|class)\s+(\w+)|^([A-Z_]{3,})\s*=", src, re.M))
+    names = {a or b for a, b in names}
+    italian = {"ritmo", "turno", "attesa", "giorno", "chiave", "lavoro", "esito", "campione", "finestra", "casa"}
+    assert not [n for n in names if any(w in n.lower() for w in italian)], names

@@ -1606,13 +1606,25 @@ TUNNEL_JOBS = (("countercheck.py run", 3), ("map cross-pvl-residential", 1), ("c
 
 
 def tunnel_connections_in_use() -> int:
-    """Connessioni del tunnel tenute dagli altri lavori via casa ora attivi (processi dell'utente corrente)."""
+    """Connessioni del tunnel tenute dagli altri lavori via casa ora attivi (processi dell'utente corrente), più gli
+    slot di core/tunnel.py tenuti dai lavori che li usano (W1-0: AT-04 da casa, blacklist_check, coda di map...)."""
     used = 0
     for pattern, conns in TUNNEL_JOBS:
         r = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", f"python.*{pattern}"], capture_output=True)
         if r.returncode == 0:
             used += conns
-    return used
+    return used + tunnel_slots_in_use()
+
+
+def tunnel_slots_in_use() -> int:
+    """Slot del tunnel tenuti ora (core/tunnel.py). Se non si leggono, il tunnel si considera pieno (fail closed)."""
+    try:
+        from visibilita_pa.core.tunnel import slots_in_use
+        return slots_in_use()
+    except Exception as exc:  # noqa: BLE001
+        print(f"{now_utc()} slot del tunnel illeggibili ({type(exc).__name__}: {exc}): tunnel considerato pieno",
+              flush=True)
+        return TUNNEL_MAX
 
 
 def cmd_residential(a):

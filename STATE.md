@@ -10,6 +10,20 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Ritmo e tunnel condivisi fra processi, ops-pace-0.1 (W1-0, 1/12 notte):** METODO «Ritmo e tunnel condivisi
+fra processi».
+- **Pacer condiviso** in `lavoro/pacing/pacing.sqlite` (creato come mxmap.it, 664). Stato:
+  `.venv/bin/python -m visibilita_pa.core.pacing status`. Lo usano solo i processi avviati da ora: il run
+  `full-2026-12` (Python PID 2678147) lo adotta solo al riavvio, a cura di (a).
+- **Slot del tunnel** (`core/tunnel.py`: `acquire_slot`, `slots_in_use`, priorità). Stato:
+  `.venv/bin/python -m visibilita_pa.core.tunnel status`. L'L5 dell'imbuto somma gli slot ai suoi processi.
+- **`tools/ops/blacklist_check.py plan|run|show`**: non lanciato (W1-0 è senza rete). Va lanciato come mxmap.it
+  prima di ogni giro; da casa solo con slot, tra le 00 e le 07.
+- **Da fare.**
+  - W1-1: adottare gli slot in countercheck e confirm_sites, poi toglierli da `tunnel.LEGACY_JOBS`.
+  - (a): adottare `acquire_slot` in L5.
+  - W1-14: aggiungere la famiglia `ops-pace` a `core/versions.py`.
+
 **Imbuto di scoperta AT, at-discovery-0.2 (1/12 sera, ripresa del pilota interrotto):** METODO «at-discovery-0.2»
 (pilota, precisione, run), `decisions/at-discovery-funnel-2026-12-01.md` (scelte 6-13 ⛔ da confermare da Fabio),
 commit 60d5743.

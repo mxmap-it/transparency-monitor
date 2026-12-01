@@ -369,6 +369,59 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
+## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.1 (1/12/2026)
+
+Serve a rispettare le regole di cortesia anche quando più lavori del progetto girano insieme: il 1/12 la rimisura di
+trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno col suo ritmo. Nessuna
+classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/core/tunnel.py`,
+`tools/ops/blacklist_check.py` (pacchetto W1-0 di `docs/MEASUREMENT-GOAL-2026-12.md`).
+
+- **Ritmo per IP fra processi.** La regola resta quella della 1.2.1: una richiesta alla volta per IP di destinazione
+  (rete /64 in IPv6) e almeno 5 s fra la fine di una richiesta e l'inizio della successiva, qualunque sia l'origine.
+  Ora vale per tutti i processi del progetto, non solo dentro ciascuno.
+  - Il turno sta in `lavoro/pacing/pacing.sqlite`: per ogni IP, il primo istante utile e il turno in corso, presi in
+    `BEGIN IMMEDIATE`.
+  - Un turno tenuto da un processo morto, o da più di 300 s, si riprende. Un 429/509 ferma quell'IP per tutti i
+    processi.
+  - Se il DB non è disponibile il processo ripiega sul ritmo interno, lo scrive nel log e riprova il DB dopo 10 minuti.
+  - Prova: 2 processi, 20 richieste allo stesso IP finto, intervallo minimo misurato 5,000 s
+    (`tests/test_pacing.py`, con `VPA_SLOW_TESTS=1`).
+- **Budget.** Ogni richiesta si registra per giorno UTC, IP e lavoro (tabella `budget`). Un lavoro può fissare un
+  tetto giornaliero per IP, che vale per tutti i lavori insieme (`VPA_PACING_DAILY_BUDGET`): oltre il tetto la
+  richiesta non parte e il rifiuto si registra. Oggi nessun tetto è impostato; il registro mostra quanto pesa ogni
+  lavoro su ogni IP (`python -m visibilita_pa.core.pacing status`).
+- **Tunnel di casa: slot.** Al massimo 3 connessioni per tutto il progetto, solo tra le 00:00 e le 07:00
+  Europe/Rome.
+  - Ogni connessione è uno slot (`lavoro/residential/tunnel-slot-{1,2,3}.lock`), liberato anche se il processo
+    muore. Fuori finestra non si ottiene uno slot.
+  - I lavori che non usano ancora gli slot (controprova, cross-pvl-residential, ripassi indicepa, L5 dell'imbuto) si
+    riconoscono dalla riga di comando e contano le connessioni che tengono al massimo (L5: 3).
+  - L'L5 dell'imbuto somma a sua volta gli slot occupati ai suoi processi; se gli slot non si leggono, considera il
+    tunnel pieno.
+  - Stato: `python -m visibilita_pa.core.tunnel status`.
+- **Priorità** fra chi aspetta uno slot: controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
+  AT-04 da casa > `blacklist_check` > scala di map (`--ladder` e coda da casa del recheck) > L5 FOIA.
+  - La posizione di L5 FOIA è proposta: il critico la chiede, l'ordine indicato non la nomina.
+  - Un lavoro meno importante non prende uno slot mentre uno più importante aspetta. Chi tiene uno slot lo vede
+    (`should_yield`) e lo lascia alla prima pausa. Nessuna interruzione forzata.
+- **Verifica della lista nera** (`tools/ops/blacklist_check.py`, prima di ogni giro).
+  - Campione fisso dalla controprova: 12 host «recuperati» (respinti dal server a novembre, poi di nuovo accettati
+    dal server), 8 host bloccati ai datacenter e 2 siti di controllo. Solo pagine, mai documenti. Scelta per sha256
+    dell'host, uguale da una verifica all'altra.
+  - Una richiesta per host dal server, con il client delle misure (bot dichiarato). Da casa solo gli host respinti
+    dal server, con uno slot e in finestra; altrimenti la parte da casa si salta e si scrive perché.
+  - Allarme (uscita 1) se un host recuperato è di nuovo respinto dal server ma passa da casa, cioè un blocco nuovo
+    dell'IP del server, oppure se senza la parte da casa almeno metà dei recuperati è respinta. Il giro aspetta la
+    verifica a mano. Controlli falliti: la verifica non dice nulla (uscita 2).
+  - Esito in `lavoro/blacklist/check-<UTC>.json` e `latest.json`, con i cambi rispetto alla verifica precedente.
+    L'IP di casa non si scrive.
+- **Limiti.**
+  - I lavori legacy che partono da soli non chiedono lo slot finché non lo adottano (W1-1): il watchdog avvia la
+    controprova alle 00:00 senza chiedere.
+  - L'L5 dell'imbuto non prende slot: per gli altri lavori conta sempre 3 connessioni, anche se ne usa meno.
+  - I processi avviati prima di questo cambiamento (run `full-2026-12`) tengono il ritmo solo al loro interno fino
+    al riavvio.
+
 ## Articolazioni di enti IPA, versione office-aggregation-0.4 (1/12/2026, decisioni di Fabio; 0.3, 0.2 e 0.1 sotto)
 
 **0.4 — enti autonomi nel perimetro, elenco MiC verificato, reparti assegnati** (risposte di Fabio del 1/12).
@@ -781,6 +834,7 @@ una classe propria lo decide Fabio.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| ops-pace-0.1 | 2026-12-01 | ritmo per IP condiviso fra processi (`lavoro/pacing/pacing.sqlite`, ripiego in memoria), budget per IP e giorno registrato con tetto opzionale; slot del tunnel di casa (3, finestra 00-07, priorità; l'L5 dell'imbuto somma gli slot); verifica della lista nera prima di ogni giro; nessuna classificazione cambia (W1-0) |
 | at-discovery-0.2 | 2026-12-01 | imbuto AT dopo la verifica a mano del pilota: link e sotto-sezioni in tedesco, lettere accentate perse, sezione in un iframe, prova del titolare per le pagine su altri siti, PTPCT escluso dall'intestazione, home segnaposto o vuota come `home_unreachable`, muri CAPTCHA dichiarati, home con 401 completa aperta, esito sull'ultimo tentativo per livello e L1 che non apre la home, coda L5 solo per home irraggiungibili o bloccate dal datacenter (max 3 connessioni contando gli altri lavori), meno richieste agli host condivisi; pilota 0.1 → 0.2 e precisione stimata |
 | at-discovery-0.1 | 2026-12-01 | imbuto di scoperta della sezione AT dalla home a livelli L0-L5 (statico, conoscenza, headless, interazione, Chrome stealth, residenziale), tentativi e ricette registrati, validazione della pagina d'arrivo, pilota su 180 enti; sezioni trovate come misure aggiunte con il livello (decisione di Fabio) |
 | foia-pilot-0.1 | 2026-12-01 | misura sperimentale dell'accesso civico (ufficio, recapiti, modulo, potere sostitutivo, registro) su 200 enti; esiti separati obbligo/soft law; isolata dal Monitor (richiesta di Fabio) |
