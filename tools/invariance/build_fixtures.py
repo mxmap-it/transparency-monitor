@@ -168,7 +168,7 @@ def l1_classify(url: str, d: dict) -> dict:
     from visibilita_pa.core import ooni
     from visibilita_pa.products.pvl import level1
     k = level1.classify(url, d.get("fetch") or {}, d.get("fetch_noverify"))
-    if k["outcome"] != "ok_reachable" and d.get("ooni"):  # come measure_one: OONI solo sugli esiti non diretti
+    if k["outcome"] not in level1.NO_OONI_OUTCOMES and d.get("ooni"):  # come measure_one (pvl-L1-0.4)
         k = ooni.apply(k, d["ooni"], level1.NETWORK_OUTCOMES)
     return {x: k[x] for x in L1_OUT if x in k}
 

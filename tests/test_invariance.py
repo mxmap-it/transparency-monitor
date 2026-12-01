@@ -74,8 +74,12 @@ def test_samples_cover_the_outcomes():
 def test_recorded_outcomes_agree_with_today():
     """Gli esiti registrati al momento della misura coincidono con quelli del codice di oggi (nessuna deriva fra
     la misura di novembre e il codice): L1 per tentativo, esito dell'imbuto per ente."""
+    from visibilita_pa.products.pvl import dedup
     for i, o in zip(_load("pvl_level1.inputs.json"), _load("pvl_level1.expected.json")):
-        assert [a["stored_outcome"] for a in i["attempts"]] == [k["outcome"] for k in o["attempts"]], i["url_id"]
+        stored, today = [a["stored_outcome"] for a in i["attempts"]], [k["outcome"] for k in o["attempts"]]
+        # cambio dichiarato pvl-L1-0.4 (METODO): un link scritto male è invalid_url qualunque esito avesse a novembre
+        reclassified = dedup.malformed_kind(i["url"]) and set(today) == {"invalid_url"}
+        assert stored == today or reclassified, i["url_id"]
     for i, o in zip(_load("discovery_pilot.inputs.json"), _load("discovery_pilot.expected.json")):
         assert i["stored"].get("outcome") == o["outcome"], i["entity_id"]
         assert bool(i["stored"].get("l5_pending")) == bool(o["l5_reason"]), i["entity_id"]

@@ -109,7 +109,8 @@ def test_level1_classify_signal_and_subtype():
     bad = level1.classify("https://www.example.test/gara", {"curl_rc": 60, "error": "SSL", "tls_subtype": "tls_expired",
                                                             "tls_verify_code": 10}, {"status": 200})
     assert (bad["outcome"], bad["tls_subtype"], bad["tls_verify_code"]) == ("tls_invalid", "tls_expired", 10)
-    assert bad["tls_content_readable"] is True and level1.METHOD == "pvl-L1-0.3"
+    # dalla pvl-L1-0.3 (sottotipi TLS); la 0.4 (link scritti male, W1-3) non cambia il TLS
+    assert bad["tls_content_readable"] is True and level1.METHOD in ("pvl-L1-0.3", "pvl-L1-0.4")
 
 
 def test_identifiers_in_english():

@@ -278,29 +278,26 @@
  {
   "attempts": [
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: https",
-    "outcome": "dns_error",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
+    "outcome": "invalid_url",
     "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: https",
-    "outcome": "dns_error",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
+    "outcome": "invalid_url",
     "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: https",
-    "outcome": "dns_error",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
+    "outcome": "invalid_url",
     "signals": []
    }
   ],
   "final": {
-   "characteristic": "C3",
-   "confirmation": "confirmed (3 days)",
-   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
-   "outcome": "dns_error"
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
   },
   "url_id": "cf8ea622d81755676e033c5ae757917bb6797bf90a92fb5361b19bb86fd82ffb"
  },
@@ -730,35 +727,26 @@
  {
   "attempts": [
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: acquisti.retiambiente",
-    "outcome": "dns_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "outcome": "invalid_url",
+    "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: acquisti.retiambiente",
-    "outcome": "dns_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "outcome": "invalid_url",
+    "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: acquisti.retiambiente",
-    "outcome": "dns_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: host assente o senza un dominio esistente",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "C3",
-   "confirmation": "confirmed (3 days)",
-   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
-   "outcome": "dns_error"
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
   },
   "url_id": "6f708c0b6773e736d0c6a5ca72894056c99c136674c3031f29fe0cef9ee4fee6"
  },
@@ -1105,19 +1093,19 @@
   "attempts": [
    {
     "curl_outcome": "tool_error",
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function (un browser apre il link: si rimisura nella forma del browser)",
     "outcome": "tls_invalid",
     "signals": []
    },
    {
     "curl_outcome": "tool_error",
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function (un browser apre il link: si rimisura nella forma del browser)",
     "outcome": "tls_invalid",
     "signals": []
    },
    {
     "curl_outcome": "tool_error",
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function (un browser apre il link: si rimisura nella forma del browser)",
     "outcome": "tls_invalid",
     "signals": []
    }
@@ -1792,29 +1780,26 @@
  {
   "attempts": [
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: dati.anticorruzionhttps",
-    "outcome": "dns_error",
+    "detail": "link scritto male: due indirizzi incollati",
+    "outcome": "invalid_url",
     "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: dati.anticorruzionhttps",
-    "outcome": "dns_error",
+    "detail": "link scritto male: due indirizzi incollati",
+    "outcome": "invalid_url",
     "signals": []
    },
    {
-    "curl_outcome": "dns_error",
-    "detail": "Could not resolve host: dati.anticorruzionhttps",
-    "outcome": "dns_error",
+    "detail": "link scritto male: due indirizzi incollati",
+    "outcome": "invalid_url",
     "signals": []
    }
   ],
   "final": {
-   "characteristic": "C3",
-   "confirmation": "confirmed (3 days)",
-   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
-   "outcome": "dns_error"
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
   },
   "url_id": "90a6413e8a9c7794a66fef57118a3306a052631ab5c0d956c88adff56b0ae7d9"
  },
@@ -1940,18 +1925,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "ec42f5d8cb8f9db98bfc55ee22b86e09dec6de7946615c455c9f50fa8993ec1a"
  },
@@ -2433,16 +2416,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Bad hostname",
-    "outcome": "tool_error",
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
     "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "b0d97dd45faf70e61bb1229737c757cc9bd049638f5614cf02af9a9d0f2af513"
  },
@@ -2759,18 +2742,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "0e55f7002003e7f0bc1790caabf5d22efce3ddace616e155bf39160ab07cc1b1"
  },
@@ -2924,18 +2905,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "975539de3987e7db852e54b3e64c09578f2ba4cf71beaa374a4b58552a5dcff0"
  },
@@ -3081,18 +3060,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "a71176ff32b69800b4358f2f2eba1cb0552baf9f52286fdf678d8036a00d444d"
  },
@@ -3163,7 +3140,7 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function (un browser apre il link: si rimisura nella forma del browser)",
     "outcome": "tool_error",
     "signals": []
    }
@@ -3195,18 +3172,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "f9699d815600e5d60fb352ca5d7874de8837535d4bb22725ae25f900a29fe43c"
  },
@@ -3280,18 +3255,16 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=1: Protocol \"https.\" not supported or disabled in libcurl",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: schema diverso da http/https",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "e39e3e68e3bdf7928e0a8f9a1ac7b561836d27854e42c148dab34b68269e5176"
  },
@@ -3427,36 +3400,32 @@
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "cf93752012c4f10c4979703ef375140d6a1bab91ace69fc3992593d9effc5c38"
  },
  {
   "attempts": [
    {
-    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
-    "outcome": "tool_error",
-    "signals": [
-     "not_https"
-    ]
+    "detail": "link scritto male: caratteri non validi nell'host",
+    "outcome": "invalid_url",
+    "signals": []
    }
   ],
   "final": {
-   "characteristic": "",
+   "characteristic": "C2",
    "confirmation": "",
    "ko_days": "",
-   "outcome": "tool_error"
+   "outcome": "invalid_url"
   },
   "url_id": "3a3e805532b4780946bc190ee661dce4c0a0df2e505e19035a580009b13b180c"
  },
@@ -4331,7 +4300,7 @@
  {
   "attempts": [
    {
-    "detail": "URL non valido o vuoto",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
     "outcome": "invalid_url",
     "signals": []
    }
@@ -4548,7 +4517,7 @@
  {
   "attempts": [
    {
-    "detail": "URL non valido o vuoto",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
     "outcome": "invalid_url",
     "signals": []
    }
@@ -4564,7 +4533,7 @@
  {
   "attempts": [
    {
-    "detail": "URL non valido o vuoto",
+    "detail": "link scritto male: schema ripetuto al posto dell'host",
     "outcome": "invalid_url",
     "signals": []
    }

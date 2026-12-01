@@ -1525,6 +1525,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.723, tool_error 2.367 → 531 prima della rimisura); seconde misure dal server su 29.344 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |
 | at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |
 | residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
 | ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
@@ -1802,7 +1803,7 @@ Nessun caso è un'estrazione mancata. Dettaglio per CIG con le prove in `a4_samp
 
 **Registrazione.** Il metodo è documentato nello stesso commit del codice (SPECIFICA §0-bis), senza ritardo.
 
-# Metodo PVL — livello 1, raggiungibilità C2-C4, versione pvl-L1-0.1 (5/11/2026)
+# Metodo PVL — livello 1, raggiungibilità C2-C4, versione pvl-L1-0.4 (2/12/2026; 0.1 del 5/11/2026, 0.2 OONI, 0.3 TLS)
 
 Misura in rete i `documenti_di_gara_link` dei CIG `ok_has_link` del livello 0. Codice:
 `visibilita_pa/products/pvl/level1.py`; origini: `visibilita_pa/core/origins.py`; test: `tests/test_pvl_level1.py`.
@@ -1828,7 +1829,7 @@ sulla dimensione del campione.
 
 | esito | caratteristica | regola |
 |---|---|---|
-| `invalid_url` | C2 | URL non normalizzabile (`products/pvl/dedup.py`) |
+| `invalid_url` | C2 | link scritto male: il browser non può fare la richiesta, oppure due indirizzi incollati con un errore HTTP (`dedup.malformed`, sottotipo `malformed_kind`, dalla 0.4: vedi sotto); fino alla 0.3, URL non normalizzabile |
 | `login_required` | C2 | HTTP 401/407, oppure pagina con campo password **e** titolo o percorso di accesso. Un riquadro di login su una pagina pubblica è solo il segnale `login_form_present` (caso bandi-altoadige.it, 5/11) |
 | `captcha` | C2 | firma CAPTCHA su una pagina di blocco |
 | `dns_error`, `connect_error`, `timeout`, `connection_closed` | C3 | errore di rete, nessuna risposta HTTP |
@@ -1861,6 +1862,98 @@ sulla dimensione del campione.
   - acquistinretepa.it e start.toscana.it non rispondono.
 - Conseguenza: un esito negativo che compare **solo da Tor** è un dato sull'origine, non sul sito. L'esito
   verso un ente si basa sull'origine `server`, più la conferma di un'origine che il sito non blocca.
+
+### Link scritti male, forma del browser e seconde misure, versione pvl-L1-0.4 (2/12/2026, pacchetto W1-3)
+
+- **Regola.** Decisione di Fabio del 1/12: un link PVL scritto male è una violazione con un tipo esplicito. Il tipo
+  proposto è `invalid_link_malformed`, caratteristica C2, esito `invalid_url` con il sottotipo `malformed_kind`. Nome e
+  perimetro aspettano la ratifica di Fabio (D4, `decisions/pending-2026-12/d04-malformed-link-type.md`).
+- **Quando un link è scritto male.** Quando un browser non può nemmeno fare la richiesta. Le regole seguono il WHATWG
+  URL Standard, cioè quelle dei browser, e la sintassi dei nomi a dominio. Sono una funzione pura dell'URL,
+  `dedup.malformed`, con test sui link reali:
+  - `scheme_invalid`: schema diverso da http/https (`htps://`, `ttps://`, `tender://`, `chrome-extension://`,
+    `www.https://`, `mailto:`);
+  - `scheme_doubled`: un secondo schema al posto dell'host (`http://https//x`, `//https//x`, `https://www.https//x`);
+  - `host_invalid_chars`: nell'host spazi, virgole o altri caratteri che nessun dominio può avere. Valgono anche
+    etichette vuote, dominio di primo livello non alfabetico (`uniroma2`, `it_5886861`), porta non numerica e quadre
+    che non contengono un IPv6;
+  - `host_missing`: host vuoto, senza lettere né cifre, o di una sola parte (`https://www/`, `https://acquisirete/`,
+    `localhost`, percorsi di rete `\\fileserver\…`). Vale anche un dominio di primo livello assente dalla sezione ICANN
+    della Public Suffix List (`acquisti.retiambiente`, `.local`);
+  - `concatenated`: due indirizzi incollati. Se la colla rompe l'host (`dati.anticorruzionhttps//…`), il browser non
+    apre nulla. Se sta nel percorso (`…/garehttps://www.x.it/…`, `https://a.it/; https://b.it/`), il browser apre il
+    primo host: il link è scritto male solo se il server risponde con un errore HTTP (404, un 4xx diverso da 403,
+    soft-404, redirect senza fine). Con una pagina, un errore di rete o un accesso negato l'esito resta, col segnale
+    `concatenated_url`. La pagina vuota non basta: legnaro.boxxapps.com rispondeva vuoto a novembre e poi con la
+    pagina (controprova `recovered`).
+- **Che cosa non è un difetto del link.** Il browser corregge questi casi, quindi decide la misura:
+  - spazi e controlli nel percorso o nella query;
+  - barre rovesciate;
+  - il trattino basso nell'host.
+
+  Dalla 0.4 si chiede la stessa forma del browser (`dedup.browser_form`), registrata in `fetch_url` quando cambia.
+  Fino alla 0.3 curl rifiutava questi link come `tool_error`.
+- **Misura.**
+  - Un link scritto male non riceve richieste né passaggi OONI.
+  - `normalise` e `url_id` non cambiano: `normalise_strict` è una funzione nuova.
+  - curl rc=1 («Protocol not supported») è `invalid_url` (`scheme_invalid`).
+  - curl rc=3 su un link che il browser apre resta `tool_error`, con l'indicazione di rimisurarlo nella forma del
+    browser.
+- **Campione (`sample`).** Dal prossimo run entrano tutti i link scritti male, con motivo `malformed` e senza
+  richieste. Entrano anche i link che `normalise` rifiuta ma il browser apre: motivo `browser_form`, 184 link e 619 CIG
+  (`https:\\www.x.it`, `https:www.x.it`). Lo stesso seme dà lo stesso campione, più queste righe.
+- **Export.** Tre colonne nuove in coda: `malformed_kind`, `violation_type`, `fetch_url`. Le altre non cambiano.
+  `export --previous` legge del run precedente solo gli URL del run.
+- **Riclassificazione di novembre, senza rete** (`python -m visibilita_pa.products.pvl.level1_review reclass --run
+  2026-11-pvl`). L'export del run non si tocca. Le sole righe che cambiano o vanno rimisurate stanno in
+  `lavoro/pvl-level1/2026-11-pvl/level1-reclass.csv`, i conteggi in `level1-reclass.summary.json` (ingresso con
+  sha256).
+  - `invalid_url` passa da 3 a 3.723 URL (+3.720). Per sottotipo: `host_invalid_chars` 1.966, `host_missing` 1.139,
+    `scheme_doubled` 283, `scheme_invalid` 251, `concatenated` 84.
+  - Esito di partenza: `tool_error` 1.836, `dns_error` 1.811, errori HTTP di indirizzi incollati 40,
+    `network_disagreement` 30, altri 6.
+  - `tool_error` passa da 2.367 a 531, prima della rimisura: 516 nella forma del browser, 15 indirizzi incollati.
+  - Mirror, nei CIG `ok_has_link` del livello 0: 4.146 link scritti male, pari a 23.392 CIG. Di questi, 2.360 CIG
+    erano già «non normalizzabili» per la deduplica del 5/11; gli altri 619 di quei 2.981 il browser li apre.
+  - Rispetto alla stima di D4 (2.317 URL) entrano due gruppi: i 1.050 `dns_error` con host di una sola parte o dominio
+    inesistente, che D4 lasciava a W1-3, e i domini di primo livello non validi.
+  - Controllo con la controprova: nessun altro URL scritto male secondo la regola è passato da casa.
+- **Seconde misure dal server** (run `2026-12-recheck`, lista di `level1_review select`). 29.344 URL su 3.768 host,
+  misurati una volta in un giorno diverso dalla prima misura. Il client è lo stesso: curl, UA del browser, OONI sugli
+  esiti non diretti. I motivi:
+  - 531 `tool_error` da rimisurare;
+  - 457 discordanze OONI (`network_disagreement`) ancora senza verdetto da casa;
+  - 3.493 `tls_invalid` sui 60 host che la ridiagnosi TLS del 1/12 trova oggi validi;
+  - 50 URL della Difesa, campione deterministico a turno sui 4 host;
+  - 24.113 esiti HTTP «indipendenti dall'origine» (404, altri 4xx, login, soft-404, redirect) e 700 `not_reproduced`
+    con un esito finale HTTP KO.
+
+  Il run applica la regola dei 3 giorni agli esiti di rete: il TLS si conferma dal server, come dice l'eccezione
+  scritta. `export --previous 2026-11-pvl` dà la stabilità C4 per URL; `level1_review compare` scrive il confronto in
+  `second-pass.csv` e nel suo riepilogo.
+- **La seconda misura non conferma un C2/C3 HTTP.** Lo dice la correzione del critico del piano (§5 A), e vale la
+  decisione di Fabio del 1/12: «confermato» solo dopo la controprova da casa, ovunque. Gli esiti HTTP restano
+  candidati finché Fabio non decide D15. Il piano prevedeva `export --confirm-with`: non c'è.
+  - **Lista per la controprova** (`level1_review http-source`): `lavoro/residential/sources/pvl-level1-http-2026-12.csv`,
+    letta da `tools/residential/countercheck.py` 0.2 come fonte `pvl-level1-http-2026-12`. Contiene 21.569 URL su
+    3.311 host con una risposta 4xx dal server. Dopo la seconda misura la lista si riscrive senza gli URL tornati
+    raggiungibili.
+  - **Fuori dalla lista** 3.244 URL a cui il server ha dato una pagina (2xx/3xx: login servito, soft-404, redirect).
+    La controprova giudica «accettata» proprio una pagina servita: per questi URL non distingue la casa dal server e
+    passerebbe a tutto l'host. Servono un confronto del contenuto e una decisione (W1-1, D15). Stanno in
+    `lavoro/pvl-level1/2026-11-pvl/pvl-level1-http-2026-12-served.csv`.
+- **Runner** `scripts/pvl_level1.sh RUN [PREV]`, senza cron. Fa campione con seme o lista d'ingresso (`INPUT`),
+  misura, recheck una volta al giorno, `export --previous PREV`, confronto e lista.
+  - Opzioni: `WAIT_FOR` (niente rete finché un file non esiste), `BLACKLIST` (verifica della lista nera prima della
+    misura), `LOOP` (ripete al posto del cron), `DRY_RUN` (stampa i comandi).
+  - La prova a secco di `scripts/pvl_level1.sh 2026-12-pvl 2026-11-pvl` stampa `export --run 2026-12-pvl --previous
+    2026-11-pvl` (test).
+- **Limiti.**
+  - La Public Suffix List è quella del sistema: pacchetto `publicsuffix` 20231001, sha256 `02074b85…` nel riepilogo.
+    Un dominio di primo livello nato dopo risulterebbe `host_missing`; fra i link raggiungibili di novembre non ce ne
+    sono.
+  - Il trattino basso nell'host lo decide la misura.
+  - La 0.4 vale per le misure nuove. Il Monitor usa ancora l'export di novembre: tipo e sottotipo li porta W2-1.
 
 # Metodo PVL — livello 1, campionamento per modello (regola, 5/11/2026)
 

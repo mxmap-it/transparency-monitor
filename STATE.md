@@ -10,6 +10,37 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**PVL livello 1, pvl-L1-0.4: link scritti male e seconde misure (W1-3, 2/12 notte):** METODO «PVL — livello 1»,
+sottosezione pvl-L1-0.4.
+- **Novembre riclassificato senza rete.** `invalid_url` passa da 3 a 3.723 URL; `tool_error` da 2.367 a 531, da
+  rimisurare. Nel mirror i link scritti male sono 4.146, pari a 23.392 CIG. File:
+  `lavoro/pvl-level1/2026-11-pvl/level1-reclass.csv` e `.summary.json`.
+- **Tipo `invalid_link_malformed`.** È una proposta: servono nome e perimetro da Fabio (D4, scheda aggiornata). Lo
+  porta nel Monitor W2-1.
+- **Controprova da casa.** La lista `lavoro/residential/sources/pvl-level1-http-2026-12.csv` contiene 21.569 URL con
+  risposta 4xx, su 3.311 host. La countercheck 0.2 la legge da sola, come fonte `pvl-level1-http-2026-12`.
+  - Restano fuori 3.244 URL con risposta 2xx/3xx (login servito, soft-404, redirect), in
+    `lavoro/pvl-level1/2026-11-pvl/pvl-level1-http-2026-12-served.csv`: la controprova li direbbe «accettati».
+  - Per W1-1: l'`ORDER` della controprova mette i 719 `http_4xx` prima dei timeout della coda attuale.
+- **Seconde misure, run `2026-12-recheck`.** 29.344 URL. Il job è lanciato come mxmap.it e **aspetta**
+  `lavoro/at-discovery/full-2026-12.finished`, cioè la fine di L0-L4 di (a) (correzione del critico §5 D).
+  - PID in `lavoro/pvl-level1/2026-12-recheck.pid`; log `log/pvl-level1-2026-12-recheck.log`.
+  - Durata: circa 20-24 ore di misura dopo l'avvio (un IP ha 7.200 URL), poi il recheck giornaliero degli esiti di
+    rete per 3 giorni. Alla fine scrive `second-pass.csv` e riscrive la lista della controprova.
+  - Stop: `kill $(cat lavoro/pvl-level1/2026-12-recheck.pid)` e `pkill -u mxmap.it -f "level1 (measure|recheck) --run
+    2026-12-recheck"`.
+  - Ripresa a mano, stesso comando del lancio (le misure fatte restano): `sudo -u mxmap.it -H bash -lc 'cd
+    ~/visibilita-pa && INPUT=lavoro/pvl-level1/2026-12-recheck.input.csv
+    WAIT_FOR=lavoro/at-discovery/full-2026-12.finished BLACKLIST=1 LOOP=3600 PARALLEL=64
+    HTTP_SOURCE=lavoro/residential/sources/pvl-level1-http-2026-12.csv setsid nohup scripts/pvl_level1.sh
+    2026-12-recheck 2026-11-pvl >> log/pvl-level1-2026-12-recheck.log 2>&1 < /dev/null &'`.
+  - Stato: `.venv/bin/python -m visibilita_pa.products.pvl.level1 status --run 2026-12-recheck`, come mxmap.it.
+- **Aperto.**
+  - Fabio: D4 (nome e perimetro) e D15 (gli esiti HTTP).
+  - W2-1: tipo, sottotipo e lista nel Monitor.
+  - W1-14 o W2-6: togliere la voce `heading:pvl-L1` da `core/versions.KNOWN`. Il titolo è ora 0.4, ma `versions.py` ha
+    modifiche di un altro pacchetto non committate.
+
 **indicepa-expand 0.5 (2/12 notte, richiesta di Fabio del 1/12 sera: sfoltire polizia, esercito, scuole; UI
 ricercabile):** run `indicepa-expand-extension-2026-12` pubblicato (`data/LATEST`), pagina pubblica rifatta.
 - **Effetto.** Incluse 2.768 → 982; articolazioni 2.127 → 2.485; altre non incluse 2.037 → 3.465 (successore in IPA

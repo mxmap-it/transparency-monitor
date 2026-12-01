@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
@@ -59,6 +60,201 @@ def url_model(url: str) -> str:
     path = RX_NUM.sub("{n}", RX_HEX.sub("{id}", RX_UUID.sub("{id}", p.path)))
     q = "&".join(f"{k}={{v}}" for k in sorted({k for k, _ in parse_qsl(p.query, keep_blank_values=True)}))
     return urlunsplit((p.scheme, p.netloc, path, q, ""))
+
+
+# --- link scritti male (pvl-L1-0.4, W1-3) ----------------------------------------------------------------
+# `normalise` resta quella di sempre (url_id e Monitor non cambiano). Le funzioni qui sotto dicono se un link, così
+# come è scritto, si può aprire con un browser (regole del WHATWG URL Standard, quelle dei browser, più la sintassi dei
+# nomi a dominio) e in che forma il browser lo richiede. Un link che il browser non può aprire è `invalid_url` (C2),
+# con il sottotipo `malformed_kind`; il nome del tipo di violazione, `invalid_link_malformed`, è una proposta in attesa
+# di Fabio (D4).
+
+MALFORMED_KINDS = ("scheme_invalid", "scheme_doubled", "host_invalid_chars", "host_missing", "concatenated")
+RX_SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*):")
+RX_SCHEME_SLASHES = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*)://")
+RX_TAB_NEWLINE = re.compile(r"[\t\n\r]")
+RX_HOST_OK = re.compile(r"^[a-z0-9._\-]+$")  # dopo l'IDNA; il trattino basso è ammesso dal DNS: decide la misura
+RX_IPV4 = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+RX_TLD = re.compile(r"^(?:[a-z]{2,63}|xn--[a-z0-9\-]{1,59})$")
+RX_DOUBLED_HOST = re.compile(r"^(?:https?|htt?ps?|hhtps?)[;:,.]?$")  # «http://https//x», «http://https;//x»
+RX_DOUBLED_SCHEME = re.compile(r"^(?:https?){2,}$")                    # «httpshttps://x»
+# un secondo indirizzo nel percorso: incollato a un carattere che non è «/» né «=» («…/garehttps://www.x.it/…»;
+# «https://web.archive.org/web/2024/https://x» e «?url=https://x» sono legittimi), oppure dopo uno spazio o un
+# separatore seguito da spazio («https://a.it/; https://b.it/», «https://a.it/ - https://b.it/»)
+RX_GLUED = re.compile(r"[^/=\s;,|]https?:/{0,2}(?=[a-z0-9])", re.I)
+RX_SEPARATED = re.compile(r"\s(?:[-;,|]\s*)?(?:https?:/{0,2}|www\.)[a-z0-9]|[;,|]\s+(?:https?:/{0,2}|www\.)[a-z0-9]",
+                          re.I)
+SPECIAL_SCHEMES = ("http", "https")
+NON_WEB_SCHEMES = ("mailto", "tel", "javascript", "file", "ftp", "data", "about", "chrome", "chrome-extension")
+C0_EDGES = "".join(chr(i) for i in range(0x21))  # controlli C0 e spazio, tolti ai bordi come fa il browser
+PSL = Path("/usr/share/publicsuffix/public_suffix_list.dat")  # pacchetto `publicsuffix` del sistema (Ubuntu)
+# nomi riservati alla documentazione e ai test (RFC 2606): non compaiono nei link reali, li usano le fixture
+RESERVED_TLDS = frozenset({"example", "test"})
+
+
+@lru_cache(maxsize=1)
+def tlds(path: Path = PSL) -> frozenset[str]:
+    """Domini di primo livello della sezione ICANN della Public Suffix List (in ASCII, IDNA). Vuoto se il file
+    manca: la regola del dominio di primo livello inesistente allora non si applica."""
+    out = set()
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return frozenset()
+    for line in text.split("===BEGIN PRIVATE DOMAINS===")[0].splitlines():
+        line = line.strip().lstrip("*.!")
+        if line and not line.startswith("//"):
+            tld = line.rsplit(".", 1)[-1]
+            try:
+                out.add(tld.encode("idna").decode("ascii").lower())
+            except UnicodeError:
+                continue
+    return frozenset(out)
+
+
+def tld_source() -> dict:
+    """Provenienza dell'elenco dei domini di primo livello (per i manifesti dei run e della riclassificazione)."""
+    try:
+        data = PSL.read_bytes()
+    except OSError:
+        return {"path": str(PSL), "sha256": "", "tlds": 0}
+    return {"path": str(PSL), "sha256": hashlib.sha256(data).hexdigest(), "tlds": len(tlds())}
+
+
+def _link(url: str) -> str:
+    """Il link come lo legge un browser: primo di più link (« | »), senza spazi o controlli ai bordi, senza tab e a capo;
+    senza il prefisso `invalid:` che `normalise` mette ai link non normalizzabili."""
+    u = (url or "").split(" | ")[0]
+    if u.startswith(INVALID):
+        u = u[len(INVALID):]
+    return RX_TAB_NEWLINE.sub("", u).strip(C0_EDGES)
+
+
+def _split(u: str) -> tuple[str, str, str] | None:
+    """(schema, autorità, resto) come li legge il browser, None se lo schema non è http/https. Senza schema vale
+    http, come in `normalise`; dopo lo schema le barre e le barre rovesciate iniziali si saltano tutte (stato
+    «special authority ignore slashes» del WHATWG); l'autorità finisce al primo «/», «\\», «?» o «#»."""
+    m = RX_SCHEME_SLASHES.match(u) or RX_SCHEME.match(u)
+    scheme = m.group(1).lower() if m else ""
+    if scheme in SPECIAL_SCHEMES:
+        rest = u[len(scheme) + 1:]
+    elif m and (RX_SCHEME_SLASHES.match(u) or scheme in NON_WEB_SCHEMES):
+        return None
+    else:
+        scheme, rest = "http", u
+    rest = rest.lstrip("/\\")
+    cut = min([i for i in (rest.find(c) for c in "/\\?#") if i >= 0] or [len(rest)])
+    return scheme, rest[:cut], rest[cut:]
+
+
+def _host_port(authority: str) -> tuple[str, str]:
+    """(host, porta) dall'autorità: senza credenziali, porta dopo l'ultimo «:» (IPv6 fra quadre)."""
+    a = authority.rpartition("@")[2]
+    if a.startswith("["):
+        host, _, port = a.partition("]")
+        return host + "]", port[1:]
+    host, sep, port = a.rpartition(":")
+    return (host, port) if sep else (a, "")
+
+
+def malformed(url: str) -> tuple[str, bool]:
+    """(sottotipo, il browser non può nemmeno fare la richiesta) del difetto del link; ("", False) se non ne ha.
+
+    Sottotipi (`MALFORMED_KINDS`):
+    - `scheme_invalid`: schema diverso da http/https («htps://», «ttps://», «tender://», «chrome-extension://»,
+      «www.https://», «mailto:»);
+    - `scheme_doubled`: un secondo schema al posto dell'host («http://https//x», «//https//x», «https://www.https//x»,
+      «httpshttps://x»);
+    - `host_invalid_chars`: nell'host caratteri che nessun nome a dominio può avere (spazi, virgole, «&», «>»…),
+      etichette vuote, dominio di primo livello non alfabetico («x.it_5886861», «uniroma2»), porta non numerica
+      («www.x.it:asst.it»);
+    - `host_missing`: host vuoto, senza lettere né cifre, di una sola parte («https://www/», «https://acquisirete/»,
+      «http://localhost/», «\\\\fileserver\\…») o con un dominio di primo livello che non esiste nella Public Suffix
+      List («acquisti.retiambiente», «x.local», «comune.x.ti»);
+    - `concatenated`: due indirizzi incollati. Se la colla rompe l'host («dati.anticorruzionhttps//…») il browser
+      non apre nulla; se sta nel percorso («…/garehttps://www.x.it/…», «https://a.it/; https://b.it/») il browser
+      apre il primo host e decide la misura (`classify`: violazione solo se la risposta è un errore HTTP).
+
+    Non sono difetti del link (il browser li apre, decide la misura): spazi e controlli nel percorso o nella query
+    (il browser li codifica), barre rovesciate (il browser le legge come «/»), trattini bassi nell'host."""
+    u = _link(url)
+    if not u:
+        return "host_missing", True
+    if u.startswith("//"):
+        first = re.split(r"[/\\?#]", u.lstrip("/\\"))[0].lower()
+        return ("scheme_doubled" if RX_DOUBLED_HOST.match(first) else "scheme_invalid"), True
+    m = RX_SCHEME_SLASHES.match(u)
+    if m and m.group(1).lower() not in SPECIAL_SCHEMES:
+        return ("scheme_doubled" if RX_DOUBLED_SCHEME.match(m.group(1).lower()) else "scheme_invalid"), True
+    parts = _split(u)
+    if parts is None:
+        return "scheme_invalid", True
+    _, authority, rest = parts
+    host, port = _host_port(authority)
+    host = host.lower().rstrip(".")
+    if RX_DOUBLED_HOST.match(host) or RX_DOUBLED_HOST.match(authority.lower()):
+        return "scheme_doubled", True
+    if port and not port.isdigit():
+        return "host_invalid_chars", True
+    if host.startswith("["):  # IPv6 letterale, solo cifre esadecimali, «:» e «.» fra quadre
+        ok = host.endswith("]") and ":" in host and re.fullmatch(r"\[[0-9a-f:.]+\]", host)
+        return ("", False) if ok else ("host_invalid_chars", True)
+    if not host.isascii():
+        try:
+            host = host.encode("idna").decode("ascii").lower()
+        except UnicodeError:
+            return "host_invalid_chars", True
+    if not re.search(r"[0-9a-z]", host):
+        return "host_missing", True
+    if not RX_HOST_OK.match(host) or "" in host.split("."):
+        return "host_invalid_chars", True
+    if "." not in host:
+        return "host_missing", True
+    if not RX_IPV4.match(host):
+        tld = host.rsplit(".", 1)[1]
+        if tld in SPECIAL_SCHEMES:
+            return "scheme_doubled", True                 # «https://www.https//x»
+        if re.search(r"https?$", tld):
+            return "concatenated", True                   # «https://dati.anticorruzionhttps//x»
+        if not RX_TLD.match(tld):
+            return "host_invalid_chars", True
+        if tlds() and tld not in tlds() and tld not in RESERVED_TLDS:
+            return "host_missing", True
+    path = rest.split("#")[0]
+    if RX_GLUED.search(path.split("?")[0]) or RX_SEPARATED.search(path):
+        return "concatenated", False
+    return "", False
+
+
+def malformed_kind(url: str) -> str:
+    """Sottotipo del difetto del link (`malformed`), "" se il link è scritto bene."""
+    return malformed(url)[0]
+
+
+def browser_form(url: str) -> str:
+    """L'URL come lo richiede un browser, "" se il browser non può fare la richiesta (`malformed`). Solo i
+    cambiamenti che servono a curl, che rifiuta ciò che il browser corregge: barre rovesciate → «/» prima della
+    query, spazi e controlli codificati (%20, %XX) in percorso e query, frammento tolto, barre in più dopo lo schema
+    tolte, schema http per i link che non lo hanno (come `normalise`)."""
+    if malformed(url)[1]:
+        return ""
+    scheme, authority, rest = _split(_link(url))
+    rest = rest.partition("#")[0]
+    path, q, query = rest.partition("?")
+
+    def enc(s: str) -> str:
+        return "".join(f"%{ord(ch):02X}" if ch == " " or ord(ch) < 0x20 or ord(ch) == 0x7F else ch for ch in s)
+    return f"{scheme}://{authority}{enc(path.replace(chr(92), '/')) or '/'}{q}{enc(query)}"
+
+
+def normalise_strict(url: str) -> str:
+    """Come `normalise`, ma rifiuta (prefisso `invalid:`) ogni link per cui un browser non può fare la richiesta
+    (`malformed`: spazi, virgole o barre rovesciate nell'host, schemi diversi da http/https, host senza dominio,
+    indirizzi incollati nell'host) e per gli altri normalizza la forma che il browser richiede (`browser_form`).
+    `normalise` resta invariata (url_id e Monitor non cambiano)."""
+    if malformed(url)[1]:
+        return INVALID + _link(url)
+    return normalise(browser_form(url))
 
 
 def run(level0: Path, pvl: Path, out: Path, threads: int = 2, memory: str = "4GB") -> dict:

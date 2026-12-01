@@ -6,6 +6,9 @@
     python -m visibilita_pa.products.pvl.level1 export  --run R [--previous P]     # outcomes + C4 stability
     python -m visibilita_pa.products.pvl.level1 status  --run R
 
+Offline reclassification, second measures and the list for the home counter-check: products/pvl/level1_review.py.
+Runner (no cron): scripts/pvl_level1.sh RUN [PREV].
+
 One request per URL and origin (curl, honest browser User-Agent with the project URL), one thread per target IP,
 >= HOST_INTERVAL seconds between requests to the same IP whatever the origin (one shared Pacer). State on disk
 (SQLite in lavoro/pvl-level1/), restartable and idempotent. Classification is a pure function (`classify`).
@@ -37,9 +40,11 @@ from visibilita_pa.core import scanner  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BROWSER, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes.basic import firme as waf_signatures  # noqa: E402
-from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id, url_model  # noqa: E402
+from visibilita_pa.products.pvl.dedup import (INVALID, browser_form, malformed, normalise, url_id,  # noqa: E402
+                                              url_model)
 
-METHOD = "pvl-L1-0.3"  # 0.3: catena TLS incompleta completata via AIA, sottotipi TLS
+METHOD = "pvl-L1-0.4"  # 0.4: link scritti male (invalid_url con malformed_kind), richiesta nella forma del browser
+# 0.3: catena TLS incompleta completata via AIA, sottotipi TLS
 WORK = Path(os.environ.get("PVL_L1_WORK", ROOT / "lavoro" / "pvl-level1"))
 TIMEOUT, CONNECT_TIMEOUT = 45, 15
 MAX_BODY = 3_000_000
@@ -66,6 +71,23 @@ CURL_DNS, CURL_CONNECT, CURL_TIMEOUT, CURL_CLOSED = {6}, {7}, {28}, {52, 56}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
 CURL_REDIRECTS = {47}
 CURL_ORIGIN = {5, 97}  # proxy failures: the origin, not the site (Tor exit could not connect)
+# Link scritti male (pvl-L1-0.4): tipo di violazione proposto a Fabio (D4, decisions/pending-2026-12/d04-…), sottotipi
+# in `dedup.MALFORMED_KINDS`. Etichette italiane per i dettagli degli esiti.
+MALFORMED_VIOLATION = "invalid_link_malformed"
+MALFORMED_LABELS = {
+    "scheme_invalid": "schema diverso da http/https",
+    "scheme_doubled": "schema ripetuto al posto dell'host",
+    "host_invalid_chars": "caratteri non validi nell'host",
+    "host_missing": "host assente o senza un dominio esistente",
+    "concatenated": "due indirizzi incollati",
+}
+# esiti HTTP che, per un link con due indirizzi incollati nel percorso, rendono il link scritto male (pvl-L1-0.4).
+# Non la pagina vuota: legnaro.boxxapps.com rispondeva vuoto a novembre e poi con la pagina (controprova `recovered`)
+CONCAT_FAILURES = frozenset({"http_not_found", "http_4xx", "soft_404", "redirect_loop"})
+# esiti senza OONI: raggiungibile, oppure link scritto male (nessuna richiesta, o esito deciso dalla risposta HTTP)
+NO_OONI_OUTCOMES = frozenset({"ok_reachable", "invalid_url"})
+CURL_UNSUPPORTED = 1   # 'Protocol "x" not supported': schema non web (di norma già preso da `malformed`)
+CURL_URL_REJECTED = 3  # curl rifiuta l'URL: con la forma del browser non dovrebbe più accadere
 RX_META_REFRESH = re.compile(r"<meta[^>]+http-equiv=[\"']?refresh[^>]+content=[\"']?\s*\d+\s*;\s*url=([^\"'>]+)", re.I)
 
 
@@ -150,10 +172,33 @@ def _split_headers(out: bytes) -> tuple[dict, bytes]:
 
 # --- classification (pure) -----------------------------------------------------------------------
 
+def invalid_link(kind: str, detail: str = "") -> dict:
+    """Esito `invalid_url` (C2) di un link scritto male, con sottotipo e tipo di violazione proposto (D4)."""
+    return {"outcome": "invalid_url", "malformed_kind": kind, "violation_type": MALFORMED_VIOLATION,
+            "detail": f"link scritto male: {MALFORMED_LABELS.get(kind, kind)}" + (f"; {detail}" if detail else "")}
+
+
 def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
-    """Outcome of one measurement. `r_noverify` is the retry without certificate verification after a TLS error."""
-    n = normalise(url)
+    """Outcome of one measurement. `r_noverify` is the retry without certificate verification after a TLS error.
+
+    pvl-L1-0.4: a link that a browser cannot even request (`dedup.malformed`) is `invalid_url` (C2) with its
+    `malformed_kind`, whatever the response; a link with two addresses glued in the path is `invalid_url` only if the
+    server answers with an HTTP error (`CONCAT_FAILURES`), otherwise it keeps its outcome with the signal
+    `concatenated_url`."""
+    kind, hard = malformed(url)
     out = {"method_version": METHOD, "signals": []}
+    if hard:
+        return out | invalid_link(kind)
+    k = _classify_response(normalise(browser_form(url)), r, r_noverify, out)
+    if kind == "concatenated":
+        if k["outcome"] in CONCAT_FAILURES and r.get("status") != 403:
+            return k | invalid_link(kind, f"il server risponde: {k.get('detail', '')}")
+        k["signals"].append("concatenated_url")
+    return k
+
+
+def _classify_response(n: str, r: dict, r_noverify: dict | None, out: dict) -> dict:
+    """Classification of the response for the URL `n` (normalised browser form of a link that is not malformed)."""
     if not n or n.startswith(INVALID):
         return out | {"outcome": "invalid_url", "detail": "URL non valido o vuoto"}
     if not n.startswith("https://"):
@@ -183,6 +228,12 @@ def classify(url: str, r: dict, r_noverify: dict | None = None) -> dict:
             return out | {"outcome": "connection_closed", "detail": r.get("error", "")[:200]}
         if rc in CURL_TIMEOUT:
             return out | {"outcome": "timeout", "detail": r.get("error", "")[:200]}
+        if rc == CURL_UNSUPPORTED and "not supported" in (r.get("error") or ""):
+            return out | invalid_link("scheme_invalid", f"curl rc=1: {r.get('error', '')[:150]}")
+        if rc == CURL_URL_REJECTED:
+            return out | {"outcome": "tool_error",
+                          "detail": f"curl rc=3: {r.get('error', '')[:150]} (un browser apre il link: si rimisura "
+                                    "nella forma del browser)"}
         return out | {"outcome": "tool_error", "detail": f"curl rc={rc}: {r.get('error', '')[:200]}"}
     final = r.get("final_url") or n
     if urlsplit(final).path in ("", "/") and urlsplit(n).path not in ("", "/"):
@@ -291,34 +342,42 @@ def meta_refresh_target(r: dict, base: str) -> str:
 
 
 def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
-    host = urlsplit(normalise(url)).hostname or ""
+    """One measurement of `url`. pvl-L1-0.4: a link that a browser cannot request is classified without any request
+    (`invalid_url`); the others are requested in the browser form (`dedup.browser_form`: spaces and controls encoded,
+    backslashes as slashes), recorded in `fetch.fetch_url` when it differs from `url`."""
+    if malformed(url)[1]:
+        return {"ts": now_utc(), "fetch": {}, "fetch_noverify": None, **origin.describe(), **classify(url, {})}
+    page = browser_form(url)
+    host = urlsplit(page).hostname or ""
     with pacer(host):
-        r = fetch(url, origin)
+        r = fetch(page, origin)
     if r.get("curl_rc") in CURL_ORIGIN:
         # the origin failed (e.g. the Tor exit could not connect): one retry on a fresh circuit, then origin_error
         retry = origins.tor(f"{origin.id.replace('/', '-')}-retry") if origin.kind == "tor" else origin
         with pacer(host):
-            r = fetch(url, retry)
+            r = fetch(page, retry)
     hops = []
-    while len(hops) < 3 and (target := meta_refresh_target(r, r.get("final_url") or url)):
+    while len(hops) < 3 and (target := meta_refresh_target(r, r.get("final_url") or page)):
         hops.append(target)
         with pacer(urlsplit(target).hostname or ""):
             r = fetch(target, origin)
     if hops:
         r["meta_refresh"] = hops
+    if page != url:
+        r["fetch_url"] = page
     r2 = None
     if r.get("curl_rc") in CURL_TLS:
         with pacer(host):
-            r2 = fetch(url, origin, verify=False)
+            r2 = fetch(page, origin, verify=False)
     if r.get("status") in (429, 509):
         ra = str((r.get("headers") or {}).get("retry-after", ""))
         pacer.backoff(host, float(ra) if ra.isdigit() else 60.0)
     k = classify(url, r, r2)
-    if k["outcome"] != "ok_reachable" and origin.kind == "server" and ooni.available():
+    if k["outcome"] not in NO_OONI_OUTCOMES and origin.kind == "server" and ooni.available():
         # every non-direct outcome: OONI measures DNS/TCP/TLS/HTTP and decides the low level (PROBING-METHOD §5).
         # Tor: miniooni cannot use our SOCKS proxy (its own Tunnel=tor is not tested yet), so no OONI from Tor.
         # OONI follows HTTP redirects but not meta refresh: measure the last hop, the one that gave the outcome
-        target = hops[-1] if hops else url
+        target = hops[-1] if hops else page
         with pacer(urlsplit(target).hostname or ""):
             om = ooni.run(target)
         s = ooni.summary(om)
@@ -358,12 +417,22 @@ def cmd_sample(a):
         count(*) cigs FROM read_csv('{a.pvl}', header=true, all_varchar=true) p
         JOIN (SELECT cig, published FROM read_parquet('{a.level0}') WHERE outcome='ok_has_link') o USING (cig)
         WHERE coalesce(p.documenti_di_gara_link,'') <> '' GROUP BY 1, 2""").fetchall()
-    norm = []
+    norm, broken = [], {}
     for link, pub_month, cigs in rows:
         u = normalise(link)
         if u and not u.startswith(INVALID):
             norm.append({"url": u, "model": url_model(u), "host": urlsplit(u).hostname or "", "month": pub_month, "cigs": cigs})
+        if malformed(link)[1]:  # the normalised URL when there is one, else the link as published
+            key = u if u and not u.startswith(INVALID) else link.strip()
+            broken.setdefault(key, {"url": key, "model": "invalid-url", "host": "", "reason": "malformed"})
+        elif not u or u.startswith(INVALID):  # «https:\\\\www.x.it», «https:www.x.it»: normalise no, il browser sì
+            broken.setdefault(link.strip(), {"url": link.strip(), "model": "invalid-url",
+                                             "host": urlsplit(browser_form(link)).hostname or "",
+                                             "reason": "browser_form"})
     chosen = choose_sample(norm, a.seed, a.host_threshold)
+    # pvl-L1-0.4: every link a browser cannot request is in the run (classified without requests), sampled or not
+    have = {r["url"] for r in chosen}
+    chosen += [r for u, r in sorted(broken.items()) if u not in have]
     c = db(a.run)
     c.executemany("INSERT OR IGNORE INTO urls VALUES(?,?,?,?,?)",
                   [(url_id(r["url"]), r["url"], r["model"], r["host"], r["reason"]) for r in chosen])
@@ -376,11 +445,14 @@ def cmd_sample(a):
 
 
 def _load_input(c, path: str):
+    """Input list (CSV with `url`, optional `url_id` and `reason`): the url_id of the list wins, so that a second
+    measure keeps the id of the first run even for links that `normalise` does not keep identical."""
     with open(path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
             u = normalise(r["url"])
             c.execute("INSERT OR IGNORE INTO urls VALUES(?,?,?,?,?)",
-                      (url_id(r["url"]), r["url"], url_model(r["url"]), urlsplit(u).hostname or "", r.get("reason", "input")))
+                      (r.get("url_id") or url_id(r["url"]), r["url"], url_model(r["url"]),
+                       r.get("host") or urlsplit(u).hostname or "", r.get("reason", "input")))
     c.commit()
 
 
@@ -420,16 +492,17 @@ def cmd_recheck(a):
 EXPORT_FIELDS = ["url_id", "url", "model", "host", "reason", "origin_id", "outcome", "characteristic", "confirmation",
                  "ko_days", "detail", "signals", "status", "final_url", "redirects", "ip", "seconds", "bytes",
                  "content_type", "body_sha256", "tls_content_readable", "curl_outcome", "ooni_failure", "ooni_failed_operation",
-                 "ooni_http_status", "ooni_measurement_sha256", "stability", "ts", "method_version", "tls_subtype"]
+                 "ooni_http_status", "ooni_measurement_sha256", "stability", "ts", "method_version", "tls_subtype",
+                 "malformed_kind", "violation_type", "fetch_url"]
 
 
 def cmd_export(a):
     c = db(a.run)
     urls = {r[0]: r for r in c.execute("SELECT url_id, url, model, host, reason FROM urls")}
     prev: dict = {}
-    if a.previous:
+    if a.previous:  # only the URLs of this run (a second-measure run is small, the previous export is not)
         with open(WORK / a.previous / "level1.csv", encoding="utf-8") as f:
-            prev = {(r["url_id"], r["origin_id"]): r for r in csv.DictReader(f)}
+            prev = {(r["url_id"], r["origin_id"]): r for r in csv.DictReader(f) if r["url_id"] in urls}
     dest = WORK / a.run
     dest.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -448,7 +521,9 @@ def cmd_export(a):
                    "curl_outcome": d.get("curl_outcome", ""),
                    **{x: (d.get("ooni") or {}).get(x) or "" for x in ("ooni_failure", "ooni_failed_operation",
                                                                      "ooni_http_status", "ooni_measurement_sha256")},
-                   "method_version": d.get("method_version", METHOD), "tls_subtype": d.get("tls_subtype", "")}
+                   "method_version": d.get("method_version", METHOD), "tls_subtype": d.get("tls_subtype", ""),
+                   "malformed_kind": d.get("malformed_kind", ""), "violation_type": d.get("violation_type", ""),
+                   "fetch_url": fe.get("fetch_url", "")}
             row["stability"] = ";".join(stability(prev.get((uid, origin_id)), row)) if a.previous else ""
             rows.append(row)
     with (dest / "level1.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -466,8 +541,14 @@ def cmd_export(a):
 
 def cmd_status(a):
     c = db(a.run)
+    by_reason = {r: {"urls": n, "measured": m} for r, n, m in c.execute(
+        """SELECT u.reason, count(*), count(m.url_id) FROM urls u
+           LEFT JOIN (SELECT DISTINCT url_id FROM measures WHERE attempt = 1) m USING (url_id) GROUP BY 1 ORDER BY 1""")}
     print(json.dumps({"urls": c.execute("SELECT count(*) FROM urls").fetchone()[0],
-                      "measures": dict(c.execute("SELECT origin || '#' || attempt, count(*) FROM measures GROUP BY 1").fetchall())}))
+                      "measures": dict(c.execute("SELECT origin || '#' || attempt, count(*) FROM measures GROUP BY 1").fetchall()),
+                      "by_reason": by_reason,
+                      "first_outcomes": dict(c.execute("SELECT outcome, count(*) FROM measures WHERE attempt = 1 "
+                                                       "GROUP BY 1 ORDER BY 2 DESC").fetchall())}, ensure_ascii=False))
 
 
 def main(argv=None) -> int:
