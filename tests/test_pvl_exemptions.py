@@ -51,3 +51,28 @@ def test_dashboard_riproducibile(tmp_path):
     t = a.decode("utf-8")
     assert "abc123" in t and "B1_framework_call_off" in t and "</script>" in t
     assert t.count("</script>") == 1  # i dati incorporati non chiudono lo script
+
+
+def test_scaricabili_riproducibili_e_senza_nomi(tmp_path):
+    _fake_outputs(tmp_path)
+    out = tmp_path / "site"
+    p = dash.build(tmp_path, out / "exemptions.html", "abc123", "2026-12-01")
+    first = {n: (out / n).read_bytes() for n in ("exemptions-cube.csv", "exemptions-cube.json")}
+    page = p.read_text(encoding="utf-8")
+    dash.build(tmp_path, out / "exemptions.html", "abc123", "2026-12-01")
+    for n, b in first.items():
+        assert (out / n).read_bytes() == b
+        assert dash.sha256_bytes(b) in page  # la pagina mostra lo sha256 di ogni file
+    rows = list(csv.DictReader(first["exemptions-cube.csv"].decode("utf-8").splitlines()))
+    assert list(rows[0]) == dash.DOWNLOAD_DIMS + dash.MEASURES  # nessuna colonna con enti o regioni
+    assert sum(int(r["cigs"]) for r in rows) == 14
+    doc = json.loads(first["exemptions-cube.json"])
+    assert doc["license"] == "CC BY 4.0" and doc["legal_status"] == "proposed" and len(doc["rows"]) == 2
+    assert "01/12/2026" in page and "Uso interno" not in page
+    assert "in attesa di validazione giuridica" in page
+
+
+def test_ipotesi_e1_e15_complete():
+    assert [h[0] for h in dash.HYPOTHESES] == [f"E{i}" for i in range(1, 16)]
+    assert set(dash.FAMILY_RULES) == set(ex.FAMILIES)
+    assert set(dash.STATUS_INFO) == STATUSES

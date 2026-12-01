@@ -223,7 +223,8 @@ def build_index() -> str:
 
 
 # Pagine rese pubbliche per decisione di Fabio (18/11): link simbolici verso le build, più un indice.
-PUBLIC_LINKS = ["site", "indicepa-expand", "exemptions.html"]
+# exemptions-cube.*: cubo aggregato scaricabile dalla pagina pubblica (scritto da dashboards/exemptions.py)
+PUBLIC_LINKS = ["site", "indicepa-expand", "exemptions.html", "exemptions-cube.csv", "exemptions-cube.json"]
 PUBLIC_INDEX = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>visibilita-pa — dashboard</title><style>
 :root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;color-scheme:light}

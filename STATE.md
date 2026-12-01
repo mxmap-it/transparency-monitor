@@ -1,5 +1,7 @@
 # STATE — punto di ripresa (visibilita-pa)
 
+**Esenzioni PVL pubblicate con nota di metodo (1/12, richiesta di Fabio):** la pagina pubblica `/public/exemptions.html` ha ora le sezioni che cosa misura e perché (art. 27, art. 85 c.4, art. 50 c.8-9, del. 263/2023, del. 529/2025), fonte, metodo (famiglie B1-L7 con la regola, stati, tabella E1-E15 con base giuridica e livello [V]/[I]/[R]), limiti, che cosa NON significa, come riprodurre (run `pvl-exemptions-2026-11`, sha256 confrontato col manifest di `lavoro/release/2026-11/`), licenza. Avviso «Uso interno» sostituito da «Stati di esenzione proposti, in attesa di validazione giuridica». Nuovi scaricabili accanto alla pagina: `exemptions-cube.csv/.json` (famiglia × stato × mese, senza enti, sha256 in pagina; link pubblici in `tools/build_hub.py`). Pagina leggibile a 390 px (tabelle a schede).
+
 **Notte 30/11-1/12 e revisione R1.4 (1/12):**
 - **Notte persa.** Tunnel stabile tutta la notte: 1080 tenuta da `residenziale`, chiave nuova. Ma la controprova ha fatto solo ~120 URL. Quasi tutti sono `invalid_url`, cioè link PVL malformati, ed è corretto così.
 - **Causa.** I 3 thread sono rimasti in loop fino alle 07:00 su 3 host con dominio inesistente: casadivetro.regione.campania.it, acquistionline.trenitalia.it e trasparenza.cloud.publisys.it. Via SOCKS un dominio che non risolve dà «connection to proxy closed». Il codice del 30/11 lo trattava come un guasto del tunnel, quindi aspettava e riprovava all'infinito.
