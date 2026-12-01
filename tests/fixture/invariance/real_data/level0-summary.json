@@ -1,0 +1,42 @@
+{
+ "generated": "2026-11-05T16:28:29Z",
+ "inputs": {
+  "cig_files": 31,
+  "first_file": "cig_csv_2024_01.csv",
+  "last_file": "20261001-cig_csv.csv",
+  "pvl": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+  "pvl_bytes": 1174644447
+ },
+ "lag_days": 90,
+ "method_version": "pvl-0.1",
+ "mirror_snapshot_max_published": "2026-10-01",
+ "reconciliation_with_pvl_analisi_2026_11_04": {
+  "note": "pvl_analisi takes any_value() per CIG and no cancellation filter; this run takes the latest version (R1). Same universe expected; small differences explained in METODO.md",
+  "pvl_analisi": {
+   "in_pvl": 2611389,
+   "universe": 3734845,
+   "with_link": 2431252
+  },
+  "this_run": {
+   "in_pvl": 2611389,
+   "universe": 3734844,
+   "with_link": 2431252
+  }
+ },
+ "schema": "visibilita-pa.pvl.level0/0.1",
+ "schemas_without_link_field": [
+  "A3_6"
+ ],
+ "totals": {
+  "C1_no_link": 146901,
+  "C1bis_no_pvl_notice": 649925,
+  "cigs": 3734844,
+  "excluded_cancelled": 9,
+  "not_applicable_schema_without_link": 27701,
+  "not_decidable_framework_adhesion": 93752,
+  "not_decidable_non_pcp_series": 7008,
+  "not_decidable_too_recent": 303165,
+  "ok_has_link": 2228449,
+  "to_verify_direct_award_under_5k": 277934
+ }
+}

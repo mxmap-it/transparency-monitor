@@ -1,0 +1,507 @@
+[
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed",
+  "home_passed": false,
+  "item_id": "c0be820ab65062cde61d3dc456a8618ccab9eba1c2c04d6a347e9b6ba419eb9b",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "not_decidable",
+  "final_state": "ko_pending",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": false,
+  "item_id": "11f9ed9e58dc7e33712465f11ce580df804ff08db89d0a70924409ea567f88f5",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_pending"
+ },
+ {
+  "accepted_by": "browser_headless",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "0d750d410ec8296f98096c1a4900345c9c600b4672e8f5503d9a77804a97bd8c",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": true,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "browser_headless",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "ca5d6186d8ec17f20fc441f7eb30a675981a79016293562b8a07ae601c0c04af",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": true,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "075113d17dca42c3b9aa5e279e58ddc36589eb46638b2baacd51b9c78e85a552",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "de99c422fce88a598846e95ec39334b5a989d0bcb18e3e3b9bb0652d5ed33171",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "browser_headless",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "021832d82234c94af73a36288a3a12c486b16f4f4bdb1f2096fa51aa6872c563",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": true,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "browser_headless",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "c742d59af7c54e66e84a6c80e971780b6036c323bb9f7acab4183dc6dabe014a",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": true,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "47d410a7f81c6d0f162a0fb8db4524f74fc90b16f576cb62eac2ee9808fc3f06",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "87001670824|https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=6805/2024",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "f9a1296eef45ca202fdd099cf52f402231638b3318c2082fee5cc5d6aa8693c0",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": true,
+  "item_id": "f261208159d05b64ebf0f544f893259cb55e495c220ea2634a62a25b4ec47e47",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "c061d340e731a604bb610f1473fdec85053860508a9a008647dac7108ff9dd77",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "e1fb2266dacdb31cbd9f5d5dd224bc8dce0a245b0abe301fd3d0b1f97b47a580",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "8e3ef31a4553cbbb1762b3306d788839d6487432036d22f925e8b1cc36762f0c",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "c44632a00c441d9af1cc781ece3e04295a9543520a3770f8c1553511e31e5d0a",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "00496080243|https://www2.provincia.vicenza.it/ente/amministrazione-trasparente",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "8884d1908e4b3938205f9d0656895a39519b4fff9630151b173c9439ace29bca",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "93000870290|https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=8131/2025",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "a5584052d8c16e0ab588736984f927510059e10800a530821f4d0942650d0bdb",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "datacenter_blocked",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "ae448ad18facbb734df17d77de82255efe9e7091c9190b2d3bcbcce423a8c65d",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "datacenter_blocked"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": true,
+  "item_id": "ded8c7e477ac122b421304976bdc27920ab6e86a6df204a27759969b1a4225b4",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "browser_headless",
+  "active_block": "blocked_challenge",
+  "home_passed": true,
+  "item_id": "00426650131|https://servizionline.hspromilaprod.hypersicapp.net/cmsgalbiate/portale/trasparenza/trasparenzaamministrativa.aspx?CP=81",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "final_state": "ok",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": true,
+  "item_id": "315fb20d1ebf47eee547d958173fcf092ec89d2d678730e0fab0beba63bc3662",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ok"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "not_decidable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": false,
+  "item_id": "8fa392078252113e29c19c46c798b7503644a23c51e76b58caabf33d1444a617",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "tls_error",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed",
+  "home_passed": false,
+  "item_id": "359cfde3a5eff8b4ea02bd750147aa56efc0a8b6d390afe1383691497b25df42",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "home_passed": false,
+  "item_id": "82000210011|https://servizi.comune.chieri.to.it/web/trasparenza/amministrazione-trasparente",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "blocked_waf_ip",
+  "home_passed": false,
+  "item_id": "97197440585|https://www.vibiomariano.edu.it/amministrazione-trasparente/",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "not_decidable",
+  "final_state": "ko_pending",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": false,
+  "item_id": "b59a49bb15aa57cedda31930e0860e3bfecd4ffae32d46378d95d0633f3f10c3",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_pending"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "blocked_waf_ip",
+  "final_state": "ko_pending",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": false,
+  "item_id": "cde4859b969eadb55f32df14fc5977bc131d376d1cc5ff3d351f741fab2fabf4",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_pending"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "blocked_waf_ip",
+  "final_state": "ko_pending",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": false,
+  "item_id": "5e1cf0d63e212c5aca8e8f8e5a2eda4902a09062b46e45616177d6943b0d281d",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_pending"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "00196350904|https://uniss.amministrazionetrasparente.cineca.it",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "blocked_waf_ip",
+  "home_passed": false,
+  "item_id": "00309270122|https://www.comune.cairate.va.it/zf/index.php/trasparenza/index/index",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_pending",
+  "final_state_without_url_verdict": "ko_pending",
+  "home_passed": false,
+  "item_id": "0e36e7308a480c7e51de4b3fe8da25e385e0fcc2a83227f22c765ad0fe6d5930",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_pending"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "52b57bce3159e090a8547a5245112c75b2112c072d1007098e73d22b2fae01b5",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "blocked_waf_ip",
+  "home_passed": false,
+  "item_id": "80001010703|https://comune.campolieto.cb.it/campolieto/zf/index.php/trasparenza/index/index",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "43df45ddcd83ddfac1616d8e2ac8455fe580015925bd1f03b27ebcb1bc5fac9d",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "not_decidable",
+  "home_passed": false,
+  "item_id": "91053920079|https://trasparenza.partout.it/enti/TurismoVDA/bandi-gara",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "96088740764|https://parcovulture.it/it/ente-parco/amministrazione-trasparente/bandi-di-gara-e-contratti.html",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "93164160421|http://sabapascoli.cultura.gov.it/trasparenza/",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "2d2002ace45d64bac3ec9dc68596fe40b7f6e7869c329a1221c0a018ca64fefd",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "10192401007|https://icpal.cultura.gov.it/trasparenza-2/",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "2adcb246abfe71e5706498d09c4f8ed0f0edd2c3c60303594febf44c4da91b20",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "unknown",
+  "final_state_without_url_verdict": "unknown",
+  "home_passed": false,
+  "item_id": "6df3556d05532f6d8d2ed10c08bfa8c9a6cf4c46eef771acf857b3386142ffd0",
+  "source": "pvl-level1-access",
+  "tls_chain_incomplete": false,
+  "url_state": "unknown"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": false,
+  "item_id": "2820ddfc013b0860ccf726e3fd995c8a9ce51c09d9b8a17fea71fcabb6647933",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": false,
+  "item_id": "3f33adc82a24eb6354e65789cfbd1fc4960b52acf2c2e477cfe66b40591102a2",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "00440630358|https://gualtieri.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza#",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "bot",
+  "active_block": "",
+  "home_passed": true,
+  "item_id": "82002590725|https://www.comune.altamura.ba.it/it/topics/trasparenza-amministrativa",
+  "source": "cross-pvl",
+  "tls_chain_incomplete": false
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": false,
+  "item_id": "b245b9b6a1e7cd2772335292d132eb25265495390c648ed3852ab9e728a0ce38",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ },
+ {
+  "accepted_by": "",
+  "active_block": "unreachable",
+  "final_state": "ko_confirmed",
+  "final_state_without_url_verdict": "ko_confirmed_residential_pending",
+  "home_passed": false,
+  "item_id": "f492fd2dd90125a2ebf3ee1511bf39ed8509e6b821b3db7b123888b3ab30f9c0",
+  "source": "pvl-level1",
+  "tls_chain_incomplete": false,
+  "url_state": "ko_confirmed"
+ }
+]

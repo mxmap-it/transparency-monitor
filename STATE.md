@@ -10,6 +10,37 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Invarianza, coerenza, versioni e CI, invariance-0.1 (W1-14, 1/12 notte):** METODO «Invarianza, coerenza e
+registro delle versioni».
+- **Registro delle versioni** (`visibilita_pa/core/versions.py`, con la famiglia `ops-pace`). Quadro:
+  `python -m visibilita_pa.core.versions`.
+  - 11 differenze note, ognuna col pacchetto che la chiude: indexability a at-map-0.2 (W2-2); sonde a 1.2.1 e
+    confidence-0.1 fuori registro (W2-6); legacy-govit 0.2 nel codice e nel titolo (W1-5); titoli at-map (W2-6) e
+    pvl-L1 (W1-3); office-aggregation e tls-aia senza costante (W2-6); method_version scritto a mano in
+    make_real_data (W2-6/W2-7); dummy a 1.2.1 (W1-13).
+  - Chi alza una versione aggiunge la riga in METODO nello stesso commit, altrimenti `tests/test_versions.py`
+    fallisce. Al 1/12 22:16Z mancano le righe di pvl-0.1.1 ed exemptions-0.2 (W1-4) e di foia-0.2 (W1-8), ancora
+    da committare.
+- **Fixture d'invarianza** (`tests/fixture/invariance/`, 1,6 MB):
+  - campioni: 200 URL L1, 100 risorse at-map in 62 enti, 50 righe di controprova, i 180 enti del pilota
+    dell'imbuto, mini-ingresso di make_real_data (14 enti più 2 collegati);
+  - estrazione: `sudo -u mxmap.it -H bash -lc 'cd /home/mxmap.it/visibilita-pa && .venv/bin/python
+    tools/invariance/build_fixtures.py extract'` (circa 1 min);
+  - dopo un cambio di metodo dichiarato: `build_fixtures.py freeze --reason "<versione>: <motivo>" --only <parte>`;
+    `check` elenca le differenze.
+- **Coerenza dei numeri:** `sudo -u mxmap.it -H bash -lc 'cd /home/mxmap.it/visibilita-pa && .venv/bin/python
+  tools/check_coherence.py --report'` (circa 25 s). Al 1/12 22:16Z:
+  - nessuna discrepanza nuova, a parte le versioni appena dette;
+  - 18 discrepanze note:
+    - hub: 38.297 candidati invece di 54.353, cross-pvl «fermo» col `.finished`, tunnel.ps1, R1.4 fra i gate;
+    - FINALIZATION: 55.500 URL, 11.341 enti, 6.933 invece di 6.932 enti di indicepa-expand, fase 1 «1,5–2 giorni»;
+    - Monitor: C1-bis e C1 grezzi (756.168) invece delle 114.304 candidate;
+    - LATEST punta al pilota; dummy pubblico a 1.2.1, con RUP e PEC; sintesi del 7/11 senza «superata»;
+    - mancano l'elenco completo degli enti per violazione, la Mappa AT e il trend mensile;
+  - 3 esclusioni dichiarate (RUP, stato delle notifiche, rendiconto ANAC), mai mancanti.
+- **Test e CI.** `tests/conftest.py` manda i tmp_path in `lavoro/.pytest/auto-<utente>-<pid>`, cancellata se tutto
+  passa. La CI è in `.github/workflows/tests.yml` (Python 3.12, requirements.lock, Chromium di Playwright).
+
 **Ritmo e tunnel condivisi fra processi, ops-pace-0.1 (W1-0, 1/12 notte):** METODO «Ritmo e tunnel condivisi
 fra processi».
 - **Pacer condiviso** in `lavoro/pacing/pacing.sqlite` (creato come mxmap.it, 664). Stato:

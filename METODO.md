@@ -835,9 +835,55 @@ una classe propria lo decide Fabio.
   `scripts/at_discovery_run.sh` (log `lavoro/at-discovery/full-2026-12.log`, marcatore `full-2026-12.finished`).
 - **L5**: `scripts/at_discovery_l5.sh` sulla coda di tutti i run (log `lavoro/at-discovery/l5.log`).
 
+## Invarianza, coerenza e registro delle versioni, versione invariance-0.1 (1/12/2026)
+
+Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna misura né classificazione cambia.
+- **Registro delle versioni** (`visibilita_pa/core/versions.py`). Una tabella per componente: la famiglia delle sue
+  versioni in questo registro, le costanti del codice che la dichiarano (lette senza importare i moduli) e la sezione
+  di questo file. La versione corrente di una famiglia è la più alta del Registro delle revisioni.
+  `tests/test_versions.py` controlla le due direzioni:
+  - ogni versione dichiarata nel codice ha una riga qui;
+  - ogni componente dichiara nel codice l'ultima versione registrata, ogni famiglia registrata ha un componente e i
+    titoli delle sezioni citano la versione corrente;
+  - il `method_version` del Monitor si legge da `versions.monitor_method_version()`.
+
+  Le differenze note stanno in `versions.KNOWN`, con il pacchetto che le chiude, e restano visibili (xfail) finché
+  non si chiudono. Il RUP è un'esclusione dichiarata (nessuna comunicazione), non un componente mancante. Quadro:
+  `python -m visibilita_pa.core.versions`.
+- **Fixture d'invarianza sui dati reali** (`tests/fixture/invariance/`, `tools/invariance/build_fixtures.py`,
+  `tests/test_invariance.py`). Campioni reali di novembre con l'esito del codice del 1/12:
+  - 200 URL del PVL livello 1 con tutti i tentativi (classificazione, OONI, regola dei 3 giorni);
+  - 100 risorse della mappa AT in 62 enti (stato della sezione, albo e pagine escluse, verdetto per ente, stato nel
+    Monitor);
+  - 50 righe della controprova residenziale (scala di client, stato «confermato da casa»);
+  - i 180 enti del pilota dell'imbuto AT (esito per ente, coda L5);
+  - un mini-ingresso di `tools/make_real_data.py` (importato, non modificato) con 14 enti scelti per caso, più le loro
+    articolazioni: run.json intero.
+
+  Anonimizzazione: entrano solo i campi letti dalle funzioni (niente IP delle origini, responsabili, recapiti,
+  intestazioni, origin_id con nomi); URL, host e codici fiscali sono quelli pubblici degli enti. Sul campione gli
+  esiti registrati alla misura coincidono con quelli del codice di oggi; il mini-ingresso riproduce le schede dei suoi
+  15 enti nel run.json del 1/12. Come per attesi.json, gli attesi si rigenerano solo con un cambio di metodo
+  dichiarato qui, nello stesso commit (`build_fixtures.py freeze --reason "<versione>: <motivo>"`); il manifest
+  tiene il motivo e le versioni del codice.
+- **Controllo di coerenza dei numeri** (`tools/check_coherence.py --report`, come mxmap.it). Confronta:
+  - run.json: somme per classe, note, fonti, versioni;
+  - cubo delle esenzioni: famiglie, livello 0, Monitor;
+  - manifest dei run pubblicati: sha256, metodo registrato, commit, LATEST;
+  - FINALIZATION, hub, pagine pubbliche e Monitor interno.
+
+  Ogni discrepanza è «nuova» oppure «nota», con il pacchetto che la chiude. Pagina RUP, stato delle notifiche e
+  rendiconto ANAC sono «esclusi per decisione» («nessuna comunicazione», Fabio 1/12) e non risultano mai mancanti.
+  Lo strumento esce con 0 solo se tutto è coerente.
+- **Test e CI.** I `tmp_path` dei test stanno in `lavoro/.pytest/auto-<utente>-<pid>` (`tests/conftest.py`), mai in
+  /tmp; il comando dei pacchetti resta `--basetemp=lavoro/.pytest/<pacchetto>`. La CI (`.github/workflows/tests.yml`)
+  esegue la suite a ogni push con Chromium di Playwright, quindi anche i 9 test del browser che sul server, per
+  l'utente ubuntu, si saltano.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| invariance-0.1 | 2026-12-01 | fixture d'invarianza sui dati reali di novembre (PVL livello 1, mappa AT, controprova, pilota dell'imbuto, mini-ingresso del Monitor), registro delle versioni (`core/versions.py`) e controllo di coerenza dei numeri (`tools/check_coherence.py`); test fuori da /tmp e CI; nessuna misura né classificazione cambia (W1-14) |
 | ops-pace-0.1 | 2026-12-01 | ritmo per IP condiviso fra processi (`lavoro/pacing/pacing.sqlite`, ripiego in memoria), budget per IP e giorno registrato con tetto opzionale; slot del tunnel di casa (3, finestra 00-07, priorità; l'L5 dell'imbuto somma gli slot); verifica della lista nera prima di ogni giro; nessuna classificazione cambia (W1-0) |
 | at-discovery-0.2 | 2026-12-01 | imbuto AT dopo la verifica a mano del pilota: link e sotto-sezioni in tedesco, lettere accentate perse, sezione in un iframe, prova del titolare per le pagine su altri siti, PTPCT escluso dall'intestazione, home segnaposto o vuota come `home_unreachable`, muri CAPTCHA dichiarati, home con 401 completa aperta, esito sull'ultimo tentativo per livello e L1 che non apre la home, coda L5 solo per home irraggiungibili o bloccate dal datacenter (max 3 connessioni contando gli altri lavori), meno richieste agli host condivisi; pilota 0.1 → 0.2 e precisione stimata |
 | at-discovery-0.1 | 2026-12-01 | imbuto di scoperta della sezione AT dalla home a livelli L0-L5 (statico, conoscenza, headless, interazione, Chrome stealth, residenziale), tentativi e ricette registrati, validazione della pagina d'arrivo, pilota su 180 enti; sezioni trovate come misure aggiunte con il livello (decisione di Fabio) |

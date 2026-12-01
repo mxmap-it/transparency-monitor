@@ -1,0 +1,4923 @@
+[
+ {
+  "entity_id": "80000480691",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Dettaglio Contratto"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "connection_closed",
+     "title": "Dettaglio Contratto",
+     "ts": "2026-11-26T06:54:11Z"
+    },
+    "first_seen": "2026-11-26T06:54:11Z",
+    "host": "sigeg.giustizia.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:54:11Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Dettaglio Contratto"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:54:11Z"
+    },
+    "resource_id": "71c2867170ae2e20",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=2773/2024"
+   }
+  ],
+  "updated": "2026-11-26T06:54:11Z"
+ },
+ {
+  "entity_id": "82002750238",
+  "ipa_site": "www.minghetti.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T22:06:08Z"
+    },
+    "first_seen": "2026-11-18T22:06:08Z",
+    "host": "www.minghetti.edu.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T22:06:08Z",
+    "page_sha256": "e64cd90ef1e391a8a4a0e4a90dcc9e918b44708193b0238ae74a033890e22872",
+    "relation": "",
+    "resource_id": "602d0ce372f0e6a7",
+    "robots_section_sha256": "c9996111043a7439c09fbf5ff7180781644a2c73dabfb88f67135c5a078b96f2",
+    "role": "secondary",
+    "url": "https://www.minghetti.edu.it/amministrazione-trasparente?categoria=2402&cerca=&storico=&aoo="
+   }
+  ],
+  "updated": "2026-11-18T22:06:08Z"
+ },
+ {
+  "entity_id": "85003450013",
+  "ipa_site": "www.comune.usseaux.to.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T20:19:30Z"
+    },
+    "first_seen": "2026-11-18T20:19:30Z",
+    "host": "www.servizipubblicaamministrazione.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T20:19:30Z",
+    "page_sha256": "ed1e3a7d9b74ccb0669bdb56877a3f2f18c14105c933dd8f398d5ad59bb08a27",
+    "relation": "",
+    "resource_id": "f9854fd706212cbb",
+    "robots_section_sha256": "223bf39998488049764ab1bd37c632d7309e721038f7fc63e6b395332bf570c5",
+    "role": "secondary",
+    "url": "https://www.servizipubblicaamministrazione.it/cms/trasparenza/Home/Menu/tabid/20842/Default.aspx?IDDettaglio=189249&Portale=10177"
+   }
+  ],
+  "updated": "2026-11-18T20:19:30Z"
+ },
+ {
+  "entity_id": "00069670958",
+  "ipa_site": "www.comune.gonnosno.or.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T23:46:11Z"
+    },
+    "first_seen": "2026-11-18T23:46:11Z",
+    "host": "comune.gonnosno.or.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T23:46:11Z",
+    "page_sha256": "d3c04f95696ccd269c7c259376c7bf9105cce4f71e0bd99d2024333e5cc2ece8",
+    "relation": "",
+    "resource_id": "0e2bd89fea837ca6",
+    "robots_section_sha256": "0aeb3866f5fdccf3fdf73787dfcaedf8e904897c53c62af969fe87c53e0d185d",
+    "role": "secondary",
+    "url": "https://comune.gonnosno.or.it/amministrazione-trasparente/bandi-di-gara-e-contratti/accesso-alla-bdncp-per-il-comune-di-gonnosno/"
+   }
+  ],
+  "updated": "2026-11-18T23:46:11Z"
+ },
+ {
+  "entity_id": "00284840170",
+  "ipa_site": "www.izsler.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T04:10:37Z"
+    },
+    "first_seen": "2026-11-18T04:10:37Z",
+    "host": "www.izsler.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T04:10:37Z",
+    "page_sha256": "8198f4ecb1031135fc8c9ef592c33e203b94c347093b09e3d05071ba64e85300",
+    "relation": "",
+    "resource_id": "9b06d15b295df58a",
+    "robots_section_sha256": "7f83145d4e39d20d51b3f24142e16e792a10e7e18ab8fa334dc7be9a70adbac0",
+    "role": "secondary",
+    "url": "https://www.izsler.it/trasparenza/albo-online/bandi-di-gara/bandi-e-avvisi-di-forniture/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:40:06Z"
+    },
+    "first_seen": "2026-11-19T00:40:06Z",
+    "host": "trasparenza.izsler.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:40:06Z",
+    "page_sha256": "2039490bd12a6d35d81fa42def4154b6721c13362d0282a55774e019daff7821",
+    "relation": "",
+    "resource_id": "bc0a6e2135e8213f",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://trasparenza.izsler.it/"
+   }
+  ],
+  "updated": "2026-11-19T00:40:06Z"
+ },
+ {
+  "entity_id": "00468120043",
+  "ipa_site": "www.comune.roccavione.cn.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:10:48Z"
+    },
+    "first_seen": "2026-11-19T00:10:48Z",
+    "host": "www.comune.roccavione.cn.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:10:48Z",
+    "page_sha256": "f57fa2c250b27e7ac1fce4fddcde5c78d90880b96b6551bbb2bba7f282fcd6d7",
+    "relation": "",
+    "resource_id": "ddf7cdf6d8dba004",
+    "robots_section_sha256": "4979b2e5f862e95dd57e2f34824c13f8bcc9688c593272c55c8538c664241601",
+    "role": "secondary",
+    "url": "https://www.comune.roccavione.cn.it/ita/dettaglio_trasparenza_amministrativa.asp?id=66"
+   }
+  ],
+  "updated": "2026-11-19T00:10:48Z"
+ },
+ {
+  "entity_id": "00262700362",
+  "ipa_site": "www.comune.maranello.mo.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:34:00Z"
+    },
+    "first_seen": "2026-11-18T18:34:00Z",
+    "host": "maranello.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:34:00Z",
+    "page_sha256": "6d5419920142369b346fc3fd3b39321460914e495ab080579d7691dda27b04c9",
+    "relation": "",
+    "resource_id": "08db83041bd8f83b",
+    "robots_section_sha256": "eb3312e319aef4d252323fb0635483fee23f59b062464a190f55247030038e08",
+    "role": "secondary",
+    "url": "https://maranello.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:12:14Z"
+    },
+    "first_seen": "2026-11-19T00:12:14Z",
+    "host": "maranello.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:12:14Z",
+    "page_sha256": "9d4ad35197473c5987a7ecaa83c0e0233b841b51dd576cb2eb91110925ccd58c",
+    "relation": "",
+    "resource_id": "91f154b227723c9c",
+    "robots_section_sha256": "eb3312e319aef4d252323fb0635483fee23f59b062464a190f55247030038e08",
+    "role": "secondary",
+    "url": "https://maranello.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza"
+   }
+  ],
+  "updated": "2026-11-19T00:12:14Z"
+ },
+ {
+  "entity_id": "80022930285",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Amministrazione trasparente &#8211; Biblioteca Statale del Monumento Nazionale di Praglia"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Amministrazione trasparente &#8211; Biblioteca Statale del Monumento Nazionale di Praglia",
+     "ts": "2026-11-26T08:56:56Z"
+    },
+    "first_seen": "2026-11-26T08:56:56Z",
+    "host": "bibliotecapraglia.cultura.gov.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T08:56:56Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Amministrazione trasparente &#8211; Biblioteca Statale del Monumento Nazionale di Praglia"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T08:56:56Z"
+    },
+    "resource_id": "e1c5c233228e50df",
+    "robots_section_sha256": "49d8c69dd41e774af5a8bd41ff86d004c991181230cd0bc25cf91e700a589766",
+    "role": "secondary",
+    "url": "https://bibliotecapraglia.cultura.gov.it/amministrazione-trasparente/"
+   }
+  ],
+  "updated": "2026-11-26T08:56:56Z"
+ },
+ {
+  "entity_id": "90026810631",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Dettaglio Contratto"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Dettaglio Contratto",
+     "ts": "2026-11-26T07:45:00Z"
+    },
+    "first_seen": "2026-11-26T07:45:00Z",
+    "host": "sigeg.giustizia.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T07:45:00Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Dettaglio Contratto"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T07:45:00Z"
+    },
+    "resource_id": "8d2c72a32f16340d",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=3054/2024"
+   }
+  ],
+  "updated": "2026-11-26T07:45:00Z"
+ },
+ {
+  "entity_id": "81000510610",
+  "ipa_site": "https://www.liceofermiaversa.edu.it/",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://trasparenza-pa.net/?codcli=SS16846",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - LICEO SCIENTIFICO STATALE &quot;E. FERMI&quot; - AVERSA",
+     "ts": "2026-12-01T13:28:45Z"
+    },
+    "first_seen": "2026-11-18T23:23:11Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T13:28:45Z",
+    "page_sha256": "fd7cbf05e745004f7fc4875fd27f4a511dff6e72d6f1b2f11a491e99c237fd9f",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T13:28:45Z"
+    },
+    "resource_id": "61b3c4851ecf4f0c",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SS16846"
+   }
+  ],
+  "updated": "2026-12-01T13:28:45Z"
+ },
+ {
+  "entity_id": "80001870890",
+  "ipa_site": "https://www.comune.ferla.sr.it/portal",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://trasparenza-pa.net/?codcli=EL20045",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - COMUNE DI BUCCHERI   - BUCCHERI",
+     "ts": "2026-12-01T07:12:57Z"
+    },
+    "first_seen": "2026-11-18T05:42:21Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T07:12:57Z",
+    "page_sha256": "c54371f7cecf2dcdde0cb9d2bd602d1ea04964231ab552cef70e744541cd7c1b",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T07:12:57Z"
+    },
+    "resource_id": "a606e426af87eb41",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=EL20045"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Comune di Ferla"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Comune di Ferla",
+     "ts": "2026-11-24T16:34:14Z"
+    },
+    "first_seen": "2026-11-24T16:34:14Z",
+    "host": "servizi.comune.ferla.sr.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-24T16:34:14Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Comune di Ferla"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-24T16:34:14Z"
+    },
+    "resource_id": "b5e111efb34a3577",
+    "robots_section_sha256": "3d3824fefff2a5829aa58f928162e167a32ebd16fddca22191350a8d319c1caf",
+    "role": "secondary",
+    "url": "https://servizi.comune.ferla.sr.it/ferla/zf/index.php/trasparenza/index/index"
+   }
+  ],
+  "updated": "2026-12-01T07:12:57Z"
+ },
+ {
+  "entity_id": "80021180288",
+  "ipa_site": "www.icabanoterme.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://trasparenza-pa.net/?codcli=SC15511",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - ISTITUTO COMPRENSIVO STATALE - ABANO TERME",
+     "ts": "2026-12-01T07:49:58Z"
+    },
+    "first_seen": "2026-11-19T04:44:56Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T07:49:58Z",
+    "page_sha256": "9418ae6e3ce594b38b80faa205694b6d412f0734b74300f6146b0a3dd5c0ad94",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T07:49:58Z"
+    },
+    "resource_id": "4c14993af35c9cc1",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC15511"
+   }
+  ],
+  "updated": "2026-12-01T07:49:58Z"
+ },
+ {
+  "entity_id": "90228820735",
+  "ipa_site": "www.paisiello.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:45:51Z"
+    },
+    "first_seen": "2026-11-19T00:45:51Z",
+    "host": "servizi13.isidata.net",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:45:51Z",
+    "page_sha256": "b4dc1a52317937c0369a277b1af66f4443c554c68eb32f78192c161d8e23db9c",
+    "relation": "",
+    "resource_id": "0fc02dc3049d5e6e",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://servizi13.isidata.net/AmministrazioneTrasparente/docindex/?CIP=TACO"
+   }
+  ],
+  "updated": "2026-11-19T00:45:51Z"
+ },
+ {
+  "entity_id": "94081950639",
+  "ipa_site": "https://www.icvirgilioquattro.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://trasparenza-pa.net/?codcli=SC23585",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - ISTITUTO COMPRENSIVO  VIRGILIO 4 - NAPOLI",
+     "ts": "2026-12-01T08:28:07Z"
+    },
+    "first_seen": "2026-11-18T18:20:36Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T08:28:07Z",
+    "page_sha256": "ccc2987cd036bc665f62f45be4df29ad0a39f7faa8c04941fa401a7bcdc931cc",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T08:28:07Z"
+    },
+    "resource_id": "8e7f2bbb2b327e8b",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC23585"
+   }
+  ],
+  "updated": "2026-12-01T08:28:07Z"
+ },
+ {
+  "entity_id": "00374200780",
+  "ipa_site": "www.comune.figlinevegliaturo.cs.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T03:43:23Z"
+    },
+    "first_seen": "2026-11-19T03:43:23Z",
+    "host": "figlinevegliaturo.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T03:43:23Z",
+    "page_sha256": "642ff2fee69f5eb797b40f094b860ee4d81976ac1eb663aeced2e84ea48abd83",
+    "relation": "",
+    "resource_id": "2248bdbc51690744",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://figlinevegliaturo.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-19T03:43:23Z"
+ },
+ {
+  "entity_id": "85001210765",
+  "ipa_site": "https://iisfedericosecondodisveviamelfi.edu.it/",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://trasparenza-pa.net/?codcli=SS26896&node=295819",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - ISTITUTO ISTRUZIONE SUPERIORE &quot;FEDERICO II DI SVEVIA&quot; - MELFI",
+     "ts": "2026-12-01T13:44:35Z"
+    },
+    "first_seen": "2026-11-18T21:12:06Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T13:44:35Z",
+    "page_sha256": "304a44762ea96d5ca8af403ec676f763acbd6bf759094742665ee03ff99d4928",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T13:44:35Z"
+    },
+    "resource_id": "e0796700763ebc2e",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SS26896&node=295819"
+   },
+   {
+    "accessibility": "not_at_section",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://www.trasparenza-pa.net/error.html",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente",
+     "ts": "2026-12-01T14:40:42Z"
+    },
+    "first_seen": "2026-11-19T02:00:09Z",
+    "host": "www.trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "not_decidable",
+     "CCBot": "not_decidable",
+     "ClaudeBot": "not_decidable",
+     "GPTBot": "not_decidable",
+     "Google-Extended": "not_decidable",
+     "Googlebot": "not_decidable",
+     "PerplexityBot": "not_decidable",
+     "Wget": "not_decidable",
+     "bot del progetto": "not_decidable",
+     "curl": "not_decidable",
+     "python-requests": "not_decidable",
+     "tutti (*)": "not_decidable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T14:40:42Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T14:40:42Z"
+    },
+    "resource_id": "e75d753de671b8f7",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://www.trasparenza-pa.net/?codcli=SG19788"
+   }
+  ],
+  "updated": "2026-12-01T14:40:42Z"
+ },
+ {
+  "entity_id": "93006830637",
+  "ipa_site": "http://www.ic3karolwojtyla.edu.it/",
+  "resources": [
+   {
+    "accessibility": "not_at_section",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://trasparenza-pa.net/error.html",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente",
+     "ts": "2026-12-01T09:43:22Z"
+    },
+    "first_seen": "2026-11-18T04:28:34Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "not_decidable",
+     "CCBot": "not_decidable",
+     "ClaudeBot": "not_decidable",
+     "GPTBot": "not_decidable",
+     "Google-Extended": "not_decidable",
+     "Googlebot": "not_decidable",
+     "PerplexityBot": "not_decidable",
+     "Wget": "not_decidable",
+     "bot del progetto": "not_decidable",
+     "curl": "not_decidable",
+     "python-requests": "not_decidable",
+     "tutti (*)": "not_decidable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T09:43:22Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T09:43:22Z"
+    },
+    "resource_id": "527fb36d198dddc1",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC27663"
+   }
+  ],
+  "updated": "2026-12-01T09:43:22Z"
+ },
+ {
+  "entity_id": "00273850602",
+  "ipa_site": "www.comune.strangolagalli.fr.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T22:28:21Z"
+    },
+    "first_seen": "2026-11-17T22:28:21Z",
+    "host": "www.comune.strangolagalli.fr.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T22:28:21Z",
+    "page_sha256": "a30b02cd0cc591dc5c1dabee3deda68e2f3766c9b30dd79e470574ecc88d47a8",
+    "relation": "",
+    "resource_id": "aaf3bfc8c9b549b1",
+    "robots_section_sha256": "cb702d857f3334d621d6e6e1f5db56d3c1e501727aeea8511dcf2a9bc7d49a3f",
+    "role": "secondary",
+    "url": "https://www.comune.strangolagalli.fr.it/it/topics/trasparenza-amministrativa"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T02:23:39Z"
+    },
+    "first_seen": "2026-11-19T02:23:39Z",
+    "host": "strangolagalli.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T02:23:39Z",
+    "page_sha256": "a046b46c31d543d9762cd558949feefd36c079275577173028020a2c89976e61",
+    "relation": "",
+    "resource_id": "c8365a5c20236893",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://strangolagalli.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-19T02:23:39Z"
+ },
+ {
+  "entity_id": "97050570825",
+  "ipa_site": "www.convittonazionalepalermo.edu.it",
+  "resources": [
+   {
+    "accessibility": "not_at_section",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://www.trasparenza-pa.net/error.html",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente",
+     "ts": "2026-12-01T14:48:40Z"
+    },
+    "first_seen": "2026-11-18T01:56:11Z",
+    "host": "www.trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "not_decidable",
+     "CCBot": "not_decidable",
+     "ClaudeBot": "not_decidable",
+     "GPTBot": "not_decidable",
+     "Google-Extended": "not_decidable",
+     "Googlebot": "not_decidable",
+     "PerplexityBot": "not_decidable",
+     "Wget": "not_decidable",
+     "bot del progetto": "not_decidable",
+     "curl": "not_decidable",
+     "python-requests": "not_decidable",
+     "tutti (*)": "not_decidable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T14:48:40Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T14:48:40Z"
+    },
+    "resource_id": "c82d52b26afa2e14",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://www.trasparenza-pa.net/?codcli=SR25572&node=295819"
+   }
+  ],
+  "updated": "2026-12-01T14:48:40Z"
+ },
+ {
+  "entity_id": "02276330590",
+  "ipa_site": "www.latinaformazione.it/",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T22:36:00Z"
+    },
+    "first_seen": "2026-11-17T22:36:00Z",
+    "host": "www.latinaformazione.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T22:36:00Z",
+    "page_sha256": "3741803a08567f8d6d25cb25414950072eb3a237eff2a21eba911862e5f74bc7",
+    "relation": "",
+    "resource_id": "145f41f2ae95d664",
+    "robots_section_sha256": "8bf19b87f2c5e519edcbddfa56840b1a3e16a7c17ff4bd97a711c717d8b29440",
+    "role": "secondary",
+    "url": "https://www.latinaformazione.it/trasparenza/informazioni-sulle-singole-procedure-in-formato-tabellare/"
+   }
+  ],
+  "updated": "2026-11-17T22:36:00Z"
+ },
+ {
+  "entity_id": "00304320195",
+  "ipa_site": "www.comune.celladati.cr.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T21:37:47Z"
+    },
+    "first_seen": "2026-11-18T21:37:47Z",
+    "host": "dgegovpa.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T21:37:47Z",
+    "page_sha256": "40a91acf35ef927c1eedd3aea14bff386862df8e8cb31fb4eb5cbbbaf0337c3d",
+    "relation": "",
+    "resource_id": "d57e28022f5558e2",
+    "robots_section_sha256": "c884d50cda53d8bbd7c3153efb7676a25cb3b7e3b2501ba0392be85dfe4c8f85",
+    "role": "secondary",
+    "url": "https://dgegovpa.it/Celladati/AmministrazioneTrasparente/AmministrazioneTrasparente"
+   }
+  ],
+  "updated": "2026-11-18T21:37:47Z"
+ },
+ {
+  "entity_id": "91016130220",
+  "ipa_site": "www.comunitavaldifiemme.tn.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T20:52:37Z"
+    },
+    "first_seen": "2026-11-18T20:52:37Z",
+    "host": "sicopat2.provincia.tn.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T20:52:37Z",
+    "page_sha256": "2a90a62330103fdba5f8527686985ae1e49db51b2d560b4ebcbfa5c1b80ffbc1",
+    "relation": "",
+    "resource_id": "44d7098fccf2b1c1",
+    "robots_section_sha256": "d5c303e5dd0142e1ec1e6e0c5dda041dac21fcd475215bcbe39b16b764d10544",
+    "role": "secondary",
+    "url": "https://sicopat2.provincia.tn.it/trasparenza-fe/#/procedura?uuid=5d6c481f-867e-498e-835a-0c11e6ec7dd4"
+   }
+  ],
+  "updated": "2026-11-18T20:52:37Z"
+ },
+ {
+  "entity_id": "00371860222",
+  "ipa_site": "www.comune.segonzano.tn.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:41:35Z"
+    },
+    "first_seen": "2026-11-18T18:41:35Z",
+    "host": "sicopat2.provincia.tn.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:41:35Z",
+    "page_sha256": "2a90a62330103fdba5f8527686985ae1e49db51b2d560b4ebcbfa5c1b80ffbc1",
+    "relation": "",
+    "resource_id": "702bddb94f3a3af2",
+    "robots_section_sha256": "d5c303e5dd0142e1ec1e6e0c5dda041dac21fcd475215bcbe39b16b764d10544",
+    "role": "secondary",
+    "url": "https://sicopat2.provincia.tn.it/trasparenza-fe/#/procedura?uuid=a876cbf8-b421-4707-acef-378b684fc12e"
+   }
+  ],
+  "updated": "2026-11-18T18:41:35Z"
+ },
+ {
+  "entity_id": "96013880222",
+  "ipa_site": "www.curiepergine.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T20:53:46Z"
+    },
+    "first_seen": "2026-11-18T20:53:46Z",
+    "host": "sicopat2.provincia.tn.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T20:53:46Z",
+    "page_sha256": "2a90a62330103fdba5f8527686985ae1e49db51b2d560b4ebcbfa5c1b80ffbc1",
+    "relation": "",
+    "resource_id": "bf1aa2166ded0a1b",
+    "robots_section_sha256": "d5c303e5dd0142e1ec1e6e0c5dda041dac21fcd475215bcbe39b16b764d10544",
+    "role": "secondary",
+    "url": "https://sicopat2.provincia.tn.it/trasparenza-fe/#/procedura?uuid=f63488d5-dad2-43f1-9e49-04e899e1704c"
+   }
+  ],
+  "updated": "2026-11-18T20:53:46Z"
+ },
+ {
+  "entity_id": "81004920161",
+  "ipa_site": "www.liceoceleri.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:40:08Z"
+    },
+    "first_seen": "2026-11-18T18:40:08Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "indexable",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:40:08Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "resource_id": "6d4aa931e36aa1fd",
+    "robots_section_sha256": "88fdea8f4d72a04ae87e467e39f36ef35465403c208bd252f48192968a33bda2",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/error.html"
+   }
+  ],
+  "updated": "2026-11-18T18:40:08Z"
+ },
+ {
+  "entity_id": "91074040154",
+  "ipa_site": "www.icbagattivalsecchi.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T00:43:22Z"
+    },
+    "first_seen": "2026-11-18T00:43:22Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "indexable",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T00:43:22Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "resource_id": "6d4aa931e36aa1fd",
+    "robots_section_sha256": "88fdea8f4d72a04ae87e467e39f36ef35465403c208bd252f48192968a33bda2",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/error.html"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T15:52:31Z"
+    },
+    "first_seen": "2026-11-18T15:52:31Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "indexable",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T15:52:31Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "resource_id": "6d4aa931e36aa1fd",
+    "robots_section_sha256": "88fdea8f4d72a04ae87e467e39f36ef35465403c208bd252f48192968a33bda2",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/error.html"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T02:36:45Z"
+    },
+    "first_seen": "2026-11-19T02:36:45Z",
+    "host": "icbagattivalsecchi.edu.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T02:36:45Z",
+    "page_sha256": "4e45d37b916df64de12f1f7044d7490e899fc1cfb0c648be9c8e36d3dd895f5d",
+    "relation": "",
+    "resource_id": "ed0d12db28bde29f",
+    "robots_section_sha256": "cf9ba1d6da055c34371b863f7be9af2040e77ee04ee53548c382f8d1bbcf77bd",
+    "role": "secondary",
+    "url": "https://icbagattivalsecchi.edu.it/novita/amministrazione-trasparente/"
+   }
+  ],
+  "updated": "2026-11-19T02:36:45Z"
+ },
+ {
+  "entity_id": "80121030151",
+  "ipa_site": "www.fbesta.edu.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T02:39:03Z"
+    },
+    "first_seen": "2026-11-19T02:39:03Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "indexable",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T02:39:03Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "resource_id": "6d4aa931e36aa1fd",
+    "robots_section_sha256": "88fdea8f4d72a04ae87e467e39f36ef35465403c208bd252f48192968a33bda2",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/error.html"
+   }
+  ],
+  "updated": "2026-11-19T02:39:03Z"
+ },
+ {
+  "entity_id": "94090800718",
+  "ipa_site": "www.icsdafeltrezingarelli.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T23:27:50Z"
+    },
+    "first_seen": "2026-11-18T23:27:50Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "indexable",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T23:27:50Z",
+    "page_sha256": "4d5284c9ad4be2a7fab4e33022532aa2447c122c364404fe61edccae6cf97b03",
+    "relation": "",
+    "resource_id": "6d4aa931e36aa1fd",
+    "robots_section_sha256": "88fdea8f4d72a04ae87e467e39f36ef35465403c208bd252f48192968a33bda2",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/error.html"
+   }
+  ],
+  "updated": "2026-11-18T23:27:50Z"
+ },
+ {
+  "entity_id": "80002710764",
+  "ipa_site": "www.provincia.potenza.it",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Portale istituzionale"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Portale istituzionale",
+     "ts": "2026-11-26T07:17:45Z"
+    },
+    "first_seen": "2026-11-26T07:17:45Z",
+    "host": "www.provincia.potenza.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T07:17:45Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Portale istituzionale"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T07:17:45Z"
+    },
+    "resource_id": "cd441ff9dcfc12b5",
+    "robots_section_sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+    "role": "secondary",
+    "url": "https://www.provincia.potenza.it/sito/trasparenza"
+   }
+  ],
+  "updated": "2026-11-26T07:17:45Z"
+ },
+ {
+  "entity_id": "80004220762",
+  "ipa_site": "www.comune.acerenza.pz.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T20:20:21Z"
+    },
+    "first_seen": "2026-11-18T20:20:21Z",
+    "host": "intranet.comune.acerenza.pz.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T20:20:21Z",
+    "page_sha256": "e446df18ba0918d5e5b8011c61d1aa0a1c70d6ece353859ddec7c6eb17f9b7cc",
+    "relation": "",
+    "resource_id": "d00fa55f7f85e6f3",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "http://intranet.comune.acerenza.pz.it/acerenza/zf/index.php/trasparenza/index/index"
+   }
+  ],
+  "updated": "2026-11-18T20:20:21Z"
+ },
+ {
+  "entity_id": "00297990798",
+  "ipa_site": "www.comune.caraffadicatanzaro.cz.it/",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Comune di Caraffa di Catanzaro &#8211; Albo Pretorio Online"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Comune di Caraffa di Catanzaro &#8211; Albo Pretorio Online",
+     "ts": "2026-11-26T06:27:02Z"
+    },
+    "first_seen": "2026-11-26T06:27:02Z",
+    "host": "trasparenza-palifm.nuvolapalitalsoft.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:27:02Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Comune di Caraffa di Catanzaro &#8211; Albo Pretorio Online"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:27:02Z"
+    },
+    "resource_id": "093a6645b04e756a",
+    "robots_section_sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+    "role": "secondary",
+    "url": "https://trasparenza-palifm.nuvolapalitalsoft.it/caraffa/"
+   }
+  ],
+  "updated": "2026-11-26T06:27:02Z"
+ },
+ {
+  "entity_id": "00292200839",
+  "ipa_site": "https://www.comune.ficarra.me.it/",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Pubblicità Legale"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Pubblicità Legale",
+     "ts": "2026-11-26T06:01:47Z"
+    },
+    "first_seen": "2026-11-26T06:01:47Z",
+    "host": "ficarra.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:01:47Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Pubblicità Legale"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:01:47Z"
+    },
+    "resource_id": "248cd5db62d31607",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://ficarra.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-26T06:01:47Z"
+ },
+ {
+  "entity_id": "97158180584",
+  "ipa_site": "www.enac.gov.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T00:18:45Z"
+    },
+    "first_seen": "2026-11-18T00:18:45Z",
+    "host": "www.enac.gov.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ua",
+     "CCBot": "blocked_waf_ua",
+     "ClaudeBot": "blocked_waf_ua",
+     "GPTBot": "blocked_waf_ua",
+     "Google-Extended": "blocked_waf_ua",
+     "Googlebot": "blocked_waf_ua",
+     "PerplexityBot": "blocked_waf_ua",
+     "Wget": "blocked_waf_ua",
+     "bot del progetto": "blocked_waf_ua",
+     "curl": "blocked_waf_ua",
+     "python-requests": "blocked_waf_ua",
+     "tutti (*)": "blocked_waf_ua"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T00:18:45Z",
+    "page_sha256": "67a9d40aa56034db016c5f8386556de83834906e3f977318112b4cb5ce5a9be1",
+    "relation": "",
+    "resource_id": "143a76e0f257e95e",
+    "robots_section_sha256": "3504688bae3c7b8e9a3e04db1e9cc13fe5a14dcced2c2e7a0db9e8630997500a",
+    "role": "secondary",
+    "url": "https://www.enac.gov.it/amministrazione-trasparente/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T04:50:42Z"
+    },
+    "first_seen": "2026-11-19T04:50:42Z",
+    "host": "enac.portaleamministrazionetrasparente.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "indexable",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T04:50:42Z",
+    "page_sha256": "8a623daf73e8242999726ee7f99a5c04f43a8970e64fbe441aa0f790704787cd",
+    "relation": "",
+    "resource_id": "d357cff4c491fc7e",
+    "robots_section_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+    "role": "secondary",
+    "url": "https://enac.portaleamministrazionetrasparente.it/"
+   }
+  ],
+  "updated": "2026-11-19T04:50:42Z"
+ },
+ {
+  "entity_id": "06301401003",
+  "ipa_site": "www.acisport.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T23:42:41Z"
+    },
+    "first_seen": "2026-11-17T23:42:41Z",
+    "host": "acisport.it",
+    "indexability": {
+     "Bingbot": "blocked_challenge",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_challenge",
+     "PerplexityBot": "blocked_challenge",
+     "Wget": "blocked_challenge",
+     "bot del progetto": "blocked_challenge",
+     "curl": "blocked_challenge",
+     "python-requests": "blocked_challenge",
+     "tutti (*)": "blocked_challenge"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T23:42:41Z",
+    "page_sha256": "cbb3cb5ea2406d3489d77f96fcad31e970e13e756d28276935219e3ffd6f8fa4",
+    "relation": "",
+    "resource_id": "44ca92469de40e64",
+    "robots_section_sha256": "3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add",
+    "role": "secondary",
+    "url": "https://acisport.it/it/acisport/amministrazione-trasparente/bandi-di-gara/2024"
+   }
+  ],
+  "updated": "2026-11-17T23:42:41Z"
+ },
+ {
+  "entity_id": "04819950751",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T04:28:33Z"
+    },
+    "first_seen": "2026-11-18T04:28:33Z",
+    "host": "www.galportaalevante.it",
+    "indexability": {
+     "Bingbot": "blocked_challenge",
+     "CCBot": "blocked_challenge",
+     "ClaudeBot": "blocked_challenge",
+     "GPTBot": "blocked_challenge",
+     "Google-Extended": "blocked_challenge",
+     "Googlebot": "blocked_challenge",
+     "PerplexityBot": "blocked_challenge",
+     "Wget": "blocked_challenge",
+     "bot del progetto": "blocked_challenge",
+     "curl": "blocked_challenge",
+     "python-requests": "blocked_challenge",
+     "tutti (*)": "blocked_challenge"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T04:28:33Z",
+    "page_sha256": "73265d80ac2179abde4fd837fb0ad78540e24baff02d104e48bdfb9db07b414e",
+    "relation": "",
+    "resource_id": "73de6d7b87f3ae60",
+    "robots_section_sha256": "3200f655bd0e859a4fb1a7237cc64d4cec38824f6f5ee914c37d0b9de0f9c554",
+    "role": "secondary",
+    "url": "https://www.galportaalevante.it/it/amministrazione-trasparente"
+   }
+  ],
+  "updated": "2026-11-18T04:28:33Z"
+ },
+ {
+  "entity_id": "84001410301",
+  "ipa_site": "www.comune.verzegnis.ud.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T22:53:10Z"
+    },
+    "first_seen": "2026-11-18T22:53:10Z",
+    "host": "www.comune.verzegnis.ud.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T22:53:10Z",
+    "page_sha256": "3fb530a708e757ea19c9cd58378ca259a8046fcd0c17e6e36a82dc9dc989cf03",
+    "relation": "",
+    "resource_id": "8c4f074d415ea82f",
+    "robots_section_sha256": "9f9649c4c690b7f524a415676b44da3d2f91bcb459cfb4e1454d6980aa820dc4",
+    "role": "secondary",
+    "url": "https://www.comune.verzegnis.ud.it/sito_tematico/amministrazione-trasparente/"
+   },
+   {
+    "accepted_by": "browser_headless",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": false,
+      "client": "bot",
+      "firme": [],
+      "kind": "tls",
+      "status": null,
+      "titolo": ""
+     },
+     {
+      "accepted": false,
+      "client": "browser_ua",
+      "firme": [],
+      "kind": "tls",
+      "status": null,
+      "titolo": ""
+     },
+     {
+      "accepted": true,
+      "client": "browser_headless",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Comune di Verzegnis"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Comune di Verzegnis",
+     "ts": "2026-11-26T07:07:30Z"
+    },
+    "first_seen": "2026-11-26T07:07:30Z",
+    "host": "servizionline.comune.verzegnis.ud.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T07:07:30Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "browser_headless",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": false,
+       "client": "bot",
+       "firme": [],
+       "kind": "tls",
+       "status": null,
+       "titolo": ""
+      },
+      {
+       "accepted": false,
+       "client": "browser_ua",
+       "firme": [],
+       "kind": "tls",
+       "status": null,
+       "titolo": ""
+      },
+      {
+       "accepted": true,
+       "client": "browser_headless",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Comune di Verzegnis"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": true,
+     "ts": "2026-11-26T07:07:30Z"
+    },
+    "resource_id": "c6d4a41b615a5e7a",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://servizionline.comune.verzegnis.ud.it/c030132/zf/index.php/trasparenza/index/index"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Comune di Verzegnis"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Comune di Verzegnis",
+     "ts": "2026-11-26T08:51:15Z"
+    },
+    "first_seen": "2026-11-26T08:51:15Z",
+    "host": "sac3.halleysac.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T08:51:15Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Comune di Verzegnis"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T08:51:15Z"
+    },
+    "resource_id": "1bb32d7ebfeeda23",
+    "robots_section_sha256": "f00ee22b96cc891c0c1308a5847a0d49ebde75a798fe22eb09ebc81aba9cac75",
+    "role": "secondary",
+    "url": "https://sac3.halleysac.it/c030132/zf/index.php/trasparenza/index/index"
+   }
+  ],
+  "updated": "2026-11-26T08:51:15Z"
+ },
+ {
+  "entity_id": "81000070763",
+  "ipa_site": "https://www.icviggiano.edu.it/",
+  "resources": [
+   {
+    "accessibility": "timeout",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://www.trasparenza-pa.net/?codcli=SC13781&node=44",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": null,
+     "title": "",
+     "ts": "2026-12-01T14:11:41Z"
+    },
+    "first_seen": "2026-11-19T04:19:26Z",
+    "host": "www.trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "unreachable",
+     "CCBot": "unreachable",
+     "ClaudeBot": "unreachable",
+     "GPTBot": "unreachable",
+     "Google-Extended": "unreachable",
+     "Googlebot": "unreachable",
+     "PerplexityBot": "unreachable",
+     "Wget": "unreachable",
+     "bot del progetto": "unreachable",
+     "curl": "unreachable",
+     "python-requests": "unreachable",
+     "tutti (*)": "unreachable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T14:11:41Z",
+    "page_sha256": "",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T14:11:41Z"
+    },
+    "resource_id": "837f02cd010ef9a8",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://www.trasparenza-pa.net/?codcli=SC13781&node=44"
+   }
+  ],
+  "updated": "2026-12-01T14:11:41Z"
+ },
+ {
+  "entity_id": "00293540175",
+  "ipa_site": "www.comune.travagliato.bs.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T05:16:36Z"
+    },
+    "first_seen": "2026-11-18T05:16:36Z",
+    "host": "travagliato.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T05:16:36Z",
+    "page_sha256": "0adcd0e8a75bf07f027f926005375c202e70561896438717a9fbc3d52ae7a474",
+    "relation": "",
+    "resource_id": "03d23c9322328b88",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://travagliato.trasparenza-valutazione-merito.it/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-18T05:16:36Z"
+ },
+ {
+  "entity_id": "04701800650",
+  "ipa_site": "www.aslsalerno.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T20:08:03Z"
+    },
+    "first_seen": "2026-11-18T20:08:03Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T20:08:03Z",
+    "page_sha256": "280db983b33ab7251f8a3bfdb40c6b8c1667ad7455b4a5b87238b965c31e3d70",
+    "relation": "",
+    "resource_id": "6336e74b1c1c08fa",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?client=firefox-b-d&q=ASLSALERNO+AMMINISTRAZIONE+E+TRASPARENZA&ucbcb=1"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "eTRASPARENZA - La soluzione per l'Amministrazione Trasparente"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "eTRASPARENZA - La soluzione per l'Amministrazione Trasparente",
+     "ts": "2026-11-24T16:34:26Z"
+    },
+    "first_seen": "2026-11-24T16:34:26Z",
+    "host": "www.isweb.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-24T16:34:26Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "eTRASPARENZA - La soluzione per l'Amministrazione Trasparente"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-24T16:34:26Z"
+    },
+    "resource_id": "dce4f9ffce6d52b6",
+    "robots_section_sha256": "7db1bc1901bc8f529e67323fee4a16879a57430e4330c477403df7764e1480da",
+    "role": "secondary",
+    "url": "https://www.isweb.it/pagina101_suite-etrasparenza.html"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente",
+     "ts": "2026-11-26T06:07:27Z"
+    },
+    "first_seen": "2026-11-26T06:07:27Z",
+    "host": "trasparenza.aslsalerno.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:07:27Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:07:27Z"
+    },
+    "resource_id": "f89d1522b84bde79",
+    "robots_section_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+    "role": "secondary",
+    "url": "https://trasparenza.aslsalerno.it/"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente",
+     "ts": "2026-11-26T08:07:46Z"
+    },
+    "first_seen": "2026-11-26T08:07:46Z",
+    "host": "aslsalerno.etrasparenza.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T08:07:46Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Portale Trasparenza ASL Salerno - Amministrazione Trasparente"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T08:07:46Z"
+    },
+    "resource_id": "8ef8ba39ae2a2613",
+    "robots_section_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+    "role": "secondary",
+    "url": "https://aslsalerno.etrasparenza.it/"
+   }
+  ],
+  "updated": "2026-11-26T08:07:46Z"
+ },
+ {
+  "entity_id": "80213330584",
+  "ipa_site": "www.esteri.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T04:32:09Z"
+    },
+    "first_seen": "2026-11-18T04:32:09Z",
+    "host": "ambvienna.esteri.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T04:32:09Z",
+    "page_sha256": "9ef7b548efedc7edcf6a64df97f2a37f01d4b293e00da1e8a07f57b4c5586b31",
+    "relation": "",
+    "resource_id": "d218370d2954a877",
+    "robots_section_sha256": "5b08596f5ed7611fcaa53ad2d66104a786c10b6c02bca942f0c95a248373f1ef",
+    "role": "secondary",
+    "url": "https://ambvienna.esteri.it/it/amministrazione-trasparente/bandi-di-concorso/bandi-di-gara-e-contratti-ex-art-37/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T23:12:47Z"
+    },
+    "first_seen": "2026-11-18T23:12:47Z",
+    "host": "www.esteri.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ua",
+     "CCBot": "blocked_waf_ua",
+     "ClaudeBot": "blocked_waf_ua",
+     "GPTBot": "blocked_waf_ua",
+     "Google-Extended": "blocked_waf_ua",
+     "Googlebot": "blocked_waf_ua",
+     "PerplexityBot": "blocked_waf_ua",
+     "Wget": "blocked_waf_ua",
+     "bot del progetto": "blocked_waf_ua",
+     "curl": "blocked_waf_ua",
+     "python-requests": "blocked_waf_ua",
+     "tutti (*)": "blocked_waf_ua"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T23:12:47Z",
+    "page_sha256": "d50785d1825c8733efff5035733c8a244a92ebc1b8e2c95f6bc65d05fcd4226c",
+    "relation": "",
+    "resource_id": "68b29baf9be4cbf7",
+    "robots_section_sha256": "0b91f71c7c0d8a7ab9450a3ee7a39c0263ff529bc153663f91626b1625076366",
+    "role": "secondary",
+    "url": "https://www.esteri.it/it/trasparenza_comunicazioni_legali/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T06:44:15Z"
+    },
+    "first_seen": "2026-11-19T06:44:15Z",
+    "host": "consnewyork.esteri.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T06:44:15Z",
+    "page_sha256": "87de1e64da08f62ab5b0b2bf2d3aceb4ff789494f3a2ec37e0bd3f6ba24e593a",
+    "relation": "",
+    "resource_id": "79214f4652803952",
+    "robots_section_sha256": "8c807afe198427314c866c26d4c830d5456652092b87c20095188435337811ff",
+    "role": "secondary",
+    "url": "https://consnewyork.esteri.it/it/amministrazione-trasparente/bandi-di-concorso/"
+   }
+  ],
+  "updated": "2026-11-19T06:44:15Z"
+ },
+ {
+  "entity_id": "96540710587",
+  "ipa_site": "https://www.italyexpo2025osaka.it/",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T03:06:00Z"
+    },
+    "first_seen": "2026-11-18T03:06:00Z",
+    "host": "www.esteri.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ua",
+     "CCBot": "blocked_waf_ua",
+     "ClaudeBot": "blocked_waf_ua",
+     "GPTBot": "blocked_waf_ua",
+     "Google-Extended": "blocked_waf_ua",
+     "Googlebot": "blocked_waf_ua",
+     "PerplexityBot": "blocked_waf_ua",
+     "Wget": "blocked_waf_ua",
+     "bot del progetto": "blocked_waf_ua",
+     "curl": "blocked_waf_ua",
+     "python-requests": "blocked_waf_ua",
+     "tutti (*)": "blocked_waf_ua"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T03:06:00Z",
+    "page_sha256": "395725eb16dceaa7bf684e326913d831515b2ad39cf64d666815f770f38f29da",
+    "relation": "",
+    "resource_id": "68b29baf9be4cbf7",
+    "robots_section_sha256": "0b91f71c7c0d8a7ab9450a3ee7a39c0263ff529bc153663f91626b1625076366",
+    "role": "secondary",
+    "url": "https://www.esteri.it/it/trasparenza_comunicazioni_legali/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:43:15Z"
+    },
+    "first_seen": "2026-11-18T18:43:15Z",
+    "host": "trasparenza.italyexpo2025osaka.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:43:15Z",
+    "page_sha256": "42a2d75e0c4356d83481f7e3a068a328e6cfc06d697e3329ed2ef4070319c97b",
+    "relation": "",
+    "resource_id": "b006b13dbe3a731e",
+    "robots_section_sha256": "ca34c85e7fb319ac8499bc2bc2a962ef6108a63d8b82c73f3bc00f884a88a16c",
+    "role": "secondary",
+    "url": "https://trasparenza.italyexpo2025osaka.it/"
+   }
+  ],
+  "updated": "2026-11-18T18:43:15Z"
+ },
+ {
+  "entity_id": "81003290590",
+  "ipa_site": "www.comunedifondi.it",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Amministrazione Trasparente"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Amministrazione Trasparente",
+     "ts": "2026-11-26T08:09:16Z"
+    },
+    "first_seen": "2026-11-26T08:09:16Z",
+    "host": "cloud.urbi.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T08:09:16Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Amministrazione Trasparente"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T08:09:16Z"
+    },
+    "resource_id": "5865caf5ad1f8e08",
+    "robots_section_sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
+    "role": "secondary",
+    "url": "https://cloud.urbi.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1015099"
+   }
+  ],
+  "updated": "2026-11-26T08:09:16Z"
+ },
+ {
+  "entity_id": "80009550759",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T00:08:31Z"
+    },
+    "first_seen": "2026-11-18T00:08:31Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T00:08:31Z",
+    "page_sha256": "346eb1987054d75fce9e9f827a349e8a6767da07e795cc7fe517994b8b0d2de8",
+    "relation": "",
+    "resource_id": "9dec0a90622e5ae7",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?client=firefox-b-d&q=home+page+prefettura+di+lecce+trasparenza&sei=ecszatqvJfOM-d8P_u7a0AY&ucbcb=1"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T15:41:50Z"
+    },
+    "first_seen": "2026-11-18T15:41:50Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T15:41:50Z",
+    "page_sha256": "a4132986fe9c286220718f677d723005d61c3b52619060e77933a0b620f02a4c",
+    "relation": "",
+    "resource_id": "9dec0a90622e5ae7",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?client=firefox-b-d&q=home+page+prefettura+di+lecce+trasparenza&sei=ecszatqvJfOM-d8P_u7a0AY&ucbcb=1"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T23:38:30Z"
+    },
+    "first_seen": "2026-11-18T23:38:30Z",
+    "host": "prefettura.interno.gov.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T23:38:30Z",
+    "page_sha256": "c7d1394255c489702fbfc707ef2a1a8dc7c0cbbe8ab800c3c3d174772c5a99ea",
+    "relation": "",
+    "resource_id": "03049290a04fa5c4",
+    "robots_section_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+    "role": "secondary",
+    "url": "https://prefettura.interno.gov.it/it/search?search=TRASPARENZA+BANDIDI+GARA&f%5B0%5D=group%3A49"
+   }
+  ],
+  "updated": "2026-11-18T23:38:30Z"
+ },
+ {
+  "entity_id": "90016630114",
+  "ipa_site": "www.iclerici.edu.it",
+  "resources": [
+   {
+    "accessibility": "timeout",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://trasparenza-pa.net/?codcli=SC22559",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": null,
+     "title": "",
+     "ts": "2026-12-01T08:19:55Z"
+    },
+    "first_seen": "2026-11-18T00:08:09Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "unreachable",
+     "CCBot": "unreachable",
+     "ClaudeBot": "unreachable",
+     "GPTBot": "unreachable",
+     "Google-Extended": "unreachable",
+     "Googlebot": "unreachable",
+     "PerplexityBot": "unreachable",
+     "Wget": "unreachable",
+     "bot del progetto": "unreachable",
+     "curl": "unreachable",
+     "python-requests": "unreachable",
+     "tutti (*)": "unreachable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T08:19:55Z",
+    "page_sha256": "",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T08:19:55Z"
+    },
+    "resource_id": "ef75b6234d252b17",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC22559"
+   },
+   {
+    "accessibility": "timeout",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://trasparenza-pa.net/?codcli=SC22559",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": null,
+     "title": "",
+     "ts": "2026-12-01T08:19:55Z"
+    },
+    "first_seen": "2026-11-18T15:41:50Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "unreachable",
+     "CCBot": "unreachable",
+     "ClaudeBot": "unreachable",
+     "GPTBot": "unreachable",
+     "Google-Extended": "unreachable",
+     "Googlebot": "unreachable",
+     "PerplexityBot": "unreachable",
+     "Wget": "unreachable",
+     "bot del progetto": "unreachable",
+     "curl": "unreachable",
+     "python-requests": "unreachable",
+     "tutti (*)": "unreachable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T08:19:55Z",
+    "page_sha256": "",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T08:19:55Z"
+    },
+    "resource_id": "ef75b6234d252b17",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC22559"
+   }
+  ],
+  "updated": "2026-12-01T08:19:55Z"
+ },
+ {
+  "entity_id": "80001580713",
+  "ipa_site": "",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T21:05:01Z"
+    },
+    "first_seen": "2026-11-18T21:05:01Z",
+    "host": "www.ustfoggia.it",
+    "indexability": {
+     "Bingbot": "blocked_challenge",
+     "CCBot": "blocked_challenge",
+     "ClaudeBot": "blocked_challenge",
+     "GPTBot": "blocked_challenge",
+     "Google-Extended": "blocked_challenge",
+     "Googlebot": "blocked_challenge",
+     "PerplexityBot": "blocked_challenge",
+     "Wget": "blocked_challenge",
+     "bot del progetto": "blocked_challenge",
+     "curl": "blocked_challenge",
+     "python-requests": "blocked_challenge",
+     "tutti (*)": "blocked_challenge"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T21:05:01Z",
+    "page_sha256": "e4a75b0b87d5779237ff0e28ed7fefc7516915ece5f58a2b243fb97f1426c211",
+    "relation": "",
+    "resource_id": "3d50c1ca2adbf7b4",
+    "robots_section_sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b",
+    "role": "secondary",
+    "url": "https://www.ustfoggia.it/amministrazione-trasparente/#bandi-di-gara-e-contratti"
+   }
+  ],
+  "updated": "2026-11-18T21:05:01Z"
+ },
+ {
+  "entity_id": "04733471009",
+  "ipa_site": "https://www.aslroma5.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T03:47:06Z"
+    },
+    "first_seen": "2026-11-18T03:47:06Z",
+    "host": "www.aslroma5.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T03:47:06Z",
+    "page_sha256": "e614e7f0d5c9b99543ae35c3d1a659e4cca4a0206071f25b2829162a6b89281c",
+    "relation": "",
+    "resource_id": "f4d075e211365a3f",
+    "robots_section_sha256": "e4aa24c69eb475be2ec7c2047fed027c4cb43b04de3d0705a731d36602b522f6",
+    "role": "secondary",
+    "url": "https://www.aslroma5.it/amministrazione-trasparente/"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": ""
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "",
+     "ts": "2026-11-26T08:12:21Z"
+    },
+    "first_seen": "2026-11-26T08:12:21Z",
+    "host": "albo-trasparenza.aslroma5.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T08:12:21Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": ""
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T08:12:21Z"
+    },
+    "resource_id": "12c94b5cac3c8fd0",
+    "robots_section_sha256": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
+    "role": "secondary",
+    "url": "https://albo-trasparenza.aslroma5.it/albo/"
+   }
+  ],
+  "updated": "2026-11-26T08:12:21Z"
+ },
+ {
+  "entity_id": "01825570854",
+  "ipa_site": "www.asp.cl.it",
+  "resources": [
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Pubblicità Legale"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Pubblicità Legale",
+     "ts": "2026-11-26T06:25:11Z"
+    },
+    "first_seen": "2026-11-26T06:25:11Z",
+    "host": "albopretorio.asp.cl.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:25:11Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Pubblicità Legale"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:25:11Z"
+    },
+    "resource_id": "bdde5623c1ad2707",
+    "robots_section_sha256": "0a2f3e8bc2217690b030b22f9d79fe1917f9dde3ff2d58b604495ab9eaa944a8",
+    "role": "secondary",
+    "url": "https://albopretorio.asp.cl.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-26T06:25:11Z"
+ },
+ {
+  "entity_id": "00419930235",
+  "ipa_site": "www.comune.garda.vr.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T23:43:26Z"
+    },
+    "first_seen": "2026-11-17T23:43:26Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T23:43:26Z",
+    "page_sha256": "b3eb20db4bedbb10cc86dff0dc4b8f55e37dc40350a7efb1677764557a8f0163",
+    "relation": "",
+    "resource_id": "5fabfa122329cc9a",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?q=comune+di+garda+trasparenza+provvedimenti+amministrativi&client=firefox-b-d&sca_esv=a6f2d24d067aab7e&sca_upv=1&ei=4Fz0ZYziDduG9u8P7J2HkAo&oq=comune&ucbcb=1"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T15:35:35Z"
+    },
+    "first_seen": "2026-11-18T15:35:35Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T15:35:35Z",
+    "page_sha256": "815d87521a73a946f60bb8cf9dc906ab618a7206eb71e6c62b5da8657eaa44b7",
+    "relation": "",
+    "resource_id": "5fabfa122329cc9a",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?q=comune+di+garda+trasparenza+provvedimenti+amministrativi&client=firefox-b-d&sca_esv=a6f2d24d067aab7e&sca_upv=1&ei=4Fz0ZYziDduG9u8P7J2HkAo&oq=comune&ucbcb=1"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T21:37:58Z"
+    },
+    "first_seen": "2026-11-18T21:37:58Z",
+    "host": "garda.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T21:37:58Z",
+    "page_sha256": "1454f9332526bb5353ba03a8de2dbb7e056ee474c941dbedde9a155b3c21b4eb",
+    "relation": "",
+    "resource_id": "8daf98ea4e5bfcc4",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://garda.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T04:09:34Z"
+    },
+    "first_seen": "2026-11-19T04:09:34Z",
+    "host": "www.comune.garda.vr.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T04:09:34Z",
+    "page_sha256": "deb9e861c85e9c5c27f1a474bf2bb2f6b3a2b97e01bec06f59521b43805365a0",
+    "relation": "",
+    "resource_id": "6fd715a323f64290",
+    "robots_section_sha256": "34d0a022735b39bb06f60d49967339a238ecbd8e9cfeb1c40627eef457810c62",
+    "role": "secondary",
+    "url": "https://www.comune.garda.vr.it/it/topics/trasparenza-amministrativa"
+   }
+  ],
+  "updated": "2026-11-19T04:09:34Z"
+ },
+ {
+  "entity_id": "80007010376",
+  "ipa_site": "www.unibo.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T19:04:27Z"
+    },
+    "first_seen": "2026-11-18T19:04:27Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T19:04:27Z",
+    "page_sha256": "d8d52eb1a96ec04fc30277b4a81c21d2b2e197852a717f1245002b422a85d4d5",
+    "relation": "",
+    "resource_id": "3be7b6081f1c7af9",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/search?q=%E2%80%A2+URL:+https://www.unibo.it/it/ateneo/amministrazione-trasparente/bandi-di-gara-e-contratti/atti-delle-amministrazioni-aggiudicatrici-e-degli-enti-aggiudicatori-distintamente-per-ogni-procedura&rlz=1C1GCEA_enIT1114IT1114&oq=%E2%80%A2%09URL:+https://www.unibo.it/it/ateneo/amministrazione-trasparente/bandi-di-gara-e-contratti/atti-delle-amministrazioni-aggiudicatrici-e-degli-enti-aggiudicatori-distintamente-per-ogni-procedura&gs_lcrp=EgZjaHJvbWUyBggAEEUYOdIBCDEyNDRqMGo3qAIAsAIA&sourceid=chrome&ie=UTF-8&ucbcb=1"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T02:04:26Z"
+    },
+    "first_seen": "2026-11-19T02:04:26Z",
+    "host": "www.interno.gov.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T02:04:26Z",
+    "page_sha256": "38b3685a11b3f15fde5dae7a35bc735689906ba393353a4154062db6c40e88e1",
+    "relation": "",
+    "resource_id": "7c977a2326130d56",
+    "robots_section_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+    "role": "secondary",
+    "url": "https://www.interno.gov.it/it/amministrazione-trasparente"
+   },
+   {
+    "accepted_by": "browser_ua",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": false,
+      "client": "bot",
+      "firme": [],
+      "kind": "waf",
+      "status": 403,
+      "titolo": ""
+     },
+     {
+      "accepted": true,
+      "client": "browser_ua",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Accedi"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Accedi",
+     "ts": "2026-11-26T06:30:52Z"
+    },
+    "first_seen": "2026-11-26T06:30:52Z",
+    "host": "idp.unibo.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ip",
+     "CCBot": "blocked_waf_ip",
+     "ClaudeBot": "blocked_waf_ip",
+     "GPTBot": "blocked_waf_ip",
+     "Google-Extended": "blocked_waf_ip",
+     "Googlebot": "blocked_waf_ip",
+     "PerplexityBot": "blocked_waf_ip",
+     "Wget": "blocked_waf_ip",
+     "bot del progetto": "blocked_waf_ip",
+     "curl": "blocked_waf_ip",
+     "python-requests": "blocked_waf_ip",
+     "tutti (*)": "blocked_waf_ip"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:30:52Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "browser_ua",
+     "access_scope": "datacenter_blocked",
+     "active_block": "blocked_waf_ua",
+     "clients": [
+      {
+       "accepted": false,
+       "client": "bot",
+       "firme": [],
+       "kind": "waf",
+       "status": 403,
+       "titolo": ""
+      },
+      {
+       "accepted": true,
+       "client": "browser_ua",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Accedi"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:30:52Z"
+    },
+    "resource_id": "3f8f83e3a80bdd70",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://idp.unibo.it/adfs/ls/?wa=wsignin1.0&wtrealm=urn%3asharepoint%3aintranet&wctx=https%3a%2f%2fintranet.unibo.it%2fateneo%2f_layouts%2f15%2fAuthenticate.aspx%3fSource%3d%252Fateneo%252FPagine%252FTrasparenza%252Easpx"
+   }
+  ],
+  "updated": "2026-11-26T06:30:52Z"
+ },
+ {
+  "entity_id": "95255720633",
+  "ipa_site": "www.adsptirrenocentrale.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T01:19:40Z"
+    },
+    "first_seen": "2026-11-19T01:19:40Z",
+    "host": "adsptirrenocentrale.it",
+    "indexability": {
+     "Bingbot": "blocked_challenge",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_challenge",
+     "PerplexityBot": "blocked_challenge",
+     "Wget": "blocked_challenge",
+     "bot del progetto": "blocked_challenge",
+     "curl": "blocked_challenge",
+     "python-requests": "blocked_challenge",
+     "tutti (*)": "blocked_challenge"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T01:19:40Z",
+    "page_sha256": "a007d86c49e27fc117eb04650cdcb153f2b385abd78a23d1ec454de0c90a67d5",
+    "relation": "",
+    "resource_id": "3c345bf8bbf3e3f7",
+    "robots_section_sha256": "8430c19e1fcbc0ce70190457b624c526e72e9ae6c3062fedf93455c01e4ee4e6",
+    "role": "secondary",
+    "url": "https://adsptirrenocentrale.it/amministrazione-trasparente-archivio/"
+   }
+  ],
+  "updated": "2026-11-19T01:19:40Z"
+ },
+ {
+  "entity_id": "00840000178",
+  "ipa_site": "www.comune.pezzaze.bs.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T02:35:46Z"
+    },
+    "first_seen": "2026-11-19T02:35:46Z",
+    "host": "servizionline.hspromilaprod.hypersicapp.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T02:35:46Z",
+    "page_sha256": "544555b3a7e2b33a4c6170350217fd62e6f24b9c75f86ccfe96af924f17794be",
+    "relation": "",
+    "resource_id": "ab9056bf3fc1b3ef",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://servizionline.hspromilaprod.hypersicapp.net/cmspezzaze/portale/trasparenza/consultaanticorruzione.aspx"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Albo Pretorio - Comune di Pezzaze"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Albo Pretorio - Comune di Pezzaze",
+     "ts": "2026-11-26T06:36:28Z"
+    },
+    "first_seen": "2026-11-26T06:36:28Z",
+    "host": "albo.apkappa.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T06:36:28Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Albo Pretorio - Comune di Pezzaze"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T06:36:28Z"
+    },
+    "resource_id": "6eee042dbfedd69e",
+    "robots_section_sha256": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
+    "role": "secondary",
+    "url": "https://albo.apkappa.it/pezzaze/trasparenza/"
+   }
+  ],
+  "updated": "2026-11-26T06:36:28Z"
+ },
+ {
+  "entity_id": "00473350353",
+  "ipa_site": "www.comune.gattatico.re.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:15:12Z"
+    },
+    "first_seen": "2026-11-18T18:15:12Z",
+    "host": "www.comune.gattatico.re.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:15:12Z",
+    "page_sha256": "c67b10fe78fce9e347ad318e6c1e3fc722d26a183e62f5f4bcf730968d9c8aa8",
+    "relation": "",
+    "resource_id": "3e0d61cd2b2e5dee",
+    "robots_section_sha256": "50084a2475e92c7be1c81589bd52f6c31fa085f3ee7a2e1407940b7615b8e80f",
+    "role": "secondary",
+    "url": "https://www.comune.gattatico.re.it/amministrazione-trasparente"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:38:01Z"
+    },
+    "first_seen": "2026-11-18T18:38:01Z",
+    "host": "gattatico.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:38:01Z",
+    "page_sha256": "fd9916fe95a22a91780ca550b9e27c3b91cfd6fe42b5eff964b484912a5f4410",
+    "relation": "",
+    "resource_id": "51737b2f41d9b237",
+    "robots_section_sha256": "eed61c6dd6a4b3b1b89dfcdd3bb801a7228ec8e19bb05d61d4075b747db5b23c",
+    "role": "secondary",
+    "url": "https://gattatico.trasparenza-valutazione-merito.it/web/trasparenza/dettaglio-albo-pretorio?p_p_id=jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&p_p_col_id=column-2&p_p_col_count=1&_jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet_current-page-parent=0&_jcitygovmenutrasversaleleftcolumn_WAR_jcitygovalbiportlet_current-pag"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Albo Pretorio - Comune di Gattatico"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "waf_blocked",
+     "title": "Albo Pretorio - Comune di Gattatico",
+     "ts": "2026-11-26T07:48:18Z"
+    },
+    "first_seen": "2026-11-26T07:48:18Z",
+    "host": "albo.studiok.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-26T07:48:18Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Albo Pretorio - Comune di Gattatico"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-26T07:48:18Z"
+    },
+    "resource_id": "94298e03eb8f453a",
+    "robots_section_sha256": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
+    "role": "secondary",
+    "url": "http://albo.studiok.it/gattatico/trasparenza/"
+   }
+  ],
+  "updated": "2026-11-26T07:48:18Z"
+ },
+ {
+  "entity_id": "91069380409",
+  "ipa_site": "https://www.icpontesulmarecchia.edu.it/",
+  "resources": [
+   {
+    "accessibility": "timeout",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "final_url": "https://trasparenza-pa.net/error.html",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 301,
+     "title": "",
+     "ts": "2026-12-01T08:18:35Z"
+    },
+    "first_seen": "2026-11-17T22:24:42Z",
+    "host": "trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "unreachable",
+     "CCBot": "unreachable",
+     "ClaudeBot": "unreachable",
+     "GPTBot": "unreachable",
+     "Google-Extended": "unreachable",
+     "Googlebot": "unreachable",
+     "PerplexityBot": "unreachable",
+     "Wget": "unreachable",
+     "bot del progetto": "unreachable",
+     "curl": "unreachable",
+     "python-requests": "unreachable",
+     "tutti (*)": "unreachable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T08:18:35Z",
+    "page_sha256": "",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T08:18:35Z"
+    },
+    "resource_id": "97def346e937296e",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://trasparenza-pa.net/?codcli=SC22520"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "final_url": "https://www.trasparenza-pa.net/?codcli=sc22520&node=44",
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "remeasure_label": "tpn-robots-2026-11-29",
+     "status": 200,
+     "title": "Amministrazione Trasparente - ISTITUTO COMPRENSIVO  PONTE SUL MARECCHIA - VERUCCHIO",
+     "ts": "2026-12-01T15:00:07Z"
+    },
+    "first_seen": "2026-11-18T21:48:07Z",
+    "host": "www.trasparenza-pa.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-12-01T15:00:07Z",
+    "page_sha256": "aec69037a4161efd50617ba02458fb06a64e45526842b3ca41056572267e35b9",
+    "relation": "",
+    "remeasured": {
+     "label": "tpn-robots-2026-11-29",
+     "ts": "2026-12-01T15:00:07Z"
+    },
+    "resource_id": "d3fd135d4685054d",
+    "robots_section_sha256": "9b19a147f3a14882a80e6542ecaa8f10b6e52dfefe98334269164d4036015687",
+    "role": "secondary",
+    "url": "https://www.trasparenza-pa.net/?codcli=sc22520&node=44"
+   }
+  ],
+  "updated": "2026-12-01T15:00:07Z"
+ },
+ {
+  "entity_id": "80002170720",
+  "ipa_site": "www.uniba.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T00:16:35Z"
+    },
+    "first_seen": "2026-11-18T00:16:35Z",
+    "host": "trasparenza.uffizi.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "indexable",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T00:16:35Z",
+    "page_sha256": "97de5e294dddfef426f56cf9aadacbe8cbf95a11e5edc9d166be83c6c90fae66",
+    "relation": "",
+    "resource_id": "84cf1210dfebf5dd",
+    "robots_section_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+    "role": "secondary",
+    "url": "https://trasparenza.uffizi.it/pagina975_atti-e-documenti-di-carattere-generale-riferiti-a-tutte-le-procedure.html"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T19:56:28Z"
+    },
+    "first_seen": "2026-11-18T19:56:28Z",
+    "host": "trasparenza.ict.uniba.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ua",
+     "CCBot": "blocked_waf_ua",
+     "ClaudeBot": "blocked_waf_ua",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_waf_ua",
+     "Googlebot": "blocked_waf_ua",
+     "PerplexityBot": "blocked_waf_ua",
+     "Wget": "blocked_waf_ua",
+     "bot del progetto": "blocked_waf_ua",
+     "curl": "blocked_waf_ua",
+     "python-requests": "blocked_waf_ua",
+     "tutti (*)": "blocked_waf_ua"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T19:56:28Z",
+    "page_sha256": "aff4d2306cd208e8d3404c6fbb4fc67f49357940d4d1bbce3dda47a0fd44566f",
+    "relation": "",
+    "resource_id": "7acc9f7fa37c3532",
+    "robots_section_sha256": "a1b6dacde79c40b01f8b76610a0ac041d9f15c80a1541bf1585fbcb763423426",
+    "role": "secondary",
+    "url": "https://trasparenza.ict.uniba.it/"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T22:00:42Z"
+    },
+    "first_seen": "2026-11-18T22:00:42Z",
+    "host": "www.dm.uniba.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T22:00:42Z",
+    "page_sha256": "35c6f25f116ec2a59e7b42ac7f24b73aa398cbe4dd57e2fb699eb8d63333c109",
+    "relation": "",
+    "resource_id": "04236dbde30a6831",
+    "robots_section_sha256": "20d5a55a80eb0da698c90a2c9b6680cd4c275c36538670de10c92d0f09f2970b",
+    "role": "secondary",
+    "url": "https://www.dm.uniba.it/it/amministrazione-trasparente/bandi-di-gara-e-contratti"
+   }
+  ],
+  "updated": "2026-11-18T22:00:42Z"
+ },
+ {
+  "entity_id": "00188370456",
+  "ipa_site": "www.comune.podenzana.ms.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T04:55:15Z"
+    },
+    "first_seen": "2026-11-18T04:55:15Z",
+    "host": "servizionline.hspromilaprod.hypersicapp.net",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T04:55:15Z",
+    "page_sha256": "3d6ca68c222fd1a803cf7883615062eb06abf2ae5938f14ea5c00dd5679c177b",
+    "relation": "",
+    "resource_id": "426ee82826eff49f",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://servizionline.hspromilaprod.hypersicapp.net/cmspodenzana/portale/trasparenza/consultaanticorruzione.aspx"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:56:38Z"
+    },
+    "first_seen": "2026-11-18T18:56:38Z",
+    "host": "webs.rete.toscana.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:56:38Z",
+    "page_sha256": "891fa3b8a6b08e367dc3b437b81faae9b077ee74aaef0968acdce7389eafb8f1",
+    "relation": "",
+    "resource_id": "fb9303bcefa60786",
+    "robots_section_sha256": "9c606cf0bba02f2e405a7ce9bb54117aed1de1b524d1c0fd41a5b4fe8ef39fc6",
+    "role": "secondary",
+    "url": "https://webs.rete.toscana.it/sitat/trasparenza/#/procedura?uuid=START_3004898b-d9d1-4881-cb26-3545d98b4258"
+   },
+   {
+    "accepted_by": "bot",
+    "accessibility": "ok_reachable",
+    "clients": [
+     {
+      "accepted": true,
+      "client": "bot",
+      "firme": [],
+      "kind": "ok",
+      "status": 200,
+      "titolo": "Albo Pretorio - Comune di Podenzana"
+     }
+    ],
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "active_block": "blocked_waf_ip",
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "server_outcome": "timeout",
+     "title": "Albo Pretorio - Comune di Podenzana",
+     "ts": "2026-11-24T16:35:42Z"
+    },
+    "first_seen": "2026-11-24T16:35:42Z",
+    "host": "albo.studiok.it",
+    "indexability": {
+     "Bingbot": "blocked_robots_section",
+     "CCBot": "blocked_robots_section",
+     "ClaudeBot": "blocked_robots_section",
+     "GPTBot": "blocked_robots_section",
+     "Google-Extended": "blocked_robots_section",
+     "Googlebot": "blocked_robots_section",
+     "PerplexityBot": "blocked_robots_section",
+     "Wget": "blocked_robots_section",
+     "bot del progetto": "blocked_robots_section",
+     "curl": "blocked_robots_section",
+     "python-requests": "blocked_robots_section",
+     "tutti (*)": "blocked_robots_section"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-24T16:35:42Z",
+    "page_sha256": "",
+    "relation": "",
+    "residential": {
+     "accepted_by": "bot",
+     "access_scope": "datacenter_blocked",
+     "active_block": "",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Albo Pretorio - Comune di Podenzana"
+      }
+     ],
+     "origin_id": "residential",
+     "tls_chain_incomplete": false,
+     "ts": "2026-11-24T16:35:42Z"
+    },
+    "resource_id": "589fa3eb98ae9f78",
+    "robots_section_sha256": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
+    "role": "secondary",
+    "url": "https://albo.studiok.it/podenzana/trasparenza/"
+   }
+  ],
+  "updated": "2026-11-24T16:35:42Z"
+ },
+ {
+  "entity_id": "80002050310",
+  "ipa_site": "www.comune.gradisca-d-isonzo.go.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T01:02:28Z"
+    },
+    "first_seen": "2026-11-18T01:02:28Z",
+    "host": "www.comune.gradiscadisonzo.go.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T01:02:28Z",
+    "page_sha256": "27f89dcae1a16650e44b7e8e50dcbc9ddaf80946b69257b1a326dc17b74056b1",
+    "relation": "",
+    "resource_id": "d2ec69ed823df452",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://www.comune.gradiscadisonzo.go.it/it/amministrazione-trasparente-1365"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T21:32:02Z"
+    },
+    "first_seen": "2026-11-18T21:32:02Z",
+    "host": "redazione-comuni.regione.fvg.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T21:32:02Z",
+    "page_sha256": "19f6fa332168d66fa5aedc05e8d3701c5fd41c5637f8e406f7fa1b9ffec7c2f7",
+    "relation": "",
+    "resource_id": "a137e2e75c4caf2a",
+    "robots_section_sha256": "19f6fa332168d66fa5aedc05e8d3701c5fd41c5637f8e406f7fa1b9ffec7c2f7",
+    "role": "secondary",
+    "url": "https://redazione-comuni.regione.fvg.it/it/amministrazione-trasparente-1365/bandi-di-gara-e-contratti-27448"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:33:17Z"
+    },
+    "first_seen": "2026-11-19T00:33:17Z",
+    "host": "amministrazionetrasparente.regione.fvg.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:33:17Z",
+    "page_sha256": "a1d27852988f9503e76ceb9afb4d82ee3d1b8b5acab7bf37a28fc00950325920",
+    "relation": "",
+    "resource_id": "e354b06981c95cd1",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "http://amministrazionetrasparente.regione.fvg.it/AmministrazioneTrasparente/ricercaEnte.html?pEnte=031008&codiceGruppo=PROVVEDIMENTO&tipoSoggetto=DIRIGENTE"
+   }
+  ],
+  "updated": "2026-11-19T00:33:17Z"
+ },
+ {
+  "entity_id": "00147070874",
+  "ipa_site": "www.comune.nicolosi.ct.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T22:30:52Z"
+    },
+    "first_seen": "2026-11-17T22:30:52Z",
+    "host": "nicolosi.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T22:30:52Z",
+    "page_sha256": "67a2ed8bb9dfefba4ac2755afc197e5dfd6d2d4a09940dfdf7889e14714753a4",
+    "relation": "",
+    "resource_id": "c108ee052c40e767",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://nicolosi.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-17T22:30:52Z"
+ },
+ {
+  "entity_id": "83003010275",
+  "ipa_site": "www.comune.pramaggiore.ve.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T03:10:32Z"
+    },
+    "first_seen": "2026-11-18T03:10:32Z",
+    "host": "pramaggiore.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T03:10:32Z",
+    "page_sha256": "a88df4caea2ffe6323c17111902f3d075a1b05564a5c7b10c930703d0d167521",
+    "relation": "",
+    "resource_id": "77d57819ce94c3b7",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://pramaggiore.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-18T03:10:32Z"
+ },
+ {
+  "entity_id": "00442530341",
+  "ipa_site": "www.comune.sala-baganza.pr.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T05:31:12Z"
+    },
+    "first_seen": "2026-11-19T05:31:12Z",
+    "host": "salabaganza.trasparenza-valutazione-merito.it",
+    "indexability": {
+     "Bingbot": "blocked_noindex",
+     "CCBot": "blocked_noindex",
+     "ClaudeBot": "blocked_noindex",
+     "GPTBot": "blocked_noindex",
+     "Google-Extended": "blocked_noindex",
+     "Googlebot": "blocked_noindex",
+     "PerplexityBot": "blocked_noindex",
+     "Wget": "blocked_noindex",
+     "bot del progetto": "blocked_noindex",
+     "curl": "blocked_noindex",
+     "python-requests": "blocked_noindex",
+     "tutti (*)": "blocked_noindex"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T05:31:12Z",
+    "page_sha256": "5a87fa59a166998d8859229779d4d9aa85186a44c70f506f8301b36f164604d2",
+    "relation": "",
+    "resource_id": "f43df81b18bc5742",
+    "robots_section_sha256": "fd733a92f1275e1d3b28ae4f6bd0f169d583a04c35df9900495d1d112a28e631",
+    "role": "secondary",
+    "url": "https://salabaganza.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-19T05:31:12Z"
+ },
+ {
+  "entity_id": "81002550309",
+  "ipa_site": "www.comune.carlino.ud.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-17T23:47:09Z"
+    },
+    "first_seen": "2026-11-17T23:47:09Z",
+    "host": "www.comune.carlino.ud.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-17T23:47:09Z",
+    "page_sha256": "27f89dcae1a16650e44b7e8e50dcbc9ddaf80946b69257b1a326dc17b74056b1",
+    "relation": "",
+    "resource_id": "340d762f18bb644e",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://www.comune.carlino.ud.it/it/amministrazione-trasparente-51525/opere-pubbliche-51593"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T19:48:22Z"
+    },
+    "first_seen": "2026-11-18T19:48:22Z",
+    "host": "comune.carlino.ud.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T19:48:22Z",
+    "page_sha256": "27f89dcae1a16650e44b7e8e50dcbc9ddaf80946b69257b1a326dc17b74056b1",
+    "relation": "",
+    "resource_id": "ed27ff840b0d612c",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://comune.carlino.ud.it/it/amministrazione-trasparente-51525/bandi-di-gara-e-contratti-51567/noleggio-bagni-chimici-per-fiera-dei-sapori-2024-270881"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T21:35:16Z"
+    },
+    "first_seen": "2026-11-18T21:35:16Z",
+    "host": "redazione-comuni.regione.fvg.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T21:35:16Z",
+    "page_sha256": "19f6fa332168d66fa5aedc05e8d3701c5fd41c5637f8e406f7fa1b9ffec7c2f7",
+    "relation": "",
+    "resource_id": "39704939c7804093",
+    "robots_section_sha256": "19f6fa332168d66fa5aedc05e8d3701c5fd41c5637f8e406f7fa1b9ffec7c2f7",
+    "role": "secondary",
+    "url": "https://redazione-comuni.regione.fvg.it/it/amministrazione-trasparente-51525/bandi-di-gara-e-contratti-51567/aggiornamento-inventariale-e-rendicontazione-economico-patrimoniale-semplificata-relativa-ai-rendiconti-di-gestione-degli-esercizi-2023-2024-2025-237040"
+   }
+  ],
+  "updated": "2026-11-18T21:35:16Z"
+ },
+ {
+  "entity_id": "95501020010",
+  "ipa_site": "www.sanluigi.piemonte.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T00:01:38Z"
+    },
+    "first_seen": "2026-11-19T00:01:38Z",
+    "host": "www.google.com",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T00:01:38Z",
+    "page_sha256": "d598f91bf12903aef8765df11e81c8cf23169f2da6f5f9e82b8377e0a958d785",
+    "relation": "",
+    "resource_id": "b39561c37a78dfcb",
+    "robots_section_sha256": "e8bf1ce79810901a9fef98deac93aaa532b1be5091ccd19f944dc8d86028a5c3",
+    "role": "secondary",
+    "url": "https://www.google.com/url?esrc=s&q=&rct=j&sa=U&url=https://www.sanluigi.piemonte.it/scheda-informativa/amministrazione-trasparente&ved=2ahUKEwiv-t2nj7ORAxU8nf0HHdb4Ns0QFnoECAMQAg&usg=AOvVaw2j88sY2W7oR-Z04EzRDxrY"
+   },
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-19T04:12:14Z"
+    },
+    "first_seen": "2026-11-19T04:12:14Z",
+    "host": "www.sanluigi.piemonte.it",
+    "indexability": {
+     "Bingbot": "indexable",
+     "CCBot": "indexable",
+     "ClaudeBot": "indexable",
+     "GPTBot": "indexable",
+     "Google-Extended": "indexable",
+     "Googlebot": "indexable",
+     "PerplexityBot": "indexable",
+     "Wget": "indexable",
+     "bot del progetto": "indexable",
+     "curl": "indexable",
+     "python-requests": "indexable",
+     "tutti (*)": "indexable"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-19T04:12:14Z",
+    "page_sha256": "b95b02b2686417bdce39fc0c76c4bce24a07e348e4a34df1219c37bc665f141e",
+    "relation": "",
+    "resource_id": "7fbd347357bb0e8c",
+    "robots_section_sha256": "",
+    "role": "secondary",
+    "url": "https://www.sanluigi.piemonte.it/scheda-informativa/amministrazione-trasparente"
+   }
+  ],
+  "updated": "2026-11-19T04:12:14Z"
+ },
+ {
+  "entity_id": "00440630358",
+  "ipa_site": "www.comune.gualtieri.re.it",
+  "resources": [
+   {
+    "accessibility": "ok_reachable",
+    "discovered_via": "pvl_link",
+    "evidence": {
+     "client": "bot",
+     "engines_blocked": [
+      "Bingbot",
+      "Googlebot",
+      "tutti (*)"
+     ],
+     "method_version": "at-map-0.2",
+     "origin_id": "server",
+     "ts": "2026-11-18T18:13:31Z"
+    },
+    "first_seen": "2026-11-18T18:13:31Z",
+    "host": "dati.anticorruzione.it",
+    "indexability": {
+     "Bingbot": "blocked_waf_ua",
+     "CCBot": "blocked_waf_ua",
+     "ClaudeBot": "blocked_waf_ua",
+     "GPTBot": "blocked_waf_ua",
+     "Google-Extended": "blocked_waf_ua",
+     "Googlebot": "blocked_waf_ua",
+     "PerplexityBot": "blocked_waf_ua",
+     "Wget": "blocked_waf_ua",
+     "bot del progetto": "blocked_waf_ua",
+     "curl": "blocked_waf_ua",
+     "python-requests": "blocked_waf_ua",
+     "tutti (*)": "blocked_waf_ua"
+    },
+    "kind": "at_section",
+    "last_seen": "2026-11-18T18:13:31Z",
+    "page_sha256": "81db9507e6a81634c0b797716a93645168cd4f4131998eff07d115b995fbc1af",
+    "relation": "",
+    "resource_id": "4bdae2f2ce90e4fe",
+    "robots_section_sha256": "714fffb9e354880a7a25f767f6610511a4a826d42e5af9516c787c7dc0689d30",
+    "role": "secondary",
+    "url": "https://dati.anticorruzione.it/shttps://gualtieri.trasparenza-valutazione-merito.it/web/trasparenza/albo-pretorio"
+   }
+  ],
+  "updated": "2026-11-18T18:13:31Z"
+ }
+]

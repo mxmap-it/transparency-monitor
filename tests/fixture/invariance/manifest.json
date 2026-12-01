@@ -1,0 +1,382 @@
+{
+ "history": [
+  {
+   "changed": {
+    "at_map": 1,
+    "countercheck": 1,
+    "discovery_pilot": 1,
+    "pvl_level1": 1
+   },
+   "code_versions": {
+    "albo": [
+     "albo-1"
+    ],
+    "at-discovery": [
+     "at-discovery-0.2"
+    ],
+    "at-map": [
+     "at-map-0.3",
+     "at-map-0.2"
+    ],
+    "confidence": [
+     "confidence-0.1 (proposta)"
+    ],
+    "core": [
+     "1.3.0",
+     "1.2.1"
+    ],
+    "exemptions": [
+     "<dynamic>",
+     "exemptions-0.2"
+    ],
+    "foia-pilot": [
+     "foia-0.2"
+    ],
+    "indicepa-expand-extension": [
+     "indicepa-expand-extension-0.4"
+    ],
+    "invariance": [
+     "invariance-0.1"
+    ],
+    "legacy-govit": [
+     "legacy-govit-0.2"
+    ],
+    "office-aggregation": [],
+    "pvl": [
+     "pvl-0.1.1"
+    ],
+    "pvl-L1": [
+     "pvl-L1-0.3"
+    ],
+    "pvl-home-check": [
+     "pvl-home-check-0.1"
+    ],
+    "residential-countercheck": [
+     "residential-countercheck-0.1"
+    ],
+    "rup-regex": [
+     "rup-regex-0.1"
+    ],
+    "tls-aia": []
+   },
+   "reason": "invariance-0.1: estrazione",
+   "ts": "2026-12-01T22:04:19Z"
+  },
+  {
+   "changed": {
+    "real_data": 1
+   },
+   "code_versions": {
+    "albo": [
+     "albo-1"
+    ],
+    "at-discovery": [
+     "at-discovery-0.2"
+    ],
+    "at-map": [
+     "at-map-0.3",
+     "at-map-0.2"
+    ],
+    "confidence": [
+     "confidence-0.1 (proposta)"
+    ],
+    "core": [
+     "1.3.0",
+     "1.2.1"
+    ],
+    "exemptions": [
+     "<dynamic>",
+     "exemptions-0.2"
+    ],
+    "foia-pilot": [
+     "foia-0.2"
+    ],
+    "indicepa-expand-extension": [
+     "indicepa-expand-extension-0.4"
+    ],
+    "invariance": [
+     "invariance-0.1"
+    ],
+    "legacy-govit": [
+     "legacy-govit-0.2"
+    ],
+    "office-aggregation": [],
+    "pvl": [
+     "pvl-0.1.1"
+    ],
+    "pvl-L1": [
+     "pvl-L1-0.3"
+    ],
+    "pvl-home-check": [
+     "pvl-home-check-0.1"
+    ],
+    "residential-countercheck": [
+     "residential-countercheck-0.1"
+    ],
+    "rup-regex": [
+     "rup-regex-0.1"
+    ],
+    "tls-aia": []
+   },
+   "reason": "invariance-0.1: estrazione",
+   "ts": "2026-12-01T22:05:13Z"
+  },
+  {
+   "changed": {
+    "real_data": 9
+   },
+   "code_versions": {
+    "albo": [
+     "albo-1"
+    ],
+    "at-discovery": [
+     "at-discovery-0.2"
+    ],
+    "at-map": [
+     "at-map-0.3",
+     "at-map-0.2"
+    ],
+    "confidence": [
+     "confidence-0.1 (proposta)"
+    ],
+    "core": [
+     "1.3.0",
+     "1.2.1"
+    ],
+    "exemptions": [
+     "<dynamic>",
+     "exemptions-0.2"
+    ],
+    "foia-pilot": [
+     "foia-0.2"
+    ],
+    "indicepa-expand-extension": [
+     "indicepa-expand-extension-0.4"
+    ],
+    "invariance": [
+     "invariance-0.1"
+    ],
+    "legacy-govit": [
+     "legacy-govit-0.2"
+    ],
+    "office-aggregation": [],
+    "pvl": [
+     "pvl-0.1.1"
+    ],
+    "pvl-L1": [
+     "pvl-L1-0.3"
+    ],
+    "pvl-home-check": [
+     "pvl-home-check-0.1"
+    ],
+    "residential-countercheck": [
+     "residential-countercheck-0.1"
+    ],
+    "rup-regex": [
+     "rup-regex-0.1"
+    ],
+    "tls-aia": []
+   },
+   "reason": "invariance-0.1: estrazione (percorsi normalizzati)",
+   "ts": "2026-12-01T22:06:38Z"
+  }
+ ],
+ "parts": {
+  "at_map": {
+   "extracted": "2026-12-01T22:04:19Z",
+   "frozen": "2026-12-01T22:04:19Z",
+   "info": {
+    "items": 62
+   },
+   "sources": {
+    "at_map_db": {
+     "bytes": 41771008,
+     "mtime": "2026-12-01T15:16:32Z",
+     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    },
+    "countercheck_db": {
+     "bytes": 22884352,
+     "mtime": "2026-11-30T23:02:13Z",
+     "path": "lavoro/residential/countercheck-2026-11.sqlite"
+    },
+    "discovery_db": {
+     "bytes": 14647296,
+     "mtime": "2026-12-01T22:00:54Z",
+     "path": "lavoro/at-discovery/discovery.sqlite"
+    },
+    "pvl_level1_csv": {
+     "bytes": 341654627,
+     "mtime": "2026-11-16T23:30:51Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl/level1.csv"
+    },
+    "pvl_level1_db": {
+     "bytes": 1094873088,
+     "mtime": "2026-11-16T23:17:31Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl.sqlite"
+    }
+   }
+  },
+  "countercheck": {
+   "extracted": "2026-12-01T22:04:14Z",
+   "frozen": "2026-12-01T22:04:19Z",
+   "info": {
+    "items": 50
+   },
+   "sources": {
+    "at_map_db": {
+     "bytes": 41771008,
+     "mtime": "2026-12-01T15:16:32Z",
+     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    },
+    "countercheck_db": {
+     "bytes": 22884352,
+     "mtime": "2026-11-30T23:02:13Z",
+     "path": "lavoro/residential/countercheck-2026-11.sqlite"
+    },
+    "discovery_db": {
+     "bytes": 14647296,
+     "mtime": "2026-12-01T22:00:54Z",
+     "path": "lavoro/at-discovery/discovery.sqlite"
+    },
+    "pvl_level1_csv": {
+     "bytes": 341654627,
+     "mtime": "2026-11-16T23:30:51Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl/level1.csv"
+    },
+    "pvl_level1_db": {
+     "bytes": 1094873088,
+     "mtime": "2026-11-16T23:17:31Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl.sqlite"
+    }
+   }
+  },
+  "discovery_pilot": {
+   "extracted": "2026-12-01T22:04:14Z",
+   "frozen": "2026-12-01T22:04:19Z",
+   "info": {
+    "items": 180
+   },
+   "sources": {
+    "at_map_db": {
+     "bytes": 41771008,
+     "mtime": "2026-12-01T15:16:32Z",
+     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    },
+    "countercheck_db": {
+     "bytes": 22884352,
+     "mtime": "2026-11-30T23:02:13Z",
+     "path": "lavoro/residential/countercheck-2026-11.sqlite"
+    },
+    "discovery_db": {
+     "bytes": 14647296,
+     "mtime": "2026-12-01T22:00:54Z",
+     "path": "lavoro/at-discovery/discovery.sqlite"
+    },
+    "pvl_level1_csv": {
+     "bytes": 341654627,
+     "mtime": "2026-11-16T23:30:51Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl/level1.csv"
+    },
+    "pvl_level1_db": {
+     "bytes": 1094873088,
+     "mtime": "2026-11-16T23:17:31Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl.sqlite"
+    }
+   }
+  },
+  "pvl_level1": {
+   "extracted": "2026-12-01T22:04:09Z",
+   "frozen": "2026-12-01T22:04:19Z",
+   "info": {
+    "items": 200
+   },
+   "sources": {
+    "at_map_db": {
+     "bytes": 41771008,
+     "mtime": "2026-12-01T15:16:32Z",
+     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    },
+    "countercheck_db": {
+     "bytes": 22884352,
+     "mtime": "2026-11-30T23:02:13Z",
+     "path": "lavoro/residential/countercheck-2026-11.sqlite"
+    },
+    "discovery_db": {
+     "bytes": 14647296,
+     "mtime": "2026-12-01T22:00:54Z",
+     "path": "lavoro/at-discovery/discovery.sqlite"
+    },
+    "pvl_level1_csv": {
+     "bytes": 341654627,
+     "mtime": "2026-11-16T23:30:51Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl/level1.csv"
+    },
+    "pvl_level1_db": {
+     "bytes": 1094873088,
+     "mtime": "2026-11-16T23:17:31Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl.sqlite"
+    }
+   }
+  },
+  "real_data": {
+   "extracted": "2026-12-01T22:05:12Z",
+   "frozen": "2026-12-01T22:06:38Z",
+   "info": {
+    "cigs": 1503,
+    "closure": [
+     "06178350481",
+     "92019600672"
+    ],
+    "entities": [
+     "00008010803",
+     "00040060865",
+     "00046840864",
+     "00050460856",
+     "00053930384",
+     "00179840699",
+     "00608860581",
+     "01275660320",
+     "01464570702",
+     "01486510421",
+     "02326130511",
+     "80000040677",
+     "80002690487",
+     "92094410807"
+    ],
+    "level1_urls": 196,
+    "links": 1062,
+    "maps": 10,
+    "residential_rows": 1553
+   },
+   "sources": {
+    "at_map_db": {
+     "bytes": 41771008,
+     "mtime": "2026-12-01T15:16:32Z",
+     "path": "lavoro/at-map/cross-pvl-2026-11.sqlite"
+    },
+    "countercheck_db": {
+     "bytes": 22884352,
+     "mtime": "2026-11-30T23:02:13Z",
+     "path": "lavoro/residential/countercheck-2026-11.sqlite"
+    },
+    "discovery_db": {
+     "bytes": 14979072,
+     "mtime": "2026-12-01T22:04:32Z",
+     "path": "lavoro/at-discovery/discovery.sqlite"
+    },
+    "pvl_level1_csv": {
+     "bytes": 341654627,
+     "mtime": "2026-11-16T23:30:51Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl/level1.csv"
+    },
+    "pvl_level1_db": {
+     "bytes": 1094873088,
+     "mtime": "2026-11-16T23:17:31Z",
+     "path": "lavoro/pvl-level1/2026-11-pvl.sqlite"
+    }
+   }
+  }
+ },
+ "seed": "invariance-2026-12-01",
+ "version": "invariance-0.1"
+}

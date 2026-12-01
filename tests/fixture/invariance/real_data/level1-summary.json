@@ -1,0 +1,36 @@
+{
+ "by_origin_outcome": {
+  "server": {
+   "captcha": 1424,
+   "connect_error": 317,
+   "connection_closed": 339,
+   "dns_error": 9430,
+   "empty_page": 1514,
+   "http_4xx": 10349,
+   "http_5xx": 769,
+   "http_not_found": 16472,
+   "invalid_url": 3,
+   "login_required": 6889,
+   "network_disagreement": 2539,
+   "network_other": 1201,
+   "ok_reachable": 499038,
+   "rate_limited": 5,
+   "redirect_loop": 628,
+   "soft_404": 141,
+   "timeout": 18921,
+   "tls_invalid": 22794,
+   "tool_error": 2367,
+   "waf_blocked": 2280
+  }
+ },
+ "confirmation": {
+  "confirmed": 56315,
+  "not_reproduced": 7466
+ },
+ "generated": "2026-11-16T23:30:52Z",
+ "method_version": "pvl-L1-0.2",
+ "rows": 597420,
+ "run": "2026-11-pvl",
+ "schema": "visibilita-pa.pvl.level1/0.1",
+ "urls": 597420
+}

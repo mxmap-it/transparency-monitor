@@ -1,0 +1,2936 @@
+[
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "71c2867170ae2e20"
+  ],
+  "entity_id": "80000480691",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "giustizia.it",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "71c2867170ae2e20",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "82002750238",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "602d0ce372f0e6a7",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "85003450013",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "servizipubblicaamministrazione.it",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "f9854fd706212cbb",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "00069670958",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "0e2bd89fea837ca6",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "9b06d15b295df58a"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00284840170",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "9b06d15b295df58a",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "bc0a6e2135e8213f",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "ddf7cdf6d8dba004"
+  ],
+  "entity_id": "00468120043",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_noindex"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_noindex",
+   "platform": "own_site",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "ddf7cdf6d8dba004",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "08db83041bd8f83b"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00262700362",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-valutazione-merito.it",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "08db83041bd8f83b",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "91f154b227723c9c",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "e1c5c233228e50df"
+  ],
+  "entity_id": "80022930285",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "cultura.gov.it",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "e1c5c233228e50df",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "8d2c72a32f16340d"
+  ],
+  "entity_id": "90026810631",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "giustizia.it",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "8d2c72a32f16340d",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "81000510610",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-pa.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "61b3c4851ecf4f0c",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "b5e111efb34a3577"
+  ],
+  "entity_id": "80001870890",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 1,
+   "indexable_live": 1,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "own_site",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "a606e426af87eb41",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "b5e111efb34a3577",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "80021180288",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-pa.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "4c14993af35c9cc1",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "0fc02dc3049d5e6e"
+  ],
+  "entity_id": "90228820735",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_noindex"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_noindex",
+   "platform": "isidata.net",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "0fc02dc3049d5e6e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "94081950639",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-pa.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "8e7f2bbb2b327e8b",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "2248bdbc51690744"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00374200780",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "2248bdbc51690744",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "85001210765",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-pa.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "e0796700763ebc2e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "e75d753de671b8f7",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "not_at_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "93006830637",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 1,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_live_section",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "527fb36d198dddc1",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "not_at_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "c8365a5c20236893"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00273850602",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "aaf3bfc8c9b549b1",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "c8365a5c20236893",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "97050570825",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 1,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_live_section",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "c82d52b26afa2e14",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "not_at_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "145f41f2ae95d664"
+  ],
+  "entity_id": "02276330590",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_noindex"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_noindex",
+   "platform": "own_site",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "145f41f2ae95d664",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "d57e28022f5558e2"
+  ],
+  "entity_id": "00304320195",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_robots_section",
+   "platform": "dgegovpa.it",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "d57e28022f5558e2",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "44d7098fccf2b1c1"
+  ],
+  "entity_id": "91016130220",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_robots_section",
+   "platform": "provincia.tn.it",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "44d7098fccf2b1c1",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "702bddb94f3a3af2"
+  ],
+  "entity_id": "00371860222",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_robots_section",
+   "platform": "provincia.tn.it",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "702bddb94f3a3af2",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "bf1aa2166ded0a1b"
+  ],
+  "entity_id": "96013880222",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_robots_section",
+   "platform": "provincia.tn.it",
+   "status": "at_not_indexable",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "bf1aa2166ded0a1b",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "81004920161",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [
+   [
+    "6d4aa931e36aa1fd",
+    "error_page"
+   ]
+  ],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "tutti (*)"
+    ],
+    "resource_id": "6d4aa931e36aa1fd",
+    "role": "secondary",
+    "rule": "error_page",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "91074040154",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "6d4aa931e36aa1fd",
+    "error_page"
+   ],
+   [
+    "6d4aa931e36aa1fd",
+    "error_page"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "tutti (*)"
+    ],
+    "resource_id": "6d4aa931e36aa1fd",
+    "role": "secondary",
+    "rule": "error_page",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "tutti (*)"
+    ],
+    "resource_id": "6d4aa931e36aa1fd",
+    "role": "secondary",
+    "rule": "error_page",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "ed0d12db28bde29f",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "80121030151",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [
+   [
+    "6d4aa931e36aa1fd",
+    "error_page"
+   ]
+  ],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "tutti (*)"
+    ],
+    "resource_id": "6d4aa931e36aa1fd",
+    "role": "secondary",
+    "rule": "error_page",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "94090800718",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [
+   [
+    "6d4aa931e36aa1fd",
+    "error_page"
+   ]
+  ],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "tutti (*)"
+    ],
+    "resource_id": "6d4aa931e36aa1fd",
+    "role": "secondary",
+    "rule": "error_page",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "cd441ff9dcfc12b5"
+  ],
+  "entity_id": "80002710764",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "own_site",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "cd441ff9dcfc12b5",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "80004220762",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [
+   [
+    "d00fa55f7f85e6f3",
+    "internal_host"
+   ]
+  ],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "d00fa55f7f85e6f3",
+    "role": "secondary",
+    "rule": "internal_host",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "093a6645b04e756a"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00297990798",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "093a6645b04e756a",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "248cd5db62d31607"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00292200839",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "248cd5db62d31607",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "143a76e0f257e95e"
+  ],
+  "entity_id": "97158180584",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 1,
+   "indexable_live": 1,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "blocked_waf_ua"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_waf_ua",
+   "platform": "own_site",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "143a76e0f257e95e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_waf_ua"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "d357cff4c491fc7e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "44ca92469de40e64"
+  ],
+  "entity_id": "06301401003",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_challenge"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_challenge",
+   "platform": "own_site",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "44ca92469de40e64",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_challenge"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "73de6d7b87f3ae60"
+  ],
+  "entity_id": "04819950751",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_challenge"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_challenge",
+   "platform": "galportaalevante.it",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "73de6d7b87f3ae60",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_challenge"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "c6d4a41b615a5e7a",
+   "1bb32d7ebfeeda23"
+  ],
+  "entity_id": "84001410301",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 2,
+   "indexable_live": 1,
+   "live": 3,
+   "sections": 3,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "own_site",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "8c4f074d415ea82f",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "c6d4a41b615a5e7a",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "1bb32d7ebfeeda23",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "81000070763",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 1,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_live_section",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "837f02cd010ef9a8",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "timeout"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "03d23c9322328b88"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00293540175",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "03d23c9322328b88",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "dce4f9ffce6d52b6",
+   "f89d1522b84bde79",
+   "8ef8ba39ae2a2613"
+  ],
+  "entity_id": "04701800650",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 3,
+   "indexable_live": 0,
+   "live": 3,
+   "sections": 3,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [
+   [
+    "6336e74b1c1c08fa",
+    "search_engine_url"
+   ]
+  ],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "isweb.it",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "6336e74b1c1c08fa",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "dce4f9ffce6d52b6",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "f89d1522b84bde79",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "8ef8ba39ae2a2613",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "68b29baf9be4cbf7"
+  ],
+  "entity_id": "80213330584",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 1,
+   "indexable_live": 2,
+   "live": 3,
+   "sections": 3,
+   "worst_googlebot": "blocked_waf_ua"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_waf_ua",
+   "platform": "own_site",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "d218370d2954a877",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "68b29baf9be4cbf7",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_waf_ua"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "79214f4652803952",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "68b29baf9be4cbf7",
+   "b006b13dbe3a731e"
+  ],
+  "entity_id": "96540710587",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 2,
+   "indexable_live": 0,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "blocked_waf_ua"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_waf_ua",
+   "platform": "esteri.it",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "68b29baf9be4cbf7",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_waf_ua"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "b006b13dbe3a731e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "5865caf5ad1f8e08"
+  ],
+  "entity_id": "81003290590",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_robots_section"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "urbi.it",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "5865caf5ad1f8e08",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "80009550759",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "9dec0a90622e5ae7",
+    "search_engine_url"
+   ],
+   [
+    "9dec0a90622e5ae7",
+    "search_engine_url"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "interno.gov.it",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "9dec0a90622e5ae7",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "9dec0a90622e5ae7",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "03049290a04fa5c4",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "90016630114",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 2,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_live_section",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "ef75b6234d252b17",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "timeout"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "ef75b6234d252b17",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "timeout"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "3d50c1ca2adbf7b4"
+  ],
+  "entity_id": "80001580713",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_challenge"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_challenge",
+   "platform": "ustfoggia.it",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "3d50c1ca2adbf7b4",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_challenge"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "12c94b5cac3c8fd0"
+  ],
+  "blocked_sections": [],
+  "entity_id": "04733471009",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "f4d075e211365a3f",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "12c94b5cac3c8fd0",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "bdde5623c1ad2707"
+  ],
+  "blocked_sections": [],
+  "entity_id": "01825570854",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "bdde5623c1ad2707",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "00419930235",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 2,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "5fabfa122329cc9a",
+    "search_engine_url"
+   ],
+   [
+    "5fabfa122329cc9a",
+    "search_engine_url"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-valutazione-merito.it",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "5fabfa122329cc9a",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "5fabfa122329cc9a",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "8daf98ea4e5bfcc4",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "6fd715a323f64290",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "3f8f83e3a80bdd70"
+  ],
+  "entity_id": "80007010376",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 1,
+   "indexable_live": 1,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "blocked_waf_ip"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [
+   [
+    "3be7b6081f1c7af9",
+    "search_engine_url"
+   ]
+  ],
+  "monitor": {
+   "confidence": "confirmed",
+   "outcome": "datacenter_blocked",
+   "platform": "own_site",
+   "status": "at_datacenter_blocked",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "3be7b6081f1c7af9",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_robots_section"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "7c977a2326130d56",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "3f8f83e3a80bdd70",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "3c345bf8bbf3e3f7"
+  ],
+  "entity_id": "95255720633",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": false,
+   "engines_blocked_live": 1,
+   "indexable_live": 0,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "blocked_challenge"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_challenge",
+   "platform": "own_site",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "3c345bf8bbf3e3f7",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_challenge"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "6eee042dbfedd69e"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00840000178",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "hypersicapp.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "ab9056bf3fc1b3ef",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "6eee042dbfedd69e",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "51737b2f41d9b237",
+   "94298e03eb8f453a"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00473350353",
+  "entity_summary": {
+   "albo": 2,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "3e0d61cd2b2e5dee",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "51737b2f41d9b237",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "94298e03eb8f453a",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "91069380409",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "trasparenza-pa.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "97def346e937296e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_not_live",
+     "timeout"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "d3fd135d4685054d",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [
+   "7acc9f7fa37c3532"
+  ],
+  "entity_id": "80002170720",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 1,
+   "indexable_live": 2,
+   "live": 3,
+   "sections": 3,
+   "worst_googlebot": "blocked_waf_ua"
+  },
+  "entity_verdict": "violation_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "blocked_waf_ua",
+   "platform": "own_site",
+   "status": "at_browser_only",
+   "verdict": "violation_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "84cf1210dfebf5dd",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "7acc9f7fa37c3532",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_browser_only",
+     "blocked_waf_ua"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "04236dbde30a6831",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "589fa3eb98ae9f78"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00188370456",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 2,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "hypersicapp.net",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "426ee82826eff49f",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "fb9303bcefa60786",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "589fa3eb98ae9f78",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_datacenter_blocked",
+     "datacenter_blocked"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "80002050310",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 2,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "a137e2e75c4caf2a",
+    "internal_host"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "gradiscadisonzo.go.it",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "d2ec69ed823df452",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "a137e2e75c4caf2a",
+    "role": "secondary",
+    "rule": "internal_host",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "e354b06981c95cd1",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "c108ee052c40e767"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00147070874",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "c108ee052c40e767",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "77d57819ce94c3b7"
+  ],
+  "blocked_sections": [],
+  "entity_id": "83003010275",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "77d57819ce94c3b7",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "f43df81b18bc5742"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00442530341",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "f43df81b18bc5742",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_not_indexable",
+     "blocked_noindex"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "81002550309",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 2,
+   "live": 2,
+   "sections": 2,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "39704939c7804093",
+    "internal_host"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "340d762f18bb644e",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "ed27ff840b0d612c",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "39704939c7804093",
+    "role": "secondary",
+    "rule": "internal_host",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [],
+  "blocked_sections": [],
+  "entity_id": "95501020010",
+  "entity_summary": {
+   "albo": 0,
+   "any_indexable": true,
+   "engines_blocked_live": 0,
+   "indexable_live": 1,
+   "live": 1,
+   "sections": 1,
+   "worst_googlebot": "indexable"
+  },
+  "entity_verdict": "compliant_art9",
+  "excluded": [
+   [
+    "b39561c37a78dfcb",
+    "search_engine_url"
+   ]
+  ],
+  "monitor": {
+   "confidence": "measured",
+   "outcome": "indexable",
+   "platform": "own_site",
+   "status": "at_compliant",
+   "verdict": "compliant_art9"
+  },
+  "resources": [
+   {
+    "engines_blocked": [],
+    "resource_id": "b39561c37a78dfcb",
+    "role": "secondary",
+    "rule": "search_engine_url",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   },
+   {
+    "engines_blocked": [],
+    "resource_id": "7fbd347357bb0e8c",
+    "role": "secondary",
+    "rule": "",
+    "section_status": [
+     "at_compliant",
+     "indexable"
+    ]
+   }
+  ]
+ },
+ {
+  "albo_sections": [
+   "4bdae2f2ce90e4fe"
+  ],
+  "blocked_sections": [],
+  "entity_id": "00440630358",
+  "entity_summary": {
+   "albo": 1,
+   "any_indexable": false,
+   "engines_blocked_live": 0,
+   "indexable_live": 0,
+   "live": 0,
+   "sections": 0,
+   "worst_googlebot": ""
+  },
+  "entity_verdict": "no_section_found",
+  "excluded": [],
+  "monitor": {
+   "confidence": "unknown",
+   "outcome": "not_decidable",
+   "platform": "not_measured",
+   "status": "at_not_measured",
+   "verdict": "no_live_section"
+  },
+  "resources": [
+   {
+    "engines_blocked": [
+     "Bingbot",
+     "Googlebot",
+     "tutti (*)"
+    ],
+    "resource_id": "4bdae2f2ce90e4fe",
+    "role": "secondary",
+    "rule": "albo_pretorio",
+    "section_status": [
+     "at_browser_only",
+     "blocked_waf_ua"
+    ]
+   }
+  ]
+ }
+]

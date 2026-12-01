@@ -1,0 +1,1829 @@
+[
+ {
+  "date": "2026-11-26",
+  "host": "www.brera.inaf.it",
+  "host_verdicts": {
+   "blocked_everywhere": 2
+  },
+  "item_id": "c0be820ab65062cde61d3dc456a8618ccab9eba1c2c04d6a347e9b6ba419eb9b",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "http://www.brera.inaf.it/"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "anacapri.etrasparenza.it",
+  "host_verdicts": {
+   "blocked_everywhere": 1,
+   "datacenter_blocked": 1
+  },
+  "item_id": "11f9ed9e58dc7e33712465f11ce580df804ff08db89d0a70924409ea567f88f5",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 301,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "not_decidable",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://anacapri.etrasparenza.it/pagina566_bandi-di-gara-e-contratti.html"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "servizionline.comune.montegaldella.vi.it",
+  "host_verdicts": {
+   "datacenter_blocked": 4
+  },
+  "item_id": "0d750d410ec8296f98096c1a4900345c9c600b4672e8f5503d9a77804a97bd8c",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": true,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Montegaldella"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://servizionline.comune.montegaldella.vi.it/c024065/zf/index.php/provvedimenti/index/list/categoria/113/tipoProvvedimento/0/tipo/2"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "servizionline.comune.pastrengo.vr.it",
+  "host_verdicts": {
+   "datacenter_blocked": 4
+  },
+  "item_id": "ca5d6186d8ec17f20fc441f7eb30a675981a79016293562b8a07ae601c0c04af",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": true,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Città di Pastrengo"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://servizionline.comune.pastrengo.vr.it/c023057/zf/index.php/trasparenza/index/index/categoria/262"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "trasparenza.cultura.gov.it",
+  "host_verdicts": {
+   "blocked_everywhere": 32,
+   "recovered": 326
+  },
+  "item_id": "075113d17dca42c3b9aa5e279e58ddc36589eb46638b2baacd51b9c78e85a552",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Ministero della Cultura - Affidamento diretto Acquisto componenti hardware per la realizzazione di attivit&agrave; nell�ambito del Progetto "
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_41577_566_1.html"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "sogepu.etrasparenza.it",
+  "host_verdicts": {
+   "blocked_everywhere": 1,
+   "datacenter_blocked": 109
+  },
+  "item_id": "de99c422fce88a598846e95ec39334b5a989d0bcb18e3e3b9bb0652d5ed33171",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza So.Ge.Pu. S.p.A - Incarico responsabile tecnico ANGA"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://sogepu.etrasparenza.it/index.php?id_oggetto=105&id_doc=65922"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "servizionline.comune.sesto-al-reghena.pn.it",
+  "host_verdicts": {
+   "datacenter_blocked": 6
+  },
+  "item_id": "021832d82234c94af73a36288a3a12c486b16f4f4bdb1f2096fa51aa6872c563",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": true,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Sesto al Reghena"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://servizionline.comune.sesto-al-reghena.pn.it/c093043/zf/index.php/trasparenza/index/index/categoria/115"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "acquisti.asp.sr.it",
+  "host_verdicts": {
+   "datacenter_blocked": 34
+  },
+  "item_id": "c742d59af7c54e66e84a6c80e971780b6036c323bb9f7acab4183dc6dabe014a",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": true,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Azienda Sanitaria Provinciale di Siracusa - Bandi di Gara"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://acquisti.asp.sr.it/announcements/1399"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "www.halleysac.it",
+  "host_verdicts": {
+   "datacenter_blocked": 7,
+   "recovered": 1970
+  },
+  "item_id": "47d410a7f81c6d0f162a0fb8db4524f74fc90b16f576cb62eac2ee9808fc3f06",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Nogarole Rocca"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://www.halleysac.it/c023054/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/260"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "sigeg.giustizia.it",
+  "item_id": "87001670824|https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=6805/2024",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Dettaglio Contratto"
+   }
+  ],
+  "server_outcome": "connection_closed",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=6805/2024"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "trasparenza.comune.chiavari.ge.it",
+  "host_verdicts": {
+   "datacenter_blocked": 387
+  },
+  "item_id": "f9a1296eef45ca202fdd099cf52f402231638b3318c2082fee5cc5d6aa8693c0",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Comune di Chiavari - MANUTENZIONE DEL VERDE CITTADINO - MESSA A DIMORA DI ALBERATURE"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://trasparenza.comune.chiavari.ge.it/archivio105_delibera-anac-n-6012023-procedure_0_1297_566_1.html"
+ },
+ {
+  "date": "2026-11-22",
+  "host": "egov.halleysardegna.com",
+  "host_verdicts": {
+   "recovered": 46
+  },
+  "item_id": "f261208159d05b64ebf0f544f893259cb55e495c220ea2634a62a25b4ec47e47",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Macomer"
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "network_disagreement",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "network_disagreement",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "http://egov.halleysardegna.com/macomer/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/468"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "sigeg.giustizia.it",
+  "host_verdicts": {
+   "blocked_everywhere": 172,
+   "datacenter_blocked": 1731
+  },
+  "item_id": "c061d340e731a604bb610f1473fdec85053860508a9a008647dac7108ff9dd77",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "network_disagreement",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "network_disagreement",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=4196/2025"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "gare.agenziacampaniaturismo.it",
+  "host_verdicts": {
+   "blocked_everywhere": 2,
+   "datacenter_blocked": 163
+  },
+  "item_id": "e1fb2266dacdb31cbd9f5d5dd224bc8dce0a245b0abe301fd3d0b1f97b47a580",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale gare d'appalto|Dettaglio procedura"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://gare.agenziacampaniaturismo.it/PortaleAppalti/it/procedure/codice/G00285"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "www.halleysac.it",
+  "host_verdicts": {
+   "datacenter_blocked": 7,
+   "recovered": 1970
+  },
+  "item_id": "8e3ef31a4553cbbb1762b3306d788839d6487432036d22f925e8b1cc36762f0c",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Paese"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://www.halleysac.it/c026055/eg0/EGBANDI.HBL?bando=1190"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "trasparenza.comune.chiavari.ge.it",
+  "host_verdicts": {
+   "datacenter_blocked": 387
+  },
+  "item_id": "c44632a00c441d9af1cc781ece3e04295a9543520a3770f8c1553511e31e5d0a",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Comune di Chiavari - AFFIDAMENTO DIRETTO PER LA FORNITURA DI PROIETTORI AL LED DA INSTALLARE SUI PALI ALL�INTERNO  DELLA PISCINA DEL LIDO"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://trasparenza.comune.chiavari.ge.it/archivio105_procedure-dal-01012024_0_48382_566_1.html"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "www2.provincia.vicenza.it",
+  "item_id": "00496080243|https://www2.provincia.vicenza.it/ente/amministrazione-trasparente",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Amministrazione trasparente &mdash; Provincia di Vicenza"
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://www2.provincia.vicenza.it/ente/amministrazione-trasparente"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "www.comune.monguzzo.co.it",
+  "host_verdicts": {
+   "recovered": 2
+  },
+  "item_id": "8884d1908e4b3938205f9d0656895a39519b4fff9630151b173c9439ace29bca",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "empty_page",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "empty_page",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://www.comune.monguzzo.co.it/c013153/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "sigeg.giustizia.it",
+  "item_id": "93000870290|https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=8131/2025",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Dettaglio Contratto"
+   }
+  ],
+  "server_outcome": "connection_closed",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://sigeg.giustizia.it/Trasparenza/Contratti/Dettaglio?cod=8131/2025"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "aslnapoli2nord.portaleamministrazionetrasparente.it",
+  "host_verdicts": {
+   "blocked_everywhere": 10,
+   "recovered": 325
+  },
+  "item_id": "a5584052d8c16e0ab588736984f927510059e10800a530821f4d0942650d0bdb",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza A.S.L. Napoli 2 Nord - DET. 4232/24 Affidamento alla societ&agrave; Bioseven srl  - P.I. 02147880039 fornitura di n&deg; 1   Sistema control"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://aslnapoli2nord.portaleamministrazionetrasparente.it/archivio105_delibera-anac-n-6012023-procedure_0_9187_566_1.html"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "chiavari.etrasparenza.it",
+  "host_verdicts": {
+   "blocked_everywhere": 1,
+   "datacenter_blocked": 47
+  },
+  "item_id": "ae448ad18facbb734df17d77de82255efe9e7091c9190b2d3bcbcce423a8c65d",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Comune di Chiavari - FORNITURA N.1 ETILOMETRO CON ACCESSORI COMPRENSIVO DI VISITA PERIODICA PER LA POLIZIA LOCALE DEL COMUNE DI CHIAVARI. AF"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://chiavari.etrasparenza.it/archivio105_procedure-dal-01012024_0_69264_566_1.html"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "www.halleysac.it",
+  "host_verdicts": {
+   "datacenter_blocked": 7,
+   "recovered": 1970
+  },
+  "item_id": "ded8c7e477ac122b421304976bdc27920ab6e86a6df204a27759969b1a4225b4",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Comune di Fagagna (UD)"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://www.halleysac.it/c030106/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/673"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "servizionline.hspromilaprod.hypersicapp.net",
+  "item_id": "00426650131|https://servizionline.hspromilaprod.hypersicapp.net/cmsgalbiate/portale/trasparenza/trasparenzaamministrativa.aspx?CP=81",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 302,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "ok",
+    "status": 302,
+    "titolo": ""
+   },
+   {
+    "accepted": true,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Servizi online - Comune di Galbiate - Comune di Galbiate"
+   }
+  ],
+  "server_outcome": "connection_closed",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "blocked_challenge",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://servizionline.hspromilaprod.hypersicapp.net/cmsgalbiate/portale/trasparenza/trasparenzaamministrativa.aspx?CP=81"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "trasparenza.enacservizi.it",
+  "host_verdicts": {
+   "blocked_everywhere": 1,
+   "recovered": 2
+  },
+  "item_id": "315fb20d1ebf47eee547d958173fcf092ec89d2d678730e0fab0beba63bc3662",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Amministrazione Trasparente - Bandi di gara e contratti"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://trasparenza.enacservizi.it/page/10/bandi-di-gara-e-contratti.html"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "halleysac.it",
+  "host_verdicts": {
+   "blocked_everywhere": 2,
+   "datacenter_blocked": 1,
+   "recovered": 1
+  },
+  "item_id": "8fa392078252113e29c19c46c798b7503644a23c51e76b58caabf33d1444a617",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "http_error",
+    "status": 500,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "http_error",
+    "status": 500,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "http_error",
+    "status": 500,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": "False"
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "not_decidable",
+   "home_accepted": 0,
+   "home_kind": "http_error",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://halleysac.it/c026004/eg0/EGBANDI.HBL?bando=750"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "www.comunediscisciano.eu",
+  "host_verdicts": {
+   "blocked_everywhere": 1
+  },
+  "item_id": "359cfde3a5eff8b4ea02bd750147aa56efc0a8b6d390afe1383691497b25df42",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "tls",
+    "status": null,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "tls_error",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://www.comunediscisciano.eu/"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "servizi.comune.chieri.to.it",
+  "item_id": "82000210011|https://servizi.comune.chieri.to.it/web/trasparenza/amministrazione-trasparente",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://servizi.comune.chieri.to.it/web/trasparenza/amministrazione-trasparente"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "www.vibiomariano.edu.it",
+  "item_id": "97197440585|https://www.vibiomariano.edu.it/amministrazione-trasparente/",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [
+     "Cloudflare challenge"
+    ],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Attention Required! | Cloudflare"
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [
+     "Cloudflare challenge"
+    ],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Attention Required! | Cloudflare"
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [
+     "Cloudflare challenge"
+    ],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Attention Required! | Cloudflare"
+   }
+  ],
+  "server_outcome": "waf_blocked",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "blocked_waf_ip",
+   "home_accepted": 0,
+   "home_kind": "waf",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://www.vibiomariano.edu.it/amministrazione-trasparente/"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "www.icsandronofri.edu.it",
+  "host_verdicts": {
+   "blocked_everywhere": 1,
+   "datacenter_blocked": 1
+  },
+  "item_id": "b59a49bb15aa57cedda31930e0860e3bfecd4ffae32d46378d95d0633f3f10c3",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "Pagina non trovata!"
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "Pagina non trovata!"
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "Pagina non trovata!"
+   }
+  ],
+  "level1": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "outcome": "captcha",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "captcha",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "not_decidable",
+   "home_accepted": 0,
+   "home_kind": "http_error",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://www.icsandronofri.edu.it/agenda-nord/"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "alleyweb.com",
+  "host_verdicts": {
+   "blocked_everywhere": 1
+  },
+  "item_id": "cde4859b969eadb55f32df14fc5977bc131d376d1cc5ff3d351f741fab2fabf4",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": ""
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "blocked_waf_ip",
+   "home_accepted": 0,
+   "home_kind": "waf",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "http://alleyweb.com/c058102/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "www.comune.monteforteirpino.av.it",
+  "host_verdicts": {
+   "blocked_everywhere": 2,
+   "datacenter_blocked": 1
+  },
+  "item_id": "5e1cf0d63e212c5aca8e8f8e5a2eda4902a09062b46e45616177d6943b0d281d",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "blocked_waf_ip",
+   "home_accepted": 0,
+   "home_kind": "waf",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://www.comune.monteforteirpino.av.it/c064054/zf/index.php/bandi-gara/bandi-gara/bandi"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "uniss.amministrazionetrasparente.cineca.it",
+  "item_id": "00196350904|https://uniss.amministrazionetrasparente.cineca.it",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Portale Trasparenza Universita degli Studi di Sassari - Amministrazione trasparente"
+   }
+  ],
+  "server_outcome": "waf_blocked",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 0,
+   "verdict": "datacenter_blocked"
+  },
+  "url": "https://uniss.amministrazionetrasparente.cineca.it"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "www.comune.cairate.va.it",
+  "item_id": "00309270122|https://www.comune.cairate.va.it/zf/index.php/trasparenza/index/index",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   }
+  ],
+  "server_outcome": "waf_blocked",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "blocked_waf_ip",
+   "home_accepted": 0,
+   "home_kind": "waf",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://www.comune.cairate.va.it/zf/index.php/trasparenza/index/index"
+ },
+ {
+  "date": "2026-11-25",
+  "host": "trasparenza.cultura.gov.it",
+  "host_verdicts": {
+   "blocked_everywhere": 32,
+   "recovered": 326
+  },
+  "item_id": "0e36e7308a480c7e51de4b3fe8da25e385e0fcc2a83227f22c765ad0fe6d5930",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "outcome": "http_4xx",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "http_4xx",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "network",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_21681_566_1.html"
+ },
+ {
+  "date": "2026-11-30",
+  "host": "241218 revisione e freni.pdf",
+  "host_verdicts": {
+   "invalid_url": 1
+  },
+  "item_id": "52b57bce3159e090a8547a5245112c75b2112c072d1007098e73d22b2fae01b5",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "",
+   "outcome": "tool_error",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "tool_error",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "http://241218 revisione e freni.pdf/"
+ },
+ {
+  "date": "2026-11-22",
+  "host": "comune.campolieto.cb.it",
+  "item_id": "80001010703|https://comune.campolieto.cb.it/campolieto/zf/index.php/trasparenza/index/index",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "waf",
+    "status": 403,
+    "titolo": "Request denied by WatchGuard HTTP Proxy"
+   }
+  ],
+  "server_outcome": "waf_blocked",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "blocked_waf_ip",
+   "home_accepted": 0,
+   "home_kind": "waf",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://comune.campolieto.cb.it/campolieto/zf/index.php/trasparenza/index/index"
+ },
+ {
+  "date": "2026-11-30",
+  "host": "accordo quadro per la fornitura di farmaci,parafarmaci,dispositivi medici e prodotti soggetti a diritti esclusivi anno 2025 - determina n. 7  del 03",
+  "host_verdicts": {
+   "invalid_url": 1
+  },
+  "item_id": "43df45ddcd83ddfac1616d8e2ac8455fe580015925bd1f03b27ebcb1bc5fac9d",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "",
+   "outcome": "tool_error",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "tool_error",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "http://accordo quadro per la fornitura di farmaci,parafarmaci,dispositivi medici e prodotti soggetti a diritti esclusivi anno 2025 - determina n. 7  del 03/02/2025"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "trasparenza.partout.it",
+  "item_id": "91053920079|https://trasparenza.partout.it/enti/TurismoVDA/bandi-gara",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "The resource cannot be found."
+   },
+   {
+    "accepted": false,
+    "client": "browser_ua",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "The resource cannot be found."
+   },
+   {
+    "accepted": false,
+    "client": "browser_headless",
+    "firme": [],
+    "kind": "http_error",
+    "status": 404,
+    "titolo": "The resource cannot be found."
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "not_decidable",
+   "home_accepted": 0,
+   "home_kind": "http_error",
+   "server_now_accepted": null,
+   "verdict": "blocked_everywhere"
+  },
+  "url": "https://trasparenza.partout.it/enti/TurismoVDA/bandi-gara"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "parcovulture.it",
+  "item_id": "96088740764|https://parcovulture.it/it/ente-parco/amministrazione-trasparente/bandi-di-gara-e-contratti.html",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Home - Parco Vulture"
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://parcovulture.it/it/ente-parco/amministrazione-trasparente/bandi-di-gara-e-contratti.html"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "sabapascoli.cultura.gov.it",
+  "item_id": "93164160421|http://sabapascoli.cultura.gov.it/trasparenza/",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Amministrazione Trasparente - SABAP AP-FM-MC"
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "http://sabapascoli.cultura.gov.it/trasparenza/"
+ },
+ {
+  "date": "2026-11-30",
+  "host": "\\\\10.128.192.115\\cm_natisone_torre\\area tecnica\\programmazione\\concertazione 2022-2024_spn e attimis_faedis\\h81b22001860002_pista ciclabile\\tratto attimis_faedis\\prog_dl_truant\\offerta",
+  "host_verdicts": {
+   "invalid_url": 1
+  },
+  "item_id": "2d2002ace45d64bac3ec9dc68596fe40b7f6e7869c329a1221c0a018ca64fefd",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "",
+   "outcome": "tool_error",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "tool_error",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "http://\\\\10.128.192.115\\cm_natisone_torre\\area tecnica\\programmazione\\concertazione 2022-2024_spn e attimis_faedis\\h81b22001860002_pista ciclabile\\tratto attimis_faedis\\prog_dl_truant\\offerta/"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "icpal.cultura.gov.it",
+  "item_id": "10192401007|https://icpal.cultura.gov.it/trasparenza-2/",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Trasparenza &#8211; ICPAL"
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://icpal.cultura.gov.it/trasparenza-2/"
+ },
+ {
+  "date": "2026-11-30",
+  "host": "2&p_p_col_count=1&_jcitygovmenutrasversaleleftcolumn_war_jcitygovalbiportlet_current-page-parent=1452830820&_jcitygovmenutrasversaleleftcolumn_war_jcitygovalbiportlet_current-page=1452830823",
+  "host_verdicts": {
+   "invalid_url": 1
+  },
+  "item_id": "2adcb246abfe71e5706498d09c4f8ed0f0edd2c3c60303594febf44c4da91b20",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "",
+   "outcome": "tool_error",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "tool_error",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "http://2&p_p_col_count=1&_jcitygovmenutrasversaleleftcolumn_war_jcitygovalbiportlet_current-page-parent=1452830820&_jcitygovmenutrasversaleleftcolumn_war_jcitygovalbiportlet_current-page=1452830823/"
+ },
+ {
+  "date": "2026-11-30",
+  "host": "\\\\fileserver\\allegatierp\\navision\\af2400379+approvazione.pdf",
+  "host_verdicts": {
+   "invalid_url": 1
+  },
+  "item_id": "6df3556d05532f6d8d2ed10c08bfa8c9a6cf4c46eef771acf857b3386142ffd0",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "",
+   "confirmation": "",
+   "outcome": "tool_error",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "tool_error",
+  "source": "pvl-level1-access",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "http://\\\\fileserver\\allegatierp\\navision\\af2400379+approvazione.pdf/"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "aslbi.piemonte.it",
+  "host_verdicts": {
+   "blocked_everywhere": 16,
+   "datacenter_blocked": 28,
+   "invalid_url": 10
+  },
+  "item_id": "2820ddfc013b0860ccf726e3fd995c8a9ce51c09d9b8a17fea71fcabb6647933",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "https://aslbi.piemonte.it/articoli/avvisi-bandi-di-gara/id_ AD3_20250515_TE_113"
+ },
+ {
+  "date": "2026-11-24",
+  "host": "trasparenza.apkappa.it",
+  "host_verdicts": {
+   "blocked_everywhere": 18,
+   "datacenter_blocked": 112,
+   "invalid_url": 1
+  },
+  "item_id": "3f33adc82a24eb6354e65789cfbd1fc4960b52acf2c2e477cfe66b40591102a2",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "https://trasparenza.apkappa.it/borgomantovano/index.php?option=com content&view=article&id=173&itemid=27"
+ },
+ {
+  "date": "2026-11-23",
+  "host": "gualtieri.trasparenza-valutazione-merito.it",
+  "item_id": "00440630358|https://gualtieri.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza#",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Amministrazione Trasparente"
+   }
+  ],
+  "server_outcome": "timeout",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://gualtieri.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza#"
+ },
+ {
+  "date": "2026-11-22",
+  "host": "www.comune.altamura.ba.it",
+  "item_id": "82002590725|https://www.comune.altamura.ba.it/it/topics/trasparenza-amministrativa",
+  "ladder": [
+   {
+    "accepted": true,
+    "client": "bot",
+    "firme": [],
+    "kind": "ok",
+    "status": 200,
+    "titolo": "Trasparenza amministrativa - Comune di Altamura"
+   }
+  ],
+  "server_outcome": "http_5xx",
+  "source": "cross-pvl",
+  "stored": {
+   "active_block": "",
+   "home_accepted": 1,
+   "home_kind": "ok",
+   "server_now_accepted": 1,
+   "verdict": "recovered"
+  },
+  "url": "https://www.comune.altamura.ba.it/it/topics/trasparenza-amministrativa"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "aslbi.piemonte.it",
+  "host_verdicts": {
+   "blocked_everywhere": 16,
+   "datacenter_blocked": 28,
+   "invalid_url": 10
+  },
+  "item_id": "b245b9b6a1e7cd2772335292d132eb25265495390c648ed3852ab9e728a0ce38",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "https://aslbi.piemonte.it/id_ AD3_ASLBI_20241203_TEC_98_bioglio"
+ },
+ {
+  "date": "2026-11-26",
+  "host": "aslbi.piemonte.it",
+  "host_verdicts": {
+   "blocked_everywhere": 16,
+   "datacenter_blocked": 28,
+   "invalid_url": 10
+  },
+  "item_id": "f492fd2dd90125a2ebf3ee1511bf39ed8509e6b821b3db7b123888b3ab30f9c0",
+  "ladder": [
+   {
+    "accepted": false,
+    "client": "bot",
+    "firme": [],
+    "kind": "network",
+    "status": null,
+    "titolo": ""
+   }
+  ],
+  "level1": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "outcome": "timeout",
+   "tls_content_readable": ""
+  },
+  "server_outcome": "timeout",
+  "source": "pvl-level1",
+  "stored": {
+   "active_block": "unreachable",
+   "home_accepted": 0,
+   "home_kind": "invalid_url",
+   "server_now_accepted": null,
+   "verdict": "invalid_url"
+  },
+  "url": "https://aslbi.piemonte.it/id_ AD3_20250401_TE_112"
+ }
+]

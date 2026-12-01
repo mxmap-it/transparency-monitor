@@ -1,0 +1,4 @@
+cf,ipa_code,name,category,declared_site,declared_host,status,successor,evidence,checked_url,note,successor_source
+00179840699,c_h320,Comune di Ripa Teatina,L6,www.comuneripateatina.gov.it,www.comuneripateatina.gov.it,not_found,,,,"sito dichiarato in IPA scaduto, sito non trovato",
+01464570702,udcv_070,Unione Dei Comuni della Valle del Tammaro,L18,www.unionevalledeltammaro.gov.it,www.unionevalledeltammaro.gov.it,replaced,unionevalledeltammaro.it,name,http://unionevalledeltammaro.it/hh/index.php,"sito dichiarato in IPA scaduto, sostituito da unionevalledeltammaro.it",domain_pattern
+80002690487,cciaa_fi,"Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze",L35,www.fi.camcom.gov.it,www.fi.camcom.gov.it,resolves,,,,,

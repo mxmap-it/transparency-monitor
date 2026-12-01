@@ -1,0 +1,2155 @@
+[
+ {
+  "at_url": "https://trasparenza.aci.it/pordenone",
+  "entity_id": "00074950932",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://www.halleyweb.com/c014001/zf/index.php/trasparenza/index/index",
+  "entity_id": "00105750145",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.hspromilaprod.hypersicapp.net/cmscolleditora/portale/trasparenza/trasparenzaamministrativa.aspx",
+  "entity_id": "00114000573",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://trasparenzasiderno.asmenet.it/",
+  "entity_id": "00132240805",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://www.halleyweb.com/c044054/zf/index.php/trasparenza/index/index",
+  "entity_id": "00136120441",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza.tinnvision.cloud/traspamm/00190240663/2/home.html",
+  "entity_id": "00190240663",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.comune.gaiba.ro.it/zf/index.php/trasparenza/index/index",
+  "entity_id": "00202320297",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.lerici.sp.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "00214710113",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.toccodacasauria.pe.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "00231830688",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.sanlorenzonuovo.vt.it/index.php?T1=800",
+  "entity_id": "00238480560",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.castelvittorio.im.it/Menu?IDVoceMenu=284639",
+  "entity_id": "00246590087",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://castelvetereinvalfortore.halleyweb.it/zf/index.php/trasparenza/index/index",
+  "entity_id": "00269570628",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.petriolo.mc.it/amministrazione/documenti-e-dati/amministrazione-trasparente/",
+  "entity_id": "00286490438",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://trasparenzaamato.asmenet.it/",
+  "entity_id": "00297380792",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.scuolarosselloroma.it/amministrazione-trasparente/",
+  "entity_id": "00329020093",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.poggioimperiale.fg.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "00365990712",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://asp.urbi.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n1201381",
+  "entity_id": "00388490039",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://amministrazionetrasparente.servizipa.cloud/antillo/amministrazione-trasparente/",
+  "entity_id": "00432870830",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00439190034",
+  "l5_reason": "captcha_challenge",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "captcha_challenge"
+ },
+ {
+  "at_url": "https://trasparenza.comune.rovato.bs.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "00450610175",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00453890170",
+  "l5_reason": "home_unreachable:waf_blocked",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://www.comune.sangiorgiomonferrato.al.it/Menu?IDVoceMenu=124747",
+  "entity_id": "00458150067",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizi.comune.villasanpietro.ca.it/villasanpietro/zf/index.php/trasparenza/index/index",
+  "entity_id": "00492250923",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.longonealsegrino.co.it/c013134/zf/index.php/trasparenza/index/index",
+  "entity_id": "00549780138",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.comune.castelnuovodelgarda.vr.it/c023022/zf/index.php/trasparenza/index/index",
+  "entity_id": "00667270235",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00709690721",
+  "l5_reason": "home_unreachable:dns_error",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00801000829",
+  "l5_reason": "home_unreachable:timeout",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00924430572",
+  "l5_reason": "home_unreachable:timeout",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "",
+  "entity_id": "00955140884",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "https://comune.moncenisio.to.it/amm_trasp/",
+  "entity_id": "01021740012",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.unionecomunifenici.or.it/amministrazione-trasparente",
+  "entity_id": "01107930958",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://transparenz.gvcc.net/Transparenz/Transparenz2014?gemeinde=21674&lang=de",
+  "entity_id": "01133510212",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.siiato2.it/societa-trasparente",
+  "entity_id": "01250250550",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "01378640625",
+  "l5_reason": "captcha_challenge",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "captcha_challenge"
+ },
+ {
+  "at_url": "https://www.comune.bricherasio.to.it/it-it/amministrazione-trasparente",
+  "entity_id": "01485680019",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://anmicriabilitazione.it/trasparenza",
+  "entity_id": "01912880794",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ssm.portaletrasparenza.net/it",
+  "entity_id": "01924950304",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.galborba.it/societa-trasparente/",
+  "entity_id": "02253110064",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "02307130696",
+  "l5_reason": "candidate_blocked:timeout",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "02484620592",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.borgocarbonara.mn.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "02575310202",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "02714890833",
+  "l5_reason": "home_unreachable:dns_error",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://ww2.gazzettaamministrativa.it/opencms/opencms/_gazzetta_amministrativa/amministrazione_trasparente/_sicilia/_societa___per_la_regolamentazione_del_servizio_di_gestione_rifiuti_ATO_4_agrigento_provincia_est",
+  "entity_id": "02734620848",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://sac5.halleysac.it/ae02296/zf/index.php/trasparenza/index/index",
+  "entity_id": "02892040300",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.agenzialaore.it/agenzia/amministrazionetrasparente/",
+  "entity_id": "03122560927",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.unionealpidelmare.it/Menu?IDVoceMenu=139764",
+  "entity_id": "03625690049",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.idazuzzi.it/amministrazione-trasparente/",
+  "entity_id": "03730270273",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://one33.robyone.net/284/it/home",
+  "entity_id": "03994200248",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://consorziodelboscomontello.it/amministrazione-trasparente/",
+  "entity_id": "04058970262",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.carminio.le.it/servizi/amministrazione-trasparente",
+  "entity_id": "04095320752",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "04225880279",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "",
+  "entity_id": "06369180150",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "https://pegaso03.it/amministrazione-trasparente/",
+  "entity_id": "08872320018",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "09328461216",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "https://ancicomunicare.portaletrasparenza.net/",
+  "entity_id": "09917591001",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.unionemontanavalliorcoesoana.it/it-it/amministrazione/amministrazione-trasparente",
+  "entity_id": "11322500015",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://consorziolazio.portaletrasparenza.net/",
+  "entity_id": "16452941004",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.comune.torelladelsannio.cb.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=wt00037912&w3cbt=S",
+  "entity_id": "80000130700",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://comune.simaxis.or.it/amministrazione-trasparente",
+  "entity_id": "80000970956",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizi.comune.serdiana.su.it/zf/index.php/trasparenza/index/index",
+  "entity_id": "80002650929",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza.tinnvision.cloud/traspamm/80003250687/2/home.html",
+  "entity_id": "80003250687",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=12a3498d-2597-410c-a4dc-10eb9f74c7cc",
+  "entity_id": "80003280718",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.corsione.at.it/it/page/35730",
+  "entity_id": "80003370055",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.isoladasti.at.it/Menu?IDVoceMenu=85668",
+  "entity_id": "80003590058",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://www.consorziodibonificasudanagni.it/amministrazione-trasparente.php",
+  "entity_id": "80004350601",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://collegiogeometritr.it/amministrazione-trasparente/",
+  "entity_id": "80004830552",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.halleyweb.com/c059019/zf/index.php/trasparenza/index/index",
+  "entity_id": "80005330594",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.roccavivara.cb.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "80005880705",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ordingrieti.it/amministrazione-trasparente/",
+  "entity_id": "80006170577",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.opiferrara.it/amministrazione-trasparente/",
+  "entity_id": "80006200382",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.architetti.gorizia.it/amministrazione-trasparente/",
+  "entity_id": "80006700316",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "80007050760",
+  "l5_reason": "home_unreachable:http_5xx",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://www.ordineingegneriagrigento.it/amministrazione-trasparente/",
+  "entity_id": "80007100847",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.pontelatone.ce.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "80007590617",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=9be004ad-1368-43a7-aa12-18cfb412b3e1",
+  "entity_id": "80007670591",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ww2.gazzettaamministrativa.it/opencms/opencms/_gazzetta_amministrativa/amministrazione_trasparente/_veneto/_ordine_dei_chimici_e_dei_fisici_della_provincia_di_treviso",
+  "entity_id": "80008380265",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://cloud.urbi.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=wt00036153",
+  "entity_id": "80008930614",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ordineavvocatirovigo.it/ordine/amministrazione-trasparente/",
+  "entity_id": "80009500291",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.anterivo.bz.it/it/amministrazione_trasparente",
+  "entity_id": "80009950215",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC29514",
+  "entity_id": "80010070755",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.ordinearchitettiudine.it/amministrazione-trasparente/",
+  "entity_id": "80011330307",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV2.aspx?Customer_ID=26330bd4-42fb-4472-8b3c-f86494602a74",
+  "entity_id": "80011810613",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://web.spaggiari.eu/sdg2/Trasparenza/lels0002",
+  "entity_id": "80011850759",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.parolise.av.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "80012620649",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/PRIC82900G/4",
+  "entity_id": "80013670346",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SG19893",
+  "entity_id": "80014070355",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "80016300123",
+  "l5_reason": "home_unreachable:connect_error",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SG26085",
+  "entity_id": "80019550567",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://conts.it/it/amministrazione/amm-trasp/",
+  "entity_id": "80020940328",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ordinelivorno.conaf.it/amministrazione-trasparente/",
+  "entity_id": "80025040496",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.consiglionotarilepadova.it/amministrazione-trasparente",
+  "entity_id": "80033340284",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ordinemilano.conaf.it/amministrazione-trasparente/",
+  "entity_id": "80035770157",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "href",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.opibg.it/amministrazione-trasparente.php",
+  "entity_id": "80039530169",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/NAMM488001/7",
+  "entity_id": "80039840634",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_id=d6ad40a2-ff55-44d5-8efa-cc15076aa2b5&PID=98e99ddc-b31a-4b5d-b236-420ac6c1bdce",
+  "entity_id": "80104370152",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://web.spaggiari.eu/sdg2/Trasparenza/MIII0058",
+  "entity_id": "80107690150",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=ad28dd5e-e2ea-444c-b951-1caa4d93f926",
+  "entity_id": "80125330151",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ww2.gazzettaamministrativa.it/opencms/opencms/_gazzetta_amministrativa/amministrazione_trasparente/_lombardia/_istituto_comprensivo_statale_gino_capponi",
+  "entity_id": "80152350155",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ww2.gazzettaamministrativa.it/opencms/opencms/_gazzetta_amministrativa/amministrazione_trasparente/_lazio/_istituto_comprensivo_statale_enrico_pestalozzi_di_pomezia",
+  "entity_id": "80257810582",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.villapiana.cs.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "81000090787",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.zubiena.bi.it/Menu?IDVoceMenu=317072",
+  "entity_id": "81000630020",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://amministrazionetrasparente.org/pagina-pubblica/TPIC807004/amministrazione-trasparente",
+  "entity_id": "81002070811",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://web.spaggiari.eu/sdg2/Trasparenza/PGDD0054",
+  "entity_id": "81002390540",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/ANPS05000Q/4/IN_PUBBLICAZIONE/0/show",
+  "entity_id": "81003050424",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.polotrefano.edu.it/amministrazione-trasparente",
+  "entity_id": "81003410412",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://fraktion.it/it/amministrazione-san-giacomo/amministrazione-trasparente-san-giacomo",
+  "entity_id": "81003870219",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizi.comune.sanprocopio.rc.it/ServiziOnLine/AmministrazioneTrasparente/AmministrazioneTrasparente",
+  "entity_id": "82000050805",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://cloud.urbi.it/urbi/progs/urp/ur1UR033.sto?DB_NAME=n00087b&w3cbt=S",
+  "entity_id": "82000320612",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://comune.civiasco.vc.it/it-it/amministrazione/amministrazione-trasparente",
+  "entity_id": "82000770022",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "82001830494",
+  "l5_reason": "home_unreachable:connection_closed",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://trasparenza-mesola-fe.akropolis.cloud/fo/groups",
+  "entity_id": "82001930385",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.sormano.co.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "82003520135",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=0781712c-cf08-4011-9475-40fcc3cef122",
+  "entity_id": "82009120120",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.wfokafka.it/it/amministrazione-trasparente/",
+  "entity_id": "82014040214",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://comune.cavagnolo.to.it/amm_trasp/",
+  "entity_id": "82500670011",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.iccastiglione.edu.it/amministrazione-trasparente",
+  "entity_id": "82503260158",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.comune.manfredonia.fg.it/cmsmanfredonia/portale/trasparenza/trasparenzaamministrativa.aspx?P=6700",
+  "entity_id": "83000290714",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.mornese.al.it/Menu?IDVoceMenu=249586",
+  "entity_id": "84000010060",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://casalettospartano.trasparenza-valutazione-merito.it/web/trasparenza/trasparenza",
+  "entity_id": "84001470651",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "attribute",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.laurito.sa.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "84001510654",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://servizionline.comune.pedemonte.vi.it/c024076/zf/index.php/trasparenza/index/index",
+  "entity_id": "84001630247",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.arzago.bg.it/amministrazione/trasparenza/trasparenza.html",
+  "entity_id": "84003870163",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.martinianapo.cn.it/servizi/amministrazione-trasparente",
+  "entity_id": "85000410044",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.verzuolo.cn.it/servizi/amministrazione-trasparente",
+  "entity_id": "85000850041",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.cernuscolombardone.lc.it/c097020/zf/index.php/trasparenza/index/index",
+  "entity_id": "85001410134",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.foropatti.it/amministrazione-trasparente/",
+  "entity_id": "86002460839",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.pelugo.tn.it/Amministrazione-Trasparente",
+  "entity_id": "86003230223",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.comune.sangillio.to.it/Menu?IDVoceMenu=230484",
+  "entity_id": "86008190018",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC10387",
+  "entity_id": "90006600036",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "90009370546",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "90009760746",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://ww2.gazzettaamministrativa.it/opencms/opencms/_gazzetta_amministrativa/amministrazione_trasparente/_marche/_ordine_psicologi_della_regione_marche",
+  "entity_id": "90010150416",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "90016530926",
+  "l5_reason": "home_unreachable:dns_error",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://www.ofiveneziapadovarovigo.it/amministrazione-trasparente/",
+  "entity_id": "90021190286",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.galileicanicatti.edu.it/amministrazione-trasparente/",
+  "entity_id": "90029140846",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net//?codcli=SC28031",
+  "entity_id": "90035750612",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC27237",
+  "entity_id": "90039160750",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC27093",
+  "entity_id": "90041360661",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.cpiafermo.edu.it/index.php?idpag=1791",
+  "entity_id": "90064820443",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "image",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC12912",
+  "entity_id": "90121430731",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SS29206",
+  "entity_id": "90274450734",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "91008800798",
+  "l5_reason": "",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "not_found_from_home"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/KRIC820006/3",
+  "entity_id": "91021240790",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://one33.robyone.net/220/it/home",
+  "entity_id": "91021700280",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.iissimoncellisora.edu.it/amministrazione-trasparente-sito/",
+  "entity_id": "91024400607",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC9377",
+  "entity_id": "91027270080",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.halleyweb.com/ccmdtams/zf/index.php/trasparenza/index/index",
+  "entity_id": "91043190650",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SG27974",
+  "entity_id": "91077290749",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.aspazalea.it/amministrazione-trasparente2.asp",
+  "entity_id": "91094630331",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://ver4.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=b5f4bd6b-bea2-40e6-b6ba-6b8b3a7243ad",
+  "entity_id": "91121590722",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=53f0862f-1ca1-49d4-898c-91be35b42c17",
+  "entity_id": "91121600729",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=4d641c1b-3bc9-44d6-af55-3e750a2eb7c9",
+  "entity_id": "91546490151",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC27077",
+  "entity_id": "92013060188",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.virgiliomussomeli.edu.it/amministrazione-trasparente/",
+  "entity_id": "92036100854",
+  "l5_reason": "candidate_blocked:waf_blocked",
+  "level": "L1",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "sitemap",
+  "outcome": "found_not_linked"
+ },
+ {
+  "at_url": "",
+  "entity_id": "92058320729",
+  "l5_reason": "home_unreachable:timeout",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "",
+  "entity_id": "92078270623",
+  "l5_reason": "home_unreachable:empty_page",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/SVIC810009/4",
+  "entity_id": "92090220093",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.cpiastrettotirreno-ionio.edu.it/amministrazione-trasparente",
+  "entity_id": "92093920806",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://consiglionotarilebelluno.it/amministrazione-trasparente/",
+  "entity_id": "93002380256",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://web.spaggiari.eu/sdg2/Trasparenza/VCME0013",
+  "entity_id": "93005200022",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://iclf.edu.it/amministrazione-trasparente",
+  "entity_id": "93005220020",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.opimacerata.it/amministrazione-trasparente/",
+  "entity_id": "93005390435",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV2.aspx?Customer_ID=b41ed77d-8fcd-4b27-9ea9-c42909fcd04e",
+  "entity_id": "93015970580",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.icbormio.edu.it/amministrazione-trasparente",
+  "entity_id": "93022020148",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/SAIC8BL004/4",
+  "entity_id": "93028080658",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "http://www.agrotecnici.it/amministrazione_trasparente.htm",
+  "entity_id": "93028450232",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=b7346dd1-8e2d-4ee4-8aee-23b446c27375",
+  "entity_id": "93056760635",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "93060490633",
+  "l5_reason": "home_unreachable:dns_error",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://nuvola.madisoft.it/bacheca-digitale/bacheca/MCIC83500T/4",
+  "entity_id": "93068460430",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC28195",
+  "entity_id": "93093650617",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.icdonbavaromarconi.edu.it/pagine/giornata-della-trasparenza-2026",
+  "entity_id": "93459240722",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2"
+  ],
+  "link_kind": "href",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_id=8c3aee48-1711-4bd7-8510-83eca1c5a17d",
+  "entity_id": "93548910723",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "js",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.fermiolivieri.edu.it/amministrazione-trasparente/",
+  "entity_id": "94095060581",
+  "l5_reason": "",
+  "level": "L2",
+  "levels_tried": [
+   "L0",
+   "L2"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC28930",
+  "entity_id": "94135780487",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://pnab.patisweb.it/",
+  "entity_id": "95006040224",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "95195090659",
+  "l5_reason": "home_unreachable:timeout",
+  "level": "",
+  "levels_tried": [
+   "L0",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV3.aspx?Customer_ID=c48c650e-f88c-4174-9d57-364fb713b8e4",
+  "entity_id": "97020810582",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://trasparenza-pa.net/?codcli=SC26453",
+  "entity_id": "97733050013",
+  "l5_reason": "",
+  "level": "L0",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "text",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "https://www.trasparenzascuole.it/Public/AmministrazioneTrasparenteV2.aspx?Customer_ID=86e68a04-9efa-4078-be2c-8573f9359339",
+  "entity_id": "98108590781",
+  "l5_reason": "",
+  "level": "L4",
+  "levels_tried": [
+   "L0",
+   "L1",
+   "L2",
+   "L3",
+   "L4"
+  ],
+  "link_kind": "footer",
+  "outcome": "found_from_home"
+ },
+ {
+  "at_url": "",
+  "entity_id": "99332730789",
+  "l5_reason": "home_unreachable:dns_error",
+  "level": "",
+  "levels_tried": [
+   "L0"
+  ],
+  "link_kind": "",
+  "outcome": "home_unreachable"
+ }
+]

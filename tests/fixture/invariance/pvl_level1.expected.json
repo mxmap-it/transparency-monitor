@@ -1,0 +1,4580 @@
+[
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "3d80cfbc55b901feb574a2467cc2e747ead8d67f1624ee309bc2c6f2cdd46c2d"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "1d8b7e35c528aeac894eac44554a8048794feadc7031a54151e0fcd02a1d1fba"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to sac5.halleysac.it port 443 after 15005 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-07,2026-11-14,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "d775f902efc89090c387a1d139ae95d31bb633752a175b79d91036043a983831"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "6047f51967c0a6abb699580716cc476cbbb4718e833add11442102372aa49cf4"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "3af75881dad6ed8c9016ef3671d8554b498d03f619c9e41e3aa5519dfaf36e7a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "fe21d8fda0a23f1a6dbd71c1f0439eb417375f40e993b4c470e7ebeaeef4e2b1"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "2066059673859d86e7b7a63077dad19eff1ece7e550bbd84bb044cc697cd2af8"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (tls_invalid -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "d1d5f5234d9b14cdcfb3ec9a9dae607bdfdbca31c5efbb59cd344890654cfe2b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "a1aa9da296cf06aaa68718586f5f19df7329dea9424c1fc34039c72346ef88d4"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "582549e24188637c2b475e9c09fd46ab75ad7eaebe8c36e345cbf1a4e49d9a13"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "meta_refresh:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "b6c01684629dfb73379ed6b404067367acc4c61631d84fd1bdcbe777220783d0"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "59ae2e18116ddf0e6fea844a9660baa42088c4579666853449987eb04d1024db"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "1308db4d9fefd50331413e0afce67018196fee8be900ea6134ed9ce00129237b"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.halleysac.it port 443 after 15005 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "1dd89836aa3291d5be0ae807011dec2e30c36689fe647a165cf37ca55f996624"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: https",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: https",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: https",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "cf8ea622d81755676e033c5ae757917bb6797bf90a92fb5361b19bb86fd82ffb"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "7f5761306ed113042127fc4320dfd43c4cf8e45cc963aeb6558b3d7ef3e9da27"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "1dd802f6eafe9acf3313b72244cdf8ca0176d58eafe5214a1e31eaa48a6c8067"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "9bac347775f9057487544bc9aa4b0dafbc7479fefd6ce4ac9341bfccf45a851e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "5f2a2bf1c2f84820a8780cb7d584b44bad70fdc6c62db9e84efb4bb41d0e5450"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to sac5.halleysac.it port 443 after 15006 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (timeout -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "62a4799e61a35dca67dc10085b189c313a0f4d689da8cd76706ea742ce5932d9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: portaleappalti.siciliacquespa.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: portaleappalti.siciliacquespa.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: portaleappalti.siciliacquespa.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "c671299547c12a225fdd4bce9bd5a443a9c5b0375a473a7aacc330c986dd5d0b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "a7948b663e138ac3dbe17769bd59d46f0c9249669f566b6116e0b9ccade24b6a"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.comune.codigoro.fe.it port 443 after 15005 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.comune.codigoro.fe.it port 443 after 15005 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.comune.codigoro.fe.it port 443 after 15006 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "5e12f4978747f6dc3f3323d269f790f1675a47768e4059dd49078de328600e88"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di accesso (campo password, titolo o percorso di login)",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "d9d18cb86e22db2c8f5ad2ca36b8c32e96d0caeccfd5ba72ef6c9cb73d425f1e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "1319209b402fd5ec230905f7c0e2ef7ada80141b649e96068bc8d70f134fa8d2"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to servizionline.comune.preganziol.tv.it port 443 after 15004 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-07,2026-11-14,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "9149f29a9a027c1d7fae84338c458edb3f1ce4111ce3ef7bfe8fc3d2c3675de2"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.aeronautica.difesa.it port 443 after 15002 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.aeronautica.difesa.it port 443 after 15006 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.aeronautica.difesa.it port 443 after 15005 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "560a239d2c12623fe87709ca3b497fd3db67a44cbae2a92737ec99adc6af4546"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: www.istitutodonboscopolignano.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: www.istitutodonboscopolignano.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: www.istitutodonboscopolignano.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "21715a3f0bebd538f9466737419b89576af446ece063e59b80b11d17199b3300"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "c0a96a2895f73a631fea66d94de1c6a8021302e4edeadc9e188ce16b740f9e81"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Radware/ShieldSquare",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "663fe20429cb1d927e4bc55c1dca92efb2bab28b3d2f0dbe79c4727bfa451edc"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "4ecc84359fc998aa8a615f9ff20a725a97c820ff54a30a38ce0cb12f772b1760"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "26af7fbfc557c71db20fb2ce9a35b76b5360d2801d1fed6c3409fff8ac4af40a"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: omnisantacrodim.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: omnisantacrodim.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: omnisantacrodim.edu.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "178d7371f2d58aa4312cffdcf99ee563f783f03ce17587f70a696f0b972da8b5"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to sac5.halleysac.it port 443 after 15004 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (timeout -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "12a681f76da11ccfc8e6ea6a2390d357b97444fa5e4de45a0df1e24a51a44dbf"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: acquisti.retiambiente",
+    "outcome": "dns_error",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: acquisti.retiambiente",
+    "outcome": "dns_error",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: acquisti.retiambiente",
+    "outcome": "dns_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "6f708c0b6773e736d0c6a5ca72894056c99c136674c3031f29fe0cef9ee4fee6"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "de12f008c0710fd2250a941602bea94ada5da8db415d6d84a206778f560576f9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "28dac649d9c77a22643db5f3869f0505e956cdcfb119494549ba985865f540a8"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "d06975666f9e6ce6d1d6e39e23385a137778ed51a81cb32b7b7e24c90a7a700c"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "dc52b0cacb3c8a67635af1ff3c62b2f2955a067b9a3833e77447590e11f295c0"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "503c9761fa6c17d38d5aea2bedd240268c67a7a7bf235cf8cf6bdefa1eeecf58"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "a446edf2ecb63dc77bda97ea4fb2fbfb50e7e17dffed9d17d84f813a59bcf50d"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "6391bcb9428beb2d8a642c5a30070eec85eba51ac151c81ce769d7d73bc26ba9"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "d962a9c1fccbf05e3728899f74f33aeca96769d30605abb2fa30cfcc8faadf6f"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to sac2.halleysac.it port 443 after 15006 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (timeout -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "0fe693deac60b1ddc405527a044afe5f9ccad31bd49f06b818e3d38b65be0fc2"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "fa4bd929b9c49909142baca5b4b482876b17a7f9cb93e0634a323d601e3c8fea"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "353a51f66d38c2844b5ff3913b63469b61975299dbcef54091905aef05be3f65"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "412908708125222b87441b5f74c9fb2d25930eacf39e5c5cfaeb2347ca0dfbfd"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.tribunale.lecco.it port 80 after 15003 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.tribunale.lecco.it port 80 after 15002 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to www.tribunale.lecco.it port 80 after 15001 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "0dcec95563c791d224b27bd9d2a12dc5183e0dcd6cbdfde00917ed5413b3f58e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 0 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "71782eef581aaa9351f618f562a58400c17b21569d29dc5d79ff0f9e794fc36c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "9ffb732762ed6753aecaaf83811cc6ef7e618befc218b17645be110828c1f151"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tool_error",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tls_invalid",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tool_error",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tls_invalid",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tool_error",
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tls_invalid",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "61910a50508646c5cd180d8f660c726643a5d9e2f7daad3c119d4d1577feada7"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "e527f4918a72568e35d463e3cf29b3415d28a5b380a60bca5a01a415091a8acc"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "ea9cf85af9e47bf615e0774d504ecdce5e1efc46349b816b8213ad4b632addc9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Failed to connect to sac5.halleysac.it port 443 after 15006 ms: Timeout was reached",
+    "outcome": "timeout",
+    "signals": []
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "timeout",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-07,2026-11-14,2026-11-15",
+   "outcome": "timeout"
+  },
+  "url_id": "f9d9c16b0f41f35bf6c16a2825acf4332c25732cc5fbe0a976fe5918d710bded"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "c529269173b023efd1317530944cd72573d773af48aa592855808bcd3d53ff42"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "e0827ba5739b8d12956af03ef8eebfef6c975a6a4e8ed98fd4b5878b77fae91c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 346 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "1c399845e68e52eea9084b7928256ef276ea3826139917bad5099ed8f05c7b4a"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "633cf0e0ea5c08dae8d913c91ee0b0f4a6cab766c4ada151fdeea44e6ecaba34"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "f6e1e6addd25b16426ac6fdf344935427e0e604520422e3afd4d0a9e8db903dc"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "7ba02968b2c2078683ce88612a7f2fb3e56444d5ee2a3a3b000c90679aa85444"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "db8fd395a5054983370e524f289e5c8e83e31c1e41d403bfbfd8311e2392ad0e"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "tls_invalid",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "tls_invalid"
+  },
+  "url_id": "4836ba430a3d33777d682706552f2bb8cb8fa96fc2b951fc15f2aef744cd9f41"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "fb865922d796ca6e8277ccfa32d08ebf10401f278166e00b4190e6fa22ad7c36"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": [
+     "not_https",
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_not_found"
+  },
+  "url_id": "9c051c1a0f414817718d19d5ec55e7909e9bbff5b23f0af0c67927c628e3f635"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45003 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45005 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45004 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "157d80f161855d5842f6bff7a9e9bf03d82a58a26045a2f58805a3caa715d723"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "7da29b560177d05f29ac30fc4338af02a30846c903f94172d5304ade6657ca2c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "7c90297832dd059de12018d48b677e8e8ddbe50e99e601960402dc6401bb4331"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: ambmadrid.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: ambmadrid.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: ambmadrid.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "cd5e93cd276c27b0b2e77b751b4bfddb98d4a0d5792285faafaac44363251dbe"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "redirects:1",
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (http_5xx -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "012ac0e73e0811edc7f87bcf4786f675c623ee68931d8ddf09f5fb93fdfc495e"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: amministrazionetrasparente.consregsardegna.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: amministrazionetrasparente.consregsardegna.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: amministrazionetrasparente.consregsardegna.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "7ee47c245b941623bdeb20f7faffc1fe086c210303120f02361bfd8a455bb28d"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "13170592f0236cc9dd26a0aeba31573cd2f33cec3360d4f95314c860a53195db"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 403",
+    "outcome": "http_4xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "http_4xx"
+  },
+  "url_id": "16859d29b20db6ce8e24aa70e510b9022c6c70536b9d8746e6e8a2a391fa8c8d"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: wwwarnascivico.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: wwwarnascivico.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: wwwarnascivico.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "0fc15d9398ea69aa6185db088e9b38adeccea3ab473baff893ca6faeebe534e5"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "d3974c493110bd40a6b8180dfda909fc508c48f0fd3425363239054984ab8567"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 106 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "35db953cfd103290c9233439961b98fe51e187ef4b29d5be6030158e83e81c11"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "95f4f8f7f9806830187761ab4e0efdd4bd273a689c16f0af5de360f7c1db86ec"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "3fc94e02b3be6a91ddd176f51afb825cac8f7f5ca331b08dfe5da4aa9231c787"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di accesso (campo password, titolo o percorso di login)",
+    "outcome": "login_required",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "321eca266ededfa27c8633295b5800433f3cb2070a134aacec12dc4fc273d629"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "70f07695f572fe7517c7c3fd8efcb6ae797a0bf2ea427f37dbdeb3d433475960"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "656e450a6760d9bef3ce8efb57087bda8fda27815ef347da83479decd7530b30"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: dati.anticorruzionhttps",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: dati.anticorruzionhttps",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: dati.anticorruzionhttps",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "90a6413e8a9c7794a66fef57118a3306a052631ab5c0d956c88adff56b0ae7d9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: editingei.difesa.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: editingei.difesa.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: editingei.difesa.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "284998de04ded55537066ff39b534de16d5784c78d9dc99e7881fa05c8b5f10b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "4f534cb457423fdae65ae650c144f3d46eac5a234a5891ce7936805b612b4a14"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: goimperia.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: goimperia.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "dns_error",
+    "detail": "Could not resolve host: goimperia.acquistitelematici.it",
+    "outcome": "dns_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "dns_error"
+  },
+  "url_id": "849e2190077db707ad698f5cf2c35cef6f0eaa431162305160709feee584f206"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "258a79ba79ee0c52072d1b45169242a7e6a9fcf82df9550af9e760d21a7dc4b3"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "6d05a9674cc31694c89468eb0ac49c2a6ef6e20a13d3c4022214184c33656316"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "ec42f5d8cb8f9db98bfc55ee22b86e09dec6de7946615c455c9f50fa8993ec1a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "49b0a4849237817e2aef03aac3c41e42c5383b47397b253e45ccbd749e29cff6"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "7aef6db8c1bccad37e238a20889f130fb5c58354ca25bf331f6941106cb9666d"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 401",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "50c75da91dc179319e60eaf999df45dc833031d54b9e00f1d9502a6173ac0321"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di accesso (campo password, titolo o percorso di login)",
+    "outcome": "login_required",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "5bfcde4baeb9fefdcc4dadd730cee6278ac0109e43fa7c66d8b530d0ef034c75"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di accesso (campo password, titolo o percorso di login)",
+    "outcome": "login_required",
+    "signals": [
+     "meta_refresh:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "login_required"
+  },
+  "url_id": "8e7605db0f0d5f77d7990291db7c7b34046ad0b13f019c924cbc00e433b347aa"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "2efd6897c89928d0441c17592256d16b363471aa5a452aa40c5de36a947f7219"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "6defcf8f0cf8808e41cc2f49af813a1e3a6cd71a10c4a772aeb777062212978a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "2358fd3245fb07733b8e68b71c978640663fe82aa590d9646a4446c35351b8e2"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 484 byte",
+    "outcome": "empty_page",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "9bb6ff4bf38c29528ad876f62060c45d7823ede0c20a07433c7b134b0e786f93"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 0 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "fa73d8c613a7595255fc90133a95a30ee485d1d7080bf3a0b97c9a529cb07b44"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "759d97c13c37aa3348c216b76ad9dca80548f7a8e6b1903eea529f4193395b07"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 101 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "4546e26d8a430ef2b6654319ebd8212278ce6c5e0d04859de001b918ea354d89"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "6e6e505c65e33b9da4a27c1a3b8eefeac62c273ccac06bfa5e481aeb5c0a5cd3"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": [
+     "redirects:2"
+    ]
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": [
+     "redirects:2"
+    ]
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": [
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "f74f8de4b2a00627f479cf768e8a2b310e3c22a5e37aa53beed5e8601c2f89eb"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 103 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "d4c41b66df0a99d4a997505fdef0475d713bdb482e72e01ea7c5ed2a4aaa085a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "7aff94893c957d228cf4de88e5035340f91d5c478b64af2d2800250ff956ee72"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "connection_closed",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "dbceeb0ee10b90b4ccec6208a70fb2d4fe2eae9d9476fda8e88deed2d2ef0e47"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 0 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "4e964138ec98bcc025980dd4109071c2bcc6a06945ec179ff3f190f006968704"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "f45e7dbf2c7b49b2e3a8bf1434b1b23e03db401626cc8a2eb0b641878c8d0d9b"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45005 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45004 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "timeout",
+    "detail": "Operation timed out after 45005 milliseconds with 0 bytes received",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "f00bd6c75d3e2f338a6b51403e5ebdfe9613f143bde0c38b4aa2366fd47aaff3"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "Cloudflare challenge",
+    "outcome": "waf_blocked",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "waf_blocked"
+  },
+  "url_id": "54889b4ac97813e1f34362ad04ea98422e3a8efd93251477cb4eca4d0ddf4ecc"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3027 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3011 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3023 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "0c35ef708f882d7784363d69c67455cb50c7ee02fa4eb8f65db8ad9b7cf7cdb3"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 105 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "4a5d279cbe40bb5bc7da2d3fece78bea2ee148bbd25995e4194be8c24457225c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "ea6d9696cab11a2236836057e623a82c7151244d3e5696d72ea42205db7c081b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Bad hostname",
+    "outcome": "tool_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "b0d97dd45faf70e61bb1229737c757cc9bd049638f5614cf02af9a9d0f2af513"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "540f5df365cacd4e425cf2030e1600c8bd94d8aaa7b2931daa431306355a935e"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3015 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3010 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3019 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "3e209ab0996010add492701efa058ba887ce844b4b7c0919c4cf4ea3d2faac2e"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "47b509f6675ae674a0c87ee66b6120ca13627c1d34f1b87bbdce3295bceaa62e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "04851c92dc6c2163e4ad82353db4419eb15c3ded347df9e0b48b723a273097e4"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "99fe9cf37b2ba65506ba093aff2525361951714118d3b539eeee6442c6591774"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "cddd5af2d1a602462c54a691ffd37870ae1f3c91f7d6f74ca4c2ffdecf8b4d80"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 99 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "9aaf1546d230e455b9e323bcde84f6a9a4af849947c7fd9b4f6364f85100f145"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to 93.56.93.133 port 80 after 3034 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to 93.56.93.133 port 80 after 3031 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to 93.56.93.133 port 80 after 3029 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "dc01d3868651458fe2f8951795510b550f67f3c4341af72bdc8e7f129e4317e0"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "bdb594effe799d3cef7117aad796ce1a36b51428de09582829bc208971d8a281"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con 114 byte",
+    "outcome": "empty_page",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "empty_page"
+  },
+  "url_id": "51235dfb39457bfe4af6fc2162d6bfceba205481816939c9193164be4ade5d74"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Empty reply from server",
+    "outcome": "network_disagreement",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "d9986ed54ba14e4ea507e5580b4b3b85ee71204a6d2d825e80cc33a3a5f66ecb"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "0e55f7002003e7f0bc1790caabf5d22efce3ddace616e155bf39160ab07cc1b1"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Recv failure: Connection reset by peer",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (network_disagreement -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "4de348b9eed00099ee2b57933b595e74bf6e2a7e8ac7f90f556cd54d0e60871c"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "9f01f044210a9cfed134234b1f425c4dd1c67ccc85391dd69bc56da9144c6c72"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "565f2478f2f964735ae2717fe35933e6bc3127f66767ca782d471e9e899610c2"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "bb6a923600ad85ea1e80bcdf6dcff82630ecea2350c7b0d46e97dc5ef7345a60"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": [
+     "redirect_to_home",
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "f06e525bedccd7f9bf28167d5e0fa43b9b5de83ea3442276844363906d55dfd5"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "8235b19c8956d3336bd10461b7f4049df14f3c8f7f36364e19085464e383de4a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "975539de3987e7db852e54b3e64c09578f2ba4cf71beaa374a4b58552a5dcff0"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_disagreement",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_disagreement",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_disagreement",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "525eda06eefbbf029d54039bd8dee0520bdf3f9c25c630fb18cd96f20309bd7a"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Recv failure: Connection reset by peer",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "curl_outcome": "connection_closed",
+    "detail": "Recv failure: Connection reset by peer",
+    "outcome": "network_disagreement",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "not_https",
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (network_disagreement -> ok_reachable)",
+   "ko_days": "2026-11-06,2026-11-13",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "db0e029e2089a436e46482a3995d4409167438d214b427e8e890144eacabc50e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "c64fd9b6acb103161ba1cd1228f7d154f3b60724ff89133132e5d8e49d2a162e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "bc6a46ab95165f15205983bd389f8014b7d08c6d18b881905bf0d14ba250b837"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "3625c280406a6b2f7ed33d5c63428e0a45264e07d448c4f563bed8f27508ca5a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "a71176ff32b69800b4358f2f2eba1cb0552baf9f52286fdf678d8036a00d444d"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to icoutsourcing-appalti.maggiolicloud.it port 443 after 3015 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to icoutsourcing-appalti.maggiolicloud.it port 443 after 1902 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to icoutsourcing-appalti.maggiolicloud.it port 443 after 3017 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "76cdcdedd195321ebd73e47c39875389da6fa7878515515246ac83cf2f755c39"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "f39a6925b41b59912a2a96d083d32a6b709b131000335cb422006b4a522a60e3"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": [
+     "redirect_to_home",
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "b1bef7a66b6e5b6da6b42b4687ca4088be07cb450766ba0e03a0340d78828e85"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "d43d1eff3f404c2395521d2800a2fb2ab8928ba014fb177197655f64581fef31"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "83da232c4c323cec6e1beb9b8bc11a6bd8cbff335cea55966f2d97b50e7e94ab"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "f9699d815600e5d60fb352ca5d7874de8837535d4bb22725ae25f900a29fe43c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "d3a3aa8007dfc52397159e3a5585bf9668895299dd8914ec2e28683b065deede"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "b155ec46180fbd2c93c9da94c5b70cf8c189cc11ef246e8c4820bf532ac47159"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "pagina di CAPTCHA",
+    "outcome": "captcha",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "captcha"
+  },
+  "url_id": "a518e39ab192285650d0ff511d0d59a0d700aa20c7a6e9f7c1604b74bd42f699"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=1: Protocol \"https.\" not supported or disabled in libcurl",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "e39e3e68e3bdf7928e0a8f9a1ac7b561836d27854e42c148dab34b68269e5176"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "f417cfa378007927161a41629645bd8c10f891173c48ef243a56d9cf0c763c08"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "97cac31ddd6860a86de2db9af04c770a37e621f2be677de21d7993f37b350b50"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_other",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_other"
+  },
+  "url_id": "562deb376f2d3b8548e38af5380e7f883f6e358d47cd4e7275b722e6ae1b0396"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "d9f70e310d077cac1a64ad3b20bcb5882ebdb6c2824a9827f49face6ebc826e7"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "0ddd88c35d1945c4ab0149383202bef0abb59a14a814c93da389949df9ab8085"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "cf93752012c4f10c4979703ef375140d6a1bab91ace69fc3992593d9effc5c38"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "curl rc=3: URL rejected: Malformed input to a URL function",
+    "outcome": "tool_error",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "tool_error"
+  },
+  "url_id": "3a3e805532b4780946bc190ee661dce4c0a0df2e505e19035a580009b13b180c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "d67f828c739de9fe493c6bf8f6d88cd8ab431748f0a45e2212e6fbb26a4b25cb"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "e38584dbc6f06c5632f2c3ccbd63e28a85d7eab90eb7daaa5edc16dfba76a43a"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_disagreement",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "network_disagreement"
+  },
+  "url_id": "b1864ec4918251e84d82492ceab8f5786becd0b0fb8b90638336d16936b9a5e9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "http_5xx",
+    "detail": "HTTP 503",
+    "outcome": "connect_error",
+    "signals": [
+     "not_https"
+    ]
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "not_https"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (connect_error -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "ceb56c1006f5deb25587b1295b2072c3a30a08d6d07708651028bb21480541ab"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 500",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "b54c1040ea730d22267241f451dce4d7640243cd0a37b59abbd12198c3f0cc67"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to cuc.areaprogrammabasento.it port 443 after 12 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to cuc.areaprogrammabasento.it port 443 after 11 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to cuc.areaprogrammabasento.it port 443 after 12 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "ce8abe32bfafe9b06805eff7864248598343caaaf1e1bd1f85023b4ff84a8a1c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "fc470b616b9fc7719a687897873fcddbcc1da0e48a5516900f41db2d3929273a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "più di 10 redirect",
+    "outcome": "redirect_loop",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "redirect_loop"
+  },
+  "url_id": "e5c0f17c41ebe764e455a0a5f078c396358d699ddff7558dbfcbf3dd4600f875"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3016 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3024 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to arcasudsalento.maggiolicloud.it port 443 after 3021 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "47425d4cfed5dee88fbbca37f75d1850ef015050af7bd59fe3767361dd1cc85f"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 502",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (http_5xx -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "26556a070a2e6e1509454ef2216ff3bbaf8ef98e3593163704f8d3d1c77dbfcf"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "network_disagreement",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "55c13e45db389fe38fa3c2fe16f91e27ba8857fd91738e45affcb34cbda88839"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "b8302fc87a73813487237e328990876acb250bc103ff340c3411212f84648cd9"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido; il contenuto si legge ignorando il certificato",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": true,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "cb0b15edbacd8477077bab890b3dbf764a54dbae41df391639f22d062321fb32"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to eprocurement.icoutsourcing.it port 443 after 3026 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to eprocurement.icoutsourcing.it port 443 after 3011 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to eprocurement.icoutsourcing.it port 443 after 3068 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "efb4878fd773d6907c74a8403dc2e1810f06480fb981458d30cc9e44d32bfa83"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "30c9a76e6321a9914048368c2bcbd90540e619c44051ca0373fd1a16f3b08da2"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "5754e8d207111d3003bace07aba3722117bf161f7cb06e93851601becb63197c"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "a2e66238d14c149f412157b76e8a095d1963d5bf62c342ff11430ec4ffd8fa29"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "dbb31dff11c1f4f0176e9a7be064772fb1240c100e66477311fca70bab1f68e7"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to www.comunemodica.rg.it port 443 after 30 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to www.comunemodica.rg.it port 443 after 167 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to www.comunemodica.rg.it port 443 after 138 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "a2dd248a0f97a87490044d720d3746f2f59f3f3d67ddefd6763aa831a6a95ee2"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 503",
+    "outcome": "http_5xx",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "http_5xx"
+  },
+  "url_id": "deae3a14faf2c40e6e542b21abfeb3f853085a8755dd72a794fc60bf1219907b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "2c3b301e2d8690ab89803c970a0e35b14be10071a855ad1866f75ce6f0003ab2"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "ad31245f08f7173291e4d336a02703630b20e7fe5f5ee4b0f778c04b71bb362d"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "a2ba67f7b578ac49ba3263846176ece21b707ce77c336d7f3eacf8a80faf1480"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to pandora.infn.it port 443 after 126 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to pandora.infn.it port 443 after 113 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to pandora.infn.it port 443 after 121 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connect_error"
+  },
+  "url_id": "f0222ea27c83caee679cffc552b8d8a5b394e7c1e6aea1076fc2f1b114fe9f55"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   },
+   {
+    "curl_outcome": "tls_invalid",
+    "detail": "certificato non valido",
+    "outcome": "connection_closed",
+    "signals": [],
+    "tls_content_readable": false,
+    "tls_subtype": ""
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "confirmed (3 days)",
+   "ko_days": "2026-11-06,2026-11-13,2026-11-15",
+   "outcome": "connection_closed"
+  },
+  "url_id": "094b178ef5d7bb9f7ee0f1b2b0be1f3051a65e925e756413d21a2aae41301152"
+ },
+ {
+  "attempts": [
+   {
+    "curl_outcome": "connect_error",
+    "detail": "Failed to connect to www.oa-cagliari.inaf.it port 443 after 18 ms: Couldn't connect to server",
+    "outcome": "connect_error",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "not_reproduced (connect_error -> http_not_found)",
+   "ko_days": "2026-11-06",
+   "outcome": "http_not_found"
+  },
+  "url_id": "ed4177fae76f67a7eb739fda14fd71b6a3da4cfdb8a7d6ebf9d5d2482d3888d1"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: 404 - Comune di Quartu Sant'Elena",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "fe8a83db8156a941e1a47875b483faf5bf672c6175ce509e96d8ec25491240ad"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "not_https",
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "c85aa3ef57268d1634fe926b0ccb25105fba0b1f6549cc1f9a1e9f0f048caab7"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "935e949c5a0d05f43d5245afa6c826483d1159badfee99294e11447ac72fedd3"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "not_https",
+     "redirects:2"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "89ab6621329007f51a4649e0b6c75a5c813218acbb40325b575ac128c7d9b26a"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "bfc2a44ac5379ef221cc843809db2dfdbe9e4708a9dd750fa1ee54ebe401f31e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Errore Pagina 404",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "fbb25d1fae89099fe0889475cbbb41ba898990470fc61f087e61f3b6dd6cf50b"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "106f54433970e09f4eb56f0f34b26b1e28028ffde42200360697bb22e35c0b70"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 200 con titolo di errore: Pagina non trovata",
+    "outcome": "soft_404",
+    "signals": [
+     "redirects:1"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "soft_404"
+  },
+  "url_id": "5b5db0c2e3bf3623ad64a1da935520eba0141ed8b1c8a8459c05b69c6a5937d9"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "URL non valido o vuoto",
+    "outcome": "invalid_url",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
+  },
+  "url_id": "62fe8774696f3bb56f5a385b23d3853d4ccee80046386cc3b78cf26d785893f0"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "c2ba567a4ca44f301c077cf3ed74187a6b6f95736fa7f6fe63fbb2382d8a8ff6"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "934f462062f10742b2669002cffb8d1605af1f984c1af8f36602296dfce783db"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 429",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "17a6fc9533b63cb0e9cd115eaf64c2f4cfe2879eb3c9a7bc04b706e107c3fedf"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "946463b2ed8e69c7445181e3ee5c4e4425b52704c544b4e43b58841ebb94ed1e"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "2e455c84f40fdc806a50e35408bb52813ed80c11ffef866d708defc363ac65ba"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 404",
+    "outcome": "http_not_found",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C3",
+   "confirmation": "not_reproduced (rate_limited -> http_not_found)",
+   "ko_days": "2026-11-06",
+   "outcome": "http_not_found"
+  },
+  "url_id": "944cb861c14288ccb3cd0e98dfe3ee1f617530c0a46c2733661a7def3abe6484"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "9348ad458efae170c1b3f125fb95e7d72b83063637c1181ea8d0d339c5b4b2c6"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 509",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": [
+     "login_form_present"
+    ]
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "0ff0fd584faedade2ba0e260b912f75f5e30e12e70f28a7bb3f65d87903d4445"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "HTTP 429",
+    "outcome": "rate_limited",
+    "signals": []
+   },
+   {
+    "detail": "HTTP 200",
+    "outcome": "ok_reachable",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "",
+   "confirmation": "not_reproduced (rate_limited -> ok_reachable)",
+   "ko_days": "2026-11-06",
+   "outcome": "ok_reachable"
+  },
+  "url_id": "14769d5b498e73c833ed2e755f05cbe2470de639fb5cfc6ade7ed336bf8f3f27"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "URL non valido o vuoto",
+    "outcome": "invalid_url",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
+  },
+  "url_id": "b30d8645ac09ce3a022320739334e37ab22d180eb4746d306e44be7a56147746"
+ },
+ {
+  "attempts": [
+   {
+    "detail": "URL non valido o vuoto",
+    "outcome": "invalid_url",
+    "signals": []
+   }
+  ],
+  "final": {
+   "characteristic": "C2",
+   "confirmation": "",
+   "ko_days": "",
+   "outcome": "invalid_url"
+  },
+  "url_id": "2614c52f47ef9d8ff8c3cb82627b9ed8bdef1d23a5a5cbf66a439142fea5879d"
+ }
+]

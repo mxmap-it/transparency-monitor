@@ -1,0 +1,59 @@
+[
+ {
+  "after": {
+   "measured_on": "2026-12-01T10:25:05Z",
+   "outcome": "indexable",
+   "robots_sha256": "",
+   "status": "at_compliant"
+  },
+  "before": {
+   "status": "at_not_measured"
+  },
+  "cause": "sezione misurata in un run separato (non presente nella mappa di novembre)",
+  "detected": "2026-12-01T10:25:05Z",
+  "entity_id": "01464570702",
+  "host": "unionevalledeltammaro.it",
+  "label": "legacy-govit-2026-12-01",
+  "measure_id": "01464570702",
+  "resource": {
+   "accessibility": "ok_reachable",
+   "discovered_via": "home_link",
+   "evidence": {
+    "client": "bot",
+    "engines_blocked": [],
+    "method_version": "at-map-0.2",
+    "origin_id": "server",
+    "status": 200,
+    "title": "Unione dei Comuni Valle Tammaro",
+    "ts": "2026-12-01T10:25:05Z"
+   },
+   "first_seen": "2026-12-01T10:25:05Z",
+   "host": "unionevalledeltammaro.it",
+   "indexability": {
+    "Bingbot": "indexable",
+    "CCBot": "indexable",
+    "ClaudeBot": "indexable",
+    "GPTBot": "indexable",
+    "Google-Extended": "indexable",
+    "Googlebot": "indexable",
+    "PerplexityBot": "indexable",
+    "Wget": "indexable",
+    "bot del progetto": "indexable",
+    "curl": "indexable",
+    "python-requests": "indexable",
+    "tutti (*)": "indexable"
+   },
+   "kind": "at_section",
+   "last_seen": "2026-12-01T10:25:05Z",
+   "page_sha256": "630b7b889bd6f4a7a1cf4deae7891189dff3d0899b76bc4d9b0d135114c0fb87",
+   "relation": "same_domain",
+   "resource_id": "fd33b070fe5e90dc",
+   "robots_section_sha256": "",
+   "role": "primary",
+   "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
+  },
+  "resource_id": "fd33b070fe5e90dc",
+  "run": "legacy-govit-2026-12",
+  "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
+ }
+]

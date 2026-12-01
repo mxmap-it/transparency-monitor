@@ -1,0 +1,17 @@
+{
+ "counts": {
+  "in_ipa": 22854,
+  "in_ipa_liquidation": 74,
+  "ipa_site_missing": 842,
+  "not_in_ipa_known": 6930,
+  "not_in_ipa_new": 1
+ },
+ "generated": "2026-11-11T08:17:33Z",
+ "input": "/home/mxmap.it/visibilita-pa/lavoro/beta/enti.csv.gz",
+ "input_entities": 30701,
+ "ipa_dump": "/home/mxmap.it/visibilita-pa/lavoro/ipa/enti-2026-11-11.csv",
+ "ipa_dump_sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19",
+ "ipa_entities": 23771,
+ "perimeter_in": 23770,
+ "site_changed": 34
+}

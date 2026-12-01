@@ -1,0 +1,1781 @@
+{
+ "articles": [
+  {
+   "data": [
+    {
+     "cigs_unreachable": 52,
+     "host": "www.vg.camcom.gov.it"
+    },
+    {
+     "cigs_unreachable": 36,
+     "host": "servizi.comune.cinquefrondi.rc.it"
+    },
+    {
+     "cigs_unreachable": 9,
+     "host": "contabilita.intra.infocamere.it"
+    },
+    {
+     "cigs_unreachable": 6,
+     "host": "vg.camcom.gov.it"
+    },
+    {
+     "cigs_unreachable": 1,
+     "host": "acquistinretepa.it"
+    },
+    {
+     "cigs_unreachable": 1,
+     "host": "www.acquistinrete.it"
+    }
+   ],
+   "lead": "Host dei documenti di gara con più CIG il cui link è risultato irraggiungibile in 3 giorni diversi dal server e anche dalla controprova da casa (campione PVL livello 1 di novembre). Dove il gestore è uno, la correzione è una.",
+   "slug": "hoster-pvl-irraggiungibili",
+   "title": "Gli host PVL con più CIG dal link irraggiungibile (confermato su 3 giorni e da casa)"
+  },
+  {
+   "data": [
+    {
+     "cigs_datacenter_blocked": 28,
+     "host": "www.valguarneratrasparenza.it"
+    },
+    {
+     "cigs_datacenter_blocked": 14,
+     "host": "servizionline.comune.copparo.fe.it"
+    },
+    {
+     "cigs_datacenter_blocked": 8,
+     "host": "www.comune.ripateatina.ch.it"
+    },
+    {
+     "cigs_datacenter_blocked": 1,
+     "host": "comune.ripateatina.ch.it"
+    },
+    {
+     "cigs_datacenter_blocked": 1,
+     "host": "www.unioneterrefiumi.fe.it"
+    }
+   ],
+   "lead": "Link raggiungibili da una connessione domestica ma respinti ai client dei datacenter (controprova residenziale in corso): il cittadino li apre, motori e IA no.",
+   "slug": "hoster-pvl-datacenter",
+   "title": "Gli host PVL che bloccano solo i datacenter"
+  }
+ ],
+ "at_discovery": {},
+ "autonomy_info": {
+  "cigs": 377,
+  "entities": 3,
+  "groups": {
+   "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze": 1,
+   "Ministero della Cultura": 2
+  },
+  "override_units": 0,
+  "sfe_units": 1,
+  "units": 0
+ },
+ "changes": [
+  {
+   "after_measured_on": "2026-12-01",
+   "after_outcome": "indexable",
+   "after_status": "at_compliant",
+   "before_measured_on": "",
+   "before_outcome": "",
+   "before_status": "at_not_measured",
+   "cause": "sezione misurata in un run separato (non presente nella mappa di novembre)",
+   "date": "2026-12-01",
+   "direction": "changed",
+   "entity_id": "01464570702",
+   "host": "unionevalledeltammaro.it",
+   "label": "legacy-govit-2026-12-01",
+   "month": "2026-12",
+   "name": "Unione Dei Comuni della Valle del Tammaro",
+   "robots_after": "",
+   "robots_before": "",
+   "robots_last_modified": "",
+   "rule": "",
+   "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
+  }
+ ],
+ "confidence_version": "confidence-0.1 (proposta)",
+ "css_file": true,
+ "dummy": false,
+ "entities": [
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-18",
+    "outcome": "blocked_robots_section",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [
+       "tutti (*)"
+      ],
+      "host": "www.comune.cinquefrondi.rc.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "blocked_robots_section",
+      "page_sha256": "e3574c9baeba7239bed5eb9ae82e0c9777b7c4461ba535a207e9062768946729",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "a067e51b21104683",
+      "robots_sha256": "027486e17901251697b10726b7d439da0bdb07278f5916fdb4f814e90f81a824",
+      "rule": "",
+      "status": "at_not_indexable",
+      "tls_incomplete_chain": false,
+      "url": "https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_not_indexable",
+    "verdict": "violation_art9"
+   },
+   "autonomous": null,
+   "category": "Comuni e loro Consorzi e Associazioni",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 2,
+     "confirmed": 36,
+     "measured": 21,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00008010803",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Comune di Cinquefrondi",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 6,
+    "c1bis_missing": 15,
+    "cigs": 135,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 102,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 10,
+    "ok": 62,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 2,
+    "unreachable": 36,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 2
+   },
+   "region": "Calabria",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "",
+    "outcome": "not_measured",
+    "paths_agree": "non misurate",
+    "resources": [],
+    "search": "non misurata",
+    "status": "at_not_measured",
+    "verdict": ""
+   },
+   "autonomous": null,
+   "category": "Automobile Club Federati ACI",
+   "confidence": {
+    "at": "unknown",
+    "at_signals": {
+     "outcome": "not_decidable",
+     "reason": "at_map_not_run"
+    },
+    "pvl": {
+     "candidate": 1,
+     "confirmed": 0,
+     "measured": 1,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00040060865",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Automobile Club Enna",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "not_measured",
+   "pvl": {
+    "c1_missing": 0,
+    "c1bis_missing": 1,
+    "cigs": 9,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 1,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 0,
+    "ok": 0,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 7,
+    "unreachable": 0,
+    "unreachable_candidate": 1,
+    "unreachable_pending": 0
+   },
+   "region": "Sicilia",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-26",
+    "outcome": "not_decidable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "host": "www.valguarneratrasparenza.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-26",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "datacenter_blocked",
+      "page_sha256": "",
+      "relation": "valguarneratrasparenza.it",
+      "remeasured": false,
+      "resource_id": "02f9b56fbbaa7fa1",
+      "robots_sha256": "d974f42f070bb96d4601c706c54f883b73a2e8334117a270682608e58c6f8cc4",
+      "rule": "albo_pretorio",
+      "status": "at_datacenter_blocked",
+      "tls_incomplete_chain": false,
+      "url": "https://www.valguarneratrasparenza.it/albo-bacheca.html"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_not_measured",
+    "verdict": "no_live_section"
+   },
+   "autonomous": null,
+   "category": "Comuni e loro Consorzi e Associazioni",
+   "confidence": {
+    "at": "unknown",
+    "at_signals": {
+     "outcome": "not_decidable"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 17,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00046840864",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Comune di Valguarnera Caropepe",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "not_measured",
+   "pvl": {
+    "c1_missing": 6,
+    "c1bis_missing": 11,
+    "cigs": 100,
+    "datacenter_blocked": 28,
+    "generic": null,
+    "has_link": 79,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 3,
+    "ok": 35,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 1,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 16
+   },
+   "region": "Sicilia",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-18",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "www.iacp.cl.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "7aac01464c2a41bb58413f764673a44a01739e26839870cd5b3d38dbfe1c8756",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "5ff306963a86132a",
+      "robots_sha256": "",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "http://www.iacp.cl.it/zf/index.php/trasparenza"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": null,
+   "category": "Aziende e Consorzi Pubblici Territoriali per l'Edilizia Residenziale",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 2,
+     "confirmed": 1,
+     "measured": 3,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00050460856",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 1,
+    "c1bis_missing": 2,
+    "cigs": 72,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 64,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 2,
+    "ok": 61,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 3,
+    "unreachable": 1,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 0
+   },
+   "region": "Sicilia",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-26",
+    "outcome": "datacenter_blocked",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "host": "servizionline.comune.copparo.fe.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-26",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "datacenter_blocked",
+      "page_sha256": "",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "ee13e5bed5ccef1a",
+      "robots_sha256": "",
+      "rule": "",
+      "status": "at_datacenter_blocked",
+      "tls_incomplete_chain": false,
+      "url": "https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_datacenter_blocked",
+    "verdict": "violation_art9"
+   },
+   "autonomous": null,
+   "category": "Comuni e loro Consorzi e Associazioni",
+   "confidence": {
+    "at": "confirmed",
+    "at_signals": {
+     "access_scope": "datacenter_blocked",
+     "active_block": "blocked_waf_ip"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 32,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00053930384",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Comune di Copparo",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 9,
+    "c1bis_missing": 23,
+    "cigs": 167,
+    "datacenter_blocked": 15,
+    "generic": null,
+    "has_link": 97,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 14,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 13,
+    "not_decidable": 10,
+    "ok": 68,
+    "tls_incomplete_chain": 2,
+    "to_verify_under_5k": 15,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 0
+   },
+   "region": "Emilia-Romagna",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "",
+    "outcome": "not_measured",
+    "paths_agree": "non misurate",
+    "resources": [],
+    "search": "non misurata",
+    "status": "at_not_measured",
+    "verdict": ""
+   },
+   "autonomous": null,
+   "category": "Comuni e loro Consorzi e Associazioni",
+   "confidence": {
+    "at": "unknown",
+    "at_signals": {
+     "outcome": "not_decidable",
+     "reason": "at_map_not_run"
+    },
+    "pvl": {
+     "candidate": 1,
+     "confirmed": 1,
+     "measured": 10,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00179840699",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Comune di Ripa Teatina",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "not_measured",
+   "pvl": {
+    "c1_missing": 0,
+    "c1bis_missing": 10,
+    "cigs": 83,
+    "datacenter_blocked": 9,
+    "generic": null,
+    "has_link": 58,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 20,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 11,
+    "ok": 25,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 4,
+    "unreachable": 1,
+    "unreachable_candidate": 1,
+    "unreachable_pending": 2
+   },
+   "region": "Abruzzo",
+   "site_note": "sito dichiarato in IPA scaduto, sito non trovato"
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-18",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "vg.camcom.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "77eb46d7a4af0c68205ad5016441628114326fd266101f36f1ea579bf363723a",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "6f1f4ae5e90b4b5b",
+      "robots_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://vg.camcom.it/amministrazione-trasparente"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": null,
+   "category": "Camere di Commercio, Industria, Artigianato e Agricoltura e loro Unioni Regionali",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 2,
+     "confirmed": 58,
+     "measured": 7,
+     "unknown": 0
+    }
+   },
+   "entity_id": "01275660320",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 2,
+    "c1bis_missing": 3,
+    "cigs": 150,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 63,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 2,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 66,
+    "not_decidable": 15,
+    "ok": 1,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 1,
+    "unreachable": 58,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 0
+   },
+   "region": "Friuli-Venezia Giulia",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [
+     {
+      "after_measured_on": "2026-12-01",
+      "after_outcome": "indexable",
+      "after_status": "at_compliant",
+      "before_measured_on": "",
+      "before_outcome": "",
+      "before_status": "at_not_measured",
+      "cause": "sezione misurata in un run separato (non presente nella mappa di novembre)",
+      "date": "2026-12-01",
+      "direction": "changed",
+      "entity_id": "01464570702",
+      "host": "unionevalledeltammaro.it",
+      "label": "legacy-govit-2026-12-01",
+      "month": "2026-12",
+      "name": "Unione Dei Comuni della Valle del Tammaro",
+      "robots_after": "",
+      "robots_before": "",
+      "robots_last_modified": "",
+      "rule": "",
+      "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
+     }
+    ],
+    "measured_on": "2026-12-01",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "home_link",
+      "engines_blocked": [],
+      "host": "unionevalledeltammaro.it",
+      "kind": "at_section",
+      "measured_on": "2026-12-01",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "630b7b889bd6f4a7a1cf4deae7891189dff3d0899b76bc4d9b0d135114c0fb87",
+      "relation": "own_site",
+      "remeasured": true,
+      "resource_id": "fd33b070fe5e90dc",
+      "robots_sha256": "",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": null,
+   "category": "Unioni di Comuni e loro Consorzi e Associazioni",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 2,
+     "unknown": 0
+    }
+   },
+   "entity_id": "01464570702",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Unione Dei Comuni della Valle del Tammaro",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 0,
+    "c1bis_missing": 2,
+    "cigs": 8,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 6,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 0,
+    "ok": 6,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 0,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 0
+   },
+   "region": "Molise",
+   "site_note": "sito dichiarato in IPA scaduto, sostituito da unionevalledeltammaro.it"
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-19",
+    "outcome": "blocked_waf_ua",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "host": "www.regione.marche.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-19",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "blocked_waf_ua",
+      "page_sha256": "682d7ae7d2a971971aca2c0ac858f62865c7483f2fcb24f86b2b172631fd2d41",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "81500122618c412b",
+      "robots_sha256": "90610b44eec4b76d919a4bd2cdbc66382601bab3dfe5cc9e35e4d7106a2aa7e9",
+      "rule": "",
+      "status": "at_browser_only",
+      "tls_incomplete_chain": false,
+      "url": "https://www.regione.marche.it/ars/Amministrazione-trasparente/Bandi-di-gara-e-contratti"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_browser_only",
+    "verdict": "violation_art9"
+   },
+   "autonomous": null,
+   "category": "Agenzie Regionali Sanitarie",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "active_block": "blocked_waf_ua"
+    },
+    "pvl": {
+     "candidate": 1,
+     "confirmed": 0,
+     "measured": 15,
+     "unknown": 0
+    }
+   },
+   "entity_id": "01486510421",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Agenzia Regionale Sanitaria Marche",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 2,
+    "c1bis_missing": 13,
+    "cigs": 82,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 46,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 33,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 7,
+    "ok": 5,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 14,
+    "unreachable": 0,
+    "unreachable_candidate": 1,
+    "unreachable_pending": 7
+   },
+   "region": "Marche",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-19",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "www.as.camcom.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-19",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "0d149c21be00f70dd6ebd0d73ff7c20a114999ac10e052c6bc6ffcb0057e8f3e",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "75bc5ee78951167d",
+      "robots_sha256": "278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://www.as.camcom.it/amministrazione-trasparente"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": null,
+   "category": "Camere di Commercio, Industria, Artigianato e Agricoltura e loro Unioni Regionali",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 9,
+     "measured": 21,
+     "unknown": 0
+    }
+   },
+   "entity_id": "02326130511",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Camera di Commercio Arezzo Siena",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 1,
+    "c1bis_missing": 15,
+    "cigs": 107,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 58,
+    "link_host_typo": 0,
+    "link_internal_host": 5,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 23,
+    "not_decidable": 4,
+    "ok": 44,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 6,
+    "unreachable": 9,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 0
+   },
+   "region": "Toscana",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "",
+    "outcome": "not_measured",
+    "paths_agree": "non misurate",
+    "resources": [],
+    "search": "non misurata",
+    "status": "at_not_measured",
+    "verdict": ""
+   },
+   "autonomous": null,
+   "category": "Istituti di Istruzione Statale di Ogni Ordine e Grado",
+   "confidence": {
+    "at": "unknown",
+    "at_signals": {
+     "outcome": "not_decidable",
+     "reason": "at_map_not_run"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 3,
+     "unknown": 0
+    }
+   },
+   "entity_id": "80000040677",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Convitto Nazionale Delfico - Teramo",
+   "notices": [],
+   "offices": [
+    {
+     "at_sections": 0,
+     "c1_missing": 2,
+     "c1bis_missing": 0,
+     "cigs": 24,
+     "entity_id": "92019600672",
+     "match": "ipa_sfe",
+     "name": "LICEO SCIENTIFICO STATALE ANNESSO AL CONVITTO NAZ.LE MELCHIORRE DELFICO",
+     "unreachable": 0,
+     "unreachable_candidate": 0
+    }
+   ],
+   "page": true,
+   "platform": "not_measured",
+   "pvl": {
+    "c1_missing": 3,
+    "c1bis_missing": 0,
+    "cigs": 58,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 50,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 5,
+    "ok": 50,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 0,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 0
+   },
+   "region": "Abruzzo",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-19",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "webs.rete.toscana.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "891fa3b8a6b08e367dc3b437b81faae9b077ee74aaef0968acdce7389eafb8f1",
+      "relation": "toscana.it",
+      "remeasured": false,
+      "resource_id": "6c8afe8ffbb9169e",
+      "robots_sha256": "9c606cf0bba02f2e405a7ce9bb54117aed1de1b524d1c0fd41a5b4fe8ef39fc6",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://webs.rete.toscana.it/sitat/trasparenza/#/procedura?uuid=START_d930609b-df25-4ab6-c6cf-52feb12f36d2"
+     },
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "www.fi.camcom.gov.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "5c5c34900242bab712e8ab6179b0cffc23186500b31e756b4c8804e138624610",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "7c70892ef71591aa",
+      "robots_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://www.fi.camcom.gov.it/amministrazione-trasparente"
+     },
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "www.fi.camcom.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-19",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "c0c6e3702c5cc7e697dc7cd9c7004f040f4b4209703641abe844df20b55f19a9",
+      "relation": "camcom.it",
+      "remeasured": false,
+      "resource_id": "36f551882a3c83a8",
+      "robots_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://www.fi.camcom.it/amministrazione-trasparente"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": null,
+   "category": "Camere di Commercio, Industria, Artigianato e Agricoltura e loro Unioni Regionali",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 26,
+     "unknown": 0
+    }
+   },
+   "entity_id": "80002690487",
+   "history": [],
+   "linked_autonomous": [
+    {
+     "at_url": "",
+     "basis": "Azienda speciale della Camera di commercio (L. 580/1993 art. 2 c.5) con sito istituzionale e sezione «Amministrazione trasparente» propri",
+     "cigs": 188,
+     "entity_id": "06178350481",
+     "group": "",
+     "in_perimeter": true,
+     "members": 0,
+     "name": "PROMOFIRENZE AZIENDA SPECIALE DELLA CAMERA DI COMMERCIO DI FIRENZE"
+    }
+   ],
+   "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "other_third_party",
+   "pvl": {
+    "c1_missing": 9,
+    "c1bis_missing": 17,
+    "cigs": 155,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 76,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 29,
+    "not_decidable": 9,
+    "ok": 73,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 15,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 3
+   },
+   "region": "Toscana",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-18",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "www.iccu.sbn.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-18",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "a8d13e6faf50dda6b1f4a701e378c5877f1af6e8001a2550d3f663d7f9848cc5",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "36fbecc121077f92",
+      "robots_sha256": "",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/index.html"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": {
+    "basis": "Ufficio del Ministero della cultura dotato di autonomia speciale: DPCM 15 marzo 2024, n. 57, art. 24, c.2 lett. b) n. 8 (testo vigente verificato su Normattiva il 1/12/2026)",
+    "group": "",
+    "linked_cf": "97904380587",
+    "linked_to": "Ministero della Cultura",
+    "not_in_ipa": true,
+    "source": "legal_basis: normattiva DPCM 57/2024 art. 24; at_map: https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/index.html",
+    "units": 0
+   },
+   "category": "Enti autonomi non presenti in IndicePA",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 6,
+     "unknown": 0
+    }
+   },
+   "entity_id": "00608860581",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 3,
+    "c1bis_missing": 3,
+    "cigs": 81,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 68,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 2,
+    "not_decidable": 5,
+    "ok": 68,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 0,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 0
+   },
+   "region": "Lazio",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "",
+    "outcome": "not_measured",
+    "paths_agree": "non misurate",
+    "resources": [],
+    "search": "non misurata",
+    "status": "at_not_measured",
+    "verdict": ""
+   },
+   "autonomous": {
+    "basis": "Azienda speciale della Camera di commercio (L. 580/1993 art. 2 c.5) con sito istituzionale e sezione «Amministrazione trasparente» propri",
+    "group": "",
+    "linked_cf": "80002690487",
+    "linked_to": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze",
+    "not_in_ipa": true,
+    "source": "manual_check 2026-12-01: https://www.promofirenze.it/amministrazione-trasparente/",
+    "units": 0
+   },
+   "category": "Enti autonomi non presenti in IndicePA",
+   "confidence": {
+    "at": "unknown",
+    "at_signals": {
+     "outcome": "not_decidable",
+     "reason": "at_map_not_run"
+    },
+    "pvl": {
+     "candidate": 2,
+     "confirmed": 0,
+     "measured": 27,
+     "unknown": 0
+    }
+   },
+   "entity_id": "06178350481",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "PromoFirenze Azienda Speciale della CCIAA",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "not_measured",
+   "pvl": {
+    "c1_missing": 4,
+    "c1bis_missing": 23,
+    "cigs": 188,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 141,
+    "link_host_typo": 0,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 0,
+    "not_decidable": 11,
+    "ok": 136,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 9,
+    "unreachable": 0,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 3
+   },
+   "region": "Toscana",
+   "site_note": ""
+  },
+  {
+   "at": {
+    "changes": [],
+    "measured_on": "2026-11-19",
+    "outcome": "indexable",
+    "paths_agree": "non misurate",
+    "resources": [
+     {
+      "discovered_via": "pvl_link",
+      "engines_blocked": [],
+      "host": "trasparenza.cultura.gov.it",
+      "kind": "at_section",
+      "measured_on": "2026-11-19",
+      "office_cf": "",
+      "office_scope": "",
+      "outcome": "indexable",
+      "page_sha256": "5e68c9171840e5e5b5f719f28ffe4bcfe7d208302fc55a7a0c5925ec0d3a1dd7",
+      "relation": "own_site",
+      "remeasured": false,
+      "resource_id": "8bc82ce094c1b322",
+      "robots_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+      "rule": "",
+      "status": "at_compliant",
+      "tls_incomplete_chain": false,
+      "url": "https://trasparenza.cultura.gov.it/"
+     }
+    ],
+    "search": "non misurata",
+    "status": "at_compliant",
+    "verdict": "compliant_art9"
+   },
+   "autonomous": {
+    "basis": "Ufficio del Ministero della cultura dotato di autonomia speciale: DPCM 15 marzo 2024, n. 57, art. 24, c.3 lett. b) n. 45 (testo vigente verificato su Normattiva il 1/12/2026)",
+    "group": "",
+    "linked_cf": "97904380587",
+    "linked_to": "Ministero della Cultura",
+    "not_in_ipa": true,
+    "source": "legal_basis: normattiva DPCM 57/2024 art. 24; at_map: https://trasparenza.cultura.gov.it/",
+    "units": 0
+   },
+   "category": "Enti autonomi non presenti in IndicePA",
+   "confidence": {
+    "at": "measured",
+    "at_signals": {
+     "outcome": "accessible"
+    },
+    "pvl": {
+     "candidate": 0,
+     "confirmed": 0,
+     "measured": 4,
+     "unknown": 0
+    }
+   },
+   "entity_id": "92094410807",
+   "history": [],
+   "linked_autonomous": [],
+   "name": "Museo Archeologico Nazionale di Reggio Calabria",
+   "notices": [],
+   "offices": [],
+   "page": true,
+   "platform": "own_site",
+   "pvl": {
+    "c1_missing": 1,
+    "c1bis_missing": 2,
+    "cigs": 108,
+    "datacenter_blocked": 0,
+    "generic": null,
+    "has_link": 92,
+    "link_host_typo": 1,
+    "link_internal_host": 0,
+    "link_legacy_govit": 0,
+    "link_not_sampled": 0,
+    "link_unknown": 0,
+    "measured": true,
+    "not_applicable": 1,
+    "not_decidable": 10,
+    "ok": 85,
+    "tls_incomplete_chain": 0,
+    "to_verify_under_5k": 2,
+    "unreachable": 0,
+    "unreachable_candidate": 0,
+    "unreachable_pending": 6
+   },
+   "region": "Calabria",
+   "site_note": ""
+  }
+ ],
+ "entity_index": "by_region",
+ "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1 · at-discovery-0.1",
+ "months": [
+  "2026-11"
+ ],
+ "notes": [
+  "Perimetro: i 140 CIG C1-bis e i 47 CIG C1 qui contati sono delle stazioni appaltanti del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC (649.925 C1-bis e 146.901 C1): la differenza di 796.639 CIG è di stazioni appaltanti fuori dal perimetro. Le articolazioni sono già contate nel loro ente.",
+  "Articolazioni: 1 codici fiscali di uffici di enti IPA (reparti, comandi, questure, prefetture, uffici giudiziari…) sono contati nell'ente di appartenenza (1 enti, 24 CIG), non come enti a sé; il dettaglio è nella scheda dell'ente. Fonte: dataset SFE di IndicePA ed eccezioni riviste a mano (pagina Metodo). 1 uffici con sito e sezione AT propri o autonomi per legge (musei autonomi, Guardia costiera, Vigili del fuoco…) restano enti a sé e sono solo collegati all'ente.",
+  "0 enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi.",
+  "Domini .gov.it scaduti: 2 enti dichiarano in IPA un sito .gov.it che non esiste più (1 con il sito nuovo trovato e confermato, 1 senza: «sito non trovato», mai una violazione). Link PVL scritti male (violazioni con tipo proprio): 1 CIG con un refuso dell'host, 2 verso un dominio .gov.it scaduto, 5 verso un host interno o di collaudo.",
+  "Catena TLS incompleta: 2 URL del campione PVL livello 1 (2 CIG) stanno su host che non inviano il certificato intermedio; browser e motori di ricerca completano la catena (AIA) e il contenuto si legge: sono raggiungibili, con un avviso tecnico, non violazioni."
+ ],
+ "platforms": {
+  "other_third_party": {
+   "blocked": 0,
+   "entities": 1,
+   "fixable_note": ""
+  },
+  "own_site": {
+   "blocked": 3,
+   "entities": 9,
+   "fixable_note": ""
+  }
+ },
+ "review": true,
+ "run_id": "2026-11-review",
+ "rup": false,
+ "sources": [
+  {
+   "date": "2026-11-11",
+   "detail": "23770 enti nel perimetro; dump IPA sha256 41669c38a9cc…",
+   "name": "Perimetro (riconciliazione IndicePA)",
+   "path": "<inputs>/perimeter.csv",
+   "run_id": "ipa-reconcile-2026-11-11"
+  },
+  {
+   "date": "2026-11-18 → 2026-11-26",
+   "detail": "un passaggio dal server; giro AT completo (R4.5) non ancora fatto",
+   "method": "at-map-0.2",
+   "name": "Mappa AT (sezioni dai link PVL)",
+   "path": "<work>/map.sqlite",
+   "run_id": "cross-pvl-2026-11"
+  },
+  {
+   "date": "2026-11-05",
+   "detail": "mirror aggiornato al 2026-10-01",
+   "method": "pvl-0.1",
+   "name": "PVL livello 0 (avvisi e link nel mirror ANAC)",
+   "path": "<inputs>/level0-by-entity.csv",
+   "run_id": "pvl-level0"
+  },
+  {
+   "date": "2026-11-16",
+   "detail": "597420 URL campionati; KO solo se confermato su 3 giorni",
+   "method": "pvl-L1-0.2",
+   "name": "PVL livello 1 (raggiungibilità dei link)",
+   "path": "<inputs>/level1.csv",
+   "run_id": "2026-11-pvl"
+  },
+  {
+   "date": "2026-11-22 → 2026-11-26",
+   "detail": "IN CORSO: 1553 verdetti; 11 URL KO ancora in coda",
+   "method": "residential-countercheck-0.1",
+   "name": "Controprova residenziale",
+   "path": "<work>/residential.sqlite",
+   "run_id": "countercheck-2026-11"
+  },
+  {
+   "date": "2026-12-01",
+   "detail": "1 CF di articolazioni ricondotti a 1 enti",
+   "name": "Articolazioni di enti IPA (SFE di IndicePA ed eccezioni riviste)",
+   "path": "<inputs>/office-map.csv",
+   "run_id": "office-map"
+  },
+  {
+   "date": "2026-12-01",
+   "detail": "1 sezioni da run separati: legacy-govit-2026-12-01",
+   "name": "Misure AT aggiunte",
+   "path": "<work>/additions.jsonl",
+   "run_id": "additions"
+  },
+  {
+   "date": "2026-12-01",
+   "detail": "1 sezioni rimisurate",
+   "name": "Rimisura AT (cambiamenti)",
+   "path": "<work>/changes.jsonl",
+   "run_id": "changes"
+  },
+  {
+   "date": "2026-12-01",
+   "detail": "1 host con catena incompleta",
+   "name": "Diagnosi TLS per host (catena incompleta via AIA)",
+   "path": "<inputs>/tls-diagnosis.csv",
+   "run_id": "tls-diagnosis"
+  }
+ ],
+ "violations": {
+  "avviso PVL assente (C1-bis, proposto)": {
+   "code": "c1bis_missing",
+   "count": 140,
+   "norm": "del. ANAC 529/2025",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "00053930384",
+     "n": 23,
+     "name": "Comune di Copparo"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 23,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    },
+    {
+     "entity_id": "80002690487",
+     "n": 17,
+     "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
+    },
+    {
+     "entity_id": "00008010803",
+     "n": 15,
+     "name": "Comune di Cinquefrondi"
+    },
+    {
+     "entity_id": "02326130511",
+     "n": 15,
+     "name": "Camera di Commercio Arezzo Siena"
+    },
+    {
+     "entity_id": "01486510421",
+     "n": 13,
+     "name": "Agenzia Regionale Sanitaria Marche"
+    },
+    {
+     "entity_id": "00046840864",
+     "n": 11,
+     "name": "Comune di Valguarnera Caropepe"
+    },
+    {
+     "entity_id": "00179840699",
+     "n": 10,
+     "name": "Comune di Ripa Teatina"
+    },
+    {
+     "entity_id": "01275660320",
+     "n": 3,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    },
+    {
+     "entity_id": "00608860581",
+     "n": 3,
+     "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche"
+    },
+    {
+     "entity_id": "00050460856",
+     "n": 2,
+     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
+    },
+    {
+     "entity_id": "01464570702",
+     "n": 2,
+     "name": "Unione Dei Comuni della Valle del Tammaro"
+    },
+    {
+     "entity_id": "92094410807",
+     "n": 2,
+     "name": "Museo Archeologico Nazionale di Reggio Calabria"
+    },
+    {
+     "entity_id": "00040060865",
+     "n": 1,
+     "name": "Automobile Club Enna"
+    }
+   ],
+   "trend": [
+    140
+   ],
+   "unit": "CIG",
+   "violation_type": "c1bis_missing"
+  },
+  "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)": {
+   "code": "unreachable_candidate",
+   "count": 11,
+   "norm": "art. 27 c.3; art. 85 c.4",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "00008010803",
+     "n": 2,
+     "name": "Comune di Cinquefrondi"
+    },
+    {
+     "entity_id": "00050460856",
+     "n": 2,
+     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
+    },
+    {
+     "entity_id": "01275660320",
+     "n": 2,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 2,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    },
+    {
+     "entity_id": "00040060865",
+     "n": 1,
+     "name": "Automobile Club Enna"
+    },
+    {
+     "entity_id": "00179840699",
+     "n": 1,
+     "name": "Comune di Ripa Teatina"
+    },
+    {
+     "entity_id": "01486510421",
+     "n": 1,
+     "name": "Agenzia Regionale Sanitaria Marche"
+    }
+   ],
+   "trend": [
+    11
+   ],
+   "unit": "CIG",
+   "violation_type": "unreachable_candidate"
+  },
+  "link PVL a un dominio .gov.it scaduto": {
+   "code": "link_legacy_govit",
+   "count": 2,
+   "norm": "art. 85 c.4; art. 27 c.3",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "01275660320",
+     "n": 2,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    }
+   ],
+   "trend": [
+    2
+   ],
+   "unit": "CIG",
+   "violation_type": "invalid_link_legacy_govit"
+  },
+  "link PVL a un host interno o di collaudo": {
+   "code": "link_internal_host",
+   "count": 5,
+   "norm": "art. 85 c.4; art. 27 c.3",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "02326130511",
+     "n": 5,
+     "name": "Camera di Commercio Arezzo Siena"
+    }
+   ],
+   "trend": [
+    5
+   ],
+   "unit": "CIG",
+   "violation_type": "invalid_link_internal_host"
+  },
+  "link PVL con l'indirizzo scritto male (refuso dell'host)": {
+   "code": "link_host_typo",
+   "count": 1,
+   "norm": "art. 85 c.4; art. 27 c.3",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "92094410807",
+     "n": 1,
+     "name": "Museo Archeologico Nazionale di Reggio Calabria"
+    }
+   ],
+   "trend": [
+    1
+   ],
+   "unit": "CIG",
+   "violation_type": "invalid_link_host_typo"
+  },
+  "link PVL generico, non all'atto (C5)": {
+   "code": "generic",
+   "count": null,
+   "norm": "del. 529/2025",
+   "note": "non ancora misurato (livello 2 PVL)",
+   "product": "pvl",
+   "trend": [],
+   "unit": "CIG"
+  },
+  "link PVL irraggiungibile, confermato su 3 giorni e da casa (C2/C3)": {
+   "code": "unreachable",
+   "count": 105,
+   "norm": "art. 27 c.3; art. 85 c.4",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "01275660320",
+     "n": 58,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    },
+    {
+     "entity_id": "00008010803",
+     "n": 36,
+     "name": "Comune di Cinquefrondi"
+    },
+    {
+     "entity_id": "02326130511",
+     "n": 9,
+     "name": "Camera di Commercio Arezzo Siena"
+    },
+    {
+     "entity_id": "00050460856",
+     "n": 1,
+     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
+    },
+    {
+     "entity_id": "00179840699",
+     "n": 1,
+     "name": "Comune di Ripa Teatina"
+    }
+   ],
+   "trend": [
+    105
+   ],
+   "unit": "CIG",
+   "violation_type": "unreachable"
+  },
+  "link PVL mancante (C1, proposto)": {
+   "code": "c1_missing",
+   "count": 47,
+   "norm": "art. 88 c.1; del. 263 art. 6.2",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "00053930384",
+     "n": 9,
+     "name": "Comune di Copparo"
+    },
+    {
+     "entity_id": "80002690487",
+     "n": 9,
+     "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
+    },
+    {
+     "entity_id": "00008010803",
+     "n": 6,
+     "name": "Comune di Cinquefrondi"
+    },
+    {
+     "entity_id": "00046840864",
+     "n": 6,
+     "name": "Comune di Valguarnera Caropepe"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 4,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    },
+    {
+     "entity_id": "80000040677",
+     "n": 3,
+     "name": "Convitto Nazionale Delfico - Teramo"
+    },
+    {
+     "entity_id": "00608860581",
+     "n": 3,
+     "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche"
+    },
+    {
+     "entity_id": "01275660320",
+     "n": 2,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    },
+    {
+     "entity_id": "01486510421",
+     "n": 2,
+     "name": "Agenzia Regionale Sanitaria Marche"
+    },
+    {
+     "entity_id": "00050460856",
+     "n": 1,
+     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
+    },
+    {
+     "entity_id": "02326130511",
+     "n": 1,
+     "name": "Camera di Commercio Arezzo Siena"
+    },
+    {
+     "entity_id": "92094410807",
+     "n": 1,
+     "name": "Museo Archeologico Nazionale di Reggio Calabria"
+    }
+   ],
+   "trend": [
+    47
+   ],
+   "unit": "CIG",
+   "violation_type": "c1_missing"
+  },
+  "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)": {
+   "code": "at_datacenter_blocked",
+   "count": 1,
+   "norm": "art. 9 c.1 d.lgs. 33/2013",
+   "product": "at",
+   "top": [
+    {
+     "entity_id": "00053930384",
+     "n": 167,
+     "name": "Comune di Copparo"
+    }
+   ],
+   "trend": [
+    1
+   ],
+   "unit": "enti"
+  },
+  "sezione AT irraggiungibile, assente o introvabile dalla home": {
+   "code": "at_missing",
+   "count": null,
+   "norm": "artt. 6-9 d.lgs. 33/2013",
+   "note": "non misurata: la mappa di novembre parte dai link PVL e registra solo sezioni vive (giro AT completo R4.5 da fare)",
+   "product": "at",
+   "trend": [],
+   "unit": "enti"
+  },
+  "sezione AT non indicizzabile (robots/noindex)": {
+   "code": "at_not_indexable",
+   "count": 1,
+   "norm": "art. 9 c.1 d.lgs. 33/2013",
+   "product": "at",
+   "top": [
+    {
+     "entity_id": "00008010803",
+     "n": 135,
+     "name": "Comune di Cinquefrondi"
+    }
+   ],
+   "trend": [
+    1
+   ],
+   "unit": "enti"
+  },
+  "sezione AT respinta ai client automatici (WAF/challenge)": {
+   "code": "at_browser_only",
+   "count": 1,
+   "norm": "art. 9 c.1 d.lgs. 33/2013",
+   "product": "at",
+   "top": [
+    {
+     "entity_id": "01486510421",
+     "n": 82,
+     "name": "Agenzia Regionale Sanitaria Marche"
+    }
+   ],
+   "trend": [
+    1
+   ],
+   "unit": "enti"
+  }
+ }
+}

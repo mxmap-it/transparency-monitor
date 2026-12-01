@@ -1,0 +1,673 @@
+[
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "00008010803",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [
+       "tutti (*)"
+      ],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T01:55:59Z"
+     },
+     "first_seen": "2026-11-18T01:55:59Z",
+     "host": "www.comune.cinquefrondi.rc.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "blocked_robots_section",
+      "ClaudeBot": "blocked_robots_section",
+      "GPTBot": "blocked_robots_section",
+      "Google-Extended": "blocked_robots_section",
+      "Googlebot": "indexable",
+      "PerplexityBot": "blocked_robots_section",
+      "Wget": "blocked_robots_section",
+      "bot del progetto": "blocked_robots_section",
+      "curl": "blocked_robots_section",
+      "python-requests": "blocked_robots_section",
+      "tutti (*)": "blocked_robots_section"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T01:55:59Z",
+     "page_sha256": "e3574c9baeba7239bed5eb9ae82e0c9777b7c4461ba535a207e9062768946729",
+     "relation": "",
+     "resource_id": "a067e51b21104683",
+     "robots_section_sha256": "027486e17901251697b10726b7d439da0bdb07278f5916fdb4f814e90f81a824",
+     "role": "secondary",
+     "url": "https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index"
+    }
+   ],
+   "updated": "2026-11-18T01:55:59Z"
+  },
+  "entity_id": "00008010803",
+  "ts": "2026-11-18T01:55:59Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "00046840864",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accepted_by": "bot",
+     "accessibility": "ok_reachable",
+     "clients": [
+      {
+       "accepted": true,
+       "client": "bot",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Bacheca"
+      }
+     ],
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "active_block": "blocked_waf_ip",
+      "client": "bot",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "server_outcome": "waf_blocked",
+      "title": "Bacheca",
+      "ts": "2026-11-26T07:05:35Z"
+     },
+     "first_seen": "2026-11-26T07:05:35Z",
+     "host": "www.valguarneratrasparenza.it",
+     "indexability": {
+      "Bingbot": "blocked_waf_ip",
+      "CCBot": "blocked_waf_ip",
+      "ClaudeBot": "blocked_waf_ip",
+      "GPTBot": "blocked_waf_ip",
+      "Google-Extended": "blocked_waf_ip",
+      "Googlebot": "blocked_waf_ip",
+      "PerplexityBot": "blocked_waf_ip",
+      "Wget": "blocked_waf_ip",
+      "bot del progetto": "blocked_waf_ip",
+      "curl": "blocked_waf_ip",
+      "python-requests": "blocked_waf_ip",
+      "tutti (*)": "blocked_waf_ip"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-26T07:05:35Z",
+     "page_sha256": "",
+     "relation": "",
+     "residential": {
+      "accepted_by": "bot",
+      "access_scope": "datacenter_blocked",
+      "active_block": "",
+      "clients": [
+       {
+        "accepted": true,
+        "client": "bot",
+        "firme": [],
+        "kind": "ok",
+        "status": 200,
+        "titolo": "Bacheca"
+       }
+      ],
+      "origin_id": "residential",
+      "tls_chain_incomplete": false,
+      "ts": "2026-11-26T07:05:35Z"
+     },
+     "resource_id": "02f9b56fbbaa7fa1",
+     "robots_section_sha256": "d974f42f070bb96d4601c706c54f883b73a2e8334117a270682608e58c6f8cc4",
+     "role": "secondary",
+     "url": "https://www.valguarneratrasparenza.it/albo-bacheca.html"
+    }
+   ],
+   "updated": "2026-11-26T07:05:35Z"
+  },
+  "entity_id": "00046840864",
+  "ts": "2026-11-26T07:05:35Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "00050460856",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T21:32:46Z"
+     },
+     "first_seen": "2026-11-18T21:32:46Z",
+     "host": "www.iacp.cl.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T21:32:46Z",
+     "page_sha256": "7aac01464c2a41bb58413f764673a44a01739e26839870cd5b3d38dbfe1c8756",
+     "relation": "",
+     "resource_id": "5ff306963a86132a",
+     "robots_section_sha256": "",
+     "role": "secondary",
+     "url": "http://www.iacp.cl.it/zf/index.php/trasparenza"
+    }
+   ],
+   "updated": "2026-11-18T21:32:46Z"
+  },
+  "entity_id": "00050460856",
+  "ts": "2026-11-18T21:32:46Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "00053930384",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accepted_by": "browser_headless",
+     "accessibility": "ok_reachable",
+     "clients": [
+      {
+       "accepted": false,
+       "client": "bot",
+       "firme": [],
+       "kind": "tls",
+       "status": null,
+       "titolo": ""
+      },
+      {
+       "accepted": false,
+       "client": "browser_ua",
+       "firme": [],
+       "kind": "tls",
+       "status": null,
+       "titolo": ""
+      },
+      {
+       "accepted": true,
+       "client": "browser_headless",
+       "firme": [],
+       "kind": "ok",
+       "status": 200,
+       "titolo": "Comune di Copparo"
+      }
+     ],
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "active_block": "blocked_waf_ip",
+      "client": "bot",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "server_outcome": "timeout",
+      "title": "Comune di Copparo",
+      "ts": "2026-11-26T09:23:09Z"
+     },
+     "first_seen": "2026-11-26T09:23:09Z",
+     "host": "servizionline.comune.copparo.fe.it",
+     "indexability": {
+      "Bingbot": "blocked_waf_ip",
+      "CCBot": "blocked_waf_ip",
+      "ClaudeBot": "blocked_waf_ip",
+      "GPTBot": "blocked_waf_ip",
+      "Google-Extended": "blocked_waf_ip",
+      "Googlebot": "blocked_waf_ip",
+      "PerplexityBot": "blocked_waf_ip",
+      "Wget": "blocked_waf_ip",
+      "bot del progetto": "blocked_waf_ip",
+      "curl": "blocked_waf_ip",
+      "python-requests": "blocked_waf_ip",
+      "tutti (*)": "blocked_waf_ip"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-26T09:23:09Z",
+     "page_sha256": "",
+     "relation": "",
+     "residential": {
+      "accepted_by": "browser_headless",
+      "access_scope": "datacenter_blocked",
+      "active_block": "",
+      "clients": [
+       {
+        "accepted": false,
+        "client": "bot",
+        "firme": [],
+        "kind": "tls",
+        "status": null,
+        "titolo": ""
+       },
+       {
+        "accepted": false,
+        "client": "browser_ua",
+        "firme": [],
+        "kind": "tls",
+        "status": null,
+        "titolo": ""
+       },
+       {
+        "accepted": true,
+        "client": "browser_headless",
+        "firme": [],
+        "kind": "ok",
+        "status": 200,
+        "titolo": "Comune di Copparo"
+       }
+      ],
+      "origin_id": "residential",
+      "tls_chain_incomplete": true,
+      "ts": "2026-11-26T09:23:09Z"
+     },
+     "resource_id": "ee13e5bed5ccef1a",
+     "robots_section_sha256": "",
+     "role": "secondary",
+     "url": "https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index"
+    }
+   ],
+   "updated": "2026-11-26T09:23:09Z"
+  },
+  "entity_id": "00053930384",
+  "ts": "2026-11-26T09:23:09Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "00608860581",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T16:55:07Z"
+     },
+     "first_seen": "2026-11-18T16:55:07Z",
+     "host": "www.iccu.sbn.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T16:55:07Z",
+     "page_sha256": "a8d13e6faf50dda6b1f4a701e378c5877f1af6e8001a2550d3f663d7f9848cc5",
+     "relation": "",
+     "resource_id": "36fbecc121077f92",
+     "robots_section_sha256": "",
+     "role": "secondary",
+     "url": "https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/index.html"
+    }
+   ],
+   "updated": "2026-11-18T16:55:07Z"
+  },
+  "entity_id": "00608860581",
+  "ts": "2026-11-18T16:55:07Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "01275660320",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T05:44:40Z"
+     },
+     "first_seen": "2026-11-18T05:44:40Z",
+     "host": "vg.camcom.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T05:44:40Z",
+     "page_sha256": "77eb46d7a4af0c68205ad5016441628114326fd266101f36f1ea579bf363723a",
+     "relation": "",
+     "resource_id": "6f1f4ae5e90b4b5b",
+     "robots_section_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+     "role": "secondary",
+     "url": "https://vg.camcom.it/amministrazione-trasparente"
+    }
+   ],
+   "updated": "2026-11-18T05:44:40Z"
+  },
+  "entity_id": "01275660320",
+  "ts": "2026-11-18T05:44:40Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "01486510421",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [
+       "Bingbot",
+       "Googlebot",
+       "tutti (*)"
+      ],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-19T00:30:29Z"
+     },
+     "first_seen": "2026-11-19T00:30:29Z",
+     "host": "www.regione.marche.it",
+     "indexability": {
+      "Bingbot": "blocked_waf_ua",
+      "CCBot": "blocked_waf_ua",
+      "ClaudeBot": "blocked_waf_ua",
+      "GPTBot": "blocked_waf_ua",
+      "Google-Extended": "blocked_waf_ua",
+      "Googlebot": "blocked_waf_ua",
+      "PerplexityBot": "blocked_waf_ua",
+      "Wget": "blocked_waf_ua",
+      "bot del progetto": "blocked_waf_ua",
+      "curl": "blocked_waf_ua",
+      "python-requests": "blocked_waf_ua",
+      "tutti (*)": "blocked_waf_ua"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-19T00:30:29Z",
+     "page_sha256": "682d7ae7d2a971971aca2c0ac858f62865c7483f2fcb24f86b2b172631fd2d41",
+     "relation": "",
+     "resource_id": "81500122618c412b",
+     "robots_section_sha256": "90610b44eec4b76d919a4bd2cdbc66382601bab3dfe5cc9e35e4d7106a2aa7e9",
+     "role": "secondary",
+     "url": "https://www.regione.marche.it/ars/Amministrazione-trasparente/Bandi-di-gara-e-contratti"
+    }
+   ],
+   "updated": "2026-11-19T00:30:29Z"
+  },
+  "entity_id": "01486510421",
+  "ts": "2026-11-19T00:30:29Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "02326130511",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-19T04:32:01Z"
+     },
+     "first_seen": "2026-11-19T04:32:01Z",
+     "host": "www.as.camcom.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-19T04:32:01Z",
+     "page_sha256": "0d149c21be00f70dd6ebd0d73ff7c20a114999ac10e052c6bc6ffcb0057e8f3e",
+     "relation": "",
+     "resource_id": "75bc5ee78951167d",
+     "robots_section_sha256": "278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762",
+     "role": "secondary",
+     "url": "https://www.as.camcom.it/amministrazione-trasparente"
+    }
+   ],
+   "updated": "2026-11-19T04:32:01Z"
+  },
+  "entity_id": "02326130511",
+  "ts": "2026-11-19T04:32:01Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home",
+    "multiple_sections"
+   ],
+   "entity_id": "80002690487",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T03:45:47Z"
+     },
+     "first_seen": "2026-11-18T03:45:47Z",
+     "host": "webs.rete.toscana.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T03:45:47Z",
+     "page_sha256": "891fa3b8a6b08e367dc3b437b81faae9b077ee74aaef0968acdce7389eafb8f1",
+     "relation": "",
+     "resource_id": "6c8afe8ffbb9169e",
+     "robots_section_sha256": "9c606cf0bba02f2e405a7ce9bb54117aed1de1b524d1c0fd41a5b4fe8ef39fc6",
+     "role": "secondary",
+     "url": "https://webs.rete.toscana.it/sitat/trasparenza/#/procedura?uuid=START_d930609b-df25-4ab6-c6cf-52feb12f36d2"
+    },
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-18T22:10:07Z"
+     },
+     "first_seen": "2026-11-18T22:10:07Z",
+     "host": "www.fi.camcom.gov.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-18T22:10:07Z",
+     "page_sha256": "5c5c34900242bab712e8ab6179b0cffc23186500b31e756b4c8804e138624610",
+     "relation": "",
+     "resource_id": "7c70892ef71591aa",
+     "robots_section_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+     "role": "secondary",
+     "url": "https://www.fi.camcom.gov.it/amministrazione-trasparente"
+    },
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-19T04:16:20Z"
+     },
+     "first_seen": "2026-11-19T04:16:20Z",
+     "host": "www.fi.camcom.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "indexable",
+      "ClaudeBot": "indexable",
+      "GPTBot": "indexable",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-19T04:16:20Z",
+     "page_sha256": "c0c6e3702c5cc7e697dc7cd9c7004f040f4b4209703641abe844df20b55f19a9",
+     "relation": "",
+     "resource_id": "36f551882a3c83a8",
+     "robots_section_sha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
+     "role": "secondary",
+     "url": "https://www.fi.camcom.it/amministrazione-trasparente"
+    }
+   ],
+   "updated": "2026-11-19T04:16:20Z"
+  },
+  "entity_id": "80002690487",
+  "ts": "2026-11-19T04:16:20Z"
+ },
+ {
+  "data": {
+   "anomalies": [
+    "section_not_linked_from_home"
+   ],
+   "entity_id": "92094410807",
+   "method_version": "at-map-0.2",
+   "resources": [
+    {
+     "accessibility": "ok_reachable",
+     "discovered_via": "pvl_link",
+     "evidence": {
+      "client": "bot",
+      "engines_blocked": [],
+      "method_version": "at-map-0.2",
+      "origin_id": "server",
+      "ts": "2026-11-19T04:12:35Z"
+     },
+     "first_seen": "2026-11-19T04:12:35Z",
+     "host": "trasparenza.cultura.gov.it",
+     "indexability": {
+      "Bingbot": "indexable",
+      "CCBot": "blocked_robots_section",
+      "ClaudeBot": "indexable",
+      "GPTBot": "blocked_robots_section",
+      "Google-Extended": "indexable",
+      "Googlebot": "indexable",
+      "PerplexityBot": "indexable",
+      "Wget": "indexable",
+      "bot del progetto": "indexable",
+      "curl": "indexable",
+      "python-requests": "indexable",
+      "tutti (*)": "indexable"
+     },
+     "kind": "at_section",
+     "last_seen": "2026-11-19T04:12:35Z",
+     "page_sha256": "5e68c9171840e5e5b5f719f28ffe4bcfe7d208302fc55a7a0c5925ec0d3a1dd7",
+     "relation": "",
+     "resource_id": "8bc82ce094c1b322",
+     "robots_section_sha256": "6eb09c84961ce34b4f2c23877222f1983e9d8eca6d6408c0a9452f71f60e47b5",
+     "role": "secondary",
+     "url": "https://trasparenza.cultura.gov.it/"
+    }
+   ],
+   "updated": "2026-11-19T04:12:35Z"
+  },
+  "entity_id": "92094410807",
+  "ts": "2026-11-19T04:12:35Z"
+ }
+]
