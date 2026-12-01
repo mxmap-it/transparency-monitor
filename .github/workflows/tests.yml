@@ -41,22 +41,41 @@ jobs:
           # un test del browser saltato (Playwright o Chromium assenti) fa fallire il run (tests/conftest.py)
           VPA_REQUIRE_BROWSER: "1"
         run: python -m pytest -q -p no:cacheprovider -rsx --junitxml=lavoro/ci-junit.xml
+      # Riepilogo nella pagina del run e, per ogni test fallito, un'annotazione: le annotazioni si leggono anche
+      # senza login dall'API pubblica (check-runs/<job>/annotations), i log no.
       - name: Riepilogo dei test
         if: always()
         run: |
-          python - <<'P' >> "$GITHUB_STEP_SUMMARY"
+          python - <<'P'
+          import os
           import xml.etree.ElementTree as ET
           from pathlib import Path
+
+          def esc(s, prop=False):
+              s = s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              return s.replace(":", "%3A").replace(",", "%2C") if prop else s
+
           p = Path("lavoro/ci-junit.xml")
           if p.exists():
               root = ET.parse(p).getroot()
               s = root if root.tag == "testsuite" else root.find("testsuite")
-              print(f"test: {s.get('tests')}; falliti {s.get('failures')}; errori {s.get('errors')}; "
-                    f"saltati {s.get('skipped')}\n")
+              total = (f"test {s.get('tests')}; falliti {s.get('failures')}; errori {s.get('errors')}; "
+                       f"saltati {s.get('skipped')}")
+              lines = [total, ""]
+              print(f"::notice title=pytest::{esc(total)}")
               for c in s.iter("testcase"):
-                  sk = c.find("skipped")
-                  if sk is not None:
-                      print(f"- saltato {c.get('classname')}::{c.get('name')}: {sk.get('message', '')[:160]}")
+                  name = f"{c.get('classname')}::{c.get('name')}"
+                  for kind in ("failure", "error", "skipped"):
+                      e = c.find(kind)
+                      if e is None:
+                          continue
+                      msg = (e.get("message") or "")[:300]
+                      lines.append(f"- {kind} {name}: {msg}")
+                      if kind != "skipped":
+                          body = (msg + "\n" + (e.text or "")[-1500:]).strip()
+                          print(f"::error title={esc(kind + ' ' + name, True)}::{esc(body)}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write("\n".join(lines) + "\n")
           P
       - name: Registro delle versioni (solo informativo)
         if: always()
