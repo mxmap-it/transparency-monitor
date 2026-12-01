@@ -1,0 +1,15 @@
+cluster,family,label,status,basis,cigs,awarded,no_result,from_40k,amount_meur
+C1bis,B1_framework_call_off,contratto discendente da accordo quadro/convenzione,exempt_interpretation,E2,468980,467210,1770,232616,546581.0
+C1bis,B2_traceability_only,sola tracciabilità (P5),exempt_interpretation,E3,5101,0,5101,1863,2255.0
+C1bis,B3_special_sectors,settori speciali,not_decidable,E9,4227,115,4111,2985,24746.8
+C1bis,B4_direct_award_from_5k,affidamento diretto ≥ 5.000 € non da accordo quadro,candidate_non_compliance,E1 (soglia),14159,14157,2,2585,1729.4
+C1bis,B5_negotiated_no_notice,negoziata senza bando,not_decidable,"E7, E8",72782,875,71904,31783,59309.9
+C1bis,B6_procedure_with_notice,procedura con bando,candidate_non_compliance,"E8, E15",46626,178,46446,18049,37526.1
+C1bis,B7_other_procedures,altre procedure,not_decidable,"E4, E5",38050,2283,35763,6031,8261.5
+C1,L1_pcp_startup_2024,avvio PCP gennaio-febbraio 2024,system_defect,E10,76064,75746,131,15534,37780.4
+C1,L2_nag_only,solo scheda NAG,exempt_interpretation,E11,13003,5,2116,7271,21011.1
+C1,L3_in_house_mixed,in house A3_6 con altre schede,not_decidable,E6,111,111,0,75,110.6
+C1,L4_modifications_only,solo modifiche contrattuali,not_decidable,E12,2173,2159,14,1484,2685.1
+C1,L5_direct_award_notice,scheda AD (AD3/AD2_x),candidate_non_compliance,E1 (soglia),4256,4256,0,595,227.1
+C1,L6_award_below_threshold_only,solo esito sotto soglia (A2_x),candidate_non_compliance,del. 263 art. 4.1,49263,42294,4760,30804,70327.9
+C1,L7_other_schemas,altre schede,not_decidable,—,2031,846,1057,1663,23982.9

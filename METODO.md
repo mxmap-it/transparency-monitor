@@ -1187,7 +1187,7 @@ dichiara qui come limite di trasparenza. Nessun CAPTCHA si risolve: se compare, 
 
 ---
 
-# Metodo PVL — livello 0, versione pvl-0.1 (6/11/2026)
+# Metodo PVL — livello 0, versione pvl-0.1.1 (1/12/2026; regole R1-R8 di pvl-0.1 del 6/11/2026 invariate)
 
 Misura **senza rete**, dal mirror degli open data ANAC, quali CIG dovevano avere un avviso di pubblicità legale
 (PVL) con il link ai documenti di gara, e quali non lo hanno. Codice: `visibilita_pa/products/pvl/level0.py`;
@@ -1241,6 +1241,149 @@ porta fuori dall'universo.
   accertate al livello 1 e non si presumono.
 - Il link presente non dimostra nulla da solo: può essere irraggiungibile, generico (la stessa pagina per
   migliaia di gare) o privo dei documenti. Questo è il livello 1 (C2-C9).
+
+## Esenzioni per CIG, verifica A4, C7 e C9, versione exemptions-0.2 (1/12/2026; livello 0 pvl-0.1.1)
+
+Pacchetto W1-4 del piano `docs/MEASUREMENT-GOAL-2026-12.md`. Gap coperti:
+- PVL-02 e PUBLIC-01, parte dati;
+- PVL-13 e PVL-20;
+- PUBLIC-06 (provenienza e parquet);
+- OPS-06, parte codice.
+
+**Nessuno stato di esenzione cambia.** `FAMILIES` e `FAMILY_SQL` sono quelli del 5/11 (`exemptions-0.1`) e restano
+proposte (`decisions/pvl-0.2.md`). Come contare C1-bis e C1 nei totali lo decide Fabio (D2); questa versione dà i
+dati per CIG per farlo.
+
+### Stato per CIG (`cig_status.parquet`)
+
+**Righe e colonne.** Una riga per ogni CIG C1-bis o C1 del mirror, con `outcome`, `family`, `status`, `hypothesis`
+(ipotesi E1-E15 di `normativa/ESENZIONI-PVL.md`) e `pub_month`. Il CIG ha due identificativi d'ente:
+- `entity_cf`: il codice fiscale grezzo della stazione appaltante;
+- `entity_id`: l'ente aggregato, con la stessa regola del Monitor (office-aggregation-0.4).
+
+**Regola di aggregazione.**
+- Il perimetro comprende gli enti IPA con perimetro «in» e gli enti autonomi non in IPA.
+- Un ufficio va nell'ente padre solo se il padre è nel perimetro (`registry.ipa_offices.parents_in`).
+- Gli enti autonomi restano a sé.
+
+**Colonne di contesto.** `entity_relation` dice quale caso si applica:
+- `self`: il CF è un ente a sé;
+- `office`: ufficio aggregato al padre;
+- `office_parent_outside`: ufficio con il padre fuori dal perimetro, lasciato com'è, come fa il Monitor;
+- `autonomous`: ente autonomo.
+
+`in_perimeter` dice se l'ente aggregato è nel perimetro del Monitor.
+
+**Persone fisiche.** I codici fiscali di persone fisiche diventano `redacted_natural_person`, con lo stesso schema di
+`tools/release/export_runs.py`. Il modulo verifica che non ne resti nessuno.
+
+**Riproducibilità.** Il file è ordinato per CIG: stessi ingressi danno lo stesso file. Uscita in
+`esiti/pvl-exemptions/2026-12-01/`; la cartella del 5/11 non si tocca. `--expect <summary>` confronta i numeri con
+quelli di un run precedente ed esce con errore se differiscono.
+
+**Numeri sul parquet d64078b3, quello letto dal Monitor.** Sono uguali al cubo del 5/11 (stesso sha256 di
+`cube.csv`):
+
+| stato | CIG | di cui C1-bis |
+|---|---:|---:|
+| candidate | 114.304 | 60.785 |
+| difetto di sistema | 76.064 | — |
+| esenti [I] | 487.084 | 474.081 |
+| non decidibili | 119.374 | 115.059 |
+
+Nel perimetro del Monitor ci sono 619.241 C1-bis e 136.927 C1, gli stessi di `build/real/run.json`.
+
+### Due parquet del livello 0: differenza dichiarata
+
+- **d64078b3** è il file di lavoro `lavoro/pvl-level0/cig_level0.parquet`, letto dal Monitor e dalle esenzioni.
+- **760adca4** è l'export pubblicabile `pvl-level0-2026-11`.
+
+Il confronto (`--compare-level0`, scritto in `level0_difference.json`) dà:
+- gli stessi 3.734.844 CIG e le stesse colonne;
+- differenze solo in `entity_id` ed `entity_name`, in 38 righe: le persone fisiche oscurate nell'export;
+- `cig_status` ricalcolato sul 760adca4 identico, con lo stesso sha256.
+
+### Livello 0, pvl-0.1.1: nessun esito cambia
+
+**C7, finestra dell'obbligo** (art. 85 c.4 [V]; art. 8 c.3 d.lgs. 33/2013):
+- `c7_window_start`: data del primo avviso PVL (data UTC dell'API), oppure data di pubblicazione del CIG se l'avviso
+  non c'è;
+- `c7_window_end_min`: 1° gennaio del sesto anno dopo l'inizio, cioè cinque anni dal 1° gennaio dell'anno successivo;
+- `c7_in_window`: se la finestra è aperta alla data del mirror.
+
+La fine dell'esecuzione del contratto non è nel mirror: `DURATA_PREVISTA` c'è in 640 CIG su 796.826, con unità
+incerte. Per questo la fine della finestra è un minimo [I]. Un CIG fuori finestra è un dato, mai una violazione. Oggi
+tutti i CIG dal 2024 sono in finestra: la fine minima cade fra il 2030 e il 2032.
+
+**C9, decorrenza** (art. 27 c.1-2):
+- `c9_effective_from`: data del primo avviso PVL;
+- `c9_link_from`: data del primo avviso con il link;
+- `c9_status`: `no_notice`, `notice_without_link`, `notice_with_link` oppure `not_assessed`, derivato dall'esito.
+
+È un dato. La rottura del link (C2-C4) si legge al livello 1.
+
+**Provenienza.** Il summary riporta sha256 e dimensione di ogni file CIG, nell'ordine di R1, e di `link_cig.csv`:
+32 sha256 al 1/12.
+
+**Uscita per ciclo.** `--cycle <ciclo>` scrive in `lavoro/pvl-level0/<ciclo>/`.
+- Un run esistente, cioè una cartella con `summary.json`, non si sovrascrive mai.
+- Senza `--cycle` né `--out` il comando non parte.
+- Il file letto dal Monitor (d64078b3) resta quello di novembre.
+
+**Run `2026-11-r1`** (1/12, stessi ingressi di novembre). I totali sono identici a pvl-0.1, campo per campo. Il
+summary è versionato in `esiti/pvl-level0/2026-11-r1/summary.json`.
+
+### Verifica A4 (`tools/pvl/a4_sample.py`, parte di exemptions-0.2)
+
+Serve alla decisione D5, ancora proposta: «B6 candidata, con A4 prima di ogni uso».
+
+**Campione.** Per ogni famiglia `candidate_non_compliance` (B4, B6, L5, L6) e per ogni mese di pubblicazione si
+prende il CIG con lo sha256 più basso di «a4-2026-12:<cig>». Sono 97 CIG. Lo stesso seme dà lo stesso campione,
+qualunque sia l'ordine delle righe.
+
+**Fonti: solo il mirror locale.** PIANO §RUP vieta l'API della scheda CIG (dietro CAPTCHA) e Superset. Le fonti sono:
+- tutte le versioni del CIG nei 31 file;
+- le aggiudicazioni BDNCP;
+- `link_cig.csv`;
+- le risposte grezze dell'API PVL archiviate da analisi-spesa-ict: 3.121 pagine, 4,9 GB, con lo sha256 ricalcolato
+  su ognuna (nessuna difforme).
+
+**Regole, in ordine** (vale la prima):
+1. `explained_extraction_gap`. Per C1-bis: il CIG è lotto di un avviso archiviato. Per C1: un avviso grezzo ha il
+   link. Un CIG solo citato in un altro avviso non spiega nulla.
+2. `explained_sda`: appalto specifico di un sistema dinamico (E15). Il segnale può essere:
+   - una gara `CONSIP_FARMACI`;
+   - «sistema dinamico», «SDA», «SDAPA» o «appalto specifico» nell'oggetto;
+   - il campo `sistema_dinamico_acquisizione` dell'avviso con un valore affermativo: «Sistema dinamico…»,
+     `dps-list` o `dps-nlist`. Il vocabolario dell'archivio comprende anche «Nessun…» (640.922 occorrenze) e «none»
+     (35.346), che dicono che il sistema dinamico non c'è.
+3. `unresolved_inactive_notice`: tutti gli avvisi del C1 non attivi oppure oscurati.
+4. `unresolved_other_lot_in_pvl`: un altro CIG della stessa gara ha un avviso.
+5. `unresolved_no_outcome`: per C1-bis, nessun esito, nessuna data di comunicazione e nessuna aggiudicazione.
+6. `confirmed`: nessuna delle regole precedenti.
+
+**Esito (1/12).** 63 CIG confermati su 97: 64,9%, Wilson 55,1-73,7%.
+
+| famiglia | confermati | altri esiti |
+|---|---:|---|
+| B4 | 8/8 | — |
+| L5 | 29/29 | — |
+| L6 | 25/29 | 4 SDA |
+| B6 | 1/31 | 9 SDA, 21 senza esito né aggiudicazione |
+
+Nessun caso è un'estrazione mancata. Dettaglio per CIG con le prove in `a4_sample.csv`.
+
+**Lettura.**
+- Per B4, L5 e L6 il mirror conferma.
+- Per B6 il mirror non basta: senza esito non si esclude una procedura mai partita, e quasi un terzo dei casi è un
+  appalto specifico SDAPA. B6 non si usa verso un ente senza un'altra verifica. Va portato in D5 e D2.
+
+**Limiti.**
+- Il mirror dei CIG è al 1/10/2026, le aggiudicazioni al 26/10, l'archivio PVL al 3/11.
+- A4 non guarda la PVL di oggi né i documenti.
+- «unresolved» non è un'esenzione: è un caso che il mirror non decide.
+
+**Registrazione.** Il metodo è documentato nello stesso commit del codice (SPECIFICA §0-bis), senza ritardo.
 
 # Metodo PVL — livello 1, raggiungibilità C2-C4, versione pvl-L1-0.1 (5/11/2026)
 
@@ -1385,3 +1528,6 @@ misura tutto.
 | pvl-L1-0.1 | 2026-11-05 | livello 1 C2-C4: esiti e segnali, origini server/Tor, meta refresh, `origin_error`, regola dei 3 giorni, stabilità C4, comando `sample`; provato su 8 URL |
 | dashboard R1.4 | 2026-12-01 | C2/C3 confermato solo dopo la controprova da casa, altrimenti candidato (`countercheck_pending` in confidence-0.1); KO di un solo giorno ed esiti discordi fuori dal conteggio delle violazioni; nota sul perimetro IPA (revisione R1.4, approvata da Fabio) |
 | pvl-home-check-0.1 | 2026-12-01 | regola «confermato da casa» per URL in un modulo condiviso (`products/pvl/home_check.py`) fra Monitor e dashboard PVL livello 1; la dashboard L1 distingue i KO su 3 giorni dal server dai confermati dopo la controprova (decisione di Fabio, 1/12 sera); TLS non valido fuori dalla controprova per metodo, scritto esplicitamente; nessun numero del Monitor cambia |
+| exemptions-0.1 | 2026-11-05 | famiglie B1-B7 e L1-L7 con stato di esenzione proposto (decisions/pvl-0.2.md), cubo e dashboard «exemptions»; riga aggiunta il 1/12 (W1-4) |
+| pvl-0.1.1 | 2026-12-01 | nessun esito cambia: colonne C7 (finestra dell'obbligo, fine minima ex art. 8 c.3 d.lgs. 33/2013) e C9 (decorrenza dal primo avviso); sha256 dei 31 file CIG e di link_cig nel summary; uscita per ciclo senza sovrascrittura; run 2026-11-r1 con totali identici (W1-4) |
+| exemptions-0.2 | 2026-12-01 | stato per CIG (`cig_status.parquet`) con CF grezzo ed ente aggregato (office-aggregation-0.4), persone fisiche oscurate; differenza dichiarata fra i parquet d64078b3 e 760adca4; controllo `--expect`; verifica A4 sul mirror locale (97 CIG, 63 confermati, B6 1/31); stati invariati (W1-4) |

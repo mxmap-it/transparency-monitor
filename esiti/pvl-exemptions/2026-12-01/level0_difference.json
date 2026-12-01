@@ -1,0 +1,57 @@
+{
+ "a": {
+  "path": "lavoro/pvl-level0/cig_level0.parquet",
+  "sha256": "d64078b38b60a2f86af49a167d0fc150954ae109fa5c8db26f1a050e66e2f1de"
+ },
+ "b": {
+  "path": "lavoro/release/2026-11/runs/pvl-level0-2026-11/cig_level0.parquet",
+  "sha256": "760adca4fb5fb7802cff02d40b726e6c586fc18e8b9408a1b511d68680a803ac"
+ },
+ "rows_both": 3734844,
+ "rows_only_a": 0,
+ "rows_only_b": 0,
+ "columns_only_a": [],
+ "columns_only_b": [],
+ "rows_differing_by_column": {
+  "entity_id": 38,
+  "entity_name": 38
+ },
+ "cig_status": {
+  "a": {
+   "path": "cig_status.parquet",
+   "sha256": "e6d861bfeb2f3475e0f3e09d9d82c4c884a799765f10ee289c88ea10554e3505"
+  },
+  "b": {
+   "path": "(recomputed on cig_level0.parquet)",
+   "sha256": "e6d861bfeb2f3475e0f3e09d9d82c4c884a799765f10ee289c88ea10554e3505"
+  },
+  "rows_both": 796826,
+  "rows_only_a": 0,
+  "rows_only_b": 0,
+  "columns_only_a": [],
+  "columns_only_b": [],
+  "rows_differing_by_column": {}
+ },
+ "other_by_status": {
+  "candidate_non_compliance": 114304,
+  "exempt_interpretation": 487084,
+  "not_decidable": 119374,
+  "system_defect": 76064
+ },
+ "other_by_family": {
+  "B1_framework_call_off": 468980,
+  "B2_traceability_only": 5101,
+  "B3_special_sectors": 4227,
+  "B4_direct_award_from_5k": 14159,
+  "B5_negotiated_no_notice": 72782,
+  "B6_procedure_with_notice": 46626,
+  "B7_other_procedures": 38050,
+  "L1_pcp_startup_2024": 76064,
+  "L2_nag_only": 13003,
+  "L3_in_house_mixed": 111,
+  "L4_modifications_only": 2173,
+  "L5_direct_award_notice": 4256,
+  "L6_award_below_threshold_only": 49263,
+  "L7_other_schemas": 2031
+ }
+}

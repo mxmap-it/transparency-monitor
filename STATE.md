@@ -10,6 +10,26 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**PVL livello 0: esenzioni per CIG e A4 (W1-4, 1/12 sera).** Versioni `pvl-0.1.1` ed `exemptions-0.2`, descritte in
+METODO nella sezione «Esenzioni per CIG, verifica A4, C7 e C9».
+- **`esiti/pvl-exemptions/2026-12-01/cig_status.parquet`.** 796.826 CIG, con il CF grezzo e l'`entity_id` aggregato.
+  - I numeri sono uguali al cubo del 5/11: candidate 114.304, difetto di sistema 76.064, C1-bis non decidibili
+    115.059, esenti C1-bis 474.081.
+  - Nel perimetro: 619.241 C1-bis e 136.927 C1, come il Monitor.
+  - Il piano chiamava la cartella `2026-12-02`: porta invece la data di generazione.
+- **Parquet 760adca4.** Differenza dichiarata: 38 righe di persone fisiche oscurate. Il `cig_status` ricalcolato è
+  identico.
+- **A4.** 97 CIG, 63 confermati: B4 8/8, L5 29/29, L6 25/29, B6 1/31. Col solo mirror B6 non è utilizzabile: va
+  portato in D5 e D2.
+- **Livello 0 `lavoro/pvl-level0/2026-11-r1/`.** Colonne C7 e C9, 32 sha256 nel summary, totali identici a novembre.
+  Il file del Monitor non è toccato.
+- **Job.** Nessuno resta in esecuzione. Per rigenerare: comandi in `esiti/pvl-exemptions/2026-12-01/README.md`,
+  durata circa 7 minuti, senza rete.
+- **Aperto.**
+  - D2 (regola dei totali) e D5 (B6), da Fabio.
+  - Uso nel Monitor: W2-1.
+  - La voce `unregistered:exemptions-0.1` di `core/versions.KNOWN` è ora risolta: la toglie W1-14.
+
 **Accesso civico, pipeline foia-pipeline-0.1 (W1-9, 1/12 notte):** METODO «Accesso civico: pipeline»,
 commit 05046e8 e 4a2b123.
 - **Codice.** `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, schemi `schemas/civic_access/1.0` e

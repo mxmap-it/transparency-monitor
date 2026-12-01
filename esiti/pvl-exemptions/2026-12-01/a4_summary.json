@@ -1,0 +1,155 @@
+{
+ "schema": "visibilita-pa.pvl.a4/0.1",
+ "method_version": "exemptions-0.2",
+ "generated": "2026-12-01T22:42:03Z",
+ "seed": "a4-2026-12",
+ "per_cell": 1,
+ "network": "none (solo mirror locale: niente API della scheda CIG né Superset)",
+ "families": [
+  "B4_direct_award_from_5k",
+  "B6_procedure_with_notice",
+  "L5_direct_award_notice",
+  "L6_award_below_threshold_only"
+ ],
+ "rules": {
+  "explained_extraction_gap": "C1-bis: il CIG è oggetto di un avviso in una risposta grezza dell'API PVL archiviata; C1: un avviso grezzo del CIG ha documenti_di_gara_link valorizzato",
+  "explained_sda": "appalto specifico di un sistema dinamico (E15): gara CONSIP_FARMACI, testo dell'oggetto o campo sistema_dinamico_acquisizione dell'avviso",
+  "unresolved_inactive_notice": "C1: tutti gli avvisi del CIG non attivi o oscurati",
+  "unresolved_no_outcome": "C1-bis: nessun esito, nessuna data di comunicazione dell'esito, nessuna aggiudicazione: dal mirror non si esclude una procedura mai partita",
+  "unresolved_other_lot_in_pvl": "C1-bis: un altro CIG della stessa gara ha un avviso PVL",
+  "confirmed": "nessuna spiegazione nel mirror locale"
+ },
+ "sample": 97,
+ "cells": 97,
+ "confirmed": 63,
+ "confirmation_rate": 0.6495,
+ "wilson95": [
+  0.5505,
+  0.7371
+ ],
+ "verdicts": {
+  "confirmed": 63,
+  "explained_sda": 13,
+  "unresolved_no_outcome": 21
+ },
+ "by_family": {
+  "B4_direct_award_from_5k": {
+   "population": 14159,
+   "sample": 8,
+   "confirmed": 8,
+   "confirmation_rate": 1.0,
+   "wilson95": [
+    0.6756,
+    1.0
+   ],
+   "verdicts": {
+    "confirmed": 8
+   },
+   "month_weighted_confirmed": 14159
+  },
+  "B6_procedure_with_notice": {
+   "population": 46626,
+   "sample": 31,
+   "confirmed": 1,
+   "confirmation_rate": 0.0323,
+   "wilson95": [
+    0.0057,
+    0.1619
+   ],
+   "verdicts": {
+    "confirmed": 1,
+    "explained_sda": 9,
+    "unresolved_no_outcome": 21
+   },
+   "month_weighted_confirmed": 269
+  },
+  "L5_direct_award_notice": {
+   "population": 4256,
+   "sample": 29,
+   "confirmed": 29,
+   "confirmation_rate": 1.0,
+   "wilson95": [
+    0.883,
+    1.0
+   ],
+   "verdicts": {
+    "confirmed": 29
+   },
+   "month_weighted_confirmed": 4256
+  },
+  "L6_award_below_threshold_only": {
+   "population": 49263,
+   "sample": 29,
+   "confirmed": 25,
+   "confirmation_rate": 0.8621,
+   "wilson95": [
+    0.6944,
+    0.945
+   ],
+   "verdicts": {
+    "confirmed": 25,
+    "explained_sda": 4
+   },
+   "month_weighted_confirmed": 38495
+  }
+ },
+ "note": "month_weighted_confirmed: somma, sui mesi con il caso confermato, dei CIG candidati di quel mese (stima indicativa: un caso per strato, nessun intervallo)",
+ "archive": {
+  "read": 3121,
+  "bytes": 4911304362,
+  "blobs_with_hits": 89,
+  "blobs": 3121
+ },
+ "inputs": {
+  "cig_status": {
+   "path": "esiti/pvl-exemptions/2026-12-01/cig_status.parquet",
+   "sha256": "e6d861bfeb2f3475e0f3e09d9d82c4c884a799765f10ee289c88ea10554e3505"
+  },
+  "cig_files": {
+   "20260401-cig_csv.csv": "569256301ff0ca3abb4137e9c916ad47bb8ca94abbc92624518978d56d44030c",
+   "20260501-cig_csv.csv": "31f40774abfacf113e7cc7873ebaddb85f52b7195a09c288962739e06ae14085",
+   "20260601-cig_csv.csv": "87095ad62b1bca5a47b8abce64b327e57b0f6d5717585d5eea7a28132861d82d",
+   "20260701-cig_csv.csv": "398fc04715ce52ef7cded2288b06bacdbf3598ecd17edc40b607f5ac64e3469a",
+   "20260801-cig_csv.csv": "887843d7d5aa0bfba11e52a38f2221b0d6d3ac258659ed3f1d978744e7733c09",
+   "20260901-cig_csv.csv": "0e96b0fede11680d1b2131a5bed007daf95b3952b392e4edab91d5702bed51f9",
+   "20261001-cig_csv.csv": "e8f19b08d2288c6dd075fff7efecc01b512055dfab543abffcc55a66e8b51546",
+   "cig_csv_2024_01.csv": "0d67ea3d7455bd936ef2c4169bdc67e0df1e45bf07961698e4a2d531dac5bb72",
+   "cig_csv_2024_02.csv": "3cd35d5a0e389b06703cefa1b8bdab664518bf13b0444d198b605cb850112df3",
+   "cig_csv_2024_03.csv": "a3597af8af7ee8b81e72e797cafd802d0fe7ec51b03c20d99b1c9b718124e979",
+   "cig_csv_2024_04.csv": "99ab751a50fdad69d477264f12f64b12d71e0f1a9bc83b9cd0624275d0062a66",
+   "cig_csv_2024_05.csv": "83a9f896d921957592865221a7d73fdfb7fe00447872c4b9f2c9ab0d2d23e97e",
+   "cig_csv_2024_06.csv": "3c7d9d6539d8bde4930a34b35586bf94588174eb9cba37391754ca4144e30812",
+   "cig_csv_2024_07.csv": "a3fd1c25ea74238669cd357d8294295c567cc0d84c1c0ea2fa5d9f186a861981",
+   "cig_csv_2024_08.csv": "8ae89e7be5f9d3f905141728336dee4850c412f31dd8ee4790cb0a3cb7d575ce",
+   "cig_csv_2024_09.csv": "d26f451d5e22a4fcb5dd1abcdaaaa8141fa0e92859ebda997ce28df4f7396ec6",
+   "cig_csv_2024_10.csv": "8472694273c9e87184a0b6f676bbb2f34f56cb935972314383fbb2d81f951556",
+   "cig_csv_2024_11.csv": "7984201b81e4b2d5b7589440bac11cb27e679baa7b0eb1096f6ae6009bf2967f",
+   "cig_csv_2024_12.csv": "128cfc945f290903c700efae786272be9f171bd25ff98cbf3e403643c986066f",
+   "cig_csv_2025_01.csv": "50437a1c63a320bcc3a5a8ad31d21788f95bdc223b4ffd6c85c035a8ed445492",
+   "cig_csv_2025_02.csv": "43fd4ea5ba66409e3377120cae47b93a3832aeb5d2c34ea1646eb6eee3b30160",
+   "cig_csv_2025_03.csv": "837d9f557ada6b571cfaa25fd2ffcc22d421be767375db3abc0b3ccc3f2e3787",
+   "cig_csv_2025_04.csv": "9b70bda0f7d929d8451c455564de9fd46b29cf8fa254cb63ae650a89b3d13b13",
+   "cig_csv_2025_05.csv": "908d9d045d86faba8d46bf3b00e67dc14e5e76bd999ad80b59ef207f1be9255c",
+   "cig_csv_2025_06.csv": "48a46f3a6c868a8ff9de89fd62c2c099693629a45fc04e1c16f220e69170eb4d",
+   "cig_csv_2025_07.csv": "155474089886a129ff10c3b1d9a6d65e5d514cafcf93b4e345c9d3268848c297",
+   "cig_csv_2025_08.csv": "71d2db2b19f196559d2e26c97a1b915f72aa06de51a22eaef020b5a8147e014a",
+   "cig_csv_2025_09.csv": "e78f6f6c58af598e4d1b51a84c878909d8a0e4422e50a62b0f2a33bb0efed1e1",
+   "cig_csv_2025_10.csv": "868d867d4276e32ca8f710cc79466e54b13b570f307b6de4c5745c636574576b",
+   "cig_csv_2025_11.csv": "1e1a7bfe9e13f821232bc2df967717f610ae6578d215b3e678bd515e9ad5250b",
+   "cig_csv_2025_12.csv": "f0446d010683fa031ead3eeb0beed7f1d5342a9c0be8294bf59c2cddbe8fcbb7"
+  },
+  "aggiudicazioni": {
+   "path": "/home/mxmap.it/analisi-spesa-ict/lavoro/aggiudicazioni/aggiudicazioni_csv.csv",
+   "sha256": "90e7e5f7c7bc932d9721296b0c5bf1aba2236cbd4a377d90714ef09eb7874665"
+  },
+  "pvl_extract": {
+   "path": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+   "sha256": "fa5b5f1f138b3c0b4548019056fb58e6fd6cc7a85c2fd12a909cc178e393cc48"
+  },
+  "pvl_index": {
+   "path": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/indice.jsonl",
+   "sha256": "4b696600549d62de51795b9aabebbe9fe222c8a217c577da72df1373b10d0eae"
+  },
+  "level0_summary": "lavoro/pvl-level0/2026-11-r1/summary.json"
+ }
+}

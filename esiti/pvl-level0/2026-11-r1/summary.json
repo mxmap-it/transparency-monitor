@@ -1,0 +1,250 @@
+{
+ "schema": "visibilita-pa.pvl.level0/0.2",
+ "method_version": "pvl-0.1.1",
+ "generated": "2026-12-01T22:24:04Z",
+ "inputs": {
+  "cig_files": 31,
+  "first_file": "cig_csv_2024_01.csv",
+  "last_file": "20261001-cig_csv.csv",
+  "pvl": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+  "pvl_bytes": 1174644447,
+  "sha256": [
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_01.csv",
+    "bytes": 30163236,
+    "sha256": "0d67ea3d7455bd936ef2c4169bdc67e0df1e45bf07961698e4a2d531dac5bb72"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_02.csv",
+    "bytes": 69156886,
+    "sha256": "3cd35d5a0e389b06703cefa1b8bdab664518bf13b0444d198b605cb850112df3"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_03.csv",
+    "bytes": 70750469,
+    "sha256": "a3597af8af7ee8b81e72e797cafd802d0fe7ec51b03c20d99b1c9b718124e979"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_04.csv",
+    "bytes": 76315544,
+    "sha256": "99ab751a50fdad69d477264f12f64b12d71e0f1a9bc83b9cd0624275d0062a66"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_05.csv",
+    "bytes": 91189356,
+    "sha256": "83a9f896d921957592865221a7d73fdfb7fe00447872c4b9f2c9ab0d2d23e97e"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_06.csv",
+    "bytes": 83585275,
+    "sha256": "3c7d9d6539d8bde4930a34b35586bf94588174eb9cba37391754ca4144e30812"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_07.csv",
+    "bytes": 89619870,
+    "sha256": "a3fd1c25ea74238669cd357d8294295c567cc0d84c1c0ea2fa5d9f186a861981"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_08.csv",
+    "bytes": 57463132,
+    "sha256": "8ae89e7be5f9d3f905141728336dee4850c412f31dd8ee4790cb0a3cb7d575ce"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_09.csv",
+    "bytes": 81639320,
+    "sha256": "d26f451d5e22a4fcb5dd1abcdaaaa8141fa0e92859ebda997ce28df4f7396ec6"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_10.csv",
+    "bytes": 106921710,
+    "sha256": "8472694273c9e87184a0b6f676bbb2f34f56cb935972314383fbb2d81f951556"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_11.csv",
+    "bytes": 102647626,
+    "sha256": "7984201b81e4b2d5b7589440bac11cb27e679baa7b0eb1096f6ae6009bf2967f"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2024_12.csv",
+    "bytes": 121220975,
+    "sha256": "128cfc945f290903c700efae786272be9f171bd25ff98cbf3e403643c986066f"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_01.csv",
+    "bytes": 91942157,
+    "sha256": "50437a1c63a320bcc3a5a8ad31d21788f95bdc223b4ffd6c85c035a8ed445492"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_02.csv",
+    "bytes": 96057335,
+    "sha256": "43fd4ea5ba66409e3377120cae47b93a3832aeb5d2c34ea1646eb6eee3b30160"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_03.csv",
+    "bytes": 99661342,
+    "sha256": "837d9f557ada6b571cfaa25fd2ffcc22d421be767375db3abc0b3ccc3f2e3787"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_04.csv",
+    "bytes": 106370987,
+    "sha256": "9b70bda0f7d929d8451c455564de9fd46b29cf8fa254cb63ae650a89b3d13b13"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_05.csv",
+    "bytes": 101914212,
+    "sha256": "908d9d045d86faba8d46bf3b00e67dc14e5e76bd999ad80b59ef207f1be9255c"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_06.csv",
+    "bytes": 103901086,
+    "sha256": "48a46f3a6c868a8ff9de89fd62c2c099693629a45fc04e1c16f220e69170eb4d"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_07.csv",
+    "bytes": 110285077,
+    "sha256": "155474089886a129ff10c3b1d9a6d65e5d514cafcf93b4e345c9d3268848c297"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_08.csv",
+    "bytes": 66544151,
+    "sha256": "71d2db2b19f196559d2e26c97a1b915f72aa06de51a22eaef020b5a8147e014a"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_09.csv",
+    "bytes": 99338658,
+    "sha256": "e78f6f6c58af598e4d1b51a84c878909d8a0e4422e50a62b0f2a33bb0efed1e1"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_10.csv",
+    "bytes": 115192784,
+    "sha256": "868d867d4276e32ca8f710cc79466e54b13b570f307b6de4c5745c636574576b"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_11.csv",
+    "bytes": 95809492,
+    "sha256": "1e1a7bfe9e13f821232bc2df967717f610ae6578d215b3e678bd515e9ad5250b"
+   },
+   {
+    "role": "cig",
+    "file": "cig_csv_2025_12.csv",
+    "bytes": 143461670,
+    "sha256": "f0446d010683fa031ead3eeb0beed7f1d5342a9c0be8294bf59c2cddbe8fcbb7"
+   },
+   {
+    "role": "cig",
+    "file": "20260401-cig_csv.csv",
+    "bytes": 552201218,
+    "sha256": "569256301ff0ca3abb4137e9c916ad47bb8ca94abbc92624518978d56d44030c"
+   },
+   {
+    "role": "cig",
+    "file": "20260501-cig_csv.csv",
+    "bytes": 1066706744,
+    "sha256": "31f40774abfacf113e7cc7873ebaddb85f52b7195a09c288962739e06ae14085"
+   },
+   {
+    "role": "cig",
+    "file": "20260601-cig_csv.csv",
+    "bytes": 381629450,
+    "sha256": "87095ad62b1bca5a47b8abce64b327e57b0f6d5717585d5eea7a28132861d82d"
+   },
+   {
+    "role": "cig",
+    "file": "20260701-cig_csv.csv",
+    "bytes": 204906452,
+    "sha256": "398fc04715ce52ef7cded2288b06bacdbf3598ecd17edc40b607f5ac64e3469a"
+   },
+   {
+    "role": "cig",
+    "file": "20260801-cig_csv.csv",
+    "bytes": 274208073,
+    "sha256": "887843d7d5aa0bfba11e52a38f2221b0d6d3ac258659ed3f1d978744e7733c09"
+   },
+   {
+    "role": "cig",
+    "file": "20260901-cig_csv.csv",
+    "bytes": 146835158,
+    "sha256": "0e96b0fede11680d1b2131a5bed007daf95b3952b392e4edab91d5702bed51f9"
+   },
+   {
+    "role": "cig",
+    "file": "20261001-cig_csv.csv",
+    "bytes": 482505250,
+    "sha256": "e8f19b08d2288c6dd075fff7efecc01b512055dfab543abffcc55a66e8b51546"
+   },
+   {
+    "role": "pvl",
+    "file": "link_cig.csv",
+    "bytes": 1174644447,
+    "sha256": "fa5b5f1f138b3c0b4548019056fb58e6fd6cc7a85c2fd12a909cc178e393cc48"
+   }
+  ]
+ },
+ "mirror_snapshot_max_published": "2026-10-01",
+ "lag_days": 90,
+ "schemas_without_link_field": [
+  "A3_6"
+ ],
+ "totals": {
+  "cigs": 3734844,
+  "ok_has_link": 2228449,
+  "C1bis_no_pvl_notice": 649925,
+  "C1_no_link": 146901,
+  "not_applicable_schema_without_link": 27701,
+  "to_verify_direct_award_under_5k": 277934,
+  "not_decidable_framework_adhesion": 93752,
+  "not_decidable_non_pcp_series": 7008,
+  "not_decidable_too_recent": 303165,
+  "excluded_cancelled": 9
+ },
+ "c7_c9": {
+  "in_window": 3734844,
+  "outside_window": 0,
+  "window_end_min_first": "2030-01-01",
+  "window_end_min_last": "2032-01-01",
+  "with_effective_from": 2611389,
+  "with_link_from": 2431252,
+  "c9_status": {
+   "no_notice": 649925,
+   "not_assessed": 709569,
+   "notice_with_link": 2228449,
+   "notice_without_link": 146901
+  }
+ },
+ "reconciliation_with_pvl_analisi_2026_11_04": {
+  "this_run": {
+   "universe": 3734844,
+   "in_pvl": 2611389,
+   "with_link": 2431252
+  },
+  "pvl_analisi": {
+   "universe": 3734845,
+   "in_pvl": 2611389,
+   "with_link": 2431252
+  },
+  "note": "pvl_analisi takes any_value() per CIG and no cancellation filter; this run takes the latest version (R1). Same universe expected; small differences explained in METODO.md"
+ }
+}

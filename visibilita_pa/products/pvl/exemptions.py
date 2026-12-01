@@ -6,27 +6,46 @@ Input: cig_level0.parquet (products/pvl/level0.py), the CIG mirror files (latest
 level0 rule R1) and the PVL notices (link_cig.csv). Mirror column names (settore, modalita_realizzazione, ...) are
 the source's own and are kept as they are.
 
-Outputs in --out (aggregates only, no entity names):
+Outputs in --out (no entity names):
   summary.json             totals, method version, input sha256, per family and per exemption status
+  cig_status.parquet       one row per CIG of the two clusters (exemptions-0.2): cig, entity_cf (raw tax code of the
+                           contracting authority), entity_id (office-aggregation-0.4: offices of a Monitor entity
+                           roll up to it, autonomous bodies stay apart), entity_relation, in_perimeter, outcome,
+                           family, status, hypothesis, pub_month; natural-person tax codes are redacted
   cube.csv                 drilldown cube: outcome x family x status x procedure x amount_class x pub_month x
                            entity_kind x region -> cigs, awarded, no_result (feeds the dashboard «exemptions»)
   families.csv             per family: cigs, awarded, no_result, from_40k, amount_meur
   signals.csv              counts of the single exemption signals (ESENZIONI-PVL.md)
   dim_<field>.csv          one-dimensional breakdowns by outcome
   queries.sql              every query executed, in order (reproducibility)
-Run (server): nice .venv/bin/python -m visibilita_pa.products.pvl.exemptions
+  level0_difference.json   with --compare-level0: declared difference against another level-0 parquet (e.g. the
+                           publishable export 760adca4 against the working file d64078b3)
+Run (server): nice .venv/bin/python -m visibilita_pa.products.pvl.exemptions --out esiti/pvl-exemptions/<date>
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
-METHOD = "pvl-0.1+exemptions-0.1"
+EXEMPTIONS_METHOD = "exemptions-0.2"
+# label with the level-0 version of the November run; run() reads the actual one from the summary next to the parquet
+METHOD = "pvl-0.1+" + EXEMPTIONS_METHOD
+REDACTED_ENTITY = "redacted_natural_person"
+# natural-person tax code, same pattern as tools/release/export_runs.py (CF_FULL): never written in clear
+NATURAL_PERSON_CF = "[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]"
+# entity_relation: self = the CF is its own entity; office = office of a Monitor entity, rolled up to it (entity_id
+# is the parent); office_parent_outside = office whose parent is not in the Monitor perimeter (kept as is, like the
+# Monitor); autonomous = autonomous body (own site/AT or by law), never rolled up
+ENTITY_RELATIONS = ["self", "office", "office_parent_outside", "autonomous"]
+CIG_STATUS_COLUMNS = ["cig", "entity_cf", "entity_id", "entity_relation", "in_perimeter", "outcome", "family",
+                      "status", "hypothesis", "pub_month"]
 
 # family id -> (cluster, Italian label for the UI, proposed exemption status, basis in normativa/ESENZIONI-PVL.md)
 # status: exempt_verified [V] | exempt_interpretation [I] | not_decidable | system_defect | candidate_non_compliance
@@ -133,7 +152,44 @@ def sha256_of(p: Path) -> str:
     return h.hexdigest()
 
 
-def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int = 3, memory: str = "8GB") -> dict:
+def entity_map(office_map: Path | None, perimeter: Path | None) -> tuple[list[tuple[str, str, str]], set[str]]:
+    """Rows (cf, entity_id, entity_relation) for every CF of the office map, and the Monitor perimeter.
+
+    Same rule as the Monitor (tools/make_real_data.py, office-aggregation-0.4): perimeter = IPA entities with
+    perimeter «in» plus the autonomous bodies not in IPA; an office rolls up to its parent only when the parent is in
+    the perimeter (registry.ipa_offices.parents_in). A missing map or perimeter means no aggregation."""
+    from visibilita_pa.registry import ipa_offices as io
+
+    links = io.load_map(office_map)
+    inside_ipa: set[str] = set()
+    if perimeter and Path(perimeter).exists():
+        with open(perimeter, encoding="utf-8", newline="") as f:
+            inside_ipa = {r["cf"] for r in csv.DictReader(f) if r.get("perimeter") == "in"}
+    autonomous = {cf for cf, lk in links.items() if lk.autonomy == io.AUTONOMY_AUTONOMOUS}
+    inside = inside_ipa | (autonomous if inside_ipa else set())
+    parent = io.parents_in(links, inside)
+    rows = []
+    for cf, lk in sorted(links.items()):
+        if cf in parent:
+            rows.append((cf, parent[cf], "office"))
+        elif cf in autonomous:
+            rows.append((cf, cf, "autonomous"))
+        elif lk.autonomy == io.AUTONOMY_OFFICE:
+            rows.append((cf, cf, "office_parent_outside"))
+    return rows, inside
+
+
+def level0_method(level0: Path) -> str:
+    """method_version of the level-0 run that wrote the parquet (summary.json next to it), else pvl-0.1."""
+    s = Path(level0).with_name("summary.json")
+    try:
+        return json.loads(s.read_text(encoding="utf-8")).get("method_version") or "pvl-0.1"
+    except (OSError, ValueError):
+        return "pvl-0.1"
+
+
+def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int = 3, memory: str = "8GB",
+        office_map: Path | None = None, perimeter: Path | None = None) -> dict:
     import duckdb
 
     out.mkdir(parents=True, exist_ok=True)
@@ -167,8 +223,8 @@ def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int = 3, mem
     ex(f"""CREATE TABLE notices AS SELECT cig, string_agg(DISTINCT codice_scheda, ',' ORDER BY codice_scheda) schemas_pvl,
         bool_or(coalesce(indirizzo_internet_sa,'') <> '') has_authority_url, bool_or(coalesce(link_eform_ted,'') <> '') has_ted
         FROM read_csv('{pvl}', header=true, all_varchar=true) WHERE cig <> '' GROUP BY cig""")
-    ex(f"""CREATE TABLE u AS SELECT l0.cig, l0.procedure, l0.region, l0.result, l0.published, l0.amount, l0.outcome,
-        n.schemas_pvl, n.has_authority_url, n.has_ted, e.* EXCLUDE (cig), {AMOUNT_CLASS} amount_class,
+    ex(f"""CREATE TABLE u AS SELECT l0.cig, l0.entity_id entity_cf, l0.procedure, l0.region, l0.result, l0.published,
+        l0.amount, l0.outcome, n.schemas_pvl, n.has_authority_url, n.has_ted, e.* EXCLUDE (cig), {AMOUNT_CLASS} amount_class,
         upper(coalesce(e.denominazione_amministrazione_appaltante, '')) n
         FROM l0 LEFT JOIN extra e USING (cig) LEFT JOIN notices n USING (cig)
         WHERE l0.outcome IN ('C1bis_no_pvl_notice','C1_no_link')""")
@@ -200,20 +256,109 @@ def run(level0: Path, cig_dir: Path, pvl: Path, out: Path, threads: int = 3, mem
         copy(f"dim_{name}.csv", f"SELECT {expr} value, {piv} FROM u GROUP BY 1 ORDER BY c1bis + c1 DESC")
     copy("signals.csv", " UNION ALL ".join(f"SELECT '{k}' signal, count(*) FILTER (WHERE {v}) cigs FROM u"
                                            for k, v in SIGNALS.items()))
+    status = cig_status(c, ex, out, office_map, perimeter)
     totals = dict(c.execute("SELECT outcome, count(*) FROM u GROUP BY 1").fetchall())
     by_status = dict(c.execute("SELECT f.status, count(*) FROM u JOIN fam f USING (family) GROUP BY 1 ORDER BY 1").fetchall())
     by_family = dict(c.execute("SELECT family, count(*) FROM u GROUP BY 1 ORDER BY 1").fetchall())
     unassigned = c.execute("SELECT count(*) FROM u WHERE family IS NULL OR family NOT IN (SELECT family FROM fam)").fetchone()[0]
-    summary = {"schema": "visibilita-pa.pvl.exemptions/0.1", "method_version": METHOD,
+    summary = {"schema": "visibilita-pa.pvl.exemptions/0.2",
+               "method_version": f"{level0_method(level0)}+{EXEMPTIONS_METHOD}",
                "families_status": "proposed (decisions/pvl-0.2.md)", "totals": totals, "by_status": by_status,
-               "by_family": by_family, "unassigned": unassigned,
+               "by_family": by_family, "unassigned": unassigned, "cig_status": status,
                "inputs": {"level0": {"path": str(level0), "sha256": sha256_of(level0)},
-                          "pvl": {"path": str(pvl), "bytes": pvl.stat().st_size},
+                          "pvl": {"path": str(pvl), "bytes": pvl.stat().st_size, "sha256": sha256_of(pvl)},
                           "cig_files": len(files)}}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     (out / "queries.sql").write_text("\n\n".join(log) + "\n", encoding="utf-8")
     shutil.rmtree(tmp, ignore_errors=True)
     return summary
+
+
+def cig_status(c, ex, out: Path, office_map: Path | None, perimeter: Path | None) -> dict:
+    """Write cig_status.parquet from table u (family already set) and return its summary block."""
+    rows, inside = entity_map(office_map, perimeter)
+    c.execute("CREATE TABLE emap(cf VARCHAR, entity_id VARCHAR, relation VARCHAR)")
+    if rows:
+        c.executemany("INSERT INTO emap VALUES (?, ?, ?)", rows)
+    c.execute("CREATE TABLE inside(cf VARCHAR)")
+    if inside:
+        c.executemany("INSERT INTO inside VALUES (?)", [(x,) for x in sorted(inside)])
+    ex(f"""CREATE TABLE cig_status AS SELECT u.cig,
+        CASE WHEN np THEN '{REDACTED_ENTITY}' ELSE u.entity_cf END entity_cf,
+        CASE WHEN np THEN '{REDACTED_ENTITY}' ELSE coalesce(m.entity_id, u.entity_cf) END entity_id,
+        CASE WHEN np THEN 'self' ELSE coalesce(m.relation, 'self') END entity_relation,
+        NOT np AND coalesce(m.entity_id, u.entity_cf) IN (SELECT cf FROM inside) in_perimeter,
+        u.outcome, u.family, f.status, f.basis hypothesis, strftime(u.published, '%Y-%m') pub_month
+        FROM (SELECT *, regexp_full_match(upper(coalesce(entity_cf, '')), '{NATURAL_PERSON_CF}') np FROM u) u
+        JOIN fam f USING (family) LEFT JOIN emap m ON m.cf = u.entity_cf""")
+    path = out / "cig_status.parquet"
+    c.execute("SET preserve_insertion_order=true")  # stable row order: same inputs, same file
+    ex(f"COPY (SELECT {', '.join(CIG_STATUS_COLUMNS)} FROM cig_status ORDER BY cig) TO '{path}' "
+       "(FORMAT parquet, COMPRESSION zstd)")
+    c.execute("SET preserve_insertion_order=false")
+    q = lambda sql: dict(c.execute(sql).fetchall())  # noqa: E731
+    left = c.execute(f"SELECT count(*) FROM cig_status WHERE regexp_full_match(upper(entity_cf), '{NATURAL_PERSON_CF}') "
+                     f"OR regexp_full_match(upper(entity_id), '{NATURAL_PERSON_CF}')").fetchone()[0]
+    assert left == 0, "natural-person tax codes left in cig_status"
+
+    def src(p):
+        return {"path": str(p), "sha256": sha256_of(Path(p))} if p and Path(p).exists() else None
+    return {
+        "file": path.name, "sha256": sha256_of(path), "columns": CIG_STATUS_COLUMNS,
+        "rows": c.execute("SELECT count(*) FROM cig_status").fetchone()[0],
+        "by_status": q("SELECT status, count(*) FROM cig_status GROUP BY 1 ORDER BY 1"),
+        "by_status_in_perimeter": q("SELECT status, count(*) FROM cig_status WHERE in_perimeter GROUP BY 1 ORDER BY 1"),
+        "by_outcome_in_perimeter": q("SELECT outcome, count(*) FROM cig_status WHERE in_perimeter GROUP BY 1 ORDER BY 1"),
+        "by_entity_relation": q("SELECT entity_relation, count(*) FROM cig_status GROUP BY 1 ORDER BY 1"),
+        "entities": {"raw": c.execute("SELECT count(DISTINCT entity_cf) FROM cig_status").fetchone()[0],
+                     "aggregated": c.execute("SELECT count(DISTINCT entity_id) FROM cig_status").fetchone()[0]},
+        "natural_person_rows": c.execute(f"SELECT count(*) FROM cig_status WHERE entity_cf = '{REDACTED_ENTITY}'").fetchone()[0],
+        "office_map": src(office_map), "perimeter": src(perimeter), "perimeter_entities": len(inside),
+        "aggregation": "office-aggregation-0.4 (decisions/office-aggregation-2026-12-01.md)",
+    }
+
+
+def compare_level0(a: Path, b: Path) -> dict:
+    """Row and column differences between two level-0 parquets, joined on cig (declared difference, PUBLIC-06)."""
+    import duckdb
+
+    c = duckdb.connect()
+    ca = [r[0] for r in c.execute(f"DESCRIBE SELECT * FROM read_parquet('{a}')").fetchall()]
+    cb = [r[0] for r in c.execute(f"DESCRIBE SELECT * FROM read_parquet('{b}')").fetchall()]
+    common = [x for x in ca if x in cb and x != "cig"]
+    diff =", ".join(f'count(*) FILTER (WHERE a."{x}" IS DISTINCT FROM b."{x}")' for x in common)
+    j = f"FROM read_parquet('{a}') a JOIN read_parquet('{b}') b USING (cig)"
+    counts = c.execute(f"SELECT count(*), {diff} {j}").fetchone()
+    only = c.execute(f"""SELECT (SELECT count(*) FROM read_parquet('{a}') WHERE cig NOT IN (SELECT cig FROM read_parquet('{b}'))),
+        (SELECT count(*) FROM read_parquet('{b}') WHERE cig NOT IN (SELECT cig FROM read_parquet('{a}')))""").fetchone()
+    return {"a": {"path": str(a), "sha256": sha256_of(Path(a))}, "b": {"path": str(b), "sha256": sha256_of(Path(b))},
+            "rows_both": counts[0], "rows_only_a": only[0], "rows_only_b": only[1],
+            "columns_only_a": [x for x in ca if x not in cb], "columns_only_b": [x for x in cb if x not in ca],
+            "rows_differing_by_column": {x: n for x, n in zip(common, counts[1:]) if n}}
+
+
+def declare_difference(level0: Path, other: Path, cig_dir: Path, pvl: Path, out: Path, threads: int, memory: str,
+                       office_map: Path | None, perimeter: Path | None) -> dict:
+    """Recompute the exemptions on `other` and compare both the level-0 parquets and the two cig_status tables."""
+    tmp = Path(tempfile.mkdtemp(prefix="other-", dir=out))
+    try:
+        s = run(other, cig_dir, pvl, tmp, threads, memory, office_map, perimeter)
+        d = compare_level0(level0, other)
+        d["cig_status"] = compare_level0(out / "cig_status.parquet", tmp / "cig_status.parquet")
+        d["cig_status"]["a"]["path"], d["cig_status"]["b"]["path"] = "cig_status.parquet", f"(recomputed on {Path(other).name})"
+        d["other_by_status"], d["other_by_family"] = s["by_status"], s["by_family"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return d
+
+
+def reproduces(summary: dict, previous: Path) -> dict:
+    """Same totals, families and statuses as an earlier run (e.g. esiti/pvl-exemptions/2026-11-05)?"""
+    prev = json.loads(Path(previous).read_text(encoding="utf-8"))
+    keys = ("totals", "by_status", "by_family", "unassigned")
+    return {"previous": str(previous), "sha256": sha256_of(Path(previous)),
+            "equal": {k: prev.get(k) == summary.get(k) for k in keys},
+            "cig_status_equal_by_status": summary["cig_status"]["by_status"] == prev.get("by_status")}
 
 
 def main(argv=None) -> int:
@@ -226,8 +371,25 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=root / "lavoro" / "pvl-exemptions")
     ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--memory", default="8GB")
+    ap.add_argument("--office-map", type=Path, default=root / "lavoro" / "ipa" / "office-map-2026-12-01.csv")
+    ap.add_argument("--perimeter", type=Path,
+                    default=root / "lavoro" / "at-map" / "ipa-reconcile-2026-11-11" / "perimeter.csv")
+    ap.add_argument("--compare-level0", type=Path, help="another level-0 parquet: write level0_difference.json")
+    ap.add_argument("--expect", type=Path, help="summary.json of an earlier run that must have the same numbers")
     a = ap.parse_args(argv)
-    print(json.dumps(run(a.level0, a.cig_dir, a.pvl, a.out, a.threads, a.memory), indent=1, ensure_ascii=False))
+    s = run(a.level0, a.cig_dir, a.pvl, a.out, a.threads, a.memory, a.office_map, a.perimeter)
+    if a.compare_level0:
+        d = declare_difference(a.level0, a.compare_level0, a.cig_dir, a.pvl, a.out, a.threads, a.memory,
+                               a.office_map, a.perimeter)
+        (a.out / "level0_difference.json").write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        s["level0_difference"] = "level0_difference.json"
+    if a.expect:
+        s["reproduces"] = reproduces(s, a.expect)
+    if a.compare_level0 or a.expect:
+        (a.out / "summary.json").write_text(json.dumps(s, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(s, indent=1, ensure_ascii=False))
+    if a.expect and not all(s["reproduces"]["equal"].values()):
+        return 1
     return 0
 
 

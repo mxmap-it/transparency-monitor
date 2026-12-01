@@ -1,0 +1,109 @@
+{
+ "schema": "visibilita-pa.pvl.exemptions/0.2",
+ "method_version": "pvl-0.1+exemptions-0.2",
+ "families_status": "proposed (decisions/pvl-0.2.md)",
+ "totals": {
+  "C1bis_no_pvl_notice": 649925,
+  "C1_no_link": 146901
+ },
+ "by_status": {
+  "candidate_non_compliance": 114304,
+  "exempt_interpretation": 487084,
+  "not_decidable": 119374,
+  "system_defect": 76064
+ },
+ "by_family": {
+  "B1_framework_call_off": 468980,
+  "B2_traceability_only": 5101,
+  "B3_special_sectors": 4227,
+  "B4_direct_award_from_5k": 14159,
+  "B5_negotiated_no_notice": 72782,
+  "B6_procedure_with_notice": 46626,
+  "B7_other_procedures": 38050,
+  "L1_pcp_startup_2024": 76064,
+  "L2_nag_only": 13003,
+  "L3_in_house_mixed": 111,
+  "L4_modifications_only": 2173,
+  "L5_direct_award_notice": 4256,
+  "L6_award_below_threshold_only": 49263,
+  "L7_other_schemas": 2031
+ },
+ "unassigned": 0,
+ "cig_status": {
+  "file": "cig_status.parquet",
+  "sha256": "e6d861bfeb2f3475e0f3e09d9d82c4c884a799765f10ee289c88ea10554e3505",
+  "columns": [
+   "cig",
+   "entity_cf",
+   "entity_id",
+   "entity_relation",
+   "in_perimeter",
+   "outcome",
+   "family",
+   "status",
+   "hypothesis",
+   "pub_month"
+  ],
+  "rows": 796826,
+  "by_status": {
+   "candidate_non_compliance": 114304,
+   "exempt_interpretation": 487084,
+   "not_decidable": 119374,
+   "system_defect": 76064
+  },
+  "by_status_in_perimeter": {
+   "candidate_non_compliance": 107811,
+   "exempt_interpretation": 467287,
+   "not_decidable": 109051,
+   "system_defect": 72019
+  },
+  "by_outcome_in_perimeter": {
+   "C1_no_link": 136927,
+   "C1bis_no_pvl_notice": 619241
+  },
+  "by_entity_relation": {
+   "autonomous": 2787,
+   "office": 55037,
+   "self": 739002
+  },
+  "entities": {
+   "raw": 19379,
+   "aggregated": 17767
+  },
+  "natural_person_rows": 19,
+  "office_map": {
+   "path": "/home/mxmap.it/visibilita-pa/lavoro/ipa/office-map-2026-12-01.csv",
+   "sha256": "6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4"
+  },
+  "perimeter": {
+   "path": "/home/mxmap.it/visibilita-pa/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv",
+   "sha256": "509157a1dc04f80f21788a00371f67469357dae0e333d27a3def7046c4b548d5"
+  },
+  "perimeter_entities": 23895,
+  "aggregation": "office-aggregation-0.4 (decisions/office-aggregation-2026-12-01.md)"
+ },
+ "inputs": {
+  "level0": {
+   "path": "lavoro/pvl-level0/cig_level0.parquet",
+   "sha256": "d64078b38b60a2f86af49a167d0fc150954ae109fa5c8db26f1a050e66e2f1de"
+  },
+  "pvl": {
+   "path": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+   "bytes": 1174644447,
+   "sha256": "fa5b5f1f138b3c0b4548019056fb58e6fd6cc7a85c2fd12a909cc178e393cc48"
+  },
+  "cig_files": 31
+ },
+ "level0_difference": "level0_difference.json",
+ "reproduces": {
+  "previous": "esiti/pvl-exemptions/2026-11-05/summary.json",
+  "sha256": "391960bb8482a58d5e252a3613406a81dc1017760fff43481216792a4ac69946",
+  "equal": {
+   "totals": true,
+   "by_status": true,
+   "by_family": true,
+   "unassigned": true
+  },
+  "cig_status_equal_by_status": true
+ }
+}
