@@ -35,7 +35,7 @@ from pathlib import Path
 WORK = Path("lavoro/rup-extraction")
 OUT = Path("esiti/rup-extraction")
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 "
-      "(+https://github.com/mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente)")
+      "(+https://github.com/mxmap-it/transparency-monitor)")
 EXTRACTOR_VERSION = "rup-regex-0.1"
 
 # Etichetta del ruolo: R.U.P., RUP, Responsabile Unico del Progetto/Procedimento, Responsabile del procedimento.

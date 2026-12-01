@@ -94,7 +94,7 @@ tests/                       test senza rete (fixture) e di invarianza
 ## Uso
 
 ```sh
-git clone https://github.com/mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente.git visibilita-pa && cd visibilita-pa
+git clone https://github.com/mxmap-it/transparency-monitor.git visibilita-pa && cd visibilita-pa
 ELENCO=lavoro/pilota/enti.json scripts/giro.sh 2026-11-pilota   # pilota su un elenco di enti
 scripts/giro.sh 2026-11                                          # giro completo (~30.700 enti): solo con il via di Fabio
 .venv/bin/python -m pytest -q tests                              # test senza rete

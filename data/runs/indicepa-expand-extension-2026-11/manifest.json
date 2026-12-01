@@ -1,0 +1,93 @@
+{
+ "schema": "transparency-monitor.run-manifest/0.1",
+ "run_id": "indicepa-expand-extension-2026-11",
+ "generated": "2026-11-26T13:49:38Z",
+ "method_version": "indicepa-expand-extension-0.1",
+ "code": {
+  "repo": "mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente",
+  "commit": "2464756",
+  "note": "tools/indicepa_expand/export_extension.py"
+ },
+ "entities": 6932,
+ "files": {
+  "extension.csv": {
+   "rows": 4376,
+   "sha256": "4a7933f306454ef30e231f8c29a63cf2738c3c80ac7211a6db478d72b83d216b",
+   "bytes": 2028596
+  },
+  "not-included.csv": {
+   "rows": 2556,
+   "sha256": "e4794f6124c4a09cc5383e1c81efaddc015b4b7555b17b99e42ff8efbdd7c7f6",
+   "bytes": 814743
+  },
+  "extension.json": {
+   "rows": 6932,
+   "sha256": "f51bde17a052c637dae30d7a5aee413c05ab2642c52f4f03696ab620a983bda2",
+   "bytes": 5606440
+  },
+  "README.md": {
+   "sha256": "c637691c9e3bd22388f3425f8ce9dfa68ffd46d80f7ddc0910cc22b75e75962f",
+   "bytes": 2976
+  }
+ },
+ "immutable": true,
+ "license": "CC BY 4.0",
+ "generation": {
+  "command": ".venv/bin/python tools/indicepa_expand/export_extension.py",
+  "inputs": [
+   {
+    "path": "lavoro/indicepa-expand/expand.sqlite",
+    "sha256": "630aa20b1dfa21df03b73437c873f053d9318a3190a5bf25a5605dc6860c113a"
+   },
+   {
+    "path": "lavoro/at-map/cross-pvl-2026-11.sqlite",
+    "sha256": "7d9970fd85fac92428e9888ec9cc73a29fe62135528a6337f49a6d217dd84c5f"
+   }
+  ],
+  "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
+ },
+ "summary": {
+  "entities_in_db": 6933,
+  "organisations": 6932,
+  "included": 4376,
+  "not_included": 2556,
+  "natural_persons_excluded": 1,
+  "names_withheld": 1,
+  "included_by_reason": {
+   "public_control_mef": 772,
+   "public_administration_category": 3450,
+   "public_economic_entity_category": 154
+  },
+  "not_included_by_reason": {
+   "listed_company": 5,
+   "minority_stake": 85,
+   "no_public_control_evidence": 1261,
+   "undetermined_category": 1046,
+   "ceased": 156,
+   "already_in_ipa": 3
+  },
+  "included_by_confidence": {
+   "confirmed": 405,
+   "measured": 367,
+   "candidate": 3604,
+   "unknown": 0
+  },
+  "included_in_liquidation": 77,
+  "included_with_website": 886,
+  "included_with_at_section": 982,
+  "control_validation": {
+   "confirmed": 409,
+   "error": 89,
+   "no_signals": 271,
+   "signals": 10
+  }
+ },
+ "personal_data": {
+  "natural_persons_excluded": 1,
+  "redactions": {
+   "email": 2
+  },
+  "policy": "solo organizzazioni; nessuna PEC, email o nome di persona; codici fiscali di persone fisiche esclusi"
+ },
+ "legal_note": "Classificazione proposta, in attesa della validazione giuridica (R2.5)."
+}

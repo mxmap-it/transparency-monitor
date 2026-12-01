@@ -204,7 +204,7 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
 <header><div class="in"><b>Transparency Monitor</b> <span class="muted">· osservatorio PVL e Amministrazione trasparente</span>
 <nav>{nav}</nav></div></header><main>{dummy}{body}
 <footer>Run <b>{e(run['run_id'])}</b> · metodo <b>{e(run['method_version'])}</b> · dati CC BY 4.0 ·
-feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor">transparency-monitor</a> ·
+feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor/tree/main/data">transparency-monitor/data</a> ·
 ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo.html">Metodo</a>).{sources_html(run)}</footer>
 </main></body></html>"""
     p = dest / rel

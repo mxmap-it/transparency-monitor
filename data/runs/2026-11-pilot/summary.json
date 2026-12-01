@@ -1,0 +1,29 @@
+{
+ "schema": "visibilita-pa.at.riepilogo/1",
+ "run": "2026-11-pilota",
+ "metodo": "1.2.0",
+ "generato": "2026-11-04T18:41:52Z",
+ "enti": 223,
+ "esiti": {
+  "accessibile": 78,
+  "irraggiungibile": 72,
+  "bloccato da robots.txt": 16,
+  "accesso negato a tutti i client": 14,
+  "url non valido": 13,
+  "tls invalido": 11,
+  "sezione non individuata": 10,
+  "noindex": 7,
+  "bloccato da WAF/anti-bot": 2
+ },
+ "conferma": {
+  "confermato": 98,
+  "non riprodotto": 3
+ },
+ "via_browser_normale": {
+  "bloccato": 47
+ },
+ "meccanismi": {
+  "TCP accettato, nessuna risposta HTTP": 15,
+  "pagina di blocco riconosciuta, nessun client accettato": 2
+ }
+}

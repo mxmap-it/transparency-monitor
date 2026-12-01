@@ -1,0 +1,30 @@
+{
+ "schema": "transparency-monitor.run-manifest/0.1",
+ "run_id": "2026-11-pilot",
+ "generated": "2026-11-04T18:41:52Z",
+ "published": "2026-11-05T22:30:00Z",
+ "method_version": "1.2.0",
+ "code": {
+  "repo": "mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente",
+  "commit": "d1942c0",
+  "note": "il run e stato eseguito con il metodo 1.2.0 del 4/11; il commit indicato e quello della pubblicazione"
+ },
+ "entities": 223,
+ "files": {
+  "beta-comparison.json": {
+   "sha256": "171de8e24a1313a19a3349ca6bf8a988354ef85a3204cc9427f83e3f9aeb4006",
+   "bytes": 3176
+  },
+  "entities.csv": {
+   "sha256": "06ec52d5d9633cfc8f81e2b7c7925ff1fd1487645c92777fd65cffc5fbe29634",
+   "bytes": 81265
+  },
+  "summary.json": {
+   "sha256": "531c148edacb02b22e3ed301e528cf6728b696b8216118d81bdcd5d359fbf819",
+   "bytes": 641
+  }
+ },
+ "immutable": true,
+ "license": "CC BY 4.0",
+ "notes": "Pilota del metodo 1.2.0 sui 223 enti del campione di diagnosi della beta. Non e un giro completo: i numeri non descrivono l universo delle PA."
+}

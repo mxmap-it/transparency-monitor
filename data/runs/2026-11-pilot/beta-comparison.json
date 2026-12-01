@@ -1,0 +1,257 @@
+{
+ "generato": "2026-11-05T12:37:05Z",
+ "run": "2026-11-pilota",
+ "enti": 223,
+ "esiti_beta": [
+  [
+   "accessibile",
+   60
+  ],
+  [
+   "irraggiungibile",
+   57
+  ],
+  [
+   "sezione non individuata",
+   30
+  ],
+  [
+   "tls invalido",
+   23
+  ],
+  [
+   "accesso negato a tutti i client",
+   16
+  ],
+  [
+   "bloccato da WAF/anti-bot",
+   16
+  ],
+  [
+   "bloccato da robots.txt",
+   10
+  ],
+  [
+   "noindex",
+   6
+  ],
+  [
+   "url non valido",
+   5
+  ]
+ ],
+ "esiti_1_2": [
+  [
+   "accessibile",
+   78
+  ],
+  [
+   "irraggiungibile",
+   72
+  ],
+  [
+   "bloccato da robots.txt",
+   16
+  ],
+  [
+   "accesso negato a tutti i client",
+   14
+  ],
+  [
+   "url non valido",
+   13
+  ],
+  [
+   "tls invalido",
+   11
+  ],
+  [
+   "sezione non individuata",
+   10
+  ],
+  [
+   "noindex",
+   7
+  ],
+  [
+   "bloccato da WAF/anti-bot",
+   2
+  ]
+ ],
+ "matrice": [
+  [
+   "accessibile -> accessibile",
+   55
+  ],
+  [
+   "irraggiungibile -> irraggiungibile",
+   39
+  ],
+  [
+   "sezione non individuata -> accessibile",
+   12
+  ],
+  [
+   "bloccato da robots.txt -> bloccato da robots.txt",
+   10
+  ],
+  [
+   "tls invalido -> irraggiungibile",
+   10
+  ],
+  [
+   "irraggiungibile -> accessibile",
+   10
+  ],
+  [
+   "accesso negato a tutti i client -> accesso negato a tutti i client",
+   10
+  ],
+  [
+   "sezione non individuata -> sezione non individuata",
+   10
+  ],
+  [
+   "bloccato da WAF/anti-bot -> irraggiungibile",
+   9
+  ],
+  [
+   "tls invalido -> tls invalido",
+   8
+  ],
+  [
+   "accesso negato a tutti i client -> irraggiungibile",
+   6
+  ],
+  [
+   "noindex -> noindex",
+   6
+  ],
+  [
+   "irraggiungibile -> bloccato da robots.txt",
+   5
+  ],
+  [
+   "url non valido -> url non valido",
+   5
+  ],
+  [
+   "sezione non individuata -> irraggiungibile",
+   4
+  ],
+  [
+   "accessibile -> irraggiungibile",
+   4
+  ],
+  [
+   "sezione non individuata -> url non valido",
+   4
+  ],
+  [
+   "irraggiungibile -> url non valido",
+   3
+  ],
+  [
+   "bloccato da WAF/anti-bot -> tls invalido",
+   3
+  ],
+  [
+   "bloccato da WAF/anti-bot -> accesso negato a tutti i client",
+   2
+  ],
+  [
+   "bloccato da WAF/anti-bot -> bloccato da WAF/anti-bot",
+   2
+  ],
+  [
+   "tls invalido -> accesso negato a tutti i client",
+   2
+  ],
+  [
+   "tls invalido -> noindex",
+   1
+  ],
+  [
+   "accessibile -> bloccato da robots.txt",
+   1
+  ],
+  [
+   "tls invalido -> url non valido",
+   1
+  ],
+  [
+   "tls invalido -> accessibile",
+   1
+  ]
+ ],
+ "waf": {
+  "beta": 16,
+  "1.2.0": 2
+ },
+ "irraggiungibili": {
+  "beta": 57,
+  "1.2.0": 72
+ },
+ "sezione_non_individuata": {
+  "beta": 30,
+  "1.2.0": 10
+ },
+ "violazioni_art9": {
+  "beta": 32,
+  "1.2.0": 25
+ },
+ "conferma_1_2": [
+  [
+   "confermato",
+   98
+  ],
+  [
+   "non riprodotto",
+   3
+  ]
+ ],
+ "conferma_beta": [
+  [
+   "non riprodotto",
+   92
+  ],
+  [
+   "confermato",
+   35
+  ],
+  [
+   "da confermare",
+   3
+  ]
+ ],
+ "meccanismi_1_2": [
+  [
+   "TCP accettato, nessuna risposta HTTP",
+   15
+  ],
+  [
+   "pagina di blocco riconosciuta, nessun client accettato",
+   2
+  ]
+ ],
+ "via_browser_normale": [
+  [
+   "bloccato",
+   47
+  ]
+ ],
+ "ricerca_1_2": [
+  [
+   "assente",
+   36
+  ],
+  [
+   "campo dietro un pulsante o un menu",
+   2
+  ],
+  [
+   "campo visibile",
+   1
+  ]
+ ]
+}

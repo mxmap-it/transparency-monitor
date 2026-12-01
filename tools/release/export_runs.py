@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT))
 
 from visibilita_pa.core import contracts  # noqa: E402
 
-CODE_REPO = "mxmap-it/monitoraggio-pvl-e-amministrazione-trasparente"
+CODE_REPO = "mxmap-it/transparency-monitor"
 MANIFEST_SCHEMA = "transparency-monitor.run-manifest/0.1"
 LICENSE = "CC BY 4.0"
 MAX_FILE_BYTES = 95_000_000       # limite di GitHub 100 MB, con margine

@@ -26,8 +26,8 @@ import export_extension as ext  # noqa: E402
 DEFAULT_OUT = ROOT / "build" / "public" / "indicepa-expand"
 DOWNLOADS = [("extension.csv", "CSV — enti inclusi"), ("not-included.csv", "CSV — organizzazioni non incluse"),
              ("extension.json", "JSON — inclusi e non inclusi"), ("manifest.json", "Manifest (sha256)")]
-GITHUB_RUN = f"{ext.DATA_REPO}/tree/main/runs/{ext.RUN_ID}"
-GITHUB_DOC = f"{ext.DATA_REPO}/blob/main/indicepa-expand.md"
+GITHUB_RUN = f"{ext.DATA_REPO}/tree/main/data/runs/{ext.RUN_ID}"
+GITHUB_DOC = f"{ext.DATA_REPO}/blob/main/data/indicepa-expand.md"
 
 CATEGORY_LABELS = {  # categoria grezza (anagrafe tributaria) -> testo leggibile
     "ENTI PUBBLICI NON ECONOMICI": "Ente pubblico non economico",
