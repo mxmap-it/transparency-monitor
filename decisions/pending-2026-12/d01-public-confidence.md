@@ -46,13 +46,17 @@ sono identici a quelli della versione delle 21:01:43Z usata dal piano.
 |---|---:|---:|---:|---:|---:|
 | AT, enti non in regola | 733 (bloccata ai datacenter) | 1.167 (1.156 non indicizzabili + 11 solo browser) | 0 | — | **1.900** |
 | AT, tutti gli enti | 733 | 9.482 | 0 | 13.680 | 23.895 |
-| PVL, CIG con violazione | 67.308 (C2/C3 confermati da casa) | 758.965 (C1-bis 619.241, C1 136.927, host interno 2.227, refuso 356, .gov.it scaduto 214) | 69.472 | 0 | **895.745** |
+| PVL, CIG con violazione | 67.308 (C2/C3 confermati: da casa, salvo gli errori TLS, confermati senza controprova per l'eccezione scritta di REVIEW §7.1; `run.json` non separa la quota TLS) | 758.965 (C1-bis 619.241, C1 136.927, host interno 2.227, refuso 356, .gov.it scaduto 214) | 69.472 | 0 | **895.745** |
 
 Con «solo confirmed» i numeri di testa diventano:
 - AT: **733 enti su 1.900** (38,6%);
 - PVL: **67.308 CIG su 895.745** (7,5%).
 
 Le righe measured e candidate restano in pagina, separate.
+
+**Insieme a D2.** C1-bis e C1 sono `measured`: con D1-A non entrano mai nella testa, e D2 decide solo che cosa mostra
+la loro riga separata (756.168 grezzi oggi, 107.811 candidate con D2-A). Con «D1 A · D2 A» la pagina PVL ha
+67.308 CIG in testa e 180.080 in righe separate (tabella in D2, «Effetto di A insieme a D1-A»).
 
 ## Già deciso
 

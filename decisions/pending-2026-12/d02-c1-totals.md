@@ -1,6 +1,7 @@
 # D2 — C1-bis e C1 nei totali
 
-- **Stato:** da decidere.
+- **Stato:** da decidere. Aggiornata il 2/12 notte: numeri esatti nel perimetro (W1-4), effetto combinato con D1,
+  portata dell'art. 111 c.3 (D11).
 - **Gap:** PVL-02, PUBLIC-01. **Chi applica:** W1-4 (stato per CIG), W2-1 (Monitor), W3-5 (regole).
 - **Fonti:**
   - `decisions/pvl-0.2.md`: stati di esenzione proposti, nessuno applicato;
@@ -27,8 +28,15 @@ R2.5. Sì o no?
   come esenti o non decidibili.
 - **Chi contesta avrebbe ragione.** Basta rispondere «è un ordinativo da convenzione Consip» per smontare il dato
   (pvl-0.2, D1).
-- **La base di legge si rafforza.** Le letture del 1/12 sera danno base [V] all'esenzione per CIG dei contratti
-  attuativi di accordo quadro ex art. 59: art. 111 c.3 d.lgs. 36/2023 (`normativa/PVL.md` §4).
+- **La base di legge si rafforza, ma solo per una parte di B1.** L'art. 111 c.3 d.lgs. 36/2023 (`normativa/PVL.md`
+  §4) esenta dall'avviso per singolo appalto solo gli appalti basati su un accordo quadro concluso ai sensi
+  dell'art. 59, nel regime degli avvisi degli artt. 84-85 richiamato dal c.1. Anche per loro resta dovuto l'avviso
+  trimestrale raggruppato, che il mirror per CIG non mostra.
+  - Nel mirror questa quota vale circa **111.310 CIG di B1 su 468.980** (23,7%; 106.521 nel perimetro): padre
+    classificato accordo quadro, del nuovo codice, con lotto ≥ 140.000 €. La soglia è approssimata per eccesso; una
+    parte dei 115.763 CIG con padre non determinabile può aggiungersi. Fonte: `d11-b1-parent-split.csv` (D11).
+  - L'ordinativo da convenzione Consip, cioè l'esempio sopra, **non** rientra: le convenzioni (art. 26 l. 488/1999,
+    113.878 CIG di B1) restano [I], come il sotto soglia e gli accordi quadro del codice precedente.
 
 ## Numeri
 
@@ -51,11 +59,45 @@ più C1.
 | difetto di sistema (avvio PCP) | 76.064 | 9,5% |
 | **non conformità candidata** | **114.304** | 14,3% |
 
-**Effetto di A sul totale PVL di oggi.** Il totale scende da 895.745 a **≤ 253.881**, cioè 895.745 − 756.168 +
-114.304.
-- È un tetto, non il numero esatto: le 114.304 candidate contano tutto il mirror, compresi 40.658 CIG di stazioni
-  appaltanti fuori dal perimetro.
-- Il numero esatto per il perimetro richiede `cig_status.parquet` con `entity_id`, lavoro di W1-4.
+**Cubo esenzioni nel perimetro del Monitor.** Fonte: `esiti/pvl-exemptions/2026-12-01/` (W1-4, 1/12 sera,
+`cig_status.parquet` con `entity_id`). Nel perimetro ci sono 756.168 CIG C1-bis più C1, gli stessi del Monitor.
+
+| stato proposto | tutto il mirror | nel perimetro | fuori dal perimetro |
+|---|---:|---:|---:|
+| esente per interpretazione [I] | 487.084 | 467.287 | 19.797 |
+| non decidibile | 119.374 | 109.051 | 10.323 |
+| difetto di sistema | 76.064 | 72.019 | 4.045 |
+| **non conformità candidata** | **114.304** | **107.811** | 6.493 |
+| totale | 796.826 | 756.168 | 40.658 |
+
+I 40.658 CIG fuori dal perimetro riguardano tutti i C1-bis e C1 del mirror, non le sole candidate: delle candidate,
+fuori dal perimetro ce ne sono 6.493.
+
+**Effetto di A da sola sul totale PVL di oggi.** Il totale scende da 895.745 a **247.388**, cioè
+895.745 − 756.168 + 107.811. Il numero è esatto per il perimetro, non più un tetto. Comprende livelli di confidenza
+diversi:
+- 67.308 C2/C3 `confirmed`;
+- 69.472 C2/C3 `candidate`, con la controprova da casa in corso;
+- 107.811 C1-bis e C1 candidate e 2.797 link scritti male (host interno 2.227, refuso 356, .gov.it scaduto 214),
+  tutti `measured`.
+
+**Effetto di A insieme a D1-A.** Con D1-A nei numeri di testa vanno solo i `confirmed`. C1-bis e C1 sono `measured`,
+quindi D2 non cambia la testa: cambia la riga separata dei `measured`.
+
+| riga in pagina | oggi | con D1-A e D2-A |
+|---|---:|---:|
+| **testa: CIG con violazione confermata** | 895.745 (tutti i livelli sommati) | **67.308** |
+| riga `measured`: C1-bis e C1 | 756.168 grezzi | **107.811** candidate |
+| riga `measured`: link scritti male | 2.797 | 2.797 |
+| riga `candidate`: C2/C3 in attesa della controprova | 69.472 | 69.472 |
+| riga informativa: esenti, non decidibili, difetto di sistema (non sono violazioni) | — | 648.357 |
+| somma delle righe di violazione | 895.745 | 247.388 |
+
+Delle 107.811 candidate nel perimetro, 45.702 sono B6 (procedura con bando): la verifica A4 di W1-4 ne conferma 1
+su 31 dal solo mirror, quindi la riga può ancora scendere con D5.
+
+La risposta rapida «D1 A · D2 A» dà quindi questa pagina: 67.308 in testa, 180.080 (107.811 + 2.797 + 69.472) in
+righe separate, mai sommate alla testa.
 
 ## Già deciso
 
@@ -64,6 +106,6 @@ più C1.
 
 ## Se Fabio approva
 
-- W1-4 produce lo stato per CIG.
+- Lo stato per CIG c'è già: W1-4 l'ha prodotto il 1/12 sera (`esiti/pvl-exemptions/2026-12-01/cig_status.parquet`).
 - W2-1 cambia il totale del Monitor e aggiunge la riga informativa con esenti, non decidibili e difetto di sistema.
 - W3-5 aggiunge la riga di registro in METODO e ricalcola i numeri.

@@ -1,0 +1,306 @@
+{
+ "generated": "2026-12-01T22:59:13Z",
+ "tool": "tools/pvl/b1_parent_split.py",
+ "family": "B1_framework_call_off",
+ "cig_status": {
+  "path": "esiti/pvl-exemptions/2026-12-01/cig_status.parquet",
+  "sha256": "e6d861bfeb2f3475e0f3e09d9d82c4c884a799765f10ee289c88ea10554e3505"
+ },
+ "mirror": {
+  "dir": "analisi-spesa-ict/lavoro/cig_completo",
+  "child_files": 31,
+  "parent_files": 235
+ },
+ "b1_cigs": 468980,
+ "b1_cigs_in_perimeter": 450205,
+ "distinct_parents": 92530,
+ "parents_found": 83781,
+ "art111c3_upper_bound": {
+  "cigs": 111310,
+  "cigs_in_perimeter": 106521
+ },
+ "by_parent_kind": {
+  "convention": {
+   "cigs": 113878,
+   "cigs_in_perimeter": 109454
+  },
+  "dps_specific_contract": {
+   "cigs": 24652,
+   "cigs_in_perimeter": 24620
+  },
+  "framework_agreement": {
+   "cigs": 214687,
+   "cigs_in_perimeter": 205039
+  },
+  "no_parent_cig": {
+   "cigs": 5593,
+   "cigs_in_perimeter": 5327
+  },
+  "parent_not_found": {
+   "cigs": 26854,
+   "cigs_in_perimeter": 25661
+  },
+  "undetermined": {
+   "cigs": 83316,
+   "cigs_in_perimeter": 80104
+  }
+ },
+ "by_kind_and_basis": {
+  "convention/declared_mode": {
+   "cigs": 69612,
+   "cigs_in_perimeter": 65643
+  },
+  "convention/object_text": {
+   "cigs": 44266,
+   "cigs_in_perimeter": 43811
+  },
+  "dps_specific_contract/object_text": {
+   "cigs": 24652,
+   "cigs_in_perimeter": 24620
+  },
+  "framework_agreement/declared_mode": {
+   "cigs": 201859,
+   "cigs_in_perimeter": 192933
+  },
+  "framework_agreement/object_text": {
+   "cigs": 12828,
+   "cigs_in_perimeter": 12106
+  },
+  "no_parent_cig/none": {
+   "cigs": 5593,
+   "cigs_in_perimeter": 5327
+  },
+  "parent_not_found/none": {
+   "cigs": 26854,
+   "cigs_in_perimeter": 25661
+  },
+  "undetermined/none": {
+   "cigs": 83316,
+   "cigs_in_perimeter": 80104
+  }
+ },
+ "by_kind_and_code": {
+  "convention/dlgs36": {
+   "cigs": 52822,
+   "cigs_in_perimeter": 52298
+  },
+  "convention/dlgs50": {
+   "cigs": 61056,
+   "cigs_in_perimeter": 57156
+  },
+  "dps_specific_contract/dlgs36": {
+   "cigs": 24604,
+   "cigs_in_perimeter": 24572
+  },
+  "dps_specific_contract/dlgs50": {
+   "cigs": 48,
+   "cigs_in_perimeter": 48
+  },
+  "framework_agreement/dlgs36": {
+   "cigs": 135743,
+   "cigs_in_perimeter": 129978
+  },
+  "framework_agreement/dlgs50": {
+   "cigs": 78944,
+   "cigs_in_perimeter": 75061
+  },
+  "no_parent_cig/n/a": {
+   "cigs": 5593,
+   "cigs_in_perimeter": 5327
+  },
+  "parent_not_found/n/a": {
+   "cigs": 26854,
+   "cigs_in_perimeter": 25661
+  },
+  "undetermined/dlgs36": {
+   "cigs": 74894,
+   "cigs_in_perimeter": 72214
+  },
+  "undetermined/dlgs50": {
+   "cigs": 8422,
+   "cigs_in_perimeter": 7890
+  }
+ },
+ "by_kind_code_amount": {
+  "convention/dlgs36/ge_140k": {
+   "cigs": 50909,
+   "cigs_in_perimeter": 50393
+  },
+  "convention/dlgs36/lt_140k": {
+   "cigs": 1913,
+   "cigs_in_perimeter": 1905
+  },
+  "convention/dlgs50/ge_140k": {
+   "cigs": 57460,
+   "cigs_in_perimeter": 54224
+  },
+  "convention/dlgs50/lt_140k": {
+   "cigs": 3596,
+   "cigs_in_perimeter": 2932
+  },
+  "dps_specific_contract/dlgs36/ge_140k": {
+   "cigs": 22204,
+   "cigs_in_perimeter": 22177
+  },
+  "dps_specific_contract/dlgs36/lt_140k": {
+   "cigs": 2400,
+   "cigs_in_perimeter": 2395
+  },
+  "dps_specific_contract/dlgs50/ge_140k": {
+   "cigs": 43,
+   "cigs_in_perimeter": 43
+  },
+  "dps_specific_contract/dlgs50/lt_140k": {
+   "cigs": 5,
+   "cigs_in_perimeter": 5
+  },
+  "framework_agreement/dlgs36/ge_140k": {
+   "cigs": 111310,
+   "cigs_in_perimeter": 106521
+  },
+  "framework_agreement/dlgs36/lt_140k": {
+   "cigs": 24433,
+   "cigs_in_perimeter": 23457
+  },
+  "framework_agreement/dlgs50/ge_140k": {
+   "cigs": 73477,
+   "cigs_in_perimeter": 69902
+  },
+  "framework_agreement/dlgs50/lt_140k": {
+   "cigs": 5467,
+   "cigs_in_perimeter": 5159
+  },
+  "no_parent_cig/n/a/n/a": {
+   "cigs": 5593,
+   "cigs_in_perimeter": 5327
+  },
+  "parent_not_found/n/a/n/a": {
+   "cigs": 26854,
+   "cigs_in_perimeter": 25661
+  },
+  "undetermined/dlgs36/ge_140k": {
+   "cigs": 64676,
+   "cigs_in_perimeter": 62472
+  },
+  "undetermined/dlgs36/lt_140k": {
+   "cigs": 10218,
+   "cigs_in_perimeter": 9742
+  },
+  "undetermined/dlgs50/ge_140k": {
+   "cigs": 7858,
+   "cigs_in_perimeter": 7358
+  },
+  "undetermined/dlgs50/lt_140k": {
+   "cigs": 564,
+   "cigs_in_perimeter": 532
+  }
+ },
+ "by_kind_and_consip": {
+  "convention/consip": {
+   "cigs": 51234,
+   "cigs_in_perimeter": 50339
+  },
+  "convention/other": {
+   "cigs": 62644,
+   "cigs_in_perimeter": 59115
+  },
+  "dps_specific_contract/other": {
+   "cigs": 24652,
+   "cigs_in_perimeter": 24620
+  },
+  "framework_agreement/consip": {
+   "cigs": 43487,
+   "cigs_in_perimeter": 42156
+  },
+  "framework_agreement/other": {
+   "cigs": 171200,
+   "cigs_in_perimeter": 162883
+  },
+  "no_parent_cig/other": {
+   "cigs": 5593,
+   "cigs_in_perimeter": 5327
+  },
+  "parent_not_found/other": {
+   "cigs": 26854,
+   "cigs_in_perimeter": 25661
+  },
+  "undetermined/consip": {
+   "cigs": 22592,
+   "cigs_in_perimeter": 21992
+  },
+  "undetermined/other": {
+   "cigs": 60724,
+   "cigs_in_perimeter": 58112
+  }
+ },
+ "undetermined_by_parent_mode": {
+  "ACCORDO QUADRO/CONVENZIONE": {
+   "cigs": 5518,
+   "cigs_in_perimeter": 5074
+  },
+  "ACQUISIZIONE IN ECONOMIA": {
+   "cigs": 3,
+   "cigs_in_perimeter": 3
+  },
+  "AFFIDAMENTO A CONTRAENTE GENERALE": {
+   "cigs": 4,
+   "cigs_in_perimeter": 4
+  },
+  "CONCORSI DI PROGETTAZIONE/CONCORSI DI IDEE": {
+   "cigs": 3,
+   "cigs_in_perimeter": 3
+  },
+  "CONTRATTO D'APPALTO": {
+   "cigs": 75091,
+   "cigs_in_perimeter": 72417
+  },
+  "CONTRATTO D'APPALTO DISCENDENTE DA ACCORDO QUADRO/CONVENZIONE CON SUCCESSIVO CONFRONTO COMPETITIVO": {
+   "cigs": 424,
+   "cigs_in_perimeter": 420
+  },
+  "CONTRATTO D'APPALTO DISCENDENTE DA ACCORDO QUADRO/CONVENZIONE SENZA SUCCESSIVO CONFRONTO COMPETITIVO": {
+   "cigs": 1535,
+   "cigs_in_perimeter": 1468
+  },
+  "CONTRATTO DI CONCESSIONE DI LAVORI": {
+   "cigs": 32,
+   "cigs_in_perimeter": 30
+  },
+  "CONTRATTO DI CONCESSIONE DI SERVIZI DISCENDENTE DA ACCORDO QUADRO/CONVENZIONE CON SUCCESSIVO CONFRONTO COMPETITIVO": {
+   "cigs": 243,
+   "cigs_in_perimeter": 238
+  },
+  "CONTRATTO DI CONCESSIONE DI SERVIZI DISCENDENTE DA ACCORDO QUADRO/CONVENZIONE SENZA SUCCESSIVO CONFRONTO COMPETITIVO": {
+   "cigs": 82,
+   "cigs_in_perimeter": 82
+  },
+  "CONTRATTO DI CONCESSIONE DI SERVIZI E/O FORNITURE": {
+   "cigs": 253,
+   "cigs_in_perimeter": 245
+  },
+  "FINANZA DI PROGETTO": {
+   "cigs": 68,
+   "cigs_in_perimeter": 66
+  },
+  "LOCAZIONE FINANZIARIA DI OPERE PUBBLICHE O DI PUBBLICA UTILITA'": {
+   "cigs": 3,
+   "cigs_in_perimeter": 3
+  },
+  "ND": {
+   "cigs": 45,
+   "cigs_in_perimeter": 39
+  },
+  "SCELTA DEL SOCIO PRIVATO NELLA SOCIETA' MISTA": {
+   "cigs": 8,
+   "cigs_in_perimeter": 8
+  },
+  "SOLA TRACCIABILITA'": {
+   "cigs": 4,
+   "cigs_in_perimeter": 4
+  }
+ },
+ "csv": {
+  "path": "decisions/pending-2026-12/d11-b1-parent-split.csv",
+  "rows": 37
+ }
+}

@@ -1,30 +1,31 @@
 # D9 — Monitor pubblico
 
-- **Stato:** già deciso in gran parte.
-- **Decisione da registrare.** Fabio, 1/12 sera:
-  - **«rendi tutto senza password»**;
-  - **«pubblica site-real»**.
+- **Stato:** deciso e applicato in gran parte. Resta da decidere solo l'indicizzazione e il resto sotto.
+- **Decisione registrata.** Fabio, 1/12 sera: **«rendi tutto senza password»** e **«pubblica site-real»**. Il
+  registro è `decisions/publication-2026-12-01.md` (commit 80cdfc4, 1/12 23:28), a cura del pacchetto della
+  pubblicazione. Questa scheda ne tiene traccia fra le decisioni pendenti per i punti che restano aperti.
 - **Che cosa supera.** Questa decisione supera la regola del 18/11 (`decisions/publication-2026-11-18.md`): «il resto
   del cruscotto resta protetto da password». Il Transparency Monitor sui dati veri diventa pubblico.
 - **Che cosa resta da decidere.** Il noindex, il nome e il dominio, il sito con dati finti.
-- **Gap:** AT-11, PUBLIC-03, PUBLIC-26, PUBLIC-28. **Chi applica:** il pacchetto della pubblicazione (in corso) e W3-4.
+- **Gap:** AT-11, PUBLIC-03, PUBLIC-26, PUBLIC-28. **Chi applica:** il pacchetto della pubblicazione (Caddy e hub
+  fatti il 1/12 sera) e W3-4.
 
-## Stato dell'applicazione alle 23:19 del 1/12
+## Stato dell'applicazione (verificato il 2/12 alle 00:05)
 
 È lavoro di un altro pacchetto: qui si registra, non si tocca.
 
-- **Commit e03908b** (1/12, 23:09), «pubblicazione senza password, codice»:
+- **Codice.** Commit e03908b (1/12, 23:09), «pubblicazione senza password, codice»:
   - `core/privacy.py`: niente nomi di persona né IP di casa;
   - indice `/public/` con `site-real` come prima voce;
   - diciture «interna» tolte.
-- **Documento della decisione.** `decisions/publication-2026-12-01.md` è citato dal codice (`tools/build_hub.py`,
-  `core/privacy.py`) ma non è ancora nel repository.
-- **Server.**
-  - `/public/site-real/index.html` risponde **200**: alle 23:05 rispondeva 404, poi l'hub è stato rigenerato.
-  - La radice `https://visibilita.51-158-36-151.sslip.io/` risponde ancora **401**: Caddy ha ancora il
-    `basicauth`, quindi «tutto senza password» non è ancora applicato sul server.
-- **Noindex.** Le pagine hanno ancora l'header `X-Robots-Tag: noindex, nofollow` (Caddy) e
-  `<meta name="robots" content="noindex">` (`dashboards/build.py`).
+- **Decisione.** `decisions/publication-2026-12-01.md` è nel repository dal commit 80cdfc4 (1/12, 23:28). Alle 23:19
+  questa scheda lo dava ancora mancante.
+- **Server.** La password è tolta:
+  - la radice `https://visibilita.51-158-36-151.sslip.io/` risponde **200** (alle 23:19 rispondeva 401);
+  - `/public/site-real/` e `/public/exemptions.html` rispondono **200**.
+- **Noindex: resta**, come vuole la decisione del 1/12 («finché Fabio non decide sull'indicizzazione»):
+  - header `X-Robots-Tag: noindex, nofollow` (Caddy);
+  - `<meta name="robots" content="noindex">` nelle pagine (`dashboards/build.py`).
 
 ## Domanda
 
@@ -57,13 +58,12 @@ Fonte: `build/real/run.json`, run `2026-11-review`, generato il 2026-12-01T22:10
 
 | numero di testa | oggi | con D1 e D2 |
 |---|---:|---:|
-| CIG con violazione PVL | 895.745 | 67.308 confermati, più la riga delle candidate C1-bis/C1 (≤ 114.304, W1-4) |
+| CIG con violazione PVL | 895.745 | 67.308 confermati in testa; 180.080 in righe separate: 107.811 C1-bis/C1 candidate, 2.797 link scritti male, 69.472 C2/C3 in attesa della controprova (D2) |
 | enti AT non in regola | 1.900 | 733 confermati |
 | enti nel Monitor | 23.895 | 23.895 |
 
 ## Se Fabio approva
 
-- Il pacchetto della pubblicazione completa Caddy e hub.
+- Caddy e hub sono già completi (pacchetto della pubblicazione, 1/12 sera).
 - W3-4 toglie il noindex dopo D1 e D2, con la verifica a 390 e 1440 px.
-- Il registro della decisione sta in `decisions/publication-2026-12-01.md`, a cura di quel pacchetto. Questa scheda ne
-  tiene traccia fra le decisioni pendenti.
+- Il registro della decisione sta in `decisions/publication-2026-12-01.md`, a cura di quel pacchetto.

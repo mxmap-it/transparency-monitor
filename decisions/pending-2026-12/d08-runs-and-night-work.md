@@ -10,11 +10,11 @@
 
 ## Domanda
 
-Sette domande chiuse, ognuna sì o no.
+Sette domande chiuse, ognuna sì o no; per (g) anche quale delle tre regole sotto vale.
 
 | # | domanda | stato di oggi |
 |---|---|---|
-| **(a)** | Ratifichi il run dell'imbuto AT `full-2026-12` (L0-L4 su 23.813 enti)? Se no, si ferma | **in corso senza via**: avviato il 1/12 alle 22:11 (Roma) su indicazione della sessione del 1/12 sera. Script PID 2665789, log `lavoro/at-discovery/full-2026-12.log`, alle 22:10:44Z a 2.286 enti su 23.813. Fine stimata tra la sera del 2/12 e la mattina del 3/12. **Stop:** `kill 2665789`, poi il processo Python `discovery run --run full-2026-12` (STATE) |
+| **(a)** | Ratifichi il run dell'imbuto AT `full-2026-12` (L0-L4 su 23.813 enti)? Se no, si ferma | **in corso senza via**: avviato il 1/12 alle 22:11 (Roma) su indicazione della sessione del 1/12 sera. Script PID 2665789, log `lavoro/at-discovery/full-2026-12.log`, alle 22:10:44Z a 2.286 enti su 23.813, alle 23:00:14Z a 3.685. Fine stimata tra la sera del 2/12 e la mattina del 3/12. **Stop:** `kill 2665789`, poi il processo Python `discovery run --run full-2026-12` (PID 2678147 alle 23:58; STATE) |
 | **(b)** | Le notti L5 dell'imbuto (residenziale, solo 00-07, solo dopo la fine della controprova)? | pronte, non lanciate (`scripts/at_discovery_l5.sh`) |
 | **(c)** | Il build AT di W2-3 (`map.py build` sull'export L0-L4, circa 23.800 enti)? È il giro AT completo | non partito |
 | **(d)** | Il ricontrollo di W1-2 (13.407 sezioni in 3 giorni UTC diversi, stesso client e stesso UA della prima misura)? Si dichiara come **conferma**, non come giro: serve a D1 | non partito |
@@ -22,10 +22,38 @@ Sette domande chiuse, ognuna sì o no.
 | **(f)** | Il giro FOIA completo (circa 7 h più il residuo), dopo le correzioni del pilota (`docs/FOIA-PILOT.md`, ultima sezione) (W3-3)? | non partito |
 | **(g)** | I lavori via casa oltre la controprova, entro i limiti sotto? | l'approvazione del 24/11 copre **solo** la controprova |
 
+Per (g) si chiede quale regola vale per il volume via casa, perché oggi ce ne sono due diverse (sezione «Già
+deciso»):
+- **(g1)** tetto comune di **2.800 URL a notte** per tutti i lavori insieme. È il ritmo che la controprova approvata
+  tiene già. È una **deroga** a LEGGIMI («decine di richieste, mai migliaia»: 2.800 sono migliaia) e aggiunge un tetto
+  che P1 del 6/11 non aveva;
+- **(g2)** P1 senza tetto: solo il ritmo per host e per IP, le 3 connessioni e la finestra. LEGGIMI va riscritto;
+- **(g3)** LEGGIMI alla lettera per i lavori nuovi: decine di richieste a notte. Gli altri lavori via casa slittano al
+  ciclo di gennaio; la controprova resta coperta dal 24/11.
+
 Per (g) si chiede anche una scelta sul watchdog:
 - **opzione 1:** righe nuove in `scripts/jobs_watchdog.sh` per i lavori lunghi (imbuto e L5, W1-2, W1-3, W1-6, W1-9),
   nessun orario nuovo;
 - **opzione 2:** niente righe nuove, con la procedura di ripresa a mano scritta in STATE per ciascun lavoro.
+
+## Già deciso
+
+- **P1, 6/11** (`PROBING-METHOD.md` §8): «Nessun tetto fisso di URL per notte». L'unico limite è il ritmo per
+  destinazione: ≥ 5 s fra richieste allo stesso host e allo stesso IP. Il conto di P1: circa 600-900 URL per IP per
+  notte, moltiplicati per il numero di IP distinti.
+- **Quando, 6/11 sera** (`PROBING-METHOD.md`, origine residenziale): «quando serve, anche di giorno». Supera la
+  finestra 01-06 della prima stesura. Decine di richieste in parallelo, mai migliaia di istanze, `--parallel` al più
+  32.
+- **LEGGIMI del tunnel** (`/opt/residenziale/LEGGIMI.md`, ultima modifica 30/11): «Ritmo umano: decine di
+  richieste, mai migliaia; pausa >= 5 s per host», e solo per i siti che bloccano il server.
+- **24/11** (`decisions/finalization-2026-11-24.md`, punto 3): approvata la controprova, con il campione di 2 URL per
+  host.
+- **Piano di dicembre** (W1-0 e critico, gruppo A): uno slot di `core/tunnel.py` per lavoro, 3 connessioni in tutto,
+  finestra 00-07.
+
+**Il conflitto da sciogliere.** P1 e LEGGIMI non dicono la stessa cosa: P1 non mette tetti, LEGGIMI parla di decine
+di richieste. La controprova approvata gira già a circa 2.800 URL a notte, quindi oltre LEGGIMI. Il piano di dicembre
+è più stretto del 6/11 sulla finestra: 00-07 invece di «anche di giorno». (g) chiede a Fabio quale regola vale.
 
 ## Domanda notturna: quanto lavoro chiede la linea di casa
 
@@ -42,13 +70,14 @@ personale. Il tetto comune è 3 connessioni in tutto, finestra 00-07, con uno sl
 | L5 dell'accesso civico | da stimare dopo L0-L4 FOIA | — | W2-8 |
 | coda residenziale del ricontrollo W1-2 | da stimare dopo la prima passata | — | W1-2 |
 | prova d'esito di D3 (ricerche nei motori dal Chrome condiviso, che esce da casa) | fino a 733 ricerche | da stimare | D3 |
+| seconda origine per «home irraggiungibile», se D7 sceglie B (soglia di #85: almeno 3 prove in ≥ 7 giorni, due origini) | `full-2026-12` alle 23:00Z: 13 enti su 3.685 (0,35%); pilota: 16 su 180. Se la quota del giro tiene, circa 100 enti × 2 URL (home IPA e URL ANAC) × 1-3 prove da casa. #85 vuole anche una prova in orario d'ufficio: fuori dalla finestra 00-07, quindi dal server o di giorno (P1) | da stimare a fine L0-L4, su almeno 7 giorni | D7; log `lavoro/at-discovery/full-2026-12.log` |
 
 ## Opzioni
 
 - **A.** Sì da (a) a (f), tutti lanciati a mano.
-  - (g) sì, con questi limiti: solo dopo il `.finished` della controprova; uno slot per lavoro; 3 connessioni in tutto;
-    tetto di 2.800 URL a notte per tutti i lavori insieme; prima la controprova, poi rc97, AT-04, L5 imbuto, W1-2, L5
-    FOIA.
+  - (g) sì, con la regola (g1) e questi limiti: solo dopo il `.finished` della controprova; uno slot per lavoro;
+    3 connessioni in tutto; tetto di 2.800 URL a notte per tutti i lavori insieme; prima la controprova, poi rc97,
+    AT-04, L5 imbuto, seconda origine di D7, W1-2, L5 FOIA.
   - Watchdog: opzione 1, solo righe per i lavori esistenti, nessun orario nuovo.
 - **B.** Come A, ma (a) si ferma ora e riparte dopo la chiusura di W1-2, perché il Pacer condiviso dà precedenza alla
   conferma.
@@ -57,11 +86,13 @@ personale. Il tetto comune è 3 connessioni in tutto, finestra 00-07, con uno sl
 ## Proposta
 
 **A.**
-- **(a)** è già a un decimo e ha avuto un pilota verificato a mano (STATE): fermarlo spreca il lavoro fatto. Riparte
-  col Pacer condiviso quando (a) lo riavvia (W1-0).
+- **(a)** è già oltre un decimo (3.685 enti su 23.813 alle 23:00Z) e ha avuto un pilota verificato a mano (STATE):
+  fermarlo spreca il lavoro fatto. Riparte col Pacer condiviso quando (a) lo riavvia (W1-0).
 - **(d)** è la condizione di D1: senza, l'AT resta senza nessun confermato fuori dai 733.
-- **(g)** dà ordine e tetto ai lavori via casa: senza un tetto comune la somma dei lavori notturni supera le «decine di
-  richieste».
+- **(g1)** non aggiunge carico alla linea rispetto a oggi: il tetto è il ritmo che la controprova approvata tiene già.
+  Mette in fila gli altri lavori invece di sommarli e rende esplicita la deroga a LEGGIMI, che oggi è solo di fatto.
+  Del P1 resta tutto, tranne l'assenza di tetto. Se Fabio preferisce P1 senza tetto (g2), LEGGIMI va riscritto; con
+  (g3) i lavori via casa oltre la controprova slittano al ciclo di gennaio.
 - **Watchdog:** le righe sono quelle già proposte in STATE per l'imbuto, più le analoghe per W1-2, W1-3, W1-6 e W1-9.
 
 ## Numeri

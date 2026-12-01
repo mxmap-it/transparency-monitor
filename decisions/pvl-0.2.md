@@ -74,7 +74,8 @@ cioè il dato che finora ci sembrava il più grave.
 **Resta aperto.**
 - ~~Gli artt. 59 (accordi quadro) e 32 (SDA) vanno archiviati e letti.~~ Fatto il 1/12 sera (W1-16): vedi
   «Aggiornamento del 1/12 sera» in fondo. L'art. 111 c.3 dà base di legge [V] all'assenza di un avviso per CIG dei
-  contratti attuativi di accordo quadro dell'art. 59, ma chiede avvisi **raggruppati per trimestre**.
+  contratti attuativi di accordo quadro dell'art. 59 sopra soglia (circa 111.310 CIG di B1 su 468.980), ma chiede
+  avvisi **raggruppati per trimestre**.
 - Il punto [I] va confermato dal giurista (D7): resta [I] per le convenzioni (art. 26 l. 488/1999) e per il sotto
   soglia (art. 48 c.4).
 
@@ -244,8 +245,8 @@ di alcune basi. Testi e righe in `normativa/PVL.md` §4 e `normativa/ESENZIONI-P
 
 | punto | prima | dopo la lettura |
 |---|---|---|
-| D1 / E2, B1 (468.980 CIG) | [I] forte: «la pubblicità è quella dell'accordo quadro» | **[V] per gli accordi quadro dell'art. 59**: art. 59 c.2-5 (aggiudicazione tra le parti, senza bando) e **art. 111 c.3** (nessun avviso sui risultati per ciascun appalto basato sull'accordo; avvisi raggruppati per trimestre). [I] per le convenzioni (art. 26 l. 488/1999) e per il sotto soglia. Nuovo controllo possibile: l'avviso trimestrale raggruppato esiste? (da cercare negli open data ANAC) |
+| D1 / E2, B1 (468.980 CIG) | [I] forte: «la pubblicità è quella dell'accordo quadro» | **[V] per gli accordi quadro dell'art. 59** nel regime del c.1 (artt. 84-85, sopra soglia): art. 59 c.2-5 (aggiudicazione tra le parti, senza bando) e **art. 111 c.3** (nessun avviso sui risultati per ciascun appalto basato sull'accordo; avvisi raggruppati per trimestre). Nel mirror è circa **111.310 CIG su 468.980** (23,7%; conteggio per tipo di padre del 1/12 notte, D11). [I] per le convenzioni (art. 26 l. 488/1999, 113.878 CIG), per il sotto soglia e per gli AQ del codice precedente (103.377), per i padri appalto specifico di SDA (24.652) e non determinabili (115.763). Nuovo controllo possibile: l'avviso trimestrale raggruppato esiste? (da cercare negli open data ANAC) |
 | D5 / E15, B6 (46.626 CIG) | art. 32 «da leggere» | art. 32 c.6 lett. a e c.8 [V]: il bando è quello istitutivo del sistema, l'appalto specifico passa per invito. Art. 111 c.4 [V]: l'avviso di aggiudicazione di ogni appalto specifico è dovuto (raggruppabile per trimestre). La proposta di D5 (B6 candidata con A4) regge |
-| D7, punto interpretativo centrale | «fuori dall'Allegato I = nessun obbligo» [I] | per B1 la base non è più solo l'Allegato I: c'è l'art. 111 c.3 [V]. Per B2 (sola tracciabilità) e NAG resta [I] |
+| D7, punto interpretativo centrale | «fuori dall'Allegato I = nessun obbligo» [I] | per la quota di B1 da accordi quadro dell'art. 59 sopra soglia (circa 111.310 CIG) la base non è più solo l'Allegato I: c'è l'art. 111 c.3 [V]. Per il resto di B1, per B2 (sola tracciabilità) e NAG resta [I] |
 | C1 / C1-bis (scheda PVL) | art. 83 archiviato, non letto | art. 83 c.1 [V]: indizione con bando «salve le eccezioni di legge»; art. 88 c.1 [V]: l'avviso indica il collegamento ai documenti, disponibili «in modo gratuito, illimitato e diretto» |
 
