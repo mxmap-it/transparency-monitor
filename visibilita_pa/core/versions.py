@@ -87,6 +87,8 @@ COMPONENTS: tuple[Component, ...] = (
     Component("ops-pace", "Ritmo per IP e slot del tunnel condivisi fra processi",
               ("visibilita_pa/core/pacing.py::PACING_VERSION", "visibilita_pa/core/tunnel.py::TUNNEL_VERSION",
                "tools/ops/blacklist_check.py::METHOD"), section="Ritmo e tunnel condivisi"),
+    Component("evidence-index", "Indice delle prove dell'archivio (sha256 del corpo → traccia, URL, run)",
+              ("visibilita_pa/core/evidence.py::INDEX_VERSION",), section="Indice delle prove"),
     Component("indicepa-expand-extension", "Estensione di IndicePA",
               ("tools/indicepa_expand/export_extension.py::METHOD_VERSION",), section="Estensione di IndicePA"),
     Component("invariance", "Fixture d'invarianza sui dati reali", ("tests/fixture/invariance/manifest.json::json:version",),

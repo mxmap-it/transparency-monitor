@@ -270,6 +270,8 @@ risolto, ritmo del Pacer a ogni gradino. Codice: `core/clients.py` (orchestrator
 Ogni verdetto porta: sha256 di robots.txt (entrambi gli host), della pagina, degli header; `origin_id`,
 client, ts, versione del metodo; le misure OONI grezze; il manifest del run. Fixture d'invarianza sul
 pilota (223 enti della beta) prima di ogni cambio di classificazione.
+Dallo sha256 del corpo si risale alla traccia archiviata (richieste, redirect, status, User-Agent, IP) con
+l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
 
 ### Perimetro del verdetto e rimisura (1/12/2026)
 
@@ -972,9 +974,47 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
   esegue la suite a ogni push con Chromium di Playwright, quindi anche i 9 test del browser che sul server, per
   l'utente ubuntu, si saltano.
 
+## Indice delle prove, versione evidence-index-0.1 (1/12/2026, pacchetto W1-12)
+
+Le misure registrano lo sha256 del corpo (`sha256_corpo`, `page_sha256`, `robots_sha256`, `home_sha256`, …), non quello
+della traccia che `checks.curl` archivia in `archivio/blobs` (gap AT-08, PUBLIC-11, FOIA-14). L'indice ricostruisce il
+collegamento all'indietro, offline e senza rete (`visibilita_pa/core/evidence.py`, `tools/evidence/build_index.py`).
+Nessuna misura né classificazione cambia; `store_blob` resta com'è.
+- **Che cosa legge.** Ogni file dell'archivio, con la verifica che il nome sia lo sha256 del contenuto. I tipi sono:
+  - traccia di `checks.curl`: stderr di `curl -v`, separatore `@@CORPO@@`, corpo troncato a 3.000.000 di byte;
+  - dump HTTP e HAR di `probes.extended`;
+  - blob grezzo, cioè il corpo stesso.
+
+  Dalla traccia si leggono URL richiesto, URL finale dopo i redirect, status di ogni passo, User-Agent, IP, codice ed
+  errore di curl, Content-Type.
+- **Chiavi.** Lo sha256 dei byte del corpo e, quando è diverso, lo sha256 del testo decodificato in UTF-8 con
+  sostituzione (`text_sha256`). Il secondo è l'impronta che `map.fetch_robots` registra per robots.txt.
+- **Run.** I DB e i file di misura si leggono in sola lettura: mappa AT con le copie di sicurezza, `additions` e
+  `changes`, imbuto, accesso civico, censimento 1.2 e beta. Per ogni sha256 citato si registrano fonte, run, chiave,
+  elemento e ts.
+- **Scelta della traccia.** Lo stesso corpo (per esempio un robots.txt invariato) sta in molte tracce. Con
+  `find_trace(sha, at=ts)` le tracce si ordinano per distanza fra la mtime del blob (scrittura, cioè richiesta) e il
+  ts della misura.
+- **Aggiornamento.** Incrementale per mtime delle cartelle foglia `ab/cd` e ripartibile; si esegue come mxmap.it.
+  `--stats` riporta la copertura dell'archivio e la quota ritrovata degli sha256 di run.json.
+- **Dove sta.** `lavoro/evidence/body-index.sqlite`, fuori da git. Il contenuto dell'archivio non si pubblica:
+  pubblicarlo è una decisione di Fabio.
+- **Copertura al 1/12, 22:19Z.**
+  - Archivio: 92.876 blob, cioè 90.997 tracce e 1.879 HTML grezzi. Nessun dump né HAR: le prove della beta stanno
+    nell'archivio di analisi-spesa-ict. Errori d'integrità 0, corpi troncati 116.
+  - run.json (`2026-11-review`), `page_sha256`: 12.337 su 12.344 ritrovati (99,94%). I 7 mancanti sono corpi oltre
+    3 MB: la traccia c'è, troncata, e si trova per URL.
+  - run.json, `robots_sha256`: 11.124 su 11.124 (100%); 4 valori distinti si ritrovano solo con `text_sha256`.
+- **Limiti.**
+  - I corpi oltre 3 MB non sono verificabili per sha256.
+  - DOM e screenshot dell'imbuto (`lavoro/at-discovery/evidence/`) e i file del registro dell'accesso civico non
+    sono nell'archivio.
+  - Le tracce senza connessione hanno solo l'host, non l'URL.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| evidence-index-0.1 | 2026-12-01 | indice delle prove dell'archivio: sha256 del corpo (e del testo UTF-8) → traccia, URL, status, run che la citano; incrementale per mtime, offline, fuori da git; nessuna misura né classificazione cambia (W1-12) |
 | foia-0.2 | 2026-12-01 | regole d'estrazione dell'accesso civico (W1-8): contenuto principale senza header, nav e footer; ufficio e recapiti nello stesso blocco; `foia_office_missing_candidate` al posto di «omessa pubblicazione», con motivo dell'esito; pagine d'errore, fuori tema o vuote; link di trasparenza-pa.net con query e regola di conoscenza (node 26178/68); tedesco; moduli tipizzati e canale online; registro più recente senza date di servizio; sotto-pagine; ruoli senza nomi; confidenza per campo a priori; innesto del modello linguistico non attivo |
 | invariance-0.1 | 2026-12-01 | fixture d'invarianza sui dati reali di novembre (PVL livello 1, mappa AT, controprova, pilota dell'imbuto, mini-ingresso del Monitor), registro delle versioni (`core/versions.py`) e controllo di coerenza dei numeri (`tools/check_coherence.py`); test fuori da /tmp e CI; nessuna misura né classificazione cambia (W1-14) |
 | ops-pace-0.1 | 2026-12-01 | ritmo per IP condiviso fra processi (`lavoro/pacing/pacing.sqlite`, ripiego in memoria), budget per IP e giorno registrato con tetto opzionale; slot del tunnel di casa (3, finestra 00-07, priorità; l'L5 dell'imbuto somma gli slot); verifica della lista nera prima di ogni giro; nessuna classificazione cambia (W1-0) |
