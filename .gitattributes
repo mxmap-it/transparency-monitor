@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.sh text eol=lf
 normativa/prove/** -text -diff
+# dati pubblicati: byte per byte come nel manifest (sha256), nessuna conversione di fine riga
+data/runs/** -text
