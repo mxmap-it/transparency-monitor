@@ -1,4 +1,4 @@
-# Esenzioni dall'avviso PVL e dal link: inventario (A1) e copertura stimata (A2) — 5/11/2026
+# Esenzioni dall'avviso PVL e dal link: inventario (A1) e copertura stimata (A2) — 5/11/2026, letture del 1/12 sera
 
 Obiettivo: separare, dentro `C1bis_no_pvl_notice` (649.925 CIG) e `C1_no_link` (146.901 CIG) del livello 0
 (`METODO.md`, pvl-0.1), le **esenzioni legittime** o le **assenze spiegate dal sistema** dalle **non
@@ -55,7 +55,7 @@ in una sola famiglia).
 | # | ipotesi | esenta | fonte (articolo/punto) | livello | riconoscimento nel mirror | copertura stimata |
 |---|---|---|---|---|---|---|
 | E1 | **AD < 5.000 €** (scheda AD5, interfaccia web PCP) | A | Del. 263 All. I: AD3 solo da 5.000 € [V]; com. 10/1/2024 (AD5) [V]; com. 18/6/2025 [V] | **[V]** testo; [I] che l'assenza dall'All. I = nessun obbligo | `procedure='AFFIDAMENTO DIRETTO' AND amount<5000` | già fuori (R5: 277.934). Resta da riclassificare R5 da «to_verify» a «non applicabile» |
-| E2 | **Contratti discendenti da AQ/convenzione** (adesione, contratto attuativo senza confronto competitivo) | A | All. I del. 263: nessuna scheda di adesione [V per assenza]; del. 582/2023 e com. 28/6/2024, 18/12/2024 li trattano come fattispecie a parte [V]; la pubblicità è quella dell'AQ/convenzione [I] | **[I]** (forte) | `cig_accordo_quadro<>''` oppure `modalita_realizzazione LIKE '%DISCENDENTE DA ACCORDO QUADRO%'` (nel mirror sono etichettati «AFFIDAMENTO DIRETTO») | **C1-bis 468.980** (72,2%); C1 ~2.400 |
+| E2 | **Contratti discendenti da AQ/convenzione** (adesione, contratto attuativo senza confronto competitivo) | A | All. I del. 263: nessuna scheda di adesione [V per assenza]; del. 582/2023 e com. 28/6/2024, 18/12/2024 li trattano come fattispecie a parte [V]; la pubblicità è quella dell'AQ/convenzione [I]. **1/12 sera:** art. 59 c.2-5 (aggiudicazione tra le parti dell'accordo, senza bando) [V]; **art. 111 c.3: per gli accordi quadro dell'art. 59 nessun avviso sui risultati per ciascun appalto, ma avvisi raggruppati per trimestre** [V] | **[V]** per gli AQ dell'art. 59 (niente avviso per CIG; avviso trimestrale dovuto); **[I]** per le convenzioni (art. 26 l. 488/1999) e per il sotto soglia (art. 48 c.4) | `cig_accordo_quadro<>''` oppure `modalita_realizzazione LIKE '%DISCENDENTE DA ACCORDO QUADRO%'` (nel mirror sono etichettati «AFFIDAMENTO DIRETTO») | **C1-bis 468.980** (72,2%); C1 ~2.400 |
 | E3 | **CIG ai soli fini di tracciabilità** (P5) | A | del. 582/2023; com. 28/6/2024 (P5 a regime) [V]; P5 assente dall'All. I [V] | [V] testo; [I] effetto | `modalita_realizzazione='SOLA TRACCIABILITA''` | C1-bis 5.101 |
 | E4 | **Contratti esclusi** (art. 13 c.2, art. 56, art. 7 c.4, artt. 142-144, 149 c.3) — schede P3_1-P3_3 | A | artt. citati [V]; del. 584/2023 tabella [V]; P3_1-3 assenti dall'All. I [V]; pagina PCP [V, informativa] | [V] norma; [I] effetto | **nessun campo dedicato** nel mirror CIG. Indizi: procedura «ALTRA PROCEDURA A FASE UNICA/PIÙ FASI», CPV (es. 66 servizi finanziari, 79.1 legali, 70 immobili) | **da stimare**: tetto B7 = 38.050 (non tutto esclusi) |
 | E5 | **Difesa/sicurezza esclusi, contratti secretati** (artt. 136 c.1-2, 139) | A | artt. 136, 139 [V]; del. 584 (CIG sì, contributo no) [V] | [V] norma; [I] effetto | nessun flag; indizi: ente «stato/amm. centrali», CPV 35 | non stimabile; CPV 35 in C1-bis: 2.033 |
@@ -68,7 +68,7 @@ in una sola famiglia).
 | E12 | **Modifiche contrattuali** (M1/M2) senza altri avvisi | L? | M1_, M2_ nell'All. I [V]; obbligo di link per l'avviso di modifica **da trovare** | [R] | solo schede M1/M2 | C1 2.173 |
 | E13 | **Ripetizione servizi analoghi** (art. 76 c.6) di gare pre-2024 | A? | del. 582/2023, com. 28/6/2024 (interfaccia web) [V]; effetto sulla pubblicità [I] | [I] | `IPOTESI_COLLEGAMENTO='RIPETIZIONE DI LAVORI O SERVIZI ANALOGHI'` | C1-bis 324; C1 276 |
 | E14 | **Somma urgenza / protezione civile** (art. 140) | nessuna esenzione trovata | art. 140 [V] non deroga agli artt. 27/50 | [V] (nessuna esenzione) | `MOTIVO_URGENZA` | trascurabile (C1-bis < 100) |
-| E15 | **Appalti specifici in SDA / lotti di gare multilotto** | A (il bando è sull'istitutivo) | art. 32 (SDA) **da archiviare e leggere** | da trovare | procedure ristretta < 40k, `lotti>1` | in B6: 25.071 CIG di gare multilotto, ma solo 241 con un altro lotto in PVL |
+| E15 | **Appalti specifici in SDA / lotti di gare multilotto** | A per il **bando** (è sull'istitutivo), **non** per l'esito | art. 32 c.6 lett. a (avviso di indizione del sistema) e c.8 (invito per ogni appalto specifico) [V, letto il 1/12 sera]; art. 111 c.4: avviso di aggiudicazione per ogni appalto basato su SDA, raggruppabile per trimestre [V] | [V] bando; l'avviso di esito resta dovuto | procedure ristretta < 40k, `lotti>1` | in B6: 25.071 CIG di gare multilotto, ma solo 241 con un altro lotto in PVL |
 
 ## 3. Che cosa resta, dopo le ipotesi (copertura per famiglia)
 
@@ -97,9 +97,13 @@ E6, E12); restano **~53.500** (L5 + L6) come non conformità candidate.
 - Far validare a un giurista E2, E3, E4 («assenza dall'Allegato I = nessun obbligo») e E8 (avviso di esito non
   ancora dovuto senza aggiudicazione).
 - Trovare: significato e campi della scheda **NAG**; schede P3_x e loro tracciamento negli open data; obbligo di
-  link nelle schede M1/M2; art. 32 (SDA) e art. 59 (accordi quadro) da archiviare e leggere; eventuali
-  versioni aggiornate dell'Allegato I del. 263 dopo giugno 2023 (non trovate: la pagina della delibera riporta
-  solo la versione del 20/6/2023).
+  link nelle schede M1/M2; eventuali versioni aggiornate dell'Allegato I del. 263 dopo giugno 2023 (non trovate: la
+  pagina della delibera riporta solo la versione del 20/6/2023); gli **avvisi trimestrali raggruppati** dell'art. 111
+  c.3-4 negli open data ANAC (scheda e campi), per controllare E2 ed E15 senza rete.
+- **Fatto il 1/12 sera (W1-16):** artt. 32 (SDA), 59 (accordi quadro), 88 e 111 archiviati e letti
+  (`prove/dlgs36-art32.html`, `-art59`, `-art88`, `-art111`; URL e ora in `prove/sources.csv`); art. 83 letto per
+  intero. Effetti in tabella (E2, E15) e in `PVL.md` §4. Gli stati proposti non cambiano finché Fabio non decide
+  (scheda D11).
 - Proposte di metodo (non applicate: METODO.md non è stato toccato): estendere R4 a `cig_accordo_quadro`
   valorizzato; riclassificare R5 come «non applicabile [V]»; aggiungere NAG a R7 con soglia «≤ 0,1% con link»;
   separare gen-feb 2024 come «avvio PCP»; separare «senza esito» in C1-bis.

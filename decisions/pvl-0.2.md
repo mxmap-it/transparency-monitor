@@ -72,8 +72,11 @@ cioè il dato che finora ci sembrava il più grave.
   esistente, con avviso PVL. Si fa senza rete, con un join sul mirror.
 
 **Resta aperto.**
-- Gli artt. 59 (accordi quadro) e 32 (SDA) vanno archiviati e letti.
-- Il punto [I] va confermato dal giurista (D7).
+- ~~Gli artt. 59 (accordi quadro) e 32 (SDA) vanno archiviati e letti.~~ Fatto il 1/12 sera (W1-16): vedi
+  «Aggiornamento del 1/12 sera» in fondo. L'art. 111 c.3 dà base di legge [V] all'assenza di un avviso per CIG dei
+  contratti attuativi di accordo quadro dell'art. 59, ma chiede avvisi **raggruppati per trimestre**.
+- Il punto [I] va confermato dal giurista (D7): resta [I] per le convenzioni (art. 26 l. 488/1999) e per il sotto
+  soglia (art. 48 c.4).
 
 **Raccomandazione:** sì, con la verifica del CIG «padre» come controllo.
 
@@ -158,7 +161,8 @@ e va fissata la regola: mese di soglia = il primo mese con quota sotto il 10%.
 - Per le procedure con bando l'avviso era dovuto all'indizione. Ma senza esito, a più di 90 giorni (R3), il
   caso può essere:
   - una procedura mai partita, con CIG acquisito e poi abbandonato;
-  - un appalto specifico in un sistema dinamico, dove il bando è sull'istitutivo (E15, art. 32 da leggere);
+  - un appalto specifico in un sistema dinamico, dove il bando è sull'istitutivo (E15; art. 32 c.6 e c.8 letti il
+    1/12 sera [V]: niente nuovo bando, ma l'avviso di aggiudicazione resta dovuto, art. 111 c.4 [V]);
   - un lotto di una gara multilotto. Solo 241 CIG hanno un altro lotto in PVL.
 
 **Rischio.**
@@ -230,3 +234,18 @@ indizi sono servizi finanziari (66), legali (79.1) e immobili (70). Fino ad allo
 4. D2 e D3: R5 esenzione [V]; NAG in R7 dopo averne trovato il significato?
 5. D7-D8: testo della domanda al giurista.
 6. Ancora aperte da prima: regola «C5 statica» (link condiviso da gare diverse) e R8 (CIG serie «A»).
+
+## Aggiornamento del 1/12 sera (W1-16): artt. 32, 59, 83, 88 e 111 letti
+
+Gli stati proposti **non cambiano**: restano proposte fino alla decisione di Fabio (scheda D11 in
+`decisions/pending-2026-12/d11-pvl-exemptions-dossier.md`) e alla validazione del giurista (R2.5). Cambia il livello
+di alcune basi. Testi e righe in `normativa/PVL.md` §4 e `normativa/ESENZIONI-PVL.md` (E2, E15); file in
+`normativa/prove/` con sha256, URL e ora in `normativa/prove/sources.csv`.
+
+| punto | prima | dopo la lettura |
+|---|---|---|
+| D1 / E2, B1 (468.980 CIG) | [I] forte: «la pubblicità è quella dell'accordo quadro» | **[V] per gli accordi quadro dell'art. 59**: art. 59 c.2-5 (aggiudicazione tra le parti, senza bando) e **art. 111 c.3** (nessun avviso sui risultati per ciascun appalto basato sull'accordo; avvisi raggruppati per trimestre). [I] per le convenzioni (art. 26 l. 488/1999) e per il sotto soglia. Nuovo controllo possibile: l'avviso trimestrale raggruppato esiste? (da cercare negli open data ANAC) |
+| D5 / E15, B6 (46.626 CIG) | art. 32 «da leggere» | art. 32 c.6 lett. a e c.8 [V]: il bando è quello istitutivo del sistema, l'appalto specifico passa per invito. Art. 111 c.4 [V]: l'avviso di aggiudicazione di ogni appalto specifico è dovuto (raggruppabile per trimestre). La proposta di D5 (B6 candidata con A4) regge |
+| D7, punto interpretativo centrale | «fuori dall'Allegato I = nessun obbligo» [I] | per B1 la base non è più solo l'Allegato I: c'è l'art. 111 c.3 [V]. Per B2 (sola tracciabilità) e NAG resta [I] |
+| C1 / C1-bis (scheda PVL) | art. 83 archiviato, non letto | art. 83 c.1 [V]: indizione con bando «salve le eccezioni di legge»; art. 88 c.1 [V]: l'avviso indica il collegamento ai documenti, disponibili «in modo gratuito, illimitato e diretto» |
+

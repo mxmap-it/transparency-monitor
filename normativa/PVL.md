@@ -1,4 +1,4 @@
-# Scheda normativa PVL — il link ai documenti di gara (versione 1.0, 6/11/2026)
+# Scheda normativa PVL — il link ai documenti di gara (versione 1.1, 1/12/2026; 1.0 del 6/11)
 
 Base giuridica delle caratteristiche C1-C9 della [`SPECIFICA.md`](../SPECIFICA.md) §3.1. Integra la scheda
 già verificata di analisi-spesa-ict (`docs/progetto/normativa-documenti-gara/`, v. 1.0 del 4/11/2026, prove
@@ -71,11 +71,28 @@ l'art. 88 come incerto e l'art. 27 c.3 e la del. 263 come certi; ora la catena h
 fondata solo su [I] (C5, C8) si presenta come «rilievo» con la nostra interpretazione dichiarata, mai come
 violazione accertata, finché un giurista non la valida.
 
-## 4. Da fare
+## 4. Letture del 1/12/2026 sera (W1-16): artt. 83, 88, 32, 59 e 111
 
-- Sottoporre a un giurista le righe [I] (C1 per gli AD, C2, C5, C8) prima delle prime PEC (ROADMAP R6).
-- Archiviare e leggere l'art. 83 (contenuto dei bandi, Allegato II.6) e l'art. 225 c.2 (decorrenza del regime
-  dal 1/1/2024), oggi citati dalla scheda di analisi-spesa-ict: `prove/dlgs36-art83.html` è archiviato ma non
-  ancora letto per intero.
+Testi vigenti su Normattiva, archiviati in [`prove/`](prove/SHA256SUMS); URL, ora e User-Agent di ogni file in
+[`prove/sources.csv`](prove/sources.csv) (strumento `tools/norms/archive_norm.py`, una richiesta per file con il ritmo
+condiviso). L'art. 83 era già archiviato dal 5/11 e ora è letto per intero.
+
+| articolo | che cosa dice [V] | che cosa cambia per la scheda |
+|---|---|---|
+| **83** c.1-3 (in vigore dal 1/4/2023; `dlgs36-art83.html`) | «Tutte le procedure di scelta del contraente sono indette mediante bandi o avvisi di gara, **salve le eccezioni di legge**. Nei bandi o negli avvisi è indicato il codice identificativo di gara (CIG) acquisito attraverso la Banca dati nazionale dei contratti pubblici»; contenuti dall'all. II.6; bandi tipo ANAC | C1-bis: è la regola generale di indizione con bando; le eccezioni di legge (negoziata senza bando, art. 76; affidamento diretto, art. 50 c.1 lett. a-b; appalti basati su accordo quadro, art. 59; appalti specifici di un sistema dinamico, art. 32) sono le esenzioni di `ESENZIONI-PVL.md` |
+| **88** c.1 (dal 1/4/2023; `dlgs36-art88.html`) | dalla pubblicazione dell'avviso «i documenti di gara sono resi disponibili in forma digitale, in modo **gratuito, illimitato e diretto**. L'avviso e l'invito a confermare l'interesse **indicano il collegamento ipertestuale** presso il quale i documenti di gara sono accessibili» | C1 per gli avvisi di **indizione**: base [V] diretta (il link deve stare nell'avviso). C2: «gratuito, illimitato e diretto» è testo [V] contro login, credenziali e pagamenti per i documenti di gara. Per gli avvisi di **esito** e per gli AD l'art. 88 non parla: resta la catena art. 85 c.4 + art. 50 c.9 [I] (§2) |
+| **48** c.4 (già archiviato) | al sotto soglia «si applicano, se non derogate dalla presente Parte, le disposizioni del codice» | artt. 88 e 111 valgono anche sotto soglia, salvo deroga della Parte I del Libro II [I, forte] |
+| **32** c.2, 6, 8, 12 (dal 1/4/2023; `dlgs36-art32.html`) | sistema dinamico di acquisizione (SDA): aggiudicazione con le norme della procedura ristretta (c.2); per aggiudicare appalti nel sistema le stazioni appaltanti «pubblicano un **avviso di indizione** di gara precisando che si tratta di un sistema dinamico» e offrono accesso «libero, diretto e completo ai documenti di gara a norma dell'articolo 88» (c.6); per ogni appalto specifico **invitano** tutti i partecipanti ammessi (c.8) | appalto specifico in SDA: il bando è quello istitutivo, l'appalto specifico passa per invito, senza un nuovo bando (E15 in `ESENZIONI-PVL.md`) |
+| **59** c.2-5 (dal 31/12/2024; `dlgs36-art59.html`) | gli appalti basati su un accordo quadro si aggiudicano con le procedure dell'articolo tra le stazioni appaltanti indicate nell'indizione e gli operatori dell'accordo: entro le condizioni dell'accordo (operatore unico), oppure senza o con riapertura del confronto competitivo, con consultazione **per iscritto** degli operatori parti dell'accordo | contratto attuativo di accordo quadro: nessun nuovo bando (E2) |
+| **111** c.1, 3, 4 (dal 31/12/2024; `dlgs36-art111.html`) | c.1: avviso sui risultati entro 30 giorni dalla sottoscrizione del contratto o dell'accordo quadro; **c.3: per gli accordi quadro dell'art. 59 le stazioni appaltanti «sono esentate dall'obbligo di inviare un avviso sui risultati» di ciascun appalto basato sull'accordo e raggruppano gli avvisi su base trimestrale**, entro 30 giorni dalla fine del trimestre; c.4: per ogni appalto basato su un SDA l'avviso di aggiudicazione si invia entro 30 giorni, con facoltà di raggruppamento trimestrale | E2: l'assenza di un avviso **per CIG** dei contratti attuativi di accordo quadro ex art. 59 ha base di legge [V]; resta dovuto l'avviso **trimestrale raggruppato** (che il mirror per CIG non mostra). Le convenzioni Consip (art. 26 l. 488/1999) non sono accordi quadro dell'art. 59: per loro resta [I]. E15: per gli appalti specifici in SDA l'avviso di aggiudicazione **è dovuto** (anche raggruppato): non sono esenti dall'avviso di esito |
+
+## 5. Da fare
+
+- Sottoporre a un giurista le righe [I] (C1 per gli AD, C2, C5, C8) prima delle prime PEC (ROADMAP R6), con le letture
+  del §4 (dossier: scheda D11, `decisions/pending-2026-12/d11-pvl-exemptions-dossier.md`).
+- Art. 225 c.2 (decorrenza dal 1/1/2024): archiviato dal 5/11 (`prove/dlgs36-art225.html`) e letto in
+  `ESENZIONI-PVL.md` §1; il rinvio «da archiviare» della regola R2 in METODO.md è superato.
+- Trovare se gli avvisi trimestrali raggruppati dell'art. 111 c.3 e c.4 esistono negli open data ANAC (schede e
+  campi), per poter controllare E2 ed E15 senza rete.
 - Proporre a Fabio l'aggiornamento della scheda pubblica di analisi-spesa-ict con queste correzioni: è una
   pagina pubblicata di un altro repository, quindi non la si tocca senza il suo via.
