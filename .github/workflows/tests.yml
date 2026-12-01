@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# Molti push ravvicinati (pacchetti in parallelo): un run alla volta, gli intermedi in attesa si saltano, quello in
+# corso arriva in fondo (con cancel-in-progress quasi nessun run finiva).
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   pytest:
