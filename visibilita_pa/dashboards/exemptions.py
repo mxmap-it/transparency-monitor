@@ -267,7 +267,7 @@ def doc_sections(summary: dict, cube_sha: str, files: list[dict], commit: str, g
     method = summary.get("method_version", "")
 
     intro = f"""
-<div class="notice"><b>Stati di esenzione proposti, in attesa di validazione giuridica.</b>
+<div class="notice"><b>Non validato: stati di esenzione proposti, in attesa di validazione giuridica.</b>
 Una <b>non conformità candidata</b> è un CIG per cui non abbiamo trovato nei dati nessuna ragione legittima
 dell'assenza: <b>non è una violazione accertata</b>. Le esenzioni marcate [I] sono una nostra interpretazione di
 testi verificati, da confermare con un giurista. La pagina non contiene nomi di enti né di persone.

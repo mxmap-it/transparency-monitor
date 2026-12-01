@@ -39,12 +39,24 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background
 td.num,th.num{text-align:right}
 .bar{display:flex;height:13px;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
 .bar div{height:100%}
+.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}.tw>table{margin:0}
+code,td{overflow-wrap:anywhere}
 footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
 """
 
 
 def esc(s):
     return html.escape(str(s or ""))
+
+
+def fmt(n) -> str:
+    return f"{n or 0:,}".replace(",", ".")
+
+
+# classi della riconciliazione IPA (codici di lavoro/indicepa-expand/expand.sqlite, etichette italiane)
+STATUS_LABEL = {"not_in_ipa_known": "assente da IndicePA (riconciliazione dell'11/11 sul codice fiscale)",
+                "in_ipa": "già in IndicePA (esce dall'elenco)"}
+EMPTY = "non indicata nella fonte"
 
 
 def bar(parts, total):
@@ -72,23 +84,23 @@ def main(argv=None):
         have = cur.execute("SELECT COUNT(DISTINCT cf) FROM facts WHERE field=?", (f,)).fetchone()[0]
         parts = [(c, d.get(c, 0), CF_COLOR[c]) for c in ("confirmed", "measured", "candidate")]
         parts.append(("mancante", tot - have, "transparent"))
-        cov_rows.append(f"<tr><td>{LABEL[f]}</td><td class=num>{have}</td>"
+        cov_rows.append(f"<tr><td>{LABEL[f]}</td><td class=num>{fmt(have)}</td>"
                         f"<td class=num>{100*have/tot:.1f}%</td><td style='min-width:220px'>{bar(parts, tot)}</td>"
-                        f"<td class=num>{d.get('confirmed',0)}</td><td class=num>{d.get('measured',0)}</td>"
-                        f"<td class=num>{d.get('candidate',0)}</td></tr>")
+                        f"<td class=num>{fmt(d.get('confirmed',0))}</td><td class=num>{fmt(d.get('measured',0))}</td>"
+                        f"<td class=num>{fmt(d.get('candidate',0))}</td></tr>")
 
     def group_table(col):
         rows = cur.execute(
-            f"SELECT COALESCE(NULLIF(e.{col},''),'(vuoto)') g, COUNT(*) n, "
+            f"SELECT COALESCE(NULLIF(e.{col},''),'{EMPTY}') g, COUNT(*) n, "
             "SUM(EXISTS(SELECT 1 FROM facts f WHERE f.cf=e.cf AND f.field='website' "
             "AND f.confidence IN ('measured','confirmed'))) conf_site "
             f"FROM entities e GROUP BY g ORDER BY n DESC LIMIT 25").fetchall()
         label = category_label if col == "category" else (lambda x: x)
-        return "".join(f"<tr><td>{esc(label(g))}</td><td class=num>{n}</td><td class=num>{cs or 0}</td>"
+        return "".join(f"<tr><td>{esc(label(g))}</td><td class=num>{fmt(n)}</td><td class=num>{fmt(cs)}</td>"
                        f"<td class=num>{100*(cs or 0)/n:.0f}%</td></tr>" for g, n, cs in rows)
 
     status_rows = "".join(
-        f"<tr><td>{esc(s)}</td><td class=num>{n}</td></tr>" for s, n in cur.execute(
+        f"<tr><td>{esc(STATUS_LABEL.get(s, s))}</td><td class=num>{fmt(n)}</td></tr>" for s, n in cur.execute(
             "SELECT status, COUNT(*) FROM entities GROUP BY status ORDER BY 2 DESC"))
     snaps = "".join(
         f"<tr><td>{esc(ts)}</td><td>{esc(src)}</td><td class=num>{ne}</td><td class=num>{nf}</td>"
@@ -111,6 +123,10 @@ def main(argv=None):
     ).fetchone()[0]
     checked = cur.execute(
         "SELECT COUNT(DISTINCT cf) FROM facts WHERE field='site_check'").fetchone()[0]
+    # enti con sito misurato o confermato: lo stesso conteggio della riga «sito web» della tabella sotto
+    site_ok = cur.execute(
+        "SELECT COUNT(DISTINCT cf) FROM facts WHERE field='website' AND confidence IN ('measured','confirmed')"
+    ).fetchone()[0]
     nolog = cur.execute("SELECT COUNT(*) FROM log").fetchone()[0]
 
     gen = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -119,14 +135,15 @@ def main(argv=None):
 <title>indicepa-expand</title><style>{CSS}</style></head><body><main>
 <h1>indicepa-expand</h1>
 <p class=muted>Ricostruzione dei dati degli enti fuori IndicePA (decisione perimetro-2026-11-11 p.1).
-Vista interna di lavoro; verso l'esterno contano solo i fatti <b>confermati</b>. Pagina pubblica:
-<a href="../public/indicepa-expand/index.html">enti che dovrebbero stare in IndicePA</a>.</p>
+Pagina di lavoro con password: la base dati della ricostruzione, con le fonti e il registro delle variazioni.
+Verso l'esterno contano solo i fatti <b>confermati</b>; la pagina pubblica, con metodo, norme, elenco e dati
+scaricabili riproducibili, è <a href="../public/indicepa-expand/index.html">enti che dovrebbero stare in IndicePA</a>.</p>
 <div class=cards>
-<div class=card><div class=n>{tot}</div><div class=l>enti fuori IPA censiti</div></div>
-<div class=card><div class=n>{q_cand}</div><div class=l>siti candidati da confermare</div></div>
-<div class=card><div class=n>{checked}</div><div class=l>enti con sito controllato dal crawl</div></div>
-<div class=card><div class=n>{q_nosite}</div><div class=l>di questi, senza riscontro (coda LLM+motori)</div></div>
-<div class=card><div class=n>{nolog}</div><div class=l>variazioni a log</div></div>
+<div class=card><div class=n>{fmt(tot)}</div><div class=l>enti fuori IPA censiti</div></div>
+<div class=card><div class=n>{fmt(checked)}</div><div class=l>enti passati dal crawl di conferma del sito</div></div>
+<div class=card><div class=n>{fmt(site_ok)}</div><div class=l>con sito misurato o confermato (riga «sito web» qui sotto)</div></div>
+<div class=card><div class=n>{fmt(q_nosite)}</div><div class=l>con sito ancora senza riscontro: coda LLM e motori ({fmt(q_cand)} hanno un sito candidato)</div></div>
+<div class=card><div class=n>{fmt(nolog)}</div><div class=l>variazioni nel registro</div></div>
 </div>
 <h2>Copertura per campo</h2>
 <table><tr><th>campo</th><th class=num>enti con dato</th><th class=num>%</th><th>confidenza</th>
@@ -140,6 +157,8 @@ Vista interna di lavoro; verso l'esterno contano solo i fatti <b>confermati</b>.
 </main></body></html>"""
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    # sul telefono le tabelle scorrono nel loro contenitore, la pagina no (revisione R1.4 §5)
+    page = page.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"written {out / 'index.html'} ({tot} entities)")
     con.close()

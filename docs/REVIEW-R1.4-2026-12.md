@@ -12,7 +12,8 @@ Pagine verificate:
 - **Hub:** `finalization.html`.
 - **Pagine pubbliche:** indice, esenzioni PVL, indicepa-expand, Transparency Monitor con dati finti.
 
-**Nessuna dashboard pubblica è stata modificata.** Le correzioni proposte aspettano l'ok di Fabio.
+**Stato (1/12/2026, sera): Fabio ha deciso su tutti i punti e le correzioni sono applicate**, sia al Monitor sia
+alle pagine pubbliche. Le decisioni e che cosa è cambiato sono al §7.
 
 ## In breve
 
@@ -58,6 +59,9 @@ il file è cambiato su tutti gli host della piattaforma:
     - 102 enti passano a «non misurato», perché la loro unica sezione non è più una sezione AT.
   
   Il cambiamento è il primo caso della pagina Cambiamenti.
+
+  Dopo la regola dell'albo della sera (`albo-1`, §7) gli enti «in regola» sono 8.315 e quelli «bloccata ai
+  datacenter» 733.
 - **La regola «qualunque motore bloccato».** Pesa pochissimo: 7 enti su 3.932, cioè 5 con il solo Bingbot bloccato
   e 2 con il solo Googlebot. Gli altri 3.925 bloccano tutti i motori. Si può tenere, scrivendo nel Metodo che
   basta un motore.
@@ -138,14 +142,121 @@ riprovato (`ko_confirmed_residential_pending`).
 - **Transparency Monitor con dati finti.** Resta coerente con il suo riquadro «dati finti»; ha solo lo scorrimento
   orizzontale sul telefono.
 
-## 7. Decisioni per Fabio
+## 7. Decisioni di Fabio (1/12/2026) e stato: applicato
 
-1. **trasparenza-pa.net.** Rimisuro subito le 2.763 sezioni (circa 4 ore, dal server) e registro il cambiamento del
-   29/11 come primo caso della pagina Cambiamenti?
-2. **C2/C3.** Un link conta come «irraggiungibile, confermato» solo dopo la controprova da casa? Proposta: sì.
-3. **Albo di terzi.** Un albo su una piattaforma esterna, chiuso ai datacenter, decide lo stato AT di tutto l'ente,
-   o solo la sezione AT principale?
-4. **Correzioni senza effetti sui numeri** (§5, §6: tabelle sul telefono, favicon, testi «uso interno»). Le applico
-   anche alle pagine pubbliche?
+| punto | decisione di Fabio | stato |
+|---|---|---|
+| 1. trasparenza-pa.net | rimisurare subito | **applicato**: rimisura finita alle 16:16 (§1) |
+| 2. C2/C3 | un link è «irraggiungibile, confermato» solo dopo la controprova da casa; i KO non ancora riprovati da casa sono «candidato» ovunque | **applicato** |
+| 3. Albo di terzi | «Conta solo AT, albo pretorio può non essere raggiungibile»: solo la sezione AT decide lo stato AT dell'ente | **applicato**, regola `albo-1` |
+| 4. Correzioni §3-§6 | «Correggi tutto, deve essere coerente»: Monitor e pagine pubbliche | **applicato** |
 
-Gli screenshot (72) sono nello scratchpad della sessione: non vanno nel repo.
+### 7.1 C2/C3: confermato solo dopo la controprova da casa
+
+| | confermati | candidati |
+|---|---:|---:|
+| prima della revisione (CIG, 30/11) | 128.466, di cui 78.981 mai riprovati da casa | — |
+| dopo la decisione, prima delle articolazioni (CIG, 1/12 mattina) | 54.071 | 64.724 |
+| oggi (CIG, con articolazioni, enti autonomi e catena TLS) | **67.308** | **69.472** |
+| oggi (URL del livello 1) | **16.717** | **10.764** |
+
+- **Una sola regola per URL.** È `pvl-home-check-0.1`, in `visibilita_pa/products/pvl/home_check.py`. Il Monitor conta
+  i CIG, la dashboard PVL livello 1 conta gli URL: i due numeri non si confrontano fra loro, ma la regola è la
+  stessa.
+- **Dove si vede.**
+  - Monitor: riquadri, ciambella, tabella per classe, pagina Violazioni, scheda ente, articoli e `run.json`.
+  - Scheda ente: la tabella delle articolazioni aveva una colonna sola che sommava confermati e candidati; ora le
+    colonne sono due.
+  - Articoli: il titolo dice «confermato su 3 giorni e da casa».
+  - Dashboard PVL livello 1: i 56.315 diventano «KO su 3 giorni dal server», con una tabella dello stato dopo la
+    controprova e le colonne confermati, candidati e solo datacenter nella tabella degli host.
+  - Hub, pagina della controprova e FINALIZATION: stessa distinzione.
+- **TLS.** Un certificato TLS non valido resta «confermato» senza controprova: è uguale da ogni IP ed è escluso
+  dalla controprova per metodo. Ora è scritto nel Metodo e in pagina.
+
+### 7.2 Albo pretorio: solo la sezione AT decide
+
+- **Perché Podenzana sfuggiva.**
+  - La regola del mattino riconosceva l'albo solo da un segmento intero del percorso. L'albo di Podenzana sta su
+    `albo.studiok.it/podenzana/trasparenza/`: il percorso dice «trasparenza», mentre l'host e il titolo registrato
+    («Albo Pretorio - Comune di Podenzana») dicono albo.
+  - Sfuggivano anche 50 pagine con segmenti composti: `dettaglio-albo-pretorio`, `menu-albo-pretorio`,
+    `12-albo-pretorio`, `albopretorio.aspx`.
+- **Regola generale `albo-1`, senza eccezioni per singoli enti.** Una risorsa è albo se lo dice almeno uno di questi
+  segnali:
+  1. il segmento più specifico del percorso;
+  2. il titolo registrato della pagina;
+  3. il primo nome dell'host, quando il percorso non nomina la trasparenza.
+
+  Dettagli in METODO («Perimetro del verdetto e rimisura») e in `decisions/albo-pretorio-2026-12-01.md`.
+- **Effetto.** Le risorse albo passano da 109 a 166 e nel Monitor cambiano 41 enti:
+
+  | da | a | enti |
+  |---|---|---:|
+  | bloccata ai datacenter | in regola | 4: Podenzana, Borgonovo Val Tidone, Gattatico, Pezzaze |
+  | bloccata ai datacenter | non ancora misurata | 7 |
+  | in regola | non ancora misurata | 29 |
+  | non ancora misurata | in regola | 1 |
+
+- **Stato AT degli enti dopo la correzione.**
+
+  | stato AT | enti |
+  |---|---:|
+  | in regola | 8.315 |
+  | non indicizzabile | 1.156 |
+  | bloccata ai datacenter | 733 |
+  | solo a browser | 11 |
+  | non ancora misurata | 13.680 |
+
+### 7.3 Correzioni §3-§6
+
+| sezione | correzione | dove |
+|---|---|---|
+| §3 | grafico «Violazioni PVL per livello» senza i KO di un solo giorno: grafico e riquadro fanno 895.745 | Monitor |
+| §3 | riga sotto i riquadri sul perimetro, ricalcolata: 40.658 CIG fuori dal perimetro (erano 98.482 prima dell'aggregazione delle articolazioni e degli enti autonomi) | Monitor |
+| §3 | legenda: la confidenza riguarda il dato, non la qualificazione giuridica | Monitor |
+| §4 | «primo mese» al posto della barretta di trend | Monitor |
+| §4 | Piattaforme con la data della misura; «sistemerebbe 1 ente» al singolare | Monitor |
+| §4 | «come si misura» con un testo per ciascuna delle 4 classi AT | Monitor |
+| §4 | riga di spiegazione accanto alla ciambella AT | Monitor |
+| §4 | nomi tecnici (`active_block=`…) in un dettaglio richiudibile | Monitor |
+| §4 | «scoperta via» in italiano («link PVL», «link dalla home») al posto dei codici | Monitor |
+| §4 | tipo di risorsa, via di scoperta e relazione in italiano | Transparency Monitor con dati finti |
+| §5 | tabelle in contenitori che scorrono | Monitor, dati finti, indicepa-expand interna |
+| §5 | blocchi `code` lunghi spezzati | Monitor, indicepa-expand pubblica (era la causa dei 6 px di troppo a 390 px), hub (pagina STATE, che scorreva di 67 px) |
+| §5 | favicon senza password: regola Caddy `handle /favicon.ico { respond 204 }` | tutte le pagine pubbliche, verificato 204 |
+| §5 | etichette ovali con `white-space: nowrap` | Monitor |
+| §6 | indicepa-expand pubblica | pagina nuova: riquadri coerenti (2.768 = 770 + 1.998; 2.768 + 4.164 = 6.932), etichette e categorie in italiano, niente «Vista interna», fonti con sha256 e riproduzione invariate; aggiunta la riga che riconcilia i 779 controllati MEF con i 770 inclusi |
+| §6 | indicepa-expand interna | riquadri coerenti con la tabella (1.299 + 5.634 = 6.933), classi in italiano, «non indicata nella fonte» al posto di «(vuoto)» |
+| §6 | esenzioni | «Non validato: stati di esenzione proposti, in attesa di validazione giuridica» (il cubo scaricabile non cambia) |
+| §6 | Transparency Monitor con dati finti | nessuno scorrimento laterale a 390 px |
+
+### 7.4 Coerenza dei numeri
+
+| numero | Monitor (`run.json` e pagine) | altre fonti |
+|---|---|---|
+| CIG con violazione PVL | riquadro 895.745 = ciambella 67.308 + 758.965 + 69.472 | — |
+| C1-bis, C1 | 619.241 e 136.927 (perimetro) | esenzioni e FINALIZATION 649.925 e 146.901 (tutto il mirror): differenza 40.658, spiegata sotto i riquadri |
+| esenti, non conformità candidate | — | esenzioni e FINALIZATION 487.084 e 114.304 |
+| C2/C3 confermati e candidati | 67.308 e 69.472 CIG | PVL livello 1: 16.717 e 10.764 URL (stessa regola, unità diversa, detto in pagina) |
+| KO su 3 giorni dal server | — | PVL livello 1, hub e FINALIZATION: 56.315 URL |
+| enti AT non in regola | 1.900 = 1.156 + 733 + 11 | REVIEW §1 e STATE aggiornati |
+| indicepa-expand | — | pagina pubblica 6.933 / 2.768 / 770 / 4.164; dashboard interna 1.299 siti misurati (FINALIZATION: 1.237 al 24/11, 1.299 al 1/12) |
+
+### 7.5 Verifica visiva
+
+- **Strumento.** Chromium headless proprio (Playwright con il Chrome di sistema), non il Chrome condiviso.
+- **Pagine.** 39 pagine, a 1440 e 390 px, in modo chiaro e scuro:
+  - Monitor: 8 pagine e 12 schede ente, fra cui Podenzana, Pezzaze e Ciriè;
+  - hub, STATE, FINALIZATION, revisione, PVL livello 1, controprova e indicepa-expand interna;
+  - pagine pubbliche e sito con dati finti.
+- **Esito.** Nessuno scorrimento orizzontale, nessun errore in console, nessuna risorsa negata.
+
+### 7.6 Incoerenze rimaste
+
+- **indicepa-expand.** Tre righe del run pubblicato puntano come «sezione AT» a una pagina d'albo. Sono candidate
+  della sonda della beta, non della mappa, e il run è congelato e riproducibile byte per byte. Si correggono al
+  prossimo export (`export_extension.py` deve usare `rules.rule_of` anche sulle candidate della beta).
+- **Scheda ente su desktop.** La tabella delle sezioni è più larga della pagina e scorre nel suo contenitore.
+
+Gli screenshot sono nello scratchpad della sessione: non vanno nel repo.

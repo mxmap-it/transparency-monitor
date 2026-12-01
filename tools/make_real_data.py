@@ -62,6 +62,7 @@ sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
+from visibilita_pa.products.pvl import home_check  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id  # noqa: E402
 from visibilita_pa.registry import ipa_offices  # noqa: E402
 
@@ -308,13 +309,17 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
     restano nella scheda ma non decidono lo stato."""
     changes = changes or {}
     aside = {r.get("url", "") for r in (doc or {}).get("resources", []) if r.get("office_scope") == OFFICE_ELSEWHERE}
-    counts = lambda url: rules.resource_rule(url) is None and url not in aside  # noqa: E731
+    # regola per URL con i titoli registrati della risorsa (rules.rule_of: albo riconosciuto anche dal titolo)
+    rule_at = {r.get("url", ""): rules.rule_of(r) for r in (doc or {}).get("resources", [])
+               if r.get("kind") == "at_section"}
+    rule = lambda url: rule_at[url] if url in rule_at else rules.resource_rule(url)  # noqa: E731
+    counts = lambda url: rule(url) is None and url not in aside  # noqa: E731
     if not doc:
         return {"status": AT_NOT_MEASURED, "outcome": "not_measured", "platform": "not_measured",
                 "signals": {"outcome": "not_decidable", "reason": "at_map_not_run"}, "resources": [],
                 "verdict": "", "measured_on": "", "original_status": AT_NOT_MEASURED, "changes": []}
     # pagine di errore e URL di motori di ricerca non sono sezioni AT: escono dalla mappa
-    kept = [r for r in doc.get("resources", []) if rules.resource_rule(r.get("url", "")) not in rules.NOT_A_SECTION]
+    kept = [r for r in doc.get("resources", []) if rule(r.get("url", "")) not in rules.NOT_A_SECTION]
     live = [r for r in kept if r.get("kind") == "at_section" and (r.get("accessibility") or "") == "ok_reachable"]
     rows = []  # (stato corrente, risorsa, record di rimisura)
     for r in live:
@@ -327,7 +332,7 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                           "host": r.get("host", ""), "url": r.get("url", ""),
                           "relation": provider(r.get("host", ""), ipa_site),
                           "discovered_via": r.get("discovered_via", ""), "outcome": out, "status": st,
-                          "rule": rules.resource_rule(r.get("url", "")) or "",
+                          "rule": rule(r.get("url", "")) or "",
                           "engines_blocked": [] if st == "at_compliant" else
                           ix.engines_blocked(r.get("indexability") or {}),
                           "page_sha256": r.get("page_sha256", ""),
@@ -341,7 +346,7 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                                             ("level", "method_version", "link_kind", "egress")}}
                              if r.get("discovery") else {})})
     # cambiamenti dell'ente: tutte le sezioni rimisurate che contano o sono albo (anche se ora non sono più vive)
-    recs = [rec for url, rec in changes.items() if rules.resource_rule(url) not in rules.NOT_A_SECTION]
+    recs = [rec for url, rec in changes.items() if rule(url) not in rules.NOT_A_SECTION]
     # stato alla misura di novembre: sezioni vive con il loro stato `before`, più quelle che non lo sono più
     before = {url: change_state(rec.get("before")) for url, rec in changes.items() if counts(url)}
     original = [before.get(r.get("url", "")) or section_state(r) for r in live if counts(r.get("url", ""))]
@@ -368,49 +373,12 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
 # priorità per CIG con più link: vince lo stato peggiore
 URL_STATES = ("ko_confirmed", "datacenter_blocked", "ko_pending", "unknown", "ok_tls_incomplete_chain", "ok",
               "not_sampled")
-# verdetti della controprova che dicono «KO anche da casa» per l'host campionato (METODO, controprova residenziale)
-HOME_PASSED = {"datacenter_blocked", "recovered"}
-# esiti che la controprova residenziale prende in carico (tools/residential/countercheck.py)
-RESIDENTIAL_ELIGIBLE = {"http_5xx", "connection_closed", "connect_error", "network_other", "rate_limited",
-                        "network_disagreement", "dns_error", "timeout"}
-
-
-def url_state(outcome: str, characteristic: str, confirmation: str, residential: str) -> str:
-    """Stato di un URL PVL L1. residential: verdetto della controprova ('' se non ancora fatta)."""
-    if residential == "datacenter_blocked":
-        return "datacenter_blocked"
-    if residential == "recovered":
-        return "ok"
-    conf = (confirmation or "").split(" ")[0]
-    if outcome == "ok_reachable" or conf == "not_reproduced":
-        return "ok"
-    if characteristic in ("C2", "C3"):
-        return "ko_confirmed" if conf == "confirmed" else "ko_pending"
-    return "unknown"  # network_disagreement, tool_error
-
-
-def load_residential(path: Path) -> tuple[dict, dict, dict]:
-    """({url_id: verdict}, {host: Counter(verdict)}, meta) per le fonti PVL L1 della controprova."""
-    by_url, by_host, meta = {}, defaultdict(Counter), {"rows": 0, "first_ts": "", "last_ts": "", "method": ""}
-    if not path.exists():
-        return by_url, by_host, meta
-    c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    for item, host, verdict in c.execute("SELECT item_id, host, verdict FROM results "
-                                         "WHERE source IN ('pvl-level1', 'pvl-level1-access')"):
-        by_url[item] = verdict or ""
-        by_host[host][verdict or ""] += 1
-    r = c.execute("SELECT count(*), min(ts), max(ts), group_concat(DISTINCT method_version) FROM results").fetchone()
-    meta = {"rows": r[0], "first_ts": r[1] or "", "last_ts": r[2] or "", "method": r[3] or ""}
-    c.close()
-    return by_url, by_host, meta
-
-
-def load_tls_incomplete(path: Path | None) -> set[str]:
-    """Host la cui catena TLS si completa via AIA (diagnosi per host, tools/tls_recheck.py)."""
-    if not path or not Path(path).exists():
-        return set()
-    with open(path, encoding="utf-8") as f:
-        return {r["host"] for r in csv.DictReader(f) if r["subtype"] == "tls_incomplete_chain"}
+# regola «confermato da casa» per URL (decisione di Fabio 1/12, revisione R1.4): products/pvl/home_check.py, la
+# stessa della dashboard interna PVL livello 1
+HOME_PASSED, RESIDENTIAL_ELIGIBLE = home_check.HOME_PASSED, home_check.RESIDENTIAL_ELIGIBLE
+url_state = home_check.url_state
+load_residential = home_check.load_residential
+load_tls_incomplete = home_check.load_tls_incomplete
 
 
 def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None) -> tuple[dict, dict, Counter]:
@@ -431,20 +399,16 @@ def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None
     tls_incomplete = tls_incomplete or set()
     states, hosts, coverage = {}, {}, Counter()
     for uid, host, outcome, ch, cf, readable in rows:
-        if outcome == "tls_invalid" and (host or "").lower() in tls_incomplete and readable in ("True", "true", "1"):
+        uv = by_url.get(uid)
+        st = home_check.final_state(outcome, ch, cf, host, uv, by_host_res.get(host), readable, tls_incomplete)
+        if st == "ok_tls_incomplete_chain":
             # catena incompleta completata via AIA, contenuto già letto senza verifica: raggiungibile (avviso tecnico)
-            states[uid], hosts[uid] = "ok_tls_incomplete_chain", host
             coverage["tls_incomplete_chain_freed"] += 1
             coverage["tls_incomplete_chain_freed_confirmed"] += cf.startswith("confirmed")
-            continue
-        st = url_state(outcome, ch, cf, by_url.get(uid, ""))
-        if st == "ko_confirmed" and outcome in RESIDENTIAL_ELIGIBLE and uid not in by_url:
-            hv = by_host_res.get(host) or {}
-            if hv.get("blocked_everywhere") and not HOME_PASSED & {k for k, n in hv.items() if n}:
-                coverage["host_sampled"] += 1   # campione dell'host tutto KO da casa
-            else:
-                st = "ko_confirmed_residential_pending"
-                coverage["pending"] += 1
+        elif st == "ko_confirmed_residential_pending":
+            coverage["pending"] += 1
+        elif st == "ko_confirmed" and outcome in RESIDENTIAL_ELIGIBLE and uv is None:
+            coverage["host_sampled"] += 1   # campione dell'host tutto KO da casa
         states[uid], hosts[uid] = st, host
     return states, hosts, coverage
 
@@ -601,7 +565,7 @@ def autonomous_breakdown(autonomous: dict, level0: dict, maps: dict, inside: set
                 continue
             secs = [r for c in [lk.office_cf] + mem for r in (maps.get(c) or {}).get("resources", [])
                     if r.get("kind") == "at_section" and r.get("accessibility") == "ok_reachable"
-                    and rules.resource_rule(r.get("url", "")) is None]
+                    and rules.rule_of(r) is None]
             rows.append({"entity_id": lk.office_cf,
                          "name": ((row or {}).get("entity_name") or lk.office_name or lk.office_cf).strip(),
                          "group": lk.group, "basis": lk.basis,
@@ -765,6 +729,8 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
     """Cambiamenti di un ente (record di rimisura con stato prima/dopo diverso), con codici inglesi.
     Stati: quelli di map.section_status (anche `at_not_live`, sezione che non risponde più come sezione viva)."""
     out = []
+    # regola della risorsa (già calcolata in at_entity con i titoli registrati); altrimenti solo dall'URL
+    rule_at = {r.get("url", ""): r.get("rule", "") for r in at.get("resources") or []}
     for rec in at.get("changes") or []:
         b, a = rec.get("before") or {}, rec.get("after") or {}
         if not a:
@@ -776,7 +742,7 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
         date = (rec.get("detected") or a.get("measured_on") or "")[:10]
         out.append({"month": date[:7], "date": date, "entity_id": cf, "name": name,
                     "host": rec.get("host", ""), "url": rec.get("url", ""),
-                    "rule": rules.resource_rule(rec.get("url", "")) or "",
+                    "rule": rule_at.get(rec.get("url", "")) or rules.resource_rule(rec.get("url", "")) or "",
                     "before_status": bst, "after_status": ast,
                     "before_outcome": b.get("outcome", ""), "after_outcome": a.get("outcome", ""),
                     "before_measured_on": (b.get("measured_on") or "")[:10],
@@ -847,7 +813,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             if x["platform"] in small:
                 x["platform"] = "other_third_party"
     for k, v in plats.items():
-        v["fixable_note"] = (f"una correzione del gestore sistemerebbe {v['blocked']} enti in un colpo solo"
+        v["fixable_note"] = ((f"una correzione del gestore sistemerebbe {v['blocked']} enti in un colpo solo"
+                              if v["blocked"] > 1 else "una correzione del gestore sistemerebbe 1 ente")
                              if k not in ("own_site", "other_third_party") and v["blocked"] else "")
     # classi di violazione (un solo mese: la serie parte da qui)
     viol = {}
@@ -875,7 +842,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
     arts = []
     if ko_hosts and ko_hosts[0][1]:
         arts.append({"slug": "hoster-pvl-irraggiungibili",
-                     "title": "Gli host PVL con più CIG dal link irraggiungibile (confermato su 3 giorni)",
+                     "title": "Gli host PVL con più CIG dal link irraggiungibile (confermato su 3 giorni e da casa)",
                      "lead": "Host dei documenti di gara con più CIG il cui link è risultato irraggiungibile in 3 giorni "
                              "diversi dal server e anche dalla controprova da casa (campione PVL livello 1 di novembre). "
                              "Dove il gestore è uno, la correzione è una.",

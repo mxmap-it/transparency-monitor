@@ -10,6 +10,33 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Revisione R1.4: decisioni di Fabio del 1/12 sera applicate** (`docs/REVIEW-R1.4-2026-12.md` §7, METODO `albo-1` e
+`pvl-home-check-0.1`, `decisions/albo-pretorio-2026-12-01.md`).
+- **C2/C3.** «Confermato» solo dopo la controprova da casa, ovunque.
+  - Monitor: 67.308 CIG confermati e 69.472 candidati (erano 128.466 confermati prima della revisione).
+  - La regola per URL è condivisa in `products/pvl/home_check.py`.
+  - Dashboard PVL livello 1: 56.315 «KO su 3 giorni dal server», di cui 16.717 confermati e 10.764 candidati.
+  - Corretti anche la tabella delle articolazioni (che sommava confermati e candidati), il titolo dell'articolo,
+    l'hub e la pagina della controprova.
+- **Albo pretorio: conta solo la sezione AT.** Regola generale `albo-1` in `rules.py` (percorso, titolo registrato,
+  host).
+  - Podenzana sfuggiva perché l'albo di studiok.it risponde su `/podenzana/trasparenza/`: lo dicono solo l'host e
+    il titolo.
+  - Le risorse albo passano da 109 a 166 e cambiano 41 enti. Podenzana, Borgonovo Val Tidone, Gattatico e Pezzaze
+    tornano in regola.
+  - Stato AT oggi: in regola 8.315, non indicizzabile 1.156, bloccata ai datacenter 733, solo browser 11, non
+    misurata 13.680.
+- **Interfaccia.**
+  - Via di scoperta e tipi di risorsa in italiano, anche sul sito con dati finti.
+  - indicepa-expand: pagina pubblica senza scorrimento laterale e con i 779 controllati MEF riconciliati con i 770
+    inclusi; dashboard interna con riquadri coerenti e classi in italiano.
+  - Esenzioni: «Non validato: stati proposti».
+  - STATE nell'hub senza scorrimento laterale.
+- **Verifica visiva.** Chromium headless proprio: 39 pagine × 1440/390 px × chiaro/scuro, nessuno scorrimento
+  laterale, nessun errore.
+- **Rimasto.** Tre URL «sezione AT» del run indicepa-expand sono pagine d'albo, candidate della beta. Si correggono
+  al prossimo export: il run attuale è congelato.
+
 **Accesso civico, pilota sperimentale (1/12, richiesta di Fabio, priorità bassa, isolato dal Monitor):** `docs/FOIA-PILOT.md`, `normativa/FOIA-ACCESSO-CIVICO.md`, `visibilita_pa/products/foia/`, pagina interna «Accesso civico (sperimentale)» nell'hub (`build/foia/`, non in /public).
 - **Norme.** L'ufficio con i recapiti è un obbligo (art. 5 c.3; del. 1310/2016 all. 1). Il registro degli accessi è soft law (LG 1309/2016 § 9; circ. 2/2017 § 9). La circolare 1/2019 non è verificata sulla fonte primaria.
 - **Pilota (200 enti).** Conformi 36, ufficio non indicato 79, non trovato 57, non decidibile 28. Registro: aggiornato 22, fermo 37, senza data 14, assente 42.
@@ -309,4 +336,7 @@ Effetti dopo la rigenerazione di run.json, site-real e hub:
 - bloccata ai datacenter: 744;
 - tutti i 2.118 enti su trasparenza-pa.net risultano in regola.
 
-Dettaglio in docs/REVIEW-R1.4-2026-12.md §1.
+Dopo la regola dell'albo della sera (`albo-1`) gli enti in regola sono 8.315, quelli bloccati ai datacenter 733 e
+quelli non misurati 13.680.
+
+Dettaglio in docs/REVIEW-R1.4-2026-12.md §1 e §7.

@@ -279,6 +279,44 @@ pilota (223 enti della beta) prima di ogni cambio di classificazione.
   nella mappa con `rule: "albo_pretorio"` ma **non conta** per il verdetto dell'ente (`entity_verdict.albo_sections`,
   `entity_summary.albo`). La mappa salvata non cambia: le regole si applicano in `entity_verdict`/`entity_summary`
   e in `export`.
+- **Solo la sezione AT decide** (Fabio, 1/12/2026 sera: «Conta solo AT, albo pretorio può non essere
+  raggiungibile»). Un albo chiuso ai motori, bloccato ai datacenter o irraggiungibile, anche su una piattaforma di
+  terzi, non decide mai lo stato AT dell'ente, né in peggio né in meglio. Se l'unica sezione viva di un ente è un
+  albo, l'ente resta «non ancora misurata».
+- **Riconoscimento dell'albo, regola `albo-1`** (`rules.resource_rule(url, titles)` e `rules.rule_of(risorsa)`,
+  1/12/2026 sera). La regola del mattino guardava solo i segmenti interi del percorso (`albo`, `albo-pretorio`…) e
+  non vedeva due casi:
+  - il **Comune di Podenzana**, con l'albo del gestore su `albo.studiok.it/podenzana/trasparenza/`: il percorso
+    dice «trasparenza», ma la pagina si presenta come «Albo Pretorio - Comune di Podenzana» sia dal server sia da
+    casa, e l'albo stava nel nome dell'host;
+  - i segmenti composti, come `dettaglio-albo-pretorio`, `menu-albo-pretorio`, `12-albo-pretorio`,
+    `albopretorio.aspx` e `albo-pretorio-online`.
+
+  Ora una risorsa è albo se vale almeno uno di questi tre segnali:
+  1. **Percorso.** Si guarda l'ultimo segmento che nomina l'albo o la sezione di trasparenza. È albo se nomina
+     l'albo, cioè se contiene la parola `albo` come parola intera (`albo`, `albopretorio`, `alboonline`…). Un
+     segmento che nomina entrambi è una pagina d'ingresso comune e resta AT. Esempi:
+     - `/web/trasparenza/dettaglio-albo-pretorio` è l'albo dentro l'AT;
+     - `/albopretorio/ita/trasparenza_amministrativa.asp` è l'AT dentro l'albo.
+  2. **Titolo.** Il titolo della pagina registrato dalla mappa (evidenza del server, scala dei client, prova da
+     casa) nomina l'albo pretorio o l'albo online, e nessun titolo nomina la trasparenza.
+  3. **Host.** Il primo nome dell'host è un nome d'albo (`albo.`, `albo-…`, `albopretorio…`) e il percorso non
+     nomina la trasparenza. Con un percorso di trasparenza l'host da solo non basta: per esempio
+     `albo.comune.montelupo-fiorentino.fi.it/web/trasparenza/trasparenza` ha il titolo «Amministrazione
+     Trasparente» e resta una sezione AT.
+
+  «Nomina la trasparenza» vuol dire che contiene `trasparen…` (anche `AmministrazioneTrasparente`) oppure il
+  decreto (`DL33`, `dlgs33`, `d.lgs.33`). Un nome che contiene «albo» solo per caso non conta mai: Albosaggia,
+  Pralboino, la scuola «G. Albo».
+- **Effetto sulla mappa di novembre** (1/12/2026 sera):
+  - le risorse albo passano da 109 a 166 su 15.294 sezioni: 58 in più (50 dal percorso, 8 dal titolo) e 1 in meno
+    (una pagina di trasparenza dentro il portale dell'albo di Ciriè);
+  - nel Monitor cambiano 41 enti:
+    - 4 passano da «bloccata ai datacenter» a «in regola»: Podenzana, Borgonovo Val Tidone e Gattatico
+      (`albo.studiok.it`), Pezzaze (`albo.apkappa.it`);
+    - 7 passano da «bloccata ai datacenter» a «non ancora misurata»;
+    - 29 passano da «in regola» a «non ancora misurata», perché l'unica sezione era un albo;
+    - 1 passa da «non ancora misurata» a «in regola».
 - **Rimisura** (`map.py remeasure --host-re R --label L`): ogni sezione salvata il cui host corrisponde a R si
   rimisura con la stessa logica di `cross-pvl` (robots.txt dell'host della sezione, pagina, noindex, blocchi
   attivi), una richiesta per URL distinto. La misura precedente **non si cancella**: passa in `history` della
@@ -678,6 +716,7 @@ Codice: `visibilita_pa/products/at/discovery.py`.
 | office-aggregation-0.1 | 2026-12-01 | articolazioni con CF proprio di enti già in IPA (dataset SFE di IndicePA, eccezioni riviste a mano): aggregate all'ente di appartenenza nel Monitor (CIG, PVL, sezioni AT come risorse dell'ente; contano solo sul dominio dell'ente) ed escluse come enti a sé (decisione di Fabio) |
 | indicepa-expand-extension-0.2 | 2026-12-01 | nuovo motivo di esclusione `office_of_ipa_entity` («articolazione di un ente già in IPA», con l'ente), prima di ogni altro; colonne `parent_ipa_code`, `parent_cf`, `parent_name`, `office_match` (decisione di Fabio) |
 | at-map-0.2 (regole 1/12) | 2026-12-01 | perimetro del verdetto AT: errori e URL di ricerca fuori dalla mappa, albo pretorio registrato ma escluso dal verdetto (decisione di Fabio); comando `remeasure` con storia delle misure e registro dei cambi (rimisura trasparenza-pa.net dopo il robots.txt del 29/11) |
+| albo-1 | 2026-12-01 | riconoscimento dell'albo pretorio da percorso (segmento più specifico, parola `albo` anche dentro un segmento composto), titolo registrato della pagina e nome dell'host; solo la sezione AT decide lo stato dell'ente, l'albo mai, anche se bloccato o irraggiungibile su piattaforme di terzi (decisione di Fabio, 1/12 sera, caso Podenzana): 166 risorse albo invece di 109, 41 enti cambiano stato |
 
 ## Metodo 1.2.0 (visibilita-pa, 4/11/2026)
 
@@ -878,7 +917,21 @@ misura tutto.
   passa da casa, la controprova riprova tutti gli URL dell'host e quelli non ancora riprovati restano in coda.
   Finché manca la controprova il CIG è **candidato** (`unreachable_candidate`, una sola origine) e ha una riga
   sua: «KO dal server, controprova da casa in corso». Gli esiti HTTP (404, 410…) non dipendono dall'origine e non
-  aspettano la controprova.
+  aspettano la controprova. Lo stesso vale per un certificato TLS non valido (scaduto, nome sbagliato, autofirmato):
+  è uguale da ogni IP ed è fuori dalla controprova per metodo (residential-countercheck-0.1). Se la catena si
+  completa via AIA, il link è raggiungibile con un avviso tecnico (tls-aia-0.1).
+- **Una sola regola per URL, `pvl-home-check-0.1`** (`products/pvl/home_check.py`, 1/12/2026 sera). La usano sia il
+  Transparency Monitor (che conta i CIG) sia la dashboard interna PVL livello 1 (che conta gli URL). Anche quella
+  dashboard chiama ora «KO su 3 giorni dal server» i 56.315 KO del giro di novembre e li divide dopo la controprova:
+  - 16.717 irraggiungibili, confermati;
+  - 10.764 candidati;
+  - 11.055 bloccati solo ai datacenter;
+  - 3.311 di nuovo raggiungibili;
+  - 13.873 con catena TLS incompleta;
+  - 595 non attribuiti.
+
+  Nel Monitor i CIG C2/C3 confermati sono 67.308 e i candidati 69.472, in ogni riquadro, grafico, tabella, scheda
+  ente e nell'export (`run.json`). Le articolazioni hanno due colonne distinte.
 - **KO di un solo giorno** (`unreachable_pending`) ed esiti discordi (`link_unknown`) **non sono violazioni**: non
   entrano né nel riquadro, né nella ciambella per livello, né nella tabella per classe. I tre totali coincidono
   (test `tests/test_real_data.py::test_pvl_totals_agree`).
@@ -899,3 +952,4 @@ misura tutto.
 | probe-0.1 (bozza) | 2026-11-06 | probing a matrice origine × client, residenziale notturno, screenshot di chiusura, OONI: vedi PROBING-METHOD.md; non ancora in vigore |
 | pvl-L1-0.1 | 2026-11-05 | livello 1 C2-C4: esiti e segnali, origini server/Tor, meta refresh, `origin_error`, regola dei 3 giorni, stabilità C4, comando `sample`; provato su 8 URL |
 | dashboard R1.4 | 2026-12-01 | C2/C3 confermato solo dopo la controprova da casa, altrimenti candidato (`countercheck_pending` in confidence-0.1); KO di un solo giorno ed esiti discordi fuori dal conteggio delle violazioni; nota sul perimetro IPA (revisione R1.4, approvata da Fabio) |
+| pvl-home-check-0.1 | 2026-12-01 | regola «confermato da casa» per URL in un modulo condiviso (`products/pvl/home_check.py`) fra Monitor e dashboard PVL livello 1; la dashboard L1 distingue i KO su 3 giorni dal server dai confermati dopo la controprova (decisione di Fabio, 1/12 sera); TLS non valido fuori dalla controprova per metodo, scritto esplicitamente; nessun numero del Monitor cambia |

@@ -46,7 +46,7 @@ def test_worst_live_section_decides_and_levels_are_derived():
 
 
 def test_datacenter_blocked_section_is_distinct_and_confirmed():
-    r = section("albo.example.it", ROBOTS_BLOCKED, residential={"access_scope": "datacenter_blocked"})
+    r = section("trasparenza.example.it", ROBOTS_BLOCKED, residential={"access_scope": "datacenter_blocked"})
     r["evidence"]["active_block"] = "blocked_waf_ip"
     at = mr.at_entity({"resources": [r]}, "www.comune.y.it")
     assert at["status"] == "at_datacenter_blocked"
@@ -137,6 +137,20 @@ def test_error_pages_dropped_albo_shown_but_not_counted():
     assert [r["rule"] for r in at["resources"]] == ["", "albo_pretorio"]   # error.html fuori dalla mappa
     only_albo = mr.at_entity({"resources": [albo]}, "www.comune.x.it")
     assert only_albo["status"] == "at_not_measured" and len(only_albo["resources"]) == 1
+
+
+def test_albo_on_third_party_closed_to_datacenters_never_decides():
+    """Podenzana (review R1.4 §4, Fabio 1/12 evening: «Conta solo AT, albo pretorio può non essere raggiungibile»):
+    the vendor's albo answers on /trasparenza/, recognised by its recorded title; the entity stays compliant."""
+    albo = section("albo.studiok.it", ROBOTS_BLOCKED, residential={
+        "access_scope": "datacenter_blocked", "clients": [{"titolo": "Albo Pretorio - Comune di Podenzana"}]})
+    albo["url"] = "https://albo.studiok.it/podenzana/trasparenza/"
+    albo["evidence"].update(active_block="blocked_waf_ip", title="Albo Pretorio - Comune di Podenzana")
+    at = mr.at_entity({"resources": [section("servizionline.hypersicapp.net", ALL_INDEXABLE), albo]},
+                      "www.comune.podenzana.ms.it")
+    assert at["status"] == "at_compliant" and at["verdict"] == "compliant_art9"
+    assert [r["rule"] for r in at["resources"]] == ["", "albo_pretorio"]
+    assert at["original_status"] == "at_compliant"
 
 
 CHANGE = {"entity_id": "E1", "url": "https://trasparenza-pa.net/at", "host": "trasparenza-pa.net",
@@ -365,7 +379,7 @@ def test_real_site(sources):
         assert h.count("<table") == h.count('<div class="tw"><table'), name
     ent = pages["enti/00000000001.html"]
     assert "<details><summary>Dettagli tecnici del livello</summary>" in ent
-    assert "albo pretorio: chiusura ai motori ammessa" in pages["enti/00000000002.html"]
+    assert "albo pretorio: non decide lo stato AT" in pages["enti/00000000002.html"]
     pl = pages["piattaforme.html"]
     assert "da approfondire" not in pl and "<th>misurata</th>" in pl and "2026-11-18" in pl
     viol = pages["violazioni.html"]

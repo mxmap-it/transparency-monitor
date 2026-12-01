@@ -115,7 +115,7 @@ def entity_verdict(resources: list[dict]) -> dict:
     blocked = [r for r in live if engines_blocked(r.get("indexability") or {})]
     verdict = ("no_section_found" if not sections else "no_live_section" if not live else
                "violation_art9" if blocked else "compliant_art9")
-    albo = [r for r in resources if r.get("kind") == "at_section" and rules.resource_rule(r.get("url", "")) == rules.ALBO]
+    albo = [r for r in resources if r.get("kind") == "at_section" and rules.rule_of(r) == rules.ALBO]
     return {"verdict": verdict, "label": ENTITY_VERDICTS[verdict],
             "blocked_sections": [_brief(r) for r in blocked],
             "albo_sections": [_brief(r) | {"accessibility": r.get("accessibility", ""), "rule": rules.ALBO}
@@ -130,16 +130,15 @@ def _brief(r: dict) -> dict:
 
 
 def _counted_sections(resources: list[dict]) -> list[dict]:
-    """AT sections that count towards the entity verdict (rules.counts_for_verdict)."""
-    return [r for r in resources if r.get("kind") == "at_section" and rules.counts_for_verdict(r.get("url", ""))]
+    """AT sections that count towards the entity verdict (rules.rule_of: URL and recorded page titles)."""
+    return [r for r in resources if r.get("kind") == "at_section" and rules.rule_of(r) is None]
 
 
 def entity_summary(resources: list[dict]) -> dict:
     """Descriptive per-entity aggregate (A2): counts beside the verdict, never a substitute for it.
     Same perimeter as entity_verdict (rules.py); `albo` counts the albo pretorio sections set aside."""
     sections = _counted_sections(resources)
-    albo = sum(1 for r in resources if r.get("kind") == "at_section"
-               and rules.resource_rule(r.get("url", "")) == rules.ALBO)
+    albo = sum(1 for r in resources if r.get("kind") == "at_section" and rules.rule_of(r) == rules.ALBO)
     live = [r for r in sections if (r.get("accessibility") or "") == "ok_reachable"]
     def gb(r):
         return (r.get("indexability") or {}).get("Googlebot", "")

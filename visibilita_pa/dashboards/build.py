@@ -177,7 +177,13 @@ HOW_MEASURED = {
 DIRECTION_LABEL = {"improved": "migliorato", "worsened": "peggiorato", "changed": "cambiato"}
 CAUSE_LABEL = {"robots_changed": "robots.txt modificato", "robots_txt_changed": "robots.txt modificato",
                "noindex_changed": "noindex modificato", "waf_changed": "WAF modificato"}
-RULE_BADGE = {"albo_pretorio": "albo pretorio: chiusura ai motori ammessa"}
+RULE_BADGE = {"albo_pretorio": "albo pretorio: non decide lo stato AT"}
+# come è stata trovata una sezione AT (codici della mappa at-map-0.2 e dell'imbuto at-discovery-0.1)
+VIA_LABEL = {"pvl_link": "link PVL", "home_link": "link dalla home", "redirect": "redirect",
+             "anac_l190": "URL del file L. 190 (ANAC)", "manual": "inserito a mano"}
+KIND_LABEL = {"institutional_site": "sito istituzionale", "at_section": "sezione AT",
+              "doc_host": "host dei documenti di gara"}
+RELATION_LABEL = {"same_domain": "stesso dominio dell'ente", "third_party": "gestore terzo"}
 
 
 def lab(status: str) -> str:
@@ -607,8 +613,10 @@ def resources_html(x: dict, run: dict) -> str:
     res = x["at"]["resources"]
     if not run.get("review"):
         return ("<table><tr><th>risorsa</th><th>host</th><th>relazione</th><th>scoperta via</th><th>esito</th></tr>" +
-                "".join(f"<tr><td>{e(r['kind'])}</td><td><code>{e(r['host'])}</code></td><td>{e(r.get('relation', ''))}</td>"
-                        f"<td>{e(r.get('discovered_via', ''))}</td><td>{e(r.get('outcome', ''))}</td></tr>"
+                "".join(f"<tr><td>{e(KIND_LABEL.get(r['kind'], r['kind']))}</td><td><code>{e(r['host'])}</code></td>"
+                        f"<td>{e(RELATION_LABEL.get(r.get('relation', ''), r.get('relation', '')))}</td>"
+                        f"<td>{e(VIA_LABEL.get(r.get('discovered_via', ''), r.get('discovered_via', '')))}</td>"
+                        f"<td>{e(r.get('outcome', ''))}</td></tr>"
                         for r in res) + "</table>")
     if not res:
         return ('<p class=muted>Sezione non ancora misurata: la mappa AT di novembre parte dai link PVL e non ha '
@@ -621,7 +629,7 @@ def resources_html(x: dict, run: dict) -> str:
                     f'{office_badge(r)}'
                     f'{" <span class=badge>avviso tecnico: catena TLS incompleta</span>" if r.get("tls_incomplete_chain") else ""}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
-                    f'<td>{e(r.get("discovered_via", ""))}'
+                    f'<td>{e(VIA_LABEL.get(r.get("discovered_via", ""), r.get("discovered_via", "")))}'
                     f'{" · trovata al livello " + e((r.get("discovery") or {}).get("level", "")) if r.get("discovery") else ""}'
                     f'</td><td>{chip(r.get("status", ""))} '
                     f'{e(OUTCOME_LABEL.get(r.get("outcome", ""), r.get("outcome", "")))}</td>'
@@ -630,8 +638,11 @@ def resources_html(x: dict, run: dict) -> str:
                     f'<td class=muted><code>{e((r.get("page_sha256") or "")[:12])}</code>'
                     f'{" robots <code>" + e(r["robots_sha256"][:12]) + "</code>" if r.get("robots_sha256") else ""}</td></tr>'
                     for r in res) + "</table>" +
-            ('<p class=muted>L\'albo pretorio resta nella scheda ma non conta per lo stato AT dell\'ente: può essere '
-             'chiuso ai motori senza violare l\'art. 9 c.1 d.lgs. 33/2013 (decisione del 1/12/2026).</p>'
+            ('<p class=muted>L\'albo pretorio resta nella scheda ma non conta per lo stato AT dell\'ente: conta solo '
+             'la sezione «Amministrazione trasparente». L\'albo può essere chiuso ai motori, o non raggiungibile '
+             'dai datacenter anche su una piattaforma di terzi, senza violare l\'art. 9 c.1 d.lgs. 33/2013 '
+             '(decisione del 1/12/2026). Si riconosce dal percorso, dal titolo della pagina o dal nome dell\'host '
+             '(pagina Metodo).</p>'
              if any(r.get("rule") == "albo_pretorio" for r in res) else "") +
             ('<p class=muted>«avviso tecnico: catena TLS incompleta»: il server non invia il certificato '
              'intermedio; browser e motori di ricerca lo scaricano da soli (AIA) e la sezione è raggiungibile e '
@@ -687,12 +698,13 @@ def offices_html(x: dict) -> str:
             "Fonte dell'abbinamento: dataset SFE di IndicePA (uffici che ricevono fatture elettroniche) o eccezione "
             "rivista a mano.</p>"
             "<table><tr><th>articolazione</th><th>CF</th><th class=num>CIG</th><th class=num>C1-bis</th>"
-            "<th class=num>C1</th><th class=num>link irraggiungibili</th><th class=num>sezioni AT</th>"
+            "<th class=num>C1</th><th class=num>link irraggiungibili, confermati</th>"
+            "<th class=num>link KO, candidati</th><th class=num>sezioni AT</th>"
             "<th>fonte</th></tr>" +
             "".join(f"<tr><td>{e(o['name'])}</td><td><code>{e(o['entity_id'])}</code></td>"
                     f"<td class=num>{num(o['cigs'])}</td><td class=num>{num(o['c1bis_missing'])}</td>"
                     f"<td class=num>{num(o['c1_missing'])}</td>"
-                    f"<td class=num>{num(o['unreachable'] + o['unreachable_candidate'])}</td>"
+                    f"<td class=num>{num(o['unreachable'])}</td><td class=num>{num(o['unreachable_candidate'])}</td>"
                     f"<td class=num>{num(o['at_sections'])}</td>"
                     f"<td>{e(OFFICE_MATCH_LABEL.get(o['match'], o['match']))}</td></tr>" for o in offs) + "</table>")
 
@@ -910,7 +922,7 @@ def build_changes(run, dest):
     page(dest, "cambiamenti.html", "Cambiamenti", b, run)
 
 
-ARTICLE_COL = {"cigs_bad": "CIG con link invalidi", "cigs_unreachable": "CIG con link irraggiungibile",
+ARTICLE_COL = {"cigs_bad": "CIG con link invalidi", "cigs_unreachable": "CIG con link irraggiungibile, confermato",
                "cigs_datacenter_blocked": "CIG bloccati ai datacenter", "entities_blocked": "enti bloccati"}
 
 
@@ -923,7 +935,9 @@ def build_articles(run, dest):
         ks = list(a["data"][0].keys())
         b += "<tr>" + "".join(f"<th>{e(ARTICLE_COL.get(k, k))}</th>" for k in ks) + "</tr>"
         for row in sorted(a["data"], key=lambda r: -list(r.values())[1]):
-            b += "<tr>" + "".join(f"<td{' class=num' if isinstance(row[k], int) else ''}>{e(row[k])}</td>" for k in ks) + "</tr>"
+            b += "<tr>" + "".join(f"<td class=num>{num(row[k])}</td>" if isinstance(row[k], int) else
+                                  f"<td><code>{e(row[k])}</code></td>" if k == "host" else
+                                  f"<td>{e(row[k])}</td>" for k in ks) + "</tr>"
         b += "</table>"
     page(dest, "articoli.html", "Articoli", b, run)
 

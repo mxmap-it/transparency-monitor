@@ -1,7 +1,19 @@
 # Chiusura del ciclo di novembre 2026: ritest, dataset, dashboard
 
-Aggiornato il 24/11/2026. Piano per chiudere il ciclo di misure di novembre: che cosa si sta ritestando, quali dataset
-sono pronti per il repo dati `transparency-monitor`, quali dashboard pubblicare e che cosa deve decidere Fabio.
+Aggiornato il 24/11/2026; numeri allineati il 1/12/2026 sera alla revisione R1.4. Piano per chiudere il ciclo di
+misure di novembre: che cosa si sta ritestando, quali dataset sono pronti per il repo dati `transparency-monitor`,
+quali dashboard pubblicare e che cosa deve decidere Fabio.
+
+> **Aggiornamento del 1/12/2026 (decisioni di Fabio sulla revisione R1.4).**
+> - **PVL.** «Confermato» vuol dire KO in 3 giorni dal server **e** anche dalla controprova da casa; prima è
+>   «candidato».
+>   - I 56.315 URL del livello 1 sono «KO su 3 giorni dal server». Dopo la controprova, ancora in corso:
+>     16.717 URL confermati, 10.764 candidati, 11.055 bloccati solo ai datacenter, 3.311 di nuovo raggiungibili,
+>     13.873 con catena TLS incompleta, 595 non attribuiti.
+>   - Nel Monitor i CIG C2/C3 sono 67.308 confermati e 69.472 candidati.
+> - **AT.** Conta solo la sezione AT, mai l'albo pretorio (regola `albo-1`).
+>
+> I numeri del ciclo di novembre restano sotto, con la data in cui erano veri.
 
 ## 1. Ritest dall'IP di casa (in corso, automatico)
 
@@ -31,19 +43,19 @@ commit), schema versionato e licenza CC BY 4.0. Oggi nel repo c'è solo `2026-11
 |---|---|---|---|---|
 | `pvl-level0-2026-11` | CIG senza avviso PVL (C1-bis) o senza link (C1), dal mirror ANAC | 3.734.844 CIG; C1-bis 649.925; C1 146.901; 303.165 troppo recenti | pronto | stati **proposti**: validazione giuridica R2.5 ⛔ |
 | `pvl-exemptions-2026-11` | esenzioni E1-E15 per CIG (cubo + dimensioni) | 487.084 esenti; 114.304 non conformità candidate | pronto | come sopra (R2.5) |
-| `pvl-level1-2026-11` | raggiungibilità dei link PVL dal server, conferma su 3 giorni, OONI | 597.420 URL; 56.315 KO confermati | pronto, senza colonna residenziale | colonna `residential_verdict` dopo la fase 1 |
+| `pvl-level1-2026-11` | raggiungibilità dei link PVL dal server, conferma su 3 giorni, OONI | 597.420 URL; 56.315 KO su 3 giorni dal server (al 1/12, dopo la controprova da casa: 16.717 confermati, 10.764 candidati) | pronto, senza colonna residenziale | colonna `residential_verdict` dopo la fase 1 |
 | `at-map-2026-11` | sezioni «Amministrazione trasparente» trovate dai link PVL (cross-pvl) | 11.341 enti con sezione; 8.183 aggiunte dal cross-pvl | in chiusura | fase 2a; schema `at_map` 0.1 da allineare |
-| `indicepa-expand-2026-11` | enti fuori IPA: perimetro esteso, controllo pubblico, siti | 6.933 enti; 779 in controllo pubblico (409 confermati); 1.237 siti misurati | in chiusura | fase 2b |
+| `indicepa-expand-2026-11` | enti fuori IPA: perimetro esteso, controllo pubblico, siti | 6.933 enti; 779 in controllo pubblico (409 confermati; 770 inclusi, di cui 405 confermati); 1.237 siti misurati al 24/11, 1.299 al 1/12 | in chiusura | fase 2b |
 | `residential-countercheck-2026-11` | per ogni URL: esito dal server, esito da casa, verdetto | 55.500 URL | in corso | fase 1 |
 
 ## 3. Dashboard
 
 | Dashboard | Oggi | Proposta |
 |---|---|---|
-| Transparency Monitor | pubblica, **dati finti** (revisione R1.4 ⛔ mai fatta) | rifarla con i dati veri dei run sopra, dopo la revisione con Fabio |
-| indicepa-expand | pubblica | aggiornare a fine fase 2b |
+| Transparency Monitor | pubblica, **dati finti**; versione interna sui dati veri rivista (R1.4, decisioni del 1/12 applicate) | rifarla con i dati veri dei run sopra, dopo la revisione con Fabio |
+| indicepa-expand | pubblica, pagina nuova dal 1/12 (metodo, norme, elenco, dati riproducibili) | aggiornare a fine fase 2b |
 | Esenzioni PVL | pubblica (stati proposti) | invariata |
-| PVL livello 1 | interna | versione pubblica con la distinzione dei blocchi del datacenter (dopo la fase 1) |
+| PVL livello 1 | interna; dal 1/12 distingue i KO su 3 giorni dal server dai confermati da casa | versione pubblica a controprova finita |
 | Controprova residenziale | interna | resta interna, oppure diventa una sezione della dashboard PVL L1 |
 | Mappa AT | non esiste | nuova: enti con sezione AT, come è stata trovata, accessi (motori/AI/datacenter) |
 

@@ -43,7 +43,7 @@ def records(run_db: Path, label: str, attach: dict | None = None) -> tuple[list[
     for eid, ts, data in con.execute("SELECT entity_id, ts, data FROM maps ORDER BY entity_id"):
         cf = attach.get(eid) or eid.split("-")[0]
         for r in json.loads(data).get("resources", []):
-            if r.get("kind") != "at_section" or rules.resource_rule(r.get("url", "")) is not None:
+            if r.get("kind") != "at_section" or rules.rule_of(r) is not None:
                 continue
             if r.get("accessibility") != "ok_reachable":
                 not_live.append({"entity_id": cf, "measure_id": eid, "url": r.get("url", ""),

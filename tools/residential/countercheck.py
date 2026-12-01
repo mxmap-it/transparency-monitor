@@ -364,7 +364,7 @@ def report() -> Path:
     rows = s["rows"]
     gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
     parts = []
-    for src, title in (("cross-pvl", "Sezioni AT dai link PVL (cross-pvl)"), ("pvl-level1", "PVL livello 1, KO confermati"),
+    for src, title in (("cross-pvl", "Sezioni AT dai link PVL (cross-pvl)"), ("pvl-level1", "PVL livello 1, KO su 3 giorni dal server"),
                        ("pvl-level1-access", "PVL livello 1, accesso negato dal server (WAF, 403, CAPTCHA)")):
         rs = [r for r in rows if r[0] == src]
         host_v: dict[str, Counter] = defaultdict(Counter)

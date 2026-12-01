@@ -191,7 +191,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-app
 main{max-width:1180px;margin:0 auto;padding:16px 16px 56px}
 a{color:var(--accent);overflow-wrap:anywhere}h1{font-size:26px;line-height:1.25;margin:12px 0 6px}
 h2{font-size:20px;margin:34px 0 8px;padding-top:6px;border-top:1px solid var(--line)}h3{font-size:16px;margin:18px 0 6px}
-p,li{max-width:78ch}.muted{color:var(--muted)}.small{font-size:13px}
+p,li{max-width:78ch}code{overflow-wrap:anywhere;word-break:break-word}.muted{color:var(--muted)}.small{font-size:13px}
 nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0 4px}
 .note{background:var(--warn-bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
@@ -330,6 +330,8 @@ def render_page(m: dict, body: dict) -> str:
         for k, n in s["not_included_by_reason"].items())
     conf = s["included_by_confidence"]
     cv = s["control_validation"]
+    # riconciliazione dei controllati MEF con gli inclusi per controllo pubblico (revisione R1.4 §6)
+    cv_total, cv_inc = sum(cv.values()), s["included_by_reason"].get("public_control_mef", 0)
     legal_rows = "".join(f"<tr><td data-l='riferimento'><b>{esc(a)}</b></td><td data-l='che cosa dice'>{esc(b)}</td>"
                          f"<td class='small' data-l='fonte'><code>{esc(c)}</code></td></tr>" for a, b, c in LEGAL)
     reason_opts = "".join(f"<option value='{k}'>{esc(lab['reason'][k])}</option>"
@@ -435,7 +437,9 @@ almeno una PA dichiara un tipo di controllo o le quote dirette pubbliche superan
 pubblico. MEF più riscontro sul sito porta il livello a «confermato». Esito sui controllati MEF:
 {n_it(cv.get('confirmed', 0))} confermati, {n_it(cv.get('signals', 0))} con soli segnali deboli (d.lgs. 33, L. 190),
 {n_it(cv.get('no_signals', 0))} senza segnali, {n_it(cv.get('error', 0))} siti irraggiungibili anche dalla
-connessione domestica.</li>
+connessione domestica. Dei {n_it(cv_total)} controllati MEF, {n_it(cv_inc)} sono tra gli inclusi
+({n_it(conf.get('confirmed', 0))} confermati e {n_it(conf.get('measured', 0))} misurati); gli altri
+{n_it(cv_total - cv_inc)} escono per un motivo che prevale (articolazione di un ente, cessato, già in IndicePA).</li>
 <li>Criterio di inclusione, in quest'ordine: controllo pubblico MEF; categoria di amministrazione pubblica (ente
 pubblico non economico, amministrazione pubblica, comune, unione di comuni, scuola, ente ospedaliero); ente
 pubblico economico. Se più motivi valgono, il principale è quello con la prova più solida e gli altri restano

@@ -37,7 +37,7 @@ DASHBOARDS = [
     ("site/index.html", "Transparency Monitor (dummy)",
      "Dashboard pubbliche con dati finti, in attesa della revisione R1.4 ⛔"),
     ("pvl-level1/index.html", "PVL livello 1 — risultati",
-     "Giro 2026-11-pvl: esiti, KO confermati per caratteristica, host peggiori (uso interno)"),
+     "Giro 2026-11-pvl: esiti, KO su 3 giorni e controprova da casa (confermati, candidati), host peggiori (uso interno)"),
     ("residential/index.html", "Controprova residenziale",
      "KO dal server riprovati dall'IP di casa: blocchi del datacenter vs siti KO per tutti (uso interno)"),
     ("residential-setup.html", "Tunnel residenziale: installazione",
@@ -112,7 +112,9 @@ def jobs() -> list[dict]:
         d = json.loads(s.read_text())
         conf = d.get("confirmation", {})
         out.append(dict(name="PVL livello 1 — run 2026-11-pvl", state="done",
-                        detail=f"{d['rows']:,} misure; confermati {conf.get('confirmed', 0):,}, "
+                        # «confermato» solo dopo la controprova da casa (Fabio 1/12, R1.4): qui il KO è dal server
+                        detail=f"{d['rows']:,} misure; KO su 3 giorni dal server {conf.get('confirmed', 0):,} "
+                               f"(da controprovare da casa: dashboard PVL livello 1), "
                                f"non riprodotti {conf.get('not_reproduced', 0):,}".replace(",", "."),
                         log="lavoro/pvl-level1/2026-11-pvl/summary.json", ts=s.stat().st_mtime, lines=[]))
     log = ROOT / "log/at-map-cross-pvl.log"
@@ -186,7 +188,7 @@ code{font-size:.9em;background:var(--bg);padding:0 3px;border-radius:3px;word-br
 table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}
 td,th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
 .log td:first-child{font-family:ui-monospace,monospace;color:var(--mut)}
-.doc p,.doc li{max-width:75ch}
+.doc p,.doc li{max-width:75ch}.doc{overflow-wrap:anywhere}
 """
 
 STATE_LABEL = {"done": "concluso", "running": "attivo", "error": "fermo con errore", "stopped": "fermo"}
