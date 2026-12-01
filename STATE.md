@@ -155,6 +155,15 @@ registro delle versioni».
     mxmap.it (25/25).
   - Quando W1-4 registra exemptions-0.2, la voce `unregistered:exemptions-0.1` di `versions.KNOWN` va tolta: il
     registro la segnala come `resolved`.
+- **Difetto trovato dall'invarianza (per W2-0/W2-7).** `make_real_data.cig_links` fa `SELECT DISTINCT` senza
+  `ORDER BY` con 2 thread. L'ordine delle righe cambia da un'esecuzione all'altra, e con lui l'ordine dei pareggi
+  nelle classifiche degli host degli articoli:
+  - run.json non è riproducibile byte per byte (sul mini-ingresso: 1 esecuzione su 6 diversa a parità di
+    PYTHONHASHSEED);
+  - col taglio ai primi N cambia anche il contenuto.
+
+  Le fixture confrontano i pareggi in ordine canonico (`canonical_ties`). Correzione: `ORDER BY` in `cig_links`
+  oppure classifiche con chiave secondaria sull'host.
 
 **Ritmo e tunnel condivisi fra processi, ops-pace-0.1 (W1-0, 1/12 notte):** METODO «Ritmo e tunnel condivisi
 fra processi».

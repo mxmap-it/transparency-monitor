@@ -564,8 +564,22 @@ def materialize_real_data(work: Path) -> list[str]:
     return [str(a) for a in args]
 
 
-def normalize_run(run: dict, work: Path) -> dict:
-    """run.json senza ciò che dipende dal momento o dalla cartella: `generated` e i percorsi assoluti."""
+def canonical_ties(run: dict) -> dict:
+    """Ordine canonico dei pareggi nelle classifiche degli articoli (stesso conteggio → per host).
+    make_real_data li lascia nell'ordine delle righe di `cig_links` (DuckDB, SELECT DISTINCT senza ORDER BY, 2 thread),
+    che cambia da un'esecuzione all'altra: run.json non è riproducibile byte per byte e, con il taglio ai primi N,
+    nemmeno nel contenuto (difetto per W2-0/W2-7, STATE 1/12). Qui si confronta l'ordine canonico."""
+    for art in run.get("articles") or []:
+        data = art.get("data")
+        if isinstance(data, list) and all(isinstance(x, dict) and "host" in x for x in data):
+            art["data"] = sorted(data, key=lambda x: (tuple(-v for k, v in sorted(x.items())
+                                                            if isinstance(v, (int, float)) and k != "host"), x["host"]))
+    return run
+
+
+def normalize_run(run: dict, work: Path, canonical: bool = True) -> dict:
+    """run.json senza ciò che dipende dal momento o dalla cartella: `generated` e i percorsi assoluti; con
+    `canonical` anche i pareggi delle classifiche in ordine canonico (canonical_ties)."""
     text = json.dumps(run, ensure_ascii=False, sort_keys=True)
     pairs = [(str(work), "<work>"), (str(RD), "<inputs>")]
     for p, tag in list(pairs):  # make_real_data scrive i percorsi relativi alla radice del repo
@@ -575,10 +589,10 @@ def normalize_run(run: dict, work: Path) -> dict:
         text = text.replace(p, tag)
     out = json.loads(text)
     out.pop("generated", None)
-    return out
+    return canonical_ties(out) if canonical else out
 
 
-def compute_real_data(work: Path) -> dict:
+def compute_real_data(work: Path, canonical: bool = True) -> dict:
     import make_real_data as mr
     args = materialize_real_data(work)
     import contextlib
@@ -586,7 +600,7 @@ def compute_real_data(work: Path) -> dict:
     with contextlib.redirect_stdout(io.StringIO()):
         rc = mr.main(args)
     assert rc == 0, rc
-    return normalize_run(json.loads((work / "run.json").read_text(encoding="utf-8")), work)
+    return normalize_run(json.loads((work / "run.json").read_text(encoding="utf-8")), work, canonical)
 
 
 # --- comandi ------------------------------------------------------------------------------------------
