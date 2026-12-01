@@ -437,7 +437,7 @@ giuridica) ed è indicativo.</li>
 <h2 id="non-significa">Che cosa NON significa</h2>
 <ul>
 <li>Una <b>non conformità candidata non è una violazione accertata.</b> Vuol dire che nei dati non abbiamo trovato
-nessuna ragione legittima dell'assenza. Prima di ogni uso serve la verifica a campione sulla PVL e sugli atti
+nessuna ragione legittima dell'assenza. Prima di ogni uso serve la verifica a campione sulla PVL stessa
 (almeno un CIG per mese) e la validazione giuridica. Per esempio, il 99,6% della famiglia B6 non ha un esito: può
 trattarsi di procedure mai avviate o di appalti specifici di un sistema dinamico, il cui bando è sull'istitutivo
 (E15).</li>
