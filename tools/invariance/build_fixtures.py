@@ -24,12 +24,15 @@ Due passi:
 - `freeze --reason "<versione di METODO>"` ricalcola gli esiti attesi `<parte>.expected.json` dagli ingressi
   congelati, con il codice di oggi, e registra il motivo in `manifest.json`. Si usa SOLO dopo un cambio di metodo
   dichiarato in METODO.md (stessa regola di attesi.json): il test `tests/test_invariance.py` fallisce finché gli
-  esiti cambiano senza che le fixture siano rigenerate.
+  esiti cambiano senza che le fixture siano rigenerate. Ogni voce della storia dice con quale codice: commit e file
+  modificati (`code`, dalla invariance-0.2). Con file non committati in visibilita_pa/ o tools/ `freeze` ed
+  `extract` si rifiutano: si congela da un checkout pulito, oppure con `--allow-dirty`, che registra i file
+  modificati nella voce (le versioni lette dal codice sono allora quelle dell'albero di lavoro, non del commit).
 - `check` confronta gli esiti di oggi con quelli congelati ed elenca le differenze.
 
 Uso:
     sudo -u mxmap.it .venv/bin/python tools/invariance/build_fixtures.py extract
-    .venv/bin/python tools/invariance/build_fixtures.py freeze --reason "pvl-L1-0.4: rc 3 come invalid_url" [--only pvl_level1]
+    .venv/bin/python tools/invariance/build_fixtures.py freeze --reason "pvl-L1-0.4: rc 3 come invalid_url" [--only pvl_level1] [--allow-dirty]
     .venv/bin/python tools/invariance/build_fixtures.py check
 """
 from __future__ import annotations
@@ -42,10 +45,12 @@ import importlib
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,7 +59,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 FIX = ROOT / "tests" / "fixture" / "invariance"
 L = ROOT / "lavoro"
-VERSION = "invariance-0.1"
+VERSION = "invariance-0.2"
 SEED = "invariance-2026-12-01"
 PARTS = ("pvl_level1", "at_map", "countercheck", "discovery_pilot", "real_data")
 
@@ -564,16 +569,23 @@ def materialize_real_data(work: Path) -> list[str]:
     return [str(a) for a in args]
 
 
+def _counts(x: dict) -> tuple:
+    """Conteggi di una voce di classifica (tutti i campi numerici, host escluso)."""
+    return tuple(v for k, v in sorted(x.items()) if k != "host" and isinstance(v, (int, float)))
+
+
 def canonical_ties(run: dict) -> dict:
-    """Ordine canonico dei pareggi nelle classifiche degli articoli (stesso conteggio → per host).
-    make_real_data li lascia nell'ordine delle righe di `cig_links` (DuckDB, SELECT DISTINCT senza ORDER BY, 2 thread),
-    che cambia da un'esecuzione all'altra: run.json non è riproducibile byte per byte e, con il taglio ai primi N,
-    nemmeno nel contenuto (difetto per W2-0/W2-7, STATE 1/12). Qui si confronta l'ordine canonico."""
+    """Ordine canonico dei SOLI pareggi nelle classifiche degli articoli: dentro ogni gruppo di voci consecutive con
+    gli stessi conteggi, per host; l'ordine fra i gruppi resta quello di make_real_data, così un cambio
+    dell'ordinamento principale (es. crescente invece di decrescente) cambia l'uscita e l'invarianza lo vede
+    (invariance-0.2; la 0.1 riordinava tutta la classifica).
+    make_real_data lascia i pareggi nell'ordine delle righe di `cig_links` (DuckDB, SELECT DISTINCT senza ORDER BY,
+    2 thread), che cambia da un'esecuzione all'altra: run.json non è riproducibile byte per byte e, con il taglio ai
+    primi N, nemmeno nel contenuto (difetto per W2-0/W2-7, STATE 1/12)."""
     for art in run.get("articles") or []:
         data = art.get("data")
         if isinstance(data, list) and all(isinstance(x, dict) and "host" in x for x in data):
-            art["data"] = sorted(data, key=lambda x: (tuple(-v for k, v in sorted(x.items())
-                                                            if isinstance(v, (int, float)) and k != "host"), x["host"]))
+            art["data"] = [y for _, grp in groupby(data, key=_counts) for y in sorted(grp, key=lambda y: y["host"])]
     return run
 
 
@@ -671,7 +683,34 @@ def code_versions() -> dict:
     return {k: [v for vals in locs.values() for v in vals] for k, locs in versions.code_versions().items()}
 
 
+CODE_PATHS = ("visibilita_pa", "tools")  # il codice che calcola gli esiti
+
+
+def git_state() -> dict:
+    """Commit di HEAD e file non committati (modificati o nuovi) del codice che calcola gli esiti: la voce della
+    storia dice così con quale codice sono stati congelati gli attesi."""
+    def git(*args):
+        r = subprocess.run(["git", "-c", "safe.directory=*", "-C", str(ROOT), *args], capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else ""
+    head = git("rev-parse", "--short=12", "HEAD").strip()
+    dirty = sorted(ln[3:] for ln in git("status", "--porcelain", "--", *CODE_PATHS).splitlines() if ln.strip())
+    return {"commit": head or "?", "dirty": dirty}
+
+
+def dirty_guard(a) -> dict | None:
+    """Stato git del codice; None (e messaggio) se l'albero è sporco e manca --allow-dirty."""
+    g = git_state()
+    if g["dirty"] and not getattr(a, "allow_dirty", False):
+        print("file non committati nel codice che calcola gli esiti:\n  " + "\n  ".join(g["dirty"][:20])
+              + "\ncongela da un checkout pulito (git clone/worktree di HEAD) oppure con --allow-dirty, che li "
+                "registra nella storia del manifest", file=sys.stderr)
+        return None
+    return g
+
+
 def cmd_extract(a) -> int:
+    if dirty_guard(a) is None:
+        return 2
     m = manifest()
     for part in a.only or PARTS:
         if part == "real_data":
@@ -687,12 +726,16 @@ def cmd_extract(a) -> int:
         print(f"{part}: {info}")
     m["version"], m["seed"] = VERSION, SEED
     dump(FIX / "manifest.json", m)
-    return cmd_freeze(argparse.Namespace(only=a.only, reason=a.reason or f"{VERSION}: estrazione"))
+    return cmd_freeze(argparse.Namespace(only=a.only, reason=a.reason or f"{VERSION}: estrazione",
+                                         allow_dirty=getattr(a, "allow_dirty", False)))
 
 
 def cmd_freeze(a) -> int:
     if not a.reason:
         print("serve --reason: la versione di METODO.md che giustifica i nuovi esiti attesi", file=sys.stderr)
+        return 2
+    g = dirty_guard(a)
+    if g is None:
         return 2
     m = manifest()
     changed = {}
@@ -702,7 +745,8 @@ def cmd_freeze(a) -> int:
         changed[part] = len(before)
         m["parts"].setdefault(part, {})["frozen"] = now()
     m.setdefault("history", []).append({"ts": now(), "reason": a.reason, "changed": changed,
-                                        "code_versions": code_versions()})
+                                        "code": g, "code_versions": code_versions()})
+    m["version"] = VERSION
     dump(FIX / "manifest.json", m)
     print(json.dumps(changed, ensure_ascii=False))
     return 0
@@ -730,6 +774,8 @@ def main(argv=None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--only", nargs="*", choices=PARTS)
         p.add_argument("--reason", default="")
+        p.add_argument("--allow-dirty", action="store_true",
+                       help="congela anche con file non committati nel codice (registrati nella storia)")
     a = ap.parse_args(argv)
     return {"extract": cmd_extract, "freeze": cmd_freeze, "check": cmd_check}[a.cmd](a)
 

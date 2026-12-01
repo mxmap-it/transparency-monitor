@@ -119,3 +119,25 @@ def test_manifest_records_sources_and_history():
     assert m["version"] == bf.VERSION and m["seed"] == bf.SEED
     assert set(m["parts"]) == set(bf.PARTS)
     assert m["history"] and all(h["reason"] for h in m["history"])
+
+
+def test_article_rankings_keep_their_main_order():
+    """canonical_ties riordina solo i pareggi (invariance-0.2): l'ordine principale delle classifiche resta quello di
+    make_real_data (decrescente) e un cambio di ordinamento si vede."""
+    for art in _load("real_data/expected-run.json")["articles"]:
+        counts = [bf._counts(x) for x in art["data"]]
+        assert counts == sorted(counts, reverse=True), art["slug"]
+    ranking = {"articles": [{"data": [{"host": "b", "n": 1}, {"host": "a", "n": 1}, {"host": "c", "n": 2}]}]}
+    assert [x["host"] for x in bf.canonical_ties(ranking)["articles"][0]["data"]] == ["a", "b", "c"]
+
+
+def test_freeze_refuses_uncommitted_code(monkeypatch, capsys):
+    """Gli attesi si congelano da un checkout pulito; con --allow-dirty i file non committati entrano nella storia."""
+    import argparse
+    monkeypatch.setattr(bf, "git_state", lambda: {"commit": "abc123", "dirty": ["visibilita_pa/x.py"]})
+    computed = []
+    monkeypatch.setattr(bf, "compute", lambda part: computed.append(part))
+    assert bf.cmd_freeze(argparse.Namespace(only=None, reason="x", allow_dirty=False)) == 2
+    assert bf.cmd_extract(argparse.Namespace(only=None, reason="x", allow_dirty=False)) == 2
+    assert not computed and "visibilita_pa/x.py" in capsys.readouterr().err
+    assert bf.dirty_guard(argparse.Namespace(allow_dirty=True)) == {"commit": "abc123", "dirty": ["visibilita_pa/x.py"]}

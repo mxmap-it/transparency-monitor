@@ -7,11 +7,15 @@ cancella se tutti i test sono passati; se qualcosa fallisce resta, per guardarci
 avvio successivo dopo 2 giorni.
 
 Chi passa `--basetemp` (comando standard dei pacchetti: `--basetemp=lavoro/.pytest/<pacchetto>`) non è toccato.
+
+Con `VPA_REQUIRE_BROWSER=1` (la CI, che installa Chromium di Playwright) un test del browser saltato perché Playwright
+o Chromium mancano diventa un fallimento: il verde della CI dimostra che i test del browser girano davvero.
 """
 from __future__ import annotations
 
 import getpass
 import os
+import re
 import shutil
 import time
 from pathlib import Path
@@ -52,6 +56,18 @@ def pytest_configure(config: pytest.Config) -> None:
     auto = BASE / f"{AUTO_PREFIX}{_user()}-{os.getpid()}"
     config.option.basetemp = str(auto)
     config.stash[_AUTO_KEY] = auto
+
+
+RX_BROWSER_SKIP = re.compile(r"playwright|chromium", re.I)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    rep = outcome.get_result()
+    if os.environ.get("VPA_REQUIRE_BROWSER") == "1" and rep.skipped and RX_BROWSER_SKIP.search(str(rep.longrepr)):
+        rep.outcome = "failed"
+        rep.longrepr = f"VPA_REQUIRE_BROWSER=1: test del browser saltato ({rep.longrepr})"
 
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:

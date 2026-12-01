@@ -5,10 +5,17 @@ Per ogni affermazione numerica o di stato (una pagina dice «X», la fonte dice 
 - `ok`        i due valori coincidono;
 - `known`     discrepanza già nota, con il pacchetto che la chiude (`KNOWN`);
 - `new`       discrepanza non nota: va capita;
-- `resolved`  una voce di `KNOWN` ormai coerente: va tolta da `KNOWN`;
+- `resolved`  una voce di `KNOWN` ormai coerente, oppure che nessun controllo emette più: va tolta da `KNOWN` (o il
+              controllo va aggiornato);
 - `excluded`  promessa esclusa per decisione dichiarata (RUP, stato delle notifiche, rendiconto ANAC: nessuna
               comunicazione per decisione di Fabio del 1/12/2026): mai «mancante»;
-- `skipped`   un ingresso manca (per esempio nella CI, dove `build/` e `lavoro/` non ci sono).
+- `skipped`   un ingresso manca (per esempio nella CI, dove `build/` e `lavoro/` non ci sono) o non è leggibile da
+              questo utente (DB dei lavori: si leggono come il loro proprietario, mxmap.it).
+
+Un'affermazione attesa che non si trova più in una pagina che c'è (la dicitura è cambiata) è sempre `new`
+(«affermazione non trovata»), anche se la sua voce è in `KNOWN`: una discrepanza nota non sparisce in silenzio
+(invariance-0.2, correzione della verifica di W1-14). I DB si aprono solo in lettura (`mode=ro`), anche dentro i
+moduli importati (countercheck.items()).
 
 Aree: run.json (somme interne, note, versioni), esenzioni (cubo, famiglie, livello 0, Monitor), manifest dei run
 pubblicati (sha256, metodo registrato, commit, LATEST), FINALIZATION, hub, pagine pubbliche, Monitor interno
@@ -28,6 +35,8 @@ import hashlib
 import html
 import importlib.util
 import json
+import os
+import pwd
 import re
 import sqlite3
 import subprocess
@@ -43,21 +52,31 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 # Discrepanze note: id → (pacchetto che le chiude, nota). Gli id sono stabili (area.oggetto).
 KNOWN: dict[str, tuple[str, str]] = {
-    "run.method_version": ("W2-6/W2-7", "method_version scritto a mano in make_real_data, non letto dal registro "
-                                        "(core/versions.py)"),
+    "run.method_version": ("W2-6/W2-7", "method_version scritto a mano in make_real_data, non composto con "
+                                        "versions.run_method_version() dagli ingressi del run e dalle regole del "
+                                        "build"),
+    "run.source_countercheck_rows": ("W2-7", "run.json è una fotografia del 1/12 22:10Z: la controprova avanza ogni "
+                                             "notte, il run si rigenera con W2-7"),
     "exemptions.monitor_counts_raw": ("W2-1 (D2)", "il Monitor somma C1-bis e C1 grezzi nei totali, le Esenzioni "
                                                    "contano le sole non conformità candidate (PVL-02, PUBLIC-01)"),
     "exemptions_page.run_published": ("W2-5/W2-7", "exemptions.html rimanda a runs/pvl-exemptions-2026-11 «destinato» "
                                                    "al repo dati, che non c'è ancora in data/runs (PVL-09)"),
     "manifest.2026-11-pilot.code_repo": ("W1-11", "il manifest del pilota cita il vecchio nome del repo; il commit "
                                                   "è quello di pubblicazione, non di esecuzione (PUBLIC-10)"),
-    "finalization.countercheck_urls": ("W2-6", "FINALIZATION dice 55.500 URL, la controprova ne ha 54.353 "
-                                               "(un solo denominatore)"),
+    "finalization.countercheck_urls": ("W2-6", "FINALIZATION dice 55.500 URL; il denominatore è countercheck.items(), "
+                                               "cresciuto con le fonti nuove di W1-1 e W1-3 (un solo denominatore)"),
+    "finalization.level1_states": ("W2-6", "FINALIZATION è una fotografia: la controprova avanza e il 1/12 alle "
+                                           "22:50Z W1-1 ha rimesso in coda 711 righe del periodo conteso (ca39f08)"),
+    "finalization.level1_states_confirmed": ("W2-6", "come finalization.level1_states: confermati e candidati da casa "
+                                                     "cambiano con la controprova"),
     "finalization.countercheck_eta": ("W2-6", "FINALIZATION stima la fase 1 in «1,5–2 giorni» (AT-19)"),
     "finalization.at_map_entities": ("W2-6", "FINALIZATION dice 11.341 enti con sezione AT: dati del 24/11"),
     "finalization.indicepa_expand_entities": ("W2-6", "FINALIZATION dice 6.933 enti, il run pubblicato ne ha 6.932 "
                                                       "(trovata da W1-14)"),
-    "hub.countercheck_denominator": ("W2-6", "l'hub dice 38.297 candidati, la controprova ne ha 54.353"),
+    "hub.countercheck_denominator": ("W2-6", "l'hub dice 38.297 candidati (numero scritto nel builder), il "
+                                             "denominatore è countercheck.items()"),
+    "hub.countercheck_tested": ("W2-6", "l'hub è una fotografia oraria: gli URL provati da casa crescono durante la "
+                                        "notte"),
     "hub.cross_pvl_status": ("W2-6", "l'hub dice cross-pvl «fermo» con il .finished presente"),
     "hub.tunnel_ps1": ("W1-1", "l'hub dà attivo il vecchio tools/residential/tunnel.ps1 (OPS-25, verifica del 2/12)"),
     "hub.gate_r1_4": ("W1-15/W2-6", "l'hub elenca R1.4 fra i gate aperti, ma la revisione è approvata (AT-19)"),
@@ -110,6 +129,8 @@ def num(s) -> int | None:
 
 
 def fmt(n) -> str:
+    if n is None:
+        return ""
     return f"{n:,}".replace(",", ".") if isinstance(n, int) else str(n)
 
 
@@ -138,6 +159,21 @@ def _import_path(name: str, path: Path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+class ReadOnlySqlite:
+    """Sostituto del modulo sqlite3 dentro i moduli importati (countercheck.items() apre il DB di cross-pvl con un
+    semplice connect): ogni file si apre in sola lettura (`mode=ro`); il resto è il modulo sqlite3."""
+
+    def __getattr__(self, name):
+        return getattr(sqlite3, name)
+
+    @staticmethod
+    def connect(database, *args, **kwargs):
+        db = str(database)
+        if db != ":memory:" and not db.startswith("file:"):
+            database, kwargs["uri"] = f"{Path(db).resolve().as_uri()}?mode=ro", True
+        return sqlite3.connect(database, *args, **kwargs)
 
 
 # --- contesto -------------------------------------------------------------------------------------
@@ -172,9 +208,26 @@ class Ctx:
             "site_real": r / "build" / "site-real",
         }
         self._c: dict = {}
+        self.foreign_db: dict[str, str] = {}  # DB non letti perché di un altro utente: percorso → proprietario
 
     def has(self, *keys) -> bool:
         return all(self.p[k].exists() for k in keys)
+
+    def own_db(self, key) -> bool:
+        """Un DB dei lavori (SQLite, alcuni in WAL) si legge solo come il suo proprietario (mxmap.it): da un altro
+        utente la lettura si salta e il rapporto lo dice (regola del server). False anche se il file manca."""
+        p = self.p[key]
+        if not p.exists():
+            return False
+        uid = p.stat().st_uid
+        if uid == os.geteuid():
+            return True
+        try:
+            owner = pwd.getpwuid(uid).pw_name
+        except KeyError:
+            owner = str(uid)
+        self.foreign_db[str(p.relative_to(self.root))] = owner
+        return False
 
     def json(self, key):
         if key not in self._c:
@@ -193,16 +246,19 @@ class Ctx:
         """Denominatore della controprova: tutti gli URL candidati (countercheck.items(), importato, non modificato)."""
         if self.fast or not self.has("countercheck_py"):
             return None
+        if self.has("at_map_db") and not self.own_db("at_map_db"):
+            return None
         if "cc_total" not in self._c:
             try:
                 cc = _import_path("countercheck_for_coherence", self.p["countercheck_py"])
-                self._c["cc_total"] = len(cc.items())
+                cc.sqlite3 = ReadOnlySqlite()  # items() apre il DB di cross-pvl: qui solo in lettura
+                self._c["cc_total"] = len(cc.items(warn=lambda *a, **k: None))
             except Exception:  # noqa: BLE001 - modulo in modifica o ingressi assenti: controllo saltato
                 self._c["cc_total"] = None
         return self._c["cc_total"]
 
     def countercheck_rows(self) -> int | None:
-        if not self.has("countercheck_db"):
+        if not self.own_db("countercheck_db"):
             return None
         c = sqlite3.connect(f"file:{self.p['countercheck_db']}?mode=ro", uri=True)
         try:
@@ -212,7 +268,7 @@ class Ctx:
 
     def level1_states_confirmed(self) -> Counter | None:
         """Stati finali (home_check, come il Monitor) degli URL L1 «KO su 3 giorni dal server» (confirmed)."""
-        if self.fast or not self.has("level1_csv", "countercheck_db"):
+        if self.fast or not self.has("level1_csv") or not self.own_db("countercheck_db"):
             return None
         if "l1_states" not in self._c:
             import duckdb
@@ -226,7 +282,7 @@ class Ctx:
         return self._c["l1_states"]
 
     def at_map_counts(self) -> dict | None:
-        if self.fast or not self.has("at_map_db"):
+        if self.fast or not self.own_db("at_map_db"):
             return None
         c = sqlite3.connect(f"file:{self.p['at_map_db']}?mode=ro", uri=True)
         try:
@@ -262,6 +318,35 @@ def claim(text: str | None, pattern: str, groups: int = 1):
     return vals[0] if groups == 1 else vals
 
 
+MISSING = "affermazione non trovata"
+
+
+def missing(fid: str, area: str, label: str, pattern: str, source: str) -> Finding:
+    """La pagina c'è ma l'affermazione attesa no: la dicitura è cambiata e il controllo non vede più il numero. Sempre
+    `new`, anche per una voce di KNOWN (una discrepanza nota non deve sparire in silenzio)."""
+    owner = KNOWN.get(fid, ("", ""))[0]
+    return Finding(fid, area, "new", label, "affermazione presente", MISSING, source, owner,
+                   f"dicitura cambiata? cercata con /{pattern}/: aggiornare il controllo, o togliere la voce se la "
+                   "pagina non fa più l'affermazione")
+
+
+def expect(out: list, fids, area: str, text: str | None, pattern: str, groups: int = 1, label: str = "",
+           source: str = ""):
+    """Numeri di un'affermazione attesa in `text` (claim). Se il testo c'è e l'affermazione no, aggiunge a `out` un
+    esito `new` «affermazione non trovata» per ognuno dei controlli `fids` che ne dipendono e restituisce None."""
+    vals = claim(text, pattern, groups)
+    if text is not None and vals is None:
+        out += [missing(f, area, label, pattern, source) for f in ([fids] if isinstance(fids, str) else fids)]
+    return vals
+
+
+def skip_area(present_id: str, area: str, source: str, prefixes: tuple[str, ...]) -> list[Finding]:
+    """Ingresso principale di un'area assente: l'area si salta, e con lei le sue voci di KNOWN (saltate, non
+    risolte: senza l'ingresso non si sa)."""
+    return [mk(present_id, area, None, source=source)] + [mk(f, area, None, source=source)
+                                                          for f in KNOWN if f.startswith(prefixes)]
+
+
 # --- run.json -------------------------------------------------------------------------------------
 
 AT_BAD = ("at_not_indexable", "at_browser_only", "at_datacenter_blocked")
@@ -276,7 +361,7 @@ def check_run(ctx: Ctx) -> list[Finding]:
     run = ctx.json("run")
     src = "build/real/run.json"
     if run is None:
-        return [mk("run.present", "run", None, source=src)]
+        return skip_area("run.present", "run", src, ("run.",))
     out = []
     ents = run["entities"]
     status = Counter(e["at"]["status"] for e in ents)
@@ -290,45 +375,58 @@ def check_run(ctx: Ctx) -> list[Finding]:
     out.append(mk("run.at_status_total", "run", sum(status.values()) == len(ents),
                   "stati AT", len(ents), sum(status.values()), src))
     notes = " ".join(run.get("notes") or [])
-    c = claim(notes, r"i ([\d.]+) CIG C1-bis e i ([\d.]+) CIG C1 qui contati", 2)
     viol = {v["code"]: v.get("count") for v in run["violations"].values()}
+    c = expect(out, ["run.note_perimeter", "run.note_perimeter_difference"], "run", notes,
+               r"i ([\d.]+) CIG C1-bis e i ([\d.]+) CIG C1 qui contati", 2, "nota sul perimetro", src)
     if c:
         out.append(mk("run.note_perimeter", "run", c == [viol.get("c1bis_missing"), viol.get("c1_missing")],
                       "nota sul perimetro: C1-bis e C1", [viol.get("c1bis_missing"), viol.get("c1_missing")], c, src))
-    u = claim(notes, r"\(([\d.]+) C1-bis e ([\d.]+) C1\): la differenza di ([\d.]+) CIG", 3)
+    u = expect(out, "run.note_universe", "run", notes, r"\(([\d.]+) C1-bis e ([\d.]+) C1\): la differenza di ([\d.]+) CIG",
+               3, "nota: C1-bis e C1 sull'universo del mirror", src)
     l0 = ctx.json("level0_summary")
-    if u and l0:
-        t = l0["totals"]
-        exp = [t["C1bis_no_pvl_notice"], t["C1_no_link"]]
-        out.append(mk("run.note_universe", "run", u[:2] == exp, "nota: C1-bis e C1 sull'universo del mirror", exp,
-                      u[:2], "lavoro/pvl-level0/summary.json"))
+    if u:
+        t = l0["totals"] if l0 else None
+        exp = [t["C1bis_no_pvl_notice"], t["C1_no_link"]] if t else None
+        out.append(mk("run.note_universe", "run", None if t is None else u[:2] == exp,
+                      "nota: C1-bis e C1 sull'universo del mirror", exp, u[:2], "lavoro/pvl-level0/summary.json"))
         if c:
             diff = (u[0] - c[0]) + (u[1] - c[1])
             out.append(mk("run.note_perimeter_difference", "run", diff == u[2], "nota: differenza di perimetro",
                           diff, u[2], src))
-    t = claim(notes, r"([\d.]+) CIG con un refuso dell'host, ([\d.]+) verso un dominio \.gov\.it scaduto, ([\d.]+) verso "
-                     r"un host interno", 3)
+    t = expect(out, "run.note_link_defects", "run", notes,
+               r"([\d.]+) CIG con un refuso dell'host, ([\d.]+) verso un dominio \.gov\.it scaduto, ([\d.]+) verso "
+               r"un host interno", 3, "nota: link scritti male", src)
     if t:
         exp = [viol.get("link_host_typo"), viol.get("link_legacy_govit"), viol.get("link_internal_host")]
         out.append(mk("run.note_link_defects", "run", t == exp, "nota: link scritti male", exp, t, src))
-    t = claim(notes, r"Catena TLS incompleta: ([\d.]+) URL del campione PVL livello 1 \(([\d.]+) CIG\)", 2)
+    t = expect(out, ["run.note_tls_cigs", "run.note_tls_urls"], "run", notes,
+               r"Catena TLS incompleta: ([\d.]+) URL del campione PVL livello 1 \(([\d.]+) CIG\)", 2,
+               "nota: catena TLS incompleta", src)
     if t:
         cigs = sum(e["pvl"].get("tls_incomplete_chain") or 0 for e in ents)
         out.append(mk("run.note_tls_cigs", "run", t[1] == cigs, "nota: CIG con catena TLS incompleta", cigs, t[1], src))
         states = ctx.level1_states_confirmed()
-        allst = None
-        if states is not None:
-            allst = states.get("ok_tls_incomplete_chain", 0)
-            out.append(mk("run.note_tls_urls", "run", t[0] == allst, "nota: URL con catena TLS incompleta", allst, t[0],
-                          "level1.csv + home_check"))
-    # versioni
+        allst = None if states is None else states.get("ok_tls_incomplete_chain", 0)
+        out.append(mk("run.note_tls_urls", "run", None if states is None else t[0] == allst,
+                      "nota: URL con catena TLS incompleta", allst, t[0], "level1.csv + home_check"))
+    # versioni: dati misurati con la versione dei loro ingressi, regole del build con quella in vigore al build
     try:
         from visibilita_pa.core import versions
-        want = versions.monitor_method_version()
-        out.append(mk("run.method_version", "run", versions.parts(run.get("method_version", "")) == versions.parts(want),
-                      "method_version", want, run.get("method_version", ""), src))
+        got = run.get("method_version", "")
+        ins = [s.get("method") or "" for s in run.get("sources") or []]
+        ins.append((run.get("at_discovery") or {}).get("method_version") or "")
+        as_of = (run.get("generated") or "")[:10] or None
+        want, problems = versions.run_method_version(ins, as_of)
+        w, g = versions.parts(want), versions.parts(got)
+        delta = [f"+{p}" for p in w if p not in g] + [f"-{p}" for p in g if p not in w]
+        note = "; ".join(x for x in (KNOWN.get("run.method_version", ("", ""))[1],
+                                     "differenze: " + ", ".join(delta) if delta else "",
+                                     "problemi: " + "; ".join(problems) if problems else "") if x)
+        out.append(mk("run.method_version", "run", g == w and not problems,
+                      f"method_version (ingressi del run + regole del build al {as_of or 'oggi'})", want, got, src,
+                      note))
         reg = versions.registered_versions()
-        for p in versions.parts(run.get("method_version", "")):
+        for p in versions.parts(got):
             out.append(mk(f"run.method_version_registered.{p}", "run", p in reg, f"versione {p}", "riga in METODO",
                           "registrata" if p in reg else "assente", src))
     except Exception as e:  # noqa: BLE001
@@ -338,19 +436,22 @@ def check_run(ctx: Ctx) -> list[Finding]:
         name, method = s.get("name", ""), s.get("method", "")
         if not method:
             continue
-        if name.startswith("PVL livello 0") and l0:
-            out.append(mk("run.source_method.pvl_level0", "run", method == l0.get("method_version"),
-                          "fonte PVL livello 0", l0.get("method_version"), method, "lavoro/pvl-level0/summary.json"))
-        if name.startswith("PVL livello 1") and ctx.json("level1_summary"):
+        if name.startswith("PVL livello 0"):
+            out.append(mk("run.source_method.pvl_level0", "run", None if not l0 else method == l0.get("method_version"),
+                          "fonte PVL livello 0", (l0 or {}).get("method_version"), method,
+                          "lavoro/pvl-level0/summary.json"))
+        if name.startswith("PVL livello 1"):
             l1 = ctx.json("level1_summary")
-            out.append(mk("run.source_method.pvl_level1", "run", method == l1.get("method_version"),
-                          "fonte PVL livello 1", l1.get("method_version"), method, "level1 summary.json"))
-    rows = ctx.countercheck_rows()
+            out.append(mk("run.source_method.pvl_level1", "run", None if not l1 else method == l1.get("method_version"),
+                          "fonte PVL livello 1", (l1 or {}).get("method_version"), method, "level1 summary.json"))
     res = next((s for s in run.get("sources") or [] if s.get("name") == "Controprova residenziale"), None)
-    if res and rows is not None:
-        n = claim(res.get("detail", ""), r"([\d.]+) verdetti")
-        out.append(mk("run.source_countercheck_rows", "run", n == rows, "verdetti della controprova nel run", rows, n,
-                      "countercheck-2026-11.sqlite", "il run è una fotografia: rigenerarlo se la controprova avanza"))
+    if res:
+        n = expect(out, "run.source_countercheck_rows", "run", res.get("detail", ""), r"([\d.]+) verdetti", 1,
+                   "verdetti della controprova nel run", src)
+        rows = ctx.countercheck_rows() if n is not None else None
+        if n is not None:
+            out.append(mk("run.source_countercheck_rows", "run", None if rows is None else n == rows,
+                          "verdetti della controprova nel run", rows, n, "countercheck-2026-11.sqlite"))
     out.append(mk("run.rup_absent", "run", run.get("rup") is False, "RUP fuori dal Monitor", False, run.get("rup"), src,
                   "esclusione dichiarata (nessuna comunicazione)"))
     return out
@@ -361,7 +462,8 @@ def check_run(ctx: Ctx) -> list[Finding]:
 def check_exemptions(ctx: Ctx) -> list[Finding]:
     cube = ctx.json("cube")
     if cube is None:
-        return [mk("exemptions.cube", "exemptions", None, source="build/exemptions-cube.json")]
+        return skip_area("exemptions.cube", "exemptions", "build/exemptions-cube.json", ("exemptions.",
+                                                                                         "exemptions_page."))
     out = []
     by_status, by_outcome = Counter(), Counter()
     for r in cube["rows"]:
@@ -383,23 +485,33 @@ def check_exemptions(ctx: Ctx) -> list[Finding]:
         out.append(mk("exemptions.cube_vs_level0", "exemptions", exp == got, "C1-bis e C1 del cubo = livello 0", exp,
                       got, "lavoro/pvl-level0/summary.json"))
     run = ctx.json("run")
+    cand = by_status["candidate_non_compliance"]
+    raw = None
     if run:
         viol = {v["code"]: v.get("count") or 0 for v in run["violations"].values()}
         raw = viol.get("c1bis_missing", 0) + viol.get("c1_missing", 0)
-        cand = by_status["candidate_non_compliance"]
-        out.append(mk("exemptions.monitor_counts_raw", "exemptions", raw == 0 or raw <= cand,
-                      "Monitor: C1-bis + C1 nei totali", f"≤ {fmt(cand)} non conformità candidate (universo)", raw,
-                      "build/real/run.json"))
+    out.append(mk("exemptions.monitor_counts_raw", "exemptions", None if raw is None else raw == 0 or raw <= cand,
+                  "Monitor: C1-bis + C1 nei totali", f"≤ {fmt(cand)} non conformità candidate (universo)", raw,
+                  "build/real/run.json"))
     txt = ctx.text("exemptions_page")
-    if txt is not None:
-        n = claim(txt, r"C1-bis · nessun avviso PVL \(([\d.]+) CIG\)")
+    page = "build/exemptions.html"
+    if txt is None:
+        out += [mk(f, "exemptions", None, source=page) for f in ("exemptions_page.c1bis",
+                                                                 "exemptions_page.run_published")]
+        return out
+    n = expect(out, "exemptions_page.c1bis", "exemptions", txt, r"C1-bis · nessun avviso PVL \(([\d.]+) CIG\)", 1,
+               "pagina Esenzioni: C1-bis", page)
+    if n is not None:
         out.append(mk("exemptions_page.c1bis", "exemptions", n == by_outcome["C1bis_no_pvl_notice"],
-                      "pagina Esenzioni: C1-bis", by_outcome["C1bis_no_pvl_notice"], n, "build/exemptions.html"))
-        cited = sorted(set(re.findall(r"runs/([\w.-]+?)/?(?=[\s,;)]|$)", txt)))
-        missing = [r for r in cited if not (ctx.p["data"] / "runs" / r).exists()]
-        if cited:
-            out.append(mk("exemptions_page.run_published", "exemptions", not missing, "run citati dalla pagina",
-                          "presenti in data/runs", ", ".join(missing) or "presenti", "build/exemptions.html"))
+                      "pagina Esenzioni: C1-bis", by_outcome["C1bis_no_pvl_notice"], n, page))
+    pat = r"runs/([\w.-]+?)/?(?=[\s,;)]|$)"
+    cited = sorted(set(re.findall(pat, txt)))
+    if not cited:
+        out.append(missing("exemptions_page.run_published", "exemptions", "run citati dalla pagina", pat, page))
+    else:
+        absent = [r for r in cited if not (ctx.p["data"] / "runs" / r).exists()]
+        out.append(mk("exemptions_page.run_published", "exemptions", not absent, "run citati dalla pagina",
+                      "presenti in data/runs", ", ".join(absent) or "presenti", page))
     return out
 
 
@@ -416,7 +528,7 @@ def _git_has(root: Path, commit: str) -> bool | None:
 def check_manifests(ctx: Ctx) -> list[Finding]:
     d = ctx.p["data"] / "runs"
     if not d.exists():
-        return [mk("manifest.present", "manifest", None, source="data/runs")]
+        return skip_area("manifest.present", "manifest", "data/runs", ("manifest.",))
     out = []
     try:
         from visibilita_pa.core import versions
@@ -467,109 +579,145 @@ def check_finalization(ctx: Ctx) -> list[Finding]:
     t = ctx.text("finalization", kind="md")
     src = "docs/FINALIZATION-2026-11.md"
     if t is None:
-        return [mk("finalization.present", "finalization", None, source=src)]
+        return skip_area("finalization.present", "finalization", src, ("finalization.",))
     out = []
+    A = "finalization"
     l1, l0, run = ctx.json("level1_summary"), ctx.json("level0_summary"), ctx.json("run")
-    n = claim(t, r"I ([\d.]+) URL del livello 1 sono «KO su 3 giorni dal server»")
-    if l1 and n is not None:
-        out.append(mk("finalization.level1_ko", "finalization", n == l1["confirmation"].get("confirmed"),
-                      "KO su 3 giorni dal server", l1["confirmation"].get("confirmed"), n, src))
-    c = claim(t, r"([\d.]+) URL confermati, ([\d.]+) candidati, ([\d.]+) bloccati solo ai datacenter, ([\d.]+) di nuovo "
-                 r"raggiungibili, ([\d.]+) con catena TLS incompleta, ([\d.]+) non attribuiti", 6)
-    st = ctx.level1_states_confirmed()
-    if c and st is not None:
-        exp = [st["ko_confirmed"], st["ko_confirmed_residential_pending"], st["datacenter_blocked"], st["ok"],
-               st["ok_tls_incomplete_chain"], st["unknown"] + st["ko_pending"]]
-        out.append(mk("finalization.level1_states_confirmed", "finalization", c[0] == exp[0] and c[1] == exp[1],
-                      "confermati e candidati da casa (URL)", exp[:2], c[:2], "level1.csv + home_check"))
-        out.append(mk("finalization.level1_states", "finalization", c == exp,
+    n = expect(out, "finalization.level1_ko", A, t, r"I ([\d.]+) URL del livello 1 sono «KO su 3 giorni dal server»", 1,
+               "KO su 3 giorni dal server", src)
+    if n is not None:
+        exp = l1["confirmation"].get("confirmed") if l1 else None
+        out.append(mk("finalization.level1_ko", A, None if not l1 else n == exp, "KO su 3 giorni dal server", exp, n,
+                      src))
+    c = expect(out, ["finalization.level1_states_confirmed", "finalization.level1_states"], A, t,
+               r"([\d.]+) URL confermati, ([\d.]+) candidati, ([\d.]+) bloccati solo ai datacenter, ([\d.]+) di nuovo "
+               r"raggiungibili, ([\d.]+) con catena TLS incompleta, ([\d.]+) non attribuiti", 6,
+               "ripartizione dei KO", src)
+    if c:
+        st = ctx.level1_states_confirmed()
+        exp = None if st is None else [st["ko_confirmed"], st["ko_confirmed_residential_pending"],
+                                       st["datacenter_blocked"], st["ok"], st["ok_tls_incomplete_chain"],
+                                       st["unknown"] + st["ko_pending"]]
+        out.append(mk("finalization.level1_states_confirmed", A, None if exp is None else c[:2] == exp[:2],
+                      "confermati e candidati da casa (URL)", exp and exp[:2], c[:2], "level1.csv + home_check"))
+        out.append(mk("finalization.level1_states", A, None if exp is None else c == exp,
                       "ripartizione dei KO (confermati, candidati, datacenter, raggiungibili, TLS, non attribuiti)",
                       exp, c, "level1.csv + home_check"))
-    c = claim(t, r"i CIG C2/C3 sono ([\d.]+) confermati e ([\d.]+) candidati", 2)
-    if c and run:
-        viol = {v["code"]: v.get("count") for v in run["violations"].values()}
-        exp = [viol.get("unreachable"), viol.get("unreachable_candidate")]
-        out.append(mk("finalization.c2c3_cigs", "finalization", c == exp, "CIG C2/C3 confermati e candidati", exp, c,
-                      "build/real/run.json"))
-    c = claim(t, r"([\d.]+) CIG; C1-bis ([\d.]+); C1 ([\d.]+); ([\d.]+) troppo recenti", 4)
-    if c and l0:
-        tt = l0["totals"]
-        exp = [tt["cigs"], tt["C1bis_no_pvl_notice"], tt["C1_no_link"], tt["not_decidable_too_recent"]]
-        out.append(mk("finalization.level0", "finalization", c == exp, "livello 0", exp, c, "pvl-level0/summary.json"))
+    c = expect(out, "finalization.c2c3_cigs", A, t, r"i CIG C2/C3 sono ([\d.]+) confermati e ([\d.]+) candidati", 2,
+               "CIG C2/C3 confermati e candidati", src)
+    if c:
+        viol = {v["code"]: v.get("count") for v in run["violations"].values()} if run else None
+        exp = [viol.get("unreachable"), viol.get("unreachable_candidate")] if viol else None
+        out.append(mk("finalization.c2c3_cigs", A, None if exp is None else c == exp,
+                      "CIG C2/C3 confermati e candidati", exp, c, "build/real/run.json"))
+    c = expect(out, "finalization.level0", A, t, r"([\d.]+) CIG; C1-bis ([\d.]+); C1 ([\d.]+); ([\d.]+) troppo recenti",
+               4, "livello 0", src)
+    if c:
+        tt = l0["totals"] if l0 else None
+        exp = [tt["cigs"], tt["C1bis_no_pvl_notice"], tt["C1_no_link"], tt["not_decidable_too_recent"]] if tt else None
+        out.append(mk("finalization.level0", A, None if exp is None else c == exp, "livello 0", exp, c,
+                      "pvl-level0/summary.json"))
     cube = ctx.json("cube")
-    c = claim(t, r"([\d.]+) esenti; ([\d.]+) non conformità candidate", 2)
-    if c and cube:
-        s = Counter()
-        for r in cube["rows"]:
-            s[r["status"]] += r["cigs"]
-        exp = [s["exempt_verified"] + s["exempt_interpretation"], s["candidate_non_compliance"]]
-        out.append(mk("finalization.exemptions", "finalization", c == exp, "esenti e candidate", exp, c,
+    c = expect(out, "finalization.exemptions", A, t, r"([\d.]+) esenti; ([\d.]+) non conformità candidate", 2,
+               "esenti e candidate", src)
+    if c:
+        exp = None
+        if cube:
+            s = Counter()
+            for r in cube["rows"]:
+                s[r["status"]] += r["cigs"]
+            exp = [s["exempt_verified"] + s["exempt_interpretation"], s["candidate_non_compliance"]]
+        out.append(mk("finalization.exemptions", A, None if exp is None else c == exp, "esenti e candidate", exp, c,
                       "build/exemptions-cube.json"))
-    c = claim(t, r"([\d.]+) URL; ([\d.]+) KO su 3 giorni dal server", 2)
-    if c and l1:
-        exp = [l1["urls"], l1["confirmation"].get("confirmed")]
-        out.append(mk("finalization.level1", "finalization", c == exp, "livello 1", exp, c, "level1 summary.json"))
-    c = claim(t, r"`?residential-countercheck-2026-11`? \| per ogni URL: esito dal server, esito da casa, verdetto \| "
-                 r"([\d.]+) URL")
-    tot = ctx.countercheck_items_total()
-    if c is not None and tot is not None:
-        out.append(mk("finalization.countercheck_urls", "finalization", c == tot, "URL della controprova", tot, c,
-                      "countercheck.items()"))
+    c = expect(out, "finalization.level1", A, t, r"([\d.]+) URL; ([\d.]+) KO su 3 giorni dal server", 2, "livello 1",
+               src)
+    if c:
+        exp = [l1["urls"], l1["confirmation"].get("confirmed")] if l1 else None
+        out.append(mk("finalization.level1", A, None if exp is None else c == exp, "livello 1", exp, c,
+                      "level1 summary.json"))
+    c = expect(out, "finalization.countercheck_urls", A, t,
+               r"`?residential-countercheck-2026-11`? \| per ogni URL: esito dal server, esito da casa, verdetto \| "
+               r"([\d.]+) URL", 1, "URL della controprova", src)
+    if c is not None:
+        tot = ctx.countercheck_items_total()
+        out.append(mk("finalization.countercheck_urls", A, None if tot is None else c == tot, "URL della controprova",
+                      tot, c, "countercheck.items()"))
+    # la stima dei tempi è la discrepanza: se la frase sparisce la voce è risolta (non un'affermazione mancante)
     if re.search(r"circa 1,5–2 giorni", t):
         fin = ctx.p["countercheck_finished"].exists()
         start = datetime(2026, 11, 24, tzinfo=timezone.utc)
         overdue = (ctx.today - start).days > 2 and not fin
-        out.append(mk("finalization.countercheck_eta", "finalization", not overdue,
+        out.append(mk("finalization.countercheck_eta", A, not overdue,
                       "fase 1 «circa 1,5–2 giorni» dal 24/11", "finita entro il 26/11",
                       "finita" if fin else f"in corso dopo {(ctx.today - start).days} giorni", src))
-    c = claim(t, r"([\d.]+) enti con sezione; ([\d.]+) aggiunte dal cross-pvl", 2)
-    am = ctx.at_map_counts()
-    if c and am:
-        out.append(mk("finalization.at_map_entities", "finalization", c[0] == am["entities_with_section"],
-                      "enti con sezione AT (mappa)", am["entities_with_section"], c[0], "cross-pvl-2026-11.sqlite"))
-        out.append(mk("finalization.at_map_added", "finalization", c[1] == am["cross_pvl_added"],
-                      "sezioni aggiunte dal cross-pvl", am["cross_pvl_added"], c[1], "cross-pvl-2026-11.sqlite"))
-    c = claim(t, r"\| ([\d.]+) enti; ([\d.]+) in controllo pubblico", 2)
-    m = ctx.p["data"] / "runs" / "indicepa-expand-extension-2026-11" / "manifest.json"
-    if c and m.exists():
-        ent = json.loads(m.read_text(encoding="utf-8")).get("entities")
-        out.append(mk("finalization.indicepa_expand_entities", "finalization", c[0] == ent, "enti di indicepa-expand",
-                      ent, c[0], "data/runs/indicepa-expand-extension-2026-11/manifest.json"))
+    else:
+        out.append(mk("finalization.countercheck_eta", A, True, "fase 1 «circa 1,5–2 giorni» dal 24/11",
+                      "nessuna stima superata", "frase assente", src))
+    c = expect(out, ["finalization.at_map_entities", "finalization.at_map_added"], A, t,
+               r"([\d.]+) enti con sezione; ([\d.]+) aggiunte dal cross-pvl", 2, "mappa AT", src)
+    if c:
+        am = ctx.at_map_counts()
+        out.append(mk("finalization.at_map_entities", A, None if am is None else c[0] == am["entities_with_section"],
+                      "enti con sezione AT (mappa)", am and am["entities_with_section"], c[0],
+                      "cross-pvl-2026-11.sqlite"))
+        out.append(mk("finalization.at_map_added", A, None if am is None else c[1] == am["cross_pvl_added"],
+                      "sezioni aggiunte dal cross-pvl", am and am["cross_pvl_added"], c[1], "cross-pvl-2026-11.sqlite"))
+    c = expect(out, "finalization.indicepa_expand_entities", A, t, r"\| ([\d.]+) enti; ([\d.]+) in controllo pubblico",
+               2, "enti di indicepa-expand", src)
+    if c:
+        m = ctx.p["data"] / "runs" / "indicepa-expand-extension-2026-11" / "manifest.json"
+        ent = json.loads(m.read_text(encoding="utf-8")).get("entities") if m.exists() else None
+        out.append(mk("finalization.indicepa_expand_entities", A, None if ent is None else c[0] == ent,
+                      "enti di indicepa-expand", ent, c[0], "data/runs/indicepa-expand-extension-2026-11/manifest.json"))
     return out
 
 
 # --- hub ------------------------------------------------------------------------------------------
 
 def check_hub(ctx: Ctx) -> list[Finding]:
+    src = "build/index.html"
     if not ctx.has("hub"):
-        return [mk("hub.present", "hub", None, source="build/index.html")]
+        return skip_area("hub.present", "hub", src, ("hub.",))
     raw = ctx.p["hub"].read_text(encoding="utf-8")
     t = ctx.text("hub")
-    src = "build/index.html"
     out = []
-    c = claim(t, r"([\d.]+) URL provati da casa su ([\d.]+) candidati", 2)
-    rows, tot = ctx.countercheck_rows(), ctx.countercheck_items_total()
-    if c and tot is not None:
-        out.append(mk("hub.countercheck_denominator", "hub", c[1] == tot, "denominatore della controprova", tot, c[1],
-                      "countercheck.items()"))
-    if c and rows is not None:
-        out.append(mk("hub.countercheck_tested", "hub", c[0] == rows, "URL provati da casa", rows, c[0],
-                      "countercheck-2026-11.sqlite", "l'hub è una fotografia oraria"))
-    m = re.search(r"cross-pvl — run cross-pvl-2026-11</b><span class='st (\w+)'>", raw)
+    # dicitura di tools/build_hub.py (cambiata il 1/12 da e03908b: «da casa» → «dalla connessione residenziale»)
+    c = expect(out, ["hub.countercheck_tested", "hub.countercheck_denominator"], "hub", t,
+               r"([\d.]+) URL provati (?:da casa|dalla connessione residenziale) su ([\d.]+) candidati", 2,
+               "controprova nell'hub", src)
+    if c:
+        tot = ctx.countercheck_items_total()
+        out.append(mk("hub.countercheck_denominator", "hub", None if tot is None else c[1] == tot,
+                      "denominatore della controprova", tot, c[1], "countercheck.items()"))
+        rows = ctx.countercheck_rows()
+        out.append(mk("hub.countercheck_tested", "hub", None if rows is None else c[0] == rows, "URL provati da casa",
+                      rows, c[0], "countercheck-2026-11.sqlite"))
+    pat = r"cross-pvl — run cross-pvl-2026-11</b><span class='st (\w+)'>"
+    m = re.search(pat, raw)
     if m:
         fin = ctx.p["cross_pvl_finished"].exists()
         ok = (m.group(1) == "done") == fin
         out.append(mk("hub.cross_pvl_status", "hub", ok, "stato di cross-pvl nell'hub",
                       "concluso" if fin else "non concluso", m.group(1), src))
+    else:
+        out.append(missing("hub.cross_pvl_status", "hub", "stato di cross-pvl nell'hub", pat, src))
     out.append(mk("hub.tunnel_ps1", "hub", "tunnel.ps1" not in raw, "tunnel residenziale citato", "tunnel comune",
                   "tunnel.ps1" if "tunnel.ps1" in raw else "assente", src))
     l1 = ctx.json("level1_summary")
-    c = claim(t, r"PVL livello 1 — run 2026-11-pvl \S+ ([\d.]+) misure; KO su 3 giorni dal server ([\d.]+)", 2)
-    if c and l1:
-        exp = [l1["urls"], l1["confirmation"].get("confirmed")]
-        out.append(mk("hub.level1_card", "hub", c == exp, "card PVL livello 1", exp, c, "level1 summary.json"))
-    gates = re.search(r"Gate aperti ⛔.*?</ul>", raw, re.S)
-    if gates and ctx.has("metodo"):
+    c = expect(out, "hub.level1_card", "hub", t,
+               r"PVL livello 1 — run 2026-11-pvl \S+ ([\d.]+) misure; KO su 3 giorni dal server ([\d.]+)", 2,
+               "card PVL livello 1", src)
+    if c:
+        exp = [l1["urls"], l1["confirmation"].get("confirmed")] if l1 else None
+        out.append(mk("hub.level1_card", "hub", None if exp is None else c == exp, "card PVL livello 1", exp, c,
+                      "level1 summary.json"))
+    pat = r"Gate aperti ⛔.*?</ul>"
+    gates = re.search(pat, raw, re.S)
+    if not gates:
+        out.append(missing("hub.gate_r1_4", "hub", "R1.4 fra i gate aperti", pat, src))
+    elif not ctx.has("metodo"):
+        out.append(mk("hub.gate_r1_4", "hub", None, source="METODO.md"))
+    else:
         r14_open = bool(re.search(r"<b>R1\.4</b>[^<]*⛔", gates.group(0)))
         approved = bool(re.search(r"\| dashboard R1\.4 \|[^\n]*approvata da Fabio", ctx.p["metodo"].read_text(encoding="utf-8")))
         out.append(mk("hub.gate_r1_4", "hub", not (r14_open and approved), "R1.4 fra i gate aperti",
@@ -600,21 +748,29 @@ def check_public(ctx: Ctx) -> list[Finding]:
         bad += [f"{p.name}: PEC" for p in pages if re.search(r"PEC preparate", p.read_text(encoding="utf-8"))]
         out.append(mk("public.dummy_rup_pec", "public", not bad, "RUP, Approfondimento e PEC nel dummy pubblico",
                       "assenti", ", ".join(bad) or "assenti", "build/site"))
+    else:
+        out += [mk(f, "public", None, source="build/site") for f in ("public.dummy_banner", "public.dummy_rup_pec")]
     dummy = ctx.json("dummy_run")
     if dummy:
         try:
+            # il dummy è un run «nuovo»: dichiara le versioni correnti (non quelle di dati già misurati)
             from visibilita_pa.core import versions
             want = versions.monitor_method_version()
             out.append(mk("public.dummy_method_version", "public",
                           versions.parts(dummy.get("method_version", "")) == versions.parts(want),
                           "metodo dichiarato dal dummy", want, dummy.get("method_version", ""), "build/dummy/run.json"))
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            out.append(mk("public.dummy_method_version", "public", None, note=f"registro non leggibile: {e}"))
+    else:
+        out.append(mk("public.dummy_method_version", "public", None, source="build/dummy/run.json"))
     s = ctx.p["public"] / "monitoraggio-2026-11-07.html"
     if s.exists():
         sup = "superata" in page_text(s).lower()
         out.append(mk("public.summary_2026_11_07_superseded", "public", sup, "sintesi del 7/11",
                       "riquadro «superata»", "presente" if sup else "assente", str(s.relative_to(ctx.root))))
+    else:
+        out.append(mk("public.summary_2026_11_07_superseded", "public", None,
+                      source="build/public/monitoraggio-2026-11-07.html"))
     return out
 
 
@@ -624,11 +780,11 @@ def check_monitor_pages(ctx: Ctx) -> list[Finding]:
     run = ctx.json("run")
     idx = ctx.p["site_real"] / "index.html"
     if run is None or not idx.exists():
-        return [mk("monitor.present", "monitor", None, source="build/site-real/index.html")]
+        return skip_area("monitor.present", "monitor", "build/site-real/index.html", ("monitor.",))
     t = page_text(idx)
     ents = run["entities"]
     st = Counter(e["at"]["status"] for e in ents)
-    expect = {
+    claims = {
         r"([\d.]+) enti nel perimetro": ("perimeter_entities", len(ents)),
         r"([\d.]+) enti con sezione AT misurata": ("at_measured", sum(st[s] for s in AT_MEASURED)),
         r"([\d.]+) enti con sezione AT non in regola": ("at_bad", sum(st[s] for s in AT_BAD)),
@@ -636,10 +792,11 @@ def check_monitor_pages(ctx: Ctx) -> list[Finding]:
         r"([\d.]+) CIG con violazione PVL": ("pvl_violations", pvl_total(run)),
     }
     out = []
-    for pat, (k, exp) in expect.items():
-        got = claim(t, pat)
-        out.append(mk(f"monitor.index.{k}", "monitor", None if got is None else got == exp, pat.split(") ", 1)[1],
-                      exp, got, "build/site-real/index.html"))
+    for pat, (k, exp) in claims.items():
+        label = pat.split(") ", 1)[1]
+        got = expect(out, f"monitor.index.{k}", "monitor", t, pat, 1, label, "build/site-real/index.html")
+        if got is not None:
+            out.append(mk(f"monitor.index.{k}", "monitor", got == exp, label, exp, got, "build/site-real/index.html"))
     fresh = idx.stat().st_mtime >= ctx.p["run"].stat().st_mtime
     out.append(mk("monitor.pages_after_run", "monitor", fresh, "pagine generate dopo run.json", "sì",
                   "sì" if fresh else "no: run.json più recente delle pagine", "build/site-real"))
@@ -654,7 +811,8 @@ def check_promises(ctx: Ctx) -> list[Finding]:
     out = [Finding(fid, "promise", "excluded", reason.split(":")[0], "", "", source, "", reason)
            for fid, (reason, source) in EXCLUSIONS.items()]
     if not sr.exists():
-        return out + [mk("promise.present", "promise", None, source="build/site-real")]
+        return out + [f for f in skip_area("promise.present", "promise", "build/site-real", ("promise.",))
+                      if f.id not in EXCLUSIONS]
     pages = {"overview": "index.html", "platform_page": "piattaforme.html", "violation_pages": "violazioni.html",
              "changes_page": "cambiamenti.html", "articles": "articoli.html", "method_page": "metodo.html"}
     for k, f in pages.items():
@@ -668,13 +826,14 @@ def check_promises(ctx: Ctx) -> list[Finding]:
         full = bool(re.search(r"elenco completo|scarica (l'elenco|gli enti)|enti-[\w-]+\.csv", viol.read_text(encoding="utf-8")))
         out.append(mk("promise.violation_entities", "promise", full, "SPECIFICA §2.5: enti coinvolti, elenco completo",
                       "elenco completo scaricabile", "presente" if full else "solo i primi 20", "build/site-real"))
+    else:
+        out.append(mk("promise.violation_entities", "promise", None, source="build/site-real/violazioni.html"))
     atmap = any(sr.glob("mappa*.html")) or any(sr.glob("at-map*.html"))
     out.append(mk("promise.at_map_page", "promise", atmap, "Mappa AT (FINALIZATION §3)", "presente",
                   "presente" if atmap else "mancante", "build/site-real"))
-    if run:
-        months = len(run.get("months") or [])
-        out.append(mk("promise.monthly_trend", "promise", months >= 2, "SPECIFICA §2.1: trend mensile", "≥ 2 mesi",
-                      months, "build/real/run.json"))
+    months = len(run.get("months") or []) if run else None
+    out.append(mk("promise.monthly_trend", "promise", None if run is None else months >= 2,
+                  "SPECIFICA §2.1: trend mensile", "≥ 2 mesi", months, "build/real/run.json"))
     return out
 
 
@@ -700,22 +859,59 @@ def check_versions(ctx: Ctx) -> list[Finding]:
 
 CHECKS = (check_run, check_exemptions, check_manifests, check_finalization, check_hub, check_public,
           check_monitor_pages, check_promises, check_versions)
-AREA_LABEL = {"run": "run.json", "exemptions": "Esenzioni (cubo, famiglie, pagina)", "manifest": "Manifest dei run",
-              "finalization": "FINALIZATION", "hub": "Hub", "public": "Pagine pubbliche",
+AREA_LABEL = {"env": "Esecuzione", "run": "run.json", "exemptions": "Esenzioni (cubo, famiglie, pagina)",
+              "manifest": "Manifest dei run", "finalization": "FINALIZATION", "hub": "Hub", "public": "Pagine pubbliche",
               "monitor": "Monitor interno (site-real)", "promise": "Promesse di SPECIFICA §2", "versions": "Versioni"}
 STATUS_LABEL = {"new": "NUOVA", "known": "nota", "resolved": "risolta (togliere da KNOWN)", "ok": "ok",
-                "excluded": "esclusa per decisione", "skipped": "saltata (ingresso assente)"}
+                "excluded": "esclusa per decisione", "skipped": "saltata (ingresso assente o di un altro utente)"}
+# area di una voce di KNOWN dal prefisso del suo id, e area di ogni controllo
+AREA_OF_PREFIX = {"exemptions_page": "exemptions"}
+CHECK_AREA = {"check_manifests": "manifest", "check_monitor_pages": "monitor", "check_promises": "promise"}
+
+
+def area_of(fid: str) -> str:
+    p = fid.split(".", 1)[0]
+    return AREA_OF_PREFIX.get(p, p)
 
 
 def run_checks(ctx: Ctx) -> list[Finding]:
     out: list[Finding] = []
+    broken = set()
     for fn in CHECKS:
         try:
             out += fn(ctx)
         except Exception as e:  # noqa: BLE001 - un controllo rotto non nasconde gli altri
-            out.append(Finding(f"{fn.__name__}.error", fn.__name__.replace("check_", ""), "new",
-                               note=f"{type(e).__name__}: {e}"))
+            area = CHECK_AREA.get(fn.__name__, fn.__name__.replace("check_", ""))
+            broken.add(area)
+            out.append(Finding(f"{fn.__name__}.error", area, "new", note=f"{type(e).__name__}: {e}"))
+    # voci di KNOWN che nessun controllo ha emesso: risolte o perse (dicitura, ingresso o controllo cambiati)
+    seen = {f.id for f in out}
+    for fid, (owner, note) in KNOWN.items():
+        if fid in seen:
+            continue
+        area = area_of(fid)
+        if area in broken:
+            out.append(Finding(fid, area, "skipped", "controllo in errore", "", "", "", owner, note))
+        else:
+            out.append(Finding(fid, area, "resolved", "voce di KNOWN non vista (known_stale)", "", "", "", owner,
+                               "nessun controllo l'ha emessa: togliere la voce, o aggiornare il controllo se la "
+                               f"discrepanza c'è ancora ({note})"))
+    if ctx.foreign_db:
+        dbs = ", ".join(f"{p} (di {o})" for p, o in sorted(ctx.foreign_db.items()))
+        out.append(Finding("env.db_owner", "env", "skipped", "letture dei DB dei lavori saltate", "proprietario del DB",
+                           pwd.getpwuid(os.geteuid()).pw_name if _has_pw(os.geteuid()) else str(os.geteuid()),
+                           dbs, "", "eseguire come mxmap.it: sudo -u mxmap.it -H bash -lc 'cd "
+                                    "/home/mxmap.it/visibilita-pa && .venv/bin/python tools/check_coherence.py "
+                                    "--report'"))
     return out
+
+
+def _has_pw(uid: int) -> bool:
+    try:
+        pwd.getpwuid(uid)
+        return True
+    except KeyError:
+        return False
 
 
 def exit_code(findings: list[Finding], allow_known: bool = False) -> int:
@@ -731,6 +927,11 @@ def report(findings: list[Finding], verbose: bool = False) -> str:
     lines = [f"Controllo di coerenza — {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"]
     n = Counter(f.status for f in findings)
     lines.append("; ".join(f"{STATUS_LABEL[s]}: {n[s]}" for s in STATUS_LABEL if n[s]))
+    lost = sum(1 for f in findings if f.found == MISSING)
+    if lost:
+        lines.append(f"ATTENZIONE: {lost} affermazioni attese non trovate (dicitura cambiata): vedi le voci NUOVA")
+    if any(f.id == "env.db_owner" for f in findings):
+        lines.append("ATTENZIONE: DB dei lavori non letti (utente diverso dal proprietario): vedi «Esecuzione»")
     order = {"new": 0, "resolved": 1, "known": 2, "excluded": 3, "skipped": 4, "ok": 5}
     for area, label in AREA_LABEL.items():
         rows = sorted((f for f in findings if f.area == area), key=lambda f: (order.get(f.status, 9), f.id))
@@ -740,7 +941,8 @@ def report(findings: list[Finding], verbose: bool = False) -> str:
         for f in rows:
             if f.status == "ok" and not verbose:
                 continue
-            what = f"{f.claim}: atteso {f.expected}, trovato {f.found}" if f.expected or f.found else f.claim
+            what = (f"{f.claim}: atteso {f.expected}, trovato {f.found}" if f.expected or f.found
+                    else f.claim or f"ingresso: {f.source}")
             extra = f" [{f.owner}]" if f.owner else ""
             lines.append(f"- {STATUS_LABEL[f.status]}{extra} `{f.id}` — {what}" + (f" ({f.note})" if f.note else ""))
         ok = sum(1 for f in rows if f.status == "ok")

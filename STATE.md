@@ -10,6 +10,43 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Invarianza, coerenza e versioni, invariance-0.2 (W1-14 corretto dopo la verifica, 2/12 notte):** METODO
+«Invarianza, coerenza e registro delle versioni».
+- **Affermazioni perse.** e03908b ha cambiato la dicitura dell'hub, ma `check_coherence` cercava ancora «URL provati da
+  casa»: il caso 38.297 era sparito senza avviso. Ora la regex accetta le due diciture. Un'affermazione attesa che
+  manca in una pagina esistente è NUOVA; una voce nota che nessun controllo emette è segnalata da togliere. Il
+  rapporto elenca di nuovo 38.297 contro 75.937, il denominatore di `countercheck.items()` oggi.
+- **method_version di un run.** Si compone con `versions.run_method_version()`: per i dati misurati la versione degli
+  ingressi, per le regole del build quella in vigore al build. Nel run.json del 1/12 mancano albo-1 e
+  pvl-home-check-0.1, e at-discovery-0.1 non viene da nessun ingresso: voce nota per W2-6/W2-7.
+  `monitor_method_version()` vale solo per il dummy.
+- **Voci note nuove:**
+  - `finalization.level1_states`: verificato su copie del DB. Prima della rimessa in coda di 711 righe (ca39f08) i
+    numeri coincidono con FINALIZATION (16.717 confermati); senza quelle righe i confermati sono 10.149;
+  - `run.source_countercheck_rows` e `hub.countercheck_tested`, perché run.json e hub sono fotografie;
+  - `fallback:scripts/publish_run.sh` (W1-11).
+
+  Tolte `unregistered:exemptions-0.1` e `heading:pvl-L1`, risolte.
+- **Fixture.**
+  - `canonical_ties` riordina solo i pareggi.
+  - `freeze` ed `extract` rifiutano codice non committato senza `--allow-dirty`; la storia registra commit e file
+    non committati.
+  - Corretto il motivo della voce delle 22:31Z: la causa è DuckDB, non PYTHONHASHSEED.
+  - `history_note` avvisa che le voci vecchie hanno le versioni dell'albero di lavoro.
+  - METODO: schede del mini-ingresso identiche in 14 casi su 15; la quindicesima differisce per il raggruppamento
+    delle piattaforme piccole.
+- **CI.**
+  - checkout@v6 e setup-python@v6 (Node 24).
+  - Con `VPA_REQUIRE_BROWSER=1` un test del browser saltato fa fallire il run.
+  - Il riepilogo dei test compare nella pagina pubblica del run.
+- **Comando:** `sudo -u mxmap.it -H bash -lc 'cd /home/mxmap.it/visibilita-pa && .venv/bin/python
+  tools/check_coherence.py --report'`. Da ubuntu le letture dei DB si saltano e il rapporto lo dice.
+- **Aperti:**
+  - W2-6/W2-7: run.json con `run_method_version()`;
+  - W1-11: ripiego di publish_run.sh;
+  - W2-0/W2-7: ORDER BY in `cig_links`;
+  - W1-5: togliere `code:legacy-govit` da KNOWN quando committa il summary dinamico.
+
 **PVL livello 1, pvl-L1-0.4: link scritti male e seconde misure (W1-3, 2/12 notte):** METODO «PVL — livello 1»,
 sottosezione pvl-L1-0.4.
 - **Novembre riclassificato senza rete.** `invalid_url` passa da 3 a 3.761 URL; `tool_error` da 2.367 a 516, da

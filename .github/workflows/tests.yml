@@ -22,8 +22,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -38,7 +38,26 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           TZ: Europe/Rome
-        run: python -m pytest -q -p no:cacheprovider -rsx
+          # un test del browser saltato (Playwright o Chromium assenti) fa fallire il run (tests/conftest.py)
+          VPA_REQUIRE_BROWSER: "1"
+        run: python -m pytest -q -p no:cacheprovider -rsx --junitxml=lavoro/ci-junit.xml
+      - name: Riepilogo dei test
+        if: always()
+        run: |
+          python - <<'P' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          p = Path("lavoro/ci-junit.xml")
+          if p.exists():
+              root = ET.parse(p).getroot()
+              s = root if root.tag == "testsuite" else root.find("testsuite")
+              print(f"test: {s.get('tests')}; falliti {s.get('failures')}; errori {s.get('errors')}; "
+                    f"saltati {s.get('skipped')}\n")
+              for c in s.iter("testcase"):
+                  sk = c.find("skipped")
+                  if sk is not None:
+                      print(f"- saltato {c.get('classname')}::{c.get('name')}: {sk.get('message', '')[:160]}")
+          P
       - name: Registro delle versioni (solo informativo)
         if: always()
         run: python -m visibilita_pa.core.versions || true

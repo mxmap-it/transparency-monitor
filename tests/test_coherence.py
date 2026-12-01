@@ -1,11 +1,13 @@
 """Controllo di coerenza dei numeri (tools/check_coherence.py, W1-14, gap PUBLIC-23) su un albero sintetico:
 run.json, cubo, manifest, FINALIZATION, hub e pagine scritti qui, coerenti fra loro; poi una discrepanza per volta.
 Le esclusioni dichiarate (RUP, stato delle notifiche, rendiconto ANAC: nessuna comunicazione per decisione di Fabio)
-non risultano mai come mancanti."""
+non risultano mai come mancanti. Un'affermazione la cui dicitura cambia non sparisce in silenzio: è «nuova»
+(invariance-0.2, correzione della verifica di W1-14)."""
 import hashlib
 import json
 import os
 import re
+import sqlite3
 import sys
 from collections import Counter
 from pathlib import Path
@@ -30,6 +32,13 @@ def _j(p: Path, obj) -> Path:
     return _w(p, json.dumps(obj, ensure_ascii=False))
 
 
+# versioni dichiarate dagli ingressi del run sintetico (fonti di run.json): il method_version del run le usa, non le
+# correnti (versions.run_method_version)
+INPUTS = ["at-map-0.2", "pvl-0.1", "pvl-L1-0.2", "residential-countercheck-0.1"]
+# dicitura attuale di tools/build_hub.py (e03908b, 1/12)
+HUB_COUNTERCHECK = "URL provati dalla connessione residenziale"
+
+
 def _entity(cf, status, **pvl):
     return {"entity_id": cf, "at": {"status": status}, "pvl": {"cigs": 100, **pvl}}
 
@@ -44,14 +53,15 @@ def _tree(root: Path) -> Path:
             "typo": ("link_host_typo", "pvl", 1), "govit": ("link_legacy_govit", "pvl", 1),
             "C5": ("generic", "pvl", None)}
     run = {"run_id": "t", "rup": False, "months": ["2026-11", "2026-12"],
-           "method_version": versions.monitor_method_version(), "entities": ents,
+           "method_version": versions.run_method_version(INPUTS)[0], "entities": ents,
            "violations": {k: {"code": c, "product": p, "count": n} for k, (c, p, n) in viol.items()},
            "notes": ["Perimetro: i 15 CIG C1-bis e i 3 CIG C1 qui contati sono del perimetro. La pagina pubblica conta "
                      "tutto il mirror ANAC (20 C1-bis e 5 C1): la differenza di 7 CIG è fuori dal perimetro.",
                      "Link PVL scritti male (violazioni con tipo proprio): 1 CIG con un refuso dell'host, 1 verso un "
                      "dominio .gov.it scaduto, 2 verso un host interno o di collaudo.",
                      "Catena TLS incompleta: 6 URL del campione PVL livello 1 (4 CIG) stanno su host…"],
-           "sources": [{"name": "PVL livello 0 (avvisi e link nel mirror ANAC)", "method": "pvl-0.1"},
+           "sources": [{"name": "Mappa AT (sezioni dai link PVL)", "method": "at-map-0.2"},
+                       {"name": "PVL livello 0 (avvisi e link nel mirror ANAC)", "method": "pvl-0.1"},
                        {"name": "PVL livello 1 (raggiungibilità dei link)", "method": "pvl-L1-0.2"},
                        {"name": "Controprova residenziale", "method": "residential-countercheck-0.1",
                         "detail": "IN CORSO: 9 verdetti; 1 URL KO ancora in coda"}]}
@@ -85,11 +95,13 @@ def _tree(root: Path) -> Path:
        "| `pvl-exemptions-2026-11` | esenzioni | 2 esenti; 23 non conformità candidate | pronto |\n"
        "| `pvl-level1-2026-11` | L1 | 500 URL; 40 KO su 3 giorni dal server | pronto |\n"
        "| `residential-countercheck-2026-11` | per ogni URL: esito dal server, esito da casa, verdetto | 50 URL | "
-       "in corso | fase 1 |\n")
+       "in corso | fase 1 |\n"
+       "| `at-map-2026-11` | sezioni AT | 2 enti con sezione; 1 aggiunte dal cross-pvl | pronto |\n"
+       "| `indicepa-expand-extension-2026-11` | enti | 7 enti; 3 in controllo pubblico | pubblicato |\n")
     _w(root / "METODO.md", "# Metodo — versione 1.3.0\n\n## Registro delle revisioni\n| versione | data | cambiamento |\n"
                            "|---|---|---|\n| 1.3.0 | 2026-11-05 | x |\n| dashboard R1.4 | 2026-12-01 | approvata da Fabio |\n")
     _w(root / "build/index.html",
-       "<div class='card'><b>Controprova</b><div>9 URL provati da casa su 50 candidati</div></div>"
+       f"<div class='card'><b>Controprova</b><div>9 {HUB_COUNTERCHECK} su 50 candidati (campione)</div></div>"
        "<div class='card'><b>PVL livello 1 — run 2026-11-pvl</b><span class='st done'>concluso</span>"
        "<div>500 misure; KO su 3 giorni dal server 40 (x)</div></div>"
        "<div class='card'><b>cross-pvl — run cross-pvl-2026-11</b><span class='st done'>concluso</span></div>"
@@ -138,9 +150,11 @@ def test_coherent_tree_has_no_discrepancy(ctx):
     assert not bad
     ids = _by_id(fs)
     assert ids["run.violation_sum.c1bis_missing"].status == "ok"
-    assert ids["finalization.level1_states"].status == "ok"
+    assert ids["finalization.level1_states"].status == "resolved"  # in KNOWN (fotografia): qui coerente
     assert ids["hub.countercheck_denominator"].status == "resolved"  # voce di KNOWN coerente: va tolta
+    assert ids["run.method_version"].status == "resolved"
     assert ids["manifest.run-a.files"].status == "ok"
+    assert not [f for f in fs if f.found == cc.MISSING]
 
 
 @pytest.mark.parametrize("mutate,fid,status", [
@@ -158,6 +172,20 @@ def test_coherent_tree_has_no_discrepancy(ctx):
      "exemptions_page.c1bis", "new"),
     (lambda r: _w(r / "build/public/monitoraggio-2026-11-07.html", "<p>sintesi</p>"),
      "public.summary_2026_11_07_superseded", "known"),
+    # dicitura cambiata: l'affermazione non si trova più → nuova, anche se la voce è in KNOWN
+    (lambda r: _w(r / "build/index.html", (r / "build/index.html").read_text().replace(HUB_COUNTERCHECK,
+                                                                                        "URL controllati altrove")),
+     "hub.countercheck_denominator", "new"),
+    (lambda r: _w(r / "build/index.html", (r / "build/index.html").read_text().replace(HUB_COUNTERCHECK,
+                                                                                        "URL controllati altrove")),
+     "hub.countercheck_tested", "new"),
+    (lambda r: _w(r / "docs/FINALIZATION-2026-11.md", (r / "docs/FINALIZATION-2026-11.md").read_text()
+                  .replace("i CIG C2/C3 sono", "i CIG C2 e C3 risultano")),
+     "finalization.c2c3_cigs", "new"),
+    (lambda r: _w(r / "build/site-real/index.html", "<p>3 enti in tutto</p>"), "monitor.index.perimeter_entities",
+     "new"),
+    (lambda r: _w(r / "build/exemptions.html", "<p>C1-bis · nessun avviso PVL (20 CIG)</p>"),
+     "exemptions_page.run_published", "new"),
 ])
 def test_discrepancy_is_reported(ctx, mutate, fid, status):
     mutate(ctx.root)
@@ -219,3 +247,65 @@ def test_identifiers_in_english():
         assert re.fullmatch(r"[a-z0-9_]+(\.[A-Za-z0-9_-]+)+", k), k
     for f in cc.CHECKS:
         assert re.fullmatch(r"check_[a-z_]+", f.__name__)
+
+
+def test_known_entry_not_emitted_is_reported(ctx, monkeypatch):
+    """Una voce di KNOWN che nessun controllo emette più (dicitura o controllo cambiati) è segnalata, non persa."""
+    monkeypatch.setitem(cc.KNOWN, "hub.vanished_claim", ("W9-9", "affermazione che il controllo non cerca più"))
+    fs = _by_id(cc.run_checks(ctx))
+    assert fs["hub.vanished_claim"].status == "resolved" and "non vista" in fs["hub.vanished_claim"].claim
+    assert fs["hub.vanished_claim"].owner == "W9-9"
+
+
+def test_absent_area_skips_its_known_entries(tmp_path):
+    """Senza l'ingresso principale (es. l'hub nella CI) le voci di KNOWN dell'area sono saltate, non «risolte»."""
+    fs = cc.run_checks(cc.Ctx(tmp_path, fast=True))
+    ids = _by_id(fs)
+    assert {f for f in cc.KNOWN} <= set(ids)
+    assert all(ids[f].status == "skipped" for f in cc.KNOWN), [(f, ids[f].status) for f in cc.KNOWN
+                                                                if ids[f].status != "skipped"]
+
+
+def test_run_method_version_uses_input_versions(ctx):
+    """Un run con ingressi di novembre dichiara le loro versioni, non le correnti del registro (correzione del critico
+    §5 C): etichettarlo con monitor_method_version() è una discrepanza."""
+    run = json.loads((ctx.root / "build/real/run.json").read_text())
+    run["method_version"] = versions.monitor_method_version()
+    _j(ctx.root / "build/real/run.json", run)
+    ctx._c.clear()
+    f = _by_id(cc.check_run(ctx))["run.method_version"]
+    assert f.status == "known" and "pvl-L1-0.2" in f.expected
+    if versions.current("pvl-L1") != "pvl-L1-0.2":
+        assert f"-{versions.current('pvl-L1')}" in f.note and "+pvl-L1-0.2" in f.note
+
+
+def _sqlite(path: Path, rows: int) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(path)
+    c.execute("CREATE TABLE results(x)")
+    c.executemany("INSERT INTO results VALUES (?)", [(i,) for i in range(rows)])
+    c.commit()
+    c.close()
+    return path
+
+
+def test_databases_are_read_only_and_by_their_owner(tmp_path, monkeypatch):
+    root = _tree(tmp_path)
+    db = _sqlite(root / "lavoro/residential/countercheck-2026-11.sqlite", 9)
+    c = cc.Ctx(root)
+    assert c.countercheck_rows() == 9 and not c.foreign_db
+    # un altro utente: la lettura si salta e il rapporto lo dice
+    monkeypatch.setattr(cc.os, "geteuid", lambda: db.stat().st_uid + 1)
+    c = cc.Ctx(root, fast=True)
+    assert c.countercheck_rows() is None
+    assert list(c.foreign_db) == ["lavoro/residential/countercheck-2026-11.sqlite"]
+    fs = _by_id(cc.run_checks(c))
+    assert fs["env.db_owner"].status == "skipped" and "mxmap.it" in fs["env.db_owner"].note
+    assert "DB dei lavori non letti" in cc.report(list(fs.values()))
+    # moduli importati: ogni connect apre il file in sola lettura
+    ro = cc.ReadOnlySqlite().connect(db)
+    assert ro.execute("SELECT count(*) FROM results").fetchone()[0] == 9
+    with pytest.raises(sqlite3.OperationalError):
+        ro.execute("INSERT INTO results VALUES (1)")
+    ro.close()
+    assert cc.ReadOnlySqlite().Row is sqlite3.Row

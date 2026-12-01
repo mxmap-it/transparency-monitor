@@ -1433,7 +1433,7 @@ una classe propria lo decide Fabio.
   `scripts/at_discovery_run.sh` (log `lavoro/at-discovery/full-2026-12.log`, marcatore `full-2026-12.finished`).
 - **L5**: `scripts/at_discovery_l5.sh` sulla coda di tutti i run (log `lavoro/at-discovery/l5.log`).
 
-## Invarianza, coerenza e registro delle versioni, versione invariance-0.1 (1/12/2026)
+## Invarianza, coerenza e registro delle versioni, versione invariance-0.2 (2/12/2026; 0.1 del 1/12)
 
 Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna misura né classificazione cambia.
 - **Registro delle versioni** (`visibilita_pa/core/versions.py`). Una tabella per componente: la famiglia delle sue
@@ -1443,11 +1443,22 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
   - ogni versione dichiarata nel codice ha una riga qui;
   - ogni componente dichiara nel codice l'ultima versione registrata, ogni famiglia registrata ha un componente e i
     titoli delle sezioni citano la versione corrente;
-  - il `method_version` del Monitor si legge da `versions.monitor_method_version()`.
+  - il `method_version` di un run del Monitor si compone con `versions.run_method_version()` (dalla 0.2):
+    - per i dati misurati (mappa AT, PVL livelli 0 e 1, controprova, imbuto) vale la versione scritta dai
+      loro ingressi (summary e manifest dei run di misura), anche se il registro è andato avanti;
+    - per le regole applicate al build (uffici, link scritti male, catena TLS, albo, stato «confermato da
+      casa») vale la versione registrata alla data del build.
+
+    `versions.monitor_method_version()`, con tutte le versioni correnti, vale solo per il dummy e per un run i
+    cui ingressi sono misurati col codice di oggi. Un run con dati di novembre non si etichetta con versioni
+    che non li hanno prodotti; la 0.1 indicava monitor_method_version() anche per il run reale;
+  - `scripts/publish_run.sh`, se il summary non dichiara il metodo, ripiega sulla versione del titolo di
+    questo file (AT 1.x): il registro lo segnala come differenza nota.
 
   Le differenze note stanno in `versions.KNOWN`, con il pacchetto che le chiude, e restano visibili (xfail) finché
-  non si chiudono. Il RUP è un'esclusione dichiarata (nessuna comunicazione), non un componente mancante. Quadro:
-  `python -m visibilita_pa.core.versions`.
+  non si chiudono. Una voce con più occorrenze (per esempio due titoli della stessa famiglia) risulta risolta
+  solo quando lo sono tutte. Il RUP è un'esclusione dichiarata (nessuna comunicazione), non un componente
+  mancante. Quadro: `python -m visibilita_pa.core.versions`.
 - **Fixture d'invarianza sui dati reali** (`tests/fixture/invariance/`, `tools/invariance/build_fixtures.py`,
   `tests/test_invariance.py`). Campioni reali di novembre con l'esito del codice del 1/12:
   - 200 URL del PVL livello 1 con tutti i tentativi (classificazione, OONI, regola dei 3 giorni);
@@ -1460,10 +1471,23 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
 
   Anonimizzazione: entrano solo i campi letti dalle funzioni (niente IP delle origini, responsabili, recapiti,
   intestazioni, origin_id con nomi); URL, host e codici fiscali sono quelli pubblici degli enti. Sul campione gli
-  esiti registrati alla misura coincidono con quelli del codice di oggi; il mini-ingresso riproduce le schede dei suoi
-  15 enti nel run.json del 1/12. Come per attesi.json, gli attesi si rigenerano solo con un cambio di metodo
-  dichiarato qui, nello stesso commit (`build_fixtures.py freeze --reason "<versione>: <motivo>"`); il manifest
-  tiene il motivo e le versioni del codice.
+  esiti registrati alla misura coincidono con quelli del codice di oggi. Il mini-ingresso riproduce le schede dei
+  suoi 15 enti del run.json del 1/12, identiche campo per campo in 14 casi su 15. Nel quindicesimo (80002690487)
+  cambia la piattaforma: il Monitor raggruppa in «other_third_party» le piattaforme con meno di 10 enti misurati,
+  e nel mini-run toscana.it è fra queste.
+
+  Come per attesi.json, gli attesi si rigenerano solo con un cambio di metodo dichiarato qui, nello stesso commit
+  (`build_fixtures.py freeze --reason "<versione>: <motivo>"`). Dalla 0.2:
+  - `freeze` ed `extract` rifiutano codice non committato in `visibilita_pa/` o `tools/`: si congela da un
+    checkout pulito, oppure con `--allow-dirty`, che registra i file modificati;
+  - ogni voce della storia del manifest dice motivo, commit e file non committati (`code`) e le versioni lette
+    dal codice. Le voci precedenti registrano le versioni dell'albero di lavoro (`history_note`);
+  - nelle classifiche degli articoli si riordinano solo i pareggi, per host dentro ogni gruppo con gli stessi
+    conteggi. L'ordine principale resta quello di make_real_data, quindi un suo cambio si vede; la 0.1
+    riordinava tutta la classifica.
+
+  L'ordine dei pareggi di make_real_data non è riproducibile: `cig_links` usa SELECT DISTINCT senza
+  ORDER BY su 2 thread di DuckDB.
 - **Controllo di coerenza dei numeri** (`tools/check_coherence.py --report`, come mxmap.it). Confronta:
   - run.json: somme per classe, note, fonti, versioni;
   - cubo delle esenzioni: famiglie, livello 0, Monitor;
@@ -1473,10 +1497,19 @@ Estende ai metodi in uso la regola (3) in testa a questo file (W1-14). Nessuna m
   Ogni discrepanza è «nuova» oppure «nota», con il pacchetto che la chiude. Pagina RUP, stato delle notifiche e
   rendiconto ANAC sono «esclusi per decisione» («nessuna comunicazione», Fabio 1/12) e non risultano mai mancanti.
   Lo strumento esce con 0 solo se tutto è coerente.
+
+  Dalla 0.2 una discrepanza non sparisce in silenzio:
+  - un'affermazione attesa che non si trova più in una pagina esistente (dicitura cambiata) è «nuova», anche
+    se la voce è nota;
+  - una voce nota che nessun controllo emette più è segnalata come da togliere.
+
+  I DB dei lavori si aprono solo in lettura (`mode=ro`, anche dentro `countercheck.items()`) e solo come il
+  loro proprietario (mxmap.it): da un altro utente quelle letture si saltano e il rapporto lo dice.
 - **Test e CI.** I `tmp_path` dei test stanno in `lavoro/.pytest/auto-<utente>-<pid>` (`tests/conftest.py`), mai in
   /tmp; il comando dei pacchetti resta `--basetemp=lavoro/.pytest/<pacchetto>`. La CI (`.github/workflows/tests.yml`)
   esegue la suite a ogni push con Chromium di Playwright, quindi anche i 9 test del browser che sul server, per
-  l'utente ubuntu, si saltano.
+  l'utente ubuntu, si saltano. Con `VPA_REQUIRE_BROWSER=1` (dalla 0.2) un test del browser saltato perché
+  mancano Playwright o Chromium fa fallire la CI.
 
 ## Indice delle prove, versione evidence-index-0.2 (1/12/2026, pacchetto W1-12)
 
@@ -1533,6 +1566,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| invariance-0.2 | 2026-12-02 | correzioni della verifica di W1-14, nessuna misura né classificazione cambia: method_version di un run = versioni dei suoi ingressi per i dati misurati + versioni in vigore al build per le regole del build (`versions.run_method_version()`; `monitor_method_version()` solo per dummy e run nuovi); `check_coherence` segnala come nuova un'affermazione non più trovata e come da togliere una voce nota non più emessa, apre i DB solo in lettura e solo come il loro proprietario; il registro segnala il ripiego di `publish_run.sh` sul titolo di METODO e risolve una voce solo quando lo sono tutte le sue occorrenze; fixture: freeze da codice committato (o `--allow-dirty` registrato), commit nella storia, pareggi riordinati solo dentro i gruppi; CI con test del browser obbligatori (W1-14) |
 | pvl-L1-0.4 (indirizzi interni, 2/12) | 2026-12-02 | correzione della 0.4 prima di ogni sua misura: un host che è un indirizzo IP non pubblico (reti private, loopback, link-local, riservate) è `host_missing`, senza richieste; a novembre +38 `invalid_url`, di cui 23 timeout (richieste dal server verso la rete interna); numeri della riclassificazione e della lista aggiornati (W1-3) |
 | pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.761, tool_error 2.367 → 516 prima della rimisura); seconde misure dal server su 29.263 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |
 | at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |

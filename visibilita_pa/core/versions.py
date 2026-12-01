@@ -14,13 +14,24 @@ METODO → codice: il codice dichiara l'ultima versione registrata). Le differen
 pacchetto che le chiude; nei test diventano xfail (non stretti: un pacchetto parallelo che le corregge non rompe la
 suite, e `report()` segnala la voce da togliere).
 
+**method_version di un run** (invariance-0.2, correzione della verifica di W1-14). La versione corrente serve al codice
+e ai run nuovi, non ai dati già misurati. Un run del Monitor dichiara:
+- per i dati misurati (`MEASURED`: mappa AT, PVL livelli 0 e 1, controprova, imbuto) la versione scritta dai suoi
+  ingressi (summary e manifest dei run di misura), anche se il registro è andato avanti;
+- per le regole applicate al build (uffici, link scritti male, TLS, albo, stato «confermato da casa») la versione
+  registrata alla data del build, che è quella del codice che lo costruisce.
+Lo calcola `run_method_version()`. `monitor_method_version()` (tutte correnti) vale solo per il dummy e per un run i cui
+ingressi sono misurati col codice di oggi: un run con dati di novembre non si etichetta con versioni che non li hanno
+prodotti (correzione del critico §5 C).
+
 Esclusioni dichiarate (`excluded`): componenti fermi per decisione di Fabio (RUP: nessuna comunicazione, 1/12/2026).
 Non sono «mancanti»: il registro li elenca a parte.
 
 Uso:
     from visibilita_pa.core import versions
     versions.current("at-map")             # 'at-map-0.3'
-    versions.monitor_method_version()      # versioni del metodo applicato dal Monitor, nell'ordine di run.json
+    versions.monitor_method_version()      # versioni correnti dei componenti del Monitor (dummy, run nuovi)
+    versions.run_method_version(["pvl-L1-0.2", "at-map-0.2"], as_of="2026-12-01")  # run con dati già misurati
     versions.report()                      # righe per componente, con stato ok / known / drift / excluded
 CLI: `python -m visibilita_pa.core.versions [--json]`.
 """
@@ -101,6 +112,11 @@ COMPONENTS: tuple[Component, ...] = (
 )
 BY_KEY = {c.key: c for c in COMPONENTS}
 
+# Componenti del Monitor misurati da un run proprio: in un run del Monitor vale la versione scritta dai loro ingressi
+# (summary o manifest), non quella corrente. Gli altri componenti `monitor` sono regole applicate al build da
+# make_real_data (aggregazione degli uffici, link scritti male, catena TLS, albo, stato «confermato da casa»).
+MEASURED = frozenset({"at-map", "pvl", "pvl-L1", "residential-countercheck", "at-discovery"})
+
 # Famiglie che compaiono in METODO.md senza un componente di codice, con il motivo (non sono «mancanti»).
 DOCUMENT_ONLY = {
     "probe": "PROBING-METHOD.md probe-0.1: bozza, non in vigore",
@@ -119,37 +135,46 @@ NON_VERSION_ROWS = {
 #   no_constant:<famiglia>             il codice non dichiara la versione (non viaggia negli esiti)
 #   heading:<famiglia>                 il titolo della sezione di METODO cita una versione vecchia
 #   monitor:<file>                     method_version scritto a mano, non letto da questo registro
+#   fallback:<file>                    method_version di un run pubblicato preso dal titolo di METODO.md
 KNOWN: dict[str, tuple[str, str]] = {
     "code:core:visibilita_pa/core/probes/checks.py::VERSIONE":
         ("W2-6", "le sonde dichiarano 1.2.1 (measure.py la scrive in ogni misura); la 1.3.0 ha cambiato solo la "
                  "conferma: va scritto in METODO o allineato"),
     "code:at-map:visibilita_pa/products/at/indexability.py::METHOD":
-        ("W2-2", "indexability.py dichiara at-map-0.2, map.py at-map-0.3"),
+        ("W2-2", "indexability.py dichiara at-map-0.2, map.py la versione corrente"),
     "code:legacy-govit:tools/legacy_govit.py::dict:method":
         ("W1-5", "il summary di tools/legacy_govit.py scrive legacy-govit-0.2, il registro è a 0.3"),
-    "unregistered:exemptions-0.1":
-        ("W1-4", "exemptions-0.1 non ha una riga nel registro di METODO"),
     "unregistered:confidence-0.1":
         ("W2-6", "confidence-0.1 è una proposta (decisions/confidence-0.1.md), fuori dal registro di METODO"),
     "no_constant:office-aggregation":
         ("W2-6", "nessuna costante nel codice (registry/ipa_offices.py, tools/build_office_map.py)"),
     "no_constant:tls-aia":
         ("W2-6", "nessuna costante nel codice (core/tls_aia.py)"),
-    "heading:at-map": ("W2-6", "il titolo della sezione dice at-map-0.2, il registro arriva a at-map-0.3"),
+    "heading:at-map": ("W2-6", "il titolo della sezione principale cita at-map-0.2 (le sottosezioni nuove citano la "
+                               "versione corrente)"),
     "heading:legacy-govit": ("W1-5", "il titolo della sezione dice legacy-govit-0.2, il registro arriva a 0.3"),
-    "heading:pvl-L1": ("W1-3", "il titolo della sezione dice pvl-L1-0.1, il registro arriva a pvl-L1-0.3"),
     "monitor:tools/make_real_data.py":
-        ("W2-6/W2-7", "method_version scritto a mano in make_real_data (at-map-0.2, pvl-L1-0.2, at-discovery-0.1; "
-                      "mancano albo-1 e pvl-home-check-0.1): va letto da monitor_method_version()"),
+        ("W2-6/W2-7", "method_version scritto a mano in make_real_data: va composto con run_method_version() dalle "
+                      "versioni dichiarate dagli ingressi del run (fonti di run.json) e da quelle registrate per le "
+                      "regole del build (mancano albo-1 e pvl-home-check-0.1); non con monitor_method_version(), che "
+                      "dà le versioni correnti (solo dummy e run nuovi)"),
     "monitor:tools/make_dummy_data.py":
         ("W1-13", "il dummy dichiara il metodo 1.2.1"),
+    "fallback:scripts/publish_run.sh":
+        ("W1-11", "se il summary non dice «metodo», publish_run.sh scrive nel manifest la versione del titolo di "
+                  "METODO.md (famiglia core, AT 1.x): sbagliata per ogni run che non è AT 1.x (PUBLIC-17)"),
 }
 
-# File che scrivono un method_version del Monitor (letterale da confrontare con il registro).
+# File che scrivono un method_version del Monitor: (locator, modo). `inputs` = run con dati già misurati: il valore va
+# calcolato con run_method_version() (un letterale è sempre una differenza, perché gli ingressi cambiano da un run
+# all'altro); `current` = dummy: le versioni correnti (letterale uguale a monitor_method_version() o calcolato).
 MONITOR_LITERALS = {
-    "tools/make_real_data.py": "tools/make_real_data.py::dict:method_version&confidence_version",
-    "tools/make_dummy_data.py": "tools/make_dummy_data.py::dict:method_version&confidence_version",
+    "tools/make_real_data.py": ("tools/make_real_data.py::dict:method_version&confidence_version", "inputs"),
+    "tools/make_dummy_data.py": ("tools/make_dummy_data.py::dict:method_version&confidence_version", "current"),
 }
+
+# Script di pubblicazione che, senza «metodo» nel summary, ripiega sulla versione del titolo di METODO.md.
+PUBLISH_SCRIPT = "scripts/publish_run.sh"
 
 RX_VERSION = re.compile(r"^(?:(?P<family>[A-Za-z][A-Za-z0-9-]*?)-)?(?P<number>\d+(?:\.\d+)*(?:-[a-z]+)?)$")
 RX_HEADING_VERSION = re.compile(r"versione\s+([A-Za-z0-9][A-Za-z0-9.+-]*[A-Za-z0-9])")
@@ -268,9 +293,10 @@ def registered_versions(path: Path | None = None) -> set[str]:
     return {r.version for rows in registered(path).values() for r in rows}
 
 
-def current(key: str, path: Path | None = None) -> str:
-    """Versione corrente della famiglia `key`: la più alta registrata in METODO.md ('' se non registrata)."""
-    rows = registered(path).get(key) or []
+def current(key: str, path: Path | None = None, as_of: str | None = None) -> str:
+    """Versione corrente della famiglia `key`: la più alta registrata in METODO.md ('' se non registrata). Con `as_of`
+    (AAAA-MM-GG) la più alta registrata entro quella data: la versione in vigore quando un run è stato costruito."""
+    rows = [r for r in registered(path).get(key) or [] if not as_of or r.date <= as_of]
     if not rows:
         return ""
     best = max(rows, key=lambda r: order_key(split_version(r.version)[1]))
@@ -282,9 +308,50 @@ def monitor_components() -> list[Component]:
 
 
 def monitor_method_version(path: Path | None = None) -> str:
-    """method_version del Monitor dal registro: versioni correnti dei componenti `monitor`, nell'ordine della tabella.
+    """Versioni CORRENTI dei componenti `monitor`, nell'ordine della tabella: method_version del dummy e di un run i
+    cui ingressi sono tutti misurati col codice di oggi. Per un run con dati già misurati: run_method_version().
     Un componente senza riga nel registro resta fuori (e `report()` lo segnala)."""
     return SEPARATOR.join(v for v in (current(c.key, path) for c in monitor_components()) if v)
+
+
+def run_method_version(inputs=(), as_of: str | None = None, path: Path | None = None) -> tuple[str, list[str]]:
+    """method_version di un run del Monitor e problemi trovati.
+
+    `inputs`: le versioni dichiarate dagli ingressi del run (summary e manifest dei run di misura, anche composte:
+    «pvl-0.1+exemptions-0.1»). Per ogni componente `monitor`, nell'ordine della tabella:
+    - dato misurato (`MEASURED`): la versione del suo ingresso; se nessun ingresso la dichiara il run non usa quel dato
+      e il componente resta fuori;
+    - regola applicata al build: la versione registrata entro `as_of` (data del build, AAAA-MM-GG; None = oggi).
+    Problemi: una versione senza riga nel registro, un componente con ingressi di versioni diverse, una regola del
+    build senza versione registrata a quella data. Le versioni degli ingressi fuori dal Monitor (es. exemptions) si
+    controllano ma non entrano nel valore."""
+    reg = registered_versions(path)
+    keys = {c.key for c in monitor_components()}
+    declared: dict[str, str] = {}
+    problems: list[str] = []
+    for raw in inputs:
+        for p in parts(raw or ""):
+            fam = family_of(p)
+            if not fam:
+                problems.append(f"«{p}» non è una versione")
+                continue
+            if p not in reg:
+                problems.append(f"{p}: nessuna riga nel registro di METODO.md")
+            if fam not in keys:
+                continue
+            if declared.setdefault(fam, p) != p:
+                problems.append(f"{fam}: ingressi con versioni diverse ({declared[fam]}, {p})")
+    out = []
+    for c in monitor_components():
+        if c.key in declared:
+            out.append(declared[c.key])
+        elif c.key not in MEASURED:
+            v = current(c.key, path, as_of)
+            if v:
+                out.append(v)
+            else:
+                problems.append(f"{c.key}: nessuna versione registrata entro {as_of or 'oggi'}")
+    return SEPARATOR.join(out), problems
 
 
 # --- costanti del codice ------------------------------------------------------------------------------
@@ -419,7 +486,7 @@ def check(root: Path | None = None, metodo: Path | None = None) -> list[Finding]
         if fam not in BY_KEY and fam not in DOCUMENT_ONLY:
             out.append(Finding(f"family:{fam}", "family", fam, "drift", cur(fam), "un componente in COMPONENTS"))
     want = [cur(c.key) for c in monitor_components() if cur(c.key)]
-    for rel, loc in MONITOR_LITERALS.items():
+    for rel, (loc, mode) in MONITOR_LITERALS.items():
         for v in read_locator(loc, root):
             for p in ([] if v == DYNAMIC else parts(v)):
                 fid = f"unregistered:{p}"
@@ -427,15 +494,39 @@ def check(root: Path | None = None, metodo: Path | None = None) -> list[Finding]
                 out.append(Finding(fid, "unregistered", "monitor", st, p, "riga nel registro", owner, note,
                                    {"locator": loc}))
             fid = f"monitor:{rel}"
-            ok = v == DYNAMIC or parts(v) == want
+            if mode == "inputs":
+                ok, exp = v == DYNAMIC, "calcolato con run_method_version() dagli ingressi del run"
+            else:
+                ok, exp = v == DYNAMIC or parts(v) == want, SEPARATOR.join(want)
             st, owner, note = _status(fid, ok)
-            out.append(Finding(fid, "monitor", "monitor", st, v, SEPARATOR.join(want), owner, note))
+            out.append(Finding(fid, "monitor", "monitor", st, v, exp, owner, note, {"mode": mode}))
+    fb = publish_fallback(root)
+    if fb is not None:
+        fid = f"fallback:{PUBLISH_SCRIPT}"
+        st, owner, note = _status(fid, not fb)
+        out.append(Finding(fid, "fallback", "publish", st, "titolo di METODO.md" if fb else "nessun ripiego",
+                           "method_version dichiarato dal run (summary o manifest)", owner, note))
+    # una voce con più occorrenze (es. due titoli della stessa famiglia) è risolta solo se lo sono tutte
+    still = {f.id for f in out if f.status in ("known", "drift")}
+    for f in out:
+        if f.status == "resolved" and f.id in still:
+            f.status = "ok"
     seen = {f.id for f in out}
     for fid, (owner, note) in KNOWN.items():
         if fid not in seen and not fid.startswith("monitor:"):
             out.append(Finding(fid, "known_stale", fid.split(":")[1], "resolved", "", "", owner,
                                "voce di KNOWN che non compare più: va tolta"))
     return out
+
+
+def publish_fallback(root: Path | None = None) -> bool | None:
+    """True se lo script di pubblicazione legge METODO.md e usa `summary.get("metodo", <ripiego>)`: un run senza
+    «metodo» nel summary riceverebbe la versione del titolo (AT 1.x). None se lo script non c'è."""
+    p = (root or ROOT) / PUBLISH_SCRIPT
+    if not p.exists():
+        return None
+    t = p.read_text(encoding="utf-8")
+    return bool("METODO.md" in t and re.search(r"\.get\(\s*[\"']metodo[\"']\s*,", t))
 
 
 def report(root: Path | None = None) -> list[dict]:

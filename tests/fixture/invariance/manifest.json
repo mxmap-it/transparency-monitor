@@ -247,7 +247,8 @@
     ],
     "tls-aia": []
    },
-   "reason": "invariance-0.1: pareggi delle classifiche degli articoli in ordine canonico (make_real_data dipende da PYTHONHASHSEED)",
+   "reason": "invariance-0.1: pareggi delle classifiche degli articoli in ordine canonico (make_real_data: cig_links usa SELECT DISTINCT senza ORDER BY su 2 thread di DuckDB, l'ordine delle righe e quindi dei pareggi cambia da un'esecuzione all'altra anche a parità di PYTHONHASHSEED)",
+   "reason_corrected": "2026-12-02 (W1-14, verifica): il motivo diceva «make_real_data dipende da PYTHONHASHSEED»",
    "ts": "2026-12-01T22:31:45Z"
   },
   {
@@ -403,6 +404,7 @@
    "ts": "2026-12-01T23:38:12Z"
   }
  ],
+ "history_note": "Le voci senza `code` (fino al 1/12 23:38Z) registrano in `code_versions` le versioni lette dall'albero di lavoro, non dal commit: nelle quattro voci di invariance-0.1 pvl-0.1.1 ed exemptions-0.2 erano ancora da committare (lo sono in b14e48c; a 9b37301 e 32a1e15 level0.py dichiarava pvl-0.1), nelle due di pvl-L1-0.4 pvl-0.1.2 ed exemptions-0.2.1. Gli esiti attesi non dipendono da quei moduli (un clone pulito li riproduce). Dalla invariance-0.2 ogni voce dice commit e file non committati (`code`) e freeze rifiuta un albero sporco senza --allow-dirty.",
  "parts": {
   "at_map": {
    "extracted": "2026-12-01T22:04:19Z",
@@ -600,5 +602,5 @@
   }
  },
  "seed": "invariance-2026-12-01",
- "version": "invariance-0.1"
+ "version": "invariance-0.2"
 }
