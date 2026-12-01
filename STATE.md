@@ -10,6 +10,25 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Schede di decisione W1-16 corrette dopo la verifica (2/12 notte):** commit 147fa7e e 906b56b. Senza rete;
+nessun job lanciato.
+- **Art. 111 c.3, portata.** La base [V] vale solo per gli appalti basati su accordi quadro dell'art. 59 sopra
+  soglia, non per tutta B1. Conteggio per tipo di padre sul mirror (`tools/pvl/b1_parent_split.py`,
+  `decisions/pending-2026-12/d11-b1-parent-split.csv`): circa 111.310 CIG di B1 su 468.980 [V]; convenzioni
+  113.878, AQ sotto soglia o del codice precedente 103.377, padre appalto specifico di SDA 24.652, non
+  determinabile 115.763, tutti [I]. L'avviso trimestrale resta dovuto: nuova domanda D11(d).
+- **D1 e D2 insieme.** Con «D1 A · D2 A» la pagina PVL ha 67.308 CIG in testa e 180.080 in righe separate; le
+  candidate nel perimetro sono 107.811 (da `cig_status` di W1-4), non «≤ 114.304».
+- **D8.** P1 del 6/11 (nessun tetto, «anche di giorno») e LEGGIMI («decine, mai migliaia») messi a confronto: il tetto
+  di 2.800 URL a notte è una deroga esplicita (g1). Riga per la seconda origine di D7(b).
+- **D9.** Password tolta (radice 200), decisione in `publication-2026-12-01.md`; resta il noindex.
+- **METODO.** Rinvio della regola R2 corretto: art. 225 c.2 archiviato e letto. Nessun esito cambia.
+- **Pacer.** `lavoro/pacing/pacing.sqlite-wal` e `-shm` erano nati come ubuntu (lettura del 1/12, 22:08Z): riportati
+  a mxmap.it con `chown`. Le letture del Pacer si fanno solo con `sudo -u mxmap.it`.
+- ⛔ **Passaggio a W2-5** (`dashboards/exemptions.py`): `/public/exemptions.html`, pubblica dal 1/12 sera, dice ancora
+  per E15 «art. 32: fonte non ancora archiviata e letta» (superato: letto il 1/12) e per E2 solo «[I]». E15 va
+  corretto subito; per E2 la nota «art. 111 c.3 [V] per circa 111.310 CIG» dopo D11.
+
 **Accesso civico, regole foia-0.2.1 (W1-8 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico, regole
 d'estrazione foia-0.2.1». Senza rete; nessun job lanciato.
 - **Corretti.** Confidenza dei recapiti associati a livello di pagina (ora `low`, sotto la soglia di ENT-R52); falsi
@@ -121,11 +140,13 @@ e la riga di risposta rapida), commit e78f7ae.
   - D15 nuova: esiti HTTP confermati solo da casa.
 - ⛔ **Per Fabio, urgenti:** D1 e D2 (numeri di testa del Monitor ora pubblico), D8(a) (ratifica o stop di
   `full-2026-12`, partito senza via), D9.
-- **Normativa.** Archiviati da Normattiva gli artt. 32, 59, 88 e 111 d.lgs. 36/2023 e l'art. 2 l. 241/1990: 5
-  richieste col Pacer condiviso, `tools/norms/archive_norm.py`, provenienza in `normativa/prove/sources.csv`. Letto
+- **Normativa.** Archiviati da Normattiva gli artt. 32, 59, 88 e 111 d.lgs. 36/2023 e l'art. 2 l. 241/1990: 6
+  richieste col Pacer condiviso (l241 due volte: la prima non aveva il testo atteso),
+  `tools/norms/archive_norm.py`, provenienza in `normativa/prove/sources.csv`. Letto
   l'art. 83.
-  - Art. 111 c.3: niente avviso per CIG dei contratti attuativi di accordo quadro ex art. 59 (B1, 468.980 CIG), ma
-    avvisi trimestrali raggruppati dovuti.
+  - Art. 111 c.3: niente avviso per CIG dei contratti attuativi di accordo quadro ex art. 59 sopra soglia (circa
+    111.310 CIG di B1 su 468.980; il resto di B1 resta [I], correzione del 2/12), ma avvisi trimestrali raggruppati
+    dovuti.
   - Art. 111 c.4: negli SDA l'avviso di esito è dovuto.
   - Stati proposti invariati (`decisions/pvl-0.2.md`, in fondo).
 - **Prove FOIA [V]** spostate da `lavoro/normativa/foia/` a `normativa/prove/foia/`, con gli stessi sha256. Testo della
