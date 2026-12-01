@@ -10,6 +10,13 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Accesso civico, pilota sperimentale (1/12, richiesta di Fabio, priorità bassa, isolato dal Monitor):** `docs/FOIA-PILOT.md`, `normativa/FOIA-ACCESSO-CIVICO.md`, `visibilita_pa/products/foia/`, pagina interna «Accesso civico (sperimentale)» nell'hub (`build/foia/`, non in /public).
+- **Norme.** L'ufficio con i recapiti è un obbligo (art. 5 c.3; del. 1310/2016 all. 1). Il registro degli accessi è soft law (LG 1309/2016 § 9; circ. 2/2017 § 9). La circolare 1/2019 non è verificata sulla fonte primaria.
+- **Pilota (200 enti).** Conformi 36, ufficio non indicato 79, non trovato 57, non decidibile 28. Registro: aggiornato 22, fermo 37, senza data 14, assente 42.
+- **Verifica a mano (30).** Precisione 8/8, richiamo circa 57%. Errori principali: trasparenza-pa.net in JavaScript, iframe, partenza da pagine che non sono l'indice AT.
+- **Instradamento.** `lavoro/foia/routing-pilot-2026-12.csv`, non pubblicato. Giro completo stimato in circa 7 ore.
+- ⛔ **Per Fabio:** correzioni proposte prima del giro completo (docs/FOIA-PILOT.md, ultima sezione).
+
 **Catena TLS incompleta e indicepa-expand riproducibile (1/12, richiesta di Fabio):** `decisions/tls-incomplete-chain-2026-12-01.md`, METODO `tls-aia-0.1`, `pvl-L1-0.3`, `at-map-0.3`, `legacy-govit-0.3`.
 - **Crawler.** `core/tls_aia.py`: se manca l'intermedio si scarica via AIA (cache `lavoro/tls-aia-cache/` con sha256 e URL) e si verifica di nuovo con radici di sistema più intermedi. Riuscita = `tls_incomplete_chain`, avviso tecnico, non violazione; altrimenti un sottotipo con il codice openssl. Integrato in `level1.fetch` e `checks.curl`.
 - **Diagnosi per host.** `tools/tls_recheck.py` → `lavoro/tls-diagnosis-2026-12-01.csv`, 766 host: incomplete_chain 191, hostname_mismatch 263, expired 142, unverifiable_chain 75, ok 60 (validi oggi, restano come a novembre), handshake_failed 31, self_signed 2, untrusted_root 2.

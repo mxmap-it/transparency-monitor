@@ -586,9 +586,22 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   - Esito: 191 host, 13.873 URL, 19.252 CIG liberati. Gli host `tls_ok` (60) oggi verificano senza aiuto e restano
     con l'esito di novembre fino alla prossima misura.
 
+## Accesso civico, versione foia-pilot-0.1 (1/12/2026, sperimentale)
+
+- **Che cos'è.** Misura sperimentale e **isolata** dell'ufficio per l'accesso civico e del registro degli accessi:
+  non entra nel Monitor e non cambia i numeri di PVL e AT.
+- **Documenti.** Metodo, esiti, pilota su 200 enti, verifica a mano e limiti: `docs/FOIA-PILOT.md`. Base normativa
+  con i marcatori [V]/[I]/[R]: `normativa/FOIA-ACCESSO-CIVICO.md`.
+- **Obbligo.** L'ufficio indicato in AT con i recapiti (art. 5 c.3 d.lgs. 33/2013; del. ANAC 1310/2016 all. 1) è un
+  obbligo di pubblicazione: `foia_office_missing` è un'omessa pubblicazione.
+- **Soft law.** Il registro degli accessi è una raccomandazione (LG ANAC 1309/2016 § 9; circolare 2/2017 § 9): si
+  conta a parte e non è mai una violazione.
+- **Non trovato.** `foia_not_found` non è una violazione: nel pilota è spesso un limite del crawler.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| foia-pilot-0.1 | 2026-12-01 | misura sperimentale dell'accesso civico (ufficio, recapiti, modulo, potere sostitutivo, registro) su 200 enti; esiti separati obbligo/soft law; isolata dal Monitor (richiesta di Fabio) |
 | tls-aia-0.1 | 2026-12-01 | catena TLS incompleta completata via AIA: `tls_incomplete_chain` raggiungibile con avviso tecnico; sottotipi dei difetti TLS con codice openssl; ridiagnosi per host dei dati di novembre (decisione di Fabio) |
 | pvl-L1-0.3 | 2026-12-01 | crawler PVL livello 1: completamento AIA e sottotipo TLS (`tls_subtype` nell'export) |
 | at-map-0.3 | 2026-12-01 | mappa AT: completamento AIA in `checks.curl`, segnale `tls_incomplete_chain` nell'evidenza; sezione AT dell'Esercito rimisurata |
