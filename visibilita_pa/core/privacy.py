@@ -61,6 +61,23 @@ def public_name(name: str, public_body: bool = False) -> str:
     return WITHHELD_LABEL if withheld_name_reason(name, public_body) else name
 
 
+# parole delle denominazioni che non sono nomi di persona (forme giuridiche, legami di famiglia, toponimi comuni)
+_NAME_STOPWORDS = {"societa", "società", "accomandita", "semplice", "collettivo", "nome", "fatto", "fratelli", "figli",
+                   "figlio", "figlie", "condominio", "condomini", "della", "dello", "delle", "degli", "altri", "piazza",
+                   "piazzetta", "strada", "corso", "viale"}
+
+
+def name_tokens(name: str | None) -> set[str]:
+    """Parole di almeno 4 lettere di una denominazione, senza forme giuridiche e parole comuni."""
+    return {w for w in re.findall(r"[^\W\d_]{4,}", (name or "").lower()) if w not in _NAME_STOPWORDS}
+
+
+def mentions_name(text: str | None, name: str | None) -> bool:
+    """Il testo (es. il dominio di un sito) contiene una parola della denominazione tolta: va tolto anche lui."""
+    low = (text or "").lower()
+    return bool(low) and any(w in low for w in name_tokens(name))
+
+
 def is_private_ipa_category(label: str | None) -> bool:
     """Categoria IndicePA di soggetti di diritto privato (per `public_body=False`)."""
     return (label or "").startswith(PRIVATE_IPA_CATEGORIES)

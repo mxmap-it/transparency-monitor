@@ -91,3 +91,11 @@ def test_hub_texts_and_public_index():
                  "indicepa-expand/index.html", "exemptions.html", "../index.html", "../state.html"):
         assert f'href="{href}"' in idx, href
     assert "dati finti" in idx and {"site", "site-real", "pvl-level1", "residential", "foia"} <= set(hub.PUBLIC_LINKS)
+
+
+def test_mentions_name():
+    name = "AUTOSERVIZI F.LLI VERDINI S.N.C. DI VERDINI MARCO E VERDINI ANNA"
+    assert privacy.mentions_name("http://fratelliverdini.com", name)
+    assert not privacy.mentions_name("https://www.comune.belvi.nu.it", name)
+    assert not privacy.mentions_name("", name)
+    assert not privacy.mentions_name("http://fratelli.example", "BIANCHI FRATELLI SNC")  # «fratelli» non basta

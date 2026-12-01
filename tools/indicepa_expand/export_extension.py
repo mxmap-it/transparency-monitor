@@ -16,7 +16,8 @@ nelle colonne `parent_*`; l'ente autonomo stesso segue la classificazione normal
 Dati personali (1/12/2026 sera, pubblicazione senza password, decisions/publication-2026-12-01.md): oltre all'elenco
 rivisto a mano (WITHHELD_NAMES), la denominazione di un'organizzazione che non è di categoria pubblica si toglie
 quando è quella di una società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di un'impresa di famiglia («e figli»,
-«F.lli») o di un condominio (`core/privacy.py`): la riga resta con il codice fiscale. Classificazione invariata.
+«F.lli») o di un condominio (`core/privacy.py`): la riga resta con il codice fiscale. Se il sito o la sezione AT
+ripetono il nome tolto nell'indirizzo (es. il cognome nel dominio), si tolgono anche loro. Classificazione invariata.
 
     .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH] [--out DIR]
 
@@ -366,10 +367,12 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
         if is_personal_cf(cf) or INDIVIDUAL.search(category):
             skipped["natural_person"] += 1
             continue
-        name = name or first(f, "name")
+        name = withheld = name or first(f, "name")
         if cf in WITHHELD_NAMES or privacy.withheld_name_reason(
                 name, public_body=category.upper() in PA_CATEGORIES | EPE_CATEGORIES):
             name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
+        else:
+            withheld = ""
         reconcile = first(f, "reconcile_class")
         link = offices.get(cf)
         office = link if link and link.autonomy == ipa_offices.AUTONOMY_OFFICE else None
@@ -385,6 +388,11 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None) -> 
         else:
             at_url, at_conf = best(f.get("at_url") or [])
             at_src = "beta_probe" if at_url else ""
+        # denominazione tolta: via anche il sito o la sezione AT il cui indirizzo ne ripete il nome
+        if withheld and privacy.mentions_name(site, withheld):
+            site, site_conf, check = "", "", ""
+        if withheld and privacy.mentions_name(at_url, withheld):
+            at_url, at_src, at_conf = "", "", ""
         rows.append({
             "cf": cf, "name": name, "category_source": category, "region": region or "",
             "municipality": addr.group(2).title() if addr else "", "province": addr.group(3).title() if addr else "",
