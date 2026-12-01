@@ -21,7 +21,8 @@ con lo stesso nome del run, e il `manifest.json` nella cartella del run ne ripor
 - `changes/` — registro dei cambiamenti: diff di ogni run rispetto al precedente.
 - `LATEST` — run_id dell ultimo run pubblicato (puntatore, mai una copia).
 - [`indicepa-expand.md`](indicepa-expand.md) — enti fuori IndicePA che dovrebbero esserci, e perché: dati in
-  `runs/indicepa-expand-extension-2026-11/` e istruzioni di riproduzione.
+  `runs/indicepa-expand-extension-2026-12/` (metodo 0.5, corrente) e `runs/indicepa-expand-extension-2026-11/`
+  (metodo 0.4, run di confronto), con le istruzioni di riproduzione.
 
 ## Licenza
 

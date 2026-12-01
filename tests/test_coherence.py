@@ -153,7 +153,7 @@ def test_coherent_tree_has_no_discrepancy(ctx):
     (lambda r: _w(r / "docs/FINALIZATION-2026-11.md", (r / "docs/FINALIZATION-2026-11.md").read_text()
                   .replace("3 confermati e 7 candidati", "3 confermati e 8 candidati")),
      "finalization.c2c3_cigs", "new"),
-    (lambda r: _w(r / "data/LATEST", "run-b\n"), "manifest.latest", "known"),
+    (lambda r: _w(r / "data/LATEST", "run-b\n"), "manifest.latest", "new"),
     (lambda r: _w(r / "build/exemptions.html", "<p>C1-bis · nessun avviso PVL (21 CIG)</p>"),
      "exemptions_page.c1bis", "new"),
     (lambda r: _w(r / "build/public/monitoraggio-2026-11-07.html", "<p>sintesi</p>"),

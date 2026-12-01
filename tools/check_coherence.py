@@ -49,7 +49,6 @@ KNOWN: dict[str, tuple[str, str]] = {
                                                    "contano le sole non conformità candidate (PVL-02, PUBLIC-01)"),
     "exemptions_page.run_published": ("W2-5/W2-7", "exemptions.html rimanda a runs/pvl-exemptions-2026-11 «destinato» "
                                                    "al repo dati, che non c'è ancora in data/runs (PVL-09)"),
-    "manifest.latest": ("W1-11", "data/LATEST punta al pilota, non all'ultimo run pubblicato (PUBLIC-20)"),
     "manifest.2026-11-pilot.code_repo": ("W1-11", "il manifest del pilota cita il vecchio nome del repo; il commit "
                                                   "è quello di pubblicazione, non di esecuzione (PUBLIC-10)"),
     "finalization.countercheck_urls": ("W2-6", "FINALIZATION dice 55.500 URL, la controprova ne ha 54.353 "
