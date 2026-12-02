@@ -25,11 +25,14 @@
 - **Restano:** IP di casa mascherato, «uscita residenziale attiva», niente `.bak`/archivi in `build/`, sfida anti-bot
   non vale come prova, diciture «interna» tolte, esclusioni precedenti al 1/12 (CF `01467250245`, imprese
   individuali, CF di persone fisiche). ⛔ Per Fabio: togliere anche queste?
-- **Run 0.5.1 in corso (altro lavoro).** `lavoro/release/2026-12/runs/indicepa-expand-extension-2026-12r1`,
-  che l'hub orario pubblica in `/public/indicepa-expand/`, è rigenerato col codice del working tree senza la regola
-  (copia di prima in `lavoro/restore-2026-12-02/r1-before/`). Per riprodurre la 0.5: in
-  `lavoro/release/2026-12/inputs/mim/` la copia dell'a.s. 2025/26 aggiunta alle 00:54 va esclusa
-  (`data/indicepa-expand.md`).
+- **Run 0.5.1 pubblicato (2/12, correzioni delle tre verifiche del run 0.5).** `data/runs/indicepa-expand-extension-2026-12r1`
+  (metodo `indicepa-expand-extension-0.5.1`, codice `59df498`), `data/LATEST` punta lì; il run 0.5 resta com'è.
+  Incluse 982 → 967 (6 scuole statali, 2 uffici scolastici, 7 enti già in IPA al 1/12); 43 righe corrette in
+  `changes-from-2026-12.csv`. Riprodotto byte per byte da clone pulito anche con una `DATA` che contiene solo le fonti
+  del manifest (`data/indicepa-expand.md`). Decisione, sezione «Correzioni 0.5.1». Non corretto: ex Soprintendenza
+  GNAM resta a `m_bac` (criterio unico dei predecessori). ⛔ Per Fabio: un solo ente autonomo per USR? (Vercelli resta
+  autonomo con la sezione AT sul dominio dell'USR Piemonte). Per riprodurre la 0.5: in
+  `lavoro/release/2026-12/inputs/mim/` la copia dell'a.s. 2025/26 aggiunta alle 00:54 va esclusa.
 
 **Controprova residenziale 0.3, errori del proxy (W1-1, 2/12 08:45):**
 - **Causa.** Nella notte 1-2/12 la 0.1 ha registrato 1.864 «connection to proxy closed» come `blocked_everywhere`. La

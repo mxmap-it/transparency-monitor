@@ -1,0 +1,44 @@
+cf,name,from_included,from_reason,from_parent_ipa_code,from_parent_cf,to_included,to_reason,to_parent_ipa_code,to_parent_cf,to_parent_name,rule_id
+01838280202,TERRITORIO ENERGIA AMBIENTE MANTOVA S.P.A. SOCIETA' BENEFIT,true,public_control_mef,,,false,already_in_ipa,8GIDQFN4,01838280202,TERRITORIO ENERGIA AMBIENTE MANTOVA SPA SB,ipa_registered_after_reconcile
+02460150358,CAMPUS REGGIO SRL,true,public_control_mef,,,false,already_in_ipa,MJ1QCYCA,02460150358,Campus Reggio SRL,ipa_registered_after_reconcile
+02484440207,AQA S.R.L.,true,public_control_mef,,,false,already_in_ipa,OV078HWS,02484440207,AqA s.r.l. Società Benefit,ipa_registered_after_reconcile
+02545140127,CASTELLANZA SERVIZI SRL,true,public_control_mef,,,false,already_in_ipa,26FS1QC3,02545140127,castellanza servizi e patrimonio srl,ipa_registered_after_reconcile
+02561460201,AZIENDA SPECIALE CONSORTILE SERVIZI ALLA PERSONA DELL'ASOLANO,false,minority_stake,,,false,already_in_ipa,80QBFIG2,02561460201,AZIENDA SPECIALE SERVIZI ALLA PERSONA DELL'ASOLANO A.S.P.A.,ipa_registered_after_reconcile
+03731280230,DEPURAZIONI BENACENSI S.C. R. L.,true,public_control_mef,,,false,already_in_ipa,MPFSI8P6,03731280230,DEPURAZIONI BENACENSI S.c.r.l.,ipa_registered_after_reconcile
+05403151003,TRENITALIA SPA,false,no_public_control_evidence,,,false,already_in_ipa,CCBINGJF,05403151003,Trenitalia S.p.A.,ipa_registered_after_reconcile
+05631520656,MIRAMARE SERVICE S.R.L.,true,public_control_mef,,,false,already_in_ipa,KWXGK4H0,05631520656,MIRAMARE SERVICE SRL,ipa_registered_after_reconcile
+08453331004,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_rmic8ce00v,93016930583,ISTITUTO COMPRENSIVO - LEONARDO DA VINCI,school_mim_website
+80001610692,CENTRO SERVIZI AMMINISTRATIVI PER LA PROVINCIA DI CHIETI,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,93028190663,Ufficio scolastico regionale per l'Abruzzo,school_office_mim
+80003310762,UFFICIO II AMBITO TERRITORIALE POTENZA,true,public_administration_category,,,false,office_of_autonomous_entity,,96013630767,Ufficio scolastico regionale per la Basilicata,school_office_mim
+80003980069,M.I.U.R.DIREZ.GEN.REG.PER IL PIEMONTE -C.SERV.AM.VI DI AL.,false,office_of_autonomous_entity,,80006080024,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,school_office_mim
+80004250678,UFF. SCOLASTICO REGIONALE PER L'ABRUZZO DI REZIONE REG.LE UFF. V- A.T. TERAMO,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,93028190663,Ufficio scolastico regionale per l'Abruzzo,school_office_mim
+80004760627,ISTITUTO COMPRENSIVO SAN FILIPPO,true,public_administration_category,,,false,office_of_ipa_entity,istsc_bnvc01000a,80002810622,Convitto Nazionale P. Giannone - Benevento,school_annexed_to_boarding
+80005026556,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_tree009003,80005620556,DIREZIONE DIDATTICA - D.D. TERNI 'DON MILANI',school_mim_website
+80005320058,UFFICIO SCOLASTICO PROVINCIALE DI ASTI,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,office_autonomous_override
+80006051553,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_trps03000x,80006150553,LICEO SCIENTIFICO - TERNI 'R. DONATELLI',school_mim_website
+80007350665,UFFICIO SCOLASTICO REGIONALE PER L'ABRUZZO.UFFICIO 3?.AMBITO TERRITORIALE PER LA PROVINCIA DI L'AQUILA,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,93028190663,Ufficio scolastico regionale per l'Abruzzo,school_office_mim
+80007470646,"SCUOLA SEC. ST. DI I GRADO "" E. COCCHIA "" AVELLINO",false,no_public_control_evidence,,,false,merged_into_ipa_entity,iceccoda,92097180647,Istituto Comprensivo E.Cocchia-F.Scandone,school_mim_website
+80009830367,UFFICIO AMBITO TERRITORIALE VIII DI MODENA,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,80062970373,Ufficio scolastico regionale per l'Emilia-Romagna,office_autonomous_override
+80012890044,UFFICIO SCOLASTICO PROV.LE CUNEO,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,office_autonomous_override
+80014360038,U.S.R. PER IL PIEMONTE - UFFICIO VII - AMBITO TERRITORIALE DI NOVARA,false,office_of_autonomous_entity,,80006080024,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,school_office_mim
+80018050403,DIREZIONE DIDATTICA 8 CIRCOLO FORLI SCUOLE ELEMENTARI,false,merged_into_ipa_entity,icomfc2,92089370404,false,merged_into_ipa_entity,icnumo,92089440405,Istituto Comprensivo N. 8,school_mim_website
+80028000166,ISTIT.PROF.LE INDUSTRIA E ARTIGIANATO CESARE PESENTI,false,undetermined_category,,,false,merged_into_ipa_entity,cpidabg,95212150163,Centro Provinciale Istruzione Degli Adulti 1 - Bergamo,school_mim_website
+80036880658,DIREZIONE DIDATTICA NOCERA INFERIORE 3 CIRCOLO,false,ceased,,,false,merged_into_ipa_entity,isticom,94076720658,3 Istituto Comprensivo Nocera Inferiore,school_mim_name
+80045340652,DIREZIONE DIDATTICA STATALE-4 CIRCOLO,false,ceased,,,false,merged_into_ipa_entity,iicsni,94076730657,IV Istituto Comprensivo Statale di Nocera Inferiore,school_mim_name
+80047690658,SA2M3 AUTONOMIA 76 DIREZIONE DIDATTICA STATALE 3 CIRCOLO,false,ceased,,,false,merged_into_ipa_entity,icse,94079370659,ISTITUTO COMPRENSIVO STATALE ANTONIO ESPOSITO,school_mim_name
+80089530010,UFFICIO SCOLASTICO PROVINCIALE DI TORINO,false,office_of_ipa_entity,m_pi,80185250588,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,office_autonomous_override
+80101550129,ISTIT.TEC.STATALE PERITI AZIENDALI E CORRISPOND.LINGUE ESTER,true,public_administration_category,,,false,merged_into_ipa_entity,itemt,95090370123,Istituto Tecnico Economico E. Montale,school_mim_website
+80201090588,"IPSSS ""E. DE AMICIS""",true,public_administration_category,,,false,merged_into_ipa_entity,idac,97977610589,Iis De Amicis Cattaneo,school_mim_website
+80228530582,ISTIT PROF.LE STATALE LUIGI EINAUDI,false,no_public_control_evidence,,,false,merged_into_ipa_entity,isleeina,97889120586,I.S. Luigi Einaudi,school_type_only
+82002930723,S.S.S. 1 GRADO 'GIOVANNI XXIII' - LUCARELLI,true,public_administration_category,,,false,ceased,,,,school_type_only
+82006560815,DIREZIONE DIDATTICA 2 CIRCOLO CAVOUR,false,ceased,,,false,merged_into_ipa_entity,91ADN2SF,91042910819,CONVITTO AUDIOFONOLESI - MARSALA,school_ipa_history
+83000300612,ISTITUTO STATALE D'ISTRUZIONE SUPERIORE AGOSTINO NIFO,true,public_administration_category,,,false,office_of_ipa_entity,istsc_cevc020002,83000520615,CONVITTO NAZIONALE - A. NIFO,school_annexed_to_boarding
+84008060273,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_veic82800g,84006080273,ISTITUTO COMPRENSIVO - LUCIA SCHIAVINATO,school_mim_website
+90014127006,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_alis00700d,90014270061,ISTRUZIONE SECONDARIA SUPERIORE - CARLO BARLETTI,school_mim_website
+90035320028,M.I.U.R.-D.G.R.PIEMONTE-CENTRO SERVIZI AMMINISTRATIVI BIELLA,false,office_of_autonomous_entity,,80006080024,false,office_of_autonomous_entity,,97613140017,Ufficio scolastico regionale per il Piemonte,school_office_mim
+90109014721,,false,undetermined_category,,,false,merged_into_ipa_entity,6F18K2W9,90126880724,IC DON MILANI GARIBALDI LEONE,school_mim_website
+92101220363,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_moic80700b,92010220363,ISTITUTO COMPRENSIVO - SESTOLA,school_mim_website
+92229240244,,false,undetermined_category,,,false,merged_into_ipa_entity,istsc_viis007002,90009240244,ISTRUZIONE SECONDARIA SUPERIORE - IS 'S. CECCATO' MONTECCHIO M.,school_mim_website
+94619530150,UFFICIO XI AMBITO TERRITORIALE MONZA BRIANZA,true,public_administration_category,,,false,office_of_ipa_entity,m_pi,80185250588,Ministero dell'istruzione e del merito,school_office_mim
+97152640153,XI ISTIT.TECNICO COMM.VIA SETTEMBRINI N.4,true,public_administration_category,,,false,merged_into_ipa_entity,iissgr,97699280158,Istituto di Istruzione Superiore Schiaparelli Gramsci,school_mim_website
+97425580152,INNOVHUB STAZIONI SPERIMENTALI PER L'INDUSTRIA SRL,true,public_control_mef,,,false,already_in_ipa,6036SZ1P,97425580152,Innovhub SSI Srl,ipa_registered_after_reconcile

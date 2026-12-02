@@ -1,0 +1,3413 @@
+{
+ "schema": "transparency-monitor.run-manifest/0.1",
+ "run_id": "indicepa-expand-extension-2026-12r1",
+ "generated": "2026-11-26T13:49:38Z",
+ "method_version": "indicepa-expand-extension-0.5.1",
+ "status": "published",
+ "baseline_run_id": "indicepa-expand-extension-2026-11",
+ "code": {
+  "repo": "mxmap-it/transparency-monitor",
+  "commit": "59df498",
+  "note": "tools/indicepa_expand/export_extension.py, tools/indicepa_expand/pruning/"
+ },
+ "entities": 6932,
+ "files": {
+  "extension.csv": {
+   "rows": 967,
+   "sha256": "c5831e588170cade13c2132ace856d58a9cea3928c593373371c6f5b53a60ec5",
+   "bytes": 617567
+  },
+  "not-included.csv": {
+   "rows": 5965,
+   "sha256": "3f02fb6dfdb229e2140c511de989769516823a1aae43aded2958010df3b07c26",
+   "bytes": 3265985
+  },
+  "extension.json": {
+   "rows": 6932,
+   "sha256": "ce39508a52930d8969ce67354680f1f0341fe5b3c48533813e50d8e48a20b441",
+   "bytes": 7756147
+  },
+  "changes-from-2026-11.csv": {
+   "rows": 2536,
+   "sha256": "5b9b3cd642963f6ae447dbbd207dfe02fb8b05c7d362196c44d0c5fe205450a3",
+   "bytes": 459581
+  },
+  "changes-from-2026-12.csv": {
+   "rows": 43,
+   "sha256": "3a3672e80086e10d9761c8c1dd1e48de647a5ede5d1e52d1e1b15b2335d41678",
+   "bytes": 8371
+  },
+  "README.md": {
+   "sha256": "037454e5070b419219f417277832abef7a0ca03afd1833ed4ef725b0075f9032",
+   "bytes": 44236
+  }
+ },
+ "immutable": true,
+ "license": "CC BY 4.0",
+ "generation": {
+  "command": "python3 tools/indicepa_expand/export_extension.py",
+  "inputs": [
+   {
+    "role": "expand_db",
+    "file": "expand-2026-12-01.sqlite",
+    "sha256": "79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213"
+   },
+   {
+    "role": "at_map",
+    "file": "cross-pvl-2026-11.snapshot-2026-12-01.sqlite",
+    "sha256": "92b79be22118eeb3fdc1f8f40357568bb6e8102edcb3b8a93752e0895b5fb04e"
+   },
+   {
+    "role": "office_map",
+    "file": "office-map-2026-12r1.csv",
+    "sha256": "532e5548178ccab0f749aa98d2b02a8056d0245a0e2567e32abdf04f9d57a2a5"
+   },
+   {
+    "role": "entity_status",
+    "file": "entity_status.csv",
+    "sha256": "8a05d3789f7b6f677e9b60aadf082aa207a635514c5a454213a63ea69bbcbf7c"
+   }
+  ],
+  "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"
+ },
+ "summary": {
+  "entities_in_db": 6933,
+  "organisations": 6932,
+  "included": 967,
+  "not_included": 5965,
+  "natural_persons_excluded": 1,
+  "names_withheld": 1,
+  "included_by_reason": {
+   "public_control_mef": 725,
+   "public_administration_category": 200,
+   "public_economic_entity_category": 42
+  },
+  "not_included_by_reason": {
+   "office_of_ipa_entity": 1919,
+   "office_of_autonomous_entity": 570,
+   "already_in_ipa": 89,
+   "merged_into_ipa_entity": 1736,
+   "ceased": 400,
+   "listed_company": 10,
+   "minority_stake": 84,
+   "private_law_body": 32,
+   "no_public_control_evidence": 653,
+   "undetermined_category": 472
+  },
+  "included_by_confidence": {
+   "confirmed": 382,
+   "measured": 343,
+   "candidate": 242,
+   "unknown": 0
+  },
+  "offices_by_parent": {
+   "Ministero della Giustizia": 1026,
+   "Esercito Italiano (Stato Maggiore dell'Esercito - Ufficio Generale del Centro di Responsabilità Amministrativa)": 241,
+   "Ministero della Cultura": 223,
+   "Ministero dell'Interno - Dipartimento della Pubblica Sicurezza - Polizia di Stato": 133,
+   "Ministero dell'Interno": 111,
+   "Aeronautica Militare (Ufficio Generale del Centro di Responsabilità Amministrativa)": 88,
+   "Dipartimento dei Vigili del fuoco, del soccorso pubblico e della difesa civile - Corpo nazionale dei vigili del fuoco": 83,
+   "Ministero delle infrastrutture e dei trasporti": 83,
+   "Marina Militare (Ufficio Generale del Centro di Responsabilità Amministrativa - MARIUGCRA)": 72,
+   "Comando generale del Corpo delle capitanerie di porto - Guardia costiera": 61,
+   "Ministero della Difesa": 46,
+   "Ministero dell'istruzione e del merito": 45,
+   "Arma dei Carabinieri": 40,
+   "Ministero della Salute": 31,
+   "Guardia di Finanza": 30,
+   "Uffici Amministrativi del Consiglio di Stato e dei Tribunali Amministrativi Regionali 'non abilitato a ricevere atti giurisdizionali e ricorsi straordinari al Presidente della Repubblica'": 29,
+   "Avvocatura dello Stato": 25,
+   "Ministero dell'Economia e delle Finanze": 17,
+   "Ministero dell'agricoltura, della sovranità alimentare e delle foreste": 9,
+   "Ufficio scolastico regionale per il Piemonte": 6,
+   "Ufficio scolastico regionale per l'Emilia-Romagna": 5,
+   "Ispettorato Nazionale del Lavoro": 4,
+   "Regione Liguria": 4,
+   "CONVITTO NAZIONALE - 'CICOGNINI'": 3,
+   "Ufficio scolastico regionale per il Veneto": 3,
+   "Ufficio scolastico regionale per l'Abruzzo": 3,
+   "CONVITTO NAZIONALE - 'G. LEOPARDI' MACERATA": 2,
+   "CONVITTO NAZIONALE - A. NIFO": 2,
+   "Convitto Nazionale Delfico - Teramo": 2,
+   "Convitto Nazionale G. Piazzi - Sondrio": 2,
+   "Convitto Nazionale M. Pagano - Campobasso": 2,
+   "Convitto Nazionale P. Giannone - Benevento": 2,
+   "Direzione regionale Musei nazionali Lombardia": 2,
+   "Ministero dell'Ambiente e della Sicurezza Energetica": 2,
+   "Agenzia Industrie Difesa": 1,
+   "CONVITTO NAZIONALE - 'A.DI SAVOIA,DUCA D'AOSTA'": 1,
+   "CONVITTO NAZIONALE - CANOPOLENO": 1,
+   "CONVITTO NAZIONALE - CONV. NAZ.'TELESIO'COSENZA": 1,
+   "CONVITTO NAZIONALE - CONV.NAZ.EMAN.LE II-NAPOLI-": 1,
+   "CONVITTO NAZIONALE - CONV.NAZIONALE 'VITTORIO EMANUE": 1,
+   "CONVITTO NAZIONALE - CONVITTO NAZIONALE 'T.TASSO' SALERNO": 1,
+   "CONVITTO NAZIONALE - CONVITTO NAZIONALE - C.COLOMBO": 1,
+   "CONVITTO NAZIONALE - D. CIRILLO": 1,
+   "CONVITTO NAZIONALE - L. LONGONE": 1,
+   "CONVITTO NAZIONALE - P COLLETTA": 1,
+   "CONVITTO NAZIONALE - P. DIACONO": 1,
+   "CONVITTO NAZIONALE - PRINCIPE DI NAPOLI": 1,
+   "CONVITTO NAZIONALE - R. CORSO": 1,
+   "CONVITTO NAZIONALE - UMBERTO I": 1,
+   "Comune di Arezzo": 1,
+   "Comune di Cancello Ed Arnone": 1,
+   "Comune di Carpineto della Nora": 1,
+   "Comune di Gangi": 1,
+   "Comune di Grigno": 1,
+   "Comune di Montepulciano": 1,
+   "Convitto Foscarini": 1,
+   "Convitto Nazionale C. Alberto - Novara": 1,
+   "Convitto Nazionale C. Battisti - Lovere (Bg)": 1,
+   "Convitto Nazionale Domenico Cotugno - L'Aquila": 1,
+   "Convitto Nazionale G.B. Vico - Chieti": 1,
+   "Convitto Nazionale Galluppi - Catanzaro": 1,
+   "Convitto Nazionale M. Cutelli - Catania": 1,
+   "Convitto Nazionale Maria Luigia - Parma": 1,
+   "Convitto Nazionale Regina Margherita - Anagni (FR)": 1,
+   "Convitto Nazionale Salvator Rosa - Potenza": 1,
+   "Convitto Nazionale Statale": 1,
+   "Convitto Nazionale V. Emanuele II - Arezzo": 1,
+   "Convitto Nazionale Vittorio Emanuele II - Roma": 1,
+   "Convitto Nazionale di Stato Giovanni Falcone": 1,
+   "Convitto Nazionale di Stato T. Campanella": 1,
+   "EDUCANDATO - 'SAN BENEDETTO'": 1,
+   "EDUCANDATO - MARIA ADELAIDE": 1,
+   "EDUCANDATO - UCCELLIS": 1,
+   "Educandato E. Setti Carraro Dalla Chiesa - Milano": 1,
+   "Educandato SS. Annunziata": 1,
+   "Galleria dell'Accademia di Firenze e Musei del Bargello": 1,
+   "ISTITUTO COMPRENSIVO - I. C. ARPINO": 1,
+   "ISTITUTO TECNICO AGRARIO - ITA 'ALBERTO TRENTIN'": 1,
+   "ISTRUZIONE SECONDARIA SUPERIORE - LAZZARO SPALLANZANI": 1,
+   "Istituto di Istruzione Superiore G. Bruno": 1,
+   "Palazzo ducale di Urbino - Direzione regionale musei nazionali Marche": 1,
+   "Regione Autonoma della Sardegna": 1,
+   "Regione Emilia-Romagna": 1,
+   "Ufficio scolastico regionale per la Basilicata": 1,
+   "Ufficio scolastico regionale per la Sardegna": 1,
+   "Vittoriano e Palazzo Venezia": 1
+  },
+  "autonomous_by_reason": {
+   "no_public_control_evidence": 6,
+   "public_administration_category": 91,
+   "public_control_mef": 1,
+   "public_economic_entity_category": 1,
+   "undetermined_category": 7
+  },
+  "autonomous_included": 93,
+  "included_in_liquidation": 76,
+  "included_with_website": 473,
+  "included_with_at_section": 240,
+  "control_validation": {
+   "confirmed": 409,
+   "error": 89,
+   "no_signals": 271,
+   "signals": 10
+  },
+  "by_outcome": {
+   "included": 967,
+   "office": 2489,
+   "excluded": 3476
+  },
+  "by_rule": {
+   "armed_forces_l190_host": 63,
+   "armed_forces_unit_at_ministry": 1,
+   "carabinieri_l190_host": 1,
+   "category_private_law": 653,
+   "category_public_administration": 199,
+   "category_public_economic_entity": 42,
+   "ceased_ausa_mef": 79,
+   "chamber_of_commerce_merged": 71,
+   "coast_guard_l190_host": 2,
+   "culture_office": 25,
+   "defence_industries_site": 1,
+   "defence_joint_l190": 6,
+   "fallback_undetermined": 472,
+   "finance_guard_l190_host": 1,
+   "fire_brigade_l190_host": 57,
+   "health_office": 11,
+   "health_reform": 87,
+   "ipa_cancelled_body": 64,
+   "ipa_reconcile": 3,
+   "ipa_registered_after_reconcile": 9,
+   "justice_office": 74,
+   "listed_instruments": 5,
+   "local_body_suppressed": 27,
+   "mef_listed": 5,
+   "mef_minority": 84,
+   "mef_public_control": 725,
+   "ministry_office_other": 7,
+   "municipality_merged": 216,
+   "municipality_other_cf": 17,
+   "office_autonomous_override": 427,
+   "office_ipa_sfe": 1645,
+   "office_override": 54,
+   "police_l190_host": 64,
+   "port_authority_merged": 11,
+   "private_law_body_mef": 32,
+   "professional_order_in_ipa": 1,
+   "professional_order_include": 1,
+   "professional_order_merged": 2,
+   "school_annexed_to_boarding": 5,
+   "school_ipa_history": 827,
+   "school_mim_name": 178,
+   "school_mim_website": 367,
+   "school_office_mim": 38,
+   "school_type_only": 250,
+   "state_body_suppressed": 6,
+   "student_aid_merged": 10,
+   "transport_office": 7
+  },
+  "flags": {
+   "chamber_special_company": 19,
+   "ipab_possibly_privatised": 4,
+   "liquidation_no_cig": 65,
+   "listed_public_service_review": 4,
+   "minority_control_review": 46,
+   "own_domain_at_unverified": 9,
+   "private_body_public_service_review": 6,
+   "removed_from_ipa": 31,
+   "school_active_not_in_ipa": 1,
+   "successor_by_name_in_comune": 64,
+   "successor_uncertain": 289
+  },
+  "included_with_flags": 158
+ },
+ "changes": {
+  "baseline_run_id": "indicepa-expand-extension-2026-11",
+  "changed_reason": 2536,
+  "changed_rows": 2536,
+  "changed_outcome": 1803,
+  "included_to_not_included": 1802,
+  "not_included_to_included": 1,
+  "new": 0,
+  "removed": 0,
+  "by_pair": {
+   "public_administration_category → merged_into_ipa_entity": 1233,
+   "undetermined_category → merged_into_ipa_entity": 250,
+   "public_administration_category → ceased": 217,
+   "no_public_control_evidence → merged_into_ipa_entity": 190,
+   "public_administration_category → office_of_ipa_entity": 132,
+   "public_administration_category → office_of_autonomous_entity": 78,
+   "undetermined_category → ceased": 56,
+   "undetermined_category → office_of_ipa_entity": 54,
+   "public_administration_category → already_in_ipa": 53,
+   "no_public_control_evidence → ceased": 33,
+   "public_control_mef → private_law_body": 32,
+   "public_economic_entity_category → merged_into_ipa_entity": 32,
+   "ceased → merged_into_ipa_entity": 31,
+   "no_public_control_evidence → office_of_autonomous_entity": 25,
+   "no_public_control_evidence → office_of_ipa_entity": 24,
+   "undetermined_category → office_of_autonomous_entity": 19,
+   "ceased → office_of_autonomous_entity": 18,
+   "no_public_control_evidence → already_in_ipa": 13,
+   "undetermined_category → already_in_ipa": 8,
+   "public_control_mef → already_in_ipa": 7,
+   "ceased → office_of_ipa_entity": 6,
+   "office_of_ipa_entity → office_of_autonomous_entity": 5,
+   "public_control_mef → listed_company": 5,
+   "public_economic_entity_category → already_in_ipa": 4,
+   "public_economic_entity_category → office_of_ipa_entity": 4,
+   "public_economic_entity_category → ceased": 2,
+   "public_economic_entity_category → office_of_autonomous_entity": 2,
+   "minority_stake → already_in_ipa": 1,
+   "public_control_mef → ceased": 1,
+   "undetermined_category → public_administration_category": 1
+  },
+  "by_rule": {
+   "school_ipa_history": 827,
+   "school_mim_website": 367,
+   "school_type_only": 238,
+   "municipality_merged": 216,
+   "school_mim_name": 178,
+   "health_reform": 87,
+   "justice_office": 74,
+   "chamber_of_commerce_merged": 71,
+   "ipa_cancelled_body": 64,
+   "police_l190_host": 64,
+   "armed_forces_l190_host": 63,
+   "fire_brigade_l190_host": 57,
+   "school_office_mim": 38,
+   "private_law_body_mef": 32,
+   "local_body_suppressed": 27,
+   "culture_office": 25,
+   "municipality_other_cf": 17,
+   "health_office": 11,
+   "port_authority_merged": 11,
+   "student_aid_merged": 10,
+   "ipa_registered_after_reconcile": 9,
+   "ministry_office_other": 7,
+   "transport_office": 7,
+   "defence_joint_l190": 6,
+   "state_body_suppressed": 6,
+   "listed_instruments": 5,
+   "school_annexed_to_boarding": 5,
+   "office_autonomous_override": 4,
+   "coast_guard_l190_host": 2,
+   "professional_order_merged": 2,
+   "armed_forces_unit_at_ministry": 1,
+   "carabinieri_l190_host": 1,
+   "defence_industries_site": 1,
+   "finance_guard_l190_host": 1,
+   "professional_order_in_ipa": 1,
+   "professional_order_include": 1
+  }
+ },
+ "corrects_run_id": "indicepa-expand-extension-2026-12",
+ "corrections": {
+  "baseline_run_id": "indicepa-expand-extension-2026-12",
+  "changed_reason": 39,
+  "changed_rows": 43,
+  "changed_outcome": 15,
+  "included_to_not_included": 15,
+  "not_included_to_included": 0,
+  "new": 0,
+  "removed": 0,
+  "by_pair": {
+   "undetermined_category → merged_into_ipa_entity": 9,
+   "office_of_ipa_entity → office_of_autonomous_entity": 7,
+   "public_control_mef → already_in_ipa": 7,
+   "ceased → merged_into_ipa_entity": 4,
+   "office_of_autonomous_entity → office_of_autonomous_entity": 3,
+   "public_administration_category → merged_into_ipa_entity": 3,
+   "public_administration_category → office_of_ipa_entity": 3,
+   "no_public_control_evidence → merged_into_ipa_entity": 2,
+   "merged_into_ipa_entity → merged_into_ipa_entity": 1,
+   "minority_stake → already_in_ipa": 1,
+   "no_public_control_evidence → already_in_ipa": 1,
+   "public_administration_category → ceased": 1,
+   "public_administration_category → office_of_autonomous_entity": 1
+  },
+  "by_rule": {
+   "school_mim_website": 14,
+   "ipa_registered_after_reconcile": 9,
+   "school_office_mim": 8,
+   "office_autonomous_override": 4,
+   "school_mim_name": 3,
+   "school_annexed_to_boarding": 2,
+   "school_type_only": 2,
+   "school_ipa_history": 1
+  }
+ },
+ "reasons": [
+  {
+   "code": "office_of_ipa_entity",
+   "outcome": "office",
+   "precedence": 1,
+   "label": "Articolazione di un ente già in IPA",
+   "explanation": "Ufficio di un ente già in IndicePA (reparto, comando, questura, prefettura, ufficio giudiziario, ufficio scolastico…) che fa gare con un codice fiscale proprio. Non è un ente a sé: gli obblighi di trasparenza sono dell'ente di appartenenza, indicato nella riga. Fonti: dataset IndicePA delle unità organizzative che ricevono fatture elettroniche (SFE), eccezioni riviste a mano e, dalla 0.5, regole riproducibili (host del file L.190, denominazione per tipo di ufficio, anagrafe MIM). Prevale su ogni altro motivo.",
+   "transparency_basis": "obblighi in capo all'ente di appartenenza, già in IndicePA"
+  },
+  {
+   "code": "office_of_autonomous_entity",
+   "outcome": "office",
+   "precedence": 2,
+   "label": "Articolazione di un ente autonomo (corpo, forza armata, istituto)",
+   "explanation": "Unità di un ente autonomo collegato a un ente IPA (Guardia costiera, Vigili del fuoco, Esercito, Marina, Aeronautica, istituti MiC con autonomia speciale…): gli obblighi sono dell'ente autonomo, indicato nella riga.",
+   "transparency_basis": "obblighi in capo all'ente autonomo di appartenenza (corpo, forza armata, istituto o ufficio con autonomia propria)"
+  },
+  {
+   "code": "already_in_ipa",
+   "outcome": "excluded",
+   "precedence": 3,
+   "label": "Già in IndicePA (anche con un altro codice fiscale)",
+   "explanation": "L'ente è già in IndicePA: alla riconciliazione con il dump IPA dell'11/11/2026, nel dump del 1/12/2026 (dalla 0.5.1: iscritto dopo la riconciliazione), oppure (dalla 0.5) con un altro codice fiscale (partita IVA, CF nuovo della stessa scuola o dello stesso comune, ente indicato nelle colonne parent_*).",
+   "transparency_basis": ""
+  },
+  {
+   "code": "merged_into_ipa_entity",
+   "outcome": "excluded",
+   "precedence": 4,
+   "label": "Soppresso o accorpato: il successore è in IndicePA",
+   "explanation": "L'organizzazione è stata soppressa, fusa o accorpata e il successore è già in IndicePA (colonne parent_*): camere di commercio accorpate, comuni fusi, scuole accorpate dal dimensionamento, aziende sanitarie riordinate, autorità portuali, enti statali soppressi. La prova (legge, storico IPA, anagrafe MIM, ISTAT) è nella colonna rule_evidence.",
+   "transparency_basis": "obblighi in capo all'ente successore, già in IndicePA"
+  },
+  {
+   "code": "ceased",
+   "outcome": "excluded",
+   "precedence": 5,
+   "label": "Cessato o soppresso",
+   "explanation": "L'organizzazione non esiste più con questo codice fiscale: registrazione AUSA «cessata» o stato cessato nel censimento MEF, oppure (dalla 0.5) soppressione per legge, cancellazione da IndicePA senza attività successiva, scuola che non è più un'istituzione autonoma, quando il successore non si può determinare. Un ente cessato non va iscritto.",
+   "transparency_basis": ""
+  },
+  {
+   "code": "listed_company",
+   "outcome": "excluded",
+   "precedence": 6,
+   "label": "Società quotata",
+   "explanation": "Società quotata secondo il censimento MEF (azioni o, dalla 0.5, strumenti finanziari diversi dalle azioni: TUSP art. 2 c.1 lett. p): l'art. 2-bis c.2 lett. b d.lgs. 33/2013 esclude le quotate, e l'IPA censisce le società a controllo pubblico escluse le quotate.",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.2 lett. b: le società quotate sono escluse"
+  },
+  {
+   "code": "private_law_body",
+   "outcome": "excluded",
+   "precedence": 6,
+   "label": "Ente di diritto privato non societario",
+   "explanation": "Fondazione o associazione che il censimento MEF dà in controllo pubblico con il test delle società: il CAD (art. 2 c.2 lett. c) censisce in IPA solo le società a controllo pubblico, e l'ente non è nell'elenco ISTAT S13. Restano possibili obblighi di trasparenza (art. 2-bis c.2 lett. c), da misurare a parte.",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.2 lett. c (requisiti non misurati); iscrizione in IPA non dovuta per il CAD art. 2 c.2 lett. c, che riguarda solo le società"
+  },
+  {
+   "code": "public_administration_category",
+   "outcome": "included",
+   "precedence": 7,
+   "label": "Amministrazione pubblica: nessuna esenzione",
+   "explanation": "La categoria giuridica (anagrafe tributaria, dal registro ANAC) è «ente pubblico non economico», «amministrazione pubblica», comune, unione di comuni, scuola o ente ospedaliero: in larga parte amministrazioni dell'art. 1 c.2 d.lgs. 165/2001, per cui l'iscrizione in IPA è obbligatoria e non c'è esenzione dagli obblighi di trasparenza. È un'inferenza dalla categoria: livello «candidato».",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.1 (amministrazioni dell'art. 1 c.2 d.lgs. 165/2001)"
+  },
+  {
+   "code": "public_control_mef",
+   "outcome": "included",
+   "precedence": 7,
+   "label": "Controllo pubblico (censimento MEF 2023)",
+   "explanation": "Nel censimento MEF delle partecipazioni pubbliche 2023 almeno un'amministrazione socia dichiara un tipo di controllo, oppure le quote dirette pubbliche superano il 50%. Le società in controllo pubblico hanno gli obblighi di trasparenza delle PA «in quanto compatibili» (art. 2-bis c.2 lett. b d.lgs. 33/2013) e l'IPA le censisce (art. 2 c.2 lett. c CAD). Confermato se il sito dell'ente conferma il controllo pubblico.",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.2 lett. b (società in controllo pubblico, TUSP art. 2 lett. b e m); del. ANAC 1134/2017"
+  },
+  {
+   "code": "public_economic_entity_category",
+   "outcome": "included",
+   "precedence": 7,
+   "label": "Ente pubblico economico",
+   "explanation": "La categoria giuridica è «ente pubblico economico»: obblighi di trasparenza «in quanto compatibili» (art. 2-bis c.2 lett. a d.lgs. 33/2013). La base per l'iscrizione in IPA va verificata. Livello «candidato».",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.2 lett. a (enti pubblici economici)"
+  },
+  {
+   "code": "minority_stake",
+   "outcome": "excluded",
+   "precedence": 8,
+   "label": "Partecipazione pubblica di minoranza",
+   "explanation": "Partecipazione pubblica senza controllo (censimento MEF): obblighi di trasparenza limitati all'attività di pubblico interesse (art. 2-bis c.3) e nessun obbligo di iscrizione in IPA documentato.",
+   "transparency_basis": "d.lgs. 33/2013 art. 2-bis c.3: obblighi limitati all'attività di pubblico interesse"
+  },
+  {
+   "code": "no_public_control_evidence",
+   "outcome": "excluded",
+   "precedence": 8,
+   "label": "Diritto privato, nessuna prova di controllo pubblico",
+   "explanation": "Soggetto di diritto privato (società, associazione, fondazione, consorzio, cooperativa…) assente dal censimento MEF: con le fonti attuali non c'è prova di controllo pubblico. Alcuni potrebbero rientrare nell'art. 2-bis c.2 lett. c (enti privati finanziati o controllati da PA): da verificare.",
+   "transparency_basis": "non determinabile: art. 2-bis c.2 lett. c o c.3 d.lgs. 33/2013 da verificare"
+  },
+  {
+   "code": "undetermined_category",
+   "outcome": "excluded",
+   "precedence": 8,
+   "label": "Natura giuridica non determinabile",
+   "explanation": "Categoria assente, sconosciuta o non decidibile (ad esempio «altri enti con personalità giuridica», consorzi tra enti locali, aziende speciali) e nessun dato MEF: non si può dire se l'ente debba stare in IPA. Livello «ignoto».",
+   "transparency_basis": "non determinabile con le fonti attuali"
+  }
+ ],
+ "rules": [
+  {
+   "id": "office_ipa_sfe",
+   "family": "base",
+   "label": "Articolazione da SFE (IndicePA)",
+   "text": "Il CF fattura come unità organizzativa di un ente IPA (dataset SFE): è un ufficio di quell'ente.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 1645,
+   "proposal": "",
+   "verdict": "",
+   "decision": "decisions/office-aggregation-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "dm_55_2013_art1",
+     "name": "DM MEF 3/4/2013 n. 55, art. 1 (fatturazione elettronica: ambito)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.economia.e.finanze:decreto:2013-04-03;55~art1",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dm-mef-2013-55-art1.html",
+     "sha256": "3d481955c39b1e93b4b1fa856f8d529cec4542ba43e578bc5334b2db9c4efd96"
+    },
+    {
+     "id": "dm_55_2013_art3",
+     "name": "DM MEF 3/4/2013 n. 55, art. 3 (uffici di fatturazione elettronica in IPA)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.economia.e.finanze:decreto:2013-04-03;55~art3",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dm-mef-2013-55-art3.html",
+     "sha256": "73f822fa3545261a0cd5081fd558d6825ab7df0c345856561a12ef030268bd29"
+    }
+   ]
+  },
+  {
+   "id": "office_override",
+   "family": "base",
+   "label": "Articolazione da eccezione rivista a mano",
+   "text": "Riga `aggregate` di office_overrides.csv, con il motivo per riga.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 54,
+   "proposal": "",
+   "verdict": "",
+   "decision": "decisions/office-aggregation-2026-12-01.md",
+   "sources": [
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    }
+   ]
+  },
+  {
+   "id": "office_autonomous_override",
+   "family": "base",
+   "label": "Unità di un ente autonomo (eccezione rivista)",
+   "text": "Riga di office_overrides.csv che somma il CF a un ente autonomo (corpo, forza armata, istituto MiC, ufficio scolastico regionale), con il motivo e la fonte per riga.",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 427,
+   "proposal": "",
+   "verdict": "",
+   "decision": "decisions/office-aggregation-2026-12-01.md",
+   "sources": [
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    }
+   ]
+  },
+  {
+   "id": "ipa_reconcile",
+   "family": "base",
+   "label": "Già in IndicePA (riconciliazione)",
+   "text": "Alla riconciliazione con il dump IPA dell'11/11/2026 il CF risulta già iscritto.",
+   "reasons": [
+    "already_in_ipa"
+   ],
+   "rows": 3,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "expand_db",
+     "name": "indicepa-expand, database dei fatti (copia congelata del 1/12/2026)",
+     "url": "",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite",
+     "sha256": "79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213"
+    }
+   ]
+  },
+  {
+   "id": "ceased_ausa_mef",
+   "family": "base",
+   "label": "Cessato in AUSA o nel MEF",
+   "text": "Registrazione AUSA «CESSATO» o stato cessato nel censimento MEF 2023.",
+   "reasons": [
+    "ceased"
+   ],
+   "rows": 79,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    }
+   ]
+  },
+  {
+   "id": "mef_public_control",
+   "family": "base",
+   "label": "Controllo pubblico (MEF 2023)",
+   "text": "Controllo dichiarato o quote dirette pubbliche oltre il 50% nel censimento MEF; confermato sul sito.",
+   "reasons": [
+    "public_control_mef"
+   ],
+   "rows": 725,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    },
+    {
+     "id": "site_crawl",
+     "name": "Crawl dei siti dal server e controprova da casa (indicepa-expand, ≥5 s per host)",
+     "url": "",
+     "downloaded": "2026-11-11/2026-11-26",
+     "path": "",
+     "sha256": ""
+    }
+   ]
+  },
+  {
+   "id": "category_public_administration",
+   "family": "base",
+   "label": "Categoria di amministrazione pubblica",
+   "text": "Categoria del registro ANAC tra enti pubblici non economici, amministrazioni pubbliche, comuni, unioni, scuole, enti ospedalieri.",
+   "reasons": [
+    "public_administration_category"
+   ],
+   "rows": 199,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "category_public_economic_entity",
+   "family": "base",
+   "label": "Categoria di ente pubblico economico",
+   "text": "Categoria del registro ANAC «enti pubblici economici».",
+   "reasons": [
+    "public_economic_entity_category"
+   ],
+   "rows": 42,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "mef_listed",
+   "family": "base",
+   "label": "Società quotata (azioni, MEF 2023)",
+   "text": "Emittente di azioni quotate secondo il MEF.",
+   "reasons": [
+    "listed_company"
+   ],
+   "rows": 5,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    }
+   ]
+  },
+  {
+   "id": "mef_minority",
+   "family": "base",
+   "label": "Partecipazione di minoranza (MEF 2023)",
+   "text": "Partecipata senza controllo pubblico secondo il MEF.",
+   "reasons": [
+    "minority_stake"
+   ],
+   "rows": 84,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    }
+   ]
+  },
+  {
+   "id": "category_private_law",
+   "family": "base",
+   "label": "Diritto privato senza dati MEF",
+   "text": "Categoria di diritto privato (società, associazioni, fondazioni, consorzi…) e nessun dato MEF.",
+   "reasons": [
+    "no_public_control_evidence"
+   ],
+   "rows": 653,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    }
+   ]
+  },
+  {
+   "id": "fallback_undetermined",
+   "family": "base",
+   "label": "Natura non determinabile",
+   "text": "Nessuna fonte decide la natura giuridica.",
+   "reasons": [
+    "undetermined_category"
+   ],
+   "rows": 472,
+   "proposal": "",
+   "verdict": "",
+   "decision": "",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    }
+   ]
+  },
+  {
+   "id": "police_l190_host",
+   "family": "interior",
+   "label": "Uffici della Polizia di Stato (host L.190)",
+   "text": "Questure, Polizia stradale e ferroviaria, reparti mobili e di volo, autocentri: il file L.190 sta su poliziadistato.it (o interno.it con nome di polizia) → articolazione della Polizia di Stato (XZR4RNHR).",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 64,
+   "proposal": "R-INT-01",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_ou_interior",
+     "name": "IndicePA, «Unità organizzative» di XZR4RNHR e m_it (campi ridotti)",
+     "url": "https://indicepa.gov.it/ipa-dati/api/3/action/datastore_search?resource_id=b0aa1f6c-f135-4c8a-b416-396fed4e1a5d&limit=32000&filters=%7B%22Codice_IPA%22%3A%5B%22XZR4RNHR%22%2C%22m_it%22%5D%7D",
+     "downloaded": "2026-12-01T21:40:49Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-interno.json",
+     "sha256": "4063dfe8fcabc3b10e513dc24540cb5fc56b6ce6eaa1122e9aa37fa8bfad1e7a"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "dpr_208_2001",
+     "name": "d.P.R. 208/2001 (testo dell'art. 31 L. 121/1981: articolazioni della Polizia di Stato)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2001-03-22;208",
+     "downloaded": "2026-12-01T22:44Z",
+     "path": "lavoro/release/2026-12/inputs/laws/dpr-208-2001.html",
+     "sha256": "fad8efbcd1636f4ef2a6aa208f6d21a5ac4767f237f01c11062d5e20b9b09bdf"
+    },
+    {
+     "id": "l_121_1981",
+     "name": "L. 121/1981 (ordinamento dell'amministrazione della pubblica sicurezza)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1981-04-01;121",
+     "downloaded": "2026-12-01T22:44Z",
+     "path": "lavoro/release/2026-12/inputs/laws/legge-121-1981.html",
+     "sha256": "e27fbd057a937520f823d1156d2709440d5f2ec78f048d983b2136c552989f59"
+    }
+   ]
+  },
+  {
+   "id": "fire_brigade_l190_host",
+   "family": "interior",
+   "label": "Comandi dei Vigili del fuoco (host L.190)",
+   "text": "Comandi provinciali e scuole del Corpo nazionale: il file L.190 sta su vigilfuoco.it → unità del Corpo nazionale dei vigili del fuoco (ente autonomo). Esclusi i corpi di Trento, Bolzano e Aosta.",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 57,
+   "proposal": "R-INT-02",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_ou_interior",
+     "name": "IndicePA, «Unità organizzative» di XZR4RNHR e m_it (campi ridotti)",
+     "url": "https://indicepa.gov.it/ipa-dati/api/3/action/datastore_search?resource_id=b0aa1f6c-f135-4c8a-b416-396fed4e1a5d&limit=32000&filters=%7B%22Codice_IPA%22%3A%5B%22XZR4RNHR%22%2C%22m_it%22%5D%7D",
+     "downloaded": "2026-12-01T21:40:49Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-interno.json",
+     "sha256": "4063dfe8fcabc3b10e513dc24540cb5fc56b6ce6eaa1122e9aa37fa8bfad1e7a"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "dlgs_139_2006",
+     "name": "d.lgs. 139/2006, art. 1 (Corpo nazionale dei vigili del fuoco)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-03-08;139",
+     "downloaded": "2026-12-01T22:44Z",
+     "path": "lavoro/release/2026-12/inputs/laws/dlgs-139-2006.html",
+     "sha256": "b9f4caa2e203cbaab4b40e10acdc84562746940a1d591794e1d3122bc9b34235"
+    },
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    }
+   ]
+  },
+  {
+   "id": "armed_forces_l190_host",
+   "family": "defence",
+   "label": "Reparti di Esercito, Marina, Aeronautica (host L.190)",
+   "text": "Il file L.190 sta su esercito.difesa.it, marina.difesa.it o aeronautica.difesa.it e il nome non è di un ufficio interforze → unità della forza armata (ente autonomo).",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 63,
+   "proposal": "R01",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    }
+   ]
+  },
+  {
+   "id": "armed_forces_unit_at_ministry",
+   "family": "defence",
+   "label": "Reparto di una forza assegnato al Ministero da SFE",
+   "text": "Unità di una forza armata che SFE attribuisce al Ministero della Difesa: si sposta alla forza.",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 1,
+   "proposal": "R06",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    }
+   ]
+  },
+  {
+   "id": "defence_joint_l190",
+   "family": "defence",
+   "label": "Uffici interforze del Ministero della Difesa",
+   "text": "SMD, Segredifesa, contingenti e distaccamenti all'estero (file L.190 su www.difesa.it o nome interforze) → articolazione del Ministero della Difesa (m_d).",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 6,
+   "proposal": "R02",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "carabinieri_l190_host",
+   "family": "defence",
+   "label": "Comandi dei Carabinieri (host L.190)",
+   "text": "File L.190 su carabinieri.it → Arma dei Carabinieri (cc).",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 1,
+   "proposal": "R03",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "finance_guard_l190_host",
+   "family": "defence",
+   "label": "Reparti della Guardia di Finanza (host L.190)",
+   "text": "File L.190 su gdf.gov.it → Guardia di Finanza.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 1,
+   "proposal": "R04",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "coast_guard_l190_host",
+   "family": "defence",
+   "label": "Uffici della Guardia costiera",
+   "text": "File L.190 su guardiacostiera.(gov.)it o nome di ufficio marittimo → unità del Corpo delle capitanerie di porto (ente autonomo).",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 2,
+   "proposal": "R05 / R-GA05",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    }
+   ]
+  },
+  {
+   "id": "defence_industries_site",
+   "family": "defence",
+   "label": "Stabilimento all'indirizzo dell'Agenzia Industrie Difesa",
+   "text": "Indirizzo AUSA uguale a quello di una UO SFE dell'AID, unico occupante: unità dell'AID (padre da confermare).",
+   "reasons": [
+    "office_of_autonomous_entity"
+   ],
+   "rows": 1,
+   "proposal": "R08",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "justice_office",
+   "family": "justice_other",
+   "label": "Uffici della Giustizia",
+   "text": "UEPE, istituti penitenziari, PRAP, CISIA, giustizia minorile, OPG, archivi notarili, UNEP, giudici di pace (nome; per la prima accoglienza anche il file L.190 su giustizia.it) → Ministero della giustizia (m_dg); TRGA di Bolzano → giustizia amministrativa (cds).",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 74,
+   "proposal": "R-GA02",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_ou_20261201",
+     "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+     "downloaded": "2026-12-01T21:42:56Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+     "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "l_81_2014",
+     "name": "L. 81/2014 (chiusura degli ospedali psichiatrici giudiziari)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-05-30;81",
+     "downloaded": "2026-12-01T21:54:05Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-l-2014-81.html",
+     "sha256": "1c2a4f9aa465ccbc721106c1583edcad40e2876f2054148f00cd7fa6f9de300c"
+    }
+   ]
+  },
+  {
+   "id": "culture_office",
+   "family": "justice_other",
+   "label": "Uffici del Ministero della cultura",
+   "text": "Soprintendenze, DG soppresse, uffici non autonomi → m_bac; uffici sotto un istituto con autonomia speciale nell'albero UO di IPA → quell'istituto.",
+   "reasons": [
+    "office_of_ipa_entity",
+    "office_of_autonomous_entity"
+   ],
+   "rows": 25,
+   "proposal": "R-GA03",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_ou_20261201",
+     "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+     "downloaded": "2026-12-01T21:42:56Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+     "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "anac_l190",
+     "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+     "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/beta/enti.csv.gz",
+     "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+    },
+    {
+     "id": "dpcm_57_2024",
+     "name": "DPCM 15 marzo 2024, n. 57, art. 24 (uffici del Ministero della cultura dotati di autonomia speciale)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57~art24",
+     "downloaded": "2026-12-01T23:54:14Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dpcm-2024-57-art24.html",
+     "sha256": "a87932a1d4bc5bbd89e673bcaaeba4441a545b1ec9a9b7e33f3d3b640d25d1cf"
+    }
+   ]
+  },
+  {
+   "id": "health_office",
+   "family": "justice_other",
+   "label": "Uffici del Ministero della salute",
+   "text": "USMAF-SASN, uffici veterinari, DG → m_sa.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 11,
+   "proposal": "R-GA04",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_ou_20261201",
+     "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+     "downloaded": "2026-12-01T21:42:56Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+     "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "transport_office",
+   "family": "justice_other",
+   "label": "Uffici del MIT",
+   "text": "USTIF, motorizzazione e centri prova, direzioni e SIIT → m_inf.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 7,
+   "proposal": "R-GA05",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_ou_20261201",
+     "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+     "downloaded": "2026-12-01T21:42:56Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+     "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "dl_109_2018_art12",
+     "name": "DL 109/2018, art. 12 (ANSFISA subentra all'ANSF, soppressa)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2018-09-28;109~art12",
+     "downloaded": "2026-12-01T22:35:39Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-decreto.legge-2018-09-28-109-art12.html",
+     "sha256": "38d745f14c5ab3bbc31c3cf00aa41cc46db47b09469633b5c536479878172c7b"
+    }
+   ]
+  },
+  {
+   "id": "ministry_office_other",
+   "family": "justice_other",
+   "label": "Uffici di altri ministeri",
+   "text": "Direzioni provinciali del lavoro → INL; ICQRF → m_paf; DG ambiente → m_amte.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 7,
+   "proposal": "R-GA06",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_ou_20261201",
+     "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+     "downloaded": "2026-12-01T21:42:56Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+     "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "school_annexed_to_boarding",
+   "family": "schools",
+   "label": "Scuola annessa a un convitto",
+   "text": "Codice MIM attivo con caratteristica «annesso a convitto»: articolazione del convitto in IPA.",
+   "reasons": [
+    "office_of_ipa_entity"
+   ],
+   "rows": 5,
+   "proposal": "R01 (correzione)",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "mim_school_registry",
+     "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/mim/",
+     "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    }
+   ]
+  },
+  {
+   "id": "school_office_mim",
+   "family": "schools",
+   "label": "Uffici scolastici del MIM",
+   "text": "Ex provveditorati, USP, ambiti territoriali, CSA → m_pi; sezione AT sul dominio di un ufficio già autonomo → articolazione di quell'ufficio; sezione AT su dominio proprio trovata dalla mappa AT → ente autonomo.",
+   "reasons": [
+    "office_of_ipa_entity",
+    "office_of_autonomous_entity"
+   ],
+   "rows": 38,
+   "proposal": "R05",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_sfe",
+     "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+     "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "office_overrides",
+     "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+     "downloaded": "",
+     "path": "visibilita_pa/registry/office_overrides.csv",
+     "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+    },
+    {
+     "id": "at_map",
+     "name": "Mappa AT dai link PVL, run cross-pvl-2026-11 (copia congelata del 1/12/2026)",
+     "url": "",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite",
+     "sha256": "92b79be22118eeb3fdc1f8f40357568bb6e8102edcb3b8a93752e0895b5fb04e"
+    },
+    {
+     "id": "base_run",
+     "name": "Run pubblicato indicepa-expand-extension-2026-11 (metodo 0.4, congelato)",
+     "url": "https://github.com/mxmap-it/transparency-monitor/tree/main/data/runs/indicepa-expand-extension-2026-11",
+     "downloaded": "2026-12-01",
+     "path": "data/runs/indicepa-expand-extension-2026-11/manifest.json",
+     "sha256": "88651822589018de4dbcf9fa9aaa8eb30c096a3d80219850b1930e11b142af6d"
+    }
+   ]
+  },
+  {
+   "id": "ipa_registered_after_reconcile",
+   "family": "reconcile",
+   "label": "Iscritto in IndicePA dopo l'11/11",
+   "text": "Il CF è già un ente nel dump IndicePA del 1/12/2026 (non in quello dell'11/11 usato per la riconciliazione): non va più proposto per l'iscrizione.",
+   "reasons": [
+    "already_in_ipa"
+   ],
+   "rows": 9,
+   "proposal": "verifica dei dati 0.5, punto 5",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "municipality_other_cf",
+   "family": "ceased",
+   "label": "Comune già in IPA con un altro CF",
+   "text": "Comune attivo (ISTAT) già in IPA con lo stesso codice ISTAT.",
+   "reasons": [
+    "already_in_ipa"
+   ],
+   "rows": 17,
+   "proposal": "R08",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "istat_municipalities",
+     "name": "ISTAT, Elenco dei comuni italiani",
+     "url": "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv",
+     "downloaded": "2026-12-01T21:45:00Z",
+     "path": "lavoro/release/2026-12/inputs/istat/Elenco-comuni-italiani.csv",
+     "sha256": "57eaf945182fc64fa05f80f1a5fb2a84cff55ebde2af6e3947a731776e7809e0"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "professional_order_in_ipa",
+   "family": "non_pa",
+   "label": "Ordine professionale già in IPA",
+   "text": "Stessa denominazione in IPA con un altro CF.",
+   "reasons": [
+    "already_in_ipa"
+   ],
+   "rows": 1,
+   "proposal": "R08",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "chamber_of_commerce_merged",
+   "family": "justice_other",
+   "label": "Camere di commercio accorpate",
+   "text": "Camera provinciale accorpata (DM MISE 16/2/2018): successore la camera accorpata in IPA, dalla provincia AUSA.",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 71,
+   "proposal": "R-GA01 / R04",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "gu_2018_057",
+     "name": "GU SG n. 57 del 9/3/2018: DM MISE 16/2/2018 (camere di commercio, all. A e B)",
+     "url": "https://www.gazzettaufficiale.it/eli/gu/2018/03/09/57/sg/pdf",
+     "downloaded": "2026-12-01T21:44:38Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2018-057.pdf",
+     "sha256": "c3cdfbaa4c955287e714f0cedb7a3ec7375b50b3a1d47e91caa96273181ac2b4"
+    },
+    {
+     "id": "gu_2018_057_dm",
+     "name": "GU SG n. 57 del 9/3/2018, pagina del DM MISE 16/2/2018 (camere di commercio)",
+     "url": "https://www.gazzettaufficiale.it/eli/id/2018/03/09/18A01664/sg",
+     "downloaded": "2026-12-01T21:51:19Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-2018-03-09-dm-mise-16-02-2018-cciaa.html",
+     "sha256": "84e228583a80d9c75d39bd137e20dedd959d5fcb057c57851676d2358c3dd83a"
+    },
+    {
+     "id": "gu_2017_219",
+     "name": "GU SG n. 219 del 19/9/2017: DM MISE 8/8/2017 (premesse con i decreti istitutivi)",
+     "url": "https://www.gazzettaufficiale.it/eli/gu/2017/09/19/219/sg/pdf",
+     "downloaded": "2026-12-01T21:45:26Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2017-219.pdf",
+     "sha256": "59907f2111d8cb63f352ca78bac15dfbb13e864b45fa0a77b13d034201d54d76"
+    },
+    {
+     "id": "dlgs_219_2016",
+     "name": "d.lgs. 219/2016 (riordino delle camere di commercio)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-11-25;219",
+     "downloaded": "2026-12-01T21:51:30Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-219.html",
+     "sha256": "6512d3fca91b6169654250464619a517b01e497a08deeae070f3a812e6bbd214"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "port_authority_merged",
+   "family": "justice_other",
+   "label": "Autorità portuali",
+   "text": "Autorità portuali sostituite dalle Autorità di sistema portuale (d.lgs. 169/2016).",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 11,
+   "proposal": "R-GA07 / R09",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "gu_2016_203",
+     "name": "GU SG n. 203 del 31/8/2016: d.lgs. 169/2016 (Autorità di sistema portuale, all. A)",
+     "url": "https://www.gazzettaufficiale.it/eli/gu/2016/08/31/203/sg/pdf",
+     "downloaded": "2026-12-01T21:50:54Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2016-203.pdf",
+     "sha256": "0e326f98b5ac05deeab61ebf0df3b66362941b6b56564c26efde9b4eeb7dbb24"
+    },
+    {
+     "id": "dlgs_169_2016",
+     "name": "d.lgs. 169/2016 (Autorità di sistema portuale)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-08-04;169",
+     "downloaded": "2026-12-01T21:59:40Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-169.html",
+     "sha256": "b37a1026f7cba6bdc8856e7abda7eb05cbcad7b282def5493d264334defdd4b7"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "state_body_suppressed",
+   "family": "justice_other",
+   "label": "Enti statali soppressi per legge",
+   "text": "Autorità di bacino, INEA, ANSF, Unità per la campagna vaccinale: successore in IPA per legge.",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 6,
+   "proposal": "R-GA07",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "gu_2017_027",
+     "name": "GU SG n. 27 del 2/2/2017: DM Ambiente 294/2016 (Autorità di bacino distrettuali)",
+     "url": "https://www.gazzettaufficiale.it/eli/gu/2017/02/02/27/sg/pdf",
+     "downloaded": "2026-12-01T21:51:18Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2017-027.pdf",
+     "sha256": "03b3ff7a746ca9b36a45cddea1b3cd3d92750909e87e73161595bab170741bcd"
+    },
+    {
+     "id": "dl_109_2018_art12",
+     "name": "DL 109/2018, art. 12 (ANSFISA subentra all'ANSF, soppressa)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2018-09-28;109~art12",
+     "downloaded": "2026-12-01T22:35:39Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-decreto.legge-2018-09-28-109-art12.html",
+     "sha256": "38d745f14c5ab3bbc31c3cf00aa41cc46db47b09469633b5c536479878172c7b"
+    },
+    {
+     "id": "dl_24_2022_art2",
+     "name": "DL 24/2022, art. 2 c.2 (Unità campagna vaccinale soppressa, subentra il Ministero della salute)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2022-03-24;24~art2",
+     "downloaded": "2026-12-01T22:35:56Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-decreto.legge-2022-03-24-24-art2.html",
+     "sha256": "b918d95e2ef2fc0cc90bb63227d0757daf4c7f4e40c00b873dabf656b69f3780"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    }
+   ]
+  },
+  {
+   "id": "health_reform",
+   "family": "ceased",
+   "label": "Aziende sanitarie riordinate",
+   "text": "Aziende sanitarie e ospedaliere soppresse o incorporate dalle riforme regionali (tabella rivista con legge e successore).",
+   "reasons": [
+    "merged_into_ipa_entity",
+    "ceased"
+   ],
+   "rows": 87,
+   "proposal": "R05",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "gu_3s_2016_025",
+     "name": "GU 3a serie speciale n. 25 del 18/6/2016 (L.R. Toscana 84/2015, riordino sanitario)",
+     "url": "https://www.gazzettaufficiale.it/eli/gu/2016/06/18/25/s3/pdf",
+     "downloaded": "2026-12-01T21:51:23Z",
+     "path": "lavoro/release/2026-12/inputs/laws/gu-3s-2016-06-18-n25.pdf",
+     "sha256": "9aae5ebe4d1abe32d5ee5b807efab78ced891a81554bbfdc50b7714326b27ee7"
+    },
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "anac_cig_2024_2025",
+     "name": "ANAC, dataset «cig-2024» e «cig-2025» (24 file mensili)",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/cig-2024 ; https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/anac-cig/",
+     "sha256": "bde4eb8d4ce5db9355c65a1cdf99be2441751bbfc8ea192c8dc00d0f4a77a07a"
+    }
+   ]
+  },
+  {
+   "id": "local_body_suppressed",
+   "family": "ceased",
+   "label": "Comunità montane e province soppresse",
+   "text": "Tabella rivista con legge, decorrenza e successore.",
+   "reasons": [
+    "merged_into_ipa_entity",
+    "ceased"
+   ],
+   "rows": 27,
+   "proposal": "R06",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "l_56_2014",
+     "name": "L. 56/2014 (città metropolitane, province)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-04-07;56",
+     "downloaded": "2026-12-01T21:54:02Z",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-l-2014-56.html",
+     "sha256": "c5bad4cf8a9345edb0662e9bc7d8741fab698f5125b71157e349ad8111afc353"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "anac_cig_2024_2025",
+     "name": "ANAC, dataset «cig-2024» e «cig-2025» (24 file mensili)",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/cig-2024 ; https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/anac-cig/",
+     "sha256": "bde4eb8d4ce5db9355c65a1cdf99be2441751bbfc8ea192c8dc00d0f4a77a07a"
+    }
+   ]
+  },
+  {
+   "id": "municipality_merged",
+   "family": "ceased",
+   "label": "Comuni fusi o incorporati",
+   "text": "Comune nell'elenco ISTAT dei soppressi: successore il comune di destinazione, in IPA per codice ISTAT; legge regionale dalle variazioni ISTAT.",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 216,
+   "proposal": "R02",
+   "verdict": "accept",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "istat_suppressed",
+     "name": "ISTAT, Elenco dei comuni soppressi",
+     "url": "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-soppressi.zip",
+     "downloaded": "2026-12-01T21:44:30Z",
+     "path": "lavoro/release/2026-12/inputs/istat/Elenco-comuni-soppressi.zip",
+     "sha256": "47df4fe13f3dd6b81be31eb0178f42907101f0e6448c022ca6b011e426767151"
+    },
+    {
+     "id": "istat_variations",
+     "name": "ISTAT, Variazioni amministrative e territoriali dal 1991",
+     "url": "https://www.istat.it/storage/codici-unita-amministrative/Variazioni-amministrative-e-territoriali-dal-1991.zip",
+     "downloaded": "2026-12-01T21:44:30Z",
+     "path": "lavoro/release/2026-12/inputs/istat/Variazioni-amministrative-e-territoriali-dal-1991.zip",
+     "sha256": "222fa3cc0c36f65c7da9ebd65145d9d7f903b232f57bce610af5d36483384fba"
+    },
+    {
+     "id": "istat_municipalities",
+     "name": "ISTAT, Elenco dei comuni italiani",
+     "url": "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv",
+     "downloaded": "2026-12-01T21:45:00Z",
+     "path": "lavoro/release/2026-12/inputs/istat/Elenco-comuni-italiani.csv",
+     "sha256": "57eaf945182fc64fa05f80f1a5fb2a84cff55ebde2af6e3947a731776e7809e0"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    }
+   ]
+  },
+  {
+   "id": "professional_order_merged",
+   "family": "non_pa",
+   "label": "Collegi IPASVI accorpati",
+   "text": "Collegi di Firenze e Pistoia confluiti nell'OPI interprovinciale (ciifp).",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 2,
+   "proposal": "R05",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "ipa_categories",
+     "name": "IndicePA, «Categorie degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/84ebb2e7-0e61-427b-a1dd-ab8bb2a84f07?bom=False",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/ipa/categorie-enti.csv",
+     "sha256": "9889989d43c40b5ad4ae16d98121de4c86d9a93f65b500de4b39b87bd52ab6ee"
+    }
+   ]
+  },
+  {
+   "id": "student_aid_merged",
+   "family": "schools",
+   "label": "Enti per il diritto allo studio accorpati",
+   "text": "ADISU, EDISU, ERSU, ARSSU accorpati nell'unico ente regionale in IPA (categoria L15); legge regionale non congelata.",
+   "reasons": [
+    "merged_into_ipa_entity"
+   ],
+   "rows": 10,
+   "proposal": "R06",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "school_ipa_history",
+   "family": "schools",
+   "label": "Scuole cancellate da IndicePA",
+   "text": "Il CF era una scuola statale in IPA (storico) con un codice oggi cancellato; successore dai plessi nelle anagrafi MIM 2015/16-2026/27.",
+   "reasons": [
+    "merged_into_ipa_entity",
+    "already_in_ipa",
+    "ceased"
+   ],
+   "rows": 827,
+   "proposal": "R01",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    },
+    {
+     "id": "ipa_domicile_history",
+     "name": "IndicePA, «Domicili digitali cessati»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/59dcf093-4751-4d01-8e33-27049967e21c?bom=False",
+     "downloaded": "2026-12-01T21:40:55Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/domicili-digitali-cessati.csv",
+     "sha256": "65a2d4336a90ed2f458d1dc3732445a66322a60dddbb57536fe8215a468ea0ea"
+    },
+    {
+     "id": "ipa_aoo_ceased",
+     "name": "IndicePA, «Aree organizzative omogenee cessate» (contiene nomi: mai pubblicato)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0986cb3b-72d5-4630-92b5-74c225c32ed7?bom=False",
+     "downloaded": "2026-12-01T21:40:49Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/aoo-cessate.csv",
+     "sha256": "e29a8bc62d9adfc8d0f5f2700b225194fab7447eb7180df00f9970c7781d2777"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "mim_school_registry",
+     "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/mim/",
+     "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "school_mim_website",
+   "family": "schools",
+   "label": "Scuole riconosciute dal sito (anagrafe MIM)",
+   "text": "Il sito del file L.190 è quello di una scuola nell'anagrafe MIM: successore come sopra.",
+   "reasons": [
+    "merged_into_ipa_entity",
+    "ceased"
+   ],
+   "rows": 367,
+   "proposal": "R02",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "expand_db",
+     "name": "indicepa-expand, database dei fatti (copia congelata del 1/12/2026)",
+     "url": "",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite",
+     "sha256": "79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213"
+    },
+    {
+     "id": "mim_school_registry",
+     "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/mim/",
+     "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    }
+   ]
+  },
+  {
+   "id": "school_mim_name",
+   "family": "schools",
+   "label": "Scuole abbinate per nome e comune",
+   "text": "Abbinamento nome+comune all'anagrafe MIM (da rivedere).",
+   "reasons": [
+    "merged_into_ipa_entity",
+    "already_in_ipa",
+    "ceased"
+   ],
+   "rows": 178,
+   "proposal": "R03",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "mim_school_registry",
+     "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/mim/",
+     "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278"
+    },
+    {
+     "id": "ausa",
+     "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+     "downloaded": "2026-11-03",
+     "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+     "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    }
+   ]
+  },
+  {
+   "id": "school_type_only",
+   "family": "schools",
+   "label": "Scuole statali riconosciute solo dal nome",
+   "text": "Tipologia di scuola statale nel nome e CF assente da IPA, dallo storico e dai siti MIM: non è una scuola attuale con quel CF.",
+   "reasons": [
+    "ceased",
+    "merged_into_ipa_entity"
+   ],
+   "rows": 250,
+   "proposal": "R04",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "mim_school_registry",
+     "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/mim/",
+     "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278"
+    },
+    {
+     "id": "ipa_enti_20261201",
+     "name": "IndicePA, dataset «enti» (1/12/2026)",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+     "downloaded": "2026-12-01T21:45:05Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+     "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+    },
+    {
+     "id": "expand_db",
+     "name": "indicepa-expand, database dei fatti (copia congelata del 1/12/2026)",
+     "url": "",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite",
+     "sha256": "79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213"
+    }
+   ]
+  },
+  {
+   "id": "ipa_cancelled_body",
+   "family": "ceased",
+   "label": "Enti pubblici cancellati da IndicePA senza attività",
+   "text": "Ente di diritto pubblico cancellato da IPA e senza CIG 2024-2025 dopo la cancellazione.",
+   "reasons": [
+    "ceased",
+    "merged_into_ipa_entity"
+   ],
+   "rows": 64,
+   "proposal": "R03",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_pec_history",
+     "name": "IndicePA, «Storico delle pec cessate degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+     "downloaded": "2026-12-01T21:40:42Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+     "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+    },
+    {
+     "id": "ipa_domicile_history",
+     "name": "IndicePA, «Domicili digitali cessati»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/59dcf093-4751-4d01-8e33-27049967e21c?bom=False",
+     "downloaded": "2026-12-01T21:40:55Z",
+     "path": "lavoro/release/2026-12/inputs/ipa/domicili-digitali-cessati.csv",
+     "sha256": "65a2d4336a90ed2f458d1dc3732445a66322a60dddbb57536fe8215a468ea0ea"
+    },
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "anac_cig_2024_2025",
+     "name": "ANAC, dataset «cig-2024» e «cig-2025» (24 file mensili)",
+     "url": "https://dati.anticorruzione.it/opendata/dataset/cig-2024 ; https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/anac-cig/",
+     "sha256": "bde4eb8d4ce5db9355c65a1cdf99be2441751bbfc8ea192c8dc00d0f4a77a07a"
+    }
+   ]
+  },
+  {
+   "id": "listed_instruments",
+   "family": "non_pa",
+   "label": "Quotate per strumenti finanziari",
+   "text": "Emittenti di strumenti quotati diversi dalle azioni (MEF): società quotate per il TUSP, escluse dall'art. 2-bis c.2 lett. b e dal CAD lett. c.",
+   "reasons": [
+    "listed_company"
+   ],
+   "rows": 5,
+   "proposal": "R02",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    },
+    {
+     "id": "tusp_art2",
+     "name": "d.lgs. 175/2016 (TUSP), art. 2 (definizione di società quotata)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-08-19;175~art2",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-175-art2.html",
+     "sha256": "a9e53b6da8ab5a6d20bd20a5ea15e827cbbd4435176c5f45aad8cf5bb4caaa28"
+    },
+    {
+     "id": "dlgs_33_2013_art2bis",
+     "name": "d.lgs. 33/2013, art. 2-bis (testo vigente)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art2bis",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2013-33-art2bis.html",
+     "sha256": "d7e66da60f8362f665a6025ce02d9bbc36f48e0c8c75d77f2a161c77d175ca16"
+    },
+    {
+     "id": "cad_art2",
+     "name": "d.lgs. 82/2005 (CAD), art. 2 (testo vigente)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art2",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2005-82-art2.html",
+     "sha256": "715109efc905170a6176195bc75c9f34aaa57e74f5f7d9be35652a5464d92b2c"
+    }
+   ]
+  },
+  {
+   "id": "private_law_body_mef",
+   "family": "non_pa",
+   "label": "Fondazioni e associazioni in controllo pubblico",
+   "text": "Enti di diritto privato non societari: il CAD art. 2 c.2 lett. c vale solo per le società; non nell'elenco S13.",
+   "reasons": [
+    "private_law_body"
+   ],
+   "rows": 32,
+   "proposal": "R03",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "mef_2023",
+     "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+     "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+     "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+    },
+    {
+     "id": "istat_s13_2026",
+     "name": "ISTAT, elenco delle amministrazioni pubbliche (S13) 2026, GU 30/9/2026",
+     "url": "https://www.istat.it/wp-content/uploads/2026/09/ISTAT_lista_AAPP_30settembre2026_def.pdf",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/istat/ISTAT_lista_AAPP_30settembre2026_def.pdf",
+     "sha256": "18e94d07383a86453599a81ab15bd82c6a713497e39f38b2eb9091d4fd7fab81"
+    },
+    {
+     "id": "istat_s13_2026_text",
+     "name": "ISTAT, elenco S13 2026: testo estratto dal PDF (numeri di riga citati in registry/pruning/istat_s13_matches.csv)",
+     "url": "pdftotext -layout ISTAT_lista_AAPP_30settembre2026_def.pdf s13-2026.txt (poppler 24.02.0; stessi byte rifacendolo)",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/istat/s13-2026.txt",
+     "sha256": "55d7806ec0a4be3a0304000823c1d2794adbd1f164879096f1319aa4e69bfc64"
+    },
+    {
+     "id": "cad_art2",
+     "name": "d.lgs. 82/2005 (CAD), art. 2 (testo vigente)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art2",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2005-82-art2.html",
+     "sha256": "715109efc905170a6176195bc75c9f34aaa57e74f5f7d9be35652a5464d92b2c"
+    },
+    {
+     "id": "dlgs_33_2013_art2bis",
+     "name": "d.lgs. 33/2013, art. 2-bis (testo vigente)",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art2bis",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2013-33-art2bis.html",
+     "sha256": "d7e66da60f8362f665a6025ce02d9bbc36f48e0c8c75d77f2a161c77d175ca16"
+    }
+   ]
+  },
+  {
+   "id": "professional_order_include",
+   "family": "non_pa",
+   "label": "Ordine professionale da includere",
+   "text": "Ordine professionale (ente pubblico non economico) assente da IPA.",
+   "reasons": [
+    "public_administration_category"
+   ],
+   "rows": 1,
+   "proposal": "R09",
+   "verdict": "accept_with_changes",
+   "decision": "decisions/indicepa-expand-pruning-2026-12-01.md",
+   "sources": [
+    {
+     "id": "ipa_enti",
+     "name": "IndicePA, dataset «enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+     "downloaded": "2026-11-11",
+     "path": "lavoro/ipa/enti-2026-11-11.csv",
+     "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+    },
+    {
+     "id": "ipa_categories",
+     "name": "IndicePA, «Categorie degli enti»",
+     "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/84ebb2e7-0e61-427b-a1dd-ab8bb2a84f07?bom=False",
+     "downloaded": "2026-12-01",
+     "path": "lavoro/release/2026-12/inputs/ipa/categorie-enti.csv",
+     "sha256": "9889989d43c40b5ad4ae16d98121de4c86d9a93f65b500de4b39b87bd52ab6ee"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "anac_l190",
+   "name": "ANAC, registro delle comunicazioni art. 1 c.32 L. 190/2012 (anni 2015-2023)",
+   "url": "https://dati.anticorruzione.it/rest/legge190/ricerca",
+   "downloaded": "2026-11-03",
+   "path": "lavoro/beta/enti.csv.gz",
+   "used_for": "universo (CF delle stazioni appaltanti), denominazione, categoria, regione, host del file L.190",
+   "sha256": "3e7d04cd6acfdbcb44ce5b2f9f0ac86ff62f0ce5424cce41261819264d038efe"
+  },
+  {
+   "id": "ipa_enti",
+   "name": "IndicePA, dataset «enti»",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/enti",
+   "downloaded": "2026-11-11",
+   "path": "lavoro/ipa/enti-2026-11-11.csv",
+   "used_for": "riconciliazione (assenti da IPA, già in IPA), enti di appartenenza delle articolazioni",
+   "sha256": "41669c38a9cc02c79b2ee8d69f538257d25bb11631cd3b6b798dc75ff2b0fc19"
+  },
+  {
+   "id": "ipa_sfe",
+   "name": "IndicePA, dataset «Unità organizzative che ricevono fatture elettroniche» (SFE)",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative-che-ricevono-fatture-elettroniche",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv",
+   "used_for": "articolazioni di enti IPA (mappa degli uffici)",
+   "sha256": "f4234784a52c3e7a4182fbb2c01d387d66d385fa8d8c08dcb516d1d182a2eb03"
+  },
+  {
+   "id": "ipa_ou",
+   "name": "IndicePA, dataset «Unità organizzative» (solo codici e padre, senza responsabili)",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/unita-organizzative",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/ipa/ou-2026-12-01/ou-ministries.json",
+   "used_for": "assegnazione dei reparti alle Forze armate (eccezioni riviste a mano)",
+   "sha256": "700fac4b4d5340cfcd5bd575b56e21e3767353207e85b70743b78d3a06766273"
+  },
+  {
+   "id": "ausa",
+   "name": "ANAC, Anagrafe unica delle stazioni appaltanti (AUSA), dataset «stazioni appaltanti»",
+   "url": "https://dati.anticorruzione.it/opendata/dataset/stazioni-appaltanti",
+   "downloaded": "2026-11-03",
+   "path": "lavoro/ausa/stazioni-appaltanti_csv.csv",
+   "used_for": "codice AUSA, natura giuridica, stato (attivo/cessato), indirizzo (comune, provincia)",
+   "sha256": "e6d95eb19ed7165d5a6770101f5014bf84f065192e906560fad56379ae3a19f2"
+  },
+  {
+   "id": "mef_2023",
+   "name": "MEF, Dipartimento del Tesoro, censimento delle partecipazioni pubbliche, anno 2023",
+   "url": "https://www.dt.mef.gov.it/it/attivita_istituzionali/partecipazioni_pubbliche/ (open data; URL del file non annotato al download)",
+   "downloaded": "2026-11-11",
+   "path": "lavoro/mef/dati_partecipazioni_anno_2023.csv",
+   "used_for": "classe di obbligo (controllo pubblico, minoranza, quotata), quota pubblica, tipo di controllo, stato giuridico",
+   "sha256": "c3c29c9d982879248e5f8dfa49b5cf6b63f6703e8839245ed017afe2dd278d2b"
+  },
+  {
+   "id": "site_crawl",
+   "name": "Crawl dei siti dal server e controprova da casa (indicepa-expand, ≥5 s per host)",
+   "url": "",
+   "downloaded": "2026-11-11/2026-11-26",
+   "path": "",
+   "used_for": "conferma del sito, seconda validazione del controllo pubblico (registrati in expand.sqlite)",
+   "sha256": ""
+  },
+  {
+   "id": "expand_db",
+   "name": "indicepa-expand, database dei fatti (copia congelata del 1/12/2026)",
+   "url": "",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite",
+   "used_for": "ingresso diretto dell'export: tutti i fatti sopra, con fonte e livello per fatto",
+   "sha256": "79156fde17f7e6fe1bbbf697b409a13edc735611d4cc35c5b6ae46387fb76213"
+  },
+  {
+   "id": "at_map",
+   "name": "Mappa AT dai link PVL, run cross-pvl-2026-11 (copia congelata del 1/12/2026)",
+   "url": "",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite",
+   "used_for": "sezione «Amministrazione trasparente» trovata dai link PVL",
+   "sha256": "92b79be22118eeb3fdc1f8f40357568bb6e8102edcb3b8a93752e0895b5fb04e"
+  },
+  {
+   "id": "office_overrides",
+   "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
+   "downloaded": "",
+   "path": "visibilita_pa/registry/office_overrides.csv",
+   "used_for": "articolazioni non in SFE, enti autonomi (con base e fonte per riga), reparti di corpi e forze",
+   "sha256": "1ba5b79f223f6c26238848c855d3f5ead70bb2cf58987f85ebdafbe48cfe9a6c"
+  },
+  {
+   "id": "office_rules",
+   "name": "Articolazioni decise dalle regole di sfoltimento 0.5 (tools/indicepa_expand/pruning)",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_rules.csv",
+   "downloaded": "",
+   "path": "visibilita_pa/registry/office_rules.csv",
+   "used_for": "articolazioni con regola, fonte ed evidenza per riga (rule_id, rule_evidence)",
+   "sha256": "50a4eab4dfe5dbc7dd90078be4fd2c493cd005425225d92bd25c8b2ce9aa3ac9"
+  },
+  {
+   "id": "entity_status",
+   "name": "Motivi e segnalazioni decisi dalle regole di sfoltimento 0.5 (tools/indicepa_expand/pruning)",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/entity_status.csv",
+   "downloaded": "",
+   "path": "visibilita_pa/registry/entity_status.csv",
+   "used_for": "successore in IPA, cessato, già in IPA con altro CF, quotata, ente di diritto privato, segnalazioni",
+   "sha256": "8a05d3789f7b6f677e9b60aadf082aa207a635514c5a454213a63ea69bbcbf7c"
+  },
+  {
+   "id": "office_map",
+   "name": "Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, office_overrides, office_rules)",
+   "url": "",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/office-map-2026-12r1.csv",
+   "used_for": "motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy (sha256 del file passato con --office-map)",
+   "sha256": "532e5548178ccab0f749aa98d2b02a8056d0245a0e2567e32abdf04f9d57a2a5"
+  },
+  {
+   "id": "legacy_govit",
+   "name": "Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py)",
+   "url": "",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
+   "used_for": "non usato da questo export (Monitor)",
+   "sha256": "50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36"
+  },
+  {
+   "id": "base_run",
+   "name": "Run pubblicato indicepa-expand-extension-2026-11 (metodo 0.4, congelato)",
+   "url": "https://github.com/mxmap-it/transparency-monitor/tree/main/data/runs/indicepa-expand-extension-2026-11",
+   "downloaded": "2026-12-01",
+   "path": "data/runs/indicepa-expand-extension-2026-11/manifest.json",
+   "used_for": "universo delle regole (6.932 organizzazioni) e motivo di partenza",
+   "sha256": "88651822589018de4dbcf9fa9aaa8eb30c096a3d80219850b1930e11b142af6d"
+  },
+  {
+   "id": "ipa_enti_20261201",
+   "name": "IndicePA, dataset «enti» (1/12/2026)",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/d09adf99-dc10-4349-8c53-27b1e5aa97b6?bom=False",
+   "downloaded": "2026-12-01T21:45:05Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/enti-2026-12-01.csv",
+   "used_for": "enti IPA attuali: scuole (Codice_MIUR, PEC, sito), camere di commercio, successori",
+   "sha256": "6d639ff13068a1da93fac74f2b46c09ad6c1c075c7d5e5162d241f7a3718422c"
+  },
+  {
+   "id": "ipa_pec_history",
+   "name": "IndicePA, «Storico delle pec cessate degli enti»",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0e5b5f77-9d77-4a1c-92ae-86b4dc92e298?bom=False",
+   "downloaded": "2026-12-01T21:40:42Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/pec-ente-storico.csv",
+   "used_for": "CF già iscritti in IPA con un codice oggi cancellato (data di cessazione)",
+   "sha256": "76024f4252299718c039c1f99ed265cf7d8f167b11c5c72b6b3dcb1e69d155d9"
+  },
+  {
+   "id": "ipa_domicile_history",
+   "name": "IndicePA, «Domicili digitali cessati»",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/59dcf093-4751-4d01-8e33-27049967e21c?bom=False",
+   "downloaded": "2026-12-01T21:40:55Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/domicili-digitali-cessati.csv",
+   "used_for": "come sopra (storico dei domicili digitali)",
+   "sha256": "65a2d4336a90ed2f458d1dc3732445a66322a60dddbb57536fe8215a468ea0ea"
+  },
+  {
+   "id": "ipa_aoo_ceased",
+   "name": "IndicePA, «Aree organizzative omogenee cessate» (contiene nomi: mai pubblicato)",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/0986cb3b-72d5-4630-92b5-74c225c32ed7?bom=False",
+   "downloaded": "2026-12-01T21:40:49Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/aoo-cessate.csv",
+   "used_for": "codici IPA cessati delle scuole (solo codici e denominazioni degli enti)",
+   "sha256": "e29a8bc62d9adfc8d0f5f2700b225194fab7447eb7180df00f9970c7781d2777"
+  },
+  {
+   "id": "ipa_ou_interior",
+   "name": "IndicePA, «Unità organizzative» di XZR4RNHR e m_it (campi ridotti)",
+   "url": "https://indicepa.gov.it/ipa-dati/api/3/action/datastore_search?resource_id=b0aa1f6c-f135-4c8a-b416-396fed4e1a5d&limit=32000&filters=%7B%22Codice_IPA%22%3A%5B%22XZR4RNHR%22%2C%22m_it%22%5D%7D",
+   "downloaded": "2026-12-01T21:40:49Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/ou-interno.json",
+   "used_for": "UO della Polizia di Stato e dei Vigili del fuoco dello stesso tipo e luogo (corroborazione)",
+   "sha256": "4063dfe8fcabc3b10e513dc24540cb5fc56b6ce6eaa1122e9aa37fa8bfad1e7a"
+  },
+  {
+   "id": "ipa_ou_20261201",
+   "name": "IndicePA, «Unità organizzative» (1/12/2026, campi ridotti, senza responsabili)",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/b0aa1f6c-f135-4c8a-b416-396fed4e1a5d?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_uo,Codice_uni_aoo,Codice_uni_uo_padre,Descrizione_uo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune",
+   "downloaded": "2026-12-01T21:42:56Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/ou-reduced.csv",
+   "used_for": "UO omologa nello stesso comune (uffici statali), albero UO (istituti MiC autonomi)",
+   "sha256": "20f3db3760777e8b646c3a6f0e64c8cb17bc94749be54bf5d6f1e516b606d466"
+  },
+  {
+   "id": "ipa_categories",
+   "name": "IndicePA, «Categorie degli enti»",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/84ebb2e7-0e61-427b-a1dd-ab8bb2a84f07?bom=False",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/ipa/categorie-enti.csv",
+   "used_for": "codici di categoria (C14 ordini, L33 scuole, L35 CCIAA)",
+   "sha256": "9889989d43c40b5ad4ae16d98121de4c86d9a93f65b500de4b39b87bd52ab6ee"
+  },
+  {
+   "id": "mim_school_registry",
+   "name": "MIM, anagrafe delle scuole statali e delle province autonome, a.s. 2015/16-2026/27",
+   "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT<anno>.csv, SCUANAAUTSTAT<anno>.csv (un file per anno, elenco in «files»)",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/mim/",
+   "used_for": "codici meccanografici, plessi, sedi di omnicomprensivi, scuole annesse ai convitti, siti delle scuole",
+   "sha256": "cd49506415d5af44195539a2a5c8e4dc0dc734d3b3cc11a14a71d6364f87e278",
+   "files": [
+    {
+     "name": "SCUANAAUTSTAT20151620160831.csv",
+     "sha256": "4cdba9d1bc0ef0835d988372f25fb9f9bc3f2fc39d187eca2536bf3a6f0304ea",
+     "retrieved": "2026-12-01T21:44:51Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAAUTSTAT20151620160831.csv"
+    },
+    {
+     "name": "SCUANAAUTSTAT20262720260901.csv",
+     "sha256": "bafc5754fce0f597a5744d3e42768c674bd2212f2ec38a3e8bbf92e83701fbee",
+     "retrieved": "2026-12-01T21:44:40Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAAUTSTAT20262720260901.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20151620160831.csv",
+     "sha256": "c03a43f9bd69959839e6c668a0b145cebf03a717a6ca7476160f747f88db7411",
+     "retrieved": "2026-12-01T21:44:29Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20151620160831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20161720170831.csv",
+     "sha256": "84dd542188ab65e9400e4210f60e06b947c0c00b0ff1bc028da75a5797322d8a",
+     "retrieved": "2026-12-01T21:44:21Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20161720170831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20171820170901.csv",
+     "sha256": "688b01836fde0e8ebb38c8759181dd778af4b4892f8f0b8fcaab49af5fbd0d5c",
+     "retrieved": "2026-12-01T21:44:13Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20171820170901.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20181920190831.csv",
+     "sha256": "795989900b674e6eaf4acba5ed8e3a8149e96c011c129c9abb3892db109af912",
+     "retrieved": "2026-12-01T21:44:05Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20181920190831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20192020200831.csv",
+     "sha256": "9f51065ddffc8e242c2960d561e20a86b3578b0b9a26f65ce1e5c16b41c373ab",
+     "retrieved": "2026-12-01T21:43:57Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20192020200831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20202120210831.csv",
+     "sha256": "e8593f41ed799a9114a095a0c9b3e5d3067ec2b3526b4209766cded977b36923",
+     "retrieved": "2026-12-01T21:43:49Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20202120210831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20212220220831.csv",
+     "sha256": "d8d6edbaa4e8e486c98d1097a7545aaedcc8164f38d3c38599f876534844f255",
+     "retrieved": "2026-12-01T21:43:41Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20212220220831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20222320230831.csv",
+     "sha256": "85d463505bba9e3e98acd62a34efa10a32ac5aca9912db406b38738b1bba6569",
+     "retrieved": "2026-12-01T21:43:34Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20222320230831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20232420240831.csv",
+     "sha256": "21455ecb7b7bb337da15ee7350802e27992635c92d06b894780ef5e5f926fc7d",
+     "retrieved": "2026-12-01T21:43:26Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20232420240831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20242520250831.csv",
+     "sha256": "91fac2ac891aa111ad448123e33a0118a854ce58237f985d21b1d7424f0be6fa",
+     "retrieved": "2026-12-01T21:43:18Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20242520250831.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20252620250901.csv",
+     "sha256": "15cc3040ecdb004794a1e35e161784c924355d67294c750bd614e9176b92a42d",
+     "retrieved": "2026-12-01",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv"
+    },
+    {
+     "name": "SCUANAGRAFESTAT20262720260901.csv",
+     "sha256": "d27524bad636b07932f0abcc78336f5b0b7be7d93f47729c4b72e875694ae818",
+     "retrieved": "2026-12-01T21:43:10Z",
+     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20262720260901.csv"
+    }
+   ]
+  },
+  {
+   "id": "anac_cig_2024_2025",
+   "name": "ANAC, dataset «cig-2024» e «cig-2025» (24 file mensili)",
+   "url": "https://dati.anticorruzione.it/opendata/dataset/cig-2024 ; https://dati.anticorruzione.it/opendata/dataset/cig-2025",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/anac-cig/",
+   "used_for": "attività dopo la cancellazione da IPA o dopo la soppressione (stazione appaltante o delegante)",
+   "sha256": "bde4eb8d4ce5db9355c65a1cdf99be2441751bbfc8ea192c8dc00d0f4a77a07a",
+   "files": [
+    {
+     "name": "cig_csv_2024_01.zip",
+     "sha256": "efe81759821aa292c5f1476b103e6e4a3965b18de825d19277376bfdbefa4cee",
+     "retrieved": "2026-12-01T21:40:15Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_01.zip"
+    },
+    {
+     "name": "cig_csv_2024_02.zip",
+     "sha256": "498c6a358a882943ecd4a66f78a3b275714136370a03f521cc4837a626b491fe",
+     "retrieved": "2026-12-01T21:40:22Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_02.zip"
+    },
+    {
+     "name": "cig_csv_2024_03.zip",
+     "sha256": "a83be3c989c67d370e4890904700f68303749fbdd1b2835f0190ae5c4e1cf126",
+     "retrieved": "2026-12-01T21:40:29Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_03.zip"
+    },
+    {
+     "name": "cig_csv_2024_04.zip",
+     "sha256": "28d02a34ae63d8aeb8fb002297da886200d80f812a4b79bc40a3836fbc921e29",
+     "retrieved": "2026-12-01T21:40:35Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_04.zip"
+    },
+    {
+     "name": "cig_csv_2024_05.zip",
+     "sha256": "3aa17c7166bda16728e24cd4ad3ae6b093d9ffa417cb2f4396bfbe1f03d81e93",
+     "retrieved": "2026-12-01T21:40:44Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_05.zip"
+    },
+    {
+     "name": "cig_csv_2024_06.zip",
+     "sha256": "ca7954fd97ac300638ae6c8b9a646730e96cd81c7c2362608c04359a49870566",
+     "retrieved": "2026-12-01T21:40:51Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_06.zip"
+    },
+    {
+     "name": "cig_csv_2024_07.zip",
+     "sha256": "2fc3900190dbde984bbbcc20b1a06fcdb67501fae0f9c4dc28e4f4b986ccb0b6",
+     "retrieved": "2026-12-01T21:40:59Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_07.zip"
+    },
+    {
+     "name": "cig_csv_2024_08.zip",
+     "sha256": "1b538d4e4d698758fee5a58e9a0b45d5b5d1c512b513ce83c9820eb6ca05f898",
+     "retrieved": "2026-12-01T21:41:05Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_08.zip"
+    },
+    {
+     "name": "cig_csv_2024_09.zip",
+     "sha256": "a9c13999d805c92f8501e8fc928f9a0a9ab958dd42fb1864282dd0f17fb1495b",
+     "retrieved": "2026-12-01T21:41:12Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_09.zip"
+    },
+    {
+     "name": "cig_csv_2024_10.zip",
+     "sha256": "617825370125354056dcee2726b4c146e4ee27d33bd7a376e9e763a2089b009c",
+     "retrieved": "2026-12-01T21:41:21Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_10.zip"
+    },
+    {
+     "name": "cig_csv_2024_11.zip",
+     "sha256": "f9ac3ebbb1de6d51d67bf4f1ffe4656661b0d65662e0485ae8860e2f9f1e5e73",
+     "retrieved": "2026-12-01T21:41:29Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_11.zip"
+    },
+    {
+     "name": "cig_csv_2024_12.zip",
+     "sha256": "eafee656b2941f15e75bff5c05d381282db9bedcc6727bfab3aff9d5473905d4",
+     "retrieved": "2026-12-01T21:41:39Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2024/filesystem/cig_csv_2024_12.zip"
+    },
+    {
+     "name": "cig_csv_2025_01.zip",
+     "sha256": "8133cd5ea2b592b4e48afa1eb0ec2db1a831f00a254de077518f8263818a371c",
+     "retrieved": "2026-12-01T21:41:47Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_01.zip"
+    },
+    {
+     "name": "cig_csv_2025_02.zip",
+     "sha256": "ddeb33a5c46fd3f1c4f2988c73e28ca148628670848b8a2a86fd12bffd02045f",
+     "retrieved": "2026-12-01T21:41:56Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_02.zip"
+    },
+    {
+     "name": "cig_csv_2025_03.zip",
+     "sha256": "231c2f7713af92c1aef4314a42ccafddb2914d5a6730d8159d13bd54590f3a1f",
+     "retrieved": "2026-12-01T21:42:04Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_03.zip"
+    },
+    {
+     "name": "cig_csv_2025_04.zip",
+     "sha256": "2b8651f49312bca7e356a63b29dc47da5945dfbf7b78bed57ce9aaff54ba1055",
+     "retrieved": "2026-12-01T21:42:13Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_04.zip"
+    },
+    {
+     "name": "cig_csv_2025_05.zip",
+     "sha256": "8f4ef20c3d7a3bf43ff2181341b063e86abc10e0e09232cffd11d3e193aac7b4",
+     "retrieved": "2026-12-01T21:42:23Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_05.zip"
+    },
+    {
+     "name": "cig_csv_2025_06.zip",
+     "sha256": "9006c457b0604f7040a2826ba0294da55379f75cd2756dcf1ad93a90276ebf34",
+     "retrieved": "2026-12-01T21:42:31Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_06.zip"
+    },
+    {
+     "name": "cig_csv_2025_07.zip",
+     "sha256": "ad0c6265c81e78749d703e6a474e387e043ec69f2e5400264fcd4f91599315e8",
+     "retrieved": "2026-12-01T21:42:41Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_07.zip"
+    },
+    {
+     "name": "cig_csv_2025_08.zip",
+     "sha256": "c16e7aa06d6fb0e0880cf797e6d04fdedf37e076c2fd83563dc4f4973e6b539f",
+     "retrieved": "2026-12-01T21:42:48Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_08.zip"
+    },
+    {
+     "name": "cig_csv_2025_09.zip",
+     "sha256": "1b7d009a7120b92444f9ffc8d986a75bdd008cf86623721692e7f74bbf9ff154",
+     "retrieved": "2026-12-01T21:42:56Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_09.zip"
+    },
+    {
+     "name": "cig_csv_2025_10.zip",
+     "sha256": "6e7e467cbb008cc846ee096d3b8e1955fe338d3426a913f0750218bca52901d5",
+     "retrieved": "2026-12-01T21:43:06Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_10.zip"
+    },
+    {
+     "name": "cig_csv_2025_11.zip",
+     "sha256": "cb40213cb6b294650099bf6a6ccd656d9139c374796c903302d17359accc2e60",
+     "retrieved": "2026-12-01T21:43:16Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_11.zip"
+    },
+    {
+     "name": "cig_csv_2025_12.zip",
+     "sha256": "6f696155e0b2ab4b2d608fe403e1bdc88a8a2c0d08812de325dd97ddedc6013a",
+     "retrieved": "2026-12-01T21:43:28Z",
+     "url": "https://dati.anticorruzione.it/opendata/download/dataset/cig-2025/filesystem/cig_csv_2025_12.zip"
+    }
+   ]
+  },
+  {
+   "id": "istat_municipalities",
+   "name": "ISTAT, Elenco dei comuni italiani",
+   "url": "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv",
+   "downloaded": "2026-12-01T21:45:00Z",
+   "path": "lavoro/release/2026-12/inputs/istat/Elenco-comuni-italiani.csv",
+   "used_for": "comuni attivi (codice ISTAT, provincia)",
+   "sha256": "57eaf945182fc64fa05f80f1a5fb2a84cff55ebde2af6e3947a731776e7809e0"
+  },
+  {
+   "id": "istat_suppressed",
+   "name": "ISTAT, Elenco dei comuni soppressi",
+   "url": "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-soppressi.zip",
+   "downloaded": "2026-12-01T21:44:30Z",
+   "path": "lavoro/release/2026-12/inputs/istat/Elenco-comuni-soppressi.zip",
+   "used_for": "comuni estinti per fusione o incorporazione e comune di destinazione",
+   "sha256": "47df4fe13f3dd6b81be31eb0178f42907101f0e6448c022ca6b011e426767151"
+  },
+  {
+   "id": "istat_variations",
+   "name": "ISTAT, Variazioni amministrative e territoriali dal 1991",
+   "url": "https://www.istat.it/storage/codici-unita-amministrative/Variazioni-amministrative-e-territoriali-dal-1991.zip",
+   "downloaded": "2026-12-01T21:44:30Z",
+   "path": "lavoro/release/2026-12/inputs/istat/Variazioni-amministrative-e-territoriali-dal-1991.zip",
+   "used_for": "provvedimento (legge regionale) della fusione, per riga",
+   "sha256": "222fa3cc0c36f65c7da9ebd65145d9d7f903b232f57bce610af5d36483384fba"
+  },
+  {
+   "id": "istat_s13_2026",
+   "name": "ISTAT, elenco delle amministrazioni pubbliche (S13) 2026, GU 30/9/2026",
+   "url": "https://www.istat.it/wp-content/uploads/2026/09/ISTAT_lista_AAPP_30settembre2026_def.pdf",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/istat/ISTAT_lista_AAPP_30settembre2026_def.pdf",
+   "used_for": "enti di diritto privato nell'elenco S13 (restano inclusi)",
+   "sha256": "18e94d07383a86453599a81ab15bd82c6a713497e39f38b2eb9091d4fd7fab81"
+  },
+  {
+   "id": "istat_s13_2026_text",
+   "name": "ISTAT, elenco S13 2026: testo estratto dal PDF (numeri di riga citati in registry/pruning/istat_s13_matches.csv)",
+   "url": "pdftotext -layout ISTAT_lista_AAPP_30settembre2026_def.pdf s13-2026.txt (poppler 24.02.0; stessi byte rifacendolo)",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/istat/s13-2026.txt",
+   "used_for": "riga dell'elenco S13 per ogni ente tenuto incluso (tabella istat_s13_matches.csv)",
+   "sha256": "55d7806ec0a4be3a0304000823c1d2794adbd1f164879096f1319aa4e69bfc64"
+  },
+  {
+   "id": "istat_s13_2026_note",
+   "name": "ISTAT, nota esplicativa all'elenco S13 2026",
+   "url": "https://www.istat.it/wp-content/uploads/2026/09/Nota-esplicativa-2026.pdf",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/istat/Nota-esplicativa-2026.pdf",
+   "used_for": "criteri dell'elenco S13 (lettura della verifica della famiglia non PA)",
+   "sha256": "581448a7b9170fe37dfa2c9b57f3d75bed941c66b9fe650a6d0cf6156869c4ab"
+  },
+  {
+   "id": "dpr_208_2001",
+   "name": "d.P.R. 208/2001 (testo dell'art. 31 L. 121/1981: articolazioni della Polizia di Stato)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2001-03-22;208",
+   "downloaded": "2026-12-01T22:44Z",
+   "path": "lavoro/release/2026-12/inputs/laws/dpr-208-2001.html",
+   "used_for": "base: questure, reparti e uffici della PS",
+   "sha256": "fad8efbcd1636f4ef2a6aa208f6d21a5ac4767f237f01c11062d5e20b9b09bdf"
+  },
+  {
+   "id": "dlgs_139_2006",
+   "name": "d.lgs. 139/2006, art. 1 (Corpo nazionale dei vigili del fuoco)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2006-03-08;139",
+   "downloaded": "2026-12-01T22:44Z",
+   "path": "lavoro/release/2026-12/inputs/laws/dlgs-139-2006.html",
+   "used_for": "base: comandi provinciali del Corpo",
+   "sha256": "b9f4caa2e203cbaab4b40e10acdc84562746940a1d591794e1d3122bc9b34235"
+  },
+  {
+   "id": "gu_2018_057",
+   "name": "GU SG n. 57 del 9/3/2018: DM MISE 16/2/2018 (camere di commercio, all. A e B)",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2018/03/09/57/sg/pdf",
+   "downloaded": "2026-12-01T21:44:38Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2018-057.pdf",
+   "used_for": "camere di commercio accorpate e successore",
+   "sha256": "c3cdfbaa4c955287e714f0cedb7a3ec7375b50b3a1d47e91caa96273181ac2b4"
+  },
+  {
+   "id": "gu_2017_219",
+   "name": "GU SG n. 219 del 19/9/2017: DM MISE 8/8/2017 (premesse con i decreti istitutivi)",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2017/09/19/219/sg/pdf",
+   "downloaded": "2026-12-01T21:45:26Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2017-219.pdf",
+   "used_for": "camere già accorpate (all. A)",
+   "sha256": "59907f2111d8cb63f352ca78bac15dfbb13e864b45fa0a77b13d034201d54d76"
+  },
+  {
+   "id": "dlgs_219_2016",
+   "name": "d.lgs. 219/2016 (riordino delle camere di commercio)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-11-25;219",
+   "downloaded": "2026-12-01T21:51:30Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-219.html",
+   "used_for": "base: accorpamento delle camere",
+   "sha256": "6512d3fca91b6169654250464619a517b01e497a08deeae070f3a812e6bbd214"
+  },
+  {
+   "id": "gu_2016_203",
+   "name": "GU SG n. 203 del 31/8/2016: d.lgs. 169/2016 (Autorità di sistema portuale, all. A)",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2016/08/31/203/sg/pdf",
+   "downloaded": "2026-12-01T21:50:54Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2016-203.pdf",
+   "used_for": "porti → AdSP",
+   "sha256": "0e326f98b5ac05deeab61ebf0df3b66362941b6b56564c26efde9b4eeb7dbb24"
+  },
+  {
+   "id": "gu_2017_027",
+   "name": "GU SG n. 27 del 2/2/2017: DM Ambiente 294/2016 (Autorità di bacino distrettuali)",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2017/02/02/27/sg/pdf",
+   "downloaded": "2026-12-01T21:51:18Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-sg-2017-027.pdf",
+   "used_for": "autorità di bacino soppresse e subentro",
+   "sha256": "03b3ff7a746ca9b36a45cddea1b3cd3d92750909e87e73161595bab170741bcd"
+  },
+  {
+   "id": "dl_109_2018_art12",
+   "name": "DL 109/2018, art. 12 (ANSFISA subentra all'ANSF, soppressa)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2018-09-28;109~art12",
+   "downloaded": "2026-12-01T22:35:39Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-decreto.legge-2018-09-28-109-art12.html",
+   "used_for": "ANSF → ANSFISA",
+   "sha256": "38d745f14c5ab3bbc31c3cf00aa41cc46db47b09469633b5c536479878172c7b"
+  },
+  {
+   "id": "dl_24_2022_art2",
+   "name": "DL 24/2022, art. 2 c.2 (Unità campagna vaccinale soppressa, subentra il Ministero della salute)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2022-03-24;24~art2",
+   "downloaded": "2026-12-01T22:35:56Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-decreto.legge-2022-03-24-24-art2.html",
+   "used_for": "Unità → m_sa",
+   "sha256": "b918d95e2ef2fc0cc90bb63227d0757daf4c7f4e40c00b873dabf656b69f3780"
+  },
+  {
+   "id": "l_56_2014",
+   "name": "L. 56/2014 (città metropolitane, province)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-04-07;56",
+   "downloaded": "2026-12-01T21:54:02Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-l-2014-56.html",
+   "used_for": "Provincia di Milano → Città metropolitana",
+   "sha256": "c5bad4cf8a9345edb0662e9bc7d8741fab698f5125b71157e349ad8111afc353"
+  },
+  {
+   "id": "l_81_2014",
+   "name": "L. 81/2014 (chiusura degli ospedali psichiatrici giudiziari)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-05-30;81",
+   "downloaded": "2026-12-01T21:54:05Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-l-2014-81.html",
+   "used_for": "OPG chiusi (uffici del DAP)",
+   "sha256": "1c2a4f9aa465ccbc721106c1583edcad40e2876f2054148f00cd7fa6f9de300c"
+  },
+  {
+   "id": "gu_3s_2016_025",
+   "name": "GU 3a serie speciale n. 25 del 18/6/2016 (L.R. Toscana 84/2015, riordino sanitario)",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/2016/06/18/25/s3/pdf",
+   "downloaded": "2026-12-01T21:51:23Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-3s-2016-06-18-n25.pdf",
+   "used_for": "USL toscane → 3 aziende USL",
+   "sha256": "9aae5ebe4d1abe32d5ee5b807efab78ced891a81554bbfdc50b7714326b27ee7"
+  },
+  {
+   "id": "dlgs_33_2013_art2bis",
+   "name": "d.lgs. 33/2013, art. 2-bis (testo vigente)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2013-03-14;33~art2bis",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2013-33-art2bis.html",
+   "used_for": "società quotate, enti di diritto privato",
+   "sha256": "d7e66da60f8362f665a6025ce02d9bbc36f48e0c8c75d77f2a161c77d175ca16"
+  },
+  {
+   "id": "cad_art2",
+   "name": "d.lgs. 82/2005 (CAD), art. 2 (testo vigente)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art2",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2005-82-art2.html",
+   "used_for": "base IPA: lett. c solo società",
+   "sha256": "715109efc905170a6176195bc75c9f34aaa57e74f5f7d9be35652a5464d92b2c"
+  },
+  {
+   "id": "tusp_art2",
+   "name": "d.lgs. 175/2016 (TUSP), art. 2 (definizione di società quotata)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-08-19;175~art2",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-175-art2.html",
+   "used_for": "quotate: strumenti al 31/12/2015",
+   "sha256": "a9e53b6da8ab5a6d20bd20a5ea15e827cbbd4435176c5f45aad8cf5bb4caaa28"
+  },
+  {
+   "id": "tusp_art1",
+   "name": "d.lgs. 175/2016 (TUSP), art. 1 (c.5: quotate e loro controllate)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-08-19;175~art1",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-175-art1.html",
+   "used_for": "regola respinta «controllate da quotate» (R01 non PA): il CAD lett. c esclude solo le quotate",
+   "sha256": "13b9f8714c03b4df59eeec83d1aaeaa82d4ed8d9849e7b09b5858103c800986d"
+  },
+  {
+   "id": "l_121_1981",
+   "name": "L. 121/1981 (ordinamento dell'amministrazione della pubblica sicurezza)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1981-04-01;121",
+   "downloaded": "2026-12-01T22:44Z",
+   "path": "lavoro/release/2026-12/inputs/laws/legge-121-1981.html",
+   "used_for": "base: articolazione della Polizia di Stato (art. 31)",
+   "sha256": "e27fbd057a937520f823d1156d2709440d5f2ec78f048d983b2136c552989f59"
+  },
+  {
+   "id": "dm_55_2013_art1",
+   "name": "DM MEF 3/4/2013 n. 55, art. 1 (fatturazione elettronica: ambito)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.economia.e.finanze:decreto:2013-04-03;55~art1",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dm-mef-2013-55-art1.html",
+   "used_for": "base di SFE: amministrazioni dell'art. 1 c.209 L. 244/2007",
+   "sha256": "3d481955c39b1e93b4b1fa856f8d529cec4542ba43e578bc5334b2db9c4efd96"
+  },
+  {
+   "id": "dm_55_2013_art3",
+   "name": "DM MEF 3/4/2013 n. 55, art. 3 (uffici di fatturazione elettronica in IPA)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.economia.e.finanze:decreto:2013-04-03;55~art3",
+   "downloaded": "2026-12-01",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dm-mef-2013-55-art3.html",
+   "used_for": "base di SFE: gli uffici che ricevono fatture sono unità organizzative dell'ente in IPA",
+   "sha256": "73f822fa3545261a0cd5081fd558d6825ab7df0c345856561a12ef030268bd29"
+  },
+  {
+   "id": "gu_2018_057_dm",
+   "name": "GU SG n. 57 del 9/3/2018, pagina del DM MISE 16/2/2018 (camere di commercio)",
+   "url": "https://www.gazzettaufficiale.it/eli/id/2018/03/09/18A01664/sg",
+   "downloaded": "2026-12-01T21:51:19Z",
+   "path": "lavoro/release/2026-12/inputs/laws/gu-2018-03-09-dm-mise-16-02-2018-cciaa.html",
+   "used_for": "camere di commercio accorpate (testo del decreto; allegati nel PDF gu_2018_057)",
+   "sha256": "84e228583a80d9c75d39bd137e20dedd959d5fcb057c57851676d2358c3dd83a"
+  },
+  {
+   "id": "l_2022_197",
+   "name": "L. 197/2022, art. 1 c.557-558 (dimensionamento della rete scolastica)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2022-12-29;197",
+   "downloaded": "2026-12-01T21:54:09Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-l-2022-197.html",
+   "used_for": "base: scuole accorpate dal dimensionamento dall'a.s. 2024/25 (registry/pruning/laws.csv)",
+   "sha256": "ded44bf4a4c4cd1ee7d4df37280df64044d199b2c771554607af9e4c559d8ab7"
+  },
+  {
+   "id": "dlgs_169_2016",
+   "name": "d.lgs. 169/2016 (Autorità di sistema portuale)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2016-08-04;169",
+   "downloaded": "2026-12-01T21:59:40Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dlgs-2016-169.html",
+   "used_for": "base: porti → AdSP (testo; allegato A nel PDF gu_2016_203)",
+   "sha256": "b37a1026f7cba6bdc8856e7abda7eb05cbcad7b282def5493d264334defdd4b7"
+  },
+  {
+   "id": "dpcm_57_2024",
+   "name": "DPCM 15 marzo 2024, n. 57, art. 24 (uffici del Ministero della cultura dotati di autonomia speciale)",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57~art24",
+   "downloaded": "2026-12-01T23:54:14Z",
+   "path": "lavoro/release/2026-12/inputs/laws/normattiva-dpcm-2024-57-art24.html",
+   "used_for": "enti autonomi del Ministero della cultura (base nelle eccezioni e negli uffici MiC delle regole)",
+   "sha256": "a87932a1d4bc5bbd89e673bcaaeba4441a545b1ec9a9b7e33f3d3b640d25d1cf"
+  },
+  {
+   "id": "ipa_aoo_20261201",
+   "name": "IndicePA, «Aree organizzative omogenee» (1/12/2026, campi ridotti)",
+   "url": "https://indicepa.gov.it/ipa-dati/datastore/dump/cdaded04-f84e-4193-a720-47d6d5f422aa?bom=False&fields=Codice_IPA,Denominazione_ente,Codice_fiscale_ente,Codice_uni_aoo,Denominazione_aoo,Data_istituzione,Codice_comune_ISTAT,Codice_catastale_comune,Mail1",
+   "downloaded": "2026-12-01T21:46:28Z",
+   "path": "lavoro/release/2026-12/inputs/ipa/aoo-reduced.csv",
+   "used_for": "verifica indipendente degli uffici statali (AOO omologhe); non letto dalle regole",
+   "sha256": "8100b0901f0f27601dc722b7f258df6e761104bcfec46b8e87c7fb5e6c5c1b0a"
+  }
+ ],
+ "column_provenance": {
+  "cf": {
+   "sources": [
+    "anac_l190"
+   ],
+   "derivation": "codice fiscale della stazione appaltante"
+  },
+  "name": {
+   "sources": [
+    "anac_l190",
+    "ausa"
+   ],
+   "derivation": "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"
+  },
+  "category_source": {
+   "sources": [
+    "anac_l190",
+    "ausa"
+   ],
+   "derivation": "categoria giuridica del registro ANAC; se vuota, natura AUSA"
+  },
+  "region": {
+   "sources": [
+    "anac_l190"
+   ],
+   "derivation": "regione del registro ANAC"
+  },
+  "municipality": {
+   "sources": [
+    "ausa"
+   ],
+   "derivation": "comune dall'indirizzo AUSA"
+  },
+  "province": {
+   "sources": [
+    "ausa"
+   ],
+   "derivation": "provincia dall'indirizzo AUSA"
+  },
+  "included": {
+   "sources": [
+    "expand_db",
+    "office_map"
+   ],
+   "derivation": "esito del criterio (METODO, «Estensione di IndicePA»)"
+  },
+  "reason": {
+   "sources": [
+    "ipa_enti",
+    "ausa",
+    "mef_2023",
+    "anac_l190",
+    "office_map",
+    "entity_status"
+   ],
+   "derivation": "primo motivo del criterio che vale"
+  },
+  "other_reasons": {
+   "sources": [
+    "mef_2023",
+    "anac_l190"
+   ],
+   "derivation": "altri motivi di inclusione"
+  },
+  "confidence": {
+   "sources": [
+    "mef_2023",
+    "site_crawl",
+    "office_map"
+   ],
+   "derivation": "livello della prova del motivo principale"
+  },
+  "transparency_basis": {
+   "sources": [],
+   "derivation": "riferimento normativo del motivo (tabella nel codice, fonte OBLIGATION-CLASS)"
+  },
+  "ipa_basis": {
+   "sources": [],
+   "derivation": "base dell'iscrizione in IPA per il motivo («da verificare» se non documentata)"
+  },
+  "legal_status": {
+   "sources": [
+    "mef_2023",
+    "ausa"
+   ],
+   "derivation": "stato MEF, altrimenti stato AUSA"
+  },
+  "in_liquidation": {
+   "sources": [
+    "mef_2023"
+   ],
+   "derivation": "stato MEF in liquidazione o procedura concorsuale"
+  },
+  "mef_public_share": {
+   "sources": [
+    "mef_2023"
+   ],
+   "derivation": "quota pubblica diretta"
+  },
+  "mef_control_type": {
+   "sources": [
+    "mef_2023"
+   ],
+   "derivation": "tipo di controllo dichiarato dalle PA socie"
+  },
+  "control_check": {
+   "sources": [
+    "site_crawl"
+   ],
+   "derivation": "seconda validazione del controllo pubblico sul sito"
+  },
+  "website": {
+   "sources": [
+    "anac_l190",
+    "site_crawl"
+   ],
+   "derivation": "sito al livello più alto disponibile"
+  },
+  "website_confidence": {
+   "sources": [
+    "site_crawl"
+   ],
+   "derivation": "livello del sito"
+  },
+  "website_check": {
+   "sources": [
+    "site_crawl"
+   ],
+   "derivation": "esito del crawl di conferma"
+  },
+  "at_section_url": {
+   "sources": [
+    "at_map",
+    "anac_l190"
+   ],
+   "derivation": "sezione AT dalla mappa dei link PVL, altrimenti candidata della beta"
+  },
+  "at_section_source": {
+   "sources": [
+    "at_map"
+   ],
+   "derivation": "at_map o beta_probe"
+  },
+  "at_section_confidence": {
+   "sources": [
+    "at_map"
+   ],
+   "derivation": "measured per la mappa, livello del fatto per la beta"
+  },
+  "ausa_code": {
+   "sources": [
+    "ausa"
+   ],
+   "derivation": "codice AUSA"
+  },
+  "parent_ipa_code": {
+   "sources": [
+    "office_map",
+    "ipa_sfe",
+    "office_overrides"
+   ],
+   "derivation": "ente IPA di appartenenza o collegato"
+  },
+  "parent_cf": {
+   "sources": [
+    "office_map",
+    "ipa_sfe",
+    "office_overrides"
+   ],
+   "derivation": "CF dell'ente di appartenenza o collegato"
+  },
+  "parent_name": {
+   "sources": [
+    "office_map",
+    "ipa_enti",
+    "office_overrides"
+   ],
+   "derivation": "denominazione dell'ente di appartenenza"
+  },
+  "office_match": {
+   "sources": [
+    "office_map"
+   ],
+   "derivation": "ipa_sfe o override"
+  },
+  "autonomy": {
+   "sources": [
+    "office_map",
+    "office_overrides"
+   ],
+   "derivation": "office o autonomous"
+  },
+  "autonomy_basis": {
+   "sources": [
+    "office_overrides",
+    "dpcm_57_2024"
+   ],
+   "derivation": "base dell'autonomia (norma o sezione AT propria)"
+  },
+  "rule_id": {
+   "sources": [
+    "office_map",
+    "entity_status"
+   ],
+   "derivation": "regola che ha deciso il motivo principale (registro `rules` del manifest, con le fonti)"
+  },
+  "rule_evidence": {
+   "sources": [
+    "office_rules",
+    "entity_status",
+    "ipa_sfe"
+   ],
+   "derivation": "prova per riga della regola (host del file L.190, UO IPA, legge, storico IPA, anagrafe MIM…)"
+  },
+  "parent_relation": {
+   "sources": [
+    "office_map",
+    "entity_status"
+   ],
+   "derivation": "legame con l'ente delle colonne parent_*: office_of, unit_of, linked_to, successor, same_entity"
+  },
+  "flags": {
+   "sources": [
+    "entity_status"
+   ],
+   "derivation": "segnalazioni che non cambiano il motivo (codici, etichette in labels.flags)"
+  }
+ },
+ "personal_data": {
+  "natural_persons_excluded": 1,
+  "redactions": {
+   "email": 2
+  },
+  "policy": "solo organizzazioni; nessuna PEC, email o nome di persona; codici fiscali di persone fisiche esclusi"
+ },
+ "legal_note": "Classificazione proposta, in attesa della validazione giuridica (R2.5)."
+}
