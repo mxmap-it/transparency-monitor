@@ -2,106 +2,220 @@
   "schema": "indicepa-enriched.inputs/1",
   "note": "Ingressi del rilascio mensile IndicePA arricchito. Ogni ingresso è un file pubblicato o versionato del progetto che lo produce: lo script lo legge e non scrive mai nei progetti. Le radici dei progetti si cambiano con le variabili TM_ROOT, ASI_ROOT, MXMAP_ROOT; con --inputs-dir lo script legge le copie congelate (inputs.tar.gz della release) per nome <id> + estensione.",
   "roots": {
-    "transparency-monitor": {"env": "TM_ROOT", "default": ".", "repo": "https://github.com/mxmap-it/transparency-monitor", "license": "CC-BY-4.0"},
-    "analisi-spesa-ict": {"env": "ASI_ROOT", "default": "/home/mxmap.it/analisi-spesa-ict", "repo": "https://github.com/mxmap-it/analisi-spesa-ict", "license": "CC-BY-SA-4.0"},
-    "mxmap.it": {"env": "MXMAP_ROOT", "default": "/home/mxmap.it/mxmap", "repo": "https://github.com/mxmap-it/mxmap.it", "license": "CC-BY-SA-4.0"},
-    "indicepa": {"env": "ASI_ROOT", "default": "/home/mxmap.it/analisi-spesa-ict", "repo": "https://indicepa.gov.it/ipa-dati/", "license": "CC-BY-4.0"}
+    "transparency-monitor": {
+      "env": "TM_ROOT",
+      "default": ".",
+      "repo": "https://github.com/mxmap-it/transparency-monitor",
+      "license": "CC-BY-4.0"
+    },
+    "analisi-spesa-ict": {
+      "env": "ASI_ROOT",
+      "default": "/home/mxmap.it/analisi-spesa-ict",
+      "repo": "https://github.com/mxmap-it/analisi-spesa-ict",
+      "license": "CC-BY-SA-4.0"
+    },
+    "mxmap.it": {
+      "env": "MXMAP_ROOT",
+      "default": "/home/mxmap.it/mxmap",
+      "repo": "https://github.com/mxmap-it/mxmap.it",
+      "license": "CC-BY-SA-4.0"
+    },
+    "indicepa": {
+      "env": "ASI_ROOT",
+      "default": "/home/mxmap.it/analisi-spesa-ict",
+      "repo": "https://indicepa.gov.it/ipa-dati/",
+      "license": "CC-BY-4.0"
+    }
   },
   "inputs": [
-    {"id": "ipa_entities", "project": "indicepa", "date": "2026-12-02",
-     "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
-     "url": "https://indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
-     "description": "IndicePA, dataset «Enti» (anagrafica come scaricata; copia dell'archivio content-addressed di analisi-spesa-ict)"},
-    {"id": "ipa_administrations", "project": "indicepa", "date": "2026-12-02",
-     "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
-     "url": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
-     "description": "IndicePA, «Amministrazioni» (regione, provincia, comune, tipologia ISTAT)"},
-    {"id": "ipa_sfe", "project": "indicepa", "date": "2026-12-02",
-     "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
-     "url": "https://indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
-     "description": "IndicePA, servizi di fatturazione elettronica (SFE): codice fiscale dell'unità e amministrazione"},
-    {"id": "ipa_ou", "project": "indicepa", "date": "2026-12-02",
-     "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
-     "url": "https://indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
-     "description": "IndicePA, unità organizzative (UO): denominazione dell'unità e domini delle caselle"},
-
-    {"id": "tm_expand_extension", "project": "transparency-monitor", "date": "2026-12-02", "method": "indicepa-expand-extension-0.5.2",
-     "path": "data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
-     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
-     "description": "indicepa-expand run 2026-12r2: enti fuori IndicePA che dovrebbero esserci"},
-    {"id": "tm_expand_not_included", "project": "transparency-monitor", "date": "2026-12-02", "method": "indicepa-expand-extension-0.5.2",
-     "path": "data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
-     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
-     "description": "indicepa-expand run 2026-12r2: organizzazioni non incluse, con motivo ed ente di riferimento"},
-    {"id": "tm_office_map", "project": "transparency-monitor", "date": "2026-12-01", "method": "office-aggregation-0.4",
-     "path": "lavoro/ipa/office-map-2026-12-01.csv", "copy_into_release": true,
-     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_office_map.csv",
-     "description": "mappa degli uffici verso l'ente padre (SFE ed eccezioni rivedute; tools/build_office_map.py); pubblicata per la prima volta in questo rilascio"},
-    {"id": "tm_legacy_govit", "project": "transparency-monitor", "date": "2026-12-01", "method": "legacy-govit-0.4.1",
-     "path": "lavoro/ipa/legacy-govit-2026-12-01.csv", "copy_into_release": true,
-     "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_legacy_govit.csv",
-     "description": "siti .gov.it dichiarati in IndicePA e scaduti, con il successore (tools/legacy_govit.py); pubblicato per la prima volta in questo rilascio"},
-    {"id": "tm_at_run", "project": "transparency-monitor", "date": "2026-12-02", "method": "at-map-0.2; confidence-0.2",
-     "path": "build/real/run.json",
-     "url": "https://visibilita.51-158-36-151.sslip.io/real/run.json",
-     "description": "esiti per ente del Transparency Monitor (sezione AT, art. 9, piattaforma, PVL), run 2026-11-review"},
-
-    {"id": "asi_ambito_enti", "project": "analisi-spesa-ict", "date": "2026-12-02", "method": "ambito-soggettivo 0.6",
-     "path": "dati/ambito-soggettivo/enti.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/ambito-soggettivo/enti.csv",
-     "description": "ambito soggettivo art. 2-bis d.lgs. 33/2013 per ente (tipo, esito, base giuridica, livello)"},
-    {"id": "asi_ambito_public", "project": "analisi-spesa-ict", "date": "2026-12-02", "method": "ambito-soggettivo 0.6",
-     "path": "sito/static/dati/ambito-soggettivo/ambito.csv",
-     "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/ambito.csv",
-     "description": "schede dell'ambito soggettivo: categoria art. 2-bis, catena di controllo, titoli, URL della scheda"},
-    {"id": "asi_ambito_securities", "project": "analisi-spesa-ict", "date": "2026-12-02", "method": "ambito-soggettivo 0.6",
-     "path": "sito/static/dati/ambito-soggettivo/titoli.csv",
-     "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/titoli.csv",
-     "description": "titoli quotati (ISIN, emissione, scadenza, rimborso) delle società esaminate"},
-    {"id": "asi_inhouse", "project": "analisi-spesa-ict", "date": "2026-12-02",
-     "path": "dati/inhouse/societa-ict-pa.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/inhouse/societa-ict-pa.csv",
-     "description": "società ICT a partecipazione pubblica, con quota pubblica anche a catena"},
-    {"id": "asi_pec_contacts", "project": "analisi-spesa-ict", "date": "2026-12-02",
-     "path": "config/accesso-civico/recapiti-pec.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/config/accesso-civico/recapiti-pec.csv",
-     "description": "PEC degli enti che ne sono privi in IndicePA, con pagina archiviata (sha256) e livello"},
-    {"id": "asi_civic_recipients", "project": "analisi-spesa-ict", "date": "2026-11-09",
-     "path": "esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
-     "description": "destinatari dell'accesso civico per ente: PEC, email dedicata, modulo, registro, RPCT (giro del 9/11)"},
-    {"id": "asi_transparency_census", "project": "analisi-spesa-ict", "date": "2026-11-03", "method": "trasparenza giro 2026-11-03",
-     "path": "sito/static/dati/trasparenza/ultimo/enti.csv.gz",
-     "url": "https://analisi-spesa-ict.mxmap.it/dati/trasparenza/ultimo/enti.csv.gz",
-     "description": "monitor art. 9 di analisi-spesa-ict (giro del 3/11): URL AT, esito, piattaforma"},
-    {"id": "asi_unavailability", "project": "analisi-spesa-ict", "date": "2026-11-30",
-     "path": "esiti/2026-11-30/indisponibilita/diagnosi.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-30/indisponibilita/diagnosi.csv",
-     "description": "diagnosi delle indisponibilità persistenti (D1 dominio inesistente … D7)"},
-    {"id": "asi_at_declared_wrong", "project": "analisi-spesa-ict", "date": "2026-11-09",
-     "path": "esiti/2026-11-09/acquisizione/l4js-url-at.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/acquisizione/l4js-url-at.csv",
-     "description": "URL AT dichiarati nei file L.190 e verificati (R82)"},
-    {"id": "asi_siope_ict", "project": "analisi-spesa-ict", "date": "2026-11-10",
-     "path": "esiti/2026-11-10/siope/ict-enti.csv",
-     "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-10/siope/ict-enti.csv",
-     "description": "SIOPE: spesa ICT e TLC pagata per ente, 2022-2025"},
-
-    {"id": "mx_dataset", "project": "mxmap.it", "date": "2026-11-30",
-     "path": "dist/mxmap_it_dataset.csv",
-     "url": "https://mxmap.it/dist/mxmap_it_dataset.csv",
-     "description": "mxmap.it: dominio di posta, fornitore, giurisdizione, MX, SPF, DKIM, geografia ISTAT"},
-    {"id": "mx_l6_exclusions", "project": "mxmap.it", "date": "2026-11-30",
-     "path": "data/reports/l6_exclusions.csv",
-     "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/reports/l6_exclusions.csv",
-     "description": "enti classificati «Comune» (L6) in IndicePA che non sono comuni"},
-    {"id": "mx_osm_crosswalk", "project": "mxmap.it", "date": "2026-05-02", "license": "ODbL-1.0",
-     "path": "data/it_istat_osm_crosswalk.json",
-     "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istat_osm_crosswalk.json",
-     "description": "corrispondenza codice IPA / comune ISTAT → relazione OpenStreetMap (da Wikidata)"},
-    {"id": "mx_geocoding", "project": "mxmap.it", "date": "2026-11-30", "license": "ODbL-1.0",
-     "path": "data/it_istruzione_points.json",
-     "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istruzione_points.json",
-     "description": "coordinate geocodificate con Nominatim (OpenStreetMap) per 8.451 enti"}
+    {
+      "id": "ipa_entities",
+      "project": "indicepa",
+      "date": "2026-12-02",
+      "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
+      "url": "https://indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
+      "description": "IndicePA, dataset «Enti» (anagrafica come scaricata; copia dell'archivio content-addressed di analisi-spesa-ict)"
+    },
+    {
+      "id": "ipa_administrations",
+      "project": "indicepa",
+      "date": "2026-12-02",
+      "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
+      "url": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
+      "description": "IndicePA, «Amministrazioni» (regione, provincia, comune, tipologia ISTAT)"
+    },
+    {
+      "id": "ipa_sfe",
+      "project": "indicepa",
+      "date": "2026-12-02",
+      "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
+      "url": "https://indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
+      "description": "IndicePA, servizi di fatturazione elettronica (SFE): codice fiscale dell'unità e amministrazione"
+    },
+    {
+      "id": "ipa_ou",
+      "project": "indicepa",
+      "date": "2026-12-02",
+      "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
+      "url": "https://indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
+      "description": "IndicePA, unità organizzative (UO): denominazione dell'unità e domini delle caselle"
+    },
+    {
+      "id": "tm_expand_extension",
+      "project": "transparency-monitor",
+      "date": "2026-12-02",
+      "method": "indicepa-expand-extension-0.5.2",
+      "path": "data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
+      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
+      "description": "indicepa-expand run 2026-12r2: enti fuori IndicePA che dovrebbero esserci"
+    },
+    {
+      "id": "tm_expand_not_included",
+      "project": "transparency-monitor",
+      "date": "2026-12-02",
+      "method": "indicepa-expand-extension-0.5.2",
+      "path": "data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
+      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
+      "description": "indicepa-expand run 2026-12r2: organizzazioni non incluse, con motivo ed ente di riferimento"
+    },
+    {
+      "id": "tm_office_map",
+      "project": "transparency-monitor",
+      "date": "2026-12-01",
+      "method": "office-aggregation-0.4",
+      "path": "lavoro/ipa/office-map-2026-12-01.csv",
+      "copy_into_release": true,
+      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_office_map.csv",
+      "description": "mappa degli uffici verso l'ente padre (SFE ed eccezioni rivedute; tools/build_office_map.py); pubblicata per la prima volta in questo rilascio"
+    },
+    {
+      "id": "tm_legacy_govit",
+      "project": "transparency-monitor",
+      "date": "2026-12-01",
+      "method": "legacy-govit-0.4.1",
+      "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
+      "copy_into_release": true,
+      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_legacy_govit.csv",
+      "description": "siti .gov.it dichiarati in IndicePA e scaduti, con il successore (tools/legacy_govit.py); pubblicato per la prima volta in questo rilascio"
+    },
+    {
+      "id": "tm_at_run",
+      "project": "transparency-monitor",
+      "date": "2026-12-02",
+      "method": "at-map-0.2; confidence-0.2",
+      "path": "build/real/run.json",
+      "url": "https://visibilita.51-158-36-151.sslip.io/real/run.json",
+      "description": "esiti per ente del Transparency Monitor (sezione AT, art. 9, piattaforma, PVL), run 2026-11-review"
+    },
+    {
+      "id": "asi_ambito_enti",
+      "project": "analisi-spesa-ict",
+      "date": "2026-12-02",
+      "method": "ambito-soggettivo 0.6",
+      "path": "dati/ambito-soggettivo/enti.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/ambito-soggettivo/enti.csv",
+      "description": "ambito soggettivo art. 2-bis d.lgs. 33/2013 per ente (tipo, esito, base giuridica, livello)"
+    },
+    {
+      "id": "asi_ambito_public",
+      "project": "analisi-spesa-ict",
+      "date": "2026-12-02",
+      "method": "ambito-soggettivo 0.6",
+      "path": "sito/static/dati/ambito-soggettivo/ambito.csv",
+      "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/ambito.csv",
+      "description": "schede dell'ambito soggettivo: categoria art. 2-bis, catena di controllo, titoli, URL della scheda"
+    },
+    {
+      "id": "asi_ambito_securities",
+      "project": "analisi-spesa-ict",
+      "date": "2026-12-02",
+      "method": "ambito-soggettivo 0.6",
+      "path": "sito/static/dati/ambito-soggettivo/titoli.csv",
+      "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/titoli.csv",
+      "description": "titoli quotati (ISIN, emissione, scadenza, rimborso) delle società esaminate"
+    },
+    {
+      "id": "asi_inhouse",
+      "project": "analisi-spesa-ict",
+      "date": "2026-12-02",
+      "path": "dati/inhouse/societa-ict-pa.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/inhouse/societa-ict-pa.csv",
+      "description": "società ICT a partecipazione pubblica, con quota pubblica anche a catena"
+    },
+    {
+      "id": "asi_pec_contacts",
+      "project": "analisi-spesa-ict",
+      "date": "2026-12-02",
+      "path": "config/accesso-civico/recapiti-pec.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/config/accesso-civico/recapiti-pec.csv",
+      "description": "PEC degli enti che ne sono privi in IndicePA, con pagina archiviata (sha256) e livello"
+    },
+    {
+      "id": "asi_civic_recipients",
+      "project": "analisi-spesa-ict",
+      "date": "2026-11-09",
+      "path": "esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
+      "description": "destinatari dell'accesso civico per ente: PEC, email dedicata, modulo, registro, RPCT (giro del 9/11)"
+    },
+    {
+      "id": "asi_transparency_census",
+      "project": "analisi-spesa-ict",
+      "date": "2026-11-03",
+      "method": "trasparenza giro 2026-11-03",
+      "path": "sito/static/dati/trasparenza/ultimo/enti.csv.gz",
+      "url": "https://analisi-spesa-ict.mxmap.it/dati/trasparenza/ultimo/enti.csv.gz",
+      "description": "monitor art. 9 di analisi-spesa-ict (giro del 3/11): URL AT, esito, piattaforma"
+    },
+    {
+      "id": "asi_unavailability",
+      "project": "analisi-spesa-ict",
+      "date": "2026-11-30",
+      "path": "esiti/2026-11-30/indisponibilita/diagnosi.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-30/indisponibilita/diagnosi.csv",
+      "description": "diagnosi delle indisponibilità persistenti (D1 dominio inesistente … D7)"
+    },
+    {
+      "id": "asi_at_declared_wrong",
+      "project": "analisi-spesa-ict",
+      "date": "2026-11-09",
+      "path": "esiti/2026-11-09/acquisizione/l4js-url-at.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/acquisizione/l4js-url-at.csv",
+      "description": "URL AT dichiarati nei file L.190 e verificati (R82)"
+    },
+    {
+      "id": "asi_siope_ict",
+      "project": "analisi-spesa-ict",
+      "date": "2026-11-10",
+      "path": "esiti/2026-11-10/siope/ict-enti.csv",
+      "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-10/siope/ict-enti.csv",
+      "description": "SIOPE: spesa ICT e TLC pagata per ente, 2022-2025"
+    },
+    {
+      "id": "mx_dataset",
+      "project": "mxmap.it",
+      "date": "2026-11-30",
+      "path": "dist/mxmap_it_dataset.csv",
+      "url": "https://mxmap.it/dist/mxmap_it_dataset.csv",
+      "description": "mxmap.it: dominio di posta, fornitore, giurisdizione, MX, SPF, DKIM, geografia ISTAT"
+    },
+    {
+      "id": "mx_osm_crosswalk",
+      "project": "mxmap.it",
+      "date": "2026-05-02",
+      "license": "ODbL-1.0",
+      "path": "data/it_istat_osm_crosswalk.json",
+      "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istat_osm_crosswalk.json",
+      "description": "corrispondenza codice IPA / comune ISTAT → relazione OpenStreetMap (da Wikidata)"
+    },
+    {
+      "id": "mx_geocoding",
+      "project": "mxmap.it",
+      "date": "2026-11-30",
+      "license": "ODbL-1.0",
+      "path": "data/it_istruzione_points.json",
+      "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istruzione_points.json",
+      "description": "coordinate geocodificate con Nominatim (OpenStreetMap) per 8.451 enti"
+    }
   ]
 }

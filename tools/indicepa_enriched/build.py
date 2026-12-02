@@ -634,7 +634,6 @@ class Release:
                 self.bridge.append({"cf": hit, "ipa_code": code, "relation": via, "ipa_ou_code": "", "ipa_ou_name": "",
                                     "project": P, "source_id": "mx_dataset", "level": "candidato",
                                     "note": f"codice mxmap.it assente dal dump IndicePA; {via}: {h or nm}"})
-        l6 = {r["codice_ipa"] for r in self.inp.csv("mx_l6_exclusions")}
         for r in rows:
             code = r["codice_ipa"]
             eid = self.eid_code(code)
@@ -661,11 +660,9 @@ class Release:
             ipa = self.ipa_by_code.get(code)
             if ipa:
                 ic = ipa["row"]["Codice_Categoria"]
-                if code in l6:
-                    self.discrepancy(eid, "category_not_municipality", "Codice_Categoria", ic, r["codice_categoria"], P,
-                                     "mx_l6_exclusions", self.inp.items["mx_l6_exclusions"]["url"], d, "R",
-                                     "l'ente è classificato «Comune» (L6) ma non è un comune: correggere la categoria")
-                elif r["codice_categoria"] and ic and r["codice_categoria"] != ic:
+                # Le «L6 che non sono comuni» di mxmap.it (data/reports/l6_exclusions.csv) NON sono errori di
+                # IndicePA: la categoria L6 è «Comuni e loro Consorzi e Associazioni» (LEGGIMI, Limiti).
+                if r["codice_categoria"] and ic and r["codice_categoria"] != ic:
                     self.discrepancy(eid, "category_reclassified", "Codice_Categoria", ic, r["codice_categoria"], P,
                                      "mx_dataset", it["url"], d, "candidato",
                                      "categoria riclassificata da mxmap.it: verificare la categoria in IndicePA")
@@ -709,7 +706,6 @@ class Release:
 # ---------------------------------------------------------------------------------------------------------------
 RECOMMENDATION_METRIC = {
     "missing_entity": "numero di enti inclusi da indicepa-expand ancora assenti da IndicePA",
-    "category_not_municipality": "enti L6 che non sono comuni (elenco mxmap.it l6_exclusions)",
     "category_reclassified": "enti con categoria diversa fra IndicePA e mxmap.it",
     "site_govit_expired": "siti .gov.it dichiarati e scaduti (legacy-govit)",
     "site_domain_nonexistent": "siti dichiarati con dominio inesistente (diagnosi D1)",
@@ -1052,8 +1048,11 @@ def readme(m: dict, conflicts: list) -> str:
           "- **indicepa-expand**: entrano i CSV del run pubblicato; i fatti con la fonte per valore "
           "(`expand.sqlite`) non sono pubblicati.",
           "- **Tema 10**: mancano ancora le piattaforme di e-procurement per stazione appaltante (26.229 SA).",
-          "- **Categoria**: `category_reclassified` confronta solo il codice categoria; le riclassificazioni di "
-          "mxmap.it per cluster non sono discrepanze di IndicePA.",
+          "- **Categoria**: `category_reclassified` confronta solo il codice categoria (nessuna differenza in questo "
+          "rilascio); le riclassificazioni di mxmap.it per cluster non sono discrepanze di IndicePA. Le 154 «L6 che "
+          "non sono comuni» di mxmap.it non sono errori di IndicePA: la categoria L6 è «Comuni e loro Consorzi e "
+          "Associazioni», quindi consorzi e associazioni vi stanno correttamente; 6 di quelle 154 sono comuni veri "
+          "scartati dal filtro di mxmap.it (codici IPA non standard, es. `c_f208A` Comune di Milis).",
           "- Le regole di scelta e la corrispondenza dei livelli sono proposte dell'agente, da confermare.", ""]
     return "\n".join(L)
 

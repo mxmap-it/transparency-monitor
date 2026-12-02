@@ -28,7 +28,6 @@ DISC_LABEL = {
     "missing_entity": "ente che dovrebbe stare in IndicePA e non c'è",
     "site_domain_nonexistent": "sito dichiarato con dominio inesistente",
     "site_govit_expired": "sito .gov.it dichiarato e scaduto",
-    "category_not_municipality": "classificato «Comune» ma non è un comune",
     "category_reclassified": "categoria diversa da quella osservata",
     "site_missing_found_elsewhere": "nessun sito in IndicePA, sito trovato da un progetto",
     "pec_missing_found_elsewhere": "nessuna PEC in IndicePA, PEC trovata da un progetto",
