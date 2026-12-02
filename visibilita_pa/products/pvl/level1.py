@@ -105,7 +105,9 @@ def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool =
     exe = shutil.which("curl")
     if not exe:
         return {"curl_rc": -1, "error": "curl not installed"}
-    args = [exe, "-sS", "-L", "--max-redirs", "10", "-m", str(TIMEOUT), "--connect-timeout", str(CONNECT_TIMEOUT),
+    # --globoff (pvl-L1-0.4): «[ ]» e «{ }» sono caratteri dell'URL, non intervalli e insiemi di curl. Senza, curl
+    # rifiutava l'URL (rc=3) o ne chiedeva un altro («{x}» diventava «x», «[349-2024]» un intervallo di 1.676 URL)
+    args = [exe, "-sS", "-g", "-L", "--max-redirs", "10", "-m", str(TIMEOUT), "--connect-timeout", str(CONNECT_TIMEOUT),
             "--compressed", "-A", ua, "-H", "Accept: text/html,application/xhtml+xml,*/*;q=0.8",
             "-H", "Accept-Language: it-IT,it;q=0.9", "-D", "-", "-o", "-", "-w", "\n@@CURL@@%{json}",
             *origin.curl_args]

@@ -4,6 +4,7 @@
     python -m visibilita_pa.products.pvl.level1_review select      --run 2026-11-pvl --into 2026-12-recheck
     python -m visibilita_pa.products.pvl.level1_review compare     --run 2026-11-pvl --with 2026-12-recheck
     python -m visibilita_pa.products.pvl.level1_review http-source --run 2026-11-pvl [--with 2026-12-recheck] --out F
+    python -m visibilita_pa.products.pvl.level1_review network-source --run 2026-11-pvl --with 2026-12-recheck [--out F]
 
 - `reclass` (senza rete): applica a un export già fatto le regole della 0.4 sui link scritti male
   (`dedup.malformed`) e segna i `tool_error` da rimisurare nella forma del browser. Scrive solo le righe che cambiano
@@ -17,6 +18,10 @@
   casa (fonte `pvl-level1-http`, la aggiunge W1-1). Correzione del critico del piano (§5 A) e decisione di Fabio del
   1/12: un C2/C3 è «confermato» solo dopo la controprova da casa, l'unica eccezione scritta è il TLS; finché Fabio
   non decide D15 questi URL restano candidati, anche con la seconda misura dal server.
+- `network-source` (senza rete): gli esiti di rete che la seconda misura conferma dal server con la regola dei 3
+  giorni (timeout, DNS, connessione, 5xx, discordanze OONI; il TLS no, ha l'eccezione scritta), senza verdetto da
+  casa, in una lista nel formato delle fonti della controprova. Per default fuori da `lavoro/residential/sources/`:
+  la mette lì W1-1 quando l'ordine e il tetto notturno lo consentono (verifica di W1-3, 2/12).
 """
 from __future__ import annotations
 
@@ -141,19 +146,29 @@ def mirror_counts(link_cig: Path, level0: Path) -> dict:
         JOIN (SELECT cig FROM read_parquet('{level0}') WHERE outcome = 'ok_has_link') o USING (cig)
         WHERE coalesce(p.documenti_di_gara_link, '') <> '' GROUP BY 1""")
     by_kind, links, invalid_before = Counter(), Counter(), Counter()
-    total = 0
+    total, bad = 0, []
     while batch := cur.fetchmany(50_000):
         for link, cigs in batch:
             total += cigs
             kind, hard = malformed(link)
             if not hard:
                 continue
+            bad.append(link)
             by_kind[kind] += cigs
             links[kind] += 1
             if normalise(link).startswith(INVALID) or not normalise(link):
                 invalid_before[kind] += cigs
+    # un CIG con più link scritti male conta una volta sola (verifica di W1-3: 23.515 era la somma per link)
+    d.execute("CREATE TEMP TABLE bad(link VARCHAR)")
+    d.executemany("INSERT INTO bad VALUES (?)", [(x,) for x in bad])
+    distinct = d.execute(f"""SELECT count(DISTINCT p.cig) FROM read_csv('{link_cig}', header=true, all_varchar=true) p
+        JOIN (SELECT cig FROM read_parquet('{level0}') WHERE outcome = 'ok_has_link') o USING (cig)
+        WHERE trim(split_part(p.documenti_di_gara_link, ' | ', 1)) IN (SELECT link FROM bad)""").fetchone()[0]
     return {"universe": "CIG ok_has_link del livello 0 (come la deduplica del 5/11)", "cigs_with_link": total,
-            "cigs_malformed": sum(by_kind.values()), "links_malformed": sum(links.values()),
+            "cigs_malformed": sum(by_kind.values()), "cigs_malformed_distinct": distinct,
+            "cigs_counting": "cigs_malformed e cigs_by_kind sommano i CIG per link; cigs_malformed_distinct conta "
+                             "ogni CIG una volta",
+            "links_malformed": sum(links.values()),
             "cigs_by_kind": dict(by_kind.most_common()), "links_by_kind": dict(links.most_common()),
             "cigs_already_invalid_for_normalise": sum(invalid_before.values()),
             "note": "i link scritti male che una regola d'inferenza per modello non avrebbe misurato sono comunque "
@@ -420,6 +435,50 @@ def cmd_http_source(a) -> int:
     return 0
 
 
+NETWORK_EXCLUDED = ("tls_invalid",)  # TLS: confermato dal server per l'eccezione scritta (decisione del 1/12)
+
+
+def network_source(run: str, with_run: str, verdicts: dict[str, str], source: str) -> tuple[list[dict], Counter]:
+    """(righe della fonte, conteggi). URL di `with_run` con un esito di rete confermato dal server (regola dei 3
+    giorni) e senza verdetto da casa per le fonti PVL; `first_*` dalla prima misura di `run`."""
+    first = {r["url_id"]: r for r in rows(run)} if (work() / run / "level1.csv").exists() else {}
+    out, stats = [], Counter()
+    for uid, s in second_rows(with_run).items():
+        if s["outcome"] not in l1.NETWORK_OUTCOMES or s["outcome"] in NETWORK_EXCLUDED:
+            continue
+        if (s.get("confirmation") or "").split(" (")[0] != "confirmed":
+            stats["not_confirmed"] += 1
+            continue
+        if verdicts.get(uid):
+            stats["home_verdict"] += 1
+            continue
+        f = first.get(uid, {})
+        stats["listed"] += 1
+        out.append({"source": source, "item_id": uid, "url": s["url"], "host": s.get("host", ""),
+                    "server_outcome": s["outcome"], "status": s.get("status", ""),
+                    "first_confirmation": f.get("confirmation", ""), "first_ts": f.get("ts", ""),
+                    "second_outcome": s["outcome"], "second_ts": s.get("ts", ""), "run": with_run,
+                    "method_version": l1.METHOD})
+    return sorted(out, key=lambda x: (x["host"], x["item_id"])), stats
+
+
+def cmd_network_source(a) -> int:
+    out = Path(a.out) if a.out else work() / a.with_run / f"pvl-level1-network-{a.with_run}.csv"
+    items, stats = network_source(a.run, a.with_run, home_verdicts(Path(a.countercheck)), out.stem)
+    _write_csv(out, SOURCE_FIELDS, items)
+    meta = {"source": out.stem, "run": a.run, "second_run": a.with_run, "method_version": l1.METHOD,
+            "generated": now_utc(), "urls": len(items), "hosts": len({i["host"] for i in items}),
+            "by_outcome": dict(Counter(i["server_outcome"] for i in items).most_common()), "excluded": dict(stats),
+            "sha256": sha256_file(out),
+            "rule": "esiti di rete confermati dal server (3 giorni) senza verdetto da casa: per la controprova, che "
+                    "decide se il blocco è dell'origine; il TLS resta fuori (eccezione scritta)",
+            "consumer": "W1-1: copiare (come .csv.part e rename) in lavoro/residential/sources/ quando ordine e tetto "
+                        "notturno lo consentono; finché resta qui la controprova non la legge"}
+    _write_json(out.with_name(out.stem + ".meta.json"), meta)
+    print(json.dumps({k: meta[k] for k in ("urls", "hosts", "by_outcome", "excluded")}))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -443,9 +502,14 @@ def main(argv=None) -> int:
     s.add_argument("--with", dest="with_run", default="")
     s.add_argument("--out", required=True)
     s.add_argument("--served-out", default="", help="URL con risposta 2xx/3xx, tenuti fuori dalla fonte")
+    s = sub.add_parser("network-source")
+    s.add_argument("--run", required=True)
+    s.add_argument("--with", dest="with_run", required=True)
+    s.add_argument("--out", default="", help="default <with>/pvl-level1-network-<with>.csv, fuori da sources/")
+    s.add_argument("--countercheck", default=str(ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"))
     a = ap.parse_args(argv)
     return {"reclass": cmd_reclass, "select": cmd_select, "compare": cmd_compare,
-            "http-source": cmd_http_source}[a.command](a)
+            "http-source": cmd_http_source, "network-source": cmd_network_source}[a.command](a)
 
 
 if __name__ == "__main__":

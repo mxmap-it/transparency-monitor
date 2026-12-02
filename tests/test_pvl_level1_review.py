@@ -135,6 +135,27 @@ def test_http_source_and_compare(tmp_path, monkeypatch):
     assert [p.name for p in out.parent.glob("*.csv")] == [out.name]                # una sola fonte nella cartella
 
 
+def test_network_source_lists_confirmed_network_outcomes_outside_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(l1, "WORK", tmp_path)
+    write_run(tmp_path, "r", ROWS)
+    second = [row("https://www.esercito.difesa.it/a", "timeout", "confirmed (3 days)"),
+              row("https://www.esercito.difesa.it/b", "timeout", ""),                       # non ancora 3 giorni
+              row("https://b.example.it/nd", "network_disagreement", "confirmed (3 days)"),
+              row("https://b.example.it/nd-home", "network_disagreement", "confirmed (3 days)"),
+              row("https://tls.example.it/a", "tls_invalid", "confirmed (3 days)"),         # eccezione TLS
+              row("https://c.example.it/404", "http_not_found", status="404")]
+    write_run(tmp_path, "s", second)
+    verdicts = {url_id("https://b.example.it/nd-home"): "blocked_everywhere"}
+    items, stats = rv.network_source("r", "s", verdicts, "pvl-level1-network-s")
+    assert [i["url"] for i in items] == ["https://b.example.it/nd", "https://www.esercito.difesa.it/a"]
+    assert stats == {"listed": 2, "not_confirmed": 1, "home_verdict": 1}
+    assert items[1]["first_confirmation"] == "confirmed (3 days)" and items[1]["server_outcome"] == "timeout"
+    assert rv.main(["network-source", "--run", "r", "--with", "s", "--countercheck", str(tmp_path / "no.sqlite")]) == 0
+    out = tmp_path / "s" / "pvl-level1-network-s.csv"                      # default: fuori da sources/
+    assert len(list(csv.DictReader(out.open(encoding="utf-8")))) == 3
+    assert json.loads(out.with_name("pvl-level1-network-s.meta.json").read_text(encoding="utf-8"))["urls"] == 3
+
+
 def test_review_identifiers_in_english():
     import re
     src = Path(rv.__file__).read_text(encoding="utf-8")

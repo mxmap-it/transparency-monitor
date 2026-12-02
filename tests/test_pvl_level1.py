@@ -187,6 +187,20 @@ def test_measure_one_requests_the_browser_form_and_nothing_for_malformed(monkeyp
     assert calls == [U] and "fetch_url" not in m["fetch"]            # stesso URL della prima misura
 
 
+def test_fetch_turns_off_curl_globbing(monkeypatch):
+    import subprocess
+    seen = []
+
+    def fake_run(args, **k):
+        seen.append(args)
+        return subprocess.CompletedProcess(args, 3, b"", b"")
+    monkeypatch.setattr(l1.subprocess, "run", fake_run)
+    l1.fetch("https://a.example.it/x?p[a]=1&q={b}", origins.SERVER)
+    args = seen[0]
+    assert "-g" in args and args[-1] == "https://a.example.it/x?p[a]=1&q={b}"   # «[ ]» e «{ }» non sono intervalli
+    assert args[args.index("-A") + 1] == l1.UA_BROWSER                         # stesso UA della prima misura
+
+
 def test_no_ooni_on_invalid_url(monkeypatch):
     monkeypatch.setattr(l1, "fetch", lambda url, origin, *a, **k: r(status=404, final_url=url))
     monkeypatch.setattr(l1.ooni, "available", lambda: True)
@@ -227,10 +241,11 @@ def test_runner_dry_run_passes_previous(tmp_path):
     assert lines[0].endswith("sample --run 2026-12-pvl --seed sizing-2026-11-05")
     assert any(x.endswith("recheck --run 2026-12-pvl --origin server --parallel 128") for x in lines)
     assert lines[-1].endswith("export --run 2026-12-pvl --previous 2026-11-pvl")
-    env |= {"INPUT": "lavoro/pvl-level1/2026-12-recheck.input.csv", "HTTP_SOURCE": "x.csv"}
+    env |= {"INPUT": "lavoro/pvl-level1/2026-12-recheck.input.csv", "HTTP_SOURCE": "x.csv", "NETWORK_SOURCE": "n.csv"}
     out = subprocess.run(["bash", str(root / "scripts" / "pvl_level1.sh"), "2026-12-recheck", "2026-11-pvl"],
                          capture_output=True, text=True, env=env, check=True).stdout
     assert "--input lavoro/pvl-level1/2026-12-recheck.input.csv" in out and "sample" not in out
     assert "level1_review compare --run 2026-11-pvl --with 2026-12-recheck" in out
     assert "http-source --run 2026-11-pvl --with 2026-12-recheck --out x.csv" in out
+    assert "network-source --run 2026-11-pvl --with 2026-12-recheck --out n.csv" in out
     assert not list(tmp_path.iterdir())                                       # a secco: nessun file

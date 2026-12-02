@@ -132,6 +132,11 @@ def test_browser_form():
     assert bf("https://a.example.it/p | https://b.example.it/q") == "https://a.example.it/p"
     assert bf("https:\\\\www.sardegnacat.it") == "https://www.sardegnacat.it/"   # normalise lo rifiuta
     assert bf("https:www.comune.cremona.it") == "https://www.comune.cremona.it/"
+    # come Chromium (osservato il 2/12 su un server locale): «[ ]» restano (curl con --globoff), «{ } | ^ ` " < >»
+    # codificati nel percorso; nella query solo « " < > '»; i caratteri non ASCII in UTF-8; i «%» già presenti restano
+    assert bf("https://a.example.it/p a\"b<c>d`e{f}g|h^i[j]k'l?q a\"b<c>d`e{f}g|h^i[j]k'l") == (
+        "https://a.example.it/p%20a%22b%3Cc%3Ed%60e%7Bf%7Dg%7Ch%5Ei[j]k'l?q%20a%22b%3Cc%3Ed`e{f}g|h^i[j]k%27l")
+    assert bf("https://a.example.it/città?q=più&r=%20") == "https://a.example.it/citt%C3%A0?q=pi%C3%B9&r=%20"
     for link, _, hard in MALFORMED_EXAMPLES:
         assert (bf(link) == "") is hard, link
     # un URL già normalizzato e pulito si richiede identico: stesso client e stesso URL della prima misura
@@ -149,9 +154,22 @@ def test_normalise_strict_and_normalise_unchanged():
 
 
 def test_tlds_from_the_public_suffix_list(tmp_path):
-    psl = tmp_path / "psl.dat"
-    psl.write_text("// ===BEGIN ICANN DOMAINS===\nit\ngov.it\n*.ck\n!www.ck\nitalia\n// ===BEGIN PRIVATE DOMAINS===\n"
-                   "blogspot.com\n", encoding="utf-8")
-    assert dedup.tlds(psl) == frozenset({"it", "ck", "italia"})
-    assert dedup.tlds(tmp_path / "missing.dat") == frozenset()
-    assert {"it", "com", "eu", "org"} <= dedup.tlds()
+    text = ("// ===BEGIN ICANN DOMAINS===\nit\ngov.it\n*.ck\n!www.ck\nitalia\n// ===BEGIN PRIVATE DOMAINS===\n"
+            "blogspot.com\n")
+    assert dedup.tlds_from_psl(text) == frozenset({"it", "ck", "italia"})
+
+
+def test_tlds_come_from_the_versioned_snapshot(tmp_path):
+    # istantanea in registry/, non il pacchetto `publicsuffix` del sistema (assente sul runner della CI)
+    got = dedup.tlds()
+    assert {"it", "com", "eu", "org", "xn--p1ai"} <= got and not {"local", "lan", "retiambiente"} & got
+    src = dedup.tld_source()
+    assert src["path"] == "visibilita_pa/registry/icann_tlds.txt" and src["tlds"] == len(got) == int(
+        dedup._tlds_header()["count"])
+    assert len(src["sha256"]) == 64 and len(src["source_sha256"]) == 64
+    snap = tmp_path / "t.txt"
+    snap.write_text("# count: 2\nit\ncom\n", encoding="utf-8")
+    assert dedup.tlds(snap) == frozenset({"it", "com"})
+    import pytest
+    with pytest.raises(OSError):                       # file mancante: errore, non regola saltata in silenzio
+        dedup.tlds(tmp_path / "missing.txt")

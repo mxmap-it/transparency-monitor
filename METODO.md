@@ -1718,6 +1718,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | residential-countercheck-0.1 (requeue 2/12, home-network) | 2026-12-02 | controprova: secondo criterio del requeue del periodo conteso, `--criterion home-network`: righe `blocked_everywhere` del 25/11 00:00Z - 30/11 16:43Z con errore di rete visto da casa e qualunque esito dal server, esclusi i link scritti male (99 righe su 71 host alla prova a vuoto del 2/12); esecuzione il 2/12 dopo le 07:00, con copia; nessuna classificazione cambia (W1-1) |
 | legacy-govit-0.4 | 2026-12-02 | refusi «senza www» su tutti i domini (W1-5, gap PVL-18), non solo `.gov.it`; «non risolve» = risposta DNS definitiva (`nxdomain`, `nodata`) del server confermata da un resolver pubblico, errori temporanei riprovati e mai prova; prova per riga (`entity_cf`, `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence`, `method`); un elenco per giorno con confronto col precedente; due righe dell'elenco dei refusi con la virgola lette spezzate (finivano fra i `.gov.it` scaduti); mappatura del tipo dei link malformati (nome proposto in D4, fuori dai conteggi). Elenco del 2/12: +384 URL e 4.768 CIG con refuso, tutti con la prova; nel Monitor con W2-1 |
 | invariance-0.2 | 2026-12-02 | correzioni della verifica di W1-14, nessuna misura né classificazione cambia: method_version di un run = versioni dei suoi ingressi per i dati misurati + versioni in vigore al build per le regole del build (`versions.run_method_version()`; `monitor_method_version()` solo per dummy e run nuovi); `check_coherence` segnala come nuova un'affermazione non più trovata e come da togliere una voce nota non più emessa, apre i DB solo in lettura e solo come il loro proprietario; il registro segnala il ripiego di `publish_run.sh` sul titolo di METODO e risolve una voce solo quando lo sono tutte le sue occorrenze; fixture: freeze da codice committato (o `--allow-dirty` registrato), commit nella storia, pareggi riordinati solo dentro i gruppi; CI con test del browser obbligatori (W1-14) |
+| pvl-L1-0.4 (correzioni della verifica, 2/12) | 2026-12-02 | prima di ogni misura della 0.4 (W1-3): forma del browser come Chromium (non ASCII in UTF-8, `" < > ` { } | ^` nel percorso, `" < > '` nella query) e curl con `--globoff`; domini di primo livello da un'istantanea versionata (`registry/icann_tlds.txt`) invece del file di sistema; `level1_review network-source` (esiti di rete confermati dal server, fuori da sources/ finché W1-1 non li accoda); precedenza proposta fra i tipi dei link (D4); `RUN.alarm` e `RUN.code.log` nel runner; CIG distinti del mirror 23.508 (23.515 era la somma per link); testo corretto: 391 = 421 discordanze meno 30 link scritti male, 22 timeout verso IP interni (non 23) |
 | pvl-L1-0.4 (indirizzi interni, 2/12) | 2026-12-02 | correzione della 0.4 prima di ogni sua misura: un host che è un indirizzo IP non pubblico (reti private, loopback, link-local, riservate) è `host_missing`, senza richieste; a novembre +38 `invalid_url`, di cui 23 timeout (richieste dal server verso la rete interna); numeri della riclassificazione e della lista aggiornati (W1-3) |
 | pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.761, tool_error 2.367 → 516 prima della rimisura); seconde misure dal server su 29.263 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |
 | at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |
@@ -2159,7 +2160,11 @@ sulla dimensione del campione.
   - il trattino basso nell'host.
 
   Dalla 0.4 si chiede la stessa forma del browser (`dedup.browser_form`), registrata in `fetch_url` quando cambia.
-  Fino alla 0.3 curl rifiutava questi link come `tool_error`.
+  Fino alla 0.3 curl rifiutava questi link come `tool_error`. La codifica è quella che Chromium fa davvero, osservata
+  su un server locale il 2/12: nel percorso `%XX` per controlli, spazio, caratteri non ASCII (UTF-8) e `" < > ` { } | ^`;
+  nella query solo controlli, spazio, non ASCII e `" < > '`; i `%` già presenti restano. curl gira con `--globoff`:
+  `[ ]` e `{ }` sono caratteri dell'URL, non intervalli. Senza, 6 dei 516 `tool_error` da rimisurare davano ancora
+  rc=3 («bad range in URL») e un `{x}` diventava `x`.
 - **Misura.**
   - Un link scritto male non riceve richieste né passaggi OONI.
   - `normalise` e `url_id` non cambiano: `normalise_strict` è una funzione nuova.
@@ -2178,9 +2183,11 @@ sulla dimensione del campione.
   - `invalid_url` passa da 3 a 3.761 URL (+3.758). Per sottotipo: `host_invalid_chars` 1.966, `host_missing` 1.177,
     `scheme_doubled` 283, `scheme_invalid` 251, `concatenated` 84.
   - Esito di partenza: `tool_error` 1.851, `dns_error` 1.812, errori HTTP di indirizzi incollati 40,
-    `network_disagreement` 30, `timeout` 23, altri 5. I 23 timeout erano richieste dal server verso indirizzi interni.
+    `network_disagreement` 30, `timeout` 23, altri 5. Dei 23 timeout, 22 erano richieste dal server verso indirizzi IP
+    interni; l'altro è `http://www.ariaspa.it,/`.
   - `tool_error` passa da 2.367 a 516, prima della rimisura: 501 nella forma del browser, 15 indirizzi incollati.
-  - Mirror, nei CIG `ok_has_link` del livello 0: 4.186 link scritti male, pari a 23.515 CIG. Di questi, 2.362 CIG
+  - Mirror, nei CIG `ok_has_link` del livello 0: 4.186 link scritti male, pari a 23.515 CIG sommati per link (23.508
+    CIG distinti, `cigs_malformed_distinct` nel riepilogo). Di questi, 2.362 CIG
     erano già «non normalizzabili» per la deduplica del 5/11; gli altri 617 di quei 2.981 il browser li apre.
   - Rispetto alla stima di D4 (2.317 URL) entrano due gruppi: i 1.050 `dns_error` con host di una sola parte o dominio
     inesistente, che D4 lasciava a W1-3, e i domini di primo livello non validi.
@@ -2189,8 +2196,8 @@ sulla dimensione del campione.
   misurati una volta in un giorno diverso dalla prima misura. Il client è lo stesso: curl, UA del browser, OONI sugli
   esiti non diretti. I motivi:
   - 516 `tool_error` da rimisurare;
-  - 391 discordanze OONI (`network_disagreement`) ancora senza verdetto da casa alle 23:40Z del 1/12 (la controprova
-    della notte ne aveva già chiuse altre: il piano ne contava 421);
+  - 391 discordanze OONI (`network_disagreement`) senza verdetto da casa. Il piano ne contava 421: 30 di queste sono
+    link scritti male, classificati senza rete;
   - 3.493 `tls_invalid` sui 60 host che la ridiagnosi TLS del 1/12 trova oggi validi;
   - 50 URL della Difesa, campione deterministico a turno sui 4 host;
   - 24.113 esiti HTTP «indipendenti dall'origine» (404, altri 4xx, login, soft-404, redirect) e 700 `not_reproduced`
@@ -2217,11 +2224,27 @@ sulla dimensione del campione.
   - La prova a secco di `scripts/pvl_level1.sh 2026-12-pvl 2026-11-pvl` stampa `export --run 2026-12-pvl --previous
     2026-11-pvl` (test).
 - **Limiti.**
-  - La Public Suffix List è quella del sistema: pacchetto `publicsuffix` 20231001, sha256 `02074b85…` nel riepilogo.
-    Un dominio di primo livello nato dopo risulterebbe `host_missing`; fra i link raggiungibili di novembre non ce ne
-    sono.
+  - I domini di primo livello vengono da un'istantanea versionata, `visibilita_pa/registry/icann_tlds.txt` (1.473
+    domini della sezione ICANN della Public Suffix List, pacchetto Ubuntu `publicsuffix` 20231001, sha256 della fonte
+    `02074b85…` nell'intestazione). Non dal file di sistema: un aggiornamento la cambierebbe in silenzio e sul runner
+    della CI non c'è. Se il file manca è un errore. Un dominio di primo livello nato dopo risulterebbe `host_missing`;
+    fra i link raggiungibili di novembre non ce ne sono. Il riepilogo e il manifest riportano path e sha256.
   - Il trattino basso nell'host lo decide la misura.
   - La 0.4 vale per le misure nuove. Il Monitor usa ancora l'export di novembre: tipo e sottotipo li porta W2-1.
+- **Correzioni della verifica, prima di ogni misura della 0.4** (2/12; nessuna misura 0.4 era stata fatta).
+  - Forma del browser come Chromium e `--globoff` (sopra); istantanea dei domini di primo livello (sopra). La
+    riclassificazione di novembre ha gli stessi conteggi; cambia solo `fetch_url` in 7 righe.
+  - **Precedenza fra i tipi** (proposta, D4): un CIG ha un solo `violation_type`. Vince il più specifico:
+    `invalid_link_internal_host` (anche gli IP non pubblici e gli host `.local`/`.lan`, che la 0.4 dice
+    `host_missing`), poi `invalid_link_host_typo` e `invalid_link_legacy_govit`, poi `invalid_link_malformed`. Sui file
+    di legacy-govit del 1/12 e del 2/12 le sovrapposizioni sono 14 e 55 righe. La applica W2-1.
+  - **Esiti di rete verso la controprova.** `level1_review network-source` elenca gli esiti di rete confermati dal
+    server con la regola dei 3 giorni (il TLS no, per l'eccezione scritta) e senza verdetto da casa, nel formato delle
+    fonti della controprova. Per default il file sta fuori da `lavoro/residential/sources/`: lo sposta W1-1, che
+    regola l'ordine (le fonti esterne dopo quelle interne, `countercheck` 0.2) e il tetto notturno.
+  - **Runner.** Attesa scaduta o lista nera scrivono `RUN.alarm`. Prima di ogni measure e recheck una riga in
+    `RUN.code.log` registra git HEAD, i file non committati e lo sha256 dei moduli che misurano: il job li importa a
+    ogni passo.
 
 # Metodo PVL — livello 1, campionamento per modello (regola, 5/11/2026)
 

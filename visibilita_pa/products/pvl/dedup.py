@@ -88,20 +88,19 @@ RX_SEPARATED = re.compile(r"\s(?:[-;,|]\s*)?(?:https?:/{0,2}|www\.)[a-z0-9]|[;,|
 SPECIAL_SCHEMES = ("http", "https")
 NON_WEB_SCHEMES = ("mailto", "tel", "javascript", "file", "ftp", "data", "about", "chrome", "chrome-extension")
 C0_EDGES = "".join(chr(i) for i in range(0x21))  # controlli C0 e spazio, tolti ai bordi come fa il browser
-PSL = Path("/usr/share/publicsuffix/public_suffix_list.dat")  # pacchetto `publicsuffix` del sistema (Ubuntu)
+# Istantanea versionata dei domini di primo livello (sezione ICANN della Public Suffix List, derivata da
+# `tlds_from_psl`): la classificazione non dipende dal pacchetto `publicsuffix` del sistema, che un aggiornamento
+# cambierebbe in silenzio e che sul runner della CI non c'è (verifica di W1-3, 2/12/2026).
+TLDS_FILE = Path(__file__).resolve().parents[2] / "registry" / "icann_tlds.txt"
+SYSTEM_PSL = Path("/usr/share/publicsuffix/public_suffix_list.dat")  # solo per rigenerare l'istantanea
 # nomi riservati alla documentazione e ai test (RFC 2606): non compaiono nei link reali, li usano le fixture
 RESERVED_TLDS = frozenset({"example", "test"})
 
 
-@lru_cache(maxsize=1)
-def tlds(path: Path = PSL) -> frozenset[str]:
-    """Domini di primo livello della sezione ICANN della Public Suffix List (in ASCII, IDNA). Vuoto se il file
-    manca: la regola del dominio di primo livello inesistente allora non si applica."""
+def tlds_from_psl(text: str) -> frozenset[str]:
+    """Domini di primo livello della sezione ICANN del testo di una Public Suffix List (in ASCII, IDNA): l'ultima
+    etichetta di ogni regola prima di `===BEGIN PRIVATE DOMAINS===`."""
     out = set()
-    try:
-        text = Path(path).read_text(encoding="utf-8")
-    except OSError:
-        return frozenset()
     for line in text.split("===BEGIN PRIVATE DOMAINS===")[0].splitlines():
         line = line.strip().lstrip("*.!")
         if line and not line.startswith("//"):
@@ -113,13 +112,32 @@ def tlds(path: Path = PSL) -> frozenset[str]:
     return frozenset(out)
 
 
+def _tlds_header(path: Path = TLDS_FILE) -> dict[str, str]:
+    """Le righe `# chiave: valore` in testa all'istantanea (fonte, sha256 della fonte, conteggio)."""
+    out = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#"):
+            break
+        k, sep, v = line[1:].partition(":")
+        if sep and k.strip() in ("source", "source_sha256", "count"):
+            out[k.strip()] = v.strip()
+    return out
+
+
+@lru_cache(maxsize=4)
+def tlds(path: Path = TLDS_FILE) -> frozenset[str]:
+    """Domini di primo livello esistenti, dall'istantanea versionata `registry/icann_tlds.txt`. Il file fa parte del
+    pacchetto: se manca è un errore, non una regola che si salta in silenzio."""
+    return frozenset(x.strip() for x in Path(path).read_text(encoding="utf-8").splitlines()
+                     if x.strip() and not x.startswith("#"))
+
+
 def tld_source() -> dict:
     """Provenienza dell'elenco dei domini di primo livello (per i manifesti dei run e della riclassificazione)."""
-    try:
-        data = PSL.read_bytes()
-    except OSError:
-        return {"path": str(PSL), "sha256": "", "tlds": 0}
-    return {"path": str(PSL), "sha256": hashlib.sha256(data).hexdigest(), "tlds": len(tlds())}
+    h = _tlds_header()
+    rel = TLDS_FILE.relative_to(TLDS_FILE.parents[2]) if TLDS_FILE.is_relative_to(TLDS_FILE.parents[2]) else TLDS_FILE
+    return {"path": str(rel), "sha256": hashlib.sha256(TLDS_FILE.read_bytes()).hexdigest(), "tlds": len(tlds()),
+            "source": h.get("source", ""), "source_sha256": h.get("source_sha256", "")}
 
 
 def _link(url: str) -> str:
@@ -247,20 +265,39 @@ def malformed_kind(url: str) -> str:
     return malformed(url)[0]
 
 
+# Caratteri che il browser codifica (%XX) nel percorso e nella query, oltre ai controlli, allo spazio e ai caratteri
+# non ASCII (in UTF-8). Sono quelli che Chromium headless codifica davvero, osservati il 2/12/2026 su un server locale
+# (verifica di W1-3): percorso `/p a"b<c>d`e{f}g|h^i[j]k'l` → `/p%20a%22b%3Cc%3Ed%60e%7Bf%7Dg%7Ch%5Ei[j]k'l`, query
+# `q a"b<c>d`e{f}g|h^i[j]k'l` → `q%20a%22b%3Cc%3Ed`e{f}g|h^i[j]k%27l`. Le parentesi quadre restano come sono: curl le
+# riceve con --globoff (level1.fetch), altrimenti le leggerebbe come intervalli.
+PATH_ENCODE = frozenset('"<>`{}|^')
+QUERY_ENCODE = frozenset("\"<>'")
+
+
+def _encode(s: str, extra: frozenset[str]) -> str:
+    out = []
+    for ch in s:
+        if ch == " " or ord(ch) < 0x20 or ord(ch) == 0x7F or ch in extra:
+            out.append(f"%{ord(ch):02X}")
+        elif not ch.isascii():
+            out.append("".join(f"%{b:02X}" for b in ch.encode("utf-8", "surrogatepass")))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def browser_form(url: str) -> str:
-    """L'URL come lo richiede un browser, "" se il browser non può fare la richiesta (`malformed`). Solo i
-    cambiamenti che servono a curl, che rifiuta ciò che il browser corregge: barre rovesciate → «/» prima della
-    query, spazi e controlli codificati (%20, %XX) in percorso e query, frammento tolto, barre in più dopo lo schema
-    tolte, schema http per i link che non lo hanno (come `normalise`)."""
+    """L'URL come lo richiede un browser, "" se il browser non può fare la richiesta (`malformed`): barre rovesciate
+    → «/» prima della query; nel percorso e nella query codificati (%XX) i controlli, lo spazio, i caratteri non ASCII
+    (UTF-8) e quelli che Chromium codifica (`PATH_ENCODE`, `QUERY_ENCODE`); frammento tolto, barre in più dopo lo
+    schema tolte, schema http per i link che non lo hanno (come `normalise`). I «%» già presenti restano."""
     if malformed(url)[1]:
         return ""
     scheme, authority, rest = _split(_link(url))
     rest = rest.partition("#")[0]
     path, q, query = rest.partition("?")
-
-    def enc(s: str) -> str:
-        return "".join(f"%{ord(ch):02X}" if ch == " " or ord(ch) < 0x20 or ord(ch) == 0x7F else ch for ch in s)
-    return f"{scheme}://{authority}{enc(path.replace(chr(92), '/')) or '/'}{q}{enc(query)}"
+    return (f"{scheme}://{authority}{_encode(path.replace(chr(92), '/'), PATH_ENCODE) or '/'}"
+            f"{q}{_encode(query, QUERY_ENCODE)}")
 
 
 def normalise_strict(url: str) -> str:

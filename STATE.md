@@ -27,6 +27,18 @@
   rename), la controprova non la misura e il `.finished` non la aspetta. Se torna dopo il `.finished`, va tolto il
   marker o lanciato un run a parte (decisione di W1-3/W2-1).
 
+**PVL livello 1, pvl-L1-0.4 corretto dopo la verifica (W1-3, 2/12 07:50):** nessuna misura 0.4 fatta finora.
+- **Job `2026-12-recheck` trovato morto** alle 06:43Z (l'ultima riga del log era delle 23:39Z del 1/12, nessuna misura)
+  e rilanciato alle 06:51Z in uno scope systemd suo (`pvl-level1-2026-12-recheck.scope`), così non muore con la
+  sessione. PID in `lavoro/pvl-level1/2026-12-recheck.pid`; aspetta ancora `lavoro/at-discovery/full-2026-12.finished`.
+- **Controllo del mattino** (agente principale): `ps -p $(cat lavoro/pvl-level1/2026-12-recheck.pid)` vivo, oppure
+  `.finished`; `tail -2 log/pvl-level1-2026-12-recheck.log` con una riga «attendo» ogni ora; nessun
+  `lavoro/pvl-level1/2026-12-recheck.alarm`. Se il PID è morto senza `.finished`: rilanciare con il comando di ripresa
+  qui sotto (sezione W1-3).
+- **Codice congelato.** Non toccare `visibilita_pa/products/pvl/level1.py`, `dedup.py` e `registry/icann_tlds.txt` fino
+  a `lavoro/pvl-level1/2026-12-recheck.finished`, o alzare la versione: il job li importa a ogni passo. Ogni passo
+  scrive git HEAD e sha256 dei moduli in `lavoro/pvl-level1/2026-12-recheck.code.log`.
+
 **Controprova residenziale 0.2 e sorveglianza (W1-1 corretto dopo la verifica, 2/12 01:30):** METODO «Controprova
 residenziale» (revisione 0.2 e «Correzioni della verifica»), scheda `decisions/residential-countercheck-2026-12-02.md`.
 - **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i rimessi
@@ -211,7 +223,7 @@ male e host interni» e `decisions/legacy-govit-2026-12-01.md` (Esito con i nume
 **PVL livello 1, pvl-L1-0.4: link scritti male e seconde misure (W1-3, 2/12 notte):** METODO «PVL — livello 1»,
 sottosezione pvl-L1-0.4.
 - **Novembre riclassificato senza rete.** `invalid_url` passa da 3 a 3.761 URL; `tool_error` da 2.367 a 516, da
-  rimisurare. Nel mirror i link scritti male sono 4.186, pari a 23.515 CIG. Gli indirizzi IP non pubblici (rete
+  rimisurare. Nel mirror i link scritti male sono 4.186, pari a 23.515 CIG sommati per link (23.508 distinti). Gli indirizzi IP non pubblici (rete
   interna) sono `host_missing` e non ricevono richieste. File:
   `lavoro/pvl-level1/2026-11-pvl/level1-reclass.csv` e `.summary.json`.
 - **Tipo `invalid_link_malformed`.** È una proposta: servono nome e perimetro da Fabio (D4, scheda aggiornata). Lo
@@ -220,25 +232,32 @@ sottosezione pvl-L1-0.4.
   risposta 4xx, su 3.311 host. La countercheck 0.2 la legge da sola, come fonte `pvl-level1-http-2026-12`.
   - Restano fuori 3.244 URL con risposta 2xx/3xx (login servito, soft-404, redirect), in
     `lavoro/pvl-level1/2026-11-pvl/pvl-level1-http-2026-12-served.csv`: la controprova li direbbe «accettati».
-  - Per W1-1: l'`ORDER` della controprova mette i 719 `http_4xx` prima dei timeout della coda attuale.
+  - L'ordine rispetto alla coda attuale è risolto da W1-1 (7e6252c): `plan_hosts` mette le fonti esterne dopo
+    quelle interne.
 - **Seconde misure, run `2026-12-recheck`.** 29.263 URL. Il job è lanciato come mxmap.it e **aspetta**
   `lavoro/at-discovery/full-2026-12.finished`, cioè la fine di L0-L4 di (a) (correzione del critico §5 D).
   - PID in `lavoro/pvl-level1/2026-12-recheck.pid`; log `log/pvl-level1-2026-12-recheck.log`.
   - Durata: circa 20-24 ore di misura dopo l'avvio (un IP ha 7.200 URL), poi il recheck giornaliero degli esiti di
     rete per 3 giorni. Alla fine scrive `second-pass.csv` e riscrive la lista della controprova.
-  - Stop: `kill $(cat lavoro/pvl-level1/2026-12-recheck.pid)` e `pkill -u mxmap.it -f "level1 (measure|recheck) --run
+  - Stop: `systemctl --user stop pvl-level1-2026-12-recheck.scope` (da ubuntu), oppure `sudo -u mxmap.it kill $(cat lavoro/pvl-level1/2026-12-recheck.pid)` e `sudo -u mxmap.it pkill -f "level1 (measure|recheck) --run
     2026-12-recheck"`.
-  - Ripresa a mano, stesso comando del lancio (le misure fatte restano): `sudo -u mxmap.it -H bash -lc 'cd
-    ~/visibilita-pa && INPUT=lavoro/pvl-level1/2026-12-recheck.input.csv
-    WAIT_FOR=lavoro/at-discovery/full-2026-12.finished BLACKLIST=1 LOOP=3600 PARALLEL=64
-    HTTP_SOURCE=lavoro/residential/sources/pvl-level1-http-2026-12.csv setsid nohup scripts/pvl_level1.sh
-    2026-12-recheck 2026-11-pvl >> log/pvl-level1-2026-12-recheck.log 2>&1 < /dev/null &'`.
+  - Ripresa a mano, da ubuntu (le misure fatte restano): `cd /home/mxmap.it/visibilita-pa && setsid nohup systemd-run --user --scope -q --unit=pvl-level1-2026-12-recheck sudo -u mxmap.it -H bash -lc 'cd ~/visibilita-pa && INPUT=lavoro/pvl-level1/2026-12-recheck.input.csv WAIT_FOR=lavoro/at-discovery/full-2026-12.finished BLACKLIST=1 LOOP=3600 PARALLEL=64 HTTP_SOURCE=lavoro/residential/sources/pvl-level1-http-2026-12.csv NETWORK_SOURCE=lavoro/pvl-level1/2026-12-recheck/pvl-level1-network-2026-12.csv exec scripts/pvl_level1.sh 2026-12-recheck 2026-11-pvl >> log/pvl-level1-2026-12-recheck.log 2>&1 < /dev/null' > /dev/null 2>&1 < /dev/null &`
+  - Allarme: `lavoro/pvl-level1/2026-12-recheck.alarm` esiste se l'attesa è scaduta (72 ore dal lancio delle
+    06:51Z del 2/12) o se la lista nera ha fermato la misura; il job allora esce senza misurare. Va guardato a mano.
+  - A run finito: `level1 status --run 2026-12-recheck` e `second-pass.summary.json` (≥ 95% degli HTTP misurati,
+    tutti i 3.493 TLS, i 391+516, `tool_error` ≤ 120). La lista `pvl-level1-network-2026-12.csv` (esiti di rete
+    confermati dal server, senza verdetto da casa) resta in `lavoro/pvl-level1/2026-12-recheck/`: la porta in
+    `sources/` W1-1, con il suo tetto notturno.
   - Stato: `.venv/bin/python -m visibilita_pa.products.pvl.level1 status --run 2026-12-recheck`, come mxmap.it.
 - **Aperto.**
   - Fabio: D4 (nome e perimetro) e D15 (gli esiti HTTP).
   - W2-1: tipo, sottotipo e lista nel Monitor.
-  - W1-14 o W2-6: togliere la voce `heading:pvl-L1` da `core/versions.KNOWN`. Il titolo è ora 0.4, ma `versions.py` ha
-    modifiche di un altro pacchetto non committate.
+  - W2-1: precedenza fra i tipi dei link (proposta in D4 e METODO): `internal_host` (anche IP privati, `.local`,
+    `.lan`) > `host_typo`/`legacy_govit` > `invalid_link_malformed`; d'accordo con W1-5.
+  - Fabio, D4: opzione `path_text` (testo o spazi nel percorso, tipizzato solo con errore HTTP nella forma del
+    browser).
+  - Da segnalare, non di W1-3: il crawler non controlla gli host che *risolvono* verso IP privati; la 0.4 blocca solo
+    gli IP scritti nel link.
 
 **indicepa-expand 0.5 (2/12 notte, richiesta di Fabio del 1/12 sera: sfoltire polizia, esercito, scuole; UI
 ricercabile):** run `indicepa-expand-extension-2026-12` pubblicato (`data/LATEST`), pagina pubblica rifatta.

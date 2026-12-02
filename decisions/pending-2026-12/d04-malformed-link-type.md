@@ -74,8 +74,8 @@ e diventano violazione solo se non aprono. Sì o no?
   rispetto al conteggio di controllo qui sopra.
   - **Novembre, URL misurati:** `invalid_url` passa da 3 a 3.761 URL. Per sottotipo: `host_invalid_chars` 1.966,
     `host_missing` 1.177, `scheme_doubled` 283, `scheme_invalid` 251, `concatenated` 84.
-  - **Mirror, CIG `ok_has_link`:** 4.186 link, pari a 23.515 CIG. Di questi, 2.362 CIG erano già «non normalizzabili»
-    il 5/11.
+  - **Mirror, CIG `ok_has_link`:** 4.186 link, pari a 23.515 CIG sommati per link (23.508 CIG distinti). Di questi,
+    2.362 CIG erano già «non normalizzabili» il 5/11.
 - **Che cosa entra in più rispetto ai 2.317 URL della tabella.**
   - I 1.050 `dns_error` con host di una sola parte o con un dominio di primo livello inesistente nella Public Suffix
     List, come `acquisirete`, `x.local`, `comune.x.ti`: sono `host_missing`.
@@ -91,3 +91,30 @@ e diventano violazione solo se non aprono. Sì o no?
   rompono l'host. Restano col solo segnale `concatenated_url` 44 URL, di cui 20 raggiungibili.
 - **Domanda aggiornata.** Si approvano il nome `invalid_link_malformed` e questo perimetro, con `host_missing` esteso
   ai domini inesistenti?
+
+## Precedenza con i tipi di legacy-govit e perimetro (verifica di W1-3, 2/12)
+
+- **Sovrapposizioni misurate.** Alcuni link prendono già un tipo di legacy-govit e sono anche scritti male per
+  `dedup.malformed`:
+  - `lavoro/pvl-govit/link-defects-2026-12-01.csv`: 14 righe (10 link). 11 `invalid_link_internal_host` con
+    `host_missing` (`intranet.comunepn.lan`), 1 `invalid_link_internal_host` con `host_invalid_chars`
+    (`guardiacostiera-gov.it7`), 2 `invalid_link_legacy_govit` con `host_invalid_chars` (`prefettura,interno.gov.it`).
+  - `link-defects-2026-12-02.csv` (legacy-govit-0.4 di W1-5): in più 43 righe `invalid_link_host_typo` (23 link) con
+    `host_invalid_chars` (`sardegnacat.it rfq_452942`) o `scheme_invalid` (`htpps://bancaditalia.it`).
+- **Proposta di precedenza** (un CIG ha un solo `violation_type`): vince il tipo più specifico, cioè quello che dice
+  all'ente la causa e la correzione.
+  1. `invalid_link_internal_host`: anche gli indirizzi IP non pubblici (38 URL a novembre, per esempio
+     `http://192.168.1.55:8080/…`) e gli host `.local` e `.lan`, che per la 0.4 sono `host_missing`. Il sottotipo
+     `malformed_kind` resta nella riga come dettaglio.
+  2. `invalid_link_host_typo` e `invalid_link_legacy_govit`, quando c'è la correzione proposta con la sua prova.
+  3. `invalid_link_malformed`: tutto il resto dei link scritti male.
+- **Domanda aggiuntiva.** Si approva questa precedenza? La applica W2-1 nel Monitor, d'accordo con W1-5.
+- **Opzione sul perimetro: testo o spazi in coda nel percorso.** Oggi un indirizzo incollato nel percorso diventa
+  `invalid_link_malformed` (`concatenated`) se la forma del browser dà un errore HTTP. Un link con testo descrittivo
+  nel percorso (`https://it4buy.italgas.it/ Italgas`, `https://eprocurement.gruppofs.it/ Supplier station del Gruppo
+  FS`) resta invece un C2 HTTP senza tipo. A novembre la controprova da casa ne ha visti 33 come `invalid_url`, perché
+  il curl di casa li rifiutava come quello del server. Si rimisurano nella forma del browser nel run
+  `2026-12-recheck`.
+  - **D.** Un sottotipo `path_text` per spazi o testo nel percorso, tipizzato solo se la forma del browser dà un errore
+    HTTP, come `concatenated`. Proposta di W1-3: **sì**, con il numero dopo la rimisura.
+  - **Altrimenti** resta un C2 HTTP, senza `violation_type`.
