@@ -10,6 +10,73 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controprova residenziale 0.2 e sorveglianza (W1-1 corretto dopo la verifica, 2/12 01:30):** METODO «Controprova
+residenziale» (revisione 0.2 e «Correzioni della verifica»), scheda `decisions/residential-countercheck-2026-12-02.md`.
+- **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i rimessi
+  in coda per primi. La 0.2 parte la notte 2-3/12, o prima se il processo viene riavviato.
+  - La riga del watchdog ora ha `--screenshots none`: gli screenshot si fanno dopo il `.finished`.
+- **Requeue `home-network` differito.** Il job gira come mxmap.it, PID 3433935, log `log/residential-requeue.log`.
+  - Dorme fino alle 07:20 del 2/12, poi lancia `countercheck.py requeue-contested --criterion home-network`, con copia
+    del DB. Se il lock è preso riprova ogni 10 minuti, al massimo 30 volte.
+  - Alla prova a vuoto le righe sono 99 su 71 host.
+  - Stop: `kill 3433935`.
+  - A mano, come mxmap.it fra le 07:00 e le 24:00 e a controprova ferma: `.venv/bin/python tools/residential/countercheck.py requeue-contested --criterion home-network`.
+    È idempotente: la seconda volta trova 0 righe.
+- **Controllo del mattino** (07:05, agente principale), come mxmap.it da `~/visibilita-pa`:
+  - righe per ora: `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select substr(ts,1,13),count(*) from results where ts>='2026-12-01T23' group by 1"`;
+  - campioni contesi rifatti (solo i campioni, criterio del 1/12): `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select count(distinct q.host), count(distinct case when r.ts>='2026-12-01T23' then q.host end) from results_requeued q left join results r on r.source=q.source and r.item_id=q.item_id where q.phase='sample' and q.reason like '%network/5xx'"`.
+    Atteso: 299 e 299, o poco meno.
+    - Sotto 330 host «rifatti» in tutto è normale: un'escalation si rifà solo se il nuovo campione passa da casa.
+    - Le escalation della Difesa occupano un filo per ore: Esercito 3.497 URL, circa 10 ore.
+  - `.venv/bin/python tools/residential/countercheck.py status`: riga «ancora da rifare», con «campioni 0 URL» atteso;
+    escalation in corso possibili. Dalle 07:20 compare anche il motivo `home-network`.
+  - `cat lavoro/residential/health.json`: nessun allarme `stalled` né `not_running`;
+  - `awk '$1>="2026-12-01T23"' log/residential-countercheck.log | grep -c "attendo fino a 20 min"`: atteso 0 o pochi;
+  - vecchio tunnel: `grep 'sshd\[' /var/log/auth.log | grep 'Accepted publickey for mxmap.it' | awk '$1>="2026-12-01T17:53"' | wc -l`.
+    Atteso 0 (serve il gruppo adm).
+- **Controllo del 3/12, 07:05 (prima notte della 0.2).**
+  - Nel log, la riga d'avvio: `residential-countercheck-0.2`, `screenshot none`, «host×gruppo da fare».
+  - `select method_version, count(*), min(ts), max(ts) from results where ts>='2026-12-02T23' group by 1`: URL/h della
+    0.2, da confrontare con i circa 430/h della 0.1. Correggere il calendario qui sotto.
+  - `health.json` senza `not_running`.
+- **Calendario delle notti** (stima del 2/12 01:00; circa 2.800 URL per notte con 3 fili; solo se il tunnel regge).
+  - **Fonti interne.** 7.376 host, 8.604 URL di campione e circa 5.700 di escalation attese: 4-6 notti.
+    - 4.995 host hanno come esito `dns_error`: veloci da casa, e l'escalation è improbabile.
+    - L'Esercito da solo tiene un filo per circa 10 ore.
+  - **Lista di W1-3** (`pvl-level1-http-2026-12`). 3.311 host e 4.725 URL di campione, un solo client: circa mezza
+    notte, dopo le fonti interne.
+  - **`.finished` atteso.** Notte 7-8/12 o 8-9/12, non le «3-5 notti» del rapporto precedente.
+  - **Poi, dal watchdog con le righe già approvate.** cross-pvl-residential e indicepa recheck-home-errors (1
+    connessione ciascuno): 1-2 notti.
+  - **In parallelo, terza connessione.** Il ripasso dei 1.061 rc97 di `expand.sqlite`: 1 notte. Serve prima il codice
+    di indicepa-expand.
+  - **Poi.**
+    - Screenshot di chiusura: 3.447 casi host × verdetto, più i nuovi, circa 5.000: 1-2 notti (riga in D8, o a mano).
+    - L5 dell'imbuto (coda di 18): poche ore.
+    - AT-04 da casa: 2 notti, serve l'ok (D8/D14).
+    - L5 FOIA (W2-8).
+  - **Totale.** 10-13 notti di tunnel: il lavoro da casa finisce verso metà dicembre.
+- **Fonti esterne (W1-3, W2-1).**
+  - La lista di W1-3 si chiama `pvl-level1-http-2026-12`, dal file `lavoro/residential/sources/pvl-level1-http-2026-12.csv`.
+    Con quel nome la deve leggere `home_check` (W2-1).
+  - Ogni riscrittura va fatta come `<nome>.csv.part` più rename, mai sul posto.
+- **ops-pace-0.3.** Con W1-1 la famiglia ops-pace è passata alla 0.3. La modifica a `core/tunnel.py` era necessaria:
+  i lanciatori del watchdog non contano più come lavori legacy. Sono stati toccati anche `core/pacing.py`,
+  `tools/ops/blacklist_check.py` e `tests/test_tunnel.py`, tutti file di W1-0. Va riportato nel rapporto di W1-0 o di
+  W2-6.
+- **Aperto.**
+  - (W1-1, notti) `countercheck-2026-11.finished`. Dopo: `countercheck.py screenshots --until 07:00`.
+  - (Fabio) Scheda `decisions/residential-countercheck-2026-12-02.md`:
+    - screenshot dopo il `.finished` e uno per host e verdetto;
+    - riprova dal server con lo stesso client, perché 2.478 `datacenter_blocked` sono solo catena TLS incompleta,
+      fra cui 125 sezioni AT di AT-04.
+  - (lavoro indicepa-expand in corso) `confirm_sites.py` e `validate_control.py` agli slot e al Pacer. Requeue dei
+    1.061 rc97 dopo una copia, dopo il `.finished` della controprova e di cross-pvl-residential.
+  - (D8/D14) AT-04 da casa, 2 notti sulle 1.106 sezioni `datacenter_blocked`.
+  - (W2-1, b) `home_check` deve leggere `pvl-level1-tls-waf` e `pvl-level1-http-2026-12`.
+  - (a) L5 conta la controprova anche con `pgrep` su «countercheck.py run», oltre agli slot. È un doppio conteggio dal
+    lato sicuro.
+
 **Mappa AT at-map-0.4 e ricontrollo confermabile (W1-2, 2/12 notte):** METODO «Ricontrollo confermabile della
 mappa AT», commit e8da8cf, d77c01e, 9cdd3d1.
 - **Codice.** Firme WAF solo sulle risposte respinte (AT-18), stato del robots.txt (AT-M3), tracce di pagina, robots e
@@ -172,33 +239,6 @@ ricercabile):** run `indicepa-expand-extension-2026-12` pubblicato (`data/LATEST
   --rules`)? Proposte senza verdetto (CF entrati in IPA dopo l'11/11, partite IVA di enti IPA, comuni fusi prima del
   2023, enti S13 non inclusi).
 
-
-**Controprova residenziale 0.2 e sorveglianza (W1-1, 2/12 notte):** METODO «Controprova residenziale» (revisione 0.2)
-e «Ritmo e tunnel» (ops-pace-0.3).
-- **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i 330 host
-  rimessi in coda per primi. La 0.2 parte al primo riavvio (tunnel perso o stallo), altrimenti la notte 2-3/12.
-  - Nessun job nuovo, nessuna riga di cron nuova: in `scripts/jobs_watchdog.sh` c'è solo la riga `health` prima del job.
-- **Novità della 0.2.** Slot del tunnel, parametri `--run`/`--level1-run`/`--cross-run`, fonte `pvl-level1-tls-waf`
-  (FortiWEB e simili, 15 URL), fonti esterne in `lavoro/residential/sources/*.csv` (per W1-3), sha256 del corpo,
-  `origin_snapshots`, screenshot di chiusura (uno per host e verdetto) e allarme di stallo in
-  `lavoro/residential/health.json`.
-- **Controllo del mattino** (07:05, agente principale), come mxmap.it da `~/visibilita-pa`:
-  - `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select substr(ts,1,13),count(*) from results where ts>='2026-12-01T23' group by 1"`;
-  - host contesi rifatti: `sqlite3 -readonly lavoro/residential/countercheck-2026-11.sqlite "select count(distinct q.host), count(distinct case when r.ts>='2026-12-01T23' then q.host end) from results_requeued q left join results r on r.source=q.source and r.item_id=q.item_id"` (atteso: 330 e 330);
-  - `.venv/bin/python tools/residential/countercheck.py status` (riga «rimessi in coda … ancora da rifare: 0 host»);
-  - `cat lavoro/residential/health.json` (nessun allarme `stalled`);
-  - `awk '$1>="2026-12-01T23"' log/residential-countercheck.log | grep -c "attendo fino a 20 min"` (atteso: pochi, non ripetuti sugli stessi URL);
-  - vecchio tunnel: `grep 'sshd\[' /var/log/auth.log | grep 'Accepted publickey for mxmap.it' | awk '$1>="2026-12-01T17:53"' | wc -l` (atteso 0: l'ultimo accesso di `tunnel.ps1` è del 1/12 17:52; serve il gruppo adm).
-- **Ripresa a mano.** La controprova riparte da sola alla mezz'ora (watchdog, solo 00-07). A mano, come mxmap.it e solo in
-  finestra: `flock -n lavoro/residential/countercheck.lock nice -n 10 .venv/bin/python tools/residential/countercheck.py run --until 07:00 >> log/residential-countercheck.log 2>&1`.
-  Stop: `pkill -TERM -f "python.*countercheck.py run"` (alle 07:00 lo fa `residential_night_stop.sh`).
-- **Aperto.**
-  - (W1-1, notti) `countercheck-2026-11.finished`: restano circa 7.900 host su 11.271 (3-5 notti utili).
-  - (W1-1, dopo il `.finished`) screenshot dei casi già chiusi: `countercheck.py screenshots --until 07:00`, 3.275 host × verdetto; la riga nel watchdog va in D8.
-  - (lavoro indicepa-expand in corso) `confirm_sites.py` e `validate_control.py` agli slot e al Pacer; requeue dei 1.061 rc97 di `expand.sqlite` (dopo una copia) con una riprova sola, dopo il `.finished` della controprova e di cross-pvl-residential.
-  - (D8/D14) AT-04 da casa, 2 notti sulle 1.106 sezioni `datacenter_blocked`: lavoro via casa di massa, serve l'ok.
-  - (W2-1, b) `home_check` deve leggere la fonte `pvl-level1-tls-waf`; W1-3 mette la lista HTTP in `lavoro/residential/sources/pvl-level1-http.csv`.
-  - (a) L5 conta la controprova anche con `pgrep` su «countercheck.py run» (3) oltre agli slot: doppio conteggio dal lato sicuro.
 
 **Accesso civico, foia-pipeline-0.2 (W1-9 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico:
 pipeline», commit f1a9a01.

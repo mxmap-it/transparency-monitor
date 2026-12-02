@@ -4,7 +4,8 @@
                                                           [--screenshots host|all|none] [--slot-wait 600]
     .venv/bin/python tools/residential/countercheck.py status
     .venv/bin/python tools/residential/countercheck.py report      # -> build/residential/index.html
-    .venv/bin/python tools/residential/countercheck.py requeue-contested [--dry-run]
+    .venv/bin/python tools/residential/countercheck.py requeue-contested [--criterion server-network|home-network]
+                                                                        [--dry-run]
     .venv/bin/python tools/residential/countercheck.py health [--stall-minutes 40] [--restart]
     .venv/bin/python tools/residential/countercheck.py screenshots [--limit N]   # closing screenshots, backfill
   every command also takes --run 2026-11 --level1-run 2026-11-pvl --cross-run cross-pvl-2026-11
@@ -18,10 +19,14 @@ Sources:
   pvl-level1-tls-waf (0.2) tls_invalid of PVL L1 on hosts whose certificate is the default one of a WAF or proxy
                      appliance (FortiWEB, WatchGuard Fireware...): the appliance may answer so only to some origins
   <name>             (0.2) every lavoro/residential/sources/<name>.csv (columns url, server_outcome; optional
-                     item_id, host): URL lists of other packages (e.g. W1-3, pvl-level1-http)
+                     item_id, host, status, client): URL lists of other packages (e.g. W1-3, pvl-level1-http-2026-12);
+                     written as <name>.csv.part and renamed, never rewritten in place
 
 Per host (sampling, confirmed by Fabio 24/11): `--sample` URLs first; if home gets through on at least one, every
-URL of that host is tested (escalation). A URL accepted from home is re-fetched at once from the server: server still
+URL of that host is tested (escalation). 0.2: the sample is drawn per host and group of sources (the internal sources
+together, as in 0.1; each external source on its own, with its own escalation). An external URL whose server outcome
+is an HTTP answer of the site (404, 401, other 4xx but 403/429) is checked from home with the client of the first
+measure only (PVL L1: curl with the browser UA, `browser_ua`), the server retry too; the rest climbs the ladder. A URL accepted from home is re-fetched at once from the server: server still
 KO -> `datacenter_blocked`; server OK too -> `recovered` (the site changed since the server measurement, not an origin
 block). Not accepted from home -> `blocked_everywhere`. Network failures do not climb the ladder.
 Tunnel lost during a fetch -> the result is discarded and the run stops with rc 2 (the watchdog restarts it when the
@@ -118,6 +123,16 @@ SOURCE_TITLES = {"cross-pvl": "Sezioni AT dai link PVL (cross-pvl)",
                  "pvl-level1-access": "PVL livello 1, accesso negato dal server (WAF, 403, CAPTCHA)",
                  "pvl-level1-tls-waf": "PVL livello 1, certificato predefinito di un WAF (FortiWEB…)"}
 RX_SOURCE = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
+INTERNAL = "internal"  # sampling group of the built-in sources (the external sources sample on their own)
+# 0.2 (verification of 2/12): an HTTP answer of the site does not depend on the client, so a confirmation pass uses the
+# client of the first measure only (PVL L1 fetches with curl and the browser UA: clients "browser_ua"). Not for
+# 401/403/429 under http_4xx (access answers, client-dependent). The `client` column of a source overrides it.
+HTTP_ANSWER_OUTCOMES = ("http_not_found", "login_required")
+LADDER = "ladder"
+SINGLE_CLIENTS = ("bot", "browser_ua")
+DEFAULT_EXTERNAL_CLIENT = "browser_ua"
+# a link written wrong as published (no scheme, "ttps://", "www.https://"): nobody can open it, not an origin block
+RX_MALFORMED = re.compile(r'^(URL rejected|Protocol "[^"]*" not supported)')
 # cheapest and most informative first: WAF/5xx answer fast, timeouts cost 60 s each
 ORDER = {o: i for i, o in enumerate(("waf_blocked", "captcha", "http_4xx", "empty_page", "tool_error",
                                      "rate_limited", "http_5xx", "tls_invalid", "connection_closed",
@@ -127,6 +142,8 @@ PARALLEL_CAP = 3  # TUNNEL-REPORT 6/11: one SSH session degrades above 3 in para
 CLOSING_VERDICTS = ("datacenter_blocked", "blocked_everywhere")  # PROBING-METHOD §4: confirmed cases only
 SHOT_MAX_BYTES = 80_000
 SHOT_QUALITIES = (60, 45, 30, 20)
+# (scale %, quality): full size first; only if still >= 80 KB at quality 20, smaller (verification of 2/12)
+SHOT_STEPS = tuple((100, q) for q in SHOT_QUALITIES) + ((75, 30), (75, 20), (50, 30), (50, 20))
 SHOT_VIEWPORT = {"width": 1280, "height": 800}
 
 BASE_COLS = ("source", "item_id", "url", "host", "server_outcome", "phase", "home_accepted", "home_kind",
@@ -179,8 +196,10 @@ def migrate(c: sqlite3.Connection) -> None:
         ended_at TEXT, lookup_error TEXT, method_version TEXT)""")
     c.execute("""CREATE TABLE IF NOT EXISTS screenshots(source TEXT, item_id TEXT, role TEXT, url TEXT, host TEXT,
         verdict TEXT, origin_id TEXT, snapshot_id TEXT, sha256 TEXT, bytes INTEGER, quality INTEGER, path TEXT,
-        status INTEGER, final_url TEXT, error TEXT, overlay TEXT, ts TEXT, method_version TEXT,
+        status INTEGER, final_url TEXT, error TEXT, overlay TEXT, ts TEXT, method_version TEXT, scale INTEGER,
         PRIMARY KEY(source, item_id, role))""")
+    if "scale" not in {r[1] for r in c.execute("PRAGMA table_info(screenshots)")}:
+        c.execute("ALTER TABLE screenshots ADD COLUMN scale INTEGER")
     c.commit()
 
 
@@ -241,9 +260,20 @@ def waf_cert_hosts() -> set[str]:
         return {r["host"].lower() for r in csv.DictReader(f) if RX_WAF_CERT.search(r.get("leaf_issuer") or "")}
 
 
+def external_client(server_outcome: str, status: str = "", client: str = "") -> str:
+    """Client of the home check of an external URL: the `client` column if valid; else the client of the first measure
+    for an HTTP answer of the site (404, 401, other 4xx but 401/403/429), the full ladder otherwise."""
+    if client in SINGLE_CLIENTS or client == LADDER:
+        return client
+    if server_outcome in HTTP_ANSWER_OUTCOMES or (server_outcome == "http_4xx" and status and status not in ACCESS_4XX):
+        return DEFAULT_EXTERNAL_CLIENT
+    return LADDER
+
+
 def external_items(warn=print) -> list[dict]:
-    """URL lists of other packages: one CSV per source in SOURCES_DIR (url, server_outcome; item_id and host
-    optional). A bad file is skipped with a warning, never stops the run."""
+    """URL lists of other packages: one CSV per source in SOURCES_DIR (url, server_outcome; item_id, host, status and
+    client optional). A bad file is skipped with a warning, never stops the run. The producer writes
+    `<name>.csv.part` and renames it: a file is never read while it is being rewritten."""
     out = []
     for p in sorted(SOURCES_DIR.glob("*.csv")) if SOURCES_DIR.is_dir() else []:
         src = p.stem
@@ -256,16 +286,22 @@ def external_items(warn=print) -> list[dict]:
                 if not {"url", "server_outcome"} <= set(rd.fieldnames or ()):
                     warn(f"{now()} fonte esterna ignorata: {p.name} senza le colonne url e server_outcome")
                     continue
-                seen = set()
+                seen, bad = set(), Counter()
                 for r in rd:
                     url = (r.get("url") or "").strip()
                     iid = (r.get("item_id") or "").strip() or hashlib.sha256(url.encode()).hexdigest()
                     if not url or iid in seen:
                         continue
                     seen.add(iid)
+                    outcome, want = (r.get("server_outcome") or "").strip(), (r.get("client") or "").strip()
+                    if want and want not in SINGLE_CLIENTS and want != LADDER:
+                        bad[want] += 1
                     out.append(dict(source=src, item_id=iid, url=url,
                                     host=((r.get("host") or "").strip().lower() or host_of(url)),
-                                    server_outcome=(r.get("server_outcome") or "").strip()))
+                                    server_outcome=outcome,
+                                    client=external_client(outcome, (r.get("status") or "").strip(), want)))
+                if bad:
+                    warn(f"{now()} fonte esterna {p.name}: client non validi {dict(bad)}, uso la regola predefinita")
         except (OSError, UnicodeDecodeError, csv.Error) as exc:
             warn(f"{now()} fonte esterna ignorata: {p.name}: {exc}")
     return out
@@ -279,7 +315,8 @@ def items(warn=print) -> list[dict]:
         c = sqlite3.connect(xdb)
         q = f"SELECT entity_id, url, outcome FROM pairs_done WHERE outcome IN ({','.join('?' * len(CROSS_OUTCOMES))})"
         for eid, url, o in c.execute(q, CROSS_OUTCOMES):
-            out.append(dict(source="cross-pvl", item_id=f"{eid}|{url}", url=url, host=host_of(url), server_outcome=o))
+            out.append(dict(source="cross-pvl", item_id=f"{eid}|{url}", url=url, host=host_of(url), server_outcome=o,
+                            client=LADDER))
         c.close()
     csvp = ROOT / "lavoro" / "pvl-level1" / LEVEL1_RUN / "level1.csv"
     if csvp.exists():
@@ -295,9 +332,21 @@ def items(warn=print) -> list[dict]:
                     src = "pvl-level1-tls-waf"
                 else:
                     continue
-                out.append(dict(source=src, item_id=r["url_id"], url=r["url"], host=host, server_outcome=r["outcome"]))
+                out.append(dict(source=src, item_id=r["url_id"], url=r["url"], host=host, server_outcome=r["outcome"],
+                                client=LADDER))
     out += external_items(warn)
     return [i for i in out if i["host"]]
+
+
+def group_of(source: str) -> str:
+    """Sampling group: the built-in sources together (the sample of 0.1 stays the same), each external source alone
+    (its URLs never take the place of the built-in ones in a host's sample, and vice versa)."""
+    return INTERNAL if source in BUILTIN_SOURCES else source
+
+
+def unit_of(it: dict) -> tuple[str, str]:
+    """Sampling unit (group, host)."""
+    return (group_of(it["source"]), it["host"])
 
 
 def sample_of(urls: list[dict], k: int) -> list[dict]:
@@ -363,6 +412,17 @@ def take_slots(n: int, wait: float, base: Path | None = None, now_dt: datetime |
     return got
 
 
+def public_origin(origin_id: str) -> str:
+    """Neutral label of an origin for the exportable fields (snapshot_id, screenshots.origin_id) and the screenshot
+    band: the slot names of core.origins are the line owners' names (PROBING-METHOD §4: no personal data).
+    residential/<slot> -> residential/line-<n>, n = rank of the slot's SOCKS port; the other origins unchanged."""
+    if not origin_id.startswith("residential"):
+        return origin_id
+    slot = origin_id.partition("/")[2]
+    ranked = sorted(origins._tunnels().items(), key=lambda kv: (kv[1], kv[0]))
+    return next((f"residential/line-{n}" for n, (name, _) in enumerate(ranked, 1) if name == slot), "residential")
+
+
 # --- evidence --------------------------------------------------------------------------------------------------
 
 def evidence(prefix: str, a: dict | None) -> dict:
@@ -409,7 +469,8 @@ def asn_lookup(ip: str) -> dict:
 
 def origin_snapshot(c: sqlite3.Connection, origin_id: str, ip: str, lookup=asn_lookup) -> str:
     """One snapshot per origin, night (Europe/Rome date of the start) and exit IP. The IP is stored only as
-    sha256 (the raw IP stays in results.exit_ip, never exported)."""
+    sha256 (the raw IP stays in results.exit_ip, never exported). The origin is stored with its neutral label."""
+    origin_id = public_origin(origin_id)
     night = datetime.now(TZ).date().isoformat()
     ip_sha = hashlib.sha256(ip.encode()).hexdigest() if ip else ""
     row = c.execute("SELECT snapshot_id FROM origin_snapshots WHERE origin_id=? AND night=? AND ip_sha256=?",
@@ -450,18 +511,20 @@ ERROR_CARD = """<!doctype html><html lang="it"><head><meta charset="utf-8"></hea
 il codice è quello restituito da Chromium.</p></body></html>"""
 
 
-def to_webp(png: bytes) -> tuple[bytes, int]:
-    """PNG -> WebP (ImageMagick), quality 60 and lower until < 80 KB (PROBING-METHOD §4)."""
-    data, q = b"", 0
-    for q in SHOT_QUALITIES:
-        p = subprocess.run(["convert", "png:-", "-quality", str(q), "webp:-"], input=png, capture_output=True,
+def to_webp(png: bytes) -> tuple[bytes, int, int]:
+    """PNG -> WebP (ImageMagick) < 80 KB (PROBING-METHOD §4): quality 60, 45, 30, 20 at full size, then 75% and 50% of
+    the size. Returns (data, quality, scale %); still >= 80 KB at 50% and quality 20 -> RuntimeError (no file)."""
+    data = b""
+    for scale, q in SHOT_STEPS:
+        resize = ["-resize", f"{scale}%"] if scale != 100 else []
+        p = subprocess.run(["convert", "png:-", *resize, "-quality", str(q), "webp:-"], input=png, capture_output=True,
                            timeout=60)
         if p.returncode or not p.stdout:
             raise RuntimeError(f"convert rc {p.returncode}: {p.stderr[:200]!r}")
         data = p.stdout
         if len(data) < SHOT_MAX_BYTES:
-            break
-    return data, q
+            return data, q, scale
+    raise RuntimeError(f"oltre {SHOT_MAX_BYTES // 1000} KB anche al 50% e qualità 20 ({len(data)} byte)")
 
 
 def capture(pw, url: str, proxy: str | None, overlay: str) -> dict:
@@ -505,14 +568,15 @@ def take_screenshot(pw, it: dict, role: str, proxy: str | None, origin_id: str, 
     """One closing screenshot (citizen_view from home, datacenter_view from the server), stored as
     lavoro/residential/screenshots/<run>/<sha[:2]>/<sha>.webp; the row goes in the screenshots table."""
     ts = now()
+    origin_id = public_origin(origin_id)  # never a person's name in the band nor in the table
     overlay = f"{it['url']}\n{ts} · {origin_id} · {METHOD}"
     row = dict(source=it["source"], item_id=it["item_id"], role=role, url=it["url"], host=it["host"],
                verdict=verdict, origin_id=origin_id, snapshot_id=snapshot_id, sha256="", bytes=0, quality=None,
-               path="", status=None, final_url="", error="", overlay=overlay, ts=ts, method_version=METHOD)
+               path="", status=None, final_url="", error="", overlay=overlay, ts=ts, method_version=METHOD, scale=None)
     try:
         cap = capture(pw, it["url"], proxy, overlay)
         row.update(status=cap["status"], final_url=cap["final_url"][:500], error=cap["error"])
-        webp, q = to_webp(cap["png"])
+        webp, q, scale = to_webp(cap["png"])
         sha = hashlib.sha256(webp).hexdigest()
         p = SHOTS / sha[:2] / f"{sha}.webp"
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -520,7 +584,7 @@ def take_screenshot(pw, it: dict, role: str, proxy: str | None, origin_id: str, 
             tmp = p.with_name(f"{sha}.{os.getpid()}.part")
             tmp.write_bytes(webp)
             os.replace(tmp, p)
-        row.update(sha256=sha, bytes=len(webp), quality=q, path=str(p.relative_to(ROOT)))
+        row.update(sha256=sha, bytes=len(webp), quality=q, scale=scale, path=str(p.relative_to(ROOT)))
     except Exception as exc:  # noqa: BLE001 (evidence only: a failed screenshot never changes the verdict)
         row["error"] = (row["error"] + " | " if row["error"] else "") + f"screenshot: {type(exc).__name__}: {exc}"[:300]
     return row
@@ -530,15 +594,16 @@ def take_screenshot(pw, it: dict, role: str, proxy: str | None, origin_id: str, 
 
 def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str, retried: bool = False) -> dict:
     url, host = it["url"], it["host"]
+    client = it.get("client") or LADDER
     with pacer(host):
-        first = clients.attempt("bot", url, origin=origin)
+        first = clients.attempt("bot" if client == LADDER else client, url, origin=origin)
     attempts = [first]
-    if not first["accepted"] and first["kind"] != "network":
+    if client == LADDER and not first["accepted"] and first["kind"] != "network":
         attempts = clients.run_ladder(url, pacer, pw=playwright(pw_box), first=first, origin=origin)
     s = clients.summary(attempts)
     ok = bool(s["accepted_by"])
     err = attempts[-1].get("errore") or ""
-    if not ok and err.startswith("URL rejected"):
+    if not ok and RX_MALFORMED.match(err):
         # malformed link as published in PVL (spaces, text after the URL): nobody can open it, not an origin block
         return dict(home_error=err[:200], home_accepted=0, home_kind="invalid_url", home_status=None,
                     accepted_by="", active_block="", ladder=json.dumps(s["clients"]), server_now_accepted=None,
@@ -562,8 +627,8 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str, retrie
         return check_one(it, origin, pacer, pw_box, exit_ip, retried)
     srv_ok, srv_kind, srv = None, None, None
     if ok:  # same moment, from the server: separates an origin block from a site fixed since
-        with pacer(host):
-            srv = clients.attempt("bot", url)
+        with pacer(host):  # single-client URLs: the same client from the server too
+            srv = clients.attempt("bot" if client == LADDER else client, url)
         srv_ok, srv_kind = srv["accepted"], srv["kind"]
     verdict = ("recovered" if srv_ok else "datacenter_blocked") if ok else "blocked_everywhere"
     last = next((a for a in attempts if a["accepted"]), attempts[-1])
@@ -591,18 +656,55 @@ def deadline(until: str):
     return t if t > datetime.now(TZ) else t + timedelta(days=1)
 
 
-def requeued_pending_hosts(c: sqlite3.Connection) -> set[str]:
-    """Hosts with a requeued URL not measured again yet: the run does them first."""
+def requeued_pending(c: sqlite3.Connection) -> dict:
+    """Requeued URLs not measured again yet, split as the run will treat them (verification of 2/12):
+    - samples: always redone;
+    - live escalations: redone, because a sample of the host passed from home or a requeued sample is still to do;
+    - dead escalations: never redone, because the host's new sample was rejected from home (no escalation).
+    Values: {kind: {host: n URL}}."""
+    out: dict = {"sample": defaultdict(int), "escalation": defaultdict(int), "dead_escalation": defaultdict(int)}
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='results_requeued'").fetchone():
-        return set()
-    return {h for (h,) in c.execute("SELECT DISTINCT q.host FROM results_requeued q WHERE NOT EXISTS "
-                                    "(SELECT 1 FROM results r WHERE r.source=q.source AND r.item_id=q.item_id)")}
+        return out
+    rows = c.execute("SELECT q.host, q.phase, count(*) FROM results_requeued q WHERE NOT EXISTS "
+                     "(SELECT 1 FROM results r WHERE r.source=q.source AND r.item_id=q.item_id) GROUP BY 1, 2").fetchall()
+    for h, phase, n in rows:
+        if phase != "escalation":
+            out["sample"][h] += n
+    esc = {h for h, phase, _ in rows if phase == "escalation"}
+    passed = set()
+    if esc:
+        q = (f"SELECT DISTINCT host FROM results WHERE phase='sample' AND home_accepted=1 "
+             f"AND source IN ({','.join('?' * len(BUILTIN_SOURCES))})")
+        passed = {h for (h,) in c.execute(q, BUILTIN_SOURCES)} & esc
+    for h, phase, n in rows:
+        if phase == "escalation":
+            out["escalation" if (h in passed or h in out["sample"]) else "dead_escalation"][h] += n
+    return out
 
 
-def plan_hosts(by_host: dict[str, list[dict]], done: dict, first: set[str]) -> list[str]:
-    """Hosts still to do: requeued hosts first, then the cheapest server outcome first, then by name."""
-    hosts = sorted(by_host, key=lambda h: (h not in first, min(ORDER.get(i["server_outcome"], 99) for i in by_host[h]), h))
-    return [h for h in hosts if any((i["source"], i["item_id"]) not in done for i in by_host[h])]
+def requeued_pending_hosts(c: sqlite3.Connection) -> set[str]:
+    """Hosts with a requeued URL the run will still redo (samples, live escalations): the run does them first."""
+    p = requeued_pending(c)
+    return set(p["sample"]) | set(p["escalation"])
+
+
+def has_work(urls: list[dict], done: dict, k: int) -> bool:
+    """A unit still has work: a URL of its sample not measured, or a sample URL passed from home and an escalation URL
+    not measured. (A unit whose sample was all rejected from home is closed, even with URLs never measured.)"""
+    sample = sample_of(urls, k)
+    if any((i["source"], i["item_id"]) not in done for i in sample):
+        return True
+    return any(done.get((i["source"], i["item_id"])) for i in sample) and any(
+        (i["source"], i["item_id"]) not in done for i in urls)
+
+
+def plan_hosts(by_unit: dict[tuple[str, str], list[dict]], done: dict, first: set[str], k: int = 2
+               ) -> list[tuple[str, str]]:
+    """Sampling units (group, host) with work left: the internal units of requeued hosts first (only internal URLs are
+    ever requeued), then the internal sources, then the cheapest server outcome first, then by host name."""
+    units = sorted(by_unit, key=lambda u: (not (u[0] == INTERNAL and u[1] in first), u[0] != INTERNAL,
+                                           min(ORDER.get(i["server_outcome"], 99) for i in by_unit[u]), u[1], u[0]))
+    return [u for u in units if has_work(by_unit[u], done, k)]
 
 
 def cmd_run(a) -> int:
@@ -628,20 +730,23 @@ def cmd_run(a) -> int:
             return 2
         c = db()
         migrate(c)
-        sid = origin_snapshot(c, origin.id, exit_ip)
+        oid = public_origin(origin.id)
+        sid = origin_snapshot(c, oid, exit_ip)
         done = {(s, i): v for s, i, v in c.execute("SELECT source, item_id, home_accepted FROM results")}
         shot_keys = {(h, v) for h, v in c.execute("SELECT DISTINCT host, verdict FROM results "
                                                   "WHERE COALESCE(screenshot_home, '') != ''")}
-        by_host: dict[str, list[dict]] = defaultdict(list)
+        by_unit: dict[tuple[str, str], list[dict]] = defaultdict(list)
         for it in items():
-            by_host[it["host"]].append(it)
+            by_unit[unit_of(it)].append(it)
         first = requeued_pending_hosts(c)  # requeued hosts first (W1-1: before the night of 2-3/12)
-        todo = plan_hosts(by_host, done, first)
+        todo = plan_hosts(by_unit, done, first, a.sample)
         if a.limit_hosts:
             todo = todo[: a.limit_hosts]
-        print(f"{now()} countercheck {RUN} ({METHOD}): {sum(map(len, by_host.values()))} URL, {len(by_host)} host, "
-              f"{len(todo)} host da fare ({len(first & set(todo))} rimessi in coda, per primi), {len(slots)} slot, "
-              f"snapshot {sid}", flush=True)
+        print(f"{now()} countercheck {RUN} ({METHOD}): {sum(map(len, by_unit.values()))} URL, "
+              f"{len({u[1] for u in by_unit})} host, {len(todo)} host×gruppo da fare "
+              f"({sum(u[0] == INTERNAL and u[1] in first for u in todo)} rimessi in coda, per primi), {len(slots)} slot, "
+              f"snapshot {sid}, "
+              f"screenshot {a.screenshots}", flush=True)
         pacer, lock, stop = Pacer(), threading.Lock(), threading.Event()
         qi = iter(todo)
         stats = Counter()
@@ -677,7 +782,7 @@ def cmd_run(a) -> int:
             out, rows = {}, []
             with pacer(it["host"]):
                 rows.append(take_screenshot(playwright(pw_box), it, "citizen_view", origins.proxy_url(origin),
-                                            origin.id, sid, r["verdict"]))
+                                            oid, sid, r["verdict"]))
             out["screenshot_home"] = rows[-1]["sha256"]
             if r["verdict"] == "datacenter_blocked":  # P8: the error seen from the server documents the partial access
                 with pacer(it["host"]):
@@ -705,10 +810,10 @@ def cmd_run(a) -> int:
                         paused.set()
                         return
                     with lock:
-                        h = next(qi, None)
-                    if h is None:
+                        u = next(qi, None)
+                    if u is None:
                         return
-                    urls = by_host[h]
+                    urls = by_unit[u]
                     sample = sample_of(urls, a.sample)
                     sample_ids = {i["item_id"] for i in sample}
                     for it in sample:
@@ -765,18 +870,16 @@ def cmd_run(a) -> int:
 def shot_backlog(c: sqlite3.Connection, limit: int = 0) -> list[dict]:
     """Closing cases without a screenshot, one per host and verdict (the first URL by item_id): the cases closed
     before residential-countercheck-0.2, or whose screenshot failed."""
-    q = ("SELECT r.source, r.item_id, r.url, r.host, r.verdict FROM results r WHERE r.verdict IN (?, ?) AND NOT EXISTS "
-         "(SELECT 1 FROM results x WHERE x.host=r.host AND x.verdict=r.verdict AND COALESCE(x.screenshot_home,'')!='') "
-         "ORDER BY r.host, r.verdict, r.item_id")
-    out, seen = [], set()
-    for src, iid, url, host, verdict in c.execute(q, CLOSING_VERDICTS):
-        if (host, verdict) in seen:
-            continue
-        seen.add((host, verdict))
-        out.append(dict(source=src, item_id=iid, url=url, host=host, verdict=verdict))
-        if limit and len(out) >= limit:
-            break
-    return out
+    q = ("SELECT source, item_id, url, host, verdict, COALESCE(screenshot_home, '') FROM results WHERE verdict IN (?, ?) "
+         "ORDER BY host, verdict, item_id")
+    have, cases = set(), {}
+    for src, iid, url, host, verdict, shot in c.execute(q, CLOSING_VERDICTS):  # one pass (no self-join: 25k rows)
+        if shot:
+            have.add((host, verdict))
+        elif (host, verdict) not in cases:
+            cases[(host, verdict)] = dict(source=src, item_id=iid, url=url, host=host, verdict=verdict)
+    out = [v for k, v in cases.items() if k not in have]
+    return out[:limit] if limit else out
 
 
 def cmd_screenshots(a) -> int:
@@ -799,7 +902,8 @@ def cmd_screenshots(a) -> int:
             return 2
         c = db()
         migrate(c)
-        sid = origin_snapshot(c, origin.id, exit_ip)
+        oid = public_origin(origin.id)
+        sid = origin_snapshot(c, oid, exit_ip)
         todo = shot_backlog(c, a.limit)
         print(f"{now()} screenshot di chiusura {RUN}: {len(todo)} casi (host × verdetto), {len(slots)} slot", flush=True)
         pacer, lock, qi, stats = Pacer(), threading.Lock(), iter(todo), Counter()
@@ -815,7 +919,7 @@ def cmd_screenshots(a) -> int:
                     rows = []
                     with pacer(it["host"]):
                         rows.append(take_screenshot(playwright(pw_box), it, "citizen_view", origins.proxy_url(origin),
-                                                    origin.id, sid, it["verdict"]))
+                                                    oid, sid, it["verdict"]))
                     if it["verdict"] == "datacenter_blocked":
                         with pacer(it["host"]):
                             rows.append(take_screenshot(playwright(pw_box), it, "datacenter_view", None, "server", "",
@@ -872,10 +976,19 @@ def cmd_requeue_suspect(a) -> int:
 
 
 # contested period (W1-1, PVL-03/OPS-M1): from 25/11 to the 30/11 fix the tunnel was fought over by a second
-# session and by other jobs, so a network failure or a 5xx seen from home in that period says nothing about the site
+# session and by other jobs, so a "KO from home" of that period may be the tunnel's, not the site's. Two criteria:
+# - server-network (1/12): server outcome of network or 5xx, whatever home saw (the site may be down for everyone or
+#   block only the datacenter: home is the only judge, and home was unreliable);
+# - home-network (2/12, verification): a network failure seen FROM HOME (timeouts of 15 s through the tunnel), whatever
+#   the server outcome; links written wrong ("ttps://": curl "Protocol ... not supported", "URL rejected") excluded.
 CONTESTED_SINCE, CONTESTED_UNTIL = "2026-11-25T00:00", "2026-11-30T16:44"  # UTC, until 30/11 16:43:59Z
 CONTESTED_OUTCOMES = ("timeout", "connection_closed", "connect_error", "network_other", "network_disagreement",
                       "dns_error", "http_5xx")
+REQUEUE_CRITERIA = {
+    "server-network": (f"server_outcome IN ({','.join(repr(o) for o in CONTESTED_OUTCOMES)})", "network/5xx"),
+    "home-network": ("home_kind='network' AND COALESCE(home_error, '') NOT LIKE 'Protocol %' "
+                     "AND COALESCE(home_error, '') NOT LIKE 'URL rejected%'", "home-network"),
+}
 
 
 def ensure_requeued(c: sqlite3.Connection) -> list[str]:
@@ -891,8 +1004,21 @@ def ensure_requeued(c: sqlite3.Connection) -> list[str]:
 
 
 def cmd_requeue_contested(a) -> int:
-    """Moves to results_requeued the 'KO from home' rows of the contested period with a network or 5xx
-    server outcome, after a backup copy; never while the counter-check runs nor inside the night window."""
+    """Moves to results_requeued the 'KO from home' rows of the contested period that match the criterion (see
+    REQUEUE_CRITERIA), after a backup copy; never while the counter-check runs nor inside the night window. The dry
+    run only reads (any hour, no lock)."""
+    crit = getattr(a, "criterion", "server-network")
+    cond, label = REQUEUE_CRITERIA[crit]
+    where = f"verdict='blocked_everywhere' AND ts >= ? AND ts < ? AND {cond}"
+    args = (CONTESTED_SINCE, CONTESTED_UNTIL)
+    reason = f"contested-tunnel {CONTESTED_SINCE}Z..{CONTESTED_UNTIL}Z {label}"
+    if a.dry_run:
+        c = db_ro()
+        n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {where}", args).fetchone() if c else (0, 0)
+        if c:
+            c.close()
+        print(f"{n[0]} righe su {n[1]} host da rimettere in coda ({reason}; prova a vuoto)")
+        return 0
     if not a.anytime and datetime.now(TZ).hour < 7:
         print("finestra notturna 00-07: requeue rifiutato (--anytime per forzare a controprova ferma)")
         return 2
@@ -906,12 +1032,9 @@ def cmd_requeue_contested(a) -> int:
         return 2
     try:
         c = db()
-        where = (f"verdict='blocked_everywhere' AND ts >= ? AND ts < ? AND server_outcome IN "
-                 f"({','.join('?' * len(CONTESTED_OUTCOMES))})")
-        args = (CONTESTED_SINCE, CONTESTED_UNTIL, *CONTESTED_OUTCOMES)
         n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {where}", args).fetchone()
-        if a.dry_run or not n[0]:
-            print(f"{n[0]} righe su {n[1]} host da rimettere in coda{' (prova a vuoto)' if a.dry_run else ''}")
+        if not n[0]:
+            print(f"0 righe da rimettere in coda ({reason})")
             return 0
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         bak = DB.with_name(f"{DB.stem}.pre-requeue-{stamp}.sqlite")
@@ -920,7 +1043,6 @@ def cmd_requeue_contested(a) -> int:
         dst.close()
         cols = ensure_requeued(c)
         names = ",".join(f'"{x}"' for x in cols)
-        reason = f"contested-tunnel {CONTESTED_SINCE}Z..{CONTESTED_UNTIL}Z network/5xx"
         with c:
             c.execute(f"INSERT INTO results_requeued(reason, requeued_at, {names}) "
                       f"SELECT ?, ?, {names} FROM results WHERE {where}", (reason, now(), *args))
@@ -984,11 +1106,14 @@ def run_processes(pattern: str = RUN_PATTERN) -> list[int]:
 
 
 def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | None = None,
-           pattern: str = RUN_PATTERN) -> dict:
+           pattern: str = RUN_PATTERN, tunnel_check=None) -> dict:
     """Is the counter-check alive but stuck? Inside the night window, a process alive for at least `stall_minutes`
     whose DB has no result newer than `stall_minutes` is stalled (30/11: a whole night lost with the process
     alive). The state goes to HEALTH (health.json) with the last alarms; with restart the process is stopped
-    (TERM, then KILL after 30 s) and the watchdog's job line starts it again."""
+    (TERM, then KILL after 30 s) and the watchdog's job line starts it again.
+    Also an alarm (verification of 2/12): no process at all, the window open for at least `stall_minutes`, no
+    `.finished` and no result in the last `stall_minutes` -> `not_running` (a run that dies at start, e.g. a new
+    version, or a tunnel down all night); no action, the job line starts it when the tunnel is up."""
     now_dt = now_dt or datetime.now(timezone.utc)
     pids = run_processes(pattern)
     ages = [x for x in (_age_seconds(p) for p in pids) if x is not None]
@@ -1010,8 +1135,14 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
     in_window = tunnel.in_night_window(now_dt)
     finished = DB.with_suffix(".finished").exists() or (WORK / f"countercheck-{RUN}.finished").exists()
     age_min = (min(ages) / 60) if ages else None
+    local = now_dt.astimezone(TZ)
+    window_min = (local - local.replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 60
+    tunnel_up = None
     if finished:
         status = "finished"
+    elif not pids and in_window and window_min >= stall_minutes and (since is None or since >= stall_minutes):
+        status = "not_running"
+        tunnel_up = bool((tunnel_check or origins.residential_available)())
     elif not pids:
         status = "idle" if in_window else "outside_window"
     elif not in_window:
@@ -1034,11 +1165,16 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
         alarms.append({"ts": now_dt.isoformat(timespec="seconds"), "kind": "stalled", "pids": pids,
                        "last_result_ts": last, "minutes_since_last_result": None if since is None else round(since, 1),
                        "process_age_minutes": None if age_min is None else round(age_min, 1), "action": action})
+    elif status == "not_running":
+        action = "none"
+        alarms.append({"ts": now_dt.isoformat(timespec="seconds"), "kind": "not_running", "pids": [],
+                       "last_result_ts": last, "minutes_since_last_result": None if since is None else round(since, 1),
+                       "tunnel_port_open": tunnel_up, "action": action})
     out = {"job": f"residential-countercheck-{RUN}", "version": METHOD, "checked_at": now_dt.isoformat(timespec="seconds"),
            "status": status, "action": action, "night_window": in_window, "pids": pids,
            "process_age_minutes": None if age_min is None else round(age_min, 1), "last_result_ts": last,
            "minutes_since_last_result": None if since is None else round(since, 1), "stall_minutes": stall_minutes,
-           "alarm": status == "stalled", "alarms": alarms}
+           "tunnel_port_open": tunnel_up, "alarm": status in ("stalled", "not_running"), "alarms": alarms}
     HEALTH.parent.mkdir(parents=True, exist_ok=True)
     tmp = HEALTH.with_name(f"{HEALTH.name}.{os.getpid()}.part")
     tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1106,12 +1242,19 @@ def cmd_status(a) -> int:
     if c is not None:
         try:
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='results_requeued'").fetchone():
-                q, qh = c.execute("SELECT count(*), count(DISTINCT host) FROM results_requeued").fetchone()
-                print(f"rimessi in coda: {q} URL su {qh} host, ancora da rifare: {len(requeued_pending_hosts(c))} host")
+                for reason, q, qh in c.execute("SELECT reason, count(*), count(DISTINCT host) FROM results_requeued "
+                                               "GROUP BY 1 ORDER BY min(requeued_at)"):
+                    print(f"rimessi in coda ({reason}): {q} URL su {qh} host")
+                p = requeued_pending(c)
+                print(f"ancora da rifare: {len(requeued_pending_hosts(c))} host; campioni {sum(p['sample'].values())} URL "
+                      f"su {len(p['sample'])} host, escalation {sum(p['escalation'].values())} URL su "
+                      f"{len(p['escalation'])} host; escalation che non si rifanno (nuovo campione respinto da casa): "
+                      f"{sum(p['dead_escalation'].values())} URL su {len(p['dead_escalation'])} host")
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='screenshots'").fetchone():
                 n, ok, big = c.execute("SELECT count(*), sum(sha256 != ''), sum(bytes >= ?) FROM screenshots",
                                        (SHOT_MAX_BYTES,)).fetchone()
-                print(f"screenshot di chiusura: {n} ({ok or 0} salvati, {big or 0} oltre 80 KB)")
+                print(f"screenshot di chiusura: {n} ({ok or 0} salvati, {big or 0} oltre 80 KB); "
+                      f"casi chiusi ancora senza screenshot (host × verdetto): {len(shot_backlog(c))}")
         finally:
             c.close()
     return 0
@@ -1206,6 +1349,9 @@ def main() -> int:
     sub.add_parser("status", parents=[common])
     sub.add_parser("requeue-suspect", parents=[common])
     q = sub.add_parser("requeue-contested", parents=[common], help="rows of the contested tunnel period back in the queue")
+    q.add_argument("--criterion", choices=tuple(REQUEUE_CRITERIA), default="server-network",
+                   help="server-network (1/12): server outcome of network or 5xx; home-network (2/12): network failure "
+                        "seen from home, links written wrong excluded")
     q.add_argument("--dry-run", action="store_true")
     q.add_argument("--anytime", action="store_true", help="also inside the 00-07 window (counter-check stopped)")
     h = sub.add_parser("health", parents=[common], help="stall watchdog: lavoro/residential/health.json")

@@ -475,15 +475,33 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
 
-- **Periodo conteso rimesso in coda (1/12 sera, pacchetto W1-1).** Dal 25/11 alla correzione del 30/11 (16:43 UTC) il
-  tunnel era conteso da una seconda sessione e da altri lavori: un errore di rete o un 5xx visto da casa in quel periodo
-  non dice nulla del sito. Il comando `countercheck.py requeue-contested` sposta nella tabella `results_requeued` (con
-  motivo e ora, mai cancellate) le righe `blocked_everywhere` con `ts` fra 2026-11-25T00:00Z e 2026-11-30T16:43:59Z ed
-  esito dal server di rete o 5xx (`timeout`, `connection_closed`, `connect_error`, `network_other`,
-  `network_disagreement`, `dns_error`, `http_5xx`). Prima fa una copia del DB (`countercheck-2026-11.pre-requeue-<UTC>.sqlite`);
-  non parte se la controprova gira (lock) né nella finestra 00-07. Eseguito il 1/12 alle 22:50 UTC: 711 righe su 330 host
-  (394 campioni su 299 host, fra cui i 9 host della Difesa; 317 URL di escalation su 42 host). Gli host con un URL
-  rimesso in coda e non ancora rifatto passano per primi nella notte successiva. Nessuna classificazione cambia.
+- **Periodo conteso rimesso in coda (pacchetto W1-1).** Dal 25/11 alla correzione del 30/11 (16:43 UTC) il tunnel era
+  conteso da una seconda sessione e da altri lavori. Un «KO anche da casa» di quel periodo può quindi venire dal
+  tunnel e non dal sito.
+  - **Il comando.** `countercheck.py requeue-contested --criterion <criterio>` sposta nella tabella `results_requeued`
+    le righe `blocked_everywhere` con `ts` fra 2026-11-25T00:00Z e 2026-11-30T16:43:59Z che rispondono al criterio.
+    Nella tabella restano con motivo e ora e non si cancellano mai.
+  - **Le cautele.** Prima fa una copia del DB (`countercheck-2026-11.pre-requeue-<UTC>.sqlite`). Non parte se la
+    controprova gira (lock) né nella finestra 00-07. La prova a vuoto (`--dry-run`) legge soltanto e va a ogni ora.
+  - **Criterio `server-network` (1/12 sera).** Esito dal server di rete o 5xx (`timeout`, `connection_closed`,
+    `connect_error`, `network_other`, `network_disagreement`, `dns_error`, `http_5xx`), qualunque cosa abbia visto
+    casa.
+    - Perché: per questi esiti solo casa può dire se il sito è giù per tutti o respinge solo il datacenter, e in quel
+      periodo casa non era affidabile.
+    - Eseguito il 1/12 alle 22:50 UTC: 711 righe su 330 host, cioè 394 campioni su 299 host (fra cui i 9 host della
+      Difesa) e 317 URL di escalation su 42 host.
+  - **Criterio `home-network` (2/12, dalla verifica di W1-1).** Errore di rete visto **da casa** (`home_kind='network'`),
+    qualunque sia l'esito dal server (WAF, 4xx, CAPTCHA, errore dello strumento).
+    - Perché: è la stessa classe di guasto del tunnel, quasi sempre «Connection timed out after 15000 ms».
+    - Esclusi i link scritti male, che nessuno può aprire («ttps://», «www.https://»; curl dice «Protocol … not
+      supported» o «URL rejected»): 13 righe restano.
+    - Al 2/12 sono 99 righe su 71 host, tutte del 25/11: 40 campioni e 57 escalation di `pvl-level1-access`, e 2
+      campioni di `cross-pvl`. Le escalation riguardano host il cui campione era passato da casa.
+    - Esecuzione: il 2/12 dopo le 07:00, prima della notte 2-3/12 (procedura in STATE).
+  - **Dopo il requeue.** Gli host con un URL rimesso in coda e non ancora rifatto passano per primi nella notte
+    successiva. Un'escalation rimessa in coda si rifà solo se il nuovo campione dell'host passa da casa. Altrimenti
+    resta in `results_requeued` senza una riga nuova, e `status` la conta a parte.
+  - Nessuna classificazione cambia.
 
 ### Revisione 0.2 (2/12/2026, pacchetto W1-1)
 
@@ -507,9 +525,13 @@ Nessun verdetto cambia significato. Cambiano le fonti, il modo di usare il tunne
   - L'apparato può presentare quel certificato solo ad alcune origini, quindi l'errore può dipendere dall'IP.
   - Oggi sono 15 URL: acquistinretepa.it, con il certificato FortiWEB, e gli host WatchGuard.
   - Gli altri `tls_invalid` restano fuori, perché il certificato è lo stesso da ogni IP.
-- **Fonti esterne.** Ogni `lavoro/residential/sources/<nome>.csv` è una fonte di nome `<nome>`, con lo stesso campione
-  per host e la stessa scala di client.
-  - Colonne: `url` e `server_outcome`; `item_id` e `host` sono facoltative. Senza `item_id` vale lo sha256 dell'URL.
+- **Fonti esterne.** Ogni `lavoro/residential/sources/<nome>.csv` è una fonte di nome `<nome>`. Ha un campione e
+  un'escalation propri per host, e per le risposte HTTP del sito usa il client della prima misura (vedi «Correzioni
+  della verifica» sotto).
+  - Colonne: `url` e `server_outcome`. Sono facoltative `item_id`, `host`, `status` e `client`. Senza `item_id` vale lo
+    sha256 dell'URL.
+  - Il file si scrive come `<nome>.csv.part` e poi si rinomina. Così la controprova non legge mai un file a metà
+    riscrittura.
   - Serve a W1-3 per la lista HTTP del PVL L1: per la correzione del critico, «confermato» solo dopo la controprova da
     casa.
   - Un file senza quelle colonne, o con il nome di una fonte interna, si salta con un avviso. La controprova non si
@@ -525,7 +547,8 @@ Nessun verdetto cambia significato. Cambiano le fonti, il modo di usare il tunne
   - Per i gradini browser, che non hanno una traccia curl, si archivia il testo della pagina (`*_blob_sha256`,
     `store_blob`).
 - **Origine per notte** (tabella `origin_snapshots`). Una riga per origine, notte (data Europe/Rome dell'avvio) e IP
-  d'uscita.
+  d'uscita. L'origine si scrive con un'etichetta neutra, `residential/line-<n>` (n = ordine della porta SOCKS), mai
+  con il nome dello slot, che è il nome del titolare della linea.
   - Campi: ASN, titolare e paese (RIPEstat, interrogato dal server e mai via casa), `is_datacenter` = 0 per l'origine
     residenziale, inizio e fine.
   - L'IP di casa non si scrive, solo il suo sha256. L'IP resta, come nella 0.1, nella colonna locale `exit_ip`, che non
@@ -536,14 +559,18 @@ Nessun verdetto cambia significato. Cambiano le fonti, il modo di usare il tunne
     vista da casa (`citizen_view`).
   - Per `datacenter_blocked` fotografa anche la pagina vista dal server (`datacenter_view`): insieme documentano
     l'accesso parziale.
-  - Formato: viewport 1280×800, solo la parte visibile, con una fascia in basso (URL, ora UTC, origine, versione del
-    metodo). WebP qualità 60, scesa a 45, 30 e 20 finché il file sta sotto 80 KB.
+  - Formato: viewport 1280×800, solo la parte visibile, con una fascia in basso (URL, ora UTC, origine neutra,
+    versione del metodo).
+  - WebP qualità 60, scesa a 45, 30 e 20. Se non basta, l'immagine si riduce al 75% e poi al 50% della grandezza
+    (colonna `scale`). Se è ancora oltre 80 KB non si salva e l'errore si registra.
   - sha256, byte e qualità vanno nella tabella `screenshots`; i file in `lavoro/residential/screenshots/<run>/`.
   - Se Chromium non apre la pagina, si fotografa una pagina d'errore della controprova con il codice di Chromium (es.
     `ERR_CONNECTION_TIMED_OUT`): la shell headless non ha una pagina d'errore propria.
   - Uno screenshot fallito non cambia mai il verdetto: l'errore si registra.
   - Volume (proposta): uno screenshot per host e verdetto (`--screenshots host`, predefinito), perché il campione e il
     verdetto sono per host. `--screenshots all` li fa per ogni caso, `none` per nessuno.
+  - Quando: durante la controprova nessuno (`--screenshots none` nella riga del watchdog), poi dopo il `.finished` con
+    il comando `screenshots` (vedi sotto). Le proposte sono nella scheda `decisions/residential-countercheck-2026-12-02.md`.
   - I casi chiusi prima della 0.2 si fotografano con il comando `screenshots`, uno per host e verdetto. Al 2/12 sono
     2.122 host `datacenter_blocked` (16.099 URL) e 1.153 host `blocked_everywhere` (2.354 URL), da fare dopo il
     `.finished`.
@@ -566,6 +593,48 @@ Nessun verdetto cambia significato. Cambiano le fonti, il modo di usare il tunne
   - La pagina `report` mostra i verdetti ma non ancora gli screenshot.
   - Lo stato «confermato da casa» del PVL (`home_check`, pacchetto (b)) non legge ancora la fonte
     `pvl-level1-tls-waf`. Per il PVL un `tls_invalid` resta «confermato» finché W2-1 non la integra.
+
+**Correzioni della verifica (2/12, prima di ogni misura della 0.2).** La versione resta 0.2, perché la 0.2 non ha
+ancora misurato nulla: al 2/12 tutte le righe sono della 0.1.
+- **Campione per gruppo di fonti.** Il campione e l'escalation sono per host e gruppo.
+  - Le fonti interne (`cross-pvl`, `pvl-level1`, `pvl-level1-access`, `pvl-level1-tls-waf`) formano un gruppo, come
+    nella 0.1. Il campione storico non cambia.
+  - Ogni fonte esterna è un gruppo a sé.
+  - Prima, sui 387 host presenti in entrambe, un 404 della lista di W1-3 poteva prendere il posto di un URL interno nel
+    campione. Il 404 da casa non passa mai, quindi bloccava l'escalation. Dove invece il campione restava fatto di
+    righe vecchie, gli URL esterni non venivano mai misurati.
+- **Un solo client per le risposte HTTP delle liste esterne.** Vale la regola delle passate di conferma: lo stesso
+  client e lo stesso UA della prima misura.
+  - Per un URL esterno con esito `http_not_found`, `login_required`, o `http_4xx` con status diverso da 401/403/429,
+    da casa si prova solo il client della prima misura. Per il PVL L1 è curl con UA da browser (`browser_ua`).
+  - Se passa, anche la riprova dal server usa lo stesso client.
+  - La colonna `client` (`bot`, `browser_ua` o `ladder`) lo cambia. Gli altri esiti salgono la scala come prima.
+- **Link scritti male.** Anche «Protocol … not supported» di curl («ttps://», «www.https://») dà `invalid_url`, come
+  «URL rejected». Le 19 righe della 0.1 con questo errore restano `blocked_everywhere`.
+- **Host da fare.** Un host (per gruppo) il cui campione è stato respinto tutto da casa è chiuso, anche se ha URL mai
+  misurati. Il conteggio «da fare» del log non li conta più (nella 0.1 erano compresi nei 7.879).
+- **Ordine.** Prima le unità interne degli host rimessi in coda, poi le fonti interne, poi le esterne. A parità,
+  l'esito dal server più rapido per primo.
+- **Screenshot.** Nella riga del watchdog la controprova gira con `--screenshots none`.
+  - Il motivo: ogni foto apre un Chromium e un errore di rete costa fino a 45 s. Il `.finished` blocca
+    cross-pvl-residential, i ripassi, l'L5 dell'imbuto e AT-04.
+  - Gli screenshot dei casi chiusi si fanno dopo con `countercheck.py screenshots`, e la fascia ne riporta l'ora.
+  - `shot_backlog` legge il DB in una sola passata. Prima faceva un self-join di minuti su 25.000 righe.
+- **Sorveglianza.** C'è un nuovo allarme `not_running`: nella finestra aperta da almeno 40 minuti, senza `.finished`,
+  senza processo e senza esiti negli ultimi 40 minuti.
+  - È il caso di una versione che muore all'avvio, o di un tunnel giù tutta la notte. Prima risultava solo `idle` e la
+    notte si perdeva in silenzio.
+  - Nessuna azione: la riga del job la rilancia quando il tunnel è su. `health.json` riporta anche se la porta del
+    tunnel risponde.
+- **`status`.** Mostra i rimessi in coda per motivo, poi i campioni e le escalation ancora da rifare. Conta a parte le
+  escalation che non si rifanno perché il nuovo campione è stato respinto, e i casi chiusi ancora senza screenshot.
+- **Limite noto: la riprova dal server usa sempre il bot** (fonti interne, come nella 0.1). Se da casa è passato solo
+  un gradino browser, il confronto mescola l'origine e il client.
+  - Al 2/12 le righe `datacenter_blocked` di questo tipo sono 2.841 su 464 host.
+  - In 2.478 di queste ogni rifiuto, sia da casa sia dal server, è un errore TLS: catena incompleta, cioè un avviso
+    per la decisione del 1/12, non un blocco dell'origine. Fra queste ci sono 125 sezioni AT di `cross-pvl`.
+  - La proposta (riprova con lo stesso client e ricalcolo, residential-countercheck-0.3) è nella scheda
+    `decisions/residential-countercheck-2026-12-02.md` e attende Fabio.
 
 ## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.3 (2/12/2026, adozione degli slot da parte della controprova; 0.2 e 0.1 del 1/12)
 
@@ -1611,6 +1680,8 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| residential-countercheck-0.2 (correzioni della verifica, 2/12) | 2026-12-02 | controprova (W1-1), prima di ogni misura della 0.2: campione ed escalation per host e gruppo di fonti (interne insieme come nella 0.1, ogni fonte esterna a sé); per le risposte HTTP del sito delle liste esterne (404, 401, altri 4xx tranne 401/403/429) un solo client, quello della prima misura (`browser_ua` per il PVL L1), da casa e nella riprova dal server, colonna `client` facoltativa; «Protocol … not supported» = `invalid_url`; host con il campione tutto respinto non più «da fare»; screenshot WebP ridotti al 75% e al 50% oltre q=20, scartati con errore se ancora ≥ 80 KB (colonna `scale`); origine neutra `residential/line-<n>` nella fascia e negli id; nella riga del watchdog `--screenshots none`, screenshot dopo il `.finished`; allarme `not_running` nella finestra; `status` per motivo e con le escalation che non si rifanno; limite dichiarato sulla riprova dal server col bot (2.841 righe, scheda `decisions/residential-countercheck-2026-12-02.md`) |
+| residential-countercheck-0.1 (requeue 2/12, home-network) | 2026-12-02 | controprova: secondo criterio del requeue del periodo conteso, `--criterion home-network`: righe `blocked_everywhere` del 25/11 00:00Z - 30/11 16:43Z con errore di rete visto da casa e qualunque esito dal server, esclusi i link scritti male (99 righe su 71 host alla prova a vuoto del 2/12); esecuzione il 2/12 dopo le 07:00, con copia; nessuna classificazione cambia (W1-1) |
 | legacy-govit-0.4 | 2026-12-02 | refusi «senza www» su tutti i domini (W1-5, gap PVL-18), non solo `.gov.it`; «non risolve» = risposta DNS definitiva (`nxdomain`, `nodata`) del server confermata da un resolver pubblico, errori temporanei riprovati e mai prova; prova per riga (`entity_cf`, `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence`, `method`); un elenco per giorno con confronto col precedente; due righe dell'elenco dei refusi con la virgola lette spezzate (finivano fra i `.gov.it` scaduti); mappatura del tipo dei link malformati (nome proposto in D4, fuori dai conteggi). Elenco del 2/12: +384 URL e 4.768 CIG con refuso, tutti con la prova; nel Monitor con W2-1 |
 | invariance-0.2 | 2026-12-02 | correzioni della verifica di W1-14, nessuna misura né classificazione cambia: method_version di un run = versioni dei suoi ingressi per i dati misurati + versioni in vigore al build per le regole del build (`versions.run_method_version()`; `monitor_method_version()` solo per dummy e run nuovi); `check_coherence` segnala come nuova un'affermazione non più trovata e come da togliere una voce nota non più emessa, apre i DB solo in lettura e solo come il loro proprietario; il registro segnala il ripiego di `publish_run.sh` sul titolo di METODO e risolve una voce solo quando lo sono tutte le sue occorrenze; fixture: freeze da codice committato (o `--allow-dirty` registrato), commit nella storia, pareggi riordinati solo dentro i gruppi; CI con test del browser obbligatori (W1-14) |
 | pvl-L1-0.4 (indirizzi interni, 2/12) | 2026-12-02 | correzione della 0.4 prima di ogni sua misura: un host che è un indirizzo IP non pubblico (reti private, loopback, link-local, riservate) è `host_missing`, senza richieste; a novembre +38 `invalid_url`, di cui 23 timeout (richieste dal server verso la rete interna); numeri della riclassificazione e della lista aggiornati (W1-3) |
