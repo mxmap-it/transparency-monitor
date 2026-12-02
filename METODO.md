@@ -877,7 +877,51 @@ validazione giuridica (R2.5).
 - **Riproducibilità:** nessuna data di esecuzione nei file; `generated` è l'ultima osservazione del DB; il
   manifest riporta sha256 dei file e dei due database di ingresso e il comando.
 
-## Domini .gov.it scaduti, link scritti male e host interni, versione legacy-govit-0.2 (1/12/2026, decisioni di Fabio)
+## Domini .gov.it scaduti, link scritti male e host interni, versione legacy-govit-0.4 (2/12/2026, pacchetto W1-5; 0.3, 0.2 e 0.1 del 1/12, decisioni di Fabio)
+
+**0.4 — refusi «senza www» su tutti i domini, con la prova per riga** (pacchetto W1-5, 2/12/2026; gap PVL-18).
+- **Regola (a) estesa.** Un host che non risolve e differisce solo per `www.` da un host vivo dello stesso ente
+  aggregato (usato in altri link PVL dall'ente o da un suo ufficio aggregato, o dichiarato in IPA) è
+  `invalid_link_host_typo` su **ogni dominio**, non solo `.gov.it`. Esempi del 2/12: `www.start.toscana.it` per
+  `start.toscana.it`, `sintel.regione.lombardia.it` (il nome esiste ma non ha indirizzi) per
+  `www.sintel.regione.lombardia.it`, `carabinieri.it` per `www.carabinieri.it`, `www.www.acquistinretepa.it`.
+- **«Non risolve» = risposta DNS definitiva, da due origini.**
+  - Resolver del server (`getaddrinfo`, record A e AAAA): `nxdomain` (il nome non esiste) o `nodata` (esiste ma
+    senza indirizzi). Gli errori temporanei (`temporary`, `servfail`) si riprovano due volte a 5 s; se restano,
+    l'host non si tipizza.
+  - Controprova con un resolver pubblico (`1.1.1.1`, poi `8.8.8.8`, dnspython) per ogni host che si tipizza perché
+    non risolve (refusi per `www.`; domini `.gov.it` scaduti, con la variante): se non dà anche lui una risposta
+    definitiva l'host è `disagree` e non si tipizza.
+  - Nessuna richiesta HTTP. Host interni ed elenco esplicito dei refusi non dipendono dal DNS dell'host scritto.
+- **Quali host si interrogano.** Gli host `.gov.it` con la variante, gli host corretti dell'elenco esplicito e ogni
+  altro host la cui variante `www.` è un host dello stesso ente: 11.706 nomi il 2/12. Gli altri host non
+  possono essere refusi secondo la regola (a).
+- **Prova per riga** in `lavoro/pvl-govit/link-defects-<giorno>.csv`: `entity_cf` (ente aggregato del legame),
+  `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence` (`ipa_site`, `pvl_link` o entrambi; `typo_list`;
+  `internal_label`; `dns_both_variants`) e `method`. In `link-hosts-<giorno>.csv`, per host, anche gli esiti del
+  livello 1 di novembre sull'host scritto e gli URL `ok_reachable` sull'host corretto: prova in più, non condizione.
+- **Un file per giorno.** `tools/legacy_govit.py pvl --day <giorno>` scrive un elenco nuovo e confronta il
+  precedente (`--previous`): l'elenco letto dal Monitor non si riscrive.
+- **Elenco esplicito dei refusi.** Due righe con la virgola nell'host (`trasparenza,cultura.gov.it`,
+  `prefettura,interno.gov.it`) si leggevano spezzate e i due host finivano fra i `.gov.it` scaduti: ora sono fra
+  virgolette e `read_typos` rifiuta le righe con campi in più.
+- **Link malformati (D4), solo la mappatura.** `link_violation_type`: prima il tipo dell'host; poi un URL non
+  normalizzabile (`dedup.normalise` → `invalid:`) o con esito `invalid_url` del livello 1 diventa
+  `invalid_link_malformed`. Il nome è la proposta di D4 e attende Fabio (`PENDING_TYPES`): il tipo non entra ancora in
+  `LINK_DEFECTS` né nei conteggi. La classificazione degli URL è di W1-3, il Monitor lo porta W2-1.
+- **Risultato del 2/12** (DNS alle 00:38 ora italiana, 23:38 UTC del 1/12; `link-defects-2026-12-02.json`), link ai
+  documenti di gara, tutti i CF:
+  - refusi: 5.148 CIG e 452 URL; fuori da `.gov.it` 4.766 CIG, 382 URL e 182 host;
+  - nuovi rispetto all'elenco del 1/12: 384 URL su 184 host, 4.768 CIG di 411 CF, tutti con la prova (DNS del
+    server e pubblico, host corretto vivo, legame con l'ente);
+  - fra i nuovi URL, i 130 misurati dal livello 1 di novembre sono 129 `dns_error` e 1 `tool_error`. La stima del
+    piano («≤ 190 URL su 128 host») era fatta su quel campione; gli altri 254 sono URL dello stesso tipo fuori dal
+    campione del livello 1;
+  - host interni 2.433 CIG, `.gov.it` scaduti 223 CIG (2 passano ai refusi: le righe con la virgola);
+  - non tipizzati: 26 host con errore DNS non definitivo, 1 host in disaccordo col resolver pubblico.
+- **Nel Monitor.** `make_real_data` legge ancora l'elenco del 1/12 (legacy-govit-0.3); il passaggio all'elenco del 2/12
+  lo fa W2-1. Con la stessa logica, a sola lettura, nel perimetro del Monitor i refusi passerebbero da 356 a 4.404 CIG
+  (da 15 a 308 enti), gli host interni resterebbero 2.227 e i `.gov.it` scaduti passerebbero da 214 a 213.
 
 **0.2 — un link PVL scritto male È una violazione** (decisione di Fabio del 1/12 sera), con un tipo esplicito, mai
 un semplice «irraggiungibile». Il tipo si decide per (ente, host), in quest'ordine
@@ -886,11 +930,12 @@ un semplice «irraggiungibile». Il tipo si decide per (ente, host), in quest'or
 | tipo | regola |
 |---|---|
 | `invalid_link_internal_host` | sotto il dominio registrato c'è un'etichetta `int`, `intranet`, `*-val`, `redazione-*`, `editing*` o che contiene `cms-prod` (dalla 0.3) |
-| `invalid_link_host_typo` | l'host non risolve nel DNS e (a) differisce **solo per `www.`** da un host vivo dello stesso ente, cioè un host usato in altri link PVL dall'ente o da un ufficio aggregato allo stesso ente, o dichiarato in IPA; oppure (b) è nell'elenco esplicito `visibilita_pa/registry/link_host_typos.csv`, 25 varianti riviste a mano con l'host corretto vivo |
+| `invalid_link_host_typo` | l'host non risolve nel DNS e (a) differisce **solo per `www.`** (su ogni dominio dalla 0.4) da un host vivo dello stesso ente, cioè un host usato in altri link PVL dall'ente o da un ufficio aggregato allo stesso ente, o dichiarato in IPA; oppure (b) è nell'elenco esplicito `visibilita_pa/registry/link_host_typos.csv`, 25 varianti riviste a mano con l'host corretto vivo |
 | `invalid_link_legacy_govit` | host `.gov.it` che non risolve né con né senza `www.` e non è un refuso |
 
-- **«Non serve».** Vuol dire solo «non risolve nel DNS»: ai refusi non si fanno richieste HTTP.
-- **Ambito della regola (a).** Vale per gli host `.gov.it`.
+- **«Non serve».** Vuol dire solo «non risolve nel DNS»: ai refusi non si fanno richieste HTTP. Dalla 0.4 è una
+  risposta definitiva (`nxdomain` o `nodata`) del resolver del server confermata da un resolver pubblico.
+- **Ambito della regola (a).** Fino alla 0.3 valeva per gli host `.gov.it`; dalla 0.4 vale per tutti i domini.
 - **Effetto.** Il tipo prevale sullo stato del livello 1 per il link ai documenti di gara del CIG. Ogni tipo ha una
   riga sua nella pagina delle violazioni ed entra nei totali (`link_internal_host`, `link_host_typo`,
   `link_legacy_govit` nel blocco `pvl` di `run.json`, `violation_type` nelle classi).
@@ -1566,6 +1611,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| legacy-govit-0.4 | 2026-12-02 | refusi «senza www» su tutti i domini (W1-5, gap PVL-18), non solo `.gov.it`; «non risolve» = risposta DNS definitiva (`nxdomain`, `nodata`) del server confermata da un resolver pubblico, errori temporanei riprovati e mai prova; prova per riga (`entity_cf`, `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence`, `method`); un elenco per giorno con confronto col precedente; due righe dell'elenco dei refusi con la virgola lette spezzate (finivano fra i `.gov.it` scaduti); mappatura del tipo dei link malformati (nome proposto in D4, fuori dai conteggi). Elenco del 2/12: +384 URL e 4.768 CIG con refuso, tutti con la prova; nel Monitor con W2-1 |
 | invariance-0.2 | 2026-12-02 | correzioni della verifica di W1-14, nessuna misura né classificazione cambia: method_version di un run = versioni dei suoi ingressi per i dati misurati + versioni in vigore al build per le regole del build (`versions.run_method_version()`; `monitor_method_version()` solo per dummy e run nuovi); `check_coherence` segnala come nuova un'affermazione non più trovata e come da togliere una voce nota non più emessa, apre i DB solo in lettura e solo come il loro proprietario; il registro segnala il ripiego di `publish_run.sh` sul titolo di METODO e risolve una voce solo quando lo sono tutte le sue occorrenze; fixture: freeze da codice committato (o `--allow-dirty` registrato), commit nella storia, pareggi riordinati solo dentro i gruppi; CI con test del browser obbligatori (W1-14) |
 | pvl-L1-0.4 (indirizzi interni, 2/12) | 2026-12-02 | correzione della 0.4 prima di ogni sua misura: un host che è un indirizzo IP non pubblico (reti private, loopback, link-local, riservate) è `host_missing`, senza richieste; a novembre +38 `invalid_url`, di cui 23 timeout (richieste dal server verso la rete interna); numeri della riclassificazione e della lista aggiornati (W1-3) |
 | pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.761, tool_error 2.367 → 516 prima della rimisura); seconde misure dal server su 29.263 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |

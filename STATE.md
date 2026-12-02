@@ -10,6 +10,23 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Link PVL scritti male, legacy-govit-0.4 (W1-5, 2/12 notte):** METODO «Domini .gov.it scaduti, link scritti
+male e host interni» e `decisions/legacy-govit-2026-12-01.md` (Esito con i numeri datati).
+- **Fatto.** Regola dei refusi «senza www» su tutti i domini, con DNS del server e controprova di `1.1.1.1`/`8.8.8.8`;
+  prova per riga; elenco dei refusi con le virgole corretto; mappatura del tipo dei link malformati (nome in D4).
+- **Elenco nuovo.** `lavoro/pvl-govit/link-defects-2026-12-02.csv` (+ `.json`, `link-hosts-…`): refusi 5.148 CIG
+  (nuovi 384 URL e 4.768 CIG), host interni 2.433, `.gov.it` scaduti 223. Il file del 1/12 resta quello letto da
+  `make_real_data`.
+- **Rifare a mano** (solo DNS, circa 20 minuti, nessun job lasciato acceso):
+  `nice -n 10 .venv/bin/python tools/legacy_govit.py pvl --day <giorno>` (confronta col 1/12; `--previous` per un altro).
+- **Aperto.**
+  - (W2-1) `make_real_data` su `link-defects-2026-12-02.csv`: nel perimetro i refusi passano da 356 a 4.404 CIG.
+  - (W2-6) etichette «METODO legacy-govit-0.2» di `dashboards/build.py` da portare a 0.4.
+  - (W1-14/W2-6) `core/versions.py`: le voci `code:legacy-govit` e `heading:legacy-govit` di `KNOWN` sono risolte e vanno
+    tolte; il localizzatore può puntare a `visibilita_pa/registry/legacy_govit.py::METHOD` (file in modifica da un
+    altro pacchetto, non toccato).
+  - (D4, Fabio) nome del quarto tipo; poi W1-3 e W2-1.
+
 **PVL livello 0, correzioni della verifica di W1-4 (2/12):** versioni `pvl-0.1.2` ed `exemptions-0.2.1`, METODO
 «Esenzioni per CIG, verifica A4, C7 e C9». Nessun esito, stato o conteggio cambia.
 - **A4 rifatta** in `esiti/pvl-exemptions/2026-12-01/`, con lo stesso campione di 97 CIG.

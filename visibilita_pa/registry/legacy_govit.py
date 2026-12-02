@@ -25,24 +25,54 @@ violazione, con un tipo esplicito e mai un semplice «irraggiungibile». Tre tip
 «Non risolve» è l'unico criterio di «non serve»: non si fanno richieste HTTP ai refusi. Il dato è deterministico:
 livello `measured`.
 
+**legacy-govit-0.4 (W1-5, 2/12/2026).** La regola (a) dei refusi vale per **tutti i domini**, non solo `.gov.it`
+(es. `unina.it` senza record d'indirizzo accanto a `www.unina.it` dell'ente). «Non risolve» diventa una risposta DNS
+definitiva (`dns_status`: `nxdomain` o `nodata`); un errore temporaneo (`temporary`, `servfail`) si riprova e, se
+resta, l'host non si tipizza (non è una prova). Ogni riga porta la prova: stato DNS dell'host scritto e dell'host
+corretto e da dove viene il legame con l'ente (`evidence`). Il quarto tipo dei link malformati (D4) ha qui solo la
+mappatura (`link_violation_type`): il nome è quello proposto e attende Fabio, e non entra in `LINK_DEFECTS`.
+
 Solo codici, host e denominazioni di enti: nessun dato personale.
 """
 from __future__ import annotations
 
 import re
 import socket
+import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 import csv
 
+METHOD = "legacy-govit-0.4"  # versione del metodo (Registro delle revisioni di METODO.md)
 DEFECT_IPA = "ipa_site_legacy_govit"
 LINK_LEGACY = "invalid_link_legacy_govit"
 LINK_INTERNAL = "invalid_link_internal_host"
 LINK_TYPO = "invalid_link_host_typo"
 LINK_DEFECTS = (LINK_INTERNAL, LINK_TYPO, LINK_LEGACY)
+# Quarto tipo, link malformato (D4, decisions/pending-2026-12/d04-malformed-link-type.md). Nel merito è deciso (Fabio,
+# 1/12: un link scritto male è una violazione tipizzata); il nome è la proposta di D4 e attende Fabio. Resta fuori da
+# LINK_DEFECTS (e quindi dai conteggi) finché il nome non è deciso; gli URL li classifica W1-3 (`invalid_url` del
+# livello 1 con sottotipo), il Monitor li porta W2-1.
+LINK_MALFORMED = "invalid_link_malformed"
+PENDING_TYPES = {LINK_MALFORMED: "D4"}
+LINK_TYPE_ORDER = (*LINK_DEFECTS, LINK_MALFORMED)  # precedenza per un CIG con più difetti
 TYPOS = Path(__file__).with_name("link_host_typos.csv")
+# stati DNS (dns_status): solo `nxdomain` e `nodata` sono «non risolve»; gli altri non provano nulla
+DNS_OK = "ok"
+DNS_NXDOMAIN = "nxdomain"      # il nome non esiste (EAI_NONAME), o non è un nome valido
+DNS_NODATA = "nodata"          # il nome esiste ma non ha indirizzi (EAI_NODATA), es. dominio senza record A/AAAA
+DNS_TEMPORARY = "temporary"    # errore temporaneo del resolver (EAI_AGAIN)
+DNS_SERVFAIL = "servfail"      # errore non recuperabile del resolver (EAI_FAIL)
+DNS_ERROR = "error"            # altro errore locale
+DNS_DISAGREE = "disagree"      # il resolver pubblico non conferma il «non risolve» del server (confirm_dead)
+DNS_DEAD = (DNS_NXDOMAIN, DNS_NODATA)
+DNS_UNKNOWN = (DNS_TEMPORARY, DNS_SERVFAIL, DNS_ERROR, DNS_DISAGREE)
+# da dove viene il legame fra l'host corretto e l'ente (colonna `evidence`)
+EVIDENCE_IPA = "ipa_site"            # sito dichiarato in IPA dall'ente
+EVIDENCE_PVL = "pvl_link"            # host usato dall'ente (o da un suo ufficio aggregato) in altri link PVL
+EVIDENCE_TYPO_LIST = "typo_list"     # elenco esplicito rivisto a mano
 STATUS_REPLACED = "replaced"          # sito scaduto, sostituto confermato sulla pagina
 STATUS_NOT_FOUND = "not_found"        # sito scaduto, nessun sostituto confermato
 STATUS_RESOLVES = "resolves"          # il .gov.it risolve: nessun difetto
@@ -60,19 +90,31 @@ LABELS = {
 
 
 def read_typos(path: Path = TYPOS) -> dict[str, str]:
-    """{host sbagliato: host corretto} dall'elenco esplicito rivisto a mano."""
+    """{host sbagliato: host corretto} dall'elenco esplicito rivisto a mano. Un host con una virgola va fra
+    virgolette: una riga con più di tre campi è un errore (fino alla 0.3 due righe con la virgola si leggevano
+    spezzate e i due host finivano fra i `.gov.it` scaduti)."""
     if not path or not Path(path).exists():
         return {}
     with open(path, encoding="utf-8", newline="") as f:
-        return {r["typo_host"].strip().lower(): r["correct_host"].strip().lower() for r in csv.DictReader(f)}
+        rows = list(csv.DictReader(f))
+    bad = [r.get("typo_host") for r in rows if None in r or not (r.get("correct_host") or "").strip()]
+    if bad:
+        raise ValueError(f"{path}: righe con campi in più o senza host corretto (virgole non fra virgolette?): {bad}")
+    return {r["typo_host"].strip().lower(): r["correct_host"].strip().lower() for r in rows}
 
 
 def classify_link_host(host: str, alive: dict[str, bool], entity_hosts: set[str],
                        typos: dict[str, str]) -> tuple[str, str]:
-    """(tipo di violazione, host corretto) per l'host di un link PVL; ("", "") se l'host non ha difetti.
+    """(tipo di violazione, host corretto) per l'host di un link PVL; ("", "") se l'host non ha difetti o se il DNS
+    non dà una risposta definitiva.
 
-    alive: risoluzione DNS degli host .gov.it e delle varianti www (resolve_many); entity_hosts: host usati o
-    dichiarati dallo stesso ente (aggregato)."""
+    alive: {host: True se risolve, False se non risolve in modo definitivo}; un host assente (non interrogato, o con
+    errore DNS temporaneo) non prova nulla: vale come vivo per l'host del link e come sconosciuto per le varianti
+    (alive_from_dns). entity_hosts: host usati o dichiarati dallo stesso ente (aggregato).
+
+    Dalla legacy-govit-0.4 la regola (a) dei refusi (`www.` di differenza da un host vivo dell'ente) vale per tutti i
+    domini; il dominio scaduto resta solo `.gov.it` e chiede che entrambe le varianti non risolvano in modo
+    definitivo."""
     h = (host or "").lower()
     if not h:
         return "", ""
@@ -80,14 +122,25 @@ def classify_link_host(host: str, alive: dict[str, bool], entity_hosts: set[str]
         return LINK_INTERNAL, ""
     if h in typos and alive.get(typos[h], True):
         return LINK_TYPO, typos[h]
-    if not is_govit(h) or alive.get(h, True):
+    if alive.get(h, True):
         return "", ""
     for v in variants(h)[1:]:
         if alive.get(v) and v in entity_hosts:
             return LINK_TYPO, v
-    if dead_domain(h, alive):
+    if is_govit(h) and all(alive.get(v) is False for v in variants(h)):
         return LINK_LEGACY, ""
     return "", ""
+
+
+def link_violation_type(host_type: str, l1_outcome: str = "", not_normalisable: bool = False) -> str:
+    """Tipo di violazione del link di un CIG (mappatura per W2-1): prima il tipo dell'host (classify_link_host), poi il
+    link malformato, cioè URL non normalizzabile nel dedup (`dedup.normalise` → `invalid:`) o esito `invalid_url` del
+    livello 1 (W1-3). "" se nessun tipo. LINK_MALFORMED ha il nome proposto in D4 (PENDING_TYPES)."""
+    if host_type in LINK_DEFECTS:
+        return host_type
+    if not_normalisable or l1_outcome == "invalid_url":
+        return LINK_MALFORMED
+    return ""
 
 
 def host_of(url: str) -> str:
@@ -161,6 +214,88 @@ def resolve_many(hosts, workers: int = 16) -> dict[str, bool]:
     hosts = sorted(set(hosts))
     with ThreadPoolExecutor(max_workers=workers) as ex:
         return dict(zip(hosts, ex.map(resolves, hosts)))
+
+
+_EAI = {getattr(socket, "EAI_NONAME", -2): DNS_NXDOMAIN, getattr(socket, "EAI_NODATA", -5): DNS_NODATA,
+        getattr(socket, "EAI_AGAIN", -3): DNS_TEMPORARY, getattr(socket, "EAI_FAIL", -4): DNS_SERVFAIL}
+
+
+def dns_status(host: str, resolver=socket.getaddrinfo) -> str:
+    """Stato DNS di un host dal resolver del server (getaddrinfo, A e AAAA): `ok`, `nxdomain`, `nodata`, `temporary`,
+    `servfail` o `error`. Un nome non valido (IDNA) è `nxdomain`: nessun resolver lo può risolvere."""
+    try:
+        return DNS_OK if resolver(host, 443) else DNS_NODATA
+    except socket.gaierror as e:
+        return _EAI.get(e.errno, DNS_ERROR)
+    except UnicodeError:
+        return DNS_NXDOMAIN
+    except (socket.herror, OSError):
+        return DNS_ERROR
+
+
+def dns_many(hosts, workers: int = 16, retries: int = 2, pause: float = 5.0, status=dns_status) -> dict[str, str]:
+    """{host: stato DNS}; gli stati non definitivi (DNS_UNKNOWN) si riprovano `retries` volte dopo `pause` secondi."""
+    hosts = sorted(set(hosts))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        out = dict(zip(hosts, ex.map(status, hosts)))
+        for _ in range(retries):
+            todo = [h for h, s in out.items() if s in DNS_UNKNOWN]
+            if not todo:
+                break
+            time.sleep(pause)
+            out.update(zip(todo, ex.map(status, todo)))
+    return out
+
+
+PUBLIC_RESOLVERS = ("1.1.1.1", "8.8.8.8")  # seconda origine della risposta DNS (controprova dei «non risolve»)
+
+
+def dns_status_public(host: str, nameservers=PUBLIC_RESOLVERS, timeout: float = 4.0, resolver=None) -> str:
+    """Stato DNS di un host chiesto a un resolver pubblico (record A e AAAA, dnspython), con gli stessi codici di
+    dns_status. Serve a confermare i «non risolve» del resolver del server: un refuso o un dominio scaduto si
+    tipizzano solo se anche qui la risposta è definitiva."""
+    import dns.exception
+    import dns.name
+    import dns.resolver
+    if resolver is None:
+        resolver = dns.resolver.Resolver(configure=False)
+        resolver.nameservers = list(nameservers)
+        resolver.timeout, resolver.lifetime = timeout, 3 * timeout
+    try:
+        dns.name.from_text(host)
+    except (dns.exception.DNSException, UnicodeError, ValueError):
+        return DNS_NXDOMAIN
+    for rdtype in ("A", "AAAA"):
+        try:
+            ans = resolver.resolve(host, rdtype, raise_on_no_answer=False)
+        except dns.resolver.NXDOMAIN:
+            return DNS_NXDOMAIN
+        except dns.resolver.NoNameservers:
+            return DNS_SERVFAIL
+        except dns.exception.Timeout:
+            return DNS_TEMPORARY
+        except (dns.exception.DNSException, UnicodeError, ValueError):
+            return DNS_ERROR
+        if ans.rrset:
+            return DNS_OK
+    return DNS_NODATA
+
+
+def confirm_dead(statuses: dict[str, str], public: dict[str, str]) -> dict[str, str]:
+    """Stati del server confermati dal resolver pubblico: un `nxdomain` o `nodata` del server resta tale solo se anche
+    il resolver pubblico dà una risposta definitiva, altrimenti diventa `disagree` (nessuna prova). Gli host non
+    chiesti al resolver pubblico restano come sono."""
+    out = dict(statuses)
+    for h, s in public.items():
+        if out.get(h) in DNS_DEAD and s not in DNS_DEAD:
+            out[h] = DNS_DISAGREE
+    return out
+
+
+def alive_from_dns(statuses: dict[str, str]) -> dict[str, bool]:
+    """{host: vivo} per classify_link_host: True se risolve, False se la risposta è definitiva (`nxdomain`,
+    `nodata`); gli host con stato non definitivo restano fuori."""
+    return {h: s == DNS_OK for h, s in statuses.items() if s == DNS_OK or s in DNS_DEAD}
 
 
 def _norm(s: str) -> str:
