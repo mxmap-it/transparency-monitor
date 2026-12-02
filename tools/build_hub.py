@@ -49,6 +49,8 @@ DASHBOARDS = [
      "Pilota su ~200 enti: ufficio per l'accesso civico (obbligo) e registro degli accessi (soft law); esiti non validati"),
     ("public/indicepa-expand/index.html", "Enti che dovrebbero stare in IndicePA",
      "Obiettivo, metodo, norme, elenco ricercabile, CSV/JSON con sha256"),
+    ("public/indicepa-arricchito/index.html", "IndicePA arricchito (rilascio mensile)",
+     "Unione dei dati per ente dei progetti oltre IndicePA: ponte CF-codice IPA, conflitti, discrepanze, download"),
     ("indicepa-expand/index.html", "indicepa-expand — base dati",
      "Enti fuori IPA: perimetro, controllo pubblico, siti confermati, coda di discovery"),
     ("exemptions.html", "Esenzioni PVL",
@@ -285,6 +287,9 @@ una connessione residenziale: blocchi riservati ai datacenter e siti irraggiungi
 l'accesso civico e registro degli accessi. Misura sperimentale, esiti non validati e fuori dal Monitor.</div>
 <div class="card"><b><a href="indicepa-expand/index.html">Enti che dovrebbero stare in IndicePA</a></b>Stazioni
 appaltanti assenti da IndicePA con obblighi di trasparenza: metodo, norme, elenco ricercabile e dati scaricabili.</div>
+<div class="card"><b><a href="indicepa-arricchito/index.html">IndicePA arricchito — rilascio mensile</a></b>Ciò che
+i progetti sanno sugli enti oltre IndicePA, con provenienza per valore: ponte CF ↔ codice IPA, conflitti fra progetti,
+discrepanze con IndicePA, indicatori; CSV, Parquet, JSON (CC BY-SA 4.0).</div>
 <div class="card"><b><a href="../indicepa-expand/index.html">indicepa-expand — base dati</a></b>La base dati della
 ricostruzione degli enti fuori IndicePA: copertura per campo, fonti e registro delle variazioni.</div>
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e
@@ -319,6 +324,15 @@ def build_public() -> None:
         build_public_page.build(out=pub / "indicepa-expand")
     except Exception as exc:  # noqa: BLE001
         print(f"indicepa-expand pubblica non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
+    try:  # pagina pubblica dell'IndicePA arricchito (issue #4): un errore qui non deve fermare l'hub
+        import importlib.util  # stesso nome di modulo di indicepa_expand: si carica dal percorso
+        spec = importlib.util.spec_from_file_location(
+            "enriched_public_page", ROOT / "tools" / "indicepa_enriched" / "build_public_page.py")
+        enriched_page = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(enriched_page)
+        enriched_page.build(out=pub / "indicepa-arricchito")
+    except Exception as exc:  # noqa: BLE001
+        print(f"indicepa-arricchito pubblica non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
     # rapporti statici versionati (ex artifact claude.ai): docs/web/*.html
     for f in sorted((ROOT / "docs" / "web").glob("*.html")):
         (pub / f.name).write_bytes(f.read_bytes())

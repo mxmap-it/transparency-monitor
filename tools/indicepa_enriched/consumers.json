@@ -1,0 +1,19 @@
+{
+  "schema": "indicepa-enriched.consumers/1",
+  "note": "Chi consuma un dato per ente di un altro progetto dichiara la versione usata in un proprio file versionato; check_consumers.py confronta la versione dichiarata con l'ultima pubblicata dal produttore e segnala chi è indietro (issue #4 § 6). Per aggiungere un consumatore: una voce qui, con il file e l'espressione regolare che cattura la versione.",
+  "datasets": {
+    "indicepa-expand": {"producer": "transparency-monitor", "runs_glob": "data/runs/indicepa-expand-extension-*", "label": "run di indicepa-expand"},
+    "indicepa-arricchito": {"producer": "transparency-monitor", "runs_glob": "data/releases/indicepa-arricchito/*", "label": "rilascio mensile IndicePA arricchito"}
+  },
+  "consumers": [
+    {"consumer": "analisi-spesa-ict", "dataset": "indicepa-expand", "root_env": "ASI_ROOT",
+     "root_default": "/home/mxmap.it/analisi-spesa-ict", "file": "config/accesso-civico/campagne-ict.yaml",
+     "pattern": "run:\\s*(indicepa-expand-extension-[0-9a-z-]+)"},
+    {"consumer": "analisi-spesa-ict", "dataset": "indicepa-arricchito", "root_env": "ASI_ROOT",
+     "root_default": "/home/mxmap.it/analisi-spesa-ict", "file": "config/indicepa-arricchito.txt",
+     "pattern": "^(\\d{4}-\\d{2})", "optional": true},
+    {"consumer": "accessociviconline", "dataset": "indicepa-arricchito", "root_env": "ACO_ROOT",
+     "root_default": "/home/ubuntu/accessociviconline", "file": "config/indicepa-arricchito.txt",
+     "pattern": "^(\\d{4}-\\d{2})", "optional": true}
+  ]
+}

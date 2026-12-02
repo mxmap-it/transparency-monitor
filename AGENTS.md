@@ -36,3 +36,17 @@ Valgono per ogni agente o sessione che lavora su questo repository. Valgono anch
 - Ritmo: almeno 5 s tra due richieste allo stesso host.
 - `esiti/` è in `.gitignore`: i risultati da versionare si aggiungono con `git add -f` e si verifica con
   `git ls-files` che siano entrati.
+
+## Dati per ente e IndicePA arricchito (issue #4, decisioni di Fabio del 2/12/2026)
+- **Chi cambia un dato per ente** (sito, sezione AT, ufficio padre, ambito, recapiti…) aggiorna il **proprio file
+  pubblicato** (nuovo run o nuova versione, mai riscrittura), ne alza la versione del metodo in METODO.md e annota la
+  fonte per riga. Nessun progetto scrive nei file degli altri.
+- **Chi consuma** un dato di un altro progetto dichiara la versione usata in un file versionato (es. il run di
+  indicepa-expand in `config/` del consumatore, o `config/indicepa-arricchito.txt` con `AAAA-MM`) e la registra in
+  `tools/indicepa_enriched/consumers.json`. `python3 tools/indicepa_enriched/check_consumers.py` segnala chi è indietro
+  (uscita 1): si esegue prima di ogni rilascio e dopo ogni nuovo run.
+- **Il rilascio mensile** `data/releases/indicepa-arricchito/AAAA-MM/` si rigenera solo con
+  `nice .venv/bin/python tools/indicepa_enriched/build.py --release AAAA-MM --previous <rilascio precedente>`, mai a
+  mano; i file grandi vanno nella release GitHub `indicepa-arricchito-AAAA-MM` (con `inputs.tar.gz` da `--pack-inputs`).
+  Un cambio di schema che rompe la compatibilità alza la versione principale e si annuncia un mese prima. I conflitti
+  del rilascio diventano issue nel progetto che li ha generati.

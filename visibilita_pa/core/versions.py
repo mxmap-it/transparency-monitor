@@ -108,6 +108,8 @@ COMPONENTS: tuple[Component, ...] = (
               ("visibilita_pa/core/evidence.py::INDEX_VERSION",), section="Indice delle prove"),
     Component("indicepa-expand-extension", "Estensione di IndicePA",
               ("tools/indicepa_expand/export_extension.py::METHOD_VERSION",), section="Estensione di IndicePA"),
+    Component("indicepa-enriched", "IndicePA arricchito (rilascio mensile, issue #4)",
+              ("tools/indicepa_enriched/build.py::METHOD",), section="IndicePA arricchito"),
     Component("invariance", "Fixture d'invarianza sui dati reali", ("tests/fixture/invariance/manifest.json::json:version",),
               section="Invarianza, coerenza e registro delle versioni"),
     Component("rup-regex", "Estrazione del RUP (METODO-RUP.md)", ("visibilita_pa/products/pvl/rup.py::EXTRACTOR_VERSION",),

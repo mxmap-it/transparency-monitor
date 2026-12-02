@@ -2017,9 +2017,39 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
   il tipo dei link scritti male; i candidati da 51.572 a 121.955 con 81.442 CIG HTTP in attesa della controprova. La
   lista HTTP entra nella controprova nel tetto notturno di D8(g) (W1-1).
 
+## IndicePA arricchito, versione indicepa-enriched-1.0 (2/12/2026, primo rilascio mensile, issue #4)
+
+Decisioni di Fabio del 2/12/2026: rilascio mensile «molto arricchito» (temi 1-10 dell'issue #4), sincronizzazione con
+versioni e poi convergenza, transparency-monitor fonte canonica della sezione AT, nomi di persone già pubblici
+all'origine pubblicati per intero con fonte e data, licenza dell'insieme CC BY-SA 4.0 con le parti OSM (ODbL) in un
+file separato. Nessuna misura né classificazione del Monitor cambia: il rilascio **unisce** file già pubblicati.
+- **Ingressi** (`tools/indicepa_enriched/inputs.json`): solo file pubblicati o versionati dei progetti, con sha256 e
+  commit calcolati a ogni giro (IndicePA dal mirror content-addressed di analisi-spesa-ict; run di indicepa-expand,
+  mappa degli uffici, legacy-govit e `run.json` del Monitor; ambito soggettivo, società ICT, PEC, destinatari
+  dell'accesso civico, giro art. 9 del 3/11, indisponibilità, SIOPE di analisi-spesa-ict; dataset, esclusioni L6 e
+  geocodifica di mxmap.it). Nessuno script scrive negli altri repository.
+- **Chiave**: CF dell'ente; `ipa:<codice>` per i codici IPA senza CF. Il **ponte CF ↔ codice IPA** (`cf_ipa_bridge.csv`)
+  ha una riga per coppia e fonte: Enti di IndicePA (V), CF delle unità SFE con UO (V), mappa degli uffici e
+  indicepa-expand (V se SFE, altrimenti dal livello del run), destinatari dell'accesso civico, abbinamenti per dominio o
+  nome dei codici mxmap.it assenti dal dump (candidato).
+- **Valori** (`values.csv.gz`): una riga per valore con progetto, ingresso, riferimento puntuale, data, livello e
+  versione del metodo. Livelli: V verificato su fonte primaria; R dedotto o misurato automaticamente («measured»);
+  candidato («candidate», euristiche, motori di ricerca, LLM).
+- **Scelta e conflitti**: in `entities.csv` vale il livello più alto, poi l'ordine dei progetti per campo; per il sito
+  vale prima il progetto. I conflitti si cercano fra progetti (IndicePA esclusa) su sito (host), sezione AT (host),
+  esito art. 9 (solo fra accessible, blocked_robots, noindex, blocked_waf), categoria art. 2-bis, ente padre e regione;
+  le regole sono in `conflict_rules.csv` e restano proposte finché Fabio non decide.
+- **Discrepanze con IndicePA** (`ipa_discrepancies.csv`): ente mancante (indicepa-expand incluso), dominio del sito
+  inesistente (D1), sito .gov.it scaduto, «Comune» che non è un comune, sito o PEC assenti in IndicePA e trovati da un
+  progetto; ogni riga ha evidenza, livello, raccomandazione e metrica.
+- **Riproduzione**: `nice .venv/bin/python tools/indicepa_enriched/build.py --release AAAA-MM [--inputs-dir DIR]`;
+  `--check` rigenera e confronta gli sha256 di CSV e JSON. I consumatori dichiarano la versione usata;
+  `tools/indicepa_enriched/check_consumers.py` segnala chi è indietro (`consumers.json`).
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| indicepa-enriched-1.0 | 2026-12-02 | primo rilascio mensile IndicePA arricchito (`data/releases/indicepa-arricchito/2026-12/`, release `indicepa-arricchito-2026-12`): ponte CF ↔ codice IPA, valori con provenienza, conflitti fra progetti, discrepanze con IndicePA, indicatori; nessuna misura del Monitor cambia (decisioni di Fabio del 2/12, issue #4) |
 | confidence-0.2 | 2026-12-02 | doppia statistica (decisione di Fabio su D1 e D2): ogni numero di testa AT e PVL del Monitor con due cifre affiancate e mai sommate, «confermato» e «non conformità candidata»; pagina pubblica «Come verificare» per tipo, collegata da ogni cifra candidata; C1-bis e C1 nelle violazioni solo come `candidate_non_compliance` dello stato per CIG, gli altri stati in una riga informativa; tipo `invalid_link_malformed` nel Monitor con la precedenza di D4; elenco dei CIG con violazione per ente (`cases.csv.gz`, `enti/<cf>-cig.csv`); `method_version` del Monitor calcolato con `run_method_version()`; noindex tolto dalle pagine (D9) |
 | confidence-0.1 | 2026-11-10 | scala di confidenza derivata (`confirmed`, `measured`, `candidate`, `unknown`), funzione pura dei campi misurati (decisions/confidence-0.1.md); proposta del 10/11, approvata da Fabio con D1 il 2/12/2026 |
 | pvl-L1-0.4 (D4 decisa, 2/12) | 2026-12-02 | Fabio ratifica D4, proposta A: nome `invalid_link_malformed`, sottotipi `malformed_kind`, perimetro della 0.4 (spazi nel percorso fuori, rimisurati nella forma del browser) e precedenza fra i tipi; nessun esito del livello 1 cambia |
