@@ -7,8 +7,10 @@
   restano finché Fabio non decide sull'indicizzazione.
 - **Regola per ciò che finisce in `build/`**: niente segreti (password, hash, token, chiavi, cookie), niente IP di
   casa (uscita del tunnel), nessun nome, email, telefono o codice fiscale di persone fisiche legati a enti o CIG
-  (solo aggregati, o nome e iniziale del cognome). Strumenti: `visibilita_pa/core/privacy.py` (denominazioni con nomi
-  di persona, IPv4 pubblici), test in `tests/test_privacy.py`. Script di prova, schermate e copie vecchie dei run
+  (solo aggregati, o nome e iniziale del cognome). Le denominazioni ufficiali degli enti (IndicePA, ANAC) si
+  pubblicano come le danno le fonti, senza alterazioni (Fabio, 2/12/2026: la regola del 1/12 sera che le mascherava è
+  revocata, `decisions/publication-2026-12-01.md`). Strumenti: `visibilita_pa/core/privacy.py` (IPv4 pubblici), test
+  in `tests/test_privacy.py`. Script di prova, schermate e copie vecchie dei run
   stanno in `lavoro/`, mai in `build/`.
 - Hub, STATE e ROADMAP: `.venv/bin/python tools/build_hub.py` → `build/index.html`, `build/state.html`,
   `build/roadmap.html` (e gli altri documenti resi), `build/public/` e la pagina dell'accesso civico. Le pagine sono

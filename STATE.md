@@ -10,6 +10,27 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Denominazioni degli enti di nuovo come nelle fonti (2/12, Fabio revoca la regola dei nomi del 1/12 sera):**
+- **Fabio:** «i dati sono pubblici e devono rimanere originali senza alterazioni; quanto hai fatto in autonomia
+  impatta i criteri di integrità e originalità del progetto e dei dati. Ripristina i dati originali».
+  `decisions/publication-2026-12-01.md` («Revoca del 2/12»).
+- **Codice** (0909d60): `core/privacy.py` tiene solo `mask_ipv4`; tolta la regola da `make_real_data`,
+  `dashboards/build`, `indicepa_expand/export_extension` (anche la rimozione dei siti col nome nel dominio) e il
+  mascheramento del registro in `build_dashboard`.
+- **Dati.** Run `indicepa-expand-extension-2026-11` di nuovo originale, byte per byte uguale al suo manifest (commit
+  `1b7aaa4`, manifest `886518…6d`). Run `indicepa-expand-extension-2026-12` (0.5) rigenerato da clone pulito a
+  0909d60: denominazioni non pubblicate 11 → 1, 3 siti candidati di nuovo presenti, classificazione invariata.
+  Monitor: `run.json` e `site-real` rigenerati, le 5 denominazioni originali tornano (il run.json porta anche i
+  verdetti nuovi della controprova, 845 enti con PVL aggiornato).
+- **Restano:** IP di casa mascherato, «uscita residenziale attiva», niente `.bak`/archivi in `build/`, sfida anti-bot
+  non vale come prova, diciture «interna» tolte, esclusioni precedenti al 1/12 (CF `01467250245`, imprese
+  individuali, CF di persone fisiche). ⛔ Per Fabio: togliere anche queste?
+- **Run 0.5.1 in corso (altro lavoro).** `lavoro/release/2026-12/runs/indicepa-expand-extension-2026-12r1`,
+  che l'hub orario pubblica in `/public/indicepa-expand/`, è rigenerato col codice del working tree senza la regola
+  (copia di prima in `lavoro/restore-2026-12-02/r1-before/`). Per riprodurre la 0.5: in
+  `lavoro/release/2026-12/inputs/mim/` la copia dell'a.s. 2025/26 aggiunta alle 00:54 va esclusa
+  (`data/indicepa-expand.md`).
+
 **Controprova residenziale 0.3, errori del proxy (W1-1, 2/12 08:45):**
 - **Causa.** Nella notte 1-2/12 la 0.1 ha registrato 1.864 «connection to proxy closed» come `blocked_everywhere`. La
   regola del 1/12 lo permetteva con le prove del tunnel che passano, e passavano. Il tunnel funzionava (risposte HTTP
@@ -487,7 +508,7 @@ di questo passo (run indicepa-expand corretto, documenti).
   indicepa-expand, hub, accesso civico):
   - IP di casa: la card del tunnel dice solo «uscita residenziale attiva»; IPv4 pubblici mascherati nei documenti e
     nei log resi (`core/privacy.py`); tolto dalla riga di STATE del 30/11;
-  - denominazioni con nomi di persona di soggetti privati: Monitor 5 enti, indicepa-expand 11 righe e 3 siti
+  - ~~denominazioni con nomi di persona di soggetti privati~~ (revocato da Fabio il 2/12, ripristinate): Monitor 5 enti, indicepa-expand 11 righe e 3 siti
     (run `indicepa-expand-extension-2026-11` rigenerato, stesso metodo, `extension.csv` identico; riproduzione da
     clone pulito identica byte per byte, `data/indicepa-expand.md`);
   - accesso civico: la sfida anti-bot di Regione Marche (URL con i cookie) non è più una prova, esito «non

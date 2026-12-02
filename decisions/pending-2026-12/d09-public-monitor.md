@@ -15,7 +15,8 @@
 È lavoro di un altro pacchetto: qui si registra, non si tocca.
 
 - **Codice.** Commit e03908b (1/12, 23:09), «pubblicazione senza password, codice»:
-  - `core/privacy.py`: niente nomi di persona né IP di casa;
+  - `core/privacy.py`: niente nomi di persona né IP di casa (la regola sulle denominazioni è revocata da Fabio il
+    2/12: le denominazioni degli enti restano quelle delle fonti; resta l'IP di casa mascherato);
   - indice `/public/` con `site-real` come prima voce;
   - diciture «interna» tolte.
 - **Decisione.** `decisions/publication-2026-12-01.md` è nel repository dal commit 80cdfc4 (1/12, 23:28). Alle 23:19

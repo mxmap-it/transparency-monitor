@@ -1,5 +1,13 @@
 # Tutto il cruscotto senza password, Transparency Monitor sui dati veri pubblico (decisione di Fabio, 1/12/2026 sera)
 
+> **Revoca parziale (Fabio, 2/12/2026).** La regola sulle denominazioni con nomi di persona è revocata. Parole di
+> Fabio: «Non sono d'accordo, i dati sono pubblici e devono rimanere originali senza alterazioni; quanto hai fatto in
+> autonomia impatta i criteri di integrità e originalità del progetto e dei dati. Ripristina i dati originali».
+> Motivo: **integrità e originalità dei dati pubblici**. Le denominazioni ufficiali degli enti (IndicePA, ANAC) si
+> pubblicano come le danno le fonti, senza mascheramenti; la regola era stata introdotta in autonomia da un agente
+> (commit e03908b, b4c474c, 80cdfc4) e non era stata chiesta. Vedi «Revoca del 2/12» in fondo. Il resto della
+> decisione resta in vigore.
+
 ## Decisione
 Fabio, 1/12/2026 sera (verso le 22:30): «rendi tutto senza password» e «pubblica site-real». Tutto ciò che Caddy
 serve da `build/` diventa leggibile da chiunque: hub, STATE, ROADMAP, Transparency Monitor sui dati veri
@@ -51,18 +59,17 @@ Restano in vigore:
   - **IP di casa** (uscita del tunnel residenziale): la card dell'hub dice solo «uscita residenziale attiva»; gli
     IPv4 pubblici di STATE, dei documenti resi e delle code dei log diventano «[IP omesso]», tranne quello del
     server (`core/privacy.py mask_ipv4`). Tolto anche dalla riga di STATE che lo citava. La storia git non cambia.
-  - **Denominazioni con nomi di persona** di soggetti privati (società di persone, imprese di famiglia, condomini):
-    la riga resta, cercabile per codice fiscale, il nome no (`core/privacy.py`). Monitor: 5 enti di IPA, tutti
-    «Gestori di pubblici servizi» senza scheda. indicepa-expand: 11 righe (1 a mano, 10 dalla regola) e 3 siti
-    candidati che ripetevano il cognome nel dominio. Gli enti pubblici intitolati a persone (scuole, APSP, caserme,
-    navi) tengono il loro nome.
+  - ~~**Denominazioni con nomi di persona** di soggetti privati (società di persone, imprese di famiglia,
+    condomini)~~: **revocato da Fabio il 2/12**, vedi «Revoca del 2/12». Le denominazioni sono di nuovo quelle delle
+    fonti (Monitor: 5 enti di IPA; indicepa-expand: 10 righe e 3 siti candidati).
   - **Pagina di sfida anti-bot** nel pilota dell'accesso civico (Regione Marche, `validate.perfdrive.com` con i
     cookie della sfida nella query): l'URL non si mostra e l'esito diventa «non decidibile» (la sezione AT non è
     stata letta). La correzione nel crawler è del lavoro in corso sull'accesso civico (W1-8/W1-9).
   - **Nome della persona** nella nota della controprova residenziale («IP di casa di Fabio»): ora «una connessione
     residenziale».
-  - **indicepa-expand, base dati di lavoro**: il registro delle variazioni non mostra nomi, indirizzi, PEC, email
-    né righe di persone fisiche.
+  - **indicepa-expand, base dati di lavoro**: il registro delle variazioni non mostra le righe di persone fisiche
+    (CF di 16 caratteri). Denominazioni, indirizzi, PEC ed email degli enti, che il 1/12 sera erano nascosti, si
+    vedono di nuovo dal 2/12 (revoca).
 
 ## Screening (1/12/2026 sera)
 - **Prima** (scansione verificata su tutto `build/`, 21.373 file): 6 problemi bloccanti (denominazioni con nomi di
@@ -89,3 +96,29 @@ Restano in vigore:
 - ⛔ **Accesso civico**: pubblicato perché «tutto». Sono esiti per ente non validati (79 «ufficio non indicato»
   candidati; la verifica a mano in pagina trova errori del crawler) e la tabella ha, per ente, il recapito che va
   anche nel file di instradamento. Se Fabio lo preferisce, si esclude `/foia/` con una riga di Caddy.
+
+## Revoca del 2/12/2026: denominazioni come nelle fonti
+
+Fabio, 2/12/2026: «Non sono d'accordo, i dati sono pubblici e devono rimanere originali senza alterazioni; quanto
+hai fatto in autonomia impatta i criteri di integrità e originalità del progetto e dei dati. Ripristina i dati
+originali». Motivo: integrità e originalità dei dati pubblici.
+
+Che cosa si è ripristinato:
+- **Codice** (commit 0909d60): `core/privacy.py` tiene solo `mask_ipv4`; tolte le funzioni sulle denominazioni da
+  `make_real_data.py`, `dashboards/build.py` (`withhold_private_names`) e `indicepa_expand/export_extension.py`
+  (regola dei nomi e rimozione dei siti e delle sezioni AT che ripetevano il nome); il registro della base dati di
+  indicepa-expand mostra di nuovo i valori; i test dei nomi sono tolti da `tests/test_privacy.py`.
+- **Monitor**: `run.json` e `site-real` rigenerati; le 5 denominazioni originali sono di nuovo in
+  `enti/index.json` e nelle tabelle per regione.
+- **indicepa-expand**: il run pubblicato `indicepa-expand-extension-2026-11` è di nuovo quello originale, byte per
+  byte uguale al suo manifest (commit del codice `1b7aaa4`, manifest sha256
+  `88651822589018de4dbcf9fa9aaa8eb30c096a3d80219850b1930e11b142af6d`); la «correzione del 1/12 sera» è annullata in
+  `data/indicepa-expand.md` e nel README del run. Il run `indicepa-expand-extension-2026-12` (metodo 0.5) è
+  rigenerato senza mascheramenti, con un nuovo manifest: denominazioni non pubblicate 11 → 1, 3 siti candidati di
+  nuovo presenti; classificazione e conteggi invariati.
+
+Che cosa resta (non sono dati pubblici delle fonti, o sono correttezza della misura): IP di casa e IPv4 pubblici
+mascherati nell'hub, in STATE e nei log resi; card «uscita residenziale attiva»; niente copie `.bak` né archivi in
+`build/`; la pagina di sfida anti-bot non vale come prova; diciture «interna» tolte. Restano anche le esclusioni
+precedenti al 1/12: la denominazione del CF `01467250245` (`WITHHELD_NAMES`, rivista a mano), le imprese
+individuali e i CF di 16 caratteri delle persone fisiche; se toglierle è una domanda aperta per Fabio.

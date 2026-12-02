@@ -7,7 +7,7 @@
  "baseline_run_id": "indicepa-expand-extension-2026-11",
  "code": {
   "repo": "mxmap-it/transparency-monitor",
-  "commit": "8b5e17a",
+  "commit": "0909d60",
   "note": "tools/indicepa_expand/export_extension.py, tools/indicepa_expand/pruning/"
  },
  "entities": 6932,
@@ -19,13 +19,13 @@
   },
   "not-included.csv": {
    "rows": 5950,
-   "sha256": "2606cbf5ca67f0e7816a364111dd7b2c512b621c470b5ad91af0d11112bd9add",
-   "bytes": 3221917
+   "sha256": "a7aa8460d98d69742651eb23f60339f7607505866ae09bc8391e94f0d590d953",
+   "bytes": 3222519
   },
   "extension.json": {
    "rows": 6932,
-   "sha256": "1f6f364903dd809387dafe24a6f38a2f3d0c0d6a2741e449332d7c86e2e62bc4",
-   "bytes": 7722312
+   "sha256": "0cb37bfa6cef7fa25b6d37bb4fdd7a0cecfa4c3399d9e0fa31ecddf4e827d060",
+   "bytes": 7722909
   },
   "changes-from-2026-11.csv": {
    "rows": 2504,
@@ -33,8 +33,8 @@
    "bytes": 453942
   },
   "README.md": {
-   "sha256": "74cccb8cffb0fbb420310abc646577937fcf174f56c25811e5cdf8f9ab3a9b34",
-   "bytes": 37265
+   "sha256": "acde369015d73d1511e9a802df9c65727cb2b6af44ce2571b7d9b16fc27a2252",
+   "bytes": 37155
   }
  },
  "immutable": true,
@@ -71,7 +71,7 @@
   "included": 982,
   "not_included": 5950,
   "natural_persons_excluded": 1,
-  "names_withheld": 11,
+  "names_withheld": 1,
   "included_by_reason": {
    "public_control_mef": 732,
    "public_administration_category": 208,
@@ -2706,7 +2706,7 @@
     "anac_l190",
     "ausa"
    ],
-   "derivation": "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona (elenco rivisto a mano; società di persone, imprese di famiglia e condomini fuori dalle categorie pubbliche)"
+   "derivation": "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"
   },
   "category_source": {
    "sources": [

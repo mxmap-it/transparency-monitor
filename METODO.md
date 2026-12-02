@@ -991,11 +991,11 @@ validazione giuridica (R2.5).
 
 - **Universo.** I CF di `expand.sqlite` (stazioni appaltanti ANAC L.190 assenti da IPA alla riconciliazione
   dell'11/11). Le persone fisiche escono dai file: CF di 16 caratteri o natura «imprese individuali»; una
-  denominazione che può essere un nome di persona si toglie, la riga resta con il codice fiscale: elenco rivisto a
-  mano nel codice e, dal 1/12/2026 sera (pubblicazione senza password), la regola di `core/privacy.py`: fuori dalle
-  categorie pubbliche, ragione sociale di società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di imprese di famiglia
-  («e figli», «F.lli») e di condomini. La classificazione non cambia. Lo stesso vale nel Transparency Monitor per i
-  soggetti privati di IndicePA (gestori di pubblici servizi, stazioni appaltanti, società).
+  denominazione che può essere un nome di persona si toglie (elenco rivisto a mano nel codice). Le altre denominazioni
+  si pubblicano come le danno le fonti (IndicePA, ANAC), anche nel Transparency Monitor: la regola del 1/12/2026 sera
+  che toglieva quelle di società di persone, imprese di famiglia e condomini (`core/privacy.py`) e i siti che ne
+  ripetevano il nome è revocata da Fabio il 2/12 (integrità e originalità dei dati pubblici,
+  `decisions/publication-2026-12-01.md`).
 - **Categoria.** Quella del registro ANAC (anagrafe tributaria); se vuota, la natura AUSA.
 - **Regole, in ordine** (il primo motivo che vale decide; tra i motivi di inclusione vince la prova più solida e
   gli altri restano in `other_reasons`):

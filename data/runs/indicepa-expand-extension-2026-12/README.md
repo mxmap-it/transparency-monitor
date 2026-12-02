@@ -3,7 +3,7 @@
 Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in IndicePA, e che secondo il criterio del metodo `indicepa-expand-extension-0.5` dovrebbero esserci, con il motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo e la regola che l'ha deciso. Le persone fisiche sono escluse. Le articolazioni di enti già in IndicePA o di enti autonomi (reparti, comandi, questure, uffici giudiziari, uffici scolastici, scuole annesse ai convitti…) non sono enti a sé; le organizzazioni soppresse o accorpate hanno il successore in IndicePA.
 
 - **run_id**: `indicepa-expand-extension-2026-12`; run di confronto: `indicepa-expand-extension-2026-11` (metodo 0.4, invariato)
-- **Metodo**: `indicepa-expand-extension-0.5` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; decisione `decisions/indicepa-expand-pruning-2026-12-01.md`; commit `8b5e17a`)
+- **Metodo**: `indicepa-expand-extension-0.5` (METODO.md del repo del codice, sezione «Estensione di IndicePA»; decisione `decisions/indicepa-expand-pruning-2026-12-01.md`; commit `0909d60`)
 - **Dati aggiornati al**: 2026-11-26T13:49:38Z
 - **Licenza**: CC BY 4.0 — citare «Transparency Monitor»
 - **Stato giuridico**: classificazione **proposta**, in attesa della validazione giuridica (R2.5); non è un accertamento.
@@ -128,8 +128,8 @@ Ogni riga ha la regola che ha deciso il motivo (`rule_id`) e la prova (`rule_evi
 | file | righe | sha256 |
 |---|---:|---|
 | `extension.csv` | 982 | `9450a144474ff0ad3470edf2aa329367d586acdc9f59b754e82e023eb929ea51` |
-| `not-included.csv` | 5950 | `2606cbf5ca67f0e7816a364111dd7b2c512b621c470b5ad91af0d11112bd9add` |
-| `extension.json` | 6932 | `1f6f364903dd809387dafe24a6f38a2f3d0c0d6a2741e449332d7c86e2e62bc4` |
+| `not-included.csv` | 5950 | `a7aa8460d98d69742651eb23f60339f7607505866ae09bc8391e94f0d590d953` |
+| `extension.json` | 6932 | `0cb37bfa6cef7fa25b6d37bb4fdd7a0cecfa4c3399d9e0fa31ecddf4e827d060` |
 | `changes-from-2026-11.csv` | 2504 | `d0c3564ccdeda13d4cb2603f6fe61aa8055fa11b73c8e62dc8f1b37b13d5a311` |
 
 ## Colonne principali
@@ -204,7 +204,7 @@ Le righe del registro (`visibilita_pa/registry/…`) sono nel repository del cod
 | colonna | fonti | come si ricava |
 |---|---|---|
 | `cf` | `anac_l190` | codice fiscale della stazione appaltante |
-| `name` | `anac_l190`, `ausa` | denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona (elenco rivisto a mano; società di persone, imprese di famiglia e condomini fuori dalle categorie pubbliche) |
+| `name` | `anac_l190`, `ausa` | denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona |
 | `category_source` | `anac_l190`, `ausa` | categoria giuridica del registro ANAC; se vuota, natura AUSA |
 | `region` | `anac_l190` | regione del registro ANAC |
 | `municipality` | `ausa` | comune dall'indirizzo AUSA |
@@ -249,7 +249,7 @@ Le righe del registro (`visibilita_pa/registry/…`) sono nel repository del cod
 Da un checkout pulito del repo del codice (`mxmap-it/transparency-monitor`) al commit indicato sopra, con le copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):
 
 ```
-git checkout 8b5e17a
+git checkout 0909d60
 (cd tools/indicepa_expand && ../../.venv/bin/python -m pruning.run --data-root $DATA --check)
 .venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --rules visibilita_pa/registry/office_rules.csv --perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv --level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv
 .venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite --office-map OUT/office-map-2026-12-01.csv --out OUT/run
