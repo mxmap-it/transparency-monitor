@@ -142,8 +142,6 @@ KNOWN: dict[str, tuple[str, str]] = {
                  "conferma: va scritto in METODO o allineato"),
     "code:at-map:visibilita_pa/products/at/indexability.py::METHOD":
         ("W2-2", "indexability.py dichiara at-map-0.2, map.py la versione corrente"),
-    "code:legacy-govit:tools/legacy_govit.py::dict:method":
-        ("W1-5", "il summary di tools/legacy_govit.py scrive legacy-govit-0.2, il registro è a 0.3"),
     "unregistered:confidence-0.1":
         ("W2-6", "confidence-0.1 è una proposta (decisions/confidence-0.1.md), fuori dal registro di METODO"),
     "no_constant:office-aggregation":
@@ -152,7 +150,6 @@ KNOWN: dict[str, tuple[str, str]] = {
         ("W2-6", "nessuna costante nel codice (core/tls_aia.py)"),
     "heading:at-map": ("W2-6", "il titolo della sezione principale cita at-map-0.2 (le sottosezioni nuove citano la "
                                "versione corrente)"),
-    "heading:legacy-govit": ("W1-5", "il titolo della sezione dice legacy-govit-0.2, il registro arriva a 0.3"),
     "monitor:tools/make_real_data.py":
         ("W2-6/W2-7", "method_version scritto a mano in make_real_data: va composto con run_method_version() dalle "
                       "versioni dichiarate dagli ingressi del run (fonti di run.json) e da quelle registrate per le "
@@ -460,8 +457,10 @@ def check(root: Path | None = None, metodo: Path | None = None) -> list[Finding]
         out.append(Finding(fid, "no_constant", c.key, st, ", ".join(c.locators), "", owner, note))
         for loc in c.locators:
             for v in read_locator(loc, root):
-                if v == DYNAMIC:
-                    out.append(Finding(f"code:{c.key}:{loc}", "code", c.key, "ok", v, cur(c.key)))
+                if v == DYNAMIC:  # calcolato (es. letto da questo registro): allineato per costruzione
+                    fid = f"code:{c.key}:{loc}"
+                    st, owner, note = _status(fid, True)
+                    out.append(Finding(fid, "code", c.key, st, v, cur(c.key), owner, note))
                     continue
                 for p in parts(v):
                     fam = family_of(p)

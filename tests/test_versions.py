@@ -184,3 +184,14 @@ def test_publish_fallback_detection(tmp_path):
     assert v.publish_fallback(tmp_path) is True
     s.write_text('m={"method_version":summary["method_version"]}\n', encoding="utf-8")
     assert v.publish_fallback(tmp_path) is False
+
+
+def test_known_entry_with_computed_value_is_resolved(tmp_path, monkeypatch):
+    """Una voce nota su una costante che il codice ora calcola (letta dal registro) risulta risolta, non «ok» muta."""
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/legacy_govit.py").write_text('S = {"method": versions.current("legacy-govit")}\n', encoding="utf-8")
+    md = tmp_path / "METODO.md"
+    md.write_text(METODO_DATED, encoding="utf-8")
+    fid = "code:legacy-govit:tools/legacy_govit.py::dict:method"
+    monkeypatch.setitem(v.KNOWN, fid, ("W0-0", "letterale vecchio"))
+    assert [f.status for f in v.check(tmp_path, md) if f.id == fid] == ["resolved"]
