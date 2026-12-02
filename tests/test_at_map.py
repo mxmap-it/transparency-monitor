@@ -202,6 +202,9 @@ class _Slot:
     def should_yield(self, now=None):
         return False
 
+    def consume(self, n=1, now=None):  # ops-pace-0.4: tetto della notte (g1), qui sempre libero
+        return True
+
 
 def test_residential_countercheck(monkeypatch, tmp_path):
     """blocked_waf_ip candidate + slot + tunnel up: the ladder re-runs from the residential origin and

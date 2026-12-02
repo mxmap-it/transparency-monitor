@@ -36,6 +36,19 @@ Regole:
 - L'L5 dell'imbuto non prende slot (file di (a)): conta gli slot con `slots_in_use()` in aggiunta ai suoi processi, e
   qui conta come lavoro legacy da 3 connessioni (non si sa quante ne usa davvero: si sta dal lato sicuro). I lavori
   legacy che i suoi `TUNNEL_JOBS` non conoscono li somma con `legacy_connections(except_fragments=...)`.
+- **Regola g1 (D8, decisione di Fabio del 2/12; ops-pace-0.4).** Per i lavori via casa oltre la controprova:
+  - partono solo dopo il `.finished` della controprova (`COUNTERCHECK_MARKER` nella cartella degli slot): prima,
+    `acquire_slot` restituisce None;
+  - uno slot per lavoro (`JOB_SLOTS`, predefinito 1), sempre entro le 3 connessioni in tutto;
+  - tetto comune di `NIGHT_URL_CAP` (2.800) URL via casa per notte, per tutti i lavori insieme: il registro della notte
+    sta in `night-budget/<data>.json` (data Europe/Rome della finestra). Chi tiene uno slot chiede ogni URL con
+    `Slot.consume()` (False = tetto raggiunto: niente richiesta, lo slot va lasciato); `should_yield()` è vero a tetto
+    raggiunto e `acquire_slot` non dà slot.
+  - La controprova (approvata il 24/11) non è soggetta a queste tre regole: tiene i suoi 3 fili e i suoi URL si
+    registrano nel tetto della notte con `Slot.record()` (contano, non vengono rifiutati). Così la notte in cui finisce
+    gli altri lavori hanno solo il residuo.
+  - I lavori legacy senza slot (cross-pvl-residential, ripassi indicepa) non registrano URL: limite dichiarato in
+    METODO, finché non adottano gli slot.
 """
 from __future__ import annotations
 
@@ -51,7 +64,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-TUNNEL_VERSION = "ops-pace-0.3"
+TUNNEL_VERSION = "ops-pace-0.4"  # 0.4: regola g1 di D8 (tetto per notte, uno slot per lavoro, dopo la controprova)
 MAX_CONNECTIONS = 3
 NIGHT_WINDOW = (0, 7)  # ore Europe/Rome (decisione di Fabio, 30/11)
 TZ = ZoneInfo("Europe/Rome")
@@ -62,9 +75,21 @@ SLOT_DIR = _ROOT / "lavoro" / "residential"
 WAIT_SUBDIR = "tunnel-wait"
 ADMISSION_LOCK = "tunnel-admission.lock"
 
-# dalla più importante alla meno importante (W1-0, correzione del critico §5 A)
-PRIORITY = ("countercheck", "cross-pvl-residential", "indicepa-recheck", "at-discovery-l5", "at-04-home",
-            "blacklist-check", "map-ladder", "foia-l5")
+# dalla più importante alla meno importante. ops-pace-0.4, ordine di D8 (g1, Fabio 2/12): controprova, rc97 (ripassi
+# indicepa), AT-04, L5 dell'imbuto, seconda origine di D7, W1-2 (scala di map e coda residenziale del recheck), L5 FOIA.
+# cross-pvl-residential segue la controprova perché ne è la coda già approvata (24/11); blacklist-check fa poche
+# richieste e resta prima della scala di map, come nella 0.3.
+PRIORITY = ("countercheck", "cross-pvl-residential", "indicepa-recheck", "at-04-home", "at-discovery-l5",
+            "d7-second-origin", "blacklist-check", "map-ladder", "foia-l5")
+
+# regola g1 (D8): tetto per notte, uno slot per lavoro, solo dopo la controprova
+NIGHT_URL_CAP = 2800
+BUDGET_SUBDIR = "night-budget"
+BUDGET_LOCK = "night-budget.lock"
+COUNTERCHECK_MARKER = "countercheck-2026-11.finished"  # in SLOT_DIR (lavoro/residential/)
+UNGATED_JOBS = ("countercheck",)  # approvata il 24/11: niente attesa del marcatore, slot propri, URL registrati
+JOB_SLOTS = {"countercheck": MAX_CONNECTIONS}  # slot al massimo per lavoro
+DEFAULT_JOB_SLOTS = 1
 
 # lavori via casa che oggi non prendono slot: (espressione regolare cercata dopo «python» nella riga di comando, come
 # `pgrep -f`, lavoro, connessioni al massimo). I frammenti letterali sono quelli di discovery.TUNNEL_JOBS, scritti con
@@ -268,6 +293,93 @@ def higher_priority_waiting(job: str, base: Path | None = None) -> list[dict]:
     return [w for w in waiters(base) if rank(w["job"]) < r]
 
 
+# --- regola g1: tetto per notte e attesa della controprova ---------------------------------------------------
+
+def night_of(now: datetime | None = None) -> str | None:
+    """Data Europe/Rome della finestra notturna in corso (chiave del registro), None fuori finestra."""
+    now = (now or datetime.now(TZ)).astimezone(TZ)
+    return now.date().isoformat() if in_night_window(now) else None
+
+
+def countercheck_finished(base: Path | None = None) -> bool:
+    return ((base or SLOT_DIR) / COUNTERCHECK_MARKER).exists()
+
+
+def gated(job: str) -> bool:
+    """Vero per i lavori soggetti alla regola g1 (tutti salvo la controprova)."""
+    return job not in UNGATED_JOBS
+
+
+def job_slots(job: str) -> int:
+    return JOB_SLOTS.get(job, DEFAULT_JOB_SLOTS)
+
+
+def _budget_file(night: str, base: Path | None) -> Path:
+    return (base or SLOT_DIR) / BUDGET_SUBDIR / f"{night}.json"
+
+
+def _read_budget(path: Path) -> dict:
+    data = _holder(path)
+    return {"used": int(data.get("used") or 0), "jobs": dict(data.get("jobs") or {}),
+            "refused": dict(data.get("refused") or {})}
+
+
+def night_budget(now: datetime | None = None, base: Path | None = None) -> dict:
+    """Stato del tetto della notte: {night, cap, used, remaining, jobs, refused}; fuori finestra remaining = 0."""
+    night = night_of(now)
+    if night is None:
+        return {"night": None, "cap": NIGHT_URL_CAP, "used": 0, "remaining": 0, "jobs": {}, "refused": {}}
+    b = _read_budget(_budget_file(night, base))
+    return {"night": night, "cap": NIGHT_URL_CAP, "used": b["used"], "remaining": max(0, NIGHT_URL_CAP - b["used"]),
+            "jobs": b["jobs"], "refused": b["refused"]}
+
+
+def consume(job: str, n: int = 1, strict: bool = True, now: datetime | None = None, base: Path | None = None) -> bool:
+    """Registra `n` URL via casa di `job` nel tetto della notte. strict: tutti o nessuno (False = tetto raggiunto, la
+    richiesta non parte e il rifiuto si registra); non strict: si registrano comunque (controprova, conti a
+    posteriori). Fuori finestra: False, niente registrato. La decisione si prende sotto un lock: due lavori insieme non
+    superano il tetto."""
+    rank(job)
+    night = night_of(now)
+    if night is None or n <= 0:
+        return night is not None
+    path = _budget_file(night, base)
+    lk = _open_rw((base or SLOT_DIR) / BUDGET_LOCK)
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        b = _read_budget(path)
+        ok = not strict or b["used"] + n <= NIGHT_URL_CAP
+        if ok:
+            b["used"] += n
+            b["jobs"][job] = int(b["jobs"].get(job, 0)) + n
+        else:
+            b["refused"][job] = int(b["refused"].get(job, 0)) + n
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
+        tmp.write_text(json.dumps({"night": night, "cap": NIGHT_URL_CAP, "version": TUNNEL_VERSION, **b,
+                                   "updated": datetime.now(TZ).isoformat(timespec="seconds")}, ensure_ascii=False))
+        try:
+            os.chmod(tmp, 0o664)
+        except OSError:
+            pass
+        os.replace(tmp, path)
+        return ok
+    finally:
+        fcntl.flock(lk, fcntl.LOCK_UN)
+        os.close(lk)
+
+
+def gate_reason(job: str, now: datetime | None = None, base: Path | None = None) -> str:
+    """Perché `job` non può prendere uno slot per la regola g1 ('' = può): controprova non finita, tetto raggiunto."""
+    if not gated(job):
+        return ""
+    if not countercheck_finished(base):
+        return "countercheck_not_finished"
+    if night_budget(now, base)["remaining"] <= 0:
+        return "night_cap_reached"
+    return ""
+
+
 # --- acquisto -------------------------------------------------------------------------------------------------
 
 def _open_rw(path: Path) -> int:
@@ -300,9 +412,25 @@ class Slot:
         liberare lo slot prima della prossima connessione via casa."""
         if self.expired(now):
             return True
+        if gated(self.job) and night_budget(now, self._base)["remaining"] <= 0:
+            return True  # tetto della notte raggiunto (g1)
         if not higher_priority_waiting(self.job, self._base):
             return False
         return connections_in_use(self._base) >= MAX_CONNECTIONS
+
+    def consume(self, n: int = 1, now: datetime | None = None) -> bool:
+        """Chiede `n` URL via casa al tetto della notte (g1) prima di mandarli. False: tetto raggiunto o finestra
+        chiusa, la richiesta non parte. La controprova registra senza rifiuto (vedi `record`)."""
+        if self.expired(now):
+            return False
+        return consume(self.job, n, strict=gated(self.job), now=now, base=self._base)
+
+    def record(self, n: int = 1, now: datetime | None = None) -> None:
+        """Registra `n` URL già mandati via casa, senza rifiuto (controprova; conti a posteriori). Mai un errore."""
+        try:
+            consume(self.job, n, strict=False, now=now, base=self._base)
+        except Exception:  # noqa: BLE001 (il registro non ferma mai una misura)
+            pass
 
     def release(self) -> None:
         if self._fd is None:
@@ -331,6 +459,8 @@ def _try_take(job: str, base: Path | None) -> Slot | None:
     """Sotto il lock di ammissione: tetto, priorità, poi il primo file di slot libero."""
     if connections_in_use(base) >= MAX_CONNECTIONS or higher_priority_waiting(job, base):
         return None
+    if sum(1 for h in held_slots(base) if h.get("job") == job) >= job_slots(job):
+        return None  # g1: uno slot per lavoro (la controprova: i suoi 3)
     for i, p in enumerate(slot_paths(base), 1):
         fd = _open_rw(p)
         try:
@@ -356,11 +486,14 @@ def acquire_slot(job: str, wait: float = 0.0, poll: float = 5.0, now: datetime |
     """Uno slot del tunnel per `job` (nome in PRIORITY), o None.
 
     None se: fuori dalla finestra 00:00-07:00 Europe/Rome; tetto di 3 connessioni raggiunto (slot + lavori legacy);
-    un lavoro più importante aspetta. Con `wait` > 0 aspetta fino a `wait` secondi, segnalandosi in tunnel-wait/
+    un lavoro più importante aspetta; per la regola g1 (ops-pace-0.4): controprova non finita, tetto della notte
+    raggiunto, il lavoro tiene già i suoi slot (uno, salvo la controprova). Con `wait` > 0 aspetta fino a `wait` secondi, segnalandosi in tunnel-wait/
     (così i lavori meno importanti gli lasciano il posto). `now` serve ai test (finestra)."""
     rank(job)
     if not in_night_window(now):
         return None
+    if gate_reason(job, now, base):
+        return None  # g1: controprova non finita o tetto della notte raggiunto
     base_dir = base or SLOT_DIR
     deadline = time.monotonic() + max(0.0, wait)
     marker = None
@@ -396,7 +529,8 @@ def status(base: Path | None = None) -> dict:
     used = len(held) + sum(j["connections"] for j in legacy)
     return {"version": TUNNEL_VERSION, "night_window": in_night_window(), "max_connections": MAX_CONNECTIONS,
             "connections_in_use": used, "free": max(0, MAX_CONNECTIONS - used), "slots": held,
-            "legacy_jobs": legacy, "waiters": waiters(base), "priority": list(PRIORITY)}
+            "legacy_jobs": legacy, "waiters": waiters(base), "priority": list(PRIORITY),
+            "countercheck_finished": countercheck_finished(base), "night_budget": night_budget(base=base)}
 
 
 def main(argv: list[str] | None = None) -> int:

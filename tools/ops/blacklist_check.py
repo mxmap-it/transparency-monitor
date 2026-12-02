@@ -38,7 +38,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-METHOD = "ops-pace-0.3"  # 0.3: solo gli slot del tunnel (W1-1); verifica invariata
+METHOD = "ops-pace-0.4"  # 0.4: solo il tetto per notte del tunnel (D8 g1); 0.3: slot (W1-1); verifica invariata
 JOB = "blacklist-check"
 COUNTERCHECK_DB = ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"
 OUT_DIR = ROOT / "lavoro" / "blacklist"
@@ -231,7 +231,7 @@ def home_fetcher(slot, origin, pacer, attempt, tunnel_up):
         if slot.expired():
             slot.release()
             raise WindowClosed(url)
-        if slot.should_yield():
+        if slot.should_yield() or not slot.consume(1):  # ops-pace-0.4: un URL del tetto della notte (g1)
             slot.release()
             raise Yielded(url)
         with pacer(_host(url)):

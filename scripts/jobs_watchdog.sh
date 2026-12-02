@@ -25,6 +25,15 @@ job() {  # $1 name, $2 lock file, $3 marker, $4 log, rest = command
         "$lock" "$marker" "$log" "$@" < /dev/null > /dev/null 2>&1 &
 }
 
+script_job() {  # $1 name, $2 lock, $3 marker, $4 log, rest = command that takes its own lock and writes its own marker
+    # (scripts/*.sh con `flock -n 9`, `map recheck`): il watchdog guarda il lock senza tenerlo, e non scrive il marcatore
+    local name="$1" lock="$2" marker="$3" log="$4"; shift 4
+    [ -f "$marker" ] && return 0
+    if ! flock -n "$lock" true; then return 0; fi
+    echo "$(date -u +%FT%TZ) start $name"
+    setsid nohup nice -n 10 "$@" >> "$log" 2>&1 < /dev/null &
+}
+
 job cross-pvl-2026-11 lavoro/at-map/cross-pvl.lock lavoro/at-map/cross-pvl-2026-11.finished \
     log/at-map-cross-pvl.log \
     .venv/bin/python -m visibilita_pa.products.at.map cross-pvl --run cross-pvl-2026-11 \
@@ -71,3 +80,59 @@ night && tunnel_up && job residential-countercheck-2026-11 lavoro/residential/co
     job indicepa-control-recheck-home-errors lavoro/indicepa-expand/confirm.lock \
     lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/validate_control.py --recheck-home-errors
+
+# --- D8, opzione 1 del watchdog (Fabio, 2/12: «fai il giro completo»): righe solo per i lavori lunghi esistenti, nessun
+# orario nuovo. Ogni lavoro ha il suo lock e il suo marcatore; un .alarm o un .stop lo lasciano fermo per un controllo
+# a mano. I lavori via casa seguono la regola g1 (core/tunnel.py, ops-pace-0.4).
+FUNNEL_DONE=lavoro/at-discovery/full-2026-12.finished
+COUNTERCHECK_DONE=lavoro/residential/countercheck-2026-11.finished
+
+# (a) imbuto AT L0-L4 `full-2026-12`, dal datacenter (riprende dagli enti senza esito)
+script_job at-discovery-full-2026-12 lavoro/at-discovery/full-2026-12.lock "$FUNNEL_DONE" log/at-discovery-watchdog.log \
+    scripts/at_discovery_run.sh full-2026-12 lavoro/at-discovery/full-2026-12-entities.json 8
+
+# (b) L5 residenziale dell'imbuto: notte, tunnel su, solo dopo il .finished della controprova; uno slot, tetto per notte.
+# Nessun marcatore di fine (la coda cresce con l'imbuto): per fermarlo `touch lavoro/at-discovery/l5.stop`
+[ -f "$COUNTERCHECK_DONE" ] && night && tunnel_up && \
+    script_job at-discovery-l5 lavoro/at-discovery/l5.lock lavoro/at-discovery/l5.stop log/at-discovery-watchdog.log \
+    scripts/at_discovery_l5.sh all
+
+# (d) W1-2, ricontrollo confermabile della mappa AT (stesso run e parallelismo del lancio del 2/12); scrivono da sé il
+# loro .finished; `lavoro/at-map/recheck-2026-12.stop` li ferma entrambi
+[ ! -f lavoro/at-map/recheck-2026-12.stop ] && \
+    script_job at-map-recheck-2026-12 lavoro/at-map/recheck-2026-12.lock lavoro/at-map/recheck-2026-12.finished \
+    lavoro/at-map/recheck-2026-12.log env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m visibilita_pa.products.at.map \
+    recheck run --run 2026-12 --parallel 6
+[ ! -f lavoro/at-map/recheck-2026-12.stop ] && \
+    script_job at-map-ladder-2026-12 lavoro/at-map/ladder-2026-12.lock lavoro/at-map/ladder-2026-12.finished \
+    lavoro/at-map/ladder-2026-12.log env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m visibilita_pa.products.at.map \
+    ladder-recheck --run 2026-12 --parallel 3
+
+# W1-3, seconde misure PVL L1 `2026-12-recheck` (aspetta da sé la fine dell'imbuto; fermo se c'è il .alarm)
+[ ! -f lavoro/pvl-level1/2026-12-recheck.alarm ] && \
+    script_job pvl-level1-2026-12-recheck lavoro/pvl-level1/2026-12-recheck.lock lavoro/pvl-level1/2026-12-recheck.finished \
+    log/pvl-level1-2026-12-recheck.log env INPUT=lavoro/pvl-level1/2026-12-recheck.input.csv \
+    WAIT_FOR="$FUNNEL_DONE" BLACKLIST=1 LOOP=3600 PARALLEL=64 \
+    HTTP_SOURCE=lavoro/residential/sources/pvl-level1-http-2026-12.csv \
+    NETWORK_SOURCE=lavoro/pvl-level1/2026-12-recheck/pvl-level1-network-2026-12.csv \
+    scripts/pvl_level1.sh 2026-12-recheck 2026-11-pvl
+
+# (e) giro PVL L1 di dicembre su tutti gli URL (`2026-12-pvl`, confronto con 2026-11-pvl; fermo se c'è il .alarm)
+[ ! -f lavoro/pvl-level1/2026-12-pvl.alarm ] && \
+    script_job pvl-level1-2026-12-pvl lavoro/pvl-level1/2026-12-pvl.lock lavoro/pvl-level1/2026-12-pvl.finished \
+    log/pvl-level1-2026-12-pvl.log env HOST_THRESHOLD=100000000 BLACKLIST=1 LOOP=3600 PARALLEL=128 \
+    scripts/pvl_level1.sh 2026-12-pvl 2026-11-pvl
+
+# W1-6, PVL livello 3 del campione: le origini saltate per IP occupato si rifanno a imbuto finito, poi export
+[ -f "$FUNNEL_DONE" ] && job pvl-level3-2026-12-sample lavoro/pvl-level3/2026-12-sample.lock \
+    lavoro/pvl-level3/2026-12-sample.finished lavoro/pvl-level3/2026-12-sample.watchdog.log \
+    bash -c '.venv/bin/python -m visibilita_pa.products.pvl.level3 measure --run 2026-12-sample && .venv/bin/python -m visibilita_pa.products.pvl.level3 export --run 2026-12-sample'
+
+# (f) W1-9 -> giro FOIA completo `foia-2026-12`: dopo il pilota `foia-pilot-2026-12b` (finito) e la fine dell'imbuto,
+# perché l'universo prende le ricette di partenza da discovery.sqlite. Nessuna PEC, nessuna comunicazione.
+[ -f lavoro/foia/runs/foia-pilot-2026-12b/finished ] && [ -f "$FUNNEL_DONE" ] && \
+    script_job foia-2026-12 lavoro/foia/runs/foia-2026-12/script.lock lavoro/foia/runs/foia-2026-12/finished \
+    log/foia-watchdog.log env FULL_RUN_APPROVED="decisions/fabio-answers-2026-12-02.md D8 (f)" \
+    scripts/foia_run.sh foia-2026-12 "" 8
+
+exit 0  # le righe con [ … ] && finiscono con rc 1 quando la condizione è falsa: non è un errore

@@ -1,10 +1,13 @@
 #!/bin/bash
 # Giro dell'accesso civico dal server (foia-pipeline-0.1, METODO «Accesso civico: pipeline»), ripartibile.
-# In ondata 1 solo il pilota (stessi 200 enti del 1/12): il giro completo aspetta il via di Fabio (D8).
+# Pilota: con ENTITIES_FROM. Giro completo (via di Fabio su D8 (f), 2/12): senza ENTITIES_FROM e con
+# FULL_RUN_APPROVED=<riferimento alla decisione>, passato a `crawl universe --full-run-approved`.
 #
 # Uso, come mxmap.it (sopravvive alla sessione):
 #   cd ~/visibilita-pa && setsid nohup scripts/foia_run.sh RUN_ID [ENTITIES_FROM] [WORKERS] >/dev/null 2>&1 </dev/null &
 #   es. scripts/foia_run.sh foia-pilot-2026-12b lavoro/foia/pilot-sample-2026-12.json 8
+#   giro completo: FULL_RUN_APPROVED="decisions/fabio-answers-2026-12-02.md D8 (f)" scripts/foia_run.sh foia-2026-12 "" 8
+# Nessuna PEC e nessuna comunicazione: lo script misura ed esporta (export --validate), non invia nulla.
 #
 # - Universo: se manca runs/RUN_ID/entities.json lo crea (`crawl universe`, con --entities-from se dato).
 # - Attesa: non parte finché è vivo un processo di rete avviato prima del Pacer condiviso (W1-0, 1/12 22:04Z),
@@ -24,6 +27,7 @@ FROM="${2:-}"
 WORKERS="${3:-8}"
 WAIT_BEFORE="${WAIT_BEFORE:-2026-12-01T22:04:00Z}"
 WAIT_MAX_S="${WAIT_MAX_S:-172800}"
+FULL_RUN_APPROVED="${FULL_RUN_APPROVED:-}"
 D="lavoro/foia/runs/$RUN"
 mkdir -p "$D"
 LOG="$D/run.log"
@@ -69,7 +73,8 @@ if [ ! -f "$D/blacklist.done" ]; then
 fi
 if [ ! -f "$D/entities.json" ]; then
     echo "$(ts) universo: run=$RUN entities-from=${FROM:-tutti}" >> "$LOG"
-    $PY -m visibilita_pa.products.foia.crawl universe --run-id "$RUN" ${FROM:+--entities-from "$FROM"} >> "$LOG" 2>&1 9>&- \
+    $PY -m visibilita_pa.products.foia.crawl universe --run-id "$RUN" ${FROM:+--entities-from "$FROM"} \
+        ${FULL_RUN_APPROVED:+--full-run-approved "$FULL_RUN_APPROVED"} >> "$LOG" 2>&1 9>&- \
         || { echo "$(ts) universo fallito" >> "$LOG"; exit 2; }
 fi
 for i in 1 2 3; do

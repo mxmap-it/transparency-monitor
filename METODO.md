@@ -722,7 +722,7 @@ I verdetti esistenti non cambiano significato. Cambia che cosa diventa un verdet
     righe di `results_requeued` (`…-rebuilt-before-home-proxy-night.sqlite`, 30.072 righe). Il nome della copia ora non
     si ripete mai.
 
-## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.3 (2/12/2026, adozione degli slot da parte della controprova; 0.2 e 0.1 del 1/12)
+## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.4 (2/12/2026, regola g1 di D8; 0.3 del 2/12, adozione degli slot da parte della controprova; 0.2 e 0.1 del 1/12)
 
 Serve a rispettare le regole di cortesia anche quando più lavori del progetto girano insieme: il 1/12 la rimisura di
 trasparenza-pa.net e il pilota FOIA colpivano lo stesso IP da due processi, ciascuno col suo ritmo. Nessuna
@@ -772,9 +772,35 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
   - I ripassi indicepa (`confirm_sites.py`, `validate_control.py`) non usano ancora gli slot: i loro file sono di un
     altro lavoro in corso. Restano fra i lavori legacy.
 
-- **Priorità** fra chi aspetta uno slot: controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto >
-  AT-04 da casa > `blacklist_check` > scala di map (`--ladder` e coda da casa del recheck) > L5 FOIA.
-  - La posizione di L5 FOIA è proposta: il critico la chiede, l'ordine indicato non la nomina.
+- **Regola g1 per i lavori via casa (ops-pace-0.4, 2/12, decisione di Fabio su D8, proposta A).** Vale per i lavori
+  via casa oltre la controprova (scheda `decisions/pending-2026-12/d08-runs-and-night-work.md`, punto g).
+  - **Dopo la controprova.** Uno slot si ottiene solo se esiste `lavoro/residential/countercheck-2026-11.finished`.
+  - **Uno slot per lavoro**, sempre entro le 3 connessioni in tutto e la finestra 00-07 Europe/Rome.
+  - **Tetto comune di 2.800 URL via casa per notte**, per tutti i lavori insieme. Il registro della notte è
+    `lavoro/residential/night-budget/<data>.json` (data Europe/Rome della finestra: URL per lavoro e richieste
+    rifiutate). Chi tiene uno slot chiede ogni URL al tetto prima di mandarlo (`Slot.consume`): a tetto raggiunto la
+    richiesta non parte, lo slot si lascia (`should_yield`) e non se ne danno altri fino alla notte dopo. La decisione
+    si prende sotto un lock, quindi due lavori insieme non superano il tetto.
+  - **Unità.** Scala di map (`--ladder`, W1-2 e build AT): un URL per scala, cioè per sezione rifatta da casa.
+    `blacklist_check`: un URL per host. L5 dell'imbuto: ogni richiesta distanziata dal Pacer, cioè ogni pagina
+    aperta da casa; un ente parte solo se il tetto ha ancora almeno 20 URL, quindi l'ultimo ente della notte può
+    superarlo di poco.
+  - **La controprova** (approvata il 24/11) non aspetta se stessa e tiene i suoi 3 fili. Ogni suo URL via casa si
+    registra nel tetto ma non viene rifiutato: la notte in cui finisce, gli altri lavori hanno solo il residuo.
+  - **L5 dell'imbuto** (`discovery residential`) prende uno slot e gira con un filo, prima fino a 3.
+  - **Limiti dichiarati.** I lavori legacy senza slot (cross-pvl-residential e ripassi indicepa, compreso quello dei
+    1.061 rc97) non registrano i loro URL. Contano per le connessioni ma non per il tetto, finché non adottano gli
+    slot: i loro file sono di altri lavori. I due processi del ricontrollo W1-2 avviati il 2/12 alle 07:56Z hanno
+    caricato la ops-pace-0.3 e adottano la regola solo al riavvio. Fino ad allora possono prendere uno slot della scala
+    di notte, se nessuno più importante aspetta.
+- **Priorità** fra chi aspetta uno slot (ops-pace-0.4, ordine di D8): controprova > cross-pvl-residential > ripassi
+  indicepa (rc97) > AT-04 da casa > L5 dell'imbuto > seconda origine di D7 > `blacklist_check` > scala di map
+  (`--ladder` e coda da casa del recheck, W1-2) > L5 FOIA.
+  - Fabio ha dato l'ordine controprova, rc97, AT-04, L5 dell'imbuto, seconda origine di D7, W1-2, L5 FOIA.
+    cross-pvl-residential non è nominato: resta subito dopo la controprova perché ne è la coda approvata il 24/11.
+    `blacklist_check` fa poche richieste e resta prima della scala di map, come nella 0.3.
+  - Nella 0.3 l'ordine era: controprova > cross-pvl-residential > ripassi indicepa > L5 dell'imbuto > AT-04 da casa >
+    `blacklist_check` > scala di map > L5 FOIA, e la posizione di L5 FOIA era una proposta.
   - Un lavoro meno importante non prende uno slot mentre uno più importante aspetta. Chi tiene uno slot lo vede
     (`should_yield`) e lo lascia alla prima pausa. Nessuna interruzione forzata.
 - **Verifica della lista nera** (`tools/ops/blacklist_check.py`, prima di ogni giro).
@@ -1887,6 +1913,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.761, tool_error 2.367 → 516 prima della rimisura); seconde misure dal server su 29.263 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |
 | at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |
 | residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
+| ops-pace-0.4 | 2026-12-02 | regola g1 di D8 (Fabio, 2/12) per i lavori via casa oltre la controprova: slot solo dopo `countercheck-2026-11.finished`, uno slot per lavoro, tetto comune di 2.800 URL via casa per notte (`lavoro/residential/night-budget/`, `Slot.consume`/`record`, rifiuto sotto lock), controprova contata ma mai rifiutata; priorità nell'ordine di D8; L5 dell'imbuto con uno slot e un filo; nessuna classificazione cambia |
 | ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
 | foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |
 | foia-pipeline-0.3 | 2026-12-02 | punti aperti dalla foia-0.2.1 (W1-9): regola di conoscenza di trasparenza-pa.net solo dopo partenza, radice e «Altri contenuti» (`find_access_link(knowledge=False)`, poi `knowledge_url`), così `access_how` registra il link scritto quando c'è (`access_link_how` se la pagina non si legge); pagina d'errore della piattaforma (`…/error.html`) su partenza, radice o «Altri contenuti» = errore tecnico (`at_error_page`, segnale `platform_error_page`), mai «non trovato»; `export.py` importa `rules.OFFICE_TYPE_EXPORT`; flusso del pilota invariato. Replay del pilota: non trovati 33 → 31, non decidibili 118 → 120, conformi 19 e candidati 30 invariati; trasparenza-pa.net 20 `link_text`, 4 `knowledge_rule`, 2 senza link (prima 10/14/2); instradamento PEC IPA 169, non instradabili 20, ufficio indicato 7, URP 4 |

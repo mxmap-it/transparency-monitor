@@ -14,6 +14,8 @@
 #      UTC), `export`, confronto con PREV; senza provvisori scrive RUN.finished.
 # Ambiente:
 #   SEED (sizing-2026-11-05)  seme del campione     INPUT     lista CSV (url, url_id, reason) al posto del campione
+#   HOST_THRESHOLD (2000)     `sample --host-threshold`: gli host con al più tanti URL si misurano tutti; un valore
+#                             più grande di ogni host (es. 100000000) misura tutti gli URL (giro di dicembre, D8 e)
 #   PARALLEL (128)            fili, uno per IP       DRY_RUN=1 stampa i comandi e non esegue nulla
 #   WAIT_FOR=<file>           niente rete finché il file non esiste (es. lavoro/at-discovery/full-2026-12.finished)
 #   WAIT_MAX_S (259200)       oltre questa attesa si ferma senza misurare
@@ -31,6 +33,7 @@ set -u
 cd "$(dirname "$0")/.."
 RUN="${1:?RUN}"; PREV="${2:-}"
 SEED="${SEED:-sizing-2026-11-05}"; PARALLEL="${PARALLEL:-128}"; INPUT="${INPUT:-}"; DRY_RUN="${DRY_RUN:-0}"
+HOST_THRESHOLD="${HOST_THRESHOLD:-2000}"
 WAIT_FOR="${WAIT_FOR:-}"; WAIT_MAX_S="${WAIT_MAX_S:-259200}"; BLACKLIST="${BLACKLIST:-0}"; LOOP="${LOOP:-}"
 HTTP_SOURCE="${HTTP_SOURCE:-}"; NETWORK_SOURCE="${NETWORK_SOURCE:-}"
 W="${PVL_L1_WORK:-lavoro/pvl-level1}"
@@ -48,7 +51,7 @@ prev_args=(); [ -n "$PREV" ] && prev_args=(--previous "$PREV")
 
 if [ "$DRY_RUN" = "1" ]; then  # il piano di un run completo, nell'ordine: nessun DB letto, nessuna rete
     if [ -n "$INPUT" ]; then run $L1 measure --run "$RUN" --origin server --input "$INPUT" --parallel "$PARALLEL"
-    else run $L1 sample --run "$RUN" --seed "$SEED"; run $L1 measure --run "$RUN" --origin server --parallel "$PARALLEL"; fi
+    else run $L1 sample --run "$RUN" --seed "$SEED" --host-threshold "$HOST_THRESHOLD"; run $L1 measure --run "$RUN" --origin server --parallel "$PARALLEL"; fi
     run $L1 recheck --run "$RUN" --origin server --parallel "$PARALLEL"
     run $L1 export --run "$RUN" "${prev_args[@]}"
     [ -n "$PREV" ] && [ -n "$INPUT" ] && run $REVIEW compare --run "$PREV" --with "$RUN"
@@ -105,8 +108,8 @@ one_pass() {  # 0 = giro fatto, 1 = in attesa di WAIT_FOR, 2 = attesa scaduta, 3
         if [ -n "$INPUT" ]; then
             log "lista d'ingresso $INPUT"
         else
-            log "campione con seme $SEED"
-            run $L1 sample --run "$RUN" --seed "$SEED" 9>&- || return 4
+            log "campione con seme $SEED, host-threshold $HOST_THRESHOLD"
+            run $L1 sample --run "$RUN" --seed "$SEED" --host-threshold "$HOST_THRESHOLD" 9>&- || return 4
         fi
     fi
     todo=$(count todo)

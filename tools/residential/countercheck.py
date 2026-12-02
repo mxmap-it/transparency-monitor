@@ -997,6 +997,7 @@ def cmd_run(a) -> int:
                 return False
             if it["host"] in dead_hosts or (it["source"], it["item_id"]) in skip:
                 return True
+            slot.record(1)  # ops-pace-0.4 (D8 g1): ogni URL via casa conta nel tetto della notte, mai rifiutato
             r = check_one(it, origin, pacer, pw_box, exit_ip)
             if r.get("deferred"):
                 defer(it, phase, r)

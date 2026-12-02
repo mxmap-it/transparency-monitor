@@ -238,7 +238,10 @@ def test_runner_dry_run_passes_previous(tmp_path):
     out = subprocess.run(["bash", str(root / "scripts" / "pvl_level1.sh"), "2026-12-pvl", "2026-11-pvl"],
                          capture_output=True, text=True, env=env, check=True).stdout
     lines = [x for x in out.splitlines() if x.startswith("+ ")]
-    assert lines[0].endswith("sample --run 2026-12-pvl --seed sizing-2026-11-05")
+    assert lines[0].endswith("sample --run 2026-12-pvl --seed sizing-2026-11-05 --host-threshold 2000")
+    full = subprocess.run(["bash", str(root / "scripts" / "pvl_level1.sh"), "2026-12-pvl", "2026-11-pvl"],
+                          capture_output=True, text=True, env=env | {"HOST_THRESHOLD": "100000000"}, check=True).stdout
+    assert "--host-threshold 100000000" in full  # giro di dicembre su tutti gli URL (D8 e)
     assert any(x.endswith("recheck --run 2026-12-pvl --origin server --parallel 128") for x in lines)
     assert lines[-1].endswith("export --run 2026-12-pvl --previous 2026-11-pvl")
     env |= {"INPUT": "lavoro/pvl-level1/2026-12-recheck.input.csv", "HTTP_SOURCE": "x.csv", "NETWORK_SOURCE": "n.csv"}

@@ -238,6 +238,9 @@ def residential_countercheck(url: str, pacer: Pacer, pw=None, now=None) -> dict 
         if slot.should_yield(now):
             enqueue_residential(url, "yielded")
             return None
+        if not slot.consume(1, now):  # ops-pace-0.4, regola g1 di D8: un URL del tetto comune della notte
+            enqueue_residential(url, "night_cap")
+            return None
         attempts = clients.run_ladder_served(url, pacer, pw=pw, origin=o)
     s = clients.summary(attempts)
     last = attempts[-1]

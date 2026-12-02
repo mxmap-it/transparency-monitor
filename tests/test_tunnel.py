@@ -24,9 +24,13 @@ DAY = datetime(2026, 12, 2, 12, 0, tzinfo=tunnel.TZ)
 
 @pytest.fixture(autouse=True)
 def _isolated(tmp_path, monkeypatch):
-    """Slot in una cartella del test e nessun processo legacy (salvo dove il test li simula)."""
+    """Slot in una cartella del test e nessun processo legacy (salvo dove il test li simula). Per i test delle regole
+    0.1-0.3 la controprova è finita e ogni lavoro può tenere fino a 3 slot; i test della regola g1 (ops-pace-0.4)
+    rimettono i valori veri."""
     monkeypatch.setattr(tunnel, "SLOT_DIR", tmp_path)
     monkeypatch.setattr(tunnel, "_cmdlines", lambda: [])
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", tunnel.MAX_CONNECTIONS)
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).touch()
 
 
 def test_night_window():
@@ -167,8 +171,8 @@ def test_priority_waiter_goes_first(tmp_path):
 
 
 def test_priority_table():
-    order = ["countercheck", "cross-pvl-residential", "indicepa-recheck", "at-discovery-l5", "at-04-home",
-             "blacklist-check", "map-ladder"]
+    order = ["countercheck", "cross-pvl-residential", "indicepa-recheck", "at-04-home", "at-discovery-l5",
+             "d7-second-origin", "map-ladder", "foia-l5"]  # ordine di D8 (g1, Fabio 2/12)
     assert [j for j in tunnel.PRIORITY if j in order] == order
     assert tunnel.rank("countercheck") < tunnel.rank("map-ladder")
     with pytest.raises(ValueError):
@@ -328,6 +332,9 @@ class _FakeSlot:
     def should_yield(self):
         return self.calls > self.yield_after
 
+    def consume(self, n=1):  # ops-pace-0.4: tetto della notte (g1), qui sempre libero
+        return True
+
     def release(self):
         self.released = True
 
@@ -393,3 +400,132 @@ def test_sample_has_only_pages():
     rows = [{"verdict": "recovered", "host": "a.it", "url": "https://a.it/x.zip", "item_id": "1"},
             {"verdict": "recovered", "host": "b.it", "url": "https://b.it/at/", "item_id": "2"}]
     assert [s["host"] for s in bc.build_sample(rows, 5, 0, controls=())] == ["b.it"]
+
+
+# --- regola g1 di D8 (ops-pace-0.4): dopo la controprova, uno slot per lavoro, tetto di 2.800 URL per notte -----------
+
+def test_g1_waits_for_countercheck_finished(tmp_path):
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).unlink()
+    assert tunnel.gate_reason("at-discovery-l5", NIGHT) == "countercheck_not_finished"
+    assert tunnel.acquire_slot("at-discovery-l5", now=NIGHT) is None
+    assert tunnel.acquire_slot("map-ladder", now=NIGHT) is None
+    s = tunnel.acquire_slot("countercheck", now=NIGHT)  # approvata il 24/11: non aspetta se stessa
+    assert s is not None
+    s.release()
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).touch()
+    s = tunnel.acquire_slot("at-discovery-l5", now=NIGHT)
+    assert s is not None
+    s.release()
+
+
+def test_g1_one_slot_per_job(monkeypatch):
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", 1)
+    a = tunnel.acquire_slot("at-04-home", now=NIGHT)
+    assert a is not None
+    assert tunnel.acquire_slot("at-04-home", now=NIGHT) is None  # il secondo slot dello stesso lavoro no
+    b = tunnel.acquire_slot("foia-l5", now=NIGHT)
+    assert b is not None  # un altro lavoro sì, entro le 3 connessioni
+    a.release(), b.release()
+    cc = [tunnel.acquire_slot("countercheck", now=NIGHT) for _ in range(3)]
+    assert all(cc)  # la controprova tiene i suoi 3 fili
+    for s in cc:
+        s.release()
+
+
+def test_g1_night_cap_shared(monkeypatch):
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 10)
+    a = tunnel.acquire_slot("at-04-home", now=NIGHT)
+    b = tunnel.acquire_slot("at-discovery-l5", now=NIGHT)
+    assert a.consume(6, NIGHT) and not a.should_yield(NIGHT)
+    assert not b.consume(5, NIGHT)  # 6 + 5 > 10: rifiutato tutto, niente registrato
+    assert b.consume(4, NIGHT)
+    nb = tunnel.night_budget(NIGHT)
+    assert nb["used"] == 10 and nb["remaining"] == 0 and nb["jobs"] == {"at-04-home": 6, "at-discovery-l5": 4}
+    assert nb["refused"] == {"at-discovery-l5": 5} and nb["night"] == "2026-12-02"
+    assert not a.consume(1, NIGHT) and a.should_yield(NIGHT) and b.should_yield(NIGHT)
+    a.release(), b.release()
+    assert tunnel.gate_reason("foia-l5", NIGHT) == "night_cap_reached"
+    assert tunnel.acquire_slot("foia-l5", now=NIGHT) is None
+    # la notte dopo il registro riparte da zero
+    tomorrow = datetime(2026, 12, 3, 1, 0, tzinfo=tunnel.TZ)
+    assert tunnel.night_budget(tomorrow)["remaining"] == 10
+    s = tunnel.acquire_slot("foia-l5", now=tomorrow)
+    assert s is not None
+    s.release()
+
+
+def test_g1_countercheck_counted_never_refused(monkeypatch):
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 5)
+    cc = tunnel.acquire_slot("countercheck", now=NIGHT)
+    for _ in range(7):
+        cc.record(1, NIGHT)  # oltre il tetto: si registra, non si rifiuta
+    assert cc.consume(1, NIGHT) and not cc.should_yield(NIGHT)
+    nb = tunnel.night_budget(NIGHT)
+    assert nb["used"] == 8 and nb["jobs"] == {"countercheck": 8}
+    cc.release()
+    assert tunnel.acquire_slot("at-discovery-l5", now=NIGHT) is None  # la notte della fine: agli altri il residuo
+
+
+def test_g1_outside_window_nothing_recorded():
+    assert not tunnel.consume("at-04-home", 1, now=DAY)
+    assert tunnel.night_budget(DAY)["remaining"] == 0 and tunnel.night_of(DAY) is None
+    assert not list((tunnel.SLOT_DIR / tunnel.BUDGET_SUBDIR).glob("*.json")) if (
+        tunnel.SLOT_DIR / tunnel.BUDGET_SUBDIR).exists() else True
+
+
+def test_g1_cap_under_concurrency(monkeypatch):
+    """Molti fili insieme non superano il tetto (decisione sotto lock)."""
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 50)
+    granted = []
+
+    def take():
+        for _ in range(20):
+            if tunnel.consume("map-ladder", 1, now=NIGHT):
+                granted.append(1)
+    ts = [threading.Thread(target=take) for _ in range(6)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert len(granted) == 50 and tunnel.night_budget(NIGHT)["used"] == 50
+
+
+def test_g1_l5_takes_one_slot_after_countercheck(tmp_path, monkeypatch, capsys):
+    """L5 dell'imbuto (ops-pace-0.4): senza il `.finished` della controprova niente slot e rc 3; con il marcatore uno
+    slot solo, liberato alla fine; il Pacer dell'L5 registra ogni richiesta nel tetto della notte."""
+    import sqlite3
+    from types import SimpleNamespace
+    from visibilita_pa.products.at import discovery as d
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", 1)
+    monkeypatch.setattr(tunnel, "in_night_window", lambda now=None: True)
+    monkeypatch.setattr(d, "in_night_window", lambda now=None: True)
+    monkeypatch.setattr(d, "tunnel_ok", lambda: (True, "203.0.113.1"))
+
+    def empty_db():
+        c = sqlite3.connect(":memory:")
+        c.execute("CREATE TABLE queue(run, entity_id, level, reason, queued, done)")
+        return c
+    monkeypatch.setattr(d, "db", empty_db)
+    monkeypatch.setattr(d, "Store", lambda: SimpleNamespace())
+    a = SimpleNamespace(run="all", parallel=3, limit=0, smoke=False)
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).unlink()
+    assert d.cmd_residential(a) == 3
+    assert "countercheck_not_finished" in capsys.readouterr().out
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).touch()
+    assert d.cmd_residential(a) == 0  # coda vuota: finito
+    out = capsys.readouterr().out
+    assert "parallel=1" in out and "slot=1" in out
+    assert tunnel.slots_in_use() == 0  # slot liberato
+
+    class P:
+        def __call__(self, host):
+            return host
+
+        def key_for(self, host):
+            return "k:" + host
+    s = tunnel.acquire_slot(d.L5_JOB, now=NIGHT)
+    cp = d._CountingPacer(P(), s)
+    monkeypatch.setattr(tunnel, "night_of", lambda now=None: "2026-12-02")
+    assert cp("a.it") == "a.it" and cp("b.it") == "b.it" and cp.key_for("x") == "k:x"
+    assert tunnel.night_budget(NIGHT)["jobs"] == {d.L5_JOB: 2}
+    s.release()

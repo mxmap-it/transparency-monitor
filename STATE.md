@@ -10,6 +10,111 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**D8 applicata (2/12 pomeriggio, Fabio: «fai il giro completo», proposta A):** scheda
+`decisions/pending-2026-12/d08-runs-and-night-work.md`, sezione «Applicazione». Tutti i lavori girano come mxmap.it,
+ripartibili, col Pacer condiviso (≥ 5 s per IP). Nessun CAPTCHA, nessuna PEC, nessun cron nuovo.
+- **Catena.**
+  - Imbuto `full-2026-12` → `.finished`. Da lì partono: W1-3 `2026-12-recheck` (aspetta già), build AT (c),
+    PVL L3 del campione (W1-6) e giro FOIA `foia-2026-12`.
+  - Controprova `.finished` → di notte, nell'ordine di priorità: cross-pvl-residential e ripassi indicepa (righe
+    già approvate), L5 dell'imbuto e la scala del build AT.
+  - Il giro PVL `2026-12-pvl` è già partito e non aspetta nulla.
+- **(a) Imbuto `full-2026-12`** (ratificato).
+  - Script PID 482222 (`lavoro/at-discovery/full-2026-12.pid`), Python PID 482228; log
+    `lavoro/at-discovery/full-2026-12.log`.
+  - Al 2/12 12:31Z: 2.229 su 11.845 enti del riavvio delle 08:08Z, circa 400 l'ora con 5 lavori sul Pacer. Fine
+    stimata: 3/12, fra mezzogiorno e sera (UTC). Il gruppo più grande sullo stesso IP può allungarla.
+  - Stop: `sudo -u mxmap.it kill 482222 482228`. La riga del watchdog lo riavvia: per fermarlo davvero va
+    commentata.
+- **(b) L5 dell'imbuto.** Lo lancia il watchdog: `scripts/at_discovery_l5.sh all`, di notte, col tunnel su e solo
+  dopo `lavoro/residential/countercheck-2026-11.finished`.
+  - Uno slot, un filo, entro il tetto della notte.
+  - Log `lavoro/at-discovery/l5.log` (avvii in `log/at-discovery-watchdog.log`); PID in `lavoro/at-discovery/l5.pid`.
+  - Stop: `touch lavoro/at-discovery/l5.stop` e `kill $(cat lavoro/at-discovery/l5.pid)`. Lo ferma comunque
+    `residential_night_stop.sh` alle 7.
+  - Controprova attesa per la notte 3-4/12 o dopo: L5 non parte prima.
+- **(c) Build AT** `scripts/at_build_run.sh full-2026-12 at-home-2026-12 4`.
+  - Gira nello scope systemd `at-build-at-home-2026-12.scope`, script PID 1326396
+    (`lavoro/at-map/at-home-2026-12.build.pid`), log `lavoro/at-map/at-home-2026-12.build.log`.
+  - Aspetta il `.finished` dell'imbuto, poi lancia `discovery export --run full-2026-12` (e `pilot-2026-12-01`), poi
+    `map build --run at-home-2026-12 --entities lavoro/at-discovery/full-2026-12-measure-entities.json --ladder
+    --parallel 4`. Alla fine scrive `lavoro/at-map/at-home-2026-12.finished`.
+  - Durata del build non stimata: dipende da quante sezioni trova l'imbuto.
+  - Stop: `systemctl --user stop at-build-at-home-2026-12.scope` (da ubuntu).
+  - Ripresa, da ubuntu: `cd /home/mxmap.it/visibilita-pa && setsid nohup systemd-run --user --scope -q
+    --unit=at-build-at-home-2026-12 sudo -u mxmap.it -H bash -lc 'cd ~/visibilita-pa && exec scripts/at_build_run.sh
+    full-2026-12 at-home-2026-12 4 > /dev/null 2>&1 < /dev/null' > /dev/null 2>&1 < /dev/null &`.
+  - Dopo, a mano (W2-3, passi 3-5): `map recheck`, `tools/at/additions.py`, `tools/make_real_data.py`.
+- **(d) W1-2.** Invariato: scope `at-map-recheck-2026-12` e `at-map-ladder-2026-12`, Python PID 417229 e 417230.
+  - Ora c'è anche una riga nel watchdog, con gli stessi comandi.
+  - Stop di entrambi: `touch lavoro/at-map/recheck-2026-12.stop`. Il file ferma anche il watchdog.
+  - I due processi hanno caricato la ops-pace-0.3: adottano la g1 solo al riavvio.
+- **(e) Giro PVL L1 `2026-12-pvl`** (pvl-L1-0.4).
+  - Scope `pvl-level1-2026-12-pvl.scope`, script PID 1320373 (`lavoro/pvl-level1/2026-12-pvl.pid`), Python measure
+    PID 1328012 al lancio; log `log/pvl-level1-2026-12-pvl.log`.
+  - 790.710 URL (`HOST_THRESHOLD=100000000`, cioè tutti i 790.235 più 475 link scritti male). Manifest
+    `lavoro/pvl-level1/2026-12-pvl.manifest.json`. Lista nera rc 0. Misura partita alle 12:39Z, 128 fili, confronto
+    `--previous 2026-11-pvl`.
+  - Stima: circa 2 giorni di misura (asmecomm circa 43 ore), poi il ricontrollo dei 3 giorni. Fine attesa il 7-8/12.
+  - Stop: `systemctl --user stop pvl-level1-2026-12-pvl.scope` (da ubuntu), oppure
+    `sudo -u mxmap.it kill $(cat lavoro/pvl-level1/2026-12-pvl.pid)` e
+    `sudo -u mxmap.it pkill -f "level1 (measure|recheck) --run 2026-12-pvl"`.
+  - Ripresa: lo stesso comando, oppure il watchdog.
+- **Ordine rispetto a `2026-12-recheck`.** Il giro di dicembre parte subito. W1-3 resta com'è: aspetta l'imbuto, poi
+  misura i suoi 29.263 URL. I due lavori si incrociano sugli stessi IP, ma il Pacer condiviso tiene 5 s fra le
+  richieste di tutti i processi. Il costo è solo tempo: l'IP più carico (asmecomm) prende in più le misure di W1-3
+  su quell'IP.
+  - Perché non in fila: aspettare la chiusura di W1-3 (6-7/12) avrebbe spostato il giro di una settimana. Le due
+    misure servono a cose diverse: la seconda misura di novembre con la 0.4 da un lato, il giro di dicembre su tutti
+    gli URL dall'altro.
+  - Il codice PVL resta congelato fino al `.finished` di entrambi: `level1.py`, `dedup.py`, `icann_tlds.txt`.
+- **Mirror ANAC (analisi-spesa-ict, W3-1).** Lanciati gli strumenti esistenti come mxmap.it, senza toccare i cron di
+  quel progetto: `tools/censisci_anac.py --out` in un file di lavoro, così `config/anac-risorse.jsonl` resta com'è,
+  poi `tools/mirror_anac.py --elenco`.
+  - Script `~/analisi-spesa-ict/lavoro/mirror-anac-2026-12/run.sh`, PID 1321042; log `run.log` nella stessa cartella.
+    Ripartibile. Alla fine scrive `finished`.
+  - Stop: `sudo -u mxmap.it kill 1321042` e il Python `[t]ools/mirror_anac.py`.
+  - **Aperto.** `link_cig.csv`, che è del 4/11: si rifà con `pvl_avvisi.py scarica` più `pvl_dopo.sh`, cioè
+    2,75 milioni di avvisi dall'API PVL. Poi l'L0 di dicembre (`cig_level0.parquet` si sovrascrive, OPS-06) e un
+    secondo L1 per gli URL nuovi. Sono lavori di analisi-spesa-ict, non un solo strumento di aggiornamento: li decide
+    la sessione di quel progetto, o Fabio. Il giro `2026-12-pvl` misura i 790.235 URL del link_cig del 4/11.
+- **(f) Giro FOIA completo `foia-2026-12`.** Il pilota `foia-pilot-2026-12b` è finito il 2/12 alle 08:26Z: 200 su
+  200, 0 errori di validazione.
+  - Il giro completo lo lancia il watchdog quando esistono il `finished` del pilota e il `.finished` dell'imbuto.
+    Comando: `FULL_RUN_APPROVED="decisions/fabio-answers-2026-12-02.md D8 (f)" scripts/foia_run.sh foia-2026-12 "" 8`.
+  - Aspetta l'imbuto perché l'universo prende le partenze dalle ricette di `discovery.sqlite`: congelato ora, ne
+    perderebbe metà.
+  - Log `lavoro/foia/runs/foia-2026-12/run.log`. Durata circa 7 ore più il residuo, quindi fine attesa il 3-4/12.
+  - Stop: `kill $(cat lavoro/foia/runs/foia-2026-12/script.pid)` e il Python `crawl run --run-id foia-2026-12`.
+    Per fermarlo per sempre: `touch lavoro/foia/runs/foia-2026-12/finished`.
+  - Nessuna PEC e nessuna comunicazione: lo script misura ed esporta con `--validate`, non invia nulla.
+- **W1-6, PVL L3 del campione.** Il watchdog lancia `level3 measure` e poi `export --run 2026-12-sample` a imbuto
+  finito.
+  - Log `lavoro/pvl-level3/2026-12-sample.watchdog.log`; marcatore `lavoro/pvl-level3/2026-12-sample.finished`.
+- **(g) Regola g1, ops-pace-0.4** (`core/tunnel.py`, METODO «Ritmo e tunnel condivisi», test in
+  `tests/test_tunnel.py`).
+  - Slot via casa solo dopo il `.finished` della controprova, uno per lavoro, 3 connessioni in tutto, finestra
+    00-07.
+  - Tetto comune di 2.800 URL per notte, registrato in `lavoro/residential/night-budget/<data>.json`. Stato:
+    `python -m visibilita_pa.core.tunnel status` (chiavi `night_budget` e `countercheck_finished`).
+  - Priorità: controprova > cross-pvl-residential > rc97/ripassi indicepa > AT-04 > L5 dell'imbuto > D7 seconda
+    origine > blacklist > W1-2 > L5 FOIA.
+  - La controprova conta nel tetto ma non viene rifiutata.
+  - Limite: cross-pvl-residential e i ripassi indicepa sono lavori legacy senza slot e non registrano URL.
+- **Watchdog, opzione 1.** In `scripts/jobs_watchdog.sh`, nel cron */30 esistente, righe per imbuto, L5, W1-2 (2),
+  W1-3, giro PVL, W1-6 e FOIA.
+  - Nuova funzione `script_job` per i programmi che prendono da sé il lock e scrivono da sé il marcatore. Guarda il
+    lock e non lo tiene.
+  - Un `.alarm` (PVL) o un `.stop` (W1-2, L5) lascia il lavoro fermo.
+  - Prova a mano alle 12:40Z: nessun avvio doppio.
+- **Aperto.**
+  - (Fabio, D5) L2 pieno.
+  - (W1-10) Gold set FOIA prima di pubblicare. Nuova verifica a mano del richiamo, obiettivo ≥ 85%
+    (`docs/FOIA-PILOT.md`, ultima sezione): non fatta sul pilota rifatto.
+  - (indicepa-expand) Adozione degli slot e del tetto in `confirm_sites.py` e `validate_control.py`.
+  - (W2-8) L5 FOIA.
+  - (D7) Seconda origine.
+
 **PVL livello 2 e 3 sul campione (W1-6, 2/12 ~09:20):** pvl-L2-0.2 e pvl-L3-0.1, METODO «Metodo PVL — livello 2» e
 «livello 3». Nessun giro pieno: aspetta D5 e D8.
 - **Precisione alla cieca (100 casi decisi per caratteristica, `unclear` = errore).** C5: `generic` 0,90 (Wilson

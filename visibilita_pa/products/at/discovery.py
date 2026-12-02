@@ -1639,8 +1639,29 @@ def tunnel_unlisted_jobs() -> int:
         return TUNNEL_MAX
 
 
+L5_JOB = "at-discovery-l5"  # nome in core/tunnel.PRIORITY
+L5_ENTITY_RESERVE = 20  # URL via casa al massimo per ente: un ente parte solo se il tetto della notte ne ha ancora tanti
+
+
+class _CountingPacer:
+    """Pacer dell'L5 che registra ogni richiesta via casa nel tetto della notte (ops-pace-0.4, regola g1 di D8)."""
+
+    def __init__(self, pacer: Pacer, slot):
+        self._pacer, self._slot = pacer, slot
+
+    def __call__(self, host: str):
+        self._slot.record(1)
+        return self._pacer(host)
+
+    def __getattr__(self, name):
+        return getattr(self._pacer, name)
+
+
 def cmd_residential(a):
-    """L5 sulla coda dell'imbuto: solo nella finestra notturna, tunnel provato prima e durante, max 3 in parallelo."""
+    """L5 sulla coda dell'imbuto: solo nella finestra notturna, tunnel provato prima e durante.
+    Dalla ops-pace-0.4 (regola g1 di D8, Fabio 2/12): uno slot di core/tunnel.py (un filo), solo dopo il `.finished`
+    della controprova, entro il tetto comune di URL via casa per notte (ogni richiesta si registra; un ente parte solo
+    se restano almeno L5_ENTITY_RESERVE URL)."""
     if not in_night_window() and not a.smoke:
         print(f"{now_utc()} fuori dalla finestra notturna {NIGHT_WINDOW[0]:02d}:00-{NIGHT_WINDOW[1]:02d}:00 Europe/Rome: "
               "niente L5", flush=True)
@@ -1665,14 +1686,22 @@ def cmd_residential(a):
     q.sort(key=lambda t: (2 if (t[2] or "").endswith("dns_error") else 1 if (t[2] or "").startswith("candidate_blocked")
                           else 0))
     todo = q[: (2 if a.smoke else (a.limit or None))]
+    from visibilita_pa.core import tunnel
+    slot = None
+    if not a.smoke:  # la prova fuori finestra (--smoke, 2 enti) resta senza slot, come prima
+        slot = tunnel.acquire_slot(L5_JOB)
+        if slot is None:
+            st = tunnel.status()
+            why = tunnel.gate_reason(L5_JOB) or ("tunnel pieno" if st["free"] <= 0 else "slot non disponibile")
+            print(f"{now_utc()} nessuno slot del tunnel per L5 ({why}; connessioni {st['connections_in_use']}, "
+                  f"tetto della notte {st['night_budget']['used']}/{st['night_budget']['cap']}): niente L5", flush=True)
+            return 3
+    parallel = 1  # g1: uno slot per lavoro, quindi un filo (prima fino a --parallel 3)
     used = tunnel_connections_in_use()
-    parallel = min(a.parallel, TUNNEL_MAX - used)  # mai più di 3 connessioni nel tunnel, contando gli altri lavori
-    if parallel < 1:
-        print(f"{now_utc()} tunnel già occupato da altri lavori via casa ({used} connessioni): niente L5", flush=True)
-        return 3
     print(f"{now_utc()} L5 runs={','.join(runs)} in coda={len(q)} da fare={len(todo)} parallel={parallel} "
-          f"(altri lavori nel tunnel: {used})", flush=True)
-    store, pacer = Store(), Pacer()
+          f"slot={getattr(slot, 'index', '-')} (connessioni del progetto nel tunnel: {used})", flush=True)
+    store = Store()
+    pacer = _CountingPacer(Pacer(), slot) if slot is not None else Pacer()
     tl = threading.local()
     stop = threading.Event()
 
@@ -1682,7 +1711,23 @@ def cmd_residential(a):
             if stop.is_set() or (not a.smoke and not in_night_window()):
                 stop.set()
                 break
-            if tunnel_connections_in_use() + parallel > TUNNEL_MAX:
+            if slot is not None:
+                if slot.should_yield():
+                    print(f"{now_utc()} L5 lascia lo slot (finestra chiusa, tetto della notte o lavoro più "
+                          f"importante in attesa): {tunnel.night_budget()}", flush=True)
+                    stop.set()
+                    break
+                if tunnel.night_budget()["remaining"] < L5_ENTITY_RESERVE:
+                    print(f"{now_utc()} tetto della notte quasi raggiunto: L5 si ferma {tunnel.night_budget()}",
+                          flush=True)
+                    stop.set()
+                    break
+                if tunnel.connections_in_use() > TUNNEL_MAX:
+                    print(f"{now_utc()} è partito un altro lavoro via casa: L5 si ferma (max {TUNNEL_MAX} connessioni)",
+                          flush=True)
+                    stop.set()
+                    break
+            elif tunnel_connections_in_use() + parallel > TUNNEL_MAX:
                 print(f"{now_utc()} è partito un altro lavoro via casa: L5 si ferma (max {TUNNEL_MAX} connessioni)",
                       flush=True)
                 stop.set()
@@ -1711,8 +1756,12 @@ def cmd_residential(a):
         tl.__dict__.pop("pw", None)  # il thread del pool serve altri gruppi: Playwright si riapre
 
     chunks = [todo[i::parallel] for i in range(parallel)]
-    with ThreadPoolExecutor(parallel) as ex:
-        list(ex.map(work, chunks))
+    try:
+        with ThreadPoolExecutor(parallel) as ex:
+            list(ex.map(work, chunks))
+    finally:
+        if slot is not None:
+            slot.release()
     # 0 solo a coda finita (un watchdog può segnare il lavoro come concluso); 4 se fermato da finestra, tunnel o altri
     # lavori via casa: si riprende la notte dopo
     return 4 if stop.is_set() or len(todo) < len(q) else 0
@@ -1943,7 +1992,7 @@ def main(argv=None) -> int:
     s.set_defaults(f=cmd_run)
     s = sub.add_parser("residential")
     s.add_argument("--run", required=True, help="run, più run separati da virgola, oppure «all»")
-    s.add_argument("--parallel", type=int, default=3)
+    s.add_argument("--parallel", type=int, default=1, help="ignorato dalla ops-pace-0.4: uno slot, un filo (D8 g1)")
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--smoke", action="store_true", help="2 enti fuori finestra, solo per provare il tunnel")
     s.set_defaults(f=cmd_residential)

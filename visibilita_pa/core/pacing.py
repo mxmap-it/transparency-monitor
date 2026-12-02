@@ -48,7 +48,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-PACING_VERSION = "ops-pace-0.3"  # 0.3: solo gli slot del tunnel (W1-1); ritmo invariato
+PACING_VERSION = "ops-pace-0.4"  # 0.4: solo il tetto per notte del tunnel (D8 g1); 0.3: slot (W1-1); ritmo invariato
 ENV_DB = "VPA_PACING_DB"
 ENV_BUDGET = "VPA_PACING_DAILY_BUDGET"
 LEASE_MAX = 300.0     # s: un turno tenuto più a lungo (anche da un processo vivo) si considera abbandonato

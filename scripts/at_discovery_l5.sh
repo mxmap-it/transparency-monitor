@@ -10,12 +10,12 @@
 # Regole (decisione di Fabio, /opt/residenziale/LEGGIMI.md):
 # - solo tra le 00:00 e le 07:00 Europe/Rome: fuori finestra esce subito (rc 3); dentro, Python smette di prendere
 #   enti alle 07:00 e residential_night_stop.sh lo ferma comunque;
-# - al massimo 3 connessioni nel tunnel CONTANDO gli altri lavori via casa del progetto (controprova 3,
-#   cross-pvl-residential 1, ripassi indicepa 1): se non ce ne sono di libere esce (rc 3); se un altro lavoro parte
-#   mentre L5 gira, L5 si ferma;
+# - regola g1 di D8 (Fabio 2/12, ops-pace-0.4): solo dopo lavoro/residential/countercheck-2026-11.finished, uno slot di
+#   core/tunnel.py (un filo), entro 3 connessioni in tutto e il tetto comune di 2.800 URL via casa per notte: senza
+#   slot esce (rc 3); se la finestra chiude, il tetto finisce o un lavoro più importante aspetta, L5 si ferma (rc 4);
 # - tunnel provato con una richiesta vera prima di partire e prima di ogni ente (fail closed): se cade durante un
 #   tentativo, il tentativo diventa `error` e l'ente resta in coda;
-# - nessun CAPTCHA si risolve. Nessun cron: si lancia a mano; la riga del watchdog aspetta l'ok di Fabio (STATE.md).
+# - nessun CAPTCHA si risolve. Nessun cron nuovo: lo rilancia scripts/jobs_watchdog.sh (D8, opzione 1).
 set -u
 cd "$(dirname "$0")/.."
 RUNS="${1:-all}"
@@ -30,7 +30,7 @@ fi
 exec 9> "$W/l5.lock"
 flock -n 9 || { echo "$(ts) L5 già in corso (lock $W/l5.lock)" >> "$LOG"; exit 0; }
 echo $$ > "$W/l5.pid"
-nice -n 10 .venv/bin/python -m visibilita_pa.products.at.discovery residential --run "$RUNS" --parallel 3 \
+nice -n 10 .venv/bin/python -m visibilita_pa.products.at.discovery residential --run "$RUNS" --parallel 1 \
     >> "$LOG" 2>&1 9>&-
 rc=$?
 echo "$(ts) L5 uscito rc=$rc" >> "$LOG"

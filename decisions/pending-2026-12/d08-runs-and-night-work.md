@@ -1,6 +1,7 @@
 # D8 — Giri completi, lavori notturni da casa e watchdog
 
-- **Stato:** da decidere, punto per punto.
+- **Stato:** **deciso il 2/12: proposta A** («fai il giro completo», `decisions/fabio-answers-2026-12-02.md`): sì da (a)
+  a (f); (g) con la regola (g1) e il watchdog opzione 1. Applicazione qui sotto, sezione «Applicazione (2/12)».
 - **Il /goal non vale come via.** Il /goal del 1/12 («achieve the measurement goal of AT, PVL, FOIA») autorizza le
   misure necessarie all'obiettivo, ma AGENTS.md («il giro completo parte solo con il via di Fabio»), ROADMAP-AT A7 ⛔ e
   `decisions/at-discovery-funnel-2026-12-01.md` («Da decidere: il giro completo») chiedono un via esplicito.
@@ -112,3 +113,24 @@ Fonte: `build/real/run.json`, run `2026-11-review`, generato il 2026-12-01T22:10
 - Ogni pacchetto lancia il suo lavoro come mxmap.it, in background e ripartibile, con PID, log e comando di stop
   scritti in STATE.
 - Le righe del watchdog entrano solo con il sì all'opzione 1.
+
+## Applicazione (2/12, pomeriggio)
+
+PID, log e comandi di stop di ogni lavoro: STATE.md, voce «D8 applicata».
+
+- **(a)** Ratificato `full-2026-12`: gira dalle 08:08Z del 2/12 col Pacer condiviso (script PID 482222, Python
+  482228). Non riavviato. Riga nel watchdog.
+- **(b)** L5 dalla riga del watchdog. Parte solo se esiste `lavoro/residential/countercheck-2026-11.finished`, solo
+  di notte e solo col tunnel su. Prende uno slot e gira con un filo, entro il tetto della notte.
+- **(c)** `scripts/at_build_run.sh`, in attesa del `.finished` dell'imbuto. Poi `discovery export` e
+  `map build --run at-home-2026-12 --ladder`.
+- **(d)** Ricontrollo W1-2: lasciato com'è, più le righe del watchdog.
+- **(e)** Giro PVL `2026-12-pvl`: 790.710 URL, cioè i 790.235 distinti più 475 link scritti male. Partito alle
+  12:39Z, in parallelo a `2026-12-recheck`, che aspetta ancora l'imbuto. Il Pacer condiviso tiene i 5 s per IP
+  fra i due. Il mirror ANAC si aggiorna in analisi-spesa-ict con i suoi strumenti, come mxmap.it. Restano aperti
+  link_cig e L0 di dicembre (STATE).
+- **(f)** Il pilota `foia-pilot-2026-12b` era già finito (08:26Z, 200 su 200, 0 errori di validazione). Il giro
+  completo `foia-2026-12` parte dal watchdog alla fine dell'imbuto, perché l'universo prende le ricette da
+  `discovery.sqlite`. Nessuna PEC.
+- **(g)** g1 in `core/tunnel.py`, versione ops-pace-0.4, con test, METODO e riga nel registro. Righe del watchdog
+  solo per imbuto, L5, W1-2, W1-3, W1-6, giro PVL e giro FOIA. Nessun cron nuovo.
