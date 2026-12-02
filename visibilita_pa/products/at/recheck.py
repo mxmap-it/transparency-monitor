@@ -7,6 +7,7 @@ AT-04, AT-18, AT-M3, AT-08).
     python -m visibilita_pa.products.at.map recheck queue  --run 2026-12            # lista per casa: NON parte
     python -m visibilita_pa.products.at.map recheck status --run 2026-12
     python -m visibilita_pa.products.at.map recheck verify --run 2026-12 [--sample 100]
+    python -m visibilita_pa.products.at.map recheck add-ladder --run 2026-12 --source issue-1 --url URL …  # bersagli in più
 
 Che cosa fa:
 - `init` congela l'universo: le sezioni AT di `build/real/run.json` (una riga per ente e URL), l'host del sito
@@ -18,9 +19,13 @@ Che cosa fa:
   archiviate. Per ogni ente: verdetti per identità, stato e conferma (`core.confirmation.confirm_series`: ≥ 60 min
   per robots, noindex e WAF; 3 giorni UTC diversi per gli esiti di rete), `ko_days` e storia. La mappa cross-pvl non
   si tocca: tutto sta in `lavoro/at-map/recheck-<run>.sqlite`.
-- Gli host che l'imbuto (`discovery run`) deve ancora visitare si rinviano (stesso IP): il run dell'imbuto avviato
-  prima del Pacer condiviso non vede i nostri turni. Si riprovano ogni 10 minuti; dopo il `.finished` dell'imbuto
-  nessun rinvio.
+- Gli host che l'imbuto (`discovery run`) deve ancora visitare si rinviano (stesso IP): home, `known_at` e `l190_url`
+  degli enti in coda, più ogni host che l'imbuto ha toccato negli ultimi 30 minuti (piattaforme, candidati). Il run
+  dell'imbuto avviato prima del Pacer condiviso non vede i nostri turni. Si riprovano ogni 10 minuti; dopo il
+  `.finished` dell'imbuto nessun rinvio.
+- Un URL si rimisura anche dopo i 3 giorni, entro `--max-span`, finché la sua conferma è aperta (`ko_provisional` o
+  `measured`). Gli esiti di rete chiedono ≥ 12 ore fra due misure e ≥ 36 ore fra la prima e l'ultima della coda;
+  confermati dal server diventano `server_confirmed`, non `confirmed`: per il Monitor serve anche la controprova da casa.
 - `ladder` (= `map ladder-recheck`) fa la scala dal server (bot, UA da browser, Chromium headless) sui bersagli della
   scala, con le firme lette solo sulle risposte respinte (`clients.run_ladder_served`). Mai il tunnel, mai il Chrome
   condiviso. I candidati `blocked_waf_ip` vanno nella coda residenziale, che si prepara soltanto (D8/D14).
@@ -59,12 +64,28 @@ from visibilita_pa.products.at import rules  # noqa: E402
 
 METHOD = atmap.METHOD
 DEFAULT_RUN_JSON = ROOT / "build" / "real" / "run.json"
-DEFAULT_ENTITIES = ROOT / "lavoro" / "at-discovery" / "full-2026-12-entities.json"
+# OPS-05: le date stanno negli ingressi, non nel codice. Imbuto ed enti seguono --run (full-<run>); perimetro e mappa
+# cross-pvl sono gli ingressi del ciclo di novembre, parametri --perimeter e --maps.
 DEFAULT_PERIMETER = ROOT / "lavoro" / "at-map" / "ipa-reconcile-2026-11-11" / "perimeter.csv"
 DEFAULT_MAPS = ROOT / "lavoro" / "at-map" / "cross-pvl-2026-11.sqlite"
 DISCOVERY_DB = ROOT / "lavoro" / "at-discovery" / "discovery.sqlite"
-DISCOVERY_RUN = "full-2026-12"
+
+
+def discovery_run_for(run: str) -> str:
+    return f"full-{run}"
+
+
+def entities_for(run: str) -> Path:
+    return ROOT / "lavoro" / "at-discovery" / f"{discovery_run_for(run)}-entities.json"
+
+
+FUNNEL_RECENT_SECONDS = 1800  # host toccati dall'imbuto negli ultimi 30 minuti: rinviati anche se non sono home
 DEFER_POLL = 600          # s fra due controlli della coda dell'imbuto
+NETWORK_MIN_GAP = 12 * 3600   # s fra due misure di un URL con esito di rete (3 giorni UTC non in 25 ore)
+NETWORK_MIN_SPAN = 36 * 3600  # s fra la prima e l'ultima misura della coda di rete per la conferma
+SERVER_CONFIRMED = "server_confirmed"  # esito di rete confermato dal server: per il Monitor serve anche casa
+OPEN_CONFIRMATIONS = (confirmation.PROVISIONAL, confirmation.MEASURED)
+CONFIRM_RULE = "recheck-confirm-2"  # 2/12: server_confirmed, ≥ 36 h sulla coda di rete, rimisura delle conferme aperte
 MAX_FAILURES = 2          # eccezioni dello strumento sullo stesso URL nello stesso giorno, poi si passa oltre
 LADDER_CLIENTS = ("bot", "browser_ua", "browser_headless")
 
@@ -149,8 +170,13 @@ def migrate(c: sqlite3.Connection) -> None:
         st, out = section_state(acc, v, scope or "")
         c.execute("UPDATE rechecks SET section_status=?, section_outcome=? WHERE entity_id=? AND url=? AND day=?",
                   (st, out, eid, url, day))
+    rule = c.execute("SELECT value FROM meta WHERE key='confirm_rule'").fetchone()
+    where = "" if (rule or [""])[0] != CONFIRM_RULE else "WHERE k.section_status IS NULL"
     stale = c.execute("SELECT t.* FROM targets t JOIN confirmations k ON k.entity_id = t.entity_id AND k.url = t.url "
-                      "WHERE k.section_status IS NULL").fetchall()
+                      + where).fetchall()
+    if (rule or [""])[0] != CONFIRM_RULE:
+        c.execute("INSERT OR REPLACE INTO meta VALUES('confirm_rule', ?)", (CONFIRM_RULE,))
+        added = True
     cols = [d[1] for d in c.execute("PRAGMA table_info(targets)")]
     for row in stale:
         update_confirmation(c, dict(zip(cols, row)))
@@ -238,7 +264,9 @@ def is_network_key(key: str) -> bool:
 def confirm(rows: list[dict]) -> dict:
     """Conferma di una sezione dalle sue misure del ricontrollo (ordinate per ts)."""
     series = [(r["ts"], state_key(r["status"], r["outcome"])) for r in rows]
-    c = confirmation.confirm_series(series, is_network_key)
+    c = confirmation.confirm_series(series, is_network_key, min_span_seconds=NETWORK_MIN_SPAN)
+    if c["status"] == confirmation.CONFIRMED and is_network_key(c["outcome"]):
+        c["status"] = SERVER_CONFIRMED  # dal solo server: «confermato» per il Monitor solo dopo la controprova da casa
     status, _, outcome = c["outcome"].partition("|")
     return c | {"status_code": status, "outcome_code": outcome}
 
@@ -349,7 +377,7 @@ def cmd_init(a) -> int:
 
 # --- rinvio degli host in coda all'imbuto ---------------------------------------------------------------------
 
-def funnel_running(run: str = DISCOVERY_RUN) -> bool:
+def funnel_running(run: str = "full-2026-12") -> bool:
     """Vero se un processo `discovery run --run <run>` (L0-L4 dell'imbuto) è vivo, di qualunque utente."""
     for d in Path("/proc").iterdir():
         if not d.name.isdigit():
@@ -363,27 +391,63 @@ def funnel_running(run: str = DISCOVERY_RUN) -> bool:
     return False
 
 
-def funnel_pending_hosts(discovery_db: Path = DISCOVERY_DB, run: str = DISCOVERY_RUN, running=funnel_running) -> set[str] | None:
-    """Host delle home che l'imbuto deve ancora visitare (enti del run senza esito). None = nessun rinvio: DB assente,
-    `.finished` presente, oppure nessun processo dell'imbuto vivo (un imbuto fermato non blocca il ricontrollo)."""
+def _hosts_in(value) -> set[str]:
+    """Host degli URL in un valore dell'imbuto (stringa, lista, dict annidati)."""
+    out: set[str] = set()
+    if isinstance(value, str):
+        v = value.strip()
+        if v.startswith(("http://", "https://")) or (v and "://" not in v and "." in v and " " not in v and "/" not in v[:1]):
+            h = _host(v if "://" in v else "https://" + v)
+            if h and "." in h:
+                out.add(h)
+    elif isinstance(value, list):
+        for x in value:
+            out |= _hosts_in(x)
+    elif isinstance(value, dict):
+        for k in ("url", "final_url", "at_url"):
+            if k in value:
+                out |= _hosts_in(value[k])
+        for k in ("candidates",):
+            if k in value:
+                out |= _hosts_in(value[k])
+    return out
+
+
+def funnel_pending_hosts(discovery_db: Path = DISCOVERY_DB, run: str = "full-2026-12", running=funnel_running,
+                         now: datetime | None = None, recent_seconds: int = FUNNEL_RECENT_SECONDS) -> set[str] | None:
+    """Host che l'imbuto deve ancora visitare o sta visitando: home, `known_at` e `l190_url` degli enti del run senza
+    esito, più gli host dei tentativi degli ultimi `recent_seconds` (url, final_url, at_url, candidati: le piattaforme
+    che l'imbuto scopre strada facendo). None = nessun rinvio: DB assente, `.finished` presente, oppure nessun
+    processo dell'imbuto vivo (un imbuto fermato non blocca il ricontrollo)."""
     if (discovery_db.parent / f"{run}.finished").exists() or not discovery_db.exists() or not running(run):
         return None
     try:
         c = sqlite3.connect(f"file:{discovery_db}?mode=ro", uri=True, timeout=30)
         rows = c.execute("SELECT e.data FROM entities e LEFT JOIN entity_status s ON s.run = e.run AND "
                          "s.entity_id = e.entity_id WHERE e.run = ? AND s.entity_id IS NULL", (run,)).fetchall()
+        since = ((now or datetime.now(timezone.utc)) - timedelta(seconds=recent_seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        recent = []
+        if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='attempts'").fetchone():
+            recent = c.execute("SELECT url, final_url, at_url, detail FROM attempts WHERE run = ? AND ts >= ?",
+                               (run, since)).fetchall()
         c.close()
     except sqlite3.Error as exc:
         print(f"{now_utc()} coda dell'imbuto non leggibile ({exc}): rinvio di tutto per prudenza", flush=True)
         return {"*"}
-    out = set()
+    out: set[str] = set()
     for (data,) in rows:
         try:
-            u = json.loads(data).get("home_url") or ""
+            e = json.loads(data)
         except ValueError:
             continue
-        if u:
-            out.add(_host(u if "://" in u else "https://" + u))
+        for k in ("home_url", "known_at", "l190_url"):
+            out |= _hosts_in(e.get(k) or "")
+    for url, final_url, at_url, detail in recent:
+        out |= _hosts_in([url or "", final_url or "", at_url or ""])
+        try:
+            out |= _hosts_in(json.loads(detail or "{}"))
+        except ValueError:
+            pass
     return out
 
 
@@ -540,19 +604,31 @@ def update_confirmation(c: sqlite3.Connection, t: dict) -> dict:
 
 
 def due_urls(c: sqlite3.Connection, urls: list[str], day: str, days: int, now: datetime,
-             min_gap: float = confirmation.MIN_GAP_SECONDS) -> list[str]:
-    """URL da misurare oggi: meno di `days` giorni misurati, non ancora oggi, ultima misura ≥ 60 min fa."""
+             min_gap: float = confirmation.MIN_GAP_SECONDS, network_gap: float = NETWORK_MIN_GAP) -> list[str]:
+    """URL da misurare oggi (una misura per giorno UTC):
+    - meno di `days` giorni misurati, oppure una conferma ancora aperta (`ko_provisional`, `measured`) per uno degli
+      enti che lo citano: i cambi del 2° o 3° giorno arrivano anche loro a conferma (il limite è `--max-span`);
+    - ultima misura ≥ 60 min fa, ≥ `network_gap` (12 h) se l'esito attuale è di rete."""
     seen: dict[str, tuple[set, str]] = {}
     for url, d, ts in c.execute("SELECT url, day, ts FROM fetches"):
         s, last = seen.get(url, (set(), ""))
         s.add(d)
         seen[url] = (s, max(last, ts))
+    open_: set[str] = set()
+    net: set[str] = set()
+    for url, conf, status, outcome in c.execute("SELECT url, confirmation, status, outcome FROM confirmations"):
+        if conf in OPEN_CONFIRMATIONS:
+            open_.add(url)
+        if is_network_key(state_key(status or "", outcome or "")):
+            net.add(url)
+    now_s = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     out = []
     for u in urls:
         s, last = seen.get(u, (set(), ""))
-        if len(s) >= days or day in s:
+        if day in s or (len(s) >= days and u not in open_):
             continue
-        if last and confirmation.seconds_between(last, now.strftime("%Y-%m-%dT%H:%M:%SZ")) < min_gap:
+        gap = network_gap if u in net else min_gap
+        if last and confirmation.seconds_between(last, now_s) < gap:
             continue
         out.append(u)
     return out
@@ -610,14 +686,19 @@ def cmd_run(a) -> int:
             left = len(todo)
             if not todo:
                 per_url = dict(c.execute("SELECT url, count(DISTINCT day) FROM fetches GROUP BY url").fetchall())
-                left = sum(1 for u in urls if per_url.get(u, 0) < a.days)
+                open_ = {u for (u,) in c.execute("SELECT DISTINCT url FROM confirmations WHERE confirmation IN (?, ?)",
+                                                 OPEN_CONFIRMATIONS)}
+                left = sum(1 for u in urls if per_url.get(u, 0) < a.days or u in open_)
         if not todo:
             if left == 0:
                 (work() / f"recheck-{a.run}.finished").write_text(now_utc() + "\n")
-                print(f"{now_utc()} recheck {a.run}: tutti gli URL hanno {a.days} giorni. Fine.", flush=True)
+                print(f"{now_utc()} recheck {a.run}: tutti gli URL hanno {a.days} giorni e conferme chiuse. Fine.",
+                      flush=True)
                 break
-            print(f"{now_utc()} giorno {day} completo; {left} URL aspettano un altro giorno UTC", flush=True)
-            _sleep(stop, min(3600, _seconds_to_next_day(now) + 60))
+            print(f"{now_utc()} giorno {day} completo; {left} URL aspettano un altro giorno UTC o le ore minime "
+                  f"fra due misure", flush=True)
+            # le 12 ore fra due misure di un esito di rete possono scadere nello stesso giorno: si ricontrolla spesso
+            _sleep(stop, min(DEFER_POLL, _seconds_to_next_day(now) + 60))
             continue
         pending = funnel_pending_hosts(Path(a.discovery_db), a.discovery_run) if a.defer_funnel else None
         busy: set[str] = set()
@@ -746,6 +827,7 @@ def cmd_ladder(a) -> int:
     n = [0]
     try:
         while not stop.stopped():
+            todo_all = {u: (g, ents) for u, g, ents in c.execute("SELECT url, grp, entities FROM ladder_targets")}
             done = {u for (u,) in c.execute("SELECT url FROM ladder")}
             todo = [u for u in todo_all if u not in done and failed[u] < MAX_FAILURES]
             if not todo and len(done) < len(todo_all):
@@ -832,6 +914,30 @@ def cmd_ladder(a) -> int:
     return 0
 
 
+def cmd_add_ladder(a) -> int:
+    """Aggiunge URL ai bersagli della scala (per esempio i casi dell'issue #1, R45 e R46, che non sono tutti fra le
+    sezioni `datacenter_blocked`). Gli URL già presenti restano come sono; la scala in corso li prende al giro dopo."""
+    c = connect(a.run)
+    ents = defaultdict(set)
+    for eid, url in c.execute("SELECT entity_id, url FROM targets"):
+        ents[url].add(eid)
+    added = 0
+    for u in a.urls:
+        if not u.startswith(("http://", "https://")):
+            print(f"{now_utc()} non è un URL: {u}", flush=True)
+            return 2
+        cur = c.execute("INSERT OR IGNORE INTO ladder_targets VALUES(?,?,?,?)",
+                        (u, a.grp, json.dumps(sorted(ents.get(u, ()))), a.source))
+        added += cur.rowcount
+    c.execute("INSERT OR REPLACE INTO meta VALUES(?, ?)", (f"ladder_added:{now_utc()}",
+                                                           json.dumps({"source": a.source, "grp": a.grp,
+                                                                       "urls": a.urls, "added": added})))
+    c.commit()
+    print(json.dumps({"added": added, "already": len(a.urls) - added,
+                      "ladder_targets": c.execute("SELECT count(*) FROM ladder_targets").fetchone()[0]}), flush=True)
+    return 0
+
+
 # --- coda residenziale (solo la lista), stato, verifica -------------------------------------------------------
 
 def cmd_queue(a) -> int:
@@ -883,8 +989,12 @@ def stats(c: sqlite3.Connection) -> dict:
     conf = Counter(c.execute("SELECT confirmation FROM confirmations").fetchall())
     status = Counter(c.execute("SELECT status FROM confirmations").fetchall())
     section_status = Counter(c.execute("SELECT section_status FROM confirmations").fetchall())
-    net = [(k, d) for k, d in c.execute("SELECT confirmation, ko_days FROM confirmations")
-           if k in (confirmation.CONFIRMED, confirmation.PROVISIONAL) and d]
+    net = [(k, d) for k, st, out, d in c.execute("SELECT confirmation, status, outcome, ko_days FROM confirmations")
+           if is_network_key(state_key(st or "", out or ""))]
+    net_ever = {(e, u) for e, u, st, out in c.execute("SELECT entity_id, url, status, outcome FROM rechecks")
+                if is_network_key(state_key(st or "", out or ""))}
+    net_now = {(e, u) for e, u, st, out in c.execute("SELECT entity_id, url, status, outcome FROM confirmations")
+               if is_network_key(state_key(st or "", out or ""))}
     lad_t = c.execute("SELECT count(*) FROM ladder_targets").fetchone()[0]
     lad_d = c.execute("SELECT count(DISTINCT url) FROM ladder").fetchone()[0]
     lad_by = Counter(c.execute("SELECT grp, active_block, accepted_by FROM ladder").fetchall())
@@ -899,7 +1009,10 @@ def stats(c: sqlite3.Connection) -> dict:
             "changed_from_first": c.execute("SELECT count(*) FROM confirmations WHERE changed_from_first=1").fetchone()[0],
             "robots_home_blocks": c.execute("SELECT count(*) FROM confirmations WHERE outcome='blocked_robots_home'"
                                             ).fetchone()[0],
-            "network_outcomes": {"sections": len(net), "three_days": sum(1 for k, d in net if len(d.split(",")) >= 3)},
+            "network_outcomes": {"sections": len(net), "server_confirmed": sum(1 for k, d in net if k == SERVER_CONFIRMED),
+                                 "provisional": sum(1 for k, d in net if k == confirmation.PROVISIONAL),
+                                 "three_days": sum(1 for k, d in net if d and len(d.split(",")) >= 3),
+                                 "not_reproduced": len(net_ever - net_now)},
             "robots_states": dict(c.execute("SELECT state, count(*) FROM robots GROUP BY state").fetchall()),
             "ladder": {"targets": lad_t, "done": lad_d,
                        "by_group_block_client": {" ".join(x or "-" for x in k): v for k, v in lad_by.most_common()}},
@@ -929,7 +1042,9 @@ def cmd_verify(a) -> int:
     n_net = s["network_outcomes"]["sections"]
     crit = {
         "second_pass_ge_95pct": {"ok": s["second_pass_share"] >= 0.95, "value": s["second_pass_share"]},
-        "network_three_days": {"ok": n_net > 0 and s["network_outcomes"]["three_days"] == n_net,
+        # ogni esito di rete ancora presente è confermato dal server in 3 giorni UTC (≥ 24 h); quelli che non si
+        # ripetono sono «non riprodotti» e chiudono il caso
+        "network_three_days": {"ok": n_net > 0 and s["network_outcomes"]["server_confirmed"] == n_net,
                                "value": s["network_outcomes"]},
         "ladder_100pct": {"ok": s["ladder"]["targets"] > 0 and s["ladder"]["done"] == s["ladder"]["targets"],
                           "value": s["ladder"]},
@@ -943,10 +1058,11 @@ def cmd_verify(a) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["init", "run", "ladder", "queue", "status", "verify"])
+    ap.add_argument("command", choices=["init", "run", "ladder", "queue", "status", "verify", "add-ladder"])
     ap.add_argument("--run", required=True, help="nome del ricontrollo (DB lavoro/at-map/recheck-<run>.sqlite)")
     ap.add_argument("--run-json", default=str(DEFAULT_RUN_JSON))
-    ap.add_argument("--entities", default=str(DEFAULT_ENTITIES), help="enti con home_url (IPA)")
+    ap.add_argument("--entities", default="", help="enti con home_url (IPA); predefinito gli ingressi dell'imbuto "
+                    "full-<run>")
     ap.add_argument("--perimeter", default=str(DEFAULT_PERIMETER))
     ap.add_argument("--maps", default=str(DEFAULT_MAPS), help="mappa cross-pvl (bersagli della scala)")
     ap.add_argument("--force", action="store_true", help="init: aggiunge all'universo già congelato")
@@ -956,11 +1072,19 @@ def main(argv=None) -> int:
     ap.add_argument("--no-defer-funnel", dest="defer_funnel", action="store_false",
                     help="non rinviare gli host in coda all'imbuto")
     ap.add_argument("--discovery-db", default=str(DISCOVERY_DB))
-    ap.add_argument("--discovery-run", default=DISCOVERY_RUN)
+    ap.add_argument("--discovery-run", default="", help="run dell'imbuto da non pestare; predefinito full-<run>")
+    ap.add_argument("--source", default="manual", help="add-ladder: da dove vengono gli URL (es. issue-1)")
+    ap.add_argument("--grp", default="extra", help="add-ladder: gruppo dei bersagli aggiunti")
+    ap.add_argument("--url", dest="urls", action="append", default=[],
+                    help="add-ladder: URL da aggiungere ai bersagli della scala (ripetibile)")
     ap.add_argument("--sample", type=int, default=100)
     ap.add_argument("--seed", default="w1-2")
     a = ap.parse_args(argv)
-    return {"init": cmd_init, "run": cmd_run, "ladder": cmd_ladder, "queue": cmd_queue, "status": cmd_status,
+    a.entities = a.entities or str(entities_for(a.run))
+    a.discovery_run = a.discovery_run or discovery_run_for(a.run)
+    if a.urls and a.command != "add-ladder":
+        ap.error("--url solo con add-ladder")
+    return {"add-ladder": cmd_add_ladder, "init": cmd_init, "run": cmd_run, "ladder": cmd_ladder, "queue": cmd_queue, "status": cmd_status,
             "verify": cmd_verify}[a.command](a) or 0
 
 

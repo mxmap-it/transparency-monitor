@@ -63,12 +63,13 @@ def seconds_between(ts1: str, ts2: str) -> float:
 
 
 def confirm_series(series: list[tuple[str, str]], is_network, min_gap_seconds: float = MIN_GAP_SECONDS,
-                   min_days: int = MIN_DAYS) -> dict:
+                   min_days: int = MIN_DAYS, min_span_seconds: float = 0) -> dict:
     """Conferma di una serie di misure dello stesso oggetto (sezione AT), con la regola giusta per l'ultimo esito.
 
     series = [(ts, esito), ...] in ordine di misura. Si guarda la coda della serie che concorda con l'ultimo esito:
     - esito di rete (`is_network`): la coda è fatta di esiti di rete (anche diversi fra loro, come in `three_day`);
-      CONFIRMED se copre ≥ min_days giorni UTC diversi, altrimenti PROVISIONAL con `days_needed`;
+      CONFIRMED se copre ≥ min_days giorni UTC diversi e (con `min_span_seconds` > 0) la prima e l'ultima misura della
+      coda distano almeno tanto, altrimenti PROVISIONAL con `days_needed` (1 se mancano solo le ore);
     - altro esito (pagina che risponde: robots, noindex, WAF, indicizzabile): la coda è fatta dello stesso esito;
       CONFIRMED se la prima e l'ultima misura della coda distano ≥ min_gap_seconds, altrimenti MEASURED.
     Ritorna {"status", "outcome", "ko_days", "days_needed", "since", "measures", "agreeing", "changed"}:
@@ -90,6 +91,8 @@ def confirm_series(series: list[tuple[str, str]], is_network, min_gap_seconds: f
         days = sorted({day_of(ts) for ts, _ in tail})
         out["ko_days"] = days
         if len(days) >= min_days:
+            if min_span_seconds and seconds_between(tail[0][0], tail[-1][0]) < min_span_seconds:
+                return out | {"status": PROVISIONAL, "days_needed": 1}
             return out | {"status": CONFIRMED}
         return out | {"status": PROVISIONAL, "days_needed": min_days - len(days)}
     if len(tail) >= 2 and seconds_between(tail[0][0], tail[-1][0]) >= min_gap_seconds:

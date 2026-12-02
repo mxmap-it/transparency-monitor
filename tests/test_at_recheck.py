@@ -80,7 +80,8 @@ def test_section_state_and_network_keys():
             {"ts": "2026-12-03T08:00:00Z", "status": "at_not_live", "outcome": "connect_error"},
             {"ts": "2026-12-04T08:00:00Z", "status": "at_not_live", "outcome": "timeout"}]
     k = rc.confirm(rows)
-    assert k["status"] == confirmation.CONFIRMED and k["status_code"] == "at_not_live" and k["outcome_code"] == "timeout"
+    # esito di rete confermato dal solo server: non «confirmed», serve anche la controprova da casa
+    assert k["status"] == rc.SERVER_CONFIRMED and k["status_code"] == "at_not_live" and k["outcome_code"] == "timeout"
 
 
 def _run_json(tmp_path):
@@ -193,7 +194,7 @@ def test_run_measures_confirms_and_records_traces(monkeypatch, tmp_path):
     assert st[("E2", "https://sez.it/at")] == ("at_compliant", "indexable", "confirmed")
     assert st[("E1", "https://sez.it/at")] == ("at_not_indexable", "blocked_robots_home", "confirmed")
     # datacenter_blocked ancora respinta dal server: regola dei 3 giorni
-    assert st[("E2", "https://dc.it/at")] == ("at_datacenter_blocked", "datacenter_blocked", "confirmed")
+    assert st[("E2", "https://dc.it/at")] == ("at_datacenter_blocked", "datacenter_blocked", rc.SERVER_CONFIRMED)
     ko = c.execute("SELECT ko_days, changed_from_first FROM confirmations WHERE url='https://dc.it/at'").fetchone()
     assert ko == ("2026-12-02,2026-12-03,2026-12-04", 0)
     # la sola sezione (stessi ingressi di novembre): il falso «solo browser» è ora in regola
@@ -343,3 +344,97 @@ def test_migrate_adds_section_only_columns(monkeypatch, tmp_path):
     assert c.execute("SELECT section_status, section_outcome FROM rechecks").fetchone() == (
         "at_not_indexable", "blocked_robots_section")
     assert c.execute("SELECT section_status FROM confirmations").fetchone()[0] == "at_not_indexable"
+
+
+def test_network_confirmation_needs_36_hours():
+    """3 giorni UTC in circa 24 ore (23:55, 00:56, 00:00) non bastano: la coda di rete deve coprire ≥ 36 ore."""
+    rows = [{"ts": "2026-12-01T23:55:00Z", "status": "at_not_live", "outcome": "timeout"},
+            {"ts": "2026-12-02T00:56:00Z", "status": "at_not_live", "outcome": "timeout"},
+            {"ts": "2026-12-03T00:00:00Z", "status": "at_not_live", "outcome": "timeout"}]
+    k = rc.confirm(rows)
+    assert k["status"] == confirmation.PROVISIONAL and k["days_needed"] == 1
+    k = rc.confirm(rows + [{"ts": "2026-12-04T00:10:00Z", "status": "at_not_live", "outcome": "timeout"}])
+    assert k["status"] == rc.SERVER_CONFIRMED
+    # la funzione condivisa senza il nuovo parametro non cambia
+    series = [(r["ts"], "x") for r in rows]
+    assert confirmation.confirm_series(series, lambda o: True)["status"] == confirmation.CONFIRMED
+
+
+def _confirm_rows(c, url, series):
+    """Scrive fetches, rechecks e conferma di una serie [(ts, status, outcome)] per l'ente E."""
+    for ts, st, out in series:
+        c.execute("INSERT INTO fetches(url, day, ts) VALUES(?, ?, ?)", (url, ts[:10], ts))
+        c.execute("INSERT INTO rechecks(entity_id, url, day, ts, status, outcome, section_status, section_outcome) "
+                  "VALUES('E', ?, ?, ?, ?, ?, ?, ?)", (url, ts[:10], ts, st, out, st, out))
+    rc.update_confirmation(c, {"entity_id": "E", "url": url})
+    c.commit()
+
+
+def test_due_urls_keeps_open_confirmations_after_three_days(monkeypatch, tmp_path):
+    """Esiti cambiati al 2° o 3° giorno: si rimisura oltre i 3 giorni finché la conferma è aperta (entro --max-span)."""
+    _env(monkeypatch, tmp_path, ANSWERS)
+    c = rc.connect("t")
+    ok = ("at_compliant", "indexable")
+    _confirm_rows(c, "u_net", [("2026-12-02T08:00:00Z", *ok), ("2026-12-03T08:00:00Z", "at_not_live", "timeout"),
+                               ("2026-12-04T20:00:00Z", "at_not_live", "timeout")])
+    _confirm_rows(c, "u_noindex", [("2026-12-02T08:00:00Z", *ok), ("2026-12-03T08:00:00Z", *ok),
+                                   ("2026-12-04T08:00:00Z", "at_not_indexable", "noindex_meta")])
+    _confirm_rows(c, "u_done", [("2026-12-02T08:00:00Z", *ok), ("2026-12-03T08:00:00Z", *ok),
+                                ("2026-12-04T08:00:00Z", *ok)])
+    conf = dict(c.execute("SELECT url, confirmation FROM confirmations").fetchall())
+    assert conf == {"u_net": confirmation.PROVISIONAL, "u_noindex": confirmation.MEASURED, "u_done": "confirmed"}
+    urls = ["u_net", "u_noindex", "u_done"]
+    # 5/12 alle 01:00: noindex già oltre i 60 minuti; l'esito di rete aspetta 12 ore dall'ultima misura
+    assert rc.due_urls(c, urls, "2026-12-05", 3, datetime(2026, 12, 5, 1, 0, tzinfo=timezone.utc)) == ["u_noindex"]
+    assert rc.due_urls(c, urls, "2026-12-05", 3, datetime(2026, 12, 5, 9, 0, tzinfo=timezone.utc)) == [
+        "u_net", "u_noindex"]
+    _confirm_rows(c, "u_net", [("2026-12-05T09:00:00Z", "at_not_live", "timeout")])
+    assert c.execute("SELECT confirmation FROM confirmations WHERE url='u_net'").fetchone()[0] == rc.SERVER_CONFIRMED
+    assert rc.due_urls(c, urls, "2026-12-06", 3, datetime(2026, 12, 6, 9, 0, tzinfo=timezone.utc)) == ["u_noindex"]
+
+
+def test_funnel_pending_hosts_platforms_and_recent_attempts(tmp_path):
+    """Non solo le home: known_at, l190_url degli enti in coda e gli host toccati dall'imbuto negli ultimi 30 minuti."""
+    db = tmp_path / "discovery.sqlite"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE entities(run TEXT, entity_id TEXT, stratum TEXT, data TEXT)")
+    c.execute("CREATE TABLE entity_status(run TEXT, entity_id TEXT, outcome TEXT)")
+    c.execute("CREATE TABLE attempts(id INTEGER PRIMARY KEY, run TEXT, entity_id TEXT, url TEXT, ts TEXT, "
+              "final_url TEXT, at_url TEXT, detail TEXT)")
+    c.execute("INSERT INTO entities VALUES('full', 'A', '', ?)", (json.dumps({
+        "home_url": "https://www.comune.colonno.co.it", "l190_url": "https://l190.example.it/x",
+        "known_at": ["https://servizionline.hspromilaprod.hypersicapp.net/cmscolonno/portale/trasparenza/t.aspx"]}),))
+    c.execute("INSERT INTO attempts(run, entity_id, url, ts, final_url, at_url, detail) VALUES"
+              "('full', 'B', 'https://www.liceo.edu.it', '2026-12-02T06:43:41Z', 'https://www.liceo.edu.it/', '', ?)",
+              (json.dumps({"candidates": [{"url": "https://www.trasparenzascuole.it/Public/AT.aspx?x=1"}]}),))
+    c.execute("INSERT INTO attempts(run, entity_id, url, ts, final_url, at_url, detail) VALUES"
+              "('full', 'C', 'https://old.it', '2026-12-02T05:00:00Z', '', '', '{}')")
+    c.commit()
+    now = datetime(2026, 12, 2, 6, 50, tzinfo=timezone.utc)
+    got = rc.funnel_pending_hosts(db, "full", running=lambda run: True, now=now)
+    assert got == {"www.comune.colonno.co.it", "l190.example.it", "servizionline.hspromilaprod.hypersicapp.net",
+                   "www.liceo.edu.it", "www.trasparenzascuole.it"}
+
+
+def test_add_ladder_targets(monkeypatch, tmp_path, capsys):
+    """Bersagli in più per la scala (issue #1: R45 ice.patisweb.it), con gli enti se l'URL è nell'universo."""
+    _env(monkeypatch, tmp_path, ANSWERS)
+    import argparse
+    a0 = _args(tmp_path)
+    rc.cmd_init(a0)
+    a = argparse.Namespace(**(vars(a0) | dict(
+        urls=["https://ice.patisweb.it/page/10/bandi-di-gara-e-contratti.html", "https://dc.it/at",
+              "https://shared.example/at"], source="issue-1", grp="issue_1")))
+    assert rc.cmd_add_ladder(a) == 0
+    c = rc.connect("t")
+    got = {u: (g, json.loads(e), s) for u, g, e, s in c.execute("SELECT * FROM ladder_targets")}
+    assert got["https://ice.patisweb.it/page/10/bandi-di-gara-e-contratti.html"] == ("issue_1", [], "issue-1")
+    assert got["https://shared.example/at"] == ("issue_1", ["E3"], "issue-1")
+    assert got["https://dc.it/at"][0] == "datacenter_blocked"  # già bersaglio: resta com'era
+
+
+def test_defaults_follow_run():
+    """OPS-05: nessuna data fissa per imbuto ed enti, seguono --run."""
+    assert rc.discovery_run_for("2027-01") == "full-2027-01"
+    assert rc.entities_for("2027-01").name == "full-2027-01-entities.json"
+    assert atmap.default_changes_path(datetime(2027, 1, 5, tzinfo=timezone.utc)).name == "changes-2027-01.jsonl"

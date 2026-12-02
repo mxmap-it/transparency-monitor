@@ -438,6 +438,33 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
   - Verifica: `recheck verify` (criteri di chiusura di W1-2, campione di 100 tracce ritrovate nell'archivio).
   - `select count(*) from rechecks where trace_sha256=''` deve dare 0. Nel piano la colonna si chiamava
     `traccia_sha256`: il nome è inglese per AGENTS.md.
+- **Correzioni della verifica (2/12, at-map-0.4, regola `recheck-confirm-2`).** Prima che il ricontrollo arrivasse
+  al secondo giorno; le conferme già scritte si ricalcolano dalle misure salvate.
+  - **Conferme aperte oltre i 3 giorni.** Fino a ieri un URL non si misurava più dopo 3 giorni: un esito di rete
+    comparso al 2° o 3° giorno restava `ko_provisional` per sempre, e un cambio all'ultima passata restava `measured`.
+    Ora un URL si rimisura, una volta per giorno UTC ed entro `--max-span` (7 giorni dal primo), finché la conferma di
+    uno degli enti che lo citano è aperta (`ko_provisional` o `measured`).
+  - **Tre giorni veri.** Due misure di un URL con esito di rete distano almeno 12 ore, e la conferma chiede almeno
+    36 ore fra la prima e l'ultima misura della coda di rete (`confirm_series`, parametro nuovo `min_span_seconds`;
+    senza il parametro la funzione non cambia). Prima bastavano 23:55, 00:56 e 00:00 di tre giorni, cioè circa
+    24 ore.
+  - **`server_confirmed`.** Un esito di rete o d'origine confermato in 3 giorni dal solo server vale
+    `server_confirmed`, non `confirmed`: diventa confermato per il Monitor solo dopo la controprova da casa (decisione
+    del 1/12). `confirmed` resta per gli esiti con la pagina che risponde (robots, noindex, WAF, indicizzabile).
+  - **Criterio di chiusura sugli esiti di rete.** Ogni sezione con esito di rete all'ultima misura è
+    `server_confirmed`; quelle tornate a rispondere contano come non riprodotte (`recheck verify`, `not_reproduced`).
+  - **Imbuto: anche le piattaforme.** Il rinvio copriva solo l'IP delle home in coda all'imbuto, ma l'imbuto visita
+    anche le piattaforme delle sezioni AT: fra 23:53Z e 00:13Z del 2/12 quattro host in comune (per esempio
+    `servizionline.hspromilaprod.hypersicapp.net`, richieste a 1 s di distanza). Ora si rinviano anche gli IP di
+    `known_at` e `l190_url` degli enti in coda e di ogni host che l'imbuto ha toccato negli ultimi 30 minuti (URL,
+    URL finale, sezione trovata, candidati). Resta un limite: una piattaforma che l'imbuto scopre in quel momento si
+    vede solo dal tentativo successivo.
+  - **Bersagli in più della scala** (`recheck add-ladder --source issue-1`): gli URL delle sezioni dell'issue #1
+    (R45 e R46) che non erano fra le `datacenter_blocked`, fra cui `ice.patisweb.it` (Seeweb 428). Sogei e
+    `cris.unibo.it` non hanno una sezione AT nell'universo e restano fuori.
+  - **Date fisse (OPS-05).** Enti e run dell'imbuto seguono `--run` (`full-<run>`); `map.py cross-pvl-residential`
+    prende `--countercheck-db` (predefinito quello di novembre) e `remeasure` scrive `changes-<mese UTC>.jsonl`.
+    Perimetro e mappa cross-pvl restano ingressi di novembre, con `--perimeter` e `--maps`.
 - **Limiti.**
   - L'universo è run.json del 1/12: le sezioni trovate dopo (imbuto, W2-3) restano fuori.
   - Il robots dell'host istituzionale si legge su `https://<host IPA>/robots.txt` senza aprire la home: un ente che
@@ -1685,6 +1712,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-map-0.4 (correzioni della verifica, 2/12) | 2026-12-02 | ricontrollo della mappa AT (W1-2), regola `recheck-confirm-2`: un URL con conferma aperta (`ko_provisional`, `measured`) si rimisura oltre i 3 giorni entro `--max-span`; esiti di rete con ≥ 12 h fra due misure e ≥ 36 h fra la prima e l'ultima della coda (`confirm_series`, parametro `min_span_seconds`); esito di rete confermato dal solo server = `server_confirmed`, confermato per il Monitor solo con la controprova da casa; rinvio anche degli host di `known_at`, `l190_url` e dei tentativi dell'imbuto negli ultimi 30 minuti; `add-ladder` per l'issue #1 (R45 `ice.patisweb.it`, R46); date fisse tolte da `map.py` e `recheck.py` (OPS-05) |
 | residential-countercheck-0.2 (seconda passata della verifica, 2/12) | 2026-12-02 | controprova (W1-1): le 173 righe `blocked_everywhere` della 0.1 con «Protocol … not supported» (link scritti male) riclassificate `invalid_url` senza richieste (`reclassify-malformed`, copia del DB e righe precedenti in `results_reclassified`); nessun verdetto cambia significato |
 | residential-countercheck-0.2 (correzioni della verifica, 2/12) | 2026-12-02 | controprova (W1-1), prima di ogni misura della 0.2: campione ed escalation per host e gruppo di fonti (interne insieme come nella 0.1, ogni fonte esterna a sé); per le risposte HTTP del sito delle liste esterne (404, 401, altri 4xx tranne 401/403/429) un solo client, quello della prima misura (`browser_ua` per il PVL L1), da casa e nella riprova dal server, colonna `client` facoltativa; «Protocol … not supported» = `invalid_url`; host con il campione tutto respinto non più «da fare»; screenshot WebP ridotti al 75% e al 50% oltre q=20, scartati con errore se ancora ≥ 80 KB (colonna `scale`); origine neutra `residential/line-<n>` nella fascia e negli id; nella riga del watchdog `--screenshots none`, screenshot dopo il `.finished`; allarme `not_running` nella finestra; `status` per motivo e con le escalation che non si rifanno; limite dichiarato sulla riprova dal server col bot (2.841 righe, scheda `decisions/residential-countercheck-2026-12-02.md`) |
 | residential-countercheck-0.1 (requeue 2/12, home-network) | 2026-12-02 | controprova: secondo criterio del requeue del periodo conteso, `--criterion home-network`: righe `blocked_everywhere` del 25/11 00:00Z - 30/11 16:43Z con errore di rete visto da casa e qualunque esito dal server, esclusi i link scritti male (99 righe su 71 host alla prova a vuoto del 2/12); esecuzione il 2/12 dopo le 07:00, con copia; nessuna classificazione cambia (W1-1) |

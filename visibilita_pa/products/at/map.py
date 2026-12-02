@@ -189,6 +189,16 @@ def resource(kind: str, url: str, via: str, home_host: str, **extra) -> dict:
 LADDER_TRIGGERS = {"waf_blocked", "captcha", "login_required", "rate_limited", "http_4xx"}
 
 
+# OPS-05: inputs with a date are parameters; the defaults below are the inputs of the 2026-11 cycle, not code paths
+DEFAULT_COUNTERCHECK_DB = ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite"
+
+
+def default_changes_path(now=None) -> Path:
+    """remeasure changes file of the current UTC month (was fixed to changes-2026-12.jsonl)."""
+    from datetime import datetime, timezone
+    return WORK / f"changes-{(now or datetime.now(timezone.utc)).strftime('%Y-%m')}.jsonl"
+
+
 TUNNEL_JOB = "map-ladder"  # nome del lavoro in core/tunnel.PRIORITY (scala di map e coda residenziale del recheck)
 _queue_lock = threading.Lock()
 
@@ -567,7 +577,7 @@ def cmd_status(a):
 
 def cmd_cross_pvl_residential(a):
     """Second pass on the cross-pvl pairs rejected from the server and accepted from home (verdict
-    `datacenter_blocked` in lavoro/residential/countercheck-2026-11.sqlite): fetched again through the
+    `datacenter_blocked` in the countercheck DB, `--countercheck-db`, default the November one): fetched again through the
     residential tunnel with the client ladder; when the page answers like an AT section it joins the map
     with access_scope `datacenter_blocked` and active block `blocked_waf_ip` — search engines crawl from
     datacenters, so the block weighs on indexability exactly like in map_entity. One connection at a time.
@@ -577,7 +587,7 @@ def cmd_cross_pvl_residential(a):
     from visibilita_pa.core import origins
     c = db(a.run)
     rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
-    cc = _sq.connect(ROOT / "lavoro" / "residential" / "countercheck-2026-11.sqlite")
+    cc = _sq.connect(a.countercheck_db or DEFAULT_COUNTERCHECK_DB)
     ok_home = {iid.split("|", 1)[1]: iid.split("|", 1)[0] for (iid,) in cc.execute(
         "SELECT item_id FROM results WHERE source='cross-pvl' AND verdict='datacenter_blocked'")}
     todo = [(eid, url, o) for eid, url, o in c.execute("SELECT entity_id, url, outcome FROM pairs_done")
@@ -785,7 +795,7 @@ def cmd_remeasure(a):
         for r in json.loads(d).get("resources", []):
             if r.get("kind") == "at_section" and rx.search(r.get("host") or "") and eid not in targets[r["url"]]:
                 targets[r["url"]].append(eid)
-    changes_path = Path(a.changes) if a.changes else WORK / "changes-2026-12.jsonl"
+    changes_path = Path(a.changes) if a.changes else default_changes_path()
     others = []
     if changes_path.exists():  # lines of other labels stay; this label's lines come from the table
         others = [ln for ln in changes_path.read_text(encoding="utf-8").splitlines()
@@ -855,7 +865,9 @@ def main(argv=None) -> int:
                     help="client ladder on rejected sections and browser discovery fallback (A3)")
     ap.add_argument("--host-re", default="", help="remeasure: regex on the resource host")
     ap.add_argument("--label", default="", help="remeasure: name of the pass (resume key)")
-    ap.add_argument("--changes", default="", help="remeasure: JSONL of the changes (default changes-2026-12.jsonl)")
+    ap.add_argument("--changes", default="", help="remeasure: JSONL of the changes (default changes-<UTC month>.jsonl)")
+    ap.add_argument("--countercheck-db", default="",
+                    help="cross-pvl-residential: countercheck DB with the home verdicts (default the 2026-11 one)")
     ap.add_argument("--verbose", action="store_true", help="remeasure: one log line per URL")
     a = ap.parse_args(argv)
     if a.command == "remeasure" and not (a.host_re and a.label):
