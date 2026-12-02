@@ -111,7 +111,11 @@ male e host interni» e `decisions/legacy-govit-2026-12-01.md` (Esito con i nume
 - **CI.**
   - checkout@v6 e setup-python@v6 (Node 24).
   - Con `VPA_REQUIRE_BROWSER=1` un test del browser saltato fa fallire il run.
-  - Il riepilogo dei test compare nella pagina pubblica del run.
+  - Il riepilogo dei test compare nella pagina pubblica del run; ogni test fallito diventa un'annotazione, che
+    si legge senza login da `api.github.com/repos/mxmap-it/transparency-monitor/check-runs/<job>/annotations`.
+  - La CI era rossa dal run 25 (e8da8cf): i 2 test degli screenshot di W1-1 chiamano `convert`, che manca
+    nell'immagine ubuntu-24.04. Ora la CI installa ImageMagick. Run 37 (90b1c83) verde: 667 test, 0 falliti,
+    nessun test del browser saltato. Il codice della controprova dipende da ImageMagick sul server (W1-1).
 - **Comando:** `sudo -u mxmap.it -H bash -lc 'cd /home/mxmap.it/visibilita-pa && .venv/bin/python
   tools/check_coherence.py --report'`. Da ubuntu le letture dei DB si saltano e il rapporto lo dice.
 - **Aperti:**
