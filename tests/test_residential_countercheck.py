@@ -95,6 +95,41 @@ def test_requeue_contested_home_network(tmp_path, monkeypatch):
     assert [m[0] for m in moved] == ["a", "b"] and all(m[1].endswith("home-network") for m in moved)
 
 
+def test_reclassify_malformed_links_of_0_1(tmp_path, monkeypatch):
+    """Verification of 2/12 (second pass): the 0.1 rows of links written wrong ("ttps://", curl "Protocol ... not
+    supported") become invalid_url as in 0.2, without requests; the rows before go to results_reclassified, after a
+    copy of the DB; refused while the counter-check holds the lock; idempotent."""
+    import fcntl
+    import types
+    monkeypatch.setattr(cc, "DB", tmp_path / "countercheck-2026-11.sqlite")
+    monkeypatch.setattr(cc, "LOCK", tmp_path / "countercheck.lock")
+    c = cc.db()
+    t = "2026-12-02T03:00:00+00:00"
+    _row(c, "a", "a.it", "tool_error", "blocked_everywhere", t, "sample", "network",
+         'Protocol "ttps" not supported or disabled in libcurl')                                 # reclassified
+    _row(c, "b", "b.it", "tool_error", "blocked_everywhere", t, "sample", "network",
+         'Protocol "www.https" not supported or disabled in libcurl')                            # reclassified
+    _row(c, "c", "c.it", "timeout", "blocked_everywhere", t, "sample", "network",
+         "Connection timed out after 15006 milliseconds")                                       # a real failure
+    _row(c, "d", "d.it", "tool_error", "datacenter_blocked", t, "sample", "network",
+         'Protocol "ttps" not supported or disabled in libcurl')                                 # not blocked_everywhere
+    c.commit()
+    a = types.SimpleNamespace(dry_run=False, anytime=True)
+    with open(cc.LOCK, "a") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        assert cc.cmd_reclassify_malformed(a) == 2
+    assert cc.cmd_reclassify_malformed(a) == 0
+    c = cc.db()
+    got = dict(c.execute("SELECT item_id, verdict FROM results"))
+    assert got == {"a": "invalid_url", "b": "invalid_url", "c": "blocked_everywhere", "d": "datacenter_blocked"}
+    assert {r[0] for r in c.execute("SELECT home_kind FROM results WHERE item_id IN ('a','b')")} == {"invalid_url"}
+    kept = c.execute("SELECT item_id, verdict FROM results_reclassified ORDER BY item_id").fetchall()
+    assert kept == [("a", "blocked_everywhere"), ("b", "blocked_everywhere")]
+    assert len(list(tmp_path.glob("countercheck-2026-11.pre-reclassify-*.sqlite"))) == 1
+    assert cc.cmd_reclassify_malformed(a) == 0  # idempotent: nothing left, no new copy
+    assert len(list(tmp_path.glob("countercheck-2026-11.pre-reclassify-*.sqlite"))) == 1
+
+
 def test_requeue_contested_refused_while_running(tmp_path, monkeypatch):
     import fcntl
     import types

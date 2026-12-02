@@ -610,7 +610,12 @@ ancora misurato nulla: al 2/12 tutte le righe sono della 0.1.
   - Se passa, anche la riprova dal server usa lo stesso client.
   - La colonna `client` (`bot`, `browser_ua` o `ladder`) lo cambia. Gli altri esiti salgono la scala come prima.
 - **Link scritti male.** Anche «Protocol … not supported» di curl («ttps://», «www.https://») dà `invalid_url`, come
-  «URL rejected». Le 19 righe della 0.1 con questo errore restano `blocked_everywhere`.
+  «URL rejected».
+  - Le righe della 0.1 con questo errore (173 su 157 host, tutte `pvl-level1-access`, 154 della notte 1-2/12) sono
+    passate a `invalid_url` il 2/12 alle 06:46Z con `countercheck.py reclassify-malformed`, senza nuove richieste:
+    l'errore da casa basta (decisione di Fabio del 1/12, link scritto male = violazione tipizzata).
+  - Prima una copia del DB (`countercheck-2026-11.pre-reclassify-20261202T064612Z.sqlite`); le righe com'erano restano
+    in `results_reclassified`. Il comando rifiuta la finestra 00-07 e il lock tenuto, ed è idempotente.
 - **Host da fare.** Un host (per gruppo) il cui campione è stato respinto tutto da casa è chiuso, anche se ha URL mai
   misurati. Il conteggio «da fare» del log non li conta più (nella 0.1 erano compresi nei 7.879).
 - **Ordine.** Prima le unità interne degli host rimessi in coda, poi le fonti interne, poi le esterne. A parità,
@@ -1680,6 +1685,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| residential-countercheck-0.2 (seconda passata della verifica, 2/12) | 2026-12-02 | controprova (W1-1): le 173 righe `blocked_everywhere` della 0.1 con «Protocol … not supported» (link scritti male) riclassificate `invalid_url` senza richieste (`reclassify-malformed`, copia del DB e righe precedenti in `results_reclassified`); nessun verdetto cambia significato |
 | residential-countercheck-0.2 (correzioni della verifica, 2/12) | 2026-12-02 | controprova (W1-1), prima di ogni misura della 0.2: campione ed escalation per host e gruppo di fonti (interne insieme come nella 0.1, ogni fonte esterna a sé); per le risposte HTTP del sito delle liste esterne (404, 401, altri 4xx tranne 401/403/429) un solo client, quello della prima misura (`browser_ua` per il PVL L1), da casa e nella riprova dal server, colonna `client` facoltativa; «Protocol … not supported» = `invalid_url`; host con il campione tutto respinto non più «da fare»; screenshot WebP ridotti al 75% e al 50% oltre q=20, scartati con errore se ancora ≥ 80 KB (colonna `scale`); origine neutra `residential/line-<n>` nella fascia e negli id; nella riga del watchdog `--screenshots none`, screenshot dopo il `.finished`; allarme `not_running` nella finestra; `status` per motivo e con le escalation che non si rifanno; limite dichiarato sulla riprova dal server col bot (2.841 righe, scheda `decisions/residential-countercheck-2026-12-02.md`) |
 | residential-countercheck-0.1 (requeue 2/12, home-network) | 2026-12-02 | controprova: secondo criterio del requeue del periodo conteso, `--criterion home-network`: righe `blocked_everywhere` del 25/11 00:00Z - 30/11 16:43Z con errore di rete visto da casa e qualunque esito dal server, esclusi i link scritti male (99 righe su 71 host alla prova a vuoto del 2/12); esecuzione il 2/12 dopo le 07:00, con copia; nessuna classificazione cambia (W1-1) |
 | legacy-govit-0.4 | 2026-12-02 | refusi «senza www» su tutti i domini (W1-5, gap PVL-18), non solo `.gov.it`; «non risolve» = risposta DNS definitiva (`nxdomain`, `nodata`) del server confermata da un resolver pubblico, errori temporanei riprovati e mai prova; prova per riga (`entity_cf`, `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence`, `method`); un elenco per giorno con confronto col precedente; due righe dell'elenco dei refusi con la virgola lette spezzate (finivano fra i `.gov.it` scaduti); mappatura del tipo dei link malformati (nome proposto in D4, fuori dai conteggi). Elenco del 2/12: +384 URL e 4.768 CIG con refuso, tutti con la prova; nel Monitor con W2-1 |

@@ -10,6 +10,23 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controprova residenziale, mattino del 2/12 (W1-1, seconda passata della verifica, 07:50):**
+- **Notte 1-2/12 (0.1).** 5.126 righe fra 23:00Z e 06:00Z, picco 2.116 nell'ora 00Z (soprattutto `dns_error`).
+  - Periodo conteso, criterio del 1/12: rifatti 299 host di campione su 299 e 317 escalation su 317 (42 host,
+    Difesa compresa). Nessuna attesa «20 min» nel log; `health.json` senza allarmi; 0 accessi del vecchio tunnel.
+  - Requeue `home-network` eseguito dal job alle 07:20: 99 righe su 71 host, copia
+    `countercheck-2026-11.pre-requeue-20261202T062000Z.sqlite`. Restano fuori 13 righe, tutte link scritti male.
+- **Link scritti male della 0.1.** 173 righe su 157 host da `blocked_everywhere` a `invalid_url`, senza richieste:
+  `countercheck.py reclassify-malformed` (copia `…pre-reclassify-20261202T064612Z.sqlite`, righe di prima in
+  `results_reclassified`). METODO «Link scritti male».
+- **Da fare (2/12 07:50).** 3.598 host, tutti delle fonti interne, con 5.795 URL di campione (5.483 `dns_error`) più
+  le escalation: 1-2 notti, non le 4-6 del calendario qui sotto. `.finished` possibile la notte 3-4/12 se la lista di
+  W1-3 resta ferma.
+- **Lista di W1-3 ferma.** `pvl-level1-http-2026-12.csv` è in `lavoro/residential/sources-pending/`, spostata dalla
+  correzione di W1-3 (2/12 01:16). La 0.2 legge solo `sources/`: finché W1-3 non la rimette lì (con `.csv.part` e
+  rename), la controprova non la misura e il `.finished` non la aspetta. Se torna dopo il `.finished`, va tolto il
+  marker o lanciato un run a parte (decisione di W1-3/W2-1).
+
 **Controprova residenziale 0.2 e sorveglianza (W1-1 corretto dopo la verifica, 2/12 01:30):** METODO «Controprova
 residenziale» (revisione 0.2 e «Correzioni della verifica»), scheda `decisions/residential-countercheck-2026-12-02.md`.
 - **Che cosa gira.** La notte 1-2/12 gira ancora la 0.1: PID 3123499, avviata dal watchdog alle 00:00, con i rimessi

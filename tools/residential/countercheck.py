@@ -7,6 +7,7 @@
     .venv/bin/python tools/residential/countercheck.py requeue-contested [--criterion server-network|home-network]
                                                                         [--dry-run]
     .venv/bin/python tools/residential/countercheck.py health [--stall-minutes 40] [--restart]
+    .venv/bin/python tools/residential/countercheck.py reclassify-malformed [--dry-run]   (0.1 rows of links written wrong)
     .venv/bin/python tools/residential/countercheck.py screenshots [--limit N]   # closing screenshots, backfill
   every command also takes --run 2026-11 --level1-run 2026-11-pvl --cross-run cross-pvl-2026-11
   --tls-diagnosis lavoro/tls-diagnosis-2026-12-01.csv --sources-dir lavoro/residential/sources (OPS-05)
@@ -991,15 +992,15 @@ REQUEUE_CRITERIA = {
 }
 
 
-def ensure_requeued(c: sqlite3.Connection) -> list[str]:
+def ensure_requeued(c: sqlite3.Connection, table: str = "results_requeued", at: str = "requeued_at") -> list[str]:
     """Table results_requeued: the columns of results plus reason and requeued_at (rows taken out of results
-    to be measured again; kept, never deleted)."""
+    to be measured again; kept, never deleted). Same shape for results_reclassified (rows before a reclassification)."""
     cols = [r[1] for r in c.execute("PRAGMA table_info(results)")]
-    c.execute("CREATE TABLE IF NOT EXISTS results_requeued(reason TEXT, requeued_at TEXT)")
-    have = {r[1] for r in c.execute("PRAGMA table_info(results_requeued)")}
+    c.execute(f"CREATE TABLE IF NOT EXISTS {table}(reason TEXT, {at} TEXT)")
+    have = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
     for col in cols:
         if col not in have:
-            c.execute(f'ALTER TABLE results_requeued ADD COLUMN "{col}"')
+            c.execute(f'ALTER TABLE {table} ADD COLUMN "{col}"')
     return cols
 
 
@@ -1048,6 +1049,60 @@ def cmd_requeue_contested(a) -> int:
                       f"SELECT ?, ?, {names} FROM results WHERE {where}", (reason, now(), *args))
             moved = c.execute(f"DELETE FROM results WHERE {where}", args).rowcount
         print(f"copia {bak.name}; {moved} righe su {n[1]} host spostate in results_requeued ({reason})")
+        return 0
+    finally:
+        fcntl.flock(lf, fcntl.LOCK_UN)
+        lf.close()
+
+
+MALFORMED_WHERE = ("verdict='blocked_everywhere' AND (home_error LIKE 'URL rejected%' "
+                   "OR home_error GLOB 'Protocol \"*\" not supported*')")
+
+
+def cmd_reclassify_malformed(a) -> int:
+    """Links written wrong measured by 0.1 ("ttps://", "www.https://": curl "Protocol ... not supported") are
+    `invalid_url` as in 0.2 (Fabio 1/12: a link written wrong is a typed violation, never an origin block). No request:
+    the home error already says it. The rows before the change are copied in results_reclassified (kept), after a
+    backup of the DB; never while the counter-check runs nor inside the night window. The dry run only reads."""
+    if a.dry_run:
+        c = db_ro()
+        n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {MALFORMED_WHERE}").fetchone() \
+            if c else (0, 0)
+        if c:
+            c.close()
+        print(f"{n[0]} righe su {n[1]} host da riclassificare invalid_url (prova a vuoto)")
+        return 0
+    if not a.anytime and datetime.now(TZ).hour < 7:
+        print("finestra notturna 00-07: riclassificazione rifiutata (--anytime per forzare a controprova ferma)")
+        return 2
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lf = open(LOCK, "a")
+    try:
+        fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("la controprova è in esecuzione (lock tenuto): riclassificazione rifiutata")
+        lf.close()
+        return 2
+    try:
+        c = db()
+        n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {MALFORMED_WHERE}").fetchone()
+        if not n[0]:
+            print("0 righe da riclassificare invalid_url")
+            return 0
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        bak = DB.with_name(f"{DB.stem}.pre-reclassify-{stamp}.sqlite")
+        dst = sqlite3.connect(bak)
+        c.backup(dst)
+        dst.close()
+        cols = ensure_requeued(c, "results_reclassified", "reclassified_at")
+        names = ",".join(f'"{x}"' for x in cols)
+        with c:
+            c.execute(f"INSERT INTO results_reclassified(reason, reclassified_at, {names}) "
+                      f"SELECT ?, ?, {names} FROM results WHERE {MALFORMED_WHERE}",
+                      (f"malformed-link {METHOD}: blocked_everywhere -> invalid_url", now()))
+            m = c.execute(f"UPDATE results SET verdict='invalid_url', home_kind='invalid_url' "
+                          f"WHERE {MALFORMED_WHERE}").rowcount
+        print(f"copia {bak.name}; {m} righe su {n[1]} host riclassificate invalid_url (prima in results_reclassified)")
         return 0
     finally:
         fcntl.flock(lf, fcntl.LOCK_UN)
@@ -1354,6 +1409,10 @@ def main() -> int:
                         "seen from home, links written wrong excluded")
     q.add_argument("--dry-run", action="store_true")
     q.add_argument("--anytime", action="store_true", help="also inside the 00-07 window (counter-check stopped)")
+    m = sub.add_parser("reclassify-malformed", parents=[common],
+                       help="links written wrong of 0.1 (curl 'Protocol ... not supported') to invalid_url, no request")
+    m.add_argument("--dry-run", action="store_true")
+    m.add_argument("--anytime", action="store_true", help="also inside the 00-07 window (counter-check stopped)")
     h = sub.add_parser("health", parents=[common], help="stall watchdog: lavoro/residential/health.json")
     h.add_argument("--stall-minutes", type=float, default=40)
     h.add_argument("--restart", action="store_true", help="stop a stalled process (the watchdog starts it again)")
@@ -1367,6 +1426,8 @@ def main() -> int:
         return cmd_requeue_suspect(a)
     if a.cmd == "requeue-contested":
         return cmd_requeue_contested(a)
+    if a.cmd == "reclassify-malformed":
+        return cmd_reclassify_malformed(a)
     if a.cmd == "health":
         return cmd_health(a)
     if a.cmd == "screenshots":
