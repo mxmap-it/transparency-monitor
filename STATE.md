@@ -187,7 +187,30 @@ mappa AT», commit e8da8cf, d77c01e, 9cdd3d1.
   - Registro degli slot (W1-0/W1-1): togliere `map-ladder` da `tunnel.LEGACY_JOBS`.
   - Issue #1 (R45, R46): gli host sono nei bersagli della scala; l'esito va riportato in analisi-spesa-ict, con ok.
 
-**Link PVL scritti male, legacy-govit-0.4 (W1-5, 2/12 notte):** METODO «Domini .gov.it scaduti, link scritti
+**Link PVL scritti male, legacy-govit-0.4.1 (chiusura di W1-5, 2/12 mattina):** METODO sottosezione 0.4.1.
+- **Fatto.** Correzioni della verifica: «host vivo dell'ente» come nel piano (`alive_basis`), host dismessi non
+  refusi, lato IPA col «non risolve» della 0.4, CIG vuoti non contati, elenco datato non riscritto, testo falso sui
+  «130 URL» corretto in METODO e nella decisione.
+- **Elenco nuovo.** `lavoro/pvl-govit/link-defects-2026-12-02-r2.csv` (+ `.json`, `.log`, `link-hosts-`, `link-dns-`,
+  `link-untyped-…-r2.csv`), calcolato come mxmap.it: refusi 4.140 CIG (nuovi 273 URL normalizzati e 3.760 CIG),
+  host interni 2.432, `.gov.it` scaduti 223. L'elenco `link-defects-2026-12-02.csv` della 0.4 resta com'è, superato.
+  `make_real_data` legge ancora il 1/12.
+- **Rifare a mano** (solo DNS, circa 20 minuti, nessun job acceso), come mxmap.it: `sudo -u mxmap.it -H bash -lc 'cd
+  /home/mxmap.it/visibilita-pa && nice -n 10 .venv/bin/python tools/legacy_govit.py pvl --day <giorno>'` (un secondo
+  calcolo nello stesso giorno con `--out lavoro/pvl-govit/link-defects-<giorno>-r3.csv`).
+- **Criteri.** Prova su ogni riga: sì. Etichetta = registro (legacy-govit-0.4.1): sì. Esito con i numeri datati di
+  run.json: sì. «≤ 190 URL nuovi»: no, 273 URL normalizzati; va ribasato da Fabio.
+- **Aperto.**
+  - (Fabio) limite del piano; nome per gli host dismessi; D4 (nome del quarto tipo); il nome di una persona nella
+    riga 13 di `decisions/legacy-govit-2026-12-01.md` (non toccato).
+  - (W1-1) gli host corretti senza base perché bloccati al datacenter (`www.sg.adr.it`, `www.marina.difesa.it`,
+    `www.aeronautica.difesa.it`…) avrebbero la base `home_ok` con la controprova da casa: lista in
+    `link-untyped-2026-12-02-r2.csv`.
+  - (W2-1) `make_real_data` sull'elenco `-r2`: nel perimetro i refusi passano da 356 a 3.573 CIG.
+  - (W2-6) etichette «METODO legacy-govit-0.2» di `dashboards/build.py`.
+  - Lato IPA: l'elenco del 1/12 è della 0.1, da ricalcolare con la 0.4.1 (fa richieste HTTP per i sostituti).
+
+**Link PVL scritti male, legacy-govit-0.4 (W1-5, 2/12 notte, superato dalla 0.4.1 qui sopra):** METODO «Domini .gov.it scaduti, link scritti
 male e host interni» e `decisions/legacy-govit-2026-12-01.md` (Esito con i numeri datati).
 - **Fatto.** Regola dei refusi «senza www» su tutti i domini, con DNS del server e controprova di `1.1.1.1`/`8.8.8.8`;
   prova per riga; elenco dei refusi con le virgole corretto; mappatura del tipo dei link malformati (nome in D4).

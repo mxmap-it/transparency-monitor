@@ -229,7 +229,8 @@ def test_cmd_pvl_end_to_end_without_network(tmp_path, monkeypatch):
     monkeypatch.setattr(lg, "dns_many", lambda hosts, **k: {h: st.get(h, "ok") for h in hosts})
     out = tmp_path / "link-defects-2026-12-02.csv"
     assert tool.main(["pvl", "--ipa", str(ipa), "--link-cig", str(link_cig), "--previous", str(prev),
-                      "--level1", str(tmp_path / "none.csv"), "--day", "2026-12-02", "--out", str(out)]) == 0
+                      "--level1", str(tmp_path / "none.csv"), "--countercheck", str(tmp_path / "none.sqlite"),
+                      "--day", "2026-12-02", "--out", str(out)]) == 0
     rows = list(csv.DictReader(open(out, encoding="utf-8")))
     assert [(r["cig"], r["violation_type"], r["correct_host"], r["evidence"], r["method"]) for r in rows] == [
         ("A2", lg.LINK_TYPO, "www.uniy.it", "ipa_site+pvl_link", lg.METHOD),
@@ -240,9 +241,19 @@ def test_cmd_pvl_end_to_end_without_network(tmp_path, monkeypatch):
     assert (new["urls"], new["hosts"], new["cigs"], new["with_evidence"]) == (1, 1, 1, 1)
     assert summ["previous"]["transitions"] == {"->invalid_link_host_typo": 1}
     assert summ["host_typo_documents_link"]["outside_govit"] == {"urls": 1, "hosts": 1, "cigs": 1}
-    assert (tmp_path / "link-hosts-2026-12-02.csv").exists()
-    # l'elenco precedente non si riscrive
+    assert rows[0]["alive_basis"] == "ipa_site" and rows[1]["alive_basis"] == ""   # www.uniy.it dichiarato in IPA
+    for kind in ("link-hosts", "link-dns", "link-untyped"):
+        assert (tmp_path / f"{kind}-2026-12-02.csv").exists()
+    # l'elenco precedente non si riscrive, e nemmeno un elenco datato che esiste già (salvo --force)
     assert tool.main(["pvl", "--link-cig", str(link_cig), "--previous", str(prev), "--out", str(prev)]) == 2
+    before = out.read_bytes()
+    assert tool.main(["pvl", "--ipa", str(ipa), "--link-cig", str(link_cig), "--previous", str(prev),
+                      "--day", "2026-12-02", "--out", str(out)]) == 2
+    assert out.read_bytes() == before
+    # il precedente di default è l'ultimo elenco prima di --out (per nome: giorno, poi -r2)
+    r2 = tmp_path / "link-defects-2026-12-02-r2.csv"
+    assert tool.latest_previous(r2) == out and tool.latest_previous(out) == prev
+    assert tool.latest_previous(prev) is None
 
 
 def test_malformed_type_mapping_is_pending():
@@ -308,3 +319,92 @@ def test_dns_status_public_codes():
     assert lg.dns_status_public("d.it", resolver=r) == lg.DNS_TEMPORARY
     assert lg.dns_status_public("e.it", resolver=r) == lg.DNS_SERVFAIL
     assert lg.dns_status_public("c.it", resolver=_FakeResolver({("c.it", "AAAA"): ["::1"]})) == lg.DNS_OK
+
+
+def _typed(defect=lg.LINK_TYPO, fix="www.a.it", evidence="pvl_link", head="00000000001"):
+    return {"defect": defect, "correct_host": fix, "entity_cf": head, "host_dns": "nodata",
+            "host_dns_public": "nodata", "correct_host_dns": "ok", "evidence": evidence}
+
+
+def test_alive_basis_is_the_plan_rule():
+    """legacy-govit-0.4.1: l'host corretto è «vivo dell'ente» solo se dichiarato in IPA o con link ok (dal server nel
+    livello 1, o da casa nella controprova); un host scritto che aveva link ok non è un refuso."""
+    typed = {("00000000001", "a.it"): _typed(),                                   # nessuna base: scartato
+             ("00000000001", "b.it"): _typed(fix="www.b.it"),                     # IPA
+             ("00000000001", "c.it"): _typed(fix="www.c.it"),                     # ok dal server
+             ("00000000001", "d.it"): _typed(fix="www.d.it"),                     # ok da casa
+             ("00000000001", "e.it"): _typed(fix="www.e.it"),                     # l'host scritto funzionava
+             ("00000000001", "trasparenza,x.gov.it"): _typed(fix="trasparenza.x.gov.it", evidence="typo_list"),
+             ("00000000001", "f.int.x.it"): _typed(defect=lg.LINK_INTERNAL, fix="", evidence="internal_label")}
+    ipa_h = {"00000000001": {"www.b.it"}}
+    l1 = {"www.c.it": tool.Counter(ok_reachable=2), "e.it": tool.Counter(ok_reachable=1),
+          "www.e.it": tool.Counter(ok_reachable=3), "www.a.it": tool.Counter(dns_error=1)}
+    ok = tool.ok_counts_of(l1, {"www.d.it": 1, "www.a.it": 0})
+    kept, dropped = tool.apply_alive_basis(typed, ipa_h, ok)
+    assert {k[1]: t["alive_basis"] for k, t in kept.items()} == {
+        "b.it": "ipa_site", "c.it": "server_ok", "d.it": "home_ok", "trasparenza,x.gov.it": "typo_list",
+        "f.int.x.it": ""}
+    assert {k[1]: t["reason"] for k, t in dropped.items()} == {"a.it": "no_alive_basis", "e.it": "was_reachable"}
+    assert lg.alive_basis("www.b.it", {"www.b.it"}, {"www.b.it": {"server_ok": 1, "home_ok": 2}}) == \
+        "ipa_site+server_ok+home_ok"
+    for b in lg.ALIVE_BASES + (tool.UNTYPED_WAS_REACHABLE, tool.UNTYPED_NO_BASIS):
+        assert re.fullmatch(r"[a-z0-9_]+", b), b
+
+
+def test_home_ok_hosts_reads_the_countercheck(tmp_path):
+    import sqlite3
+    db = tmp_path / "cc.sqlite"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE results(source TEXT, item_id TEXT, url TEXT, host TEXT, home_accepted INTEGER)")
+    c.executemany("INSERT INTO results VALUES (?, ?, ?, ?, ?)", [
+        ("pvl-level1", "1", "https://www.A.it/x", "WWW.A.IT", 1), ("pvl-level1", "2", "https://www.a.it/y",
+                                                                     "www.a.it", 0),
+        ("pvl-level1", "3", "https://www.b.it/", "www.b.it", 0), ("pvl-level1", "4", "https://z.it/", "z.it", 1)])
+    c.commit()
+    c.close()
+    assert tool.home_ok_hosts(db, {"www.a.it", "www.b.it"}) == {"www.a.it": 1}
+    assert tool.home_ok_hosts(tmp_path / "none.sqlite", {"www.a.it"}) == {}
+
+
+def test_compare_previous_blank_equals_missing_and_cig_counts_skip_blanks(tmp_path):
+    prev = tmp_path / "p.csv"
+    prev.write_text(",".join(tool.DEFECT_COLUMNS[:10]) + "\n"
+                    "00000000001,,n,2025,documenti_di_gara_link,https://x.int.y.it/a,x.int.y.it,"
+                    "invalid_link_internal_host,invalid_link_internal_host,\n", encoding="utf-8")
+    base = dict(notice_id="n", published="2025", field="documenti_di_gara_link", correct_host="", entity_cf="",
+                host_dns="", host_dns_public="", correct_host_dns="", evidence="", method=lg.METHOD, alive_basis="")
+    rows = tool._blank([dict(base, cf="00000000001", cig=None, link="https://x.int.y.it/a", host="x.int.y.it",
+                             defect=lg.LINK_INTERNAL, violation_type=lg.LINK_INTERNAL)])
+    cmp = tool.compare_previous(rows, prev)
+    assert cmp["transitions"] == {}
+    assert tool._cigs(rows) == 0 and tool._cigs([{"cig": "A"}, {"cig": ""}, {"cig": "A"}]) == 1
+
+
+def test_previous_dns_reads_both_formats(tmp_path):
+    h = tmp_path / "link-hosts-x.csv"
+    h.write_text("host,correct_host,host_dns,correct_host_dns\na.it,www.a.it,nodata,ok\n", encoding="utf-8")
+    d = tmp_path / "link-dns-x.csv"
+    d.write_text("host,dns_server,dns_public\nb.it,nxdomain,nxdomain\n", encoding="utf-8")
+    assert tool.previous_dns(h) == {"a.it": "nodata", "www.a.it": "ok"}
+    assert tool.previous_dns(d) == {"b.it": "nxdomain"}
+    assert tool.previous_dns(tmp_path / "none.csv") == {}
+
+
+def test_ipa_side_uses_definitive_answers(monkeypatch):
+    """legacy-govit-0.4.1: il lato IPA usa il «non risolve» della 0.4; un errore non definitivo non è «scaduto»."""
+    server = {"ic1.gov.it": "nxdomain", "www.ic1.gov.it": "nxdomain", "ic2.gov.it": "temporary",
+              "www.ic2.gov.it": "nxdomain", "ic3.gov.it": "nxdomain", "www.ic3.gov.it": "nodata"}
+    public = {"ic1.gov.it": "nxdomain", "www.ic1.gov.it": "nxdomain", "ic3.gov.it": "ok", "www.ic3.gov.it": "nodata"}
+    asked = []
+
+    def fake(hosts, status=None, **k):
+        hosts = set(hosts)
+        asked.append(hosts)
+        return {h: (public if status is lg.dns_status_public else server)[h] for h in hosts}
+    monkeypatch.setattr(lg, "dns_many", fake)
+    st, pub = tool.ipa_dns({"ic1.gov.it", "ic2.gov.it", "ic3.gov.it"})
+    alive = lg.alive_from_dns(st)
+    assert lg.dead_domain_confirmed("ic1.gov.it", alive)
+    assert not lg.dead_domain_confirmed("ic2.gov.it", alive) and lg.dead_domain("ic2.gov.it", alive)  # 0.1 sì, 0.4 no
+    assert not lg.dead_domain_confirmed("ic3.gov.it", alive)          # il resolver pubblico risolve: disagree
+    assert "ic2.gov.it" not in asked[1]                               # un errore non va al resolver pubblico

@@ -78,6 +78,25 @@ Fabio ha approvato la pulizia dei vecchi domini `.gov.it` degli enti non central
   `www.sabapimsv.cultura.gov.it`. Restano fuori anche gli host con un errore DNS non definitivo o in disaccordo fra
   i due resolver (26 e 1 il 2/12).
 
+**legacy-govit-0.4.1, elenco `-r2` del 2/12** (correzioni della verifica di W1-5).
+- **Fonte.** `lavoro/pvl-govit/link-defects-2026-12-02-r2.json`, DNS del server il 2026-12-02T06:46:37Z con la
+  controprova del resolver pubblico; seconda fotografia DNS del 1/12 alle 23:38Z.
+- **Che cosa cambia rispetto alla 0.4.** Il refuso si tipizza solo se l'host corretto è «vivo dell'ente» come chiede il
+  piano: dichiarato in IPA, o con link ok dal server (livello 1) o da casa (controprova). Un host scritto che aveva link
+  ok è un host dismesso, non un refuso. Sono fuori 24 host (999 CIG) senza base e 1 host dismesso (8 CIG).
+- **Nuovi rispetto al 1/12.** 320 link, cioè 273 URL normalizzati, su 159 host, 3.760 CIG di 357 CF, tutti con la
+  prova. Il limite del piano (≤ 190 URL) non è rispettato: 176 dei 190 URL della stima ci sono, il resto viene dalle
+  basi IPA e casa e da 20 URL fuori dal livello 1. Correzione: la stesura 0.4 parlava di «130 URL misurati dal livello
+  1»; confrontati per URL normalizzato erano 302.
+
+| tipo | tutti i CF, 1/12 | tutti i CF, 2/12 `-r2` | perimetro, 1/12 (= run.json) | perimetro, 2/12 `-r2` |
+|---|---:|---:|---:|---:|
+| host interno | 2.432 | 2.432 | 2.227 | 2.227 |
+| refuso dell'host | 380 | 4.140 | 356 | 3.573 |
+| `.gov.it` scaduto | 225 | 223 | 214 | 213 |
+
+- I CIG «tutti i CF» del 1/12 e della 0.4 contavano come CIG anche le righe senza CIG (2.433 era 2.432).
+
 **Sostituti dei siti IPA.**
 - **Esito.** 13 su 118, tutti scuole dall'anagrafe MIM.
 - **Restano 105 «sito non trovato»:**

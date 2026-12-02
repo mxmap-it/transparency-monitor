@@ -32,6 +32,15 @@ resta, l'host non si tipizza (non è una prova). Ogni riga porta la prova: stato
 corretto e da dove viene il legame con l'ente (`evidence`). Il quarto tipo dei link malformati (D4) ha qui solo la
 mappatura (`link_violation_type`): il nome è quello proposto e attende Fabio, e non entra in `LINK_DEFECTS`.
 
+**legacy-govit-0.4.1 (correzioni della verifica di W1-5, 2/12/2026).** Per la regola (a) l'host corretto deve essere
+«vivo dell'ente» come chiede il piano: dichiarato in IPA dall'ente, oppure con almeno un link ok (`ok_reachable` dal
+server nel livello 1, o accettato da casa nella controprova); risolvere nel DNS non basta più (`alive_basis`,
+ALIVE_BASES). Un host scritto che aveva link ok non è un refuso: ha smesso di risolvere (host dismesso), e resta senza
+tipo finché Fabio non decide come chiamarlo. Anche il lato IPA usa il «non risolve» della 0.4 (definitivo, da due
+origini): un errore non definitivo dà `dns_unknown`, mai «scaduto». Per host, accanto alla fotografia DNS del giorno,
+quella di un calcolo precedente (`host_dns_previous`): prova in più, non condizione. I conteggi dei CIG non contano le
+righe senza CIG.
+
 Solo codici, host e denominazioni di enti: nessun dato personale.
 """
 from __future__ import annotations
@@ -45,7 +54,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import csv
 
-METHOD = "legacy-govit-0.4"  # versione del metodo (Registro delle revisioni di METODO.md)
+METHOD = "legacy-govit-0.4.1"  # versione del metodo (Registro delle revisioni di METODO.md)
 DEFECT_IPA = "ipa_site_legacy_govit"
 LINK_LEGACY = "invalid_link_legacy_govit"
 LINK_INTERNAL = "invalid_link_internal_host"
@@ -73,10 +82,19 @@ DNS_UNKNOWN = (DNS_TEMPORARY, DNS_SERVFAIL, DNS_ERROR, DNS_DISAGREE)
 EVIDENCE_IPA = "ipa_site"            # sito dichiarato in IPA dall'ente
 EVIDENCE_PVL = "pvl_link"            # host usato dall'ente (o da un suo ufficio aggregato) in altri link PVL
 EVIDENCE_TYPO_LIST = "typo_list"     # elenco esplicito rivisto a mano
+# perché l'host corretto di un refuso per `www.` è «vivo dell'ente» (colonna `alive_basis`, dalla 0.4.1); il legame con
+# l'ente (evidence) e il DNS vivo sono condizioni a parte. Il piano (W1-5): «usato in altri link ok oppure dichiarato
+# in IPA». Senza nessuna di queste basi il refuso non si tipizza.
+ALIVE_IPA = "ipa_site"               # dichiarato in IPA dall'ente
+ALIVE_SERVER_OK = "server_ok"        # almeno un URL `ok_reachable` dal server nel livello 1
+ALIVE_HOME_OK = "home_ok"            # almeno un URL accettato da casa nella controprova (host bloccati al datacenter)
+ALIVE_TYPO_LIST = "typo_list"        # elenco esplicito rivisto a mano (regola (b), non dipende dagli esiti)
+ALIVE_BASES = (ALIVE_IPA, ALIVE_SERVER_OK, ALIVE_HOME_OK, ALIVE_TYPO_LIST)
 STATUS_REPLACED = "replaced"          # sito scaduto, sostituto confermato sulla pagina
 STATUS_NOT_FOUND = "not_found"        # sito scaduto, nessun sostituto confermato
 STATUS_RESOLVES = "resolves"          # il .gov.it risolve: nessun difetto
-STATUSES = (STATUS_REPLACED, STATUS_NOT_FOUND, STATUS_RESOLVES)
+STATUS_DNS_UNKNOWN = "dns_unknown"    # (0.4.1) nessuna risposta definitiva: né scaduto né vivo, nessun difetto
+STATUSES = (STATUS_REPLACED, STATUS_NOT_FOUND, STATUS_RESOLVES, STATUS_DNS_UNKNOWN)
 # amministrazioni centrali (Codice_Categoria IPA): per loro il .gov.it è il dominio proprio
 CENTRAL_CATEGORIES = {"C1", "C2", "C10", "C11"}
 SCHOOL_CATEGORY = "L33"
@@ -130,6 +148,23 @@ def classify_link_host(host: str, alive: dict[str, bool], entity_hosts: set[str]
     if is_govit(h) and all(alive.get(v) is False for v in variants(h)):
         return LINK_LEGACY, ""
     return "", ""
+
+
+def alive_basis(correct_host: str, ipa_hosts: set[str], ok_counts: dict[str, dict[str, int]]) -> str:
+    """Basi per cui l'host corretto di un refuso per `www.` è «vivo dell'ente» (regola del piano, legacy-govit-0.4.1),
+    unite da `+` nell'ordine di ALIVE_BASES; "" se nessuna. ipa_hosts: host dichiarati in IPA dall'ente aggregato;
+    ok_counts: {host: {ALIVE_SERVER_OK: n, ALIVE_HOME_OK: n}} (URL ok dal server nel livello 1, accettati da casa)."""
+    c = ok_counts.get(correct_host) or {}
+    got = {ALIVE_IPA: correct_host in ipa_hosts, ALIVE_SERVER_OK: c.get(ALIVE_SERVER_OK, 0) > 0,
+           ALIVE_HOME_OK: c.get(ALIVE_HOME_OK, 0) > 0}
+    return "+".join(b for b in ALIVE_BASES if got.get(b))
+
+
+def was_reachable(host: str, ok_counts: dict[str, dict[str, int]]) -> bool:
+    """L'host scritto aveva link ok (dal server o da casa): se ora non risolve ha smesso di funzionare, non è un refuso
+    (legacy-govit-0.4.1)."""
+    c = ok_counts.get(host) or {}
+    return c.get(ALIVE_SERVER_OK, 0) > 0 or c.get(ALIVE_HOME_OK, 0) > 0
 
 
 def link_violation_type(host_type: str, l1_outcome: str = "", not_normalisable: bool = False) -> str:
@@ -187,8 +222,15 @@ def variants(host: str) -> list[str]:
 
 
 def dead_domain(host: str, alive: dict[str, bool]) -> bool:
-    """Un host .gov.it è un dominio scaduto se né lui né la sua variante www risolvono nel DNS."""
+    """Un host .gov.it è un dominio scaduto se né lui né la sua variante www risolvono nel DNS (regola della 0.1: un
+    host senza risposta vale «non risolve»; dalla 0.4.1 il lato IPA usa dead_domain_confirmed)."""
     return lg_is_govit(host) and not any(alive.get(v) for v in variants(host))
+
+
+def dead_domain_confirmed(host: str, alive: dict[str, bool]) -> bool:
+    """Dominio .gov.it scaduto con il «non risolve» della 0.4: entrambe le varianti hanno una risposta definitiva
+    (alive_from_dns dopo confirm_dead dà False); un host senza risposta definitiva non è scaduto."""
+    return lg_is_govit(host) and all(alive.get(v) is False for v in variants(host))
 
 
 def candidates(host: str, school: bool) -> list[str]:

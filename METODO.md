@@ -1032,7 +1032,54 @@ validazione giuridica (R2.5).
 - **Riproducibilità:** nessuna data di esecuzione nei file; `generated` è l'ultima osservazione del DB; il
   manifest riporta sha256 dei file e dei due database di ingresso e il comando.
 
-## Domini .gov.it scaduti, link scritti male e host interni, versione legacy-govit-0.4 (2/12/2026, pacchetto W1-5; 0.3, 0.2 e 0.1 del 1/12, decisioni di Fabio)
+## Domini .gov.it scaduti, link scritti male e host interni, versione legacy-govit-0.4.1 (2/12/2026, correzioni della verifica di W1-5; 0.4 dello stesso giorno; 0.3, 0.2 e 0.1 del 1/12, decisioni di Fabio)
+
+**0.4.1 — «host vivo dell'ente» come nel piano, host dismessi, lato IPA** (correzioni della verifica di W1-5,
+2/12/2026). Nessun dato delle fonti cambia: cambia solo quali refusi per `www.` hanno la prova per essere tipizzati.
+- **Host corretto «vivo dell'ente».** Il piano chiede «usato in altri link ok oppure dichiarato in IPA»; la 0.4
+  accettava qualunque uso in un link PVL purché l'host risolvesse. Dalla 0.4.1 un refuso della regola (a) si tipizza
+  solo con almeno una di queste basi, scritte nella colonna `alive_basis` (unite da `+`):
+  - `ipa_site`: l'host corretto è il sito dichiarato in IPA dall'ente aggregato;
+  - `server_ok`: almeno un URL `ok_reachable` sull'host corretto nel livello 1 di novembre (dal server);
+  - `home_ok`: almeno un URL sull'host corretto accettato da casa nella controprova (`home_accepted = 1`), per gli host
+    bloccati al datacenter;
+  - `typo_list`: elenco esplicito rivisto a mano (regola (b), non dipende dagli esiti).
+  Senza basi il refuso non si tipizza (`no_alive_basis`): il link resta col suo esito del livello 1. I casi stanno in
+  `lavoro/pvl-govit/link-untyped-<giorno>.csv` con il motivo, perché si possano rivedere.
+- **Host dismessi.** Un host scritto che nel livello 1 o da casa aveva link ok non è stato scritto male: ha smesso di
+  risolvere. Non si tipizza come refuso (`was_reachable`) e resta senza tipo finché Fabio non decide come chiamarlo
+  (2/12: `comune.vittorio-veneto.tv.it`, 8 CIG).
+- **Seconda fotografia DNS.** Per host, `host_dns_previous` riporta lo stato del server in un calcolo precedente (per
+  l'elenco `-r2` del 2/12, quello del 1/12 alle 23:38Z): prova in più, non condizione. I 175 host tipizzati con la
+  regola (a) non risolvevano in nessuna delle due fotografie.
+- **Lato IPA.** Anche `cmd_ipa` usa il «non risolve» della 0.4 (risposta definitiva del server confermata dal
+  resolver pubblico, per entrambe le varianti); senza risposta definitiva lo stato è `dns_unknown`, mai «scaduto».
+  L'elenco IPA del 1/12 (`lavoro/ipa/legacy-govit-2026-12-01.csv`) è ancora della 0.1 e non è stato ricalcolato.
+- **Conti e file.** Le righe senza CIG non contano come un CIG; nel confronto col file precedente un campo vuoto e
+  uno assente sono uguali (prima comparivano transizioni finte). Un elenco datato che esiste non si riscrive (salvo
+  `--force`): un secondo calcolo nello stesso giorno va in `…-r2.csv`. Il precedente di default è l'ultimo elenco
+  prima di `--out`. Si lancia come mxmap.it, perché legge la controprova (SQLite in WAL). Il DNS di ogni nome
+  interrogato sta in `link-dns-<giorno>.csv`. Gli URL nuovi si contano anche normalizzati (`dedup.url_id`), l'unità
+  del livello 1 e della stima del piano.
+- **Risultato del 2/12, elenco `-r2`** (DNS del server il 2026-12-02T06:46:37Z; `link-defects-2026-12-02-r2.json`),
+  link ai documenti di gara, tutti i CF:
+  - refusi: 4.140 CIG, 388 URL, 200 host, 422 CF; fuori da `.gov.it` 3.758 CIG, 318 URL, 157 host;
+  - nuovi rispetto all'elenco del 1/12: 320 URL grezzi, cioè 273 URL normalizzati, su 159 host, 3.760 CIG di 357 CF,
+    tutti con la prova. Dei 273, 253 sono nel livello 1 di novembre (244 `dns_error`, 9 `tool_error`) e 20 no;
+  - basi dei 273: `server_ok` 117, `ipa_site+server_ok` 72, `home_ok` 52, `ipa_site+server_ok+home_ok` 12,
+    `ipa_site+home_ok` 12, `ipa_site` 5, `typo_list` 2, `server_ok+home_ok` 1;
+  - la stima del piano («≤ 190 URL su 128 host») si riproduce così: URL normalizzati del livello 1 in `dns_error`, su
+    host fuori `.gov.it`, la cui variante `www.` ha un URL `ok_reachable`. Sono 190 su 128 host, e 176 sono
+    nell'elenco. Il resto viene dalle basi `ipa_site` e `home_ok`, che il piano ammette ma la stima non contava, e da
+    20 URL fuori dal livello 1. Il limite di 190 non è rispettato: va ribasato da Fabio;
+  - non tipizzati: `no_alive_basis` 24 host e 999 CIG (i più grandi `sg.adr.it` 540, `marina.difesa.it` 199,
+    `aeronautica.difesa.it` 112: host corretti bloccati al datacenter e non ancora visti da casa); `was_reachable` 1
+    host e 8 CIG; 26 host con errore DNS non definitivo e 1 in disaccordo col resolver pubblico;
+  - host interni 2.432 CIG, `.gov.it` scaduti 223 CIG.
+- **Nel Monitor.** `make_real_data` legge ancora l'elenco del 1/12; il passaggio lo fa W2-1, sull'elenco `-r2`. Con la
+  stessa logica, a sola lettura, nel perimetro i refusi passerebbero da 356 a 3.573 CIG (da 15 a 293 enti), gli host
+  interni resterebbero 2.227 (70 enti) e i `.gov.it` scaduti passerebbero da 214 a 213 (34 enti).
+
 
 **0.4 — refusi «senza www» su tutti i domini, con la prova per riga** (pacchetto W1-5, 2/12/2026; gap PVL-18).
 - **Regola (a) estesa.** Un host che non risolve e differisce solo per `www.` da un host vivo dello stesso ente
@@ -1069,9 +1116,10 @@ validazione giuridica (R2.5).
   - refusi: 5.148 CIG e 452 URL; fuori da `.gov.it` 4.766 CIG, 382 URL e 182 host;
   - nuovi rispetto all'elenco del 1/12: 384 URL su 184 host, 4.768 CIG di 411 CF, tutti con la prova (DNS del
     server e pubblico, host corretto vivo, legame con l'ente);
-  - fra i nuovi URL, i 130 misurati dal livello 1 di novembre sono 129 `dns_error` e 1 `tool_error`. La stima del
-    piano («≤ 190 URL su 128 host») era fatta su quel campione; gli altri 254 sono URL dello stesso tipo fuori dal
-    campione del livello 1;
+  - fra i nuovi URL, confrontati col livello 1 di novembre per URL normalizzato (`dedup.url_id`): 384 link grezzi
+    sono 326 URL; 360 link (302 URL) sono nel livello 1, con 282 `dns_error`, 18 `tool_error` e 2 `ok_reachable`; 24
+    link non ci sono. (Corretto il 2/12: la prima stesura diceva «130 misurati, 129 `dns_error` e 1 `tool_error`,
+    254 fuori dal campione», da un confronto sul testo grezzo del link, che nel livello 1 è normalizzato.)
   - host interni 2.433 CIG, `.gov.it` scaduti 223 CIG (2 passano ai refusi: le righe con la virgola);
   - non tipizzati: 26 host con errore DNS non definitivo, 1 host in disaccordo col resolver pubblico.
 - **Nel Monitor.** `make_real_data` legge ancora l'elenco del 1/12 (legacy-govit-0.3); il passaggio all'elenco del 2/12
@@ -1772,6 +1820,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | residential-countercheck-0.2 (seconda passata della verifica, 2/12) | 2026-12-02 | controprova (W1-1): le 173 righe `blocked_everywhere` della 0.1 con «Protocol … not supported» (link scritti male) riclassificate `invalid_url` senza richieste (`reclassify-malformed`, copia del DB e righe precedenti in `results_reclassified`); nessun verdetto cambia significato |
 | residential-countercheck-0.2 (correzioni della verifica, 2/12) | 2026-12-02 | controprova (W1-1), prima di ogni misura della 0.2: campione ed escalation per host e gruppo di fonti (interne insieme come nella 0.1, ogni fonte esterna a sé); per le risposte HTTP del sito delle liste esterne (404, 401, altri 4xx tranne 401/403/429) un solo client, quello della prima misura (`browser_ua` per il PVL L1), da casa e nella riprova dal server, colonna `client` facoltativa; «Protocol … not supported» = `invalid_url`; host con il campione tutto respinto non più «da fare»; screenshot WebP ridotti al 75% e al 50% oltre q=20, scartati con errore se ancora ≥ 80 KB (colonna `scale`); origine neutra `residential/line-<n>` nella fascia e negli id; nella riga del watchdog `--screenshots none`, screenshot dopo il `.finished`; allarme `not_running` nella finestra; `status` per motivo e con le escalation che non si rifanno; limite dichiarato sulla riprova dal server col bot (2.841 righe, scheda `decisions/residential-countercheck-2026-12-02.md`) |
 | residential-countercheck-0.1 (requeue 2/12, home-network) | 2026-12-02 | controprova: secondo criterio del requeue del periodo conteso, `--criterion home-network`: righe `blocked_everywhere` del 25/11 00:00Z - 30/11 16:43Z con errore di rete visto da casa e qualunque esito dal server, esclusi i link scritti male (99 righe su 71 host alla prova a vuoto del 2/12); esecuzione il 2/12 dopo le 07:00, con copia; nessuna classificazione cambia (W1-1) |
+| legacy-govit-0.4.1 | 2026-12-02 | correzioni della verifica di W1-5: refuso per `www.` tipizzato solo se l'host corretto è «vivo dell'ente» come nel piano (`alive_basis`: dichiarato in IPA, URL `ok_reachable` dal server nel livello 1, o accettato da casa nella controprova; elenco esplicito); host scritto che aveva link ok = host dismesso, non refuso (senza tipo); seconda fotografia DNS per host; lato IPA col «non risolve» della 0.4 (`dns_unknown`); CIG vuoti non contati, confronto senza transizioni finte, elenco datato non riscritto; elenco `-r2` del 2/12: refusi nuovi 273 URL normalizzati e 3.760 CIG (limite del piano 190 da ribasare), 24 host senza base e 1 dismesso fuori |
 | legacy-govit-0.4 | 2026-12-02 | refusi «senza www» su tutti i domini (W1-5, gap PVL-18), non solo `.gov.it`; «non risolve» = risposta DNS definitiva (`nxdomain`, `nodata`) del server confermata da un resolver pubblico, errori temporanei riprovati e mai prova; prova per riga (`entity_cf`, `host_dns`, `host_dns_public`, `correct_host_dns`, `evidence`, `method`); un elenco per giorno con confronto col precedente; due righe dell'elenco dei refusi con la virgola lette spezzate (finivano fra i `.gov.it` scaduti); mappatura del tipo dei link malformati (nome proposto in D4, fuori dai conteggi). Elenco del 2/12: +384 URL e 4.768 CIG con refuso, tutti con la prova; nel Monitor con W2-1 |
 | invariance-0.2 | 2026-12-02 | correzioni della verifica di W1-14, nessuna misura né classificazione cambia: method_version di un run = versioni dei suoi ingressi per i dati misurati + versioni in vigore al build per le regole del build (`versions.run_method_version()`; `monitor_method_version()` solo per dummy e run nuovi); `check_coherence` segnala come nuova un'affermazione non più trovata e come da togliere una voce nota non più emessa, apre i DB solo in lettura e solo come il loro proprietario; il registro segnala il ripiego di `publish_run.sh` sul titolo di METODO e risolve una voce solo quando lo sono tutte le sue occorrenze; fixture: freeze da codice committato (o `--allow-dirty` registrato), commit nella storia, pareggi riordinati solo dentro i gruppi; CI con test del browser obbligatori (W1-14) |
 | pvl-L1-0.4 (correzioni della verifica, 2/12) | 2026-12-02 | prima di ogni misura della 0.4 (W1-3): forma del browser come Chromium (non ASCII in UTF-8, `" < > ` { } | ^` nel percorso, `" < > '` nella query) e curl con `--globoff`; domini di primo livello da un'istantanea versionata (`registry/icann_tlds.txt`) invece del file di sistema; `level1_review network-source` (esiti di rete confermati dal server, fuori da sources/ finché W1-1 non li accoda); precedenza proposta fra i tipi dei link (D4); `RUN.alarm` e `RUN.code.log` nel runner; CIG distinti del mirror 23.508 (23.515 era la somma per link); testo corretto: 391 = 421 discordanze meno 30 link scritti male, 22 timeout verso IP interni (non 23) |
