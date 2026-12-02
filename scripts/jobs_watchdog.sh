@@ -99,6 +99,14 @@ FUNNEL_DONE=lavoro/at-discovery/full-2026-12.finished
 COUNTERCHECK_DONE=lavoro/residential/countercheck-2026-11.finished
 
 # (a) imbuto AT L0-L4 `full-2026-12`, dal datacenter (riprende dagli enti senza esito)
+# Blocco: il 2/12 sera il processo è rimasto vivo senza toccare la rete per un'ora (21:17-22:14Z). Vivo ma senza righe
+# nel log da 60 minuti -> si ferma l'intero gruppo di processi (browser compresi) e la riga sotto lo riavvia.
+FUNNEL_PID=$(cat lavoro/at-discovery/full-2026-12.pid 2>/dev/null)
+if [ ! -f "$FUNNEL_DONE" ] && [ -n "$FUNNEL_PID" ] && kill -0 "$FUNNEL_PID" 2>/dev/null && \
+        [ -n "$(find lavoro/at-discovery/full-2026-12.log -mmin +60 2>/dev/null)" ]; then
+    echo "$(date -u +%FT%TZ) imbuto full-2026-12 bloccato (log fermo da 60 min): fermo il gruppo $FUNNEL_PID"
+    kill -TERM -- "-$FUNNEL_PID" 2>/dev/null; sleep 10; kill -KILL -- "-$FUNNEL_PID" 2>/dev/null; sleep 2
+fi
 script_job at-discovery-full-2026-12 lavoro/at-discovery/full-2026-12.lock "$FUNNEL_DONE" log/at-discovery-watchdog.log \
     scripts/at_discovery_run.sh full-2026-12 lavoro/at-discovery/full-2026-12-entities.json 8
 
