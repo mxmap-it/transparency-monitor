@@ -10,6 +10,17 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**IndicePA arricchito 2026-12, primo rilascio mensile (2/12 sera, issue #4, decisioni di Fabio del 2/12):**
+- Codice `tools/indicepa_enriched/` (build.py, inputs.json, check_consumers.py, consumers.json, build_public_page.py),
+  metodo `indicepa-enriched-1.0` in METODO.md, schema `schemas/indicepa_enriched/1.0.0.json`, regola in AGENTS.md.
+- Dati `data/releases/indicepa-arricchito/2026-12/` (commit 0d2a082) e release GitHub `indicepa-arricchito-2026-12`
+  (30 file, con `inputs.tar.gz`); pagina `/public/indicepa-arricchito/` (hub). Riproduzione verificata con
+  `--inputs-dir` e `--check`.
+- Numeri: 31.956 enti (8.177 fuori IndicePA), 853.018 valori, ponte 34.015 righe, 1.590 discrepanze con IndicePA;
+  conflitti: sezione AT (host) 4.807 su 12.641, esito art. 9 3.259 su 7.817, sito 153 su 209, art. 2-bis 15 su 28.
+- Prossimi passi: confronto AT per la convergenza (§ 6), regole di scelta da far decidere a Fabio, analisi-spesa-ict
+  indietro su indicepa-expand (usa 2026-12r1, ultimo 2026-12r2: `check_consumers.py`), piattaforme per SA nel tema 10.
+
 **D1, D2, D4, D5, D9, D15 applicate (2/12 pomeriggio, decisioni di Fabio):** commit 34917c4 (codice, METODO,
 test) e 07560d6 (fixture d'invarianza). Schede in `decisions/pending-2026-12/`, sezione «Applicazione (2/12)».
 - **Doppia statistica (D1, D2; confidence-0.2).** Ogni numero di testa AT e PVL del Monitor ha due cifre affiancate e
