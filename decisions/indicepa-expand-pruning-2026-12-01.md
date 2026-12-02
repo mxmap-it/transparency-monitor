@@ -1,4 +1,4 @@
-# indicepa-expand: sfoltimento con regole riproducibili (metodo indicepa-expand-extension-0.5, correzioni 0.5.1)
+# indicepa-expand: sfoltimento con regole riproducibili (metodo indicepa-expand-extension-0.5, correzioni 0.5.1, versione 0.5.2)
 
 **Stato:** decisione presa dall'agente su delega di Fabio, 1-2/12/2026. Run pubblicato
 `indicepa-expand-extension-2026-12`; il run 0.4 (`indicepa-expand-extension-2026-11`) resta pubblicato, immutabile, ed
@@ -190,6 +190,126 @@ filtro «Autonomia» distinto da «Legame con l'ente di riferimento»; numeri a 
 vista con `mef_public_share` come in `extension.csv` e nome senza prefisso ripetuto; `page.json` 257 KB compressi
 (sito, sezione AT e AUSA in `links.json`); legenda in ogni grafico e livello della prova senza verde; plurali.
 
+## Versione 0.5.2 (2/12/2026): esclusioni tolte e casi particolari
+
+**Richiesta.** Fabio, 2/12/2026 (`decisions/fabio-answers-2026-12-02.md`): «certamente togli le esclusioni che abbiamo
+verificato essere escluse e gestisci questi casi particolari di indice PA expand. Cioè dobbiamo solo creare cose
+utili, non cose inutili.» Run `indicepa-expand-extension-2026-12r2` (metodo `indicepa-expand-extension-0.5.2`), che
+sostituisce il run 0.5.1 `indicepa-expand-extension-2026-12r1` senza riscriverlo; righe che cambiano in
+`changes-from-2026-12r1.csv`.
+
+### Esclusioni in vigore prima del 1/12: che cosa facevano e che cosa cambia
+Ispezione del codice (`export_extension.py`, `build_rows`) e dei dati (`expand-2026-12-01.sqlite`, 6.933 CF):
+1. **Nome trattenuto di 01467250245.** `WITHHELD_NAMES` sostituiva con una stringa vuota la denominazione L.190
+   «DI FELICE» (categoria vuota, sito del Comune di Pedemonte). Tolto: la riga ha il nome della fonte.
+2. **CF di 16 caratteri** (`is_personal_cf`): toglieva la riga dai file e la contava. Nel database congelato non c'è
+   nessun CF di persona fisica: la regola non toglieva nulla. Ora la riga resterebbe tra le non incluse con il motivo
+   `natural_person` (regola `natural_person_source`), con i dati originali.
+3. **«Imprese individuali»** (`INDIVIDUAL` sulla categoria, o sulla natura AUSA se la categoria è vuota): toglieva
+   **una** riga, 11575990012 «UTILITY ALLIANCE DEL PIEMONTE», natura AUSA «IMPRESE INDIVIDUALI COMMERCIALI», stato AUSA
+   cessato, nel censimento MEF partecipata di minoranza con quota pubblica 0. Ora è tra le non incluse con il motivo
+   `individual_enterprise` (regola `individual_enterprise_source`), i dati originali e, in `other_reasons`, il motivo che
+   il criterio darebbe (`ceased`).
+4. **Sostituzioni del Redactor nelle colonne delle fonti.** Il Redactor dell'export sostituiva le caselle di posta e i
+   CF di persona fisica in ogni cella: nel run 0.5.1 una sola sostituzione reale, la sezione AT di 80020960821
+   (`http://trasparenza.ooppsica@mit.gov.it/`, valore del dato beta) diventata `http://redacted-email/`. Le colonne copiate
+   dalle fonti (`cf`, `name`, `category_source`, `region`, `website`, `at_section_url`, `ausa_code`) ora si pubblicano
+   come sono; le colonne derivate (evidenza, nomi dell'ente di riferimento) restano protette come prima (nessuna
+   sostituzione nel run 0.5.2).
+
+Lettura applicata (come in `fabio-answers-2026-12-02.md`): nessun dato di fonte pubblica resta nascosto o alterato;
+persone fisiche e imprese individuali non sono pubbliche amministrazioni, quindi restano fuori dal conteggio delle
+organizzazioni (`summary.organisations`, 6.932) ma compaiono nell'elenco delle non incluse con i dati originali e il
+motivo (`summary.not_organisations`, 0 persone fisiche e 1 impresa individuale).
+
+### Casi particolari: regola e fonti
+**Uffici scolastici regionali: un ente autonomo per USR.** Il d.lgs. 300/1999, art. 75 c.3 (testo vigente congelato da
+Normattiva il 2/12) dice che il Ministero ha «organizzazione periferica, articolata in uffici scolastici regionali …
+quali autonomi centri di responsabilità amministrativa». Ogni USR ha sito e sezione AT propri (criterio di Fabio
+dell'1/12 per gli uffici con AT su dominio proprio) e in SFE un proprio CF di fatturazione (UO
+«RicezioneFattureContabilitaGenerale-<regione>» di `m_pi`): 18 USR, 18 CF. Gli ambiti territoriali (ex provveditorati,
+USP, CSA) non sono autonomi: in SFE la UO «Ambito Territoriale di <provincia>» fattura con il CF del suo USR, e la loro
+sezione AT è una sottosezione del sito dell'USR o un sito dell'USR stesso. Regola, come per i corpi («un ente per
+corpo, non uno per unità»): **un ente autonomo per USR, gli ambiti sono sue articolazioni**
+(`office_of_autonomous_entity`), anche se hanno una sezione AT su un dominio proprio.
+- Teste: 18 righe `separate` in `office_overrides.csv` (base: art. 75 c.3; fonte: UO SFE e CF di fatturazione); 8 nuove
+  (Lombardia, Sicilia, Campania, Lazio, Marche, Molise, Toscana, Umbria), 10 con base e fonte aggiornate.
+- L'USR stesso è incluso con la regola `school_regional_office` (16 USR presenti tra le stazioni appaltanti), qualunque
+  sia la categoria ANAC: prima 7 USR erano articolazioni di `m_pi` (Lombardia, Sicilia, Campania, Toscana, Marche,
+  Molise, Umbria) e 9 erano enti autonomi; la Campania ha in ANAC la categoria «altri enti con personalità giuridica».
+- Ambiti: `school_office_mim` sceglie l'USR da SFE (provincia AUSA, nome, host del sito o della sezione AT), poi dalla
+  regione AUSA; 17 righe riviste a mano passano da `m_pi` (14) o da «autonomo» (3) al loro USR.
+- **Vercelli** (80006080024): non è più un ente autonomo; articolazione dell'USR Piemonte (SFE: «Ambito Territoriale
+  di Vercelli» fattura con 97613140017; la sua sezione AT è `istruzionepiemonte.it/vercelli/…`, sul sito dell'USR). Lo
+  stesso per il CSA del VCO (94029530030), Brindisi, Foggia, il CSA di Bari, Benevento, Matera, Ascoli Piceno, Rovigo,
+  Ferrara, Prato, Lecce, Vicenza e Milano.
+
+**«9 Reparto volo» 93034910724: aggregato alla Polizia di Stato** (com'era nel run 0.5.1, regola `police_l190_host`).
+Il file L.190 della stazione appaltante è su `www.poliziadistato.it` (`/statics/37/ba-avviso-…`, Bari); i reparti volo
+sono uffici della Polizia di Stato (L. 121/1981 art. 31, testo del d.P.R. 208/2001) e IndicePA ne ha uno come UO di
+`XZR4RNHR` («VI Reparto Volo Polizia di Stato», Napoli); nessun sito né sezione AT propri, nessuna personalità
+giuridica. Non è un ente autonomo.
+
+**Fondo edifici di culto (97051910582): ente autonomo collegato al Ministero dell'interno, incluso.** L. 222/1985
+art. 55 (patrimonio unico «Fondo edifici di culto») e art. 56 («Il Fondo edifici di culto ha personalità giuridica»),
+testi congelati da Normattiva; unità a sé nell'elenco ISTAT S13 2026 (riga 155 del testo estratto). SFE lo mette
+sotto `m_it` perché le fatture arrivano a UO della Direzione centrale che lo amministra: è un ente con personalità
+giuridica, non un ufficio del Ministero.
+
+**Regola generale applicata (`legal_person_by_law`).** Un CF che SFE mette sotto un ministero ma che per legge è un ente
+con personalità giuridica propria è un ente autonomo collegato al ministero e un'amministrazione da includere. Ricerca
+tra le 2.489 articolazioni del run 0.5.1 (categorie «enti pubblici non economici», «altri enti con personalità
+giuridica», denominazioni con fondo, cassa, opera, ente, istituto): un secondo caso, il **Fondo di assistenza per il
+personale della Polizia di Stato** (80183070582), «dotato di personalità giuridica di diritto pubblico» sotto la vigilanza
+del Ministero dell'interno (d.P.R. 244/2010 art. 1, congelato); il fondo analogo della Guardia di Finanza è già un ente
+IPA a sé (`faif`). Ora ente autonomo collegato a `XZR4RNHR`, incluso. Le frasi della norma e la riga S13 sono
+controllate dal codice a ogni esecuzione.
+Restano articolazioni, perché le fonti ammesse non provano la personalità giuridica: Circolo ufficiali delle Forze
+armate (00439540584), Fondo lire UNRRA (80196170585, «organizzazione senza personalità» in ANAC), archivi notarili
+(vedi sotto).
+
+### Ancora riconducibili a Polizia, Difesa o scuole MIM?
+Controllo delle 967 incluse del run 0.5.1 per denominazione (polizia, questura, reparto, esercito, marina,
+aeronautica, difesa, carabinieri, scuole, uffici scolastici…) e delle non incluse con motivo di categoria. Polizia di
+Stato: nessuna (restano il Consorzio polizia municipale Valle Sabbia e la Scuola interregionale di polizia locale, enti
+locali). Difesa: solo Esercito, Marina, Aeronautica e Agenzia Industrie Difesa (enti autonomi per decisione di Fabio)
+e Difesa Servizi S.p.A. (società in S13). Scuole statali: nessuna. Uffici del MIM: 10 ambiti inclusi e 4 non inclusi
+per categoria, tutti ricondotti all'USR (sopra).
+
+### Effetto (run 0.5.1 → 0.5.2)
+| | 0.5.1 | 0.5.2 |
+|---|---:|---:|
+| righe | 6.932 | 6.933 |
+| organizzazioni | 6.932 | 6.932 |
+| **incluse** | **967** | **966** |
+| `public_administration_category` | 200 | 199 |
+| articolazioni | 2.489 | 2.494 |
+| `office_of_ipa_entity` | 1.919 | 1.873 |
+| `office_of_autonomous_entity` | 570 | 621 |
+| `undetermined_category` | 472 | 469 |
+| `no_public_control_evidence` | 653 | 652 |
+| `individual_enterprise` (nuovo) | — | 1 |
+| `natural_person` (nuovo) | — | 0 |
+
+61 righe cambiano motivo; escono dalle incluse 10 ambiti territoriali, entrano 7 USR e i 2 fondi. Successori in IPA
+(1.736), cessati (400) e già in IPA (89) non cambiano.
+
+### Fonti nuove
+In `lavoro/release/2026-12/inputs-r2/laws/` (cartella a parte con `SHA256SUMS` e `SOURCES.md` di tutte le fonti, così
+la cartella della 0.5.1 resta identica e il run 0.5.1 si riproduce ancora dal suo commit): d.lgs. 300/1999 art. 75,
+L. 222/1985 artt. 55 e 56, d.P.R. 244/2010 (Normattiva, 2/12/2026).
+
+### Da decidere (Fabio)
+1. **Utility Alliance del Piemonte** (11575990012): la natura AUSA «imprese individuali» contraddice il nome e il MEF
+   (partecipata). Applicata alla lettera, la regola la mette tra le imprese individuali; l'esito (non inclusa) è lo
+   stesso del criterio normale (cessata in AUSA). Va bene così?
+2. **Monitor.** `office_overrides.csv` è anche l'ingresso della mappa degli uffici del Monitor: le teste USR, gli
+   ambiti sotto il loro USR e i due fondi autonomi entreranno nel Monitor solo quando si ricostruirà
+   `lavoro/ipa/office-map-2026-12-01.csv` (non rifatta qui). Adottarle nel Monitor è una decisione separata.
+3. **Amministrazione degli archivi notarili**: unità a sé nell'elenco S13, ma senza testo di legge congelato che ne
+   provi la personalità giuridica; gli archivi distrettuali restano articolazioni del Ministero della giustizia.
+   Trattarla come un ente autonomo (con gli archivi come articolazioni)?
+
 ## Scelte dell'agente (da rivedere se Fabio non concorda)
 1. **Uffici scolastici con sezione AT su un dominio proprio.** Il verificatore proponeva: prima la mappa AT
    (autonomi), poi il dominio di un ufficio già autonomo (articolazione). Ho invertito l'ordine, seguendo il criterio
@@ -198,8 +318,8 @@ vista con `mef_public_share` come in `extension.csv` e nome senza prefisso ripet
    mappa AT → ente autonomo (Foggia, Bari); AT candidata non confermata → nessun cambio, segnalata (9). Dalla 0.5.1 il
    padre si sceglie da SFE, poi dalla sezione AT identica, poi dall'ufficio regionale (la convenzione del «CF più
    basso» della 0.5 dava Vercelli come padre di Alessandria, Novara e Biella: errore, sezione «Correzioni 0.5.1»).
-   **Da decidere:** un ente autonomo per USR, come per i corpi (oggi Vercelli resta autonomo con la sua sezione AT
-   sul dominio dell'USR Piemonte).
+   **Deciso nella 0.5.2** (sezione sopra): un ente autonomo per USR, gli ambiti (Vercelli compreso) sono sue
+   articolazioni.
 2. **80003690924 «DEMANIO DELLO STATO ROMA DIFESA».** Due verificatori in disaccordo: la Difesa lo voleva lasciare fuori
    (nome che contraddice l'host), l'Interno lo ha attribuito al XIII Reparto mobile di Cagliari con l'indirizzo AUSA
    uguale alla UO IPA. Ho seguito la prova più specifica (indirizzo e file L.190). Era già non incluso.
@@ -217,8 +337,8 @@ vista con `mef_public_share` come in `extension.csv` e nome senza prefisso ripet
 - 251 scuole riconosciute solo dal nome (`school_type_only`), livello candidato.
 - 32 incluse cancellate da IPA senza seconda fonte (`removed_from_ipa`), 64 società in liquidazione senza CIG, 46 con
   controllo dichiarato da una minoranza delle PA: restano incluse, segnalate.
-- Fondo edifici di culto e Fondo di assistenza per il personale della PS (oggi articolazioni via SFE): possibili enti
-  autonomi.
+- Fondo edifici di culto e Fondo di assistenza per il personale della PS: **decisi nella 0.5.2**, enti autonomi
+  (personalità giuridica per legge).
 - Proposte delle famiglie non ancora applicate (nessun verdetto): partite IVA di enti già in IPA (232, di cui 14 incluse), comuni fusi prima del 2023 non nello storico
   (≈200 candidati per nome, serve l'elenco ISTAT completo), enti S13 oggi non inclusi (Fondazione Ugo Bordoni, Institut
   Agricole Régional, BBT SE…), ENIT.

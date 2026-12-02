@@ -969,7 +969,31 @@ soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggreg
   delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
   nella decisione.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.5.1 (2/12/2026, proposta; 0.5 e 0.4 sotto)
+## Estensione di IndicePA, versione indicepa-expand-extension-0.5.2 (2/12/2026, proposta; 0.5.1, 0.5 e 0.4 sotto)
+
+**0.5.2 — esclusioni tolte e casi particolari** (Fabio, 2/12: «dobbiamo solo creare cose utili, non cose inutili»;
+`decisions/indicepa-expand-pruning-2026-12-01.md`, sezione «Versione 0.5.2»). Run `indicepa-expand-extension-2026-12r2`,
+che sostituisce `indicepa-expand-extension-2026-12r1` senza riscriverlo; righe che cambiano in
+`changes-from-2026-12r1.csv`. Incluse 967 → 966.
+- **Nessuna riga tolta o mascherata.** Il nome di 01467250245 torna quello della fonte (via `WITHHELD_NAMES`).
+  Persone fisiche (CF di 16 caratteri) e imprese individuali (natura «imprese individuali») non escono più dai file:
+  sono non incluse con i motivi nuovi `natural_person` e `individual_enterprise` (precedenza 0, il motivo del
+  criterio resta in `other_reasons`) e restano fuori dal conteggio delle organizzazioni (`summary.organisations`;
+  `summary.not_organisations` per motivo). Le colonne copiate dalle fonti (`cf`, `name`, `category_source`, `region`,
+  `website`, `at_section_url`, `ausa_code`) si pubblicano come sono; il Redactor vale solo per le colonne derivate.
+- **Un ente autonomo per ufficio scolastico regionale** (d.lgs. 300/1999 art. 75 c.3: «autonomi centri di
+  responsabilità amministrativa»). Teste: 18 righe `separate` in `office_overrides.csv`, CF = quello della UO SFE
+  «RicezioneFattureContabilitaGenerale-<regione>» di `m_pi`; l'USR è incluso (regola `school_regional_office`).
+  Ambiti territoriali, ex provveditorati, USP e CSA sono `office_of_autonomous_entity` del loro USR, scelto da SFE
+  («Ambito Territoriale di <provincia>»: provincia AUSA, nome, host del sito o della sezione AT) o dalla regione AUSA,
+  anche con una sezione AT su un dominio proprio (prima Foggia, Brindisi, Bari e Vercelli erano enti a sé).
+- **Enti con personalità giuridica per legge** che SFE mette sotto un ministero (regola `legal_person_by_law`): ente
+  autonomo collegato al ministero e incluso. Fondo edifici di culto (L. 222/1985 artt. 55-56, unità a sé nell'elenco
+  ISTAT S13) e Fondo di assistenza per il personale della Polizia di Stato (d.P.R. 244/2010 art. 1); il codice
+  controlla a ogni esecuzione le frasi della norma congelata e la riga S13.
+- **Fonti nuove** in `lavoro/release/2026-12/inputs-r2/` (SHA256SUMS e SOURCES.md propri): la cartella della 0.5.1
+  resta identica, così il run 0.5.1 si riproduce ancora dal suo commit.
+
 
 **0.5.1 — correzioni delle verifiche indipendenti del run 0.5** (dati, riproduzione, pagina; decisione
 `decisions/indicepa-expand-pruning-2026-12-01.md`, sezione «Correzioni 0.5.1»). Run `indicepa-expand-extension-2026-12r1`,
@@ -1936,6 +1960,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | office-aggregation-0.4 | 2026-12-01 | enti autonomi non in IPA nel perimetro del Monitor, con pagina, etichetta e riquadro esplicativo; elenco MiC verificato sul DPCM 57/2024 art. 24 (Normattiva) e sulla pagina MiC, con comma, lettera e numero per riga; Bargello articolazione della Galleria dell'Accademia; 41° Stormo all'Aeronautica, DEPOMUNI e VLF Tavolara alla Marina (risposte di Fabio) |
 | legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
 | office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |
+| indicepa-expand-extension-0.5.2 | 2026-12-02 | esclusioni tolte (decisione di Fabio del 2/12): nome di 01467250245 come nella fonte, persone fisiche e imprese individuali tra le non incluse con i motivi `natural_person` e `individual_enterprise` e fuori dal conteggio delle organizzazioni, colonne delle fonti senza sostituzioni; un ente autonomo per ufficio scolastico regionale (d.lgs. 300/1999 art. 75) con gli ambiti come articolazioni; Fondo edifici di culto e Fondo di assistenza per il personale della Polizia di Stato enti autonomi per legge (`legal_person_by_law`); run `indicepa-expand-extension-2026-12r2`, incluse 967 → 966 |
 | indicepa-expand-extension-0.5.1 | 2026-12-02 | correzioni delle verifiche indipendenti del run 0.5: scuole annesse ai convitti e scuole riconosciute dal sito e da altre abbreviazioni, ambiti territoriali senza preposizione, padre degli uffici scolastici da SFE (niente «CF più basso»), nomi canonici degli enti autonomi, CF iscritti in IPA dopo l'11/11 (`already_in_ipa`), elenco esplicito dei file delle fonti con più file, fonti citate con il file giusto; run `indicepa-expand-extension-2026-12r1`, incluse 982 → 967 |
 | indicepa-expand-extension-0.5 | 2026-12-02 | sfoltimento con regole riproducibili per famiglia (Interno, Difesa, Giustizia e uffici statali, scuole e MIM, enti cessati, enti non PA), fonti congelate con sha256, tabelle del registro `office_rules.csv` ed `entity_status.csv`; motivi `merged_into_ipa_entity` e `private_law_body`; colonne `rule_id`, `rule_evidence`, `parent_relation`, `flags`; file dei cambiamenti; pagina pubblica con ricerca, faccette e grafici; incluse 2.768 → 982 (decisione su delega di Fabio, richiesta del 1/12) |
 | indicepa-expand-extension-0.4 | 2026-12-01 | motivo `office_of_autonomous_entity` per le unità di corpi e Forze armate (decisione di Fabio) |

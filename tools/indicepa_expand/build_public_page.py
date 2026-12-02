@@ -1,4 +1,4 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.5.1).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.5.2).
 
 Legge il run pubblicato (data/runs/<run_id>/, scritto da export_extension.py; se manca, quello in lavoro/ o lo
 genera) e il run di confronto (data/runs/indicepa-expand-extension-2026-11, metodo 0.4), e scrive:
@@ -46,7 +46,7 @@ RUN_FILES = ["extension.csv", "not-included.csv", "extension.json", ext.CHANGES_
              "manifest.json", "README.md"]
 DOWNLOADS = [("extension.csv", "CSV — da iscrivere in IndicePA"), ("not-included.csv", "CSV — non incluse, con il motivo"),
              (ext.CHANGES_FILE, "CSV — cambiamenti rispetto al run 0.4"),
-             (ext.CORRECTIONS_FILE, "CSV — correzioni rispetto al run 0.5"), ("extension.json", "JSON — tutte le righe"),
+             (ext.CORRECTIONS_FILE, f"CSV — cambiamenti rispetto al run {ext.CORRECTED_METHOD}"), ("extension.json", "JSON — tutte le righe"),
              ("manifest.json", "Manifest (sha256, regole, fonti)"), ("README.md", "README del run")]
 PAGE_SCHEMA = "indicepa-expand.page/3"
 
@@ -104,7 +104,8 @@ BRANCH_BY_CODE = {"m_dg": "justice", "cds": "justice", "m_it": "interior", "XZR4
 BRANCH_PREFIXES = [("istsc_", "education"), ("r_", "local"), ("c_", "local"), ("cciaa", "local")]
 BRANCH_BY_RULE = {"school_ipa_history": "education", "school_mim_website": "education", "school_mim_name": "education",
                   "school_type_only": "education", "school_annexed_to_boarding": "education",
-                  "school_office_mim": "education", "student_aid_merged": "education",
+                  "school_office_mim": "education", "school_regional_office": "education",
+                  "student_aid_merged": "education", "legal_person_by_law": "interior",
                   "municipality_merged": "local", "municipality_other_cf": "local", "local_body_suppressed": "local",
                   "chamber_of_commerce_merged": "local", "health_reform": "health", "port_authority_merged": "transport"}
 FAMILIES = {"base": "Criterio di base (0.4)", "reconcile": "Riconciliazione con IndicePA", "interior": "Interno", "defence": "Difesa", "justice_other":
@@ -117,7 +118,10 @@ SOURCE_SHORT = {"anac_l190": "ANAC L.190", "ausa": "AUSA", "ipa_enti": "IndicePA
                 "ipa_ou_interior": "IndicePA UO Interno", "ipa_pec_history": "IndicePA storico PEC",
                 "ipa_domicile_history": "IndicePA domicili cessati", "ipa_aoo_ceased": "IndicePA AOO cessate",
                 "ipa_categories": "IndicePA categorie", "mim_school_registry": "MIM anagrafi",
-                "anac_cig_2024_2025": "ANAC CIG 2024-25", "base_run": "run 0.4"}
+                "anac_cig_2024_2025": "ANAC CIG 2024-25", "base_run": "run 0.4",
+                "dlgs_300_1999_art75": "d.lgs. 300/1999 art. 75", "l_222_1985_art55": "L. 222/1985 art. 55",
+                "l_222_1985_art56": "L. 222/1985 art. 56", "dpr_244_2010": "d.P.R. 244/2010",
+                "istat_s13_2026_text": "ISTAT S13 2026"}
 CHECK_LABELS = {"confirmed": "controllo pubblico confermato sul sito", "signals": "solo segnali deboli (d.lgs. 33, L. 190)",
                 "no_signals": "nessun segnale sul sito", "error": "sito non raggiungibile, anche da connessione domestica"}
 CURL = {"6": "nome a dominio non risolto", "7": "connessione rifiutata", "28": "tempo scaduto", "35": "errore TLS",
@@ -425,16 +429,28 @@ def orgs(n: int) -> str:
     return f"{n_it(n)} organizzazion{'e' if n == 1 else 'i'}"
 
 
+def not_org_note(s: dict) -> str:
+    """Righe che non sono organizzazioni (0.5.2): elencate tra le non incluse, fuori dal conteggio."""
+    no = s.get("not_organisations", {})
+    n = sum(no.values())
+    if not n:
+        return "nessuna persona fisica o impresa individuale"
+    parts = [f"{n_it(v)} {lab}" for k, v in no.items() if v
+             for lab in [{"natural_person": "persone fisiche" if v != 1 else "persona fisica",
+                          "individual_enterprise": "imprese individuali" if v != 1 else "impresa individuale"}[k]]]
+    return f"in più {', '.join(parts)}, tra le non incluse"
+
+
 def kpis(s: dict, oc: Counter, boc: Counter | None, m: dict, coc: Counter | None = None) -> str:
     n_par = len({r for r in s.get("offices_by_parent", {})})
 
     def d(k):
         out = f"{signed(oc[k] - boc[k])} rispetto al run 0.4" if boc else ""
         if coc and oc[k] != coc[k]:
-            out += f" · {signed(oc[k] - coc[k])} con le correzioni del run 0.5"
+            out += f" · {signed(oc[k] - coc[k])} rispetto al run {ext.CORRECTED_METHOD}"
         return f"<div class='d'>{out}</div>" if out else ""
     return f"""<div class="kpis">
-<a class="kpi" href="#explore" data-apply=""><div class="l">organizzazioni fuori IndicePA</div><div class="v">{n_it(s['organisations'])}</div><div class="d">persone fisiche escluse: {n_it(s['natural_persons_excluded'])}</div></a>
+<a class="kpi" href="#explore" data-apply=""><div class="l">organizzazioni fuori IndicePA</div><div class="v">{n_it(s['organisations'])}</div><div class="d">{not_org_note(s)}</div></a>
 <a class="kpi hero" href="#explore" data-apply="outcome=included"><div class="l"><span class="sw" style="background:var(--s-included)"></span>da iscrivere in IndicePA</div><div class="v">{n_it(oc['included'])}</div>{d('included')}</a>
 <a class="kpi" href="#explore" data-apply="outcome=office"><div class="l"><span class="sw" style="background:var(--s-office)"></span>articolazioni ricondotte a un ente</div><div class="v">{n_it(oc['office'])}</div><div class="d">di {n_it(n_par)} enti</div>{d('office')}</a>
 <a class="kpi" href="#explore" data-apply="outcome=excluded"><div class="l"><span class="sw" style="background:var(--s-excluded)"></span>altre non incluse</div><div class="v">{n_it(oc['excluded'])}</div>{d('excluded')}</a>
@@ -575,12 +591,14 @@ def changes_section(m: dict, rows: list[dict], base_rows: dict, oc: Counter, boc
     fx = m.get("corrections")
     corr = ""
     if fx:
-        corr = f"""<h3 id="corrections">Correzioni rispetto al run 0.5 ({esc(m['corrects_run_id'])})</h3>
-<p>Questo run sostituisce il run 0.5, che resta pubblicato e immutabile. Le verifiche indipendenti dei dati, della
-riproduzione e della pagina hanno trovato errori, corretti qui: {orgs(fx['changed_rows'])} cambiano motivo o ente di
-riferimento; {orgs(fx['included_to_not_included'])} esc{'e' if fx['included_to_not_included'] == 1 else 'ono'} dalle
-incluse (scuole statali e uffici scolastici non riconosciuti, scuole annesse ai convitti, enti iscritti in IndicePA dopo
-l'11/11). Elenco per CF, con l'ente di riferimento prima e dopo:
+        corr = f"""<h3 id="corrections">Cosa cambia rispetto al run {esc(ext.CORRECTED_METHOD)} ({esc(m['corrects_run_id'])})</h3>
+<p>Questo run sostituisce il run {esc(ext.CORRECTED_METHOD)}, che resta pubblicato e immutabile.
+{orgs(fx['changed_rows'])} cambiano motivo o ente di riferimento; {orgs(fx['included_to_not_included'])}
+esc{'e' if fx['included_to_not_included'] == 1 else 'ono'} dalle incluse e {orgs(fx['not_included_to_included'])}
+entr{'a' if fx['not_included_to_included'] == 1 else 'ano'}. Le ragioni: un solo ente autonomo per ufficio scolastico
+regionale, con gli ambiti territoriali come sue articolazioni; Fondo edifici di culto e Fondo di assistenza per il
+personale della Polizia di Stato enti autonomi per legge; nessuna riga tolta o mascherata (persone fisiche e imprese
+individuali tra le non incluse, con il loro motivo). Elenco per CF, con l'ente di riferimento prima e dopo:
 <a href="data/{esc(ext.CORRECTIONS_FILE)}" download>{esc(ext.CORRECTIONS_FILE)}</a> (sha256
 <span class="sha">{esc(m['files'][ext.CORRECTIONS_FILE]['sha256'])}</span>).</p>"""
     return f"""<p>Dal run {esc(m['baseline_run_id'])} (metodo 0.4, pubblicato e congelato il 1/12/2026) a questo run
@@ -703,11 +721,14 @@ pubbliche 2026.</li>
 <li><b>Crawl dei siti e mappa AT</b> (novembre 2026): conferma del sito, seconda validazione del controllo pubblico,
 sezione «Amministrazione trasparente» dai link della PVL.</li></ol></details>
 <details class="blk" open><summary>Passi del metodo (7)</summary><ol>
-<li>Riconciliazione con IndicePA sul codice fiscale: restano le organizzazioni assenti; le persone fisiche escono.</li>
+<li>Riconciliazione con IndicePA sul codice fiscale: restano le organizzazioni assenti; persone fisiche e imprese
+individuali restano nell'elenco tra le non incluse, con il loro motivo (dalla 0.5.2).</li>
 <li><b>Articolazioni</b> (dalla 0.2): un CF che è un ufficio di un ente già in IPA (SFE, eccezioni riviste a mano,
 regole della 0.5) non è un ente a sé; le unità di un ente autonomo (corpi, forze armate, istituti MiC con autonomia
 speciale) sono articolazioni di quell'ente (0.4). L'autonomia prevale: un ufficio con sito e sezione AT propri è un
-ente a sé (0.3).</li>
+ente a sé (0.3). Dalla 0.5.2 un solo ente autonomo per ufficio scolastico regionale (gli ambiti territoriali sono sue
+articolazioni) e gli enti con personalità giuridica per legge che SFE mette sotto un ministero (Fondo edifici di culto,
+Fondo di assistenza per il personale della Polizia di Stato) sono enti a sé.</li>
 <li><b>Sfoltimento per regole</b> (0.5): per famiglia (Interno, Difesa, Giustizia e uffici statali, scuole e MIM,
 enti cessati, enti non PA) regole riproducibili con la fonte decidono articolazioni, successori in IPA, cessazioni,
 CF già in IPA con un altro identificativo, quotate per strumenti finanziari, enti di diritto privato. Ogni riga ha la
@@ -756,8 +777,8 @@ def page_html(m: dict, body: dict, rows: list[dict], base_rows: dict, base_m: di
              ("parent", "Ente di riferimento"), ("cf", "Codice fiscale"), ("changed", "Cambiate prima")]
     sort_opts = "".join(f"<option value='{k}'>{esc(v)}</option>" for k, v in sorts)
     gen = (m.get("generated") or "")[:10]
-    corr_note = (f" Sostituisce il run <code>{esc(m['corrects_run_id'])}</code> (metodo 0.5) con le correzioni delle "
-                 f"verifiche: <a href='#corrections'>che cosa cambia</a>." if m.get("corrects_run_id") else "")
+    corr_note = (f" Sostituisce il run <code>{esc(m['corrects_run_id'])}</code> (metodo {esc(ext.CORRECTED_METHOD)}): "
+                 f"<a href='#corrections'>che cosa cambia</a>." if m.get("corrects_run_id") else "")
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
@@ -783,15 +804,17 @@ proprio di un ente già in IndicePA o di un ente autonomo; gli obblighi sono del
 <li><span class="legend-dot" style="background:var(--s-excluded)"></span><b>Altra non inclusa</b>: cessata, accorpata
 (il successore è in IndicePA), già in IndicePA, quotata, di diritto privato o non determinabile.</li></ul></details></div>
 <nav class="toc" aria-label="Indice"><a href="#explore">Esplora</a><a href="#changes">Cosa è cambiato</a>
-{'<a href="#corrections">Correzioni</a>' if m.get('corrections') else ''}<a href="#rules">Regole e fonti</a><a href="#method">Metodo</a><a href="#law">Norme</a><a href="#data">Dati</a></nav>
+{f'<a href="#corrections">Rispetto al run {esc(ext.CORRECTED_METHOD)}</a>' if m.get('corrections') else ''}<a href="#rules">Regole e fonti</a><a href="#method">Metodo</a><a href="#law">Norme</a><a href="#data">Dati</a></nav>
 </div></header>
 <main>
 <h2 id="summary-h">In sintesi</h2>
 {kpis(s, oc, boc, m, coc)}
 <h3>Dall'elenco ANAC all'elenco proposto</h3>
 {funnel(rows, page['dims']['reason'][:len(body['reasons'])])}
-<p class="small muted">Persone fisiche escluse dall'elenco: {n_it(s['natural_persons_excluded'])}. Denominazioni non
-pubblicate perché potrebbero essere un nome di persona: {n_it(s.get('names_withheld', 0))}.</p>
+<p class="small muted">Nessuna riga è tolta o mascherata: i dati delle fonti pubbliche (codice fiscale, denominazione,
+categoria, sito, sezione AT) sono pubblicati come sono. Persone fisiche e imprese individuali non sono amministrazioni:
+stanno tra le non incluse con il loro motivo e fuori dal conteggio delle organizzazioni
+({esc(not_org_note(s))}).</p>
 
 <section id="explore" aria-labelledby="explore-h">
 <h2 id="explore-h">Esplora</h2>

@@ -136,8 +136,12 @@ def test_classificazione(work):
     assert r["00000000009"]["reason"] == "already_in_ipa"
     # amministrazione pubblica per categoria anche se il MEF la vede come partecipata di minoranza
     assert (r["00000000011"]["included"], r["00000000011"]["reason"]) == ("true", "public_administration_category")
-    # persone fisiche: né CF personale né impresa individuale nei file
-    assert "RSSMRA80A01H501U" not in r and "00000000010" not in r
+    # 0.5.2: persone fisiche e imprese individuali tra le non incluse, con i dati originali e il loro motivo
+    assert (r["RSSMRA80A01H501U"]["included"], r["RSSMRA80A01H501U"]["reason"], r["RSSMRA80A01H501U"]["name"]) == \
+        ("false", "natural_person", "MARIO ROSSI")
+    di = r["00000000010"]
+    assert (di["included"], di["reason"], di["category_source"], di["rule_id"]) == \
+        ("false", "individual_enterprise", "IMPRESE INDIVIDUALI COMMERCIALI", "individual_enterprise_source")
     s = m["summary"]
     # articolazioni di enti già in IPA: fuori, con l'ente; prima di «cessato» e della categoria di PA
     o = r["80007120399"]
@@ -146,12 +150,14 @@ def test_classificazione(work):
         ("m_d", "80234710582", "Ministero della Difesa", "ipa_sfe")
     assert (r["80019570722"]["reason"], r["80019570722"]["confidence"]) == ("office_of_ipa_entity", "candidate")
     assert r["00000000002"]["parent_name"] == "" and r["00000000002"]["office_match"] == ""
-    assert s["natural_persons_excluded"] == 2 and s["entities_in_db"] == len(ENTITIES)
-    assert s["included"] == 4 and s["not_included"] == 8
+    assert s["not_organisations"] == {"natural_person": 1, "individual_enterprise": 1}
+    assert s["entities_in_db"] == len(ENTITIES) and s["rows"] == len(ENTITIES)
+    assert s["organisations"] == len(ENTITIES) - 2
+    assert s["included"] == 4 and s["not_included"] == 10
     assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
     assert s["not_included_by_reason"]["office_of_autonomous_entity"] == 1
     assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Parco": 1, "Polizia di Stato": 1}
-    assert m["method_version"] == "indicepa-expand-extension-0.5.1"
+    assert m["method_version"] == "indicepa-expand-extension-0.5.2"
     # regola e legame con l'ente (0.5)
     assert (o["rule_id"], o["parent_relation"]) == ("office_ipa_sfe", "office_of")
     assert r["80019570722"]["rule_id"] == "office_override"
@@ -170,14 +176,16 @@ def test_classificazione(work):
     assert s["included_by_reason"]["public_control_mef"] == 1
 
 
-def test_niente_dati_personali(work):
+def test_dati_delle_fonti_originali(work):
+    """0.5.2 (Fabio, 2/12/2026): i dati delle fonti pubbliche si pubblicano come sono, nessuna riga tolta."""
     d, db, at = work
     export(d, db, at)
-    for name in ("extension.csv", "not-included.csv", "extension.json", "README.md", "manifest.json"):
+    for name in ("not-included.csv", "extension.json"):
         t = (d / "run" / name).read_text(encoding="utf-8")
-        assert "MARIO ROSSI" not in t and "RSSMRA80A01H501U" not in t, name
-        assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}", t), name   # email nel sito
-    assert "redacted-email" in (d / "run" / "extension.csv").read_text(encoding="utf-8")
+        assert "MARIO ROSSI" in t and "RSSMRA80A01H501U" in t and "DITTA INDIVIDUALE" in t, name
+    t = (d / "run" / "extension.csv").read_text(encoding="utf-8")
+    assert "https://prova.example/contatti?mail=uffici@prova.example" in t     # sito come nella fonte
+    assert "redacted" not in t
 
 
 def test_export_riproducibile(work):
@@ -296,7 +304,7 @@ def test_pagina_pubblica(work):
     h = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
     assert f"script-src 'sha256-{h}'" in t and t.count("</script>") == 1
     pj = json.loads((out / "data" / "page.json").read_text(encoding="utf-8"))
-    assert pj["schema"] == "indicepa-expand.page/3" and len(pj["rows"]) == m["entities"] == len(ENTITIES) - 2
+    assert pj["schema"] == "indicepa-expand.page/3" and len(pj["rows"]) == m["entities"] == len(ENTITIES)
     cols = pj["columns"]
     reasons = [x["code"] for x in pj["dims"]["reason"]]
     got = Counter(reasons[r_[cols.index("reason")]] for r_ in pj["rows"])

@@ -8,6 +8,9 @@ aziende speciali camerali).
   denominazione di ufficio periferico (regex per tipo) → ente IPA di appartenenza; evidenza per riga: UO IPA dello
   stesso ente nello stesso comune ISTAT dell'indirizzo AUSA.
 - `port_authority_merged`, `state_body_suppressed` (R-GA07): ente soppresso per legge, successore in IPA.
+- `legal_person_by_law` (0.5.2, casi particolari): CF che SFE mette sotto un ministero ma che è un ente con
+  personalità giuridica propria per legge (testo congelato da Normattiva, frase controllata a ogni esecuzione): ente
+  autonomo collegato (riga `separate` di office_overrides.csv) e amministrazione pubblica da includere.
 - segnalazioni: `removed_from_ipa` (R-GA08, CF cancellato da IPA senza seconda fonte che provi la cessazione),
   `chamber_special_company` (R-GA09, azienda speciale di una camera di commercio).
 Correzioni dei verificatori (1/12/2026, scratchpad ipaexp05/verify-ga): regex più larghe (archivi notarili, UNEP,
@@ -223,8 +226,54 @@ SUCCESSORS = [  # (regex, successore IPA, regola, base, fonti)
 ]
 
 
+# 0.5.2: enti con personalità giuridica per legge che SFE mette sotto un ministero. Per CF: fonte congelata, frase
+# che deve comparire nel testo (controllata a ogni esecuzione), riga attesa dell'elenco ISTAT S13 (o None)
+LEGAL_PERSONS = {
+    "97051910582": (("l_222_1985_art55", "in patrimonio unico con la denominazione di Fondo edifici di culto"),
+                    ("l_222_1985_art56", "Il Fondo edifici di culto ha personalità giuridica"),
+                    "Fondo edifici di culto"),
+    "80183070582": (("dpr_244_2010", "dotato di personalità giuridica di diritto pubblico"),
+                    None),
+}
+
+
+def _text(path) -> str:
+    import html as _html
+    s = re.sub(r"<[^>]+>", " ", path.read_text(encoding="utf-8", errors="replace"))
+    return re.sub(r"\s+", " ", _html.unescape(s))
+
+
+def legal_persons(ctx: Ctx) -> list[Decision]:
+    out = []
+    for cf, spec in sorted(LEGAL_PERSONS.items()):
+        if cf not in ctx.run:
+            continue
+        *laws, s13_name = spec
+        laws = [x for x in laws if x]
+        o = ctx.overrides.get(cf)
+        if not o or o.get("autonomy") != "autonomous":
+            raise ValueError(f"legal_person_by_law: {cf} deve essere un ente autonomo in office_overrides.csv")
+        ev = []
+        for sid, phrase in laws:
+            if phrase not in _text(ctx.files(sid)[0]):
+                raise ValueError(f"legal_person_by_law: frase non trovata in {sid}: {phrase!r}")
+            ev.append(f"{sid}: «{phrase}»")
+        if s13_name:
+            s13 = ctx.files("istat_s13_2026_text")[0].read_text(encoding="utf-8").splitlines()
+            line = next((i + 1 for i, ln in enumerate(s13) if ln.strip() == s13_name), 0)
+            if not line:
+                raise ValueError(f"legal_person_by_law: {s13_name!r} non è nell'elenco S13")
+            ev.append(f"elenco ISTAT S13 2026, riga {line}: «{s13_name}»")
+        ev.append(f"SFE: fatture ricevute da UO di {o['parent_ipa_code']} con questo CF; ente autonomo collegato a "
+                  f"{o['parent_ipa_code']} «{o['parent_name']}»")
+        out.append(Decision(cf, "legal_person_by_law", "status", "public_administration_category",
+                            confidence="measured", evidence="; ".join(ev)))
+    return out
+
+
 def run(ctx: Ctx) -> list[Decision]:
     out: list[Decision] = []
+    out += legal_persons(ctx)
     out += chambers(ctx)
     out += state_offices(ctx)
     out += suppressed(ctx)

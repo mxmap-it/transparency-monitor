@@ -1,7 +1,7 @@
-"""Fonti delle regole di sfoltimento (metodo indicepa-expand-extension-0.5.1).
+"""Fonti delle regole di sfoltimento (metodo indicepa-expand-extension-0.5.2).
 
 Ogni fonte ha un URL ufficiale, la data di download o di lettura e la copia locale congelata. Le copie nuove stanno in
-`lavoro/release/2026-12/inputs/` (SHA256SUMS e SOURCES.md accanto, scritti da `write_inputs_docs`); lo sha256 si
+`lavoro/release/2026-12/inputs/` (SHA256SUMS accanto, scritto da `inputs_docs`); lo sha256 si
 calcola dalla copia a ogni esecuzione, così il registro non può divergere dai file.
 
 Una fonte può avere più file (anagrafi MIM di più anni, file mensili dei CIG): allora l'elenco dei file è **esplicito**
@@ -9,6 +9,10 @@ Una fonte può avere più file (anagrafi MIM di più anni, file mensili dei CIG)
 in più che il glob della fonte prenderebbe (0.5.1, verifica della riproduzione: con un glob un file mancante o in più
 cambiava le regole in silenzio), e `verify` controlla lo sha256 di ogni file. Lo sha256 della fonte è il digest
 dell'elenco «sha256  nome» dei file **ordinato per nome**, una riga per file, senza a capo finale.
+
+0.5.2 (2/12/2026): le fonti nuove della 0.5.2 stanno in una cartella a parte, `lavoro/release/2026-12/inputs-r2/`
+(SHA256SUMS proprio e SOURCES.md di tutte le fonti), così la cartella della 0.5.1 (con il suo SOURCES.md) resta
+identica e il run 0.5.1 si riproduce ancora da un clone al suo commit.
 
 Fonti ammesse (indicazione di Fabio): IndicePA, MIM, ANAC, MEF, ISTAT, Gazzetta Ufficiale, Normattiva.
 
@@ -24,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 INPUTS_REL = "lavoro/release/2026-12/inputs"
+INPUTS_R2_REL = "lavoro/release/2026-12/inputs-r2"   # 0.5.2: fonti aggiunte dopo il run 0.5.1
 
 IPA_DUMP = "https://indicepa.gov.it/ipa-dati/datastore/dump/"
 MIM_CAT = "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/"
@@ -259,6 +264,25 @@ SOURCES: list[dict] = [
      "url": NORMATTIVA + "urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57~art24",
      "retrieved": "2026-12-01T23:54:14Z", "path": f"{INPUTS_REL}/laws/normattiva-dpcm-2024-57-art24.html",
      "used_for": "enti autonomi del Ministero della cultura (base nelle eccezioni e negli uffici MiC delle regole)"},
+    # --- 0.5.2: casi particolari (enti autonomi per legge, uffici scolastici regionali) ----------------------------
+    {"id": "dlgs_300_1999_art75", "name": "d.lgs. 300/1999, art. 75 (uffici scolastici regionali «autonomi centri di "
+                                          "responsabilità amministrativa»)",
+     "url": NORMATTIVA + "urn:nir:stato:decreto.legislativo:1999-07-30;300~art75",
+     "retrieved": "2026-12-02T12:31:50Z", "path": f"{INPUTS_R2_REL}/laws/normattiva-dlgs-1999-300-art75.html",
+     "used_for": "un ente autonomo per ufficio scolastico regionale; ambiti territoriali come sue articolazioni"},
+    {"id": "l_222_1985_art55", "name": "L. 222/1985, art. 55 (Fondo edifici di culto: patrimonio unico)",
+     "url": NORMATTIVA + "urn:nir:stato:legge:1985-05-20;222~art55",
+     "retrieved": "2026-12-02T12:31:56Z", "path": f"{INPUTS_R2_REL}/laws/normattiva-l-1985-222-art55.html",
+     "used_for": "Fondo edifici di culto: istituzione"},
+    {"id": "l_222_1985_art56", "name": "L. 222/1985, art. 56 (Fondo edifici di culto: personalità giuridica)",
+     "url": NORMATTIVA + "urn:nir:stato:legge:1985-05-20;222~art56",
+     "retrieved": "2026-12-02T12:32:06Z", "path": f"{INPUTS_R2_REL}/laws/normattiva-l-1985-222-art56.html",
+     "used_for": "Fondo edifici di culto: ente autonomo (personalità giuridica), non articolazione del Ministero"},
+    {"id": "dpr_244_2010", "name": "d.P.R. 244/2010, art. 1 (Fondo di assistenza per il personale della Polizia di "
+                                   "Stato: personalità giuridica di diritto pubblico)",
+     "url": NORMATTIVA + "urn:nir:presidente.repubblica:decreto:2010-10-29;244",
+     "retrieved": "2026-12-02T12:32:50Z", "path": f"{INPUTS_R2_REL}/laws/normattiva-dpr-2010-244.html",
+     "used_for": "Fondo di assistenza per il personale della Polizia di Stato: ente autonomo, non articolazione"},
     # --- IndicePA: letti dai verificatori, non dalle regole -------------------------------------------------------
     {"id": "ipa_aoo_20261201", "name": "IndicePA, «Aree organizzative omogenee» (1/12/2026, campi ridotti)",
      "url": IPA_DUMP + "cdaded04-f84e-4193-a720-47d6d5f422aa?bom=False&fields=Codice_IPA,Denominazione_ente,"
@@ -345,25 +369,28 @@ def with_sha(data_root: Path = ROOT, ids: list[str] | None = None) -> list[dict]
 def inputs_docs(data_root: Path = ROOT) -> dict[str, str]:
     """Testo di SHA256SUMS (tutti i file della cartella degli ingressi congelati) e di SOURCES.md (fonti di questo
     modulo). Errore se un file della cartella non è registrato in nessuna fonte."""
-    inp = data_root / INPUTS_REL
     rows = with_sha(data_root)
-    known = set()
-    for s in SOURCES:
-        if not s["path"].startswith(INPUTS_REL):
-            continue
-        if s.get("files"):
-            known |= {(base_of(s, data_root) / f["name"]).resolve() for f in s["files"]}
-        else:
-            known.add(base_of(s, data_root).resolve())
-    files = sorted(x for x in inp.rglob("*") if x.is_file() and x.name not in ("SHA256SUMS", "SOURCES.md"))
-    unknown = [str(x.relative_to(inp)) for x in files if x.resolve() not in known]
-    if unknown:
-        raise ValueError(f"file congelati senza fonte registrata: {unknown}")
-    sums = "".join(f"{sha256_file(x)}  ./{x.relative_to(inp).as_posix()}\n" for x in files)
-    md = ["# Fonti congelate per indicepa-expand-extension-0.5.1", "",
+    sums_by_dir = {}
+    for rel in (INPUTS_REL, INPUTS_R2_REL):
+        inp = data_root / rel
+        known = set()
+        for s in SOURCES:
+            if not s["path"].startswith(rel + "/"):
+                continue
+            if s.get("files"):
+                known |= {(base_of(s, data_root) / f["name"]).resolve() for f in s["files"]}
+            else:
+                known.add(base_of(s, data_root).resolve())
+        files = sorted(x for x in inp.rglob("*") if x.is_file() and x.name not in ("SHA256SUMS", "SOURCES.md"))
+        unknown = [str(x.relative_to(inp)) for x in files if x.resolve() not in known]
+        if unknown:
+            raise ValueError(f"file congelati senza fonte registrata: {unknown}")
+        sums_by_dir[rel] = "".join(f"{sha256_file(x)}  ./{x.relative_to(inp).as_posix()}\n" for x in files)
+    md = ["# Fonti congelate per indicepa-expand-extension-0.5.2", "",
           "Copie di sola lettura delle fonti ufficiali usate dalle regole di sfoltimento "
           "(`tools/indicepa_expand/pruning/`). Elenco per file con sha256: `SHA256SUMS`. Per le fonti con più file lo "
-          "sha256 è il digest dell'elenco «sha256  nome» ordinato per nome; i file sono elencati sotto la tabella.",
+          "sha256 è il digest dell'elenco «sha256  nome» ordinato per nome; i file sono elencati sotto la tabella. "
+          "Le fonti aggiunte dalla 0.5.2 stanno in `lavoro/release/2026-12/inputs-r2/` (SHA256SUMS proprio).",
           "Generato da `tools/indicepa_expand/pruning/sources.py` (`python -m pruning.sources --write`, da "
           "`tools/indicepa_expand/`).", "",
           "| id | fonte | URL | scaricata | copia | sha256 | uso |", "|---|---|---|---|---|---|---|"]
@@ -375,7 +402,10 @@ def inputs_docs(data_root: Path = ROOT) -> dict[str, str]:
         if d.get("files"):
             md += ["", f"## `{d['id']}`: file", "", "| file | URL | scaricato | sha256 |", "|---|---|---|---|"]
             md += [f"| `{f['name']}` | {f['url']} | {f['retrieved']} | `{f['sha256']}` |" for f in d["files"]]
-    return {"SHA256SUMS": sums, "SOURCES.md": "\n".join(md) + "\n"}
+    # 0.5.2: SOURCES.md completo nella cartella nuova; quello della cartella 0.5.1 resta com'era (riproduzione del run
+    # 0.5.1 da un clone al suo commit)
+    return {f"{INPUTS_REL}/SHA256SUMS": sums_by_dir[INPUTS_REL], f"{INPUTS_R2_REL}/SHA256SUMS": sums_by_dir[INPUTS_R2_REL],
+            f"{INPUTS_R2_REL}/SOURCES.md": "\n".join(md) + "\n"}
 
 
 def main(argv=None) -> int:
@@ -387,14 +417,13 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     root = Path(a.data_root)
     docs = inputs_docs(root)
-    inp = root / INPUTS_REL
     if a.check:
-        bad = [k for k, t in docs.items() if not (inp / k).exists() or (inp / k).read_text(encoding="utf-8") != t]
+        bad = [k for k, t in docs.items() if not (root / k).exists() or (root / k).read_text(encoding="utf-8") != t]
         print("SHA256SUMS e SOURCES.md coerenti con sources.py" if not bad else f"diversi: {', '.join(bad)}")
         return 1 if bad else 0
     for k, t in docs.items():
-        (inp / k).write_text(t, encoding="utf-8")
-    print(f"scritti {', '.join(docs)} in {inp}")
+        (root / k).write_text(t, encoding="utf-8")
+    print(f"scritti {', '.join(docs)} in {root}")
     return 0
 
 

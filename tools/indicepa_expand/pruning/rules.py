@@ -26,6 +26,15 @@ BASE_RULES = [
     {"id": "ipa_reconcile", "family": "base", "label": "Già in IndicePA (riconciliazione)",
      "text": "Alla riconciliazione con il dump IPA dell'11/11/2026 il CF risulta già iscritto.",
      "reasons": ["already_in_ipa"], "sources": ["ipa_enti", "expand_db"], "decision": ""},
+    {"id": "natural_person_source", "family": "base", "label": "Persona fisica",
+     "text": "0.5.2: CF di persona fisica (16 caratteri): non è un'amministrazione; riga pubblicata con i dati originali, "
+             "fuori dal conteggio delle organizzazioni.", "reasons": ["natural_person"],
+     "sources": ["anac_l190", "expand_db"], "decision": ""},
+    {"id": "individual_enterprise_source", "family": "base", "label": "Impresa individuale",
+     "text": "0.5.2: natura giuridica «imprese individuali» nel registro ANAC o in AUSA: non è un'amministrazione; riga "
+             "pubblicata con i dati originali, fuori dal conteggio delle organizzazioni; il motivo che il criterio "
+             "darebbe è in other_reasons.", "reasons": ["individual_enterprise"],
+     "sources": ["anac_l190", "ausa", "expand_db"], "decision": ""},
     {"id": "ceased_ausa_mef", "family": "base", "label": "Cessato in AUSA o nel MEF",
      "text": "Registrazione AUSA «CESSATO» o stato cessato nel censimento MEF 2023.",
      "reasons": ["ceased"], "sources": ["ausa", "mef_2023"], "decision": ""},
@@ -121,10 +130,27 @@ PRUNING_RULES = [
      "reasons": ["office_of_ipa_entity"], "sources": ["mim_school_registry", "ipa_enti_20261201", "ipa_pec_history"]},
     {"id": "school_office_mim", "family": "schools", "proposal": "R05", "verdict": "accept_with_changes",
      "label": "Uffici scolastici del MIM",
-     "text": "Ex provveditorati, USP, ambiti territoriali, CSA → m_pi; sezione AT sul dominio di un ufficio già autonomo "
-             "→ articolazione di quell'ufficio; sezione AT su dominio proprio trovata dalla mappa AT → ente autonomo.",
-     "reasons": ["office_of_ipa_entity", "office_of_autonomous_entity"],
-     "sources": ["ipa_sfe", "ipa_enti", "office_overrides", "at_map", "base_run"]},
+     "text": "0.5.2: un ente autonomo per ufficio scolastico regionale (d.lgs. 300/1999 art. 75 c.3); ex provveditorati, "
+             "USP, ambiti territoriali e CSA sono sue articolazioni, anche con una sezione AT propria; ufficio regionale "
+             "da SFE (UO «Ambito Territoriale di …») o dalla regione AUSA.",
+     "reasons": ["office_of_autonomous_entity"],
+     "sources": ["ipa_sfe", "ipa_enti", "office_overrides", "ausa", "base_run", "dlgs_300_1999_art75"]},
+    {"id": "school_regional_office", "family": "schools", "proposal": "0.5.2 (casi particolari)", "verdict": "accept",
+     "label": "Ufficio scolastico regionale",
+     "text": "0.5.2: l'ufficio scolastico regionale (CF della UO SFE «RicezioneFattureContabilitaGenerale-<regione>» di "
+             "m_pi) è un ente autonomo collegato al Ministero dell'istruzione e un'amministrazione dello Stato: incluso, "
+             "qualunque sia la categoria del registro ANAC.",
+     "reasons": ["public_administration_category"],
+     "sources": ["ipa_sfe", "office_overrides", "dlgs_300_1999_art75"]},
+    {"id": "legal_person_by_law", "family": "justice_other", "proposal": "0.5.2 (casi particolari)", "verdict": "accept",
+     "label": "Ente con personalità giuridica per legge",
+     "text": "0.5.2: un CF che SFE mette sotto un ministero ma che è un ente con personalità giuridica propria per legge "
+             "(Fondo edifici di culto, L. 222/1985 artt. 55-56, unità a sé nell'elenco ISTAT S13; Fondo di assistenza "
+             "per il personale della Polizia di Stato, d.P.R. 244/2010 art. 1) è un ente autonomo collegato al "
+             "ministero e, come amministrazione pubblica, va incluso.",
+     "reasons": ["public_administration_category"],
+     "sources": ["ipa_sfe", "office_overrides", "istat_s13_2026_text", "l_222_1985_art55", "l_222_1985_art56",
+                 "dpr_244_2010"]},
     # --- già in IPA ----------------------------------------------------------------------------------------------
     {"id": "ipa_registered_after_reconcile", "family": "reconcile", "proposal": "verifica dei dati 0.5, punto 5",
      "verdict": "accept", "label": "Iscritto in IndicePA dopo l'11/11",

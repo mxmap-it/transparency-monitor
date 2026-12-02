@@ -20,9 +20,9 @@ dell'omnicomprensivo, convitto della scuola annessa, sito). Esiti:
 - codice attivo e non risolto in IPA → nessun cambio, segnalazione `school_active_not_in_ipa`.
 Il successore è incerto (segnalazione `successor_uncertain`) se il voto dei plessi è sotto il 50%, se passa per più
 anni di fusioni, se viene dal sito o se il tipo di scuola non è compatibile. Inoltre:
-- `school_office_mim` (R05): uffici periferici del MIM (ex provveditorati, USP, ambiti territoriali, CSA) → m_pi; con
-  la sezione AT sul dominio di un ufficio già autonomo → articolazione di quell'ufficio; con la sezione AT su un
-  dominio proprio trovata dalla mappa AT → ente autonomo (regola 0.3 punto 3); gli altri restano come sono;
+- `school_office_mim` (R05, 0.5.2): uffici periferici del MIM (ex provveditorati, USP, ambiti territoriali, CSA) →
+  articolazioni dell'ufficio scolastico regionale (un ente autonomo per USR, d.lgs. 300/1999 art. 75 c.3), scelto da
+  SFE (UO «Ambito Territoriale di …») o dalla regione AUSA;
 - `student_aid_merged` (R06): enti per il diritto allo studio accorpati nell'unico ente regionale in IPA (L15).
 Proposta e verifica: scratchpad ipaexp05/scuole e verify-scuole (1/12/2026); correzioni applicate come sopra, più il
 gruppo delle province sarde con il codice 119, host MIM normalizzati, candidati per nome deduplicati per linea di
@@ -117,8 +117,6 @@ GEO_GROUPS = [{"015", "108"}, {"071", "072", "110"}, {"044", "109"},
 DSU_REGIONS = {"063": "Campania", "064": "Campania", "065": "Campania", "061": "Campania", "062": "Campania",
                "041": "Marche", "042": "Marche", "043": "Marche", "044": "Marche", "109": "Marche",
                "010": "Liguria", "008": "Liguria", "009": "Liguria", "011": "Liguria"}
-USR_PLATFORMS = re.compile(r"(^|\.)(trasparenza-pa\.net|mim\.gov\.it|miur\.gov\.it|istruzione\.it|"
-                           r"pubblica\.istruzione\.it|portaleamministrazionetrasparente\.it)$")
 STOP = set("ISTITUTO ISTITUTI COMPRENSIVO COMPRENSIVA STATALE STATALI SCUOLA SCUOLE MEDIA MEDIE ELEMENTARE ELEMENTARI "
            "MATERNA MATERNE INFANZIA PRIMARIA SECONDARIA PRIMO SECONDO GRADO DIREZIONE DIDATTICA DIDATTICO CIRCOLO LICEO "
            "LICEI SCIENTIFICO CLASSICO GINNASIO LINGUISTICO ARTISTICO TECNICO TECNICA TECNOLOGICO PROFESSIONALE "
@@ -671,29 +669,21 @@ class Schools:
 
     # --- uffici scolastici e diritto allo studio ------------------------------------------------------------------
     def usr_offices(self, fam) -> list[Decision]:
-        """Uffici scolastici periferici (R05). Ordine delle prove (0.5.1, verifica dei dati: niente più «CF più basso»
-        tra gli uffici autonomi sullo stesso dominio):
-        1. sezione AT su un dominio proprio (non piattaforma, non dominio di un ufficio autonomo): trovata dalla mappa
-           AT → ente autonomo (regola 0.3 punto 3); altrimenti nessun cambio, segnalata;
-        2. SFE: la UO «Ambito Territoriale di <provincia>» fattura con il CF di un ufficio autonomo → sua
-           articolazione; con il CF di un'altra UO del MIM → articolazione del Ministero (m_pi);
-        3. nessuna sezione AT, o sezione su una piattaforma o sul sito del Ministero → m_pi;
-        4. sezione AT sul dominio di uffici autonomi → l'ufficio con la sezione AT identica, altrimenti l'ufficio
-           scolastico regionale della stessa regione (SFE «RicezioneFatture…-<regione>»), altrimenti l'unico ufficio
-           autonomo di quel dominio; se nessuno dei tre decide, nessun cambio, segnalata."""
+        """Uffici scolastici periferici (R05). 0.5.2 (decisione dell'agente su delega di Fabio, 2/12/2026): **un ente
+        autonomo per ufficio scolastico regionale** (d.lgs. 300/1999 art. 75 c.3: «autonomi centri di responsabilità
+        amministrativa»; teste in office_overrides.csv, CF = quello con cui fattura la UO SFE «RicezioneFattureContabilita
+        Generale-<regione>» di m_pi), come per i corpi: ogni altro ufficio periferico (ambito territoriale, ex
+        provveditorato, USP, CSA) è un'articolazione dell'ufficio regionale, anche se ha una sezione AT su un dominio
+        proprio (prima della 0.5.2 Foggia, Brindisi, Bari e Vercelli erano enti a sé). Ufficio regionale, in ordine:
+        1. SFE: la UO «Ambito Territoriale di <provincia>» fattura con il CF di un ufficio regionale (provincia AUSA, poi
+           denominazione, poi host del sito o della sezione AT);
+        2. regione AUSA dell'ufficio → ufficio regionale di quella regione (SFE «RicezioneFatture…-<regione>»);
+        se nessuna delle due decide, nessun cambio, segnalata."""
         ctx = self.ctx
         mpi = ctx.ipa_entity("m_pi")
         auto = {cf: o for cf, o in ctx.overrides.items() if o.get("autonomy") == "autonomous"
                 and o.get("parent_cf") == mpi[1]}
-        head_at, head_dom = {}, defaultdict(set)
-        for cf, o in sorted(auto.items()):
-            at = re.search(r"https?://\S+", o.get("source", ""))
-            url = at.group(0) if at else ctx.run.get(cf, {}).get("at_section_url", "")
-            head_at[cf] = _url_key(url)
-            if _reg_domain(host_of(url)):
-                head_dom[_reg_domain(host_of(url))].add(cf)
-        # SFE: CF di fatturazione delle UO del MIM (ambiti territoriali e uffici regionali)
-        sfe_ambito, head_region = defaultdict(set), {}
+        sfe_ambito, region_head = defaultdict(set), {}
         for x in ctx.sfe:
             if x["Codice_IPA"] != "m_pi":
                 continue
@@ -704,7 +694,7 @@ class Schools:
                     sfe_ambito[_place(place)].add((bcf, d))
             m = re.match(r"(?i)RicezioneFattureContabilita\w*-(.+)$", d)
             if m and bcf in auto:
-                head_region[bcf] = _place(m.group(1))
+                region_head[_region(m.group(1))] = (bcf, d)
         out = []
         for cf in sorted(fam):
             if "usr" not in fam[cf]:
@@ -712,68 +702,46 @@ class Schools:
             r = ctx.run[cf]
             if r["reason"] in SKIP or cf in auto:
                 continue
-            at_url, at_src = r.get("at_section_url", ""), r.get("at_section_source", "")
-            h = host_of(at_url)
-            dom = _reg_domain(h)
+            at_url = r.get("at_section_url", "")
             base_ev = (f"denominazione di ufficio periferico del Ministero dell'istruzione (USR, ambito territoriale, "
                        f"ex provveditorato, CSA); CF assente da IPA e da SFE; ultimo anno L.190: "
-                       f"{ctx.l190_year(cf) or '-'}")
-            platform = not h or USR_PLATFORMS.search(h)
-            # 1. dominio proprio
-            if not platform and dom not in head_dom:
-                if at_src == "at_map":
-                    ev = base_ev + f"; sezione AT propria trovata dalla mappa AT: {at_url}"
-                    out.append(Decision(cf, "school_office_mim", "office", "", *mpi, confidence="measured", evidence=ev,
-                                        office_name=r["name"], basis="Ufficio con sito e sezione «Amministrazione "
-                                        "trasparente» propri (trovata dalla mappa AT): regola 0.3 punto 3 della "
-                                        "decisione office-aggregation-2026-12-01", extra={"autonomous": True,
-                                                                                         "source": f"at_map: {at_url}"}))
-                else:
-                    out.append(Decision(cf, "school_office_mim", "flag", flag="own_domain_at_unverified",
-                                        confidence="candidate", evidence=base_ev + f"; sezione AT candidata {at_url} "
-                                        f"su dominio proprio, non confermata dalla mappa AT: resta com'è"))
-                continue
-            # 2. SFE: ambito territoriale della provincia dell'ufficio
-            prov = _place(r.get("province", ""))
-            where = set(prov.split()) if prov else set(_place(r["name"]).split())
-            hits = {bd for place, bds in sfe_ambito.items() if place and set(place.split()) <= where for bd in bds}
-            if len({b for b, _ in hits}) == 1:
-                bcf, desc = sorted(hits)[0]
-                sev = (f"; SFE: la UO «{desc}» del Ministero dell'istruzione fattura con il CF {bcf}"
-                       + (f"; sezione AT {at_url}" if at_url else ""))
-                if bcf in auto:
-                    out.append(self._usr_member(cf, r, bcf, auto, base_ev + sev + f", ufficio autonomo", "measured"))
-                else:
-                    out.append(Decision(cf, "school_office_mim", "office", "office_of_ipa_entity", *mpi,
-                                        confidence="measured", evidence=base_ev + sev + ", articolazione del Ministero",
-                                        office_name=r["name"],
-                                        extra={"text": "Ufficio periferico del Ministero dell'istruzione e del merito"}))
-                continue
-            # 3. nessuna sezione AT propria
-            if platform:
-                ev = base_ev + (f"; sezione AT su piattaforma o sito del ministero ({h})" if h else "; nessuna sezione AT")
-                out.append(Decision(cf, "school_office_mim", "office", "office_of_ipa_entity", *mpi,
-                                    confidence="candidate", evidence=ev, office_name=r["name"],
-                                    extra={"text": "Ufficio periferico del Ministero dell'istruzione e del merito"}))
-                continue
-            # 4. dominio di uffici autonomi
-            cands = sorted(head_dom[dom] - {cf})
-            same = [x for x in cands if head_at.get(x) and head_at[x] == _url_key(at_url)]
-            regional = [x for x in cands if head_region.get(x) and head_region[x] == _place(r.get("region", ""))]
-            if len(same) == 1:
-                head, why = same[0], "sezione AT identica a quella dell'ufficio autonomo"
-            elif len(regional) == 1:
-                head, why = regional[0], (f"ufficio scolastico regionale della stessa regione (SFE: «RicezioneFatture"
-                                          f"…-{head_region[regional[0]]}»)")
-            elif len(cands) == 1:
-                head, why = cands[0], "unico ufficio autonomo con la sezione AT su quel dominio"
-            else:
+                       f"{ctx.l190_year(cf) or '-'}" + (f"; sezione AT {at_url}" if at_url else ""))
+            head, why = "", ""
+            # 1. SFE: ambito territoriale della provincia (AUSA, nome, host)
+            for label, words in (("provincia AUSA", _place(r.get("province", ""))), ("denominazione", _place(r["name"])),
+                                 ("host del sito o della sezione AT", _place(" ".join(
+                                     re.sub(r"(?i)^(istruzione|usp|ust|csa|uff?icioscolastico\w*)", "",
+                                            re.sub(r"^www\d?\.", "", host_of(u)).split(".")[0]) for u in (r.get("website", ""), at_url))))):
+                where = set(words.split())
+                hits = {bd for place, bds in sfe_ambito.items() if place and set(place.split()) <= where
+                        for bd in bds if bd[0] in auto}
+                if len({b for b, _ in hits}) == 1:
+                    bcf, desc = sorted(hits)[0]
+                    head, why = bcf, (f"SFE ({label}): la UO «{desc}» del Ministero dell'istruzione fattura con il CF "
+                                      f"{bcf} dell'ufficio scolastico regionale")
+                    break
+            # 2. regione AUSA
+            if not head and _region(r.get("region", "")) in region_head:
+                bcf, desc = region_head[_region(r["region"])]
+                head, why = bcf, (f"regione AUSA {r['region']}: ufficio scolastico regionale della regione (SFE: la UO "
+                                  f"«{desc}» fattura con il CF {bcf})")
+            if not head:
                 out.append(Decision(cf, "school_office_mim", "flag", flag="own_domain_at_unverified",
-                                    confidence="candidate", evidence=base_ev + f"; sezione AT {at_url} sul dominio {dom} "
-                                    f"di più uffici autonomi ({' '.join(cands)}), nessuna prova che scelga: resta com'è"))
+                                    confidence="candidate", evidence=base_ev + "; ufficio regionale non determinabile "
+                                    "da SFE né dalla regione: resta com'è"))
                 continue
-            ev = base_ev + f"; sezione AT {at_url} sul dominio {dom}: {why}"
-            out.append(self._usr_member(cf, r, head, auto, ev, "candidate"))
+            out.append(self._usr_member(cf, r, head, auto, base_ev + "; " + why, "measured"))
+        # 0.5.2: l'ufficio regionale stesso è un'amministrazione dello Stato (ente autonomo collegato a m_pi), qualunque
+        # sia la categoria del registro ANAC (per la Campania «altri enti con personalità giuridica»)
+        for bcf, d in sorted({v for v in region_head.values()}):
+            if bcf not in ctx.run:
+                continue
+            out.append(Decision(bcf, "school_regional_office", "status", "public_administration_category",
+                                confidence="measured",
+                                evidence=(f"ufficio scolastico regionale «{auto[bcf].get('office_name', '')}»: SFE, la UO "
+                                          f"«{d}» del Ministero dell'istruzione fattura con questo CF; d.lgs. 300/1999 "
+                                          f"art. 75 c.3: «autonomi centri di responsabilità amministrativa»; categoria "
+                                          f"ANAC: {ctx.run[bcf].get('category_source') or '-'}")))
         return out
 
     def _usr_member(self, cf: str, r: dict, head: str, auto: dict, ev: str, conf: str) -> Decision:
@@ -804,24 +772,15 @@ class Schools:
         return out
 
 
-def _url_key(u: str) -> str:
-    """URL confrontabile: senza schema, «www.» e barra finale, minuscolo."""
-    u = re.sub(r"^[a-z]+://", "", (u or "").strip().lower())
-    return re.sub(r"^www\d?\.", "", u).rstrip("/")
-
-
 def _place(s: str) -> str:
     """Nome di luogo confrontabile (maiuscole ASCII, apostrofi e trattini come spazi, senza «di», «e», «della»)."""
     t = re.sub(r"[^A-Z0-9 ]", " ", norm(s))
     return " ".join(w for w in t.split() if w not in ("DI", "E", "ED", "DELLA", "DEL", "PER", "LA", "L"))
 
 
-def _reg_domain(h: str) -> str:
-    """Dominio registrato (ultime due etichette; tre per gov.it ed edu.it)."""
-    parts = [p for p in (h or "").lower().split(".") if p]
-    if len(parts) >= 3 and ".".join(parts[-2:]) in ("gov.it", "edu.it"):
-        return ".".join(parts[-3:])
-    return ".".join(parts[-2:])
+def _region(s: str) -> str:
+    """Nome di regione confrontabile: solo lettere maiuscole («Emilia-Romagna» = «EmiliaRomagna»)."""
+    return re.sub(r"[^A-Z]", "", norm(s))
 
 
 def run(ctx: Ctx) -> list[Decision]:

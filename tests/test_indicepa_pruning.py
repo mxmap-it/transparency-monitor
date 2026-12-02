@@ -319,6 +319,53 @@ def test_registro_coerente():
         assert re.fullmatch(r"[a-z0-9_]+", r["id"])
 
 
+def test_casi_particolari_052():
+    """0.5.2: un ente autonomo per ufficio scolastico regionale (18 teste, CF di SFE), nessun ufficio scolastico
+    periferico autonomo o sotto m_pi, Fondo edifici di culto e Fondo PS autonomi e inclusi."""
+    rows = {r["office_cf"]: r for r in ipa_offices.read_overrides(ipa_offices.OVERRIDES, ipa_offices.RULES)}
+    heads = {cf for cf, r in rows.items() if r["autonomy"] == "autonomous" and r["parent_cf"] == "80185250588"}
+    assert len(heads) == 18 and all(rows[cf]["office_name"].startswith("Ufficio scolastico regionale") for cf in heads)
+    assert all("art. 75" in rows[cf]["basis"] for cf in heads)
+    for cf, r in rows.items():
+        if r.get("rule_id") == "school_office_mim" or (re.search(r"SCOLASTIC|PROVVEDITORATO AGLI", r["office_name"])
+                                                       and cf not in heads):
+            assert r["autonomy"] == "office" and r["parent_cf"] in heads, cf
+    for cf, code in (("97051910582", "m_it"), ("80183070582", "XZR4RNHR")):
+        assert rows[cf]["autonomy"] == "autonomous" and rows[cf]["parent_ipa_code"] == code
+    with open(REG / "entity_status.csv", encoding="utf-8", newline="") as f:
+        st = {r["cf"]: r for r in csv.DictReader(f)}
+    assert st["97051910582"]["rule_id"] == st["80183070582"]["rule_id"] == "legal_person_by_law"
+    assert "riga 155" in st["97051910582"]["evidence"]
+    assert sum(1 for r in st.values() if r["rule_id"] == "school_regional_office") == 16
+
+
+def test_uffici_scolastici_regionali(tmp):
+    """0.5.2: ambito → ufficio regionale da SFE (anche dall'host), poi dalla regione AUSA; la testa è inclusa."""
+    runrows = [row("80000000101", "USR LOMBARDIA DIREZIONE GENERALE", region="Lombardia"),
+               row("80000000102", "UFFICIO X AMBITO TERRITORIALE DI MILANO", region="Lombardia"),
+               row("80000000103", "UFFICIO SCOLASTICO PROVINCIALE", region="",
+                   website="http://www.istruzionevicenza.it"),
+               row("80000000104", "PROVVEDITORATO AGLI STUDI DI LUCCA", region="Toscana", province="Lucca"),
+               row("80000000105", "PROVVEDITORATO AGLI STUDI", region="")]
+    sfe = [{"Codice_IPA": "m_pi", "Descrizione_uo": d, "Codice_fiscale_sfe": cf} for d, cf in (
+        ("RicezioneFattureContabilitaGenerale-Lombardia", "80000000101"), ("Ambito Territoriale di Milano", "80000000101"),
+        ("RicezioneFattureContabilitaGenerale-Veneto", "80000000201"), ("Ambito Territoriale di Vicenza", "80000000201"),
+        ("RicezioneFattureContabilitaGenerale-Toscana", "80000000301"))]
+    head = {"autonomy": "autonomous", "parent_cf": "80185250588", "office_name": "USR"}
+    ctx = fake_ctx(tmp, runrows, ipa_rows=[ipa("m_pi", "80185250588", "Ministero dell'istruzione e del merito")],
+                   sfe=sfe, overrides={cf: dict(head, office_name=f"USR {cf}") for cf in
+                                       ("80000000101", "80000000201", "80000000301")})
+    ctx.__dict__["l190"] = {}
+    fam = {r["cf"]: {"usr"} for r in runrows}
+    ds = {d.cf: d for d in schools.Schools(ctx).usr_offices(fam)}
+    assert (ds["80000000102"].reason, ds["80000000102"].parent_cf) == ("office_of_autonomous_entity", "80000000101")
+    assert ds["80000000103"].parent_cf == "80000000201" and "host" in ds["80000000103"].evidence
+    assert ds["80000000104"].parent_cf == "80000000301" and "regione AUSA" in ds["80000000104"].evidence
+    assert ds["80000000105"].kind == "flag"
+    assert (ds["80000000101"].rule_id, ds["80000000101"].reason) == ("school_regional_office",
+                                                                     "public_administration_category")
+
+
 def test_fonti_con_piu_file_e_leggi():
     """0.5.1 (verifica della riproduzione): elenco esplicito dei file, ids unici, laws.csv coerente col disco."""
     assert len(sources.BY_ID) == len(sources.SOURCES)

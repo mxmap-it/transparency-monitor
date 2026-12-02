@@ -1,4 +1,4 @@
-"""Esegue le regole di sfoltimento e scrive le tabelle del registro (metodo indicepa-expand-extension-0.5.1).
+"""Esegue le regole di sfoltimento e scrive le tabelle del registro (metodo indicepa-expand-extension-0.5.2).
 
     .venv/bin/python -m tools.indicepa_expand.pruning.run [--data-root DIR] [--check] [--summary FILE]
 
