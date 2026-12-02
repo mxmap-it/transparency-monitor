@@ -34,6 +34,13 @@ jobs:
           pip install -r requirements.lock
       - name: Chromium di Playwright (test del browser dell'imbuto AT)
         run: python -m playwright install --with-deps chromium
+      # la controprova converte gli screenshot in WebP con `convert` (tools/residential/countercheck.py), presente sul
+      # server e non nell'immagine ubuntu-24.04 della CI
+      - name: ImageMagick (screenshot WebP della controprova)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          convert -list format | grep -i webp
       - name: Test
         env:
           PYTHONDONTWRITEBYTECODE: "1"
