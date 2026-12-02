@@ -42,9 +42,7 @@ Regole (decisione 24/11 e AGENTS.md):
   livello 1 su un host la cui catena si completa via AIA (`lavoro/tls-diagnosis-*.csv`, tools/tls_recheck.py) e il
   cui contenuto si leggeva (`tls_content_readable`) è raggiungibile, con l'avviso tecnico `tls_incomplete_chain`:
   non è una violazione. Inferenza per host, senza rileggere gli URL;
-- nessun dato personale: nessun RUP, nessun nome di persona; la denominazione dei soggetti privati di IPA che
-  contiene nomi di persona (società di persone, imprese di famiglia, condomini) non si pubblica
-  (`core/privacy.py`, decisions/publication-2026-12-01.md).
+- nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
 from __future__ import annotations
@@ -61,7 +59,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from visibilita_pa.core import confidence, privacy  # noqa: E402
+from visibilita_pa.core import confidence  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
 from visibilita_pa.products.pvl import home_check  # noqa: E402
@@ -773,13 +771,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
         p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
+        name = row.get("name") or rec.get("Denominazione_ente", "") or cf
         auto = row.get("autonomous")
-        cat_label = AUTONOMOUS_CATEGORY if auto else (
-            cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota"))
-        # società di persone e simili tra i soggetti privati di IPA: la denominazione contiene nomi di persona
-        # (core/privacy.py, decisions/publication-2026-12-01.md); la riga resta, cercabile per codice fiscale
-        name = privacy.public_name(row.get("name") or rec.get("Denominazione_ente", "") or cf,
-                                   public_body=not privacy.is_private_ipa_category(cat_label))
         ch = change_rows(at, cf, name)
         all_changes += ch
         history = []
@@ -789,7 +782,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                             "at_status": at["original_status"], "pvl_violations": None})
         ents.append({
             "entity_id": cf, "name": name,
-            "category": cat_label,
+            "category": AUTONOMOUS_CATEGORY if auto else
+            (cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota")),
             "region": region_of(rec.get("Codice_comune_ISTAT", "") or row.get("istat", "")) or "regione ignota",
             "autonomous": auto,
             "platform": at["platform"], "page": has_page,

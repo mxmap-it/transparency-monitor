@@ -13,11 +13,9 @@ l'ente collegato e la base dell'autonomia.
 0.4 (1/12/2026 sera, decisione di Fabio): le unità di un ente autonomo (Guardia costiera, Vigili del fuoco,
 Esercito, Marina, Aeronautica) sono articolazioni di quell'ente: motivo `office_of_autonomous_entity`, con l'ente
 nelle colonne `parent_*`; l'ente autonomo stesso segue la classificazione normale.
-Dati personali (1/12/2026 sera, pubblicazione senza password, decisions/publication-2026-12-01.md): oltre all'elenco
-rivisto a mano (WITHHELD_NAMES), la denominazione di un'organizzazione che non è di categoria pubblica si toglie
-quando è quella di una società di persone (s.n.c., s.a.s., s.d.f., «& C.»), di un'impresa di famiglia («e figli»,
-«F.lli») o di un condominio (`core/privacy.py`): la riga resta con il codice fiscale. Se il sito o la sezione AT
-ripetono il nome tolto nell'indirizzo (es. il cognome nel dominio), si tolgono anche loro. Classificazione invariata.
+Denominazioni (2/12/2026, decisions/publication-2026-12-01.md): come le danno le fonti; Fabio ha revocato la regola
+del 1/12 sera che toglieva quelle di società di persone, imprese di famiglia e condomini e i siti che ne ripetevano il
+nome (integrità e originalità dei dati pubblici). Resta solo l'elenco rivisto a mano (WITHHELD_NAMES).
 0.5 (1/12/2026 notte, decisione dell'agente su delega di Fabio, decisions/indicepa-expand-pruning-2026-12-01.md):
 sfoltimento con regole riproducibili (tools/indicepa_expand/pruning/). Le articolazioni decise dalle regole entrano
 nella mappa degli uffici (registry/office_rules.csv); gli altri motivi stanno in registry/entity_status.csv: successore
@@ -58,7 +56,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from visibilita_pa.core import privacy  # noqa: E402
 from visibilita_pa.products.at.rules import ALBO, resource_rule  # noqa: E402
 from visibilita_pa.registry import ipa_offices  # noqa: E402
 
@@ -103,9 +100,7 @@ TUEL_MARK = "D.LGS 18 AGOSTO 2000"   # «S.p.A., aziende speciali e consorzi» d
 COMPANY = re.compile(r"^SOCIET")
 # persone fisiche: CF di 16 caratteri, oppure natura «imprese individuali» (partita IVA di 11 cifre di una persona)
 INDIVIDUAL = re.compile(r"IMPRES\w*\s+INDIVIDUAL", re.I)
-# denominazioni controllate a mano che potrebbero essere un nome di persona: la riga resta, il nome no; le altre
-# le trova la regola di core/privacy.py (società di persone, imprese di famiglia, condomini) fuori dalle categorie
-# pubbliche: lì «F.lli» è una scuola intitolata e «SNC» un indirizzo senza numero civico
+# denominazioni controllate a mano che potrebbero essere un nome di persona: la riga resta, il nome no
 WITHHELD_NAMES = {"01467250245"}  # solo un cognome, categoria vuota, sito di un comune (revisione del 1/12/2026)
 
 INCLUDED_REASONS = ("public_control_mef", "public_administration_category", "public_economic_entity_category")
@@ -306,9 +301,7 @@ SOURCES = [
 # colonna -> (fonti, come si ricava)
 COLUMN_PROVENANCE = {
     "cf": (["anac_l190"], "codice fiscale della stazione appaltante"),
-    "name": (["anac_l190", "ausa"], "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona "
-                                    "(elenco rivisto a mano; società di persone, imprese di famiglia e condomini "
-                                    "fuori dalle categorie pubbliche)"),
+    "name": (["anac_l190", "ausa"], "denominazione ANAC L.190, altrimenti AUSA; tolta se può essere un nome di persona"),
     "category_source": (["anac_l190", "ausa"], "categoria giuridica del registro ANAC; se vuota, natura AUSA"),
     "region": (["anac_l190"], "regione del registro ANAC"),
     "municipality": (["ausa"], "comune dall'indirizzo AUSA"),
@@ -513,12 +506,9 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None,
         if is_personal_cf(cf) or INDIVIDUAL.search(category):
             skipped["natural_person"] += 1
             continue
-        name = withheld = name or first(f, "name")
-        if cf in WITHHELD_NAMES or privacy.withheld_name_reason(
-                name, public_body=category.upper() in PA_CATEGORIES | EPE_CATEGORIES):
+        name = name or first(f, "name")
+        if cf in WITHHELD_NAMES:
             name, skipped["name_withheld"] = "", skipped["name_withheld"] + 1
-        else:
-            withheld = ""
         reconcile = first(f, "reconcile_class")
         link = offices.get(cf)
         office = link if link and link.autonomy == ipa_offices.AUTONOMY_OFFICE else None
@@ -535,11 +525,6 @@ def build_rows(db: Path, at_db: Path | None, office_map: Path | None = None,
         else:
             at_url, at_conf = best(f.get("at_url") or [])
             at_src = "beta_probe" if at_url else ""
-        # denominazione tolta: via anche il sito o la sezione AT il cui indirizzo ne ripete il nome
-        if withheld and privacy.mentions_name(site, withheld):
-            site, site_conf, check = "", "", ""
-        if withheld and privacy.mentions_name(at_url, withheld):
-            at_url, at_src, at_conf = "", "", ""
         # ente di riferimento: articolazione o ente autonomo collegato (mappa), oppure successore o stesso ente (regola)
         p_code, p_cf, p_name, relation = "", "", "", ""
         if link:

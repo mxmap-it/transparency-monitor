@@ -4,8 +4,7 @@ Uso: python -m visibilita_pa.dashboards.build [--data run.json] [--out dest]   (
 Default: build/dummy/run.json -> build/site/. Con dati dummy ogni pagina porta il banner di revisione.
 Run veri (tools/make_real_data.py -> build/real/run.json -> build/site-real/, pubblico dal 1/12/2026 sera per
 decisione di Fabio, decisions/publication-2026-12-01.md): banner con gli stati proposti (R2.5), fonti in ogni pagina,
-stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati; le denominazioni
-dei soggetti privati con nomi di persona non si pubblicano (core/privacy.py, anche qui per i run.json vecchi).
+stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati.
 Le pagine sono quelle della SPECIFICA §2: panoramica, ente, RUP (solo nel disegno con dati finti), piattaforma/hoster,
 violazione, cambiamenti, articoli, metodo.
 """
@@ -1078,26 +1077,6 @@ def build_rup(run, dest):
     page(dest, "rup.html", "RUP (bozza)", b, run)
 
 
-def withhold_private_names(run: dict) -> int:
-    """Denominazioni di soggetti privati con nomi di persona (società di persone, imprese di famiglia, condomini):
-    non si pubblicano, nemmeno da un run.json scritto prima della regola (core/privacy.py). Ritorna quante."""
-    hidden = {}
-    for x in run["entities"]:
-        name = privacy.public_name(x["name"], public_body=not privacy.is_private_ipa_category(x.get("category")))
-        if name != x["name"]:
-            hidden[x["entity_id"]], x["name"] = name, name
-    if hidden:
-        for c in run.get("changes") or []:
-            c["name"] = hidden.get(c.get("entity_id"), c.get("name"))
-        for v in (run.get("violations") or {}).values():
-            for t in v.get("top") or []:
-                t["name"] = hidden.get(t.get("entity_id"), t.get("name"))
-        for x in run["entities"]:
-            for c in x["at"].get("changes") or []:
-                c["name"] = hidden.get(c.get("entity_id"), c.get("name"))
-    return len(hidden)
-
-
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="Sito statico delle dashboard")
@@ -1109,8 +1088,6 @@ def main(argv=None):
     src = a.data or a.data_pos or ROOT / "build" / "dummy" / "run.json"
     dest = a.out or a.out_pos or ROOT / "build" / "site"
     run = json.loads(src.read_text(encoding="utf-8"))
-    if not run.get("dummy"):
-        withhold_private_names(run)
     dest.mkdir(parents=True, exist_ok=True)
     if run.get("css_file"):
         (dest / "style.css").write_text(CSS, encoding="utf-8")
