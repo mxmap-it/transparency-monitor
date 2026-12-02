@@ -86,6 +86,7 @@ NETWORK_MIN_SPAN = 36 * 3600  # s fra la prima e l'ultima misura della coda di r
 SERVER_CONFIRMED = "server_confirmed"  # esito di rete confermato dal server: per il Monitor serve anche casa
 OPEN_CONFIRMATIONS = (confirmation.PROVISIONAL, confirmation.MEASURED)
 CONFIRM_RULE = "recheck-confirm-2"  # 2/12: server_confirmed, ≥ 36 h sulla coda di rete, rimisura delle conferme aperte
+RATE_COOLDOWN = 3600  # s di pausa per un IP che risponde 429/509 (limite di traffico): il resto del gruppo aspetta
 MAX_FAILURES = 2          # eccezioni dello strumento sullo stesso URL nello stesso giorno, poi si passa oltre
 LADDER_CLIENTS = ("bot", "browser_ua", "browser_headless")
 
@@ -675,6 +676,7 @@ def cmd_run(a) -> int:
     warm_keys(pacer, [_host(u) for u in urls] + list(homes))
     done_n = [0]
     failed: Counter = Counter()  # (url, giorno) -> eccezioni: dopo MAX_FAILURES l'URL aspetta il giorno dopo
+    cooldown: dict[str, float] = {}  # chiave del Pacer (IP) -> monotonic fino a cui non si tocca (429/509)
     while not stop.stopped():
         now = datetime.now(timezone.utc)
         day = utc_day(now)
@@ -708,7 +710,8 @@ def cmd_run(a) -> int:
             warm_keys(pacer, pending)
             busy = {pacer.key_for(h) for h in pending}
         groups: dict[str, list[str]] = defaultdict(list)
-        deferred = 0
+        deferred = cooling = 0
+        mono = time.monotonic()
         for u in todo:
             k = pacer.key_for(_host(u))
             # anche il robots.txt dell'host istituzionale di ogni ente: è la home che l'imbuto sta visitando
@@ -716,12 +719,16 @@ def cmd_run(a) -> int:
             if "*" in busy or keys & busy:
                 deferred += 1
                 continue
+            if cooldown.get(k, 0) > mono:
+                cooling += 1
+                continue
             groups[k].append(u)
         write("INSERT OR REPLACE INTO meta VALUES('last_cycle', ?)",
               (json.dumps({"ts": now_utc(), "day": day, "todo": len(todo), "deferred": deferred,
-                           "groups": len(groups), "funnel_pending_hosts": len(pending or ())}),))
+                           "rate_cooldown": cooling, "groups": len(groups),
+                           "funnel_pending_hosts": len(pending or ())}),))
         print(f"{now_utc()} giorno {day}: {len(todo)} URL da misurare, {deferred} rinviati (host in coda "
-              f"all'imbuto), {len(groups)} gruppi per IP", flush=True)
+              f"all'imbuto), {cooling} in pausa per limite di traffico, {len(groups)} gruppi per IP", flush=True)
         if not groups:
             _sleep(stop, DEFER_POLL)
             continue
@@ -750,9 +757,15 @@ def cmd_run(a) -> int:
                     if done_n[0] % 200 == 0:
                         print(f"{now_utc()} {done_n[0]} misure in questo processo; ultimo {u} -> "
                               f"{fetch['accessibility']}", flush=True)
+                if fetch["accessibility"] == "rate_limited":
+                    # l'IP chiede di rallentare (429, 509): il gruppo si ferma e torna dopo RATE_COOLDOWN
+                    cooldown[pacer.key_for(_host(u))] = time.monotonic() + RATE_COOLDOWN
+                    print(f"{now_utc()} limite di traffico da {_host(u)} (HTTP {fetch['http_status']}): pausa di "
+                          f"{RATE_COOLDOWN // 60} minuti per il suo IP", flush=True)
+                    return
         with ThreadPoolExecutor(a.parallel) as ex:
             list(ex.map(work_group, sorted(groups.values(), key=len, reverse=True)))
-        if deferred and not stop.stopped():
+        if (deferred or cooling) and not stop.stopped():
             _sleep(stop, 60)
     try:
         (work() / f"recheck-{a.run}.pid").unlink()

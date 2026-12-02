@@ -149,11 +149,21 @@ mappa AT», commit e8da8cf, d77c01e, 9cdd3d1.
   gradini (AT-08), controprova di `--ladder` solo con uno slot del tunnel (AT-M1), `products/at/recheck.py`.
 - **Lavori in corso, come mxmap.it.** Sono una conferma, non un giro: D8 (d) resta da ratificare, e il «non partito»
   della scheda D8 va aggiornato.
-  - `map recheck run --run 2026-12`, PID 3335273, log `lavoro/at-map/recheck-2026-12.log`. Fa 12.791 URL in 3 giorni
+  - **Stato 2/12 08:00Z (chiusura W1-2).** Codice: correzioni della verifica in 9eaae86 (`recheck-confirm-2`), pausa di
+    un'ora per IP sui 429/509 nel commit di chiusura; il `recheck run` è rilanciato con quel codice (PID in
+    `lavoro/at-map/recheck-2026-12.pid`), `ladder-recheck` PID in `lavoro/at-map/ladder-2026-12.pid`. `recheck verify`:
+    secondo passaggio sul 29,0% delle 13.407 sezioni, esiti di rete 318 sezioni tutte `ko_provisional`, scala 449 su
+    1.103 URL, 100 tracce su 100, 0 misure senza traccia. 9.009 URL rinviati: l'imbuto `full-2026-12` è a 11.864 enti
+    su 23.813 (circa 1.000 l'ora), `.finished` atteso la sera del 2/12 o la notte 2-3/12. Poi 3 giorni di misure, con
+    ≥ 36 ore sulla coda di rete: chiusura attesa il 5-6/12, al più tardi il 7/12 (`--max-span`).
+  - Lista per casa: `lavoro/at-map/recheck-2026-12-residential-queue.csv`, 582 URL al 2/12 06:50Z (223 irraggiungibili
+    e 137 `blocked_waf_ip` della scala, 189 `rate_limited` provvisori, 33 altri esiti di rete). Le 8 righe finte dei
+    test (`residential-queue.jsonl`) sono state tolte. Non parte senza l'ok di Fabio.
+  - (storico) `map recheck run --run 2026-12`, primo PID 3335273, log `lavoro/at-map/recheck-2026-12.log`. Fa 12.791 URL in 3 giorni
     UTC, circa 26.700 richieste al giorno; il gruppo per IP più grande dura circa 3,2 ore.
   - Rinvia gli URL sugli IP delle home che l'imbuto `full-2026-12` deve ancora visitare: all'avvio 12.396 su 12.791.
     Il primo giorno pieno parte quindi a fine imbuto. Fine attesa: 4-5/12, al più il 7/12 (`--max-span`).
-  - `map ladder-recheck --run 2026-12`, PID 3295100, log `lavoro/at-map/ladder-2026-12.log`: scala dal server una volta
+  - `map ladder-recheck --run 2026-12`, primo PID 3295100, log `lavoro/at-map/ladder-2026-12.log`: scala dal server una volta
     sui 1.098 URL (1.084 `datacenter_blocked`, 14 «solo browser»). All'avvio 650 rinviati.
 - **Prime misure (2/12, 00:10Z).** 156 URL misurati; scala su 95 URL (40 `blocked_waf_ip`, 31 irraggiungibili dal
   server, 21 passati solo col browser headless, 3 accettati dal bot); 69 URL nella lista per casa. `recheck verify`:

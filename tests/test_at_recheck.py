@@ -438,3 +438,22 @@ def test_defaults_follow_run():
     assert rc.discovery_run_for("2027-01") == "full-2027-01"
     assert rc.entities_for("2027-01").name == "full-2027-01-entities.json"
     assert atmap.default_changes_path(datetime(2027, 1, 5, tzinfo=timezone.utc)).name == "changes-2027-01.jsonl"
+
+
+def test_run_pauses_ip_on_rate_limit(monkeypatch, tmp_path):
+    """Un 509 (o 429) ferma il gruppo del suo IP: gli altri URL sullo stesso IP aspettano RATE_COOLDOWN."""
+    answers = dict(ANSWERS) | {"https://shared.example/at": {"status": 509, "codice_curl": 0, "intest": {}}}
+    blobs, fetched = _env(monkeypatch, tmp_path, answers)
+    a = _args(tmp_path, days=1)
+    rc.cmd_init(a)
+    c = rc.connect("t")
+    # un secondo URL sullo stesso IP, misurato dopo nel gruppo (ordine degli URL)
+    c.execute("INSERT INTO targets(entity_id, url, host, home_host, sections) VALUES('E9', 'https://shared.example/zz', "
+              "'shared.example', '', 1)")
+    c.commit()
+    monkeypatch.setattr(rc.Stopper, "install", lambda self: None)
+    monkeypatch.setattr(rc, "_sleep", lambda stop, seconds: stop.flag.set())
+    rc.cmd_run(a)
+    assert "https://shared.example/at" in fetched and "https://shared.example/zz" not in fetched
+    last = json.loads(rc.connect("t").execute("SELECT value FROM meta WHERE key='last_cycle'").fetchone()[0])
+    assert last["rate_cooldown"] == 1 and last["groups"] == 0
