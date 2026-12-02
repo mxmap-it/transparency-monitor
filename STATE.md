@@ -150,8 +150,13 @@ mappa AT», commit e8da8cf, d77c01e, 9cdd3d1.
 - **Lavori in corso, come mxmap.it.** Sono una conferma, non un giro: D8 (d) resta da ratificare, e il «non partito»
   della scheda D8 va aggiornato.
   - **Stato 2/12 08:00Z (chiusura W1-2).** Codice: correzioni della verifica in 9eaae86 (`recheck-confirm-2`), pausa di
-    un'ora per IP sui 429/509 nel commit di chiusura; il `recheck run` è rilanciato con quel codice (PID in
-    `lavoro/at-map/recheck-2026-12.pid`), `ladder-recheck` PID in `lavoro/at-map/ladder-2026-12.pid`. `recheck verify`:
+    un'ora per IP sui 429/509 (13cd6f2). Alle 07:56Z `recheck run` e `ladder-recheck` sono rilanciati con quel codice
+    in due scope systemd (`at-map-recheck-2026-12.scope`, `at-map-ladder-2026-12.scope`), così non muoiono con la
+    sessione tmux; PID in `lavoro/at-map/recheck-2026-12.pid` e `ladder-2026-12.pid`. Stop anche con
+    `systemctl --user stop <scope>` (da ubuntu). Ripresa: `setsid nohup systemd-run --user --scope -q
+    --unit=<scope senza .scope> sudo -u mxmap.it -H bash -lc 'cd ~/visibilita-pa && PYTHONDONTWRITEBYTECODE=1 exec nice
+    -n 10 .venv/bin/python -m visibilita_pa.products.at.map <recheck run|ladder-recheck> --run 2026-12 --parallel <6|3>
+    >> lavoro/at-map/<recheck|ladder>-2026-12.log 2>&1 < /dev/null' > /dev/null 2>&1 < /dev/null &`. `recheck verify`:
     secondo passaggio sul 29,0% delle 13.407 sezioni, esiti di rete 318 sezioni tutte `ko_provisional`, scala 449 su
     1.103 URL, 100 tracce su 100, 0 misure senza traccia. 9.009 URL rinviati: l'imbuto `full-2026-12` è a 11.864 enti
     su 23.813 (circa 1.000 l'ora), `.finished` atteso la sera del 2/12 o la notte 2-3/12. Poi 3 giorni di misure, con
