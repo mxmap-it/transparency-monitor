@@ -10,6 +10,40 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Mappa AT at-map-0.4 e ricontrollo confermabile (W1-2, 2/12 notte):** METODO «Ricontrollo confermabile della
+mappa AT», commit e8da8cf, d77c01e, 9cdd3d1.
+- **Codice.** Firme WAF solo sulle risposte respinte (AT-18), stato del robots.txt (AT-M3), tracce di pagina, robots e
+  gradini (AT-08), controprova di `--ladder` solo con uno slot del tunnel (AT-M1), `products/at/recheck.py`.
+- **Lavori in corso, come mxmap.it.** Sono una conferma, non un giro: D8 (d) resta da ratificare, e il «non partito»
+  della scheda D8 va aggiornato.
+  - `map recheck run --run 2026-12`, PID 3335273, log `lavoro/at-map/recheck-2026-12.log`. Fa 12.791 URL in 3 giorni
+    UTC, circa 26.700 richieste al giorno; il gruppo per IP più grande dura circa 3,2 ore.
+  - Rinvia gli URL sugli IP delle home che l'imbuto `full-2026-12` deve ancora visitare: all'avvio 12.396 su 12.791.
+    Il primo giorno pieno parte quindi a fine imbuto. Fine attesa: 4-5/12, al più il 7/12 (`--max-span`).
+  - `map ladder-recheck --run 2026-12`, PID 3295100, log `lavoro/at-map/ladder-2026-12.log`: scala dal server una volta
+    sui 1.098 URL (1.084 `datacenter_blocked`, 14 «solo browser»). All'avvio 650 rinviati.
+- **Prime misure (2/12, 00:10Z).** 156 URL misurati; scala su 95 URL (40 `blocked_waf_ip`, 31 irraggiungibili dal
+  server, 21 passati solo col browser headless, 3 accettati dal bot); 69 URL nella lista per casa. `recheck verify`:
+  100 tracce su 100 ritrovate nell'archivio, 0 misure senza traccia, nessun uso del tunnel.
+- **Stop.** `sudo -u mxmap.it kill <PID>`: chiude dopo l'URL in corso, ma se il processo risolve i DNS può metterci
+  qualche minuto. In alternativa `sudo -u mxmap.it touch lavoro/at-map/recheck-2026-12.stop`, che ferma entrambi; il
+  file va tolto prima di ripartire.
+- **Ripresa a mano.** Nessun watchdog (D8 g). Dalla cartella del repo, come mxmap.it:
+  `PYTHONDONTWRITEBYTECODE=1 setsid nohup nice -n 10 .venv/bin/python -m visibilita_pa.products.at.map recheck run
+  --run 2026-12 --parallel 6 >> lavoro/at-map/recheck-2026-12.log 2>&1 < /dev/null &`, e lo stesso con
+  `ladder-recheck --run 2026-12 --parallel 3 >> lavoro/at-map/ladder-2026-12.log`. Riprendono per URL e giorno.
+- **Stato e chiusura.** `… map recheck status --run 2026-12` e `… map recheck verify --run 2026-12`, come mxmap.it (DB in
+  WAL).
+- **Coda residenziale.** Solo la lista, con `… map recheck queue --run 2026-12` →
+  `lavoro/at-map/recheck-2026-12-residential-queue.csv`. Non parte senza l'ok di Fabio (D8 g, D14).
+- **Da portare a Fabio.** La catena con il robots del sito istituzionale (AT-02) chiude ai motori 9 sezioni su 17
+  nelle prime misure: molti siti comunali hanno `User-agent: *` con `Disallow: /`. Il verdetto della sola sezione
+  resta accanto (`section_status`), e la scelta entra nel Monitor solo con W2-2.
+- **Aperto.**
+  - W2-2: esiti del ricontrollo nel Monitor.
+  - Registro degli slot (W1-0/W1-1): togliere `map-ladder` da `tunnel.LEGACY_JOBS`.
+  - Issue #1 (R45, R46): gli host sono nei bersagli della scala; l'esito va riportato in analisi-spesa-ict, con ok.
+
 **Link PVL scritti male, legacy-govit-0.4 (W1-5, 2/12 notte):** METODO «Domini .gov.it scaduti, link scritti
 male e host interni» e `decisions/legacy-govit-2026-12-01.md` (Esito con i numeri datati).
 - **Fatto.** Regola dei refusi «senza www» su tutti i domini, con DNS del server e controprova di `1.1.1.1`/`8.8.8.8`;
