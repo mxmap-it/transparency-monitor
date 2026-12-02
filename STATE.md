@@ -298,12 +298,23 @@ sottosezione pvl-L1-0.4.
   `lavoro/pvl-level1/2026-11-pvl/level1-reclass.csv` e `.summary.json`.
 - **Tipo `invalid_link_malformed`.** È una proposta: servono nome e perimetro da Fabio (D4, scheda aggiornata). Lo
   porta nel Monitor W2-1.
-- **Controprova da casa.** La lista `lavoro/residential/sources/pvl-level1-http-2026-12.csv` contiene 21.569 URL con
-  risposta 4xx, su 3.311 host. La countercheck 0.2 la legge da sola, come fonte `pvl-level1-http-2026-12`.
+- **Controprova da casa.** La lista `pvl-level1-http-2026-12.csv` contiene 21.569 URL con risposta 4xx, su 3.311 host.
+  Dal 2/12 01:16 sta in `lavoro/residential/sources-pending/` (spostata dalla correzione di W1-3): la controprova
+  legge solo `sources/` e oggi non la misura. La rimette in `sources/` il job `2026-12-recheck` a fine seconda misura
+  (`HTTP_SOURCE`, scrittura in `.tmp` e rename), con i dati della seconda misura; la copia in `sources-pending/`
+  diventa allora vecchia e va tolta. Se la controprova ha già scritto il suo `.finished`, decide W1-1 (marker o run a
+  parte).
   - Restano fuori 3.244 URL con risposta 2xx/3xx (login servito, soft-404, redirect), in
     `lavoro/pvl-level1/2026-11-pvl/pvl-level1-http-2026-12-served.csv`: la controprova li direbbe «accettati».
   - L'ordine rispetto alla coda attuale è risolto da W1-1 (7e6252c): `plan_hosts` mette le fonti esterne dopo
     quelle interne.
+- **Stato alla chiusura di W1-3 (2/12 08:00Z).** Codice e documenti tutti committati (e7dcff8); niente di W1-3 non
+  committato nell'albero. Criteri: `invalid_url` +3.758 (sì, perimetro più largo dei 2.245 del piano, da ratificare in
+  D4); prova a secco con `--previous` (sì); `tool_error` ≤ 120, ≥ 95% dei 24.155 HTTP, 3.493 TLS, 391+516 (aperti:
+  nessuna misura ancora). Job vivo (scope `pvl-level1-2026-12-recheck.scope`), una riga «attendo» all'ora, nessun
+  `.alarm`. L'imbuto è a 11.864 enti su 23.813 (circa 1.000 l'ora): `.finished` atteso la sera del 2/12 o la notte
+  2-3/12, poi 20-24 ore di misura e 3 giorni di recheck degli esiti di rete; chiusura attesa il 6-7/12. L'attesa
+  scade il 5/12 alle 06:51Z: se l'imbuto non ha finito entro allora, rilanciare con il comando qui sotto.
 - **Seconde misure, run `2026-12-recheck`.** 29.263 URL. Il job è lanciato come mxmap.it e **aspetta**
   `lavoro/at-discovery/full-2026-12.finished`, cioè la fine di L0-L4 di (a) (correzione del critico §5 D).
   - PID in `lavoro/pvl-level1/2026-12-recheck.pid`; log `log/pvl-level1-2026-12-recheck.log`.
