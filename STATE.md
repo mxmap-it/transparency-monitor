@@ -10,6 +10,22 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controprova residenziale 0.3, errori del proxy (W1-1, 2/12 08:45):**
+- **Causa.** Nella notte 1-2/12 la 0.1 ha registrato 1.864 «connection to proxy closed» come `blocked_everywhere`. La
+  regola del 1/12 lo permetteva con le prove del tunnel che passano, e passavano. Il tunnel funzionava (risposte HTTP
+  vere da casa tutta la notte). Erano soprattutto host senza DNS: 1.810 `dns_error` dal server, 39 host su 40 senza
+  indirizzo anche oggi. Ma il messaggio non distingue il sito dal tunnel, quindi non è un verdetto.
+- **Correzione (METODO «Revisione 0.3»).** Errore del proxy = mai un verdetto: prova severa, tunnel perso se fallisce;
+  se passa, una riprova e poi rinvio in `deferred` con il DNS del server. Host senza indirizzo o 3 notti di rinvio:
+  fermi, li decide Fabio (`status` li conta). Freno: oltre il 60% di errori di rete su 50 URL, pausa di 10 minuti e
+  allarme `brake` in `health.json`; al terzo stop. Fonti PVL L1 con `level1-reclass.csv` della pvl-L1-0.4.
+- **Requeue 08:41 CET.** `home-proxy` 1.867 righe su 1.528 host della notte più 2 del 24/11; `browser-form` 134
+  righe su 110 host. Le altre 708 righe di rete della notte restano: non sono errori del proxy.
+- **Da fare.** 4.138 unità host×gruppo, 4.850 URL di campione (3.882 unità `dns_error`, in gran parte rinvii rapidi
+  di host senza DNS), più le escalation degli host che passano. Stima: 1-2 notti. La notte 2-3/12 gira la 0.3.
+- **Controllo del mattino 3/12.** `countercheck.py status` (riga «rinviati per errore del proxy»), `health.json`
+  (chiave `brake`), log: nessuna riga `blocked_everywhere` con errore del proxy dopo le 23:00Z del 2/12.
+
 **Controprova residenziale, mattino del 2/12 (W1-1, seconda passata della verifica, 07:50):**
 - **Notte 1-2/12 (0.1).** 5.126 righe fra 23:00Z e 06:00Z, picco 2.116 nell'ora 00Z (soprattutto `dns_error`).
   - Periodo conteso, criterio del 1/12: rifatti 299 host di campione su 299 e 317 escalation su 317 (42 host,

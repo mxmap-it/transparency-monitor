@@ -242,7 +242,7 @@ def test_check_one_records_body_evidence(monkeypatch):
             return False
     it = dict(source="pvl-level1", item_id="u", url="https://x.it/a", host="x.it", server_outcome="waf_blocked")
     r = cc.check_one(it, types.SimpleNamespace(id="residential/fabio", curl_args=()), P(), {}, "ip")
-    assert r["verdict"] == "datacenter_blocked" and r["method_version"] == "residential-countercheck-0.2"
+    assert r["verdict"] == "datacenter_blocked" and r["method_version"] == "residential-countercheck-0.3"
     assert r["home_body_sha256"] == hashlib.sha256(b"<html>da casa</html>").hexdigest()
     assert r["server_body_sha256"] == hashlib.sha256(b"<html>respinto</html>").hexdigest()
     assert r["home_blob_sha256"] == ""  # curl: the body is in the trace archived by checks.curl
@@ -482,8 +482,148 @@ def test_closing_screenshot_page_and_error_page(tmp_path, monkeypatch, local_sit
         assert row["sha256"] and p.read_bytes()[8:12] == b"WEBP" and 0 < row["bytes"] < 80_000
         assert hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"] and row["quality"] == 60
         assert row["scale"] == 100 and "fabio" not in row["overlay"] and "fabio" not in row["origin_id"]
-        assert row["overlay"].startswith(row["url"]) and "residential-countercheck-0.2" in row["overlay"]
+        assert row["overlay"].startswith(row["url"]) and cc.METHOD in row["overlay"]
     assert ok["origin_id"] == "residential/line-1" and "residential/line-1" in ok["overlay"]
     assert ok["status"] == 200 and not ok["error"]
     assert ko["status"] is None and "ERR_CONNECTION_REFUSED" in ko["error"]
     assert ok["bytes"] != ko["bytes"]
+
+
+# --- residential-countercheck-0.3 (2/12: proxy errors, brake, pvl-L1-0.4) ---------------------------------------
+
+def _proxy_attempt(msg="connection to proxy closed"):
+    return dict(_fake_attempt(False, kind="network"), status=None, errore=msg)
+
+
+def test_proxy_errors_recognised():
+    for msg in ("connection to proxy closed", "Proxy CONNECT aborted", "Can't complete SOCKS5 connection to x.it. (4)",
+                "Unable to receive initial SOCKS5 response.", "Failed to connect to 127.0.0.1 port 1080 after 0 ms",
+                "Error: Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://x.it/",
+                "Error: Page.goto: net::ERR_PROXY_CONNECTION_FAILED at https://x.it/"):
+        assert cc.is_proxy_error(msg), msg
+    for msg in ("", None, "Connection timed out after 15004 milliseconds", "Empty reply from server",
+                "Error: Page.goto: net::ERR_CONNECTION_CLOSED at https://x.it/", "Failed to connect to x.it port 443"):
+        assert not cc.is_proxy_error(msg), msg
+
+
+def test_proxy_error_with_tunnel_up_is_deferred_never_a_verdict(monkeypatch):
+    """Night of 1-2/12: the probes passed and 1.864 proxy errors became blocked_everywhere. 0.3: one retry, then a
+    deferral with the server DNS answer, and no verdict."""
+    calls, probes = [], []
+    monkeypatch.setattr(cc.clients, "attempt", lambda *a, **k: calls.append(1) or _proxy_attempt())
+    monkeypatch.setattr(cc, "tunnel_ok", lambda origin, strict=False: probes.append(strict) or True)
+    monkeypatch.setattr(cc, "server_dns", lambda host: "no_address")
+    it = dict(source="pvl-level1", item_id="u", url="https://dead.it/a", host="dead.it", server_outcome="dns_error")
+    r = cc.check_one(it, types.SimpleNamespace(id="residential/fabio", curl_args=()), _Pacer(), {}, "ip")
+    assert r["deferred"] and "verdict" not in r and r["server_dns"] == "no_address"
+    assert r["home_error"] == "connection to proxy closed" and len(calls) == 2 and all(probes)  # strict probes only
+    assert cc.brake_counts(r) is None  # a host dead in DNS never trips the brake
+    assert cc.brake_counts(dict(r, server_dns="ok")) is True
+
+
+def test_proxy_error_with_tunnel_down_waits_and_never_writes(monkeypatch):
+    monkeypatch.setattr(cc.clients, "attempt", lambda *a, **k: _proxy_attempt("Proxy CONNECT aborted"))
+    monkeypatch.setattr(cc, "tunnel_ok", lambda origin, strict=False: False)
+    waited = []
+    monkeypatch.setattr(cc, "wait_tunnel", lambda origin: waited.append(1) or False)
+    it = dict(source="cross-pvl", item_id="u", url="https://x.it/a", host="x.it", server_outcome="timeout")
+    with pytest.raises(cc.TunnelLost):
+        cc.check_one(it, types.SimpleNamespace(id="residential/fabio", curl_args=()), _Pacer(), {}, "ip")
+    assert waited == [1]
+
+
+def test_strict_probe_needs_every_target(monkeypatch):
+    answers = {"https://www.google.com/": True, "https://www.wikipedia.org/": False}
+    monkeypatch.setattr(cc, "_probe_once", lambda origin, t, pause=0: answers[t])
+    cc._probe.update(ts=0.0, ok=False)
+    assert cc.tunnel_ok(None) is True  # lenient: one answer is enough
+    assert cc.tunnel_ok(None, strict=True) is False  # strict: never the cache, every target
+
+
+def test_brake_window():
+    b = cc.Brake(size=50, share=0.6)
+    for i in range(49):
+        assert not b.add(True, f"t{i}")  # window not full yet
+    assert b.add(True, "t49") and b.snapshot()["network_failures"] == 50
+    b.reset()
+    for i in range(50):
+        b.add(i >= 20, f"t{i}")  # exactly 60%: not over
+    assert not b.tripped()
+    b.add(True, "t50")  # 31/50 in the sliding window
+    assert b.tripped() and b.snapshot()["first_ts"] == "t1"
+    assert cc.brake_counts({"verdict": "invalid_url", "home_kind": "invalid_url"}) is None
+    assert cc.brake_counts({"verdict": "blocked_everywhere", "home_kind": "network"}) is True
+    assert cc.brake_counts({"verdict": "blocked_everywhere", "home_kind": "waf"}) is False
+
+
+def test_brake_alarm_kept_by_health(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc, "DB", tmp_path / "countercheck-2026-11.sqlite")
+    monkeypatch.setattr(cc, "LOCK", tmp_path / "countercheck.lock")
+    monkeypatch.setattr(cc, "HEALTH", tmp_path / "health.json")
+    monkeypatch.setattr(cc, "WORK", tmp_path)
+    cc.write_alarm({"ts": "2026-12-02T03:00:00+00:00", "kind": "brake", "trip": 1})
+    h = cc.health(now_dt=datetime(2026, 12, 2, 9, 0, tzinfo=timezone.utc), pattern=r"^never$")
+    assert h["brake"]["kind"] == "brake" and h["alarms"][-1]["kind"] == "brake"
+    assert __import__("json").loads((tmp_path / "health.json").read_text())["brake"]["trip"] == 1
+
+
+def test_held_deferrals(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc, "DB", tmp_path / "cc.sqlite")
+    c = cc.db()
+    cc.migrate(c)
+    ins = "INSERT INTO deferred(source, item_id, host, server_dns, nights) VALUES(?,?,?,?,?)"
+    c.executemany(ins, [("pvl-level1", "a", "dead.it", "no_address", 1), ("pvl-level1", "b", "x.it", "ok", 3),
+                        ("pvl-level1", "c", "y.it", "ok", 2), ("pvl-level1", "d", "z.it", "no_address", 1)])
+    _row(c, "d", "z.it", "timeout", "blocked_everywhere", "2026-12-03T01:00:00+00:00")  # measured since: not held
+    c.commit()
+    assert cc.held(c) == ({("pvl-level1", "b")}, {"dead.it"})
+
+
+def test_pvl_level1_reclass_0_4(tmp_path, monkeypatch):
+    """invalid_url of pvl-L1-0.4 is no candidate; a link only the browser opens is fetched in the browser form."""
+    monkeypatch.setattr(cc, "ROOT", tmp_path)
+    cc.configure(sources_dir=tmp_path / "sources", tls_diagnosis=tmp_path / "tls.csv")
+    d = tmp_path / "lavoro/pvl-level1/2026-11-pvl"
+    _csv(d / "level1.csv", ["url_id", "url", "host", "outcome", "confirmation", "status"],
+         [["u1", "https://n.c./", "n.c.", "dns_error", "confirmed (3 days)", ""],
+          ["u2", "https://x.it/a b", "x.it", "tool_error", "", ""],
+          ["u3", "https://y.it/a", "y.it", "timeout", "confirmed (3 days)", ""]])
+    _csv(d / "level1-reclass.csv", ["url_id", "outcome", "fetch_url"],
+         [["u1", "invalid_url", ""], ["u2", "tool_error", "https://x.it/a%20b"]])
+    got = {i["item_id"]: i for i in cc.items(warn=lambda *_: None)}
+    assert set(got) == {"u2", "u3"} and got["u2"]["url"] == "https://x.it/a%20b"
+    # browser-form requeue: the counter-check's invalid_url on u2 goes back in the queue, nothing else
+    monkeypatch.setattr(cc, "DB", tmp_path / "countercheck-2026-11.sqlite")
+    monkeypatch.setattr(cc, "LOCK", tmp_path / "countercheck.lock")
+    c = cc.db()
+    for iid in ("u2", "u3"):
+        _row(c, iid, "x.it", "tool_error", "invalid_url", "2026-12-02T00:50:00+00:00", home_kind="invalid_url",
+             home_error="URL rejected: Malformed input to a URL function")
+    c.execute("UPDATE results SET source='pvl-level1-access' WHERE item_id='u2'")
+    c.commit()
+    a = types.SimpleNamespace(dry_run=False, anytime=True, criterion="browser-form", since="", before="")
+    assert cc.cmd_requeue_contested(a) == 0
+    assert {r[0] for r in cc.db().execute("SELECT item_id FROM results")} == {"u3"}
+
+
+def test_requeue_home_proxy_night(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc, "DB", tmp_path / "countercheck-2026-11.sqlite")
+    monkeypatch.setattr(cc, "LOCK", tmp_path / "countercheck.lock")
+    c = cc.db()
+    p = "connection to proxy closed"
+    _row(c, "a", "a.it", "dns_error", "blocked_everywhere", "2026-12-02T04:00:00+00:00", "sample", "network", p)  # moved
+    _row(c, "b", "b.it", "timeout", "blocked_everywhere", "2026-12-02T04:00:00+00:00", "sample", "network",
+         "Connection timed out after 15004 milliseconds")                                       # not a proxy error
+    _row(c, "c", "c.it", "dns_error", "blocked_everywhere", "2026-12-02T06:00:00+00:00", "sample", "network", p)  # after
+    _row(c, "d", "d.it", "dns_error", "blocked_everywhere", "2026-12-01T23:00:25+00:00", "sample", "network",
+         "Can't complete SOCKS5 connection to d.it. (4)")                                       # moved
+    c.commit()
+    a = types.SimpleNamespace(dry_run=False, anytime=True, criterion="home-proxy", since="", before="")
+    assert cc.cmd_requeue_contested(a) == 0
+    c = cc.db()
+    assert {r[0] for r in c.execute("SELECT item_id FROM results")} == {"b", "c"}
+    reasons = {r[0] for r in c.execute("SELECT reason FROM results_requeued")}
+    assert reasons == {"residential-countercheck-0.3 2026-12-01T23:00Z..2026-12-02T06:00Z home-proxy"}
+    a.anytime = False
+    monkeypatch.setattr(cc, "datetime", type("D", (), {"now": staticmethod(lambda tz=None: NIGHT)}))
+    assert cc.cmd_requeue_contested(a) == 2  # inside the 00-07 window

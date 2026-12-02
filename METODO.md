@@ -471,7 +471,7 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
     redirige la home altrove (per esempio un `.gov.it` scaduto) può avere un robots diverso.
   - Gli esiti del ricontrollo entrano nel Monitor solo con W2-2.
 
-## Controprova residenziale, versione residential-countercheck-0.2 (2/12/2026, pacchetto W1-1; 0.1 del 22/11, campione confermato da Fabio 24/11)
+## Controprova residenziale, versione residential-countercheck-0.3 (2/12/2026, pacchetto W1-1; 0.2 dello stesso giorno, 0.1 del 22/11, campione confermato da Fabio 24/11)
 
 Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO per chiunque. Codice:
 `tools/residential/countercheck.py`; risultati in `lavoro/residential/countercheck-2026-11.sqlite`.
@@ -501,6 +501,7 @@ Serve a separare i siti che respingono solo gli IP dei datacenter dai siti KO pe
   notturna 00:00-07:00 (decisione di Fabio 30/11). Un fallimento conta solo se nello stesso momento il tunnel esce davvero su internet: 3
   prove su 2 siti noti. Una porta aperta non basta, perché una sessione morta la tiene aperta. Se il tunnel cade si
   aspetta fino a 20 minuti, poi l'URL si riprova. Se non torna, ci si ferma senza registrare nulla.
+  Dalla 0.3 un errore del proxy non è mai un verdetto, nemmeno con il tunnel su (sotto, «Revisione 0.3»).
 
 - **Periodo conteso rimesso in coda (pacchetto W1-1).** Dal 25/11 alla correzione del 30/11 (16:43 UTC) il tunnel era
   conteso da una seconda sessione e da altri lavori. Un «KO anche da casa» di quel periodo può quindi venire dal
@@ -665,8 +666,56 @@ ancora misurato nulla: al 2/12 tutte le righe sono della 0.1.
   - Al 2/12 le righe `datacenter_blocked` di questo tipo sono 2.841 su 464 host.
   - In 2.478 di queste ogni rifiuto, sia da casa sia dal server, è un errore TLS: catena incompleta, cioè un avviso
     per la decisione del 1/12, non un blocco dell'origine. Fra queste ci sono 125 sezioni AT di `cross-pvl`.
-  - La proposta (riprova con lo stesso client e ricalcolo, residential-countercheck-0.3) è nella scheda
+  - La proposta (riprova con lo stesso client e ricalcolo; la scheda la chiama residential-countercheck-0.3, numero ora usato dalla correzione degli errori del proxy: sarà la versione successiva) è nella scheda
     `decisions/residential-countercheck-2026-12-02.md` e attende Fabio.
+
+### Revisione 0.3 (2/12/2026, notte 1-2/12, pacchetto W1-1)
+
+I verdetti esistenti non cambiano significato. Cambia che cosa diventa un verdetto.
+
+- **Che cosa è successo.** Nella notte 1-2/12 il processo 0.1 (23:00Z-06:00Z, 5.126 righe) ha registrato 1.864
+  «connection to proxy closed» (e 3 `ERR_SOCKS_CONNECTION_FAILED` di Chromium) come `blocked_everywhere`. La regola
+  del 1/12 diceva: errore del proxy con le prove del tunnel che passano = sito irraggiungibile anche da casa. Le prove
+  (google, wikipedia, una risposta su tre basta) passavano, quindi nessun «tunnel non risponde» nel log.
+- **Diagnosi.** Il tunnel funzionava: nella stessa notte casa ha ricevuto risposte HTTP vere (ora 01Z: 207 righe,
+  tutte 500/503 o pagine WAF lette attraverso il tunnel). L'impennata dei KO segue l'ordine della coda (5xx, poi
+  connessione chiusa, discordanze, `dns_error` per ultimi): nelle ore 04-05Z 1.540 righe su 1.541 erano `dns_error`.
+  - Delle 1.864 righe, 1.810 hanno esito dal server `dns_error` (1.484 host). Su 40 di questi host presi a caso, 39
+    non hanno indirizzo nemmeno dal server il 2/12 (NXDOMAIN o SERVFAIL). Dei 51 host con un altro esito dal server, 47
+    non hanno indirizzo. 615 righe sono `invalid_url` per la pvl-L1-0.4 (host assente o inesistente).
+  - Attraverso `ssh -D` (socks5h) un nome che casa non risolve, o una connessione TCP che casa non apre, chiude il canale
+    senza risposta SOCKS: curl dice «connection to proxy closed». È indistinguibile da un guasto del tunnel.
+  - Quindi gran parte di quei «KO» erano siti inesistenti, ma ricavati da un messaggio che non distingue il sito dal
+    tunnel: non sono un verdetto.
+- **Regola 0.3.** Un errore del proxy (curl rc 97 e i suoi messaggi, SOCKS, «Proxy CONNECT aborted», rc 7 verso la
+  porta del proxy, Chromium `ERR_PROXY_*`, `ERR_SOCKS_*`, `ERR_TUNNEL_*`) non produce mai una riga in `results`.
+  - Prova severa del tunnel: niente cache, devono rispondere tutti i siti di prova. Se fallisce, il tunnel è perso:
+    attesa fino a 20 minuti, nuova prova, URL rifatto; se non torna, stop senza scrivere (rc 2).
+  - Se passa: l'URL si rifà una volta. Se l'errore resta, l'URL va nella tabella `deferred` (motivo, errore, risposta DNS
+    del server con `getent ahosts`, notti), senza verdetto.
+  - Un host senza indirizzo nemmeno dal server resta fermo (nessun nuovo tentativo); così un URL rinviato in 3 notti
+    diverse. Gli altri si riprovano alla sessione successiva. Che cosa diventano i fermi lo decide Fabio.
+- **Freno.** Sugli ultimi 50 URL della sessione, se gli errori di rete da casa superano il 60% (rinvii per errore del
+  proxy compresi, esclusi quelli di host senza indirizzo dal server e gli `invalid_url`), la sessione si ferma per 10
+  minuti, scrive l'allarme `brake` in `lavoro/residential/health.json` (finestra, conteggio, primo e ultimo `ts`) e
+  riparte solo dopo una prova severa. Al terzo freno della sessione si ferma (rc 2) e il watchdog la rilancia.
+  - Il freno può scattare anche su host morti per tutti, raggruppati dall'ordine della coda: costa una pausa, non un
+    falso verdetto.
+- **PVL livello 1 con la pvl-L1-0.4.** Le fonti `pvl-level1*` leggono `level1-reclass.csv` (W1-3) quando c'è: un link
+  `invalid_url` non è candidato, uno che solo il browser apre si richiede nella forma del browser (`fetch_url`).
+  - Le 1.600 righe `invalid_url` della notte di `pvl-level1-access` sono coerenti con la 0.4. Non lo erano 134 righe
+    (110 host): link con spazi che curl rifiutava («URL rejected») e che la 0.4 rimisura nella forma del browser.
+- **Requeue del 2/12 (08:41 CET, fuori dalla finestra, nessun processo della controprova vivo).** Con
+  `requeue-contested`, nuovi criteri e periodo `--since/--before`:
+  - `home-proxy`, notte 2026-12-01T23:00Z - 2026-12-02T06:00Z: 1.867 righe su 1.528 host; e 2 righe del 24/11
+    (Chromium `ERR_SOCKS_CONNECTION_FAILED`).
+  - Non tutte le righe di rete di quelle ore: le altre 708 (496 host) sono soprattutto timeout verso host che
+    falliscono anche dal server, e 369 di esse rifanno con lo stesso esito righe del periodo conteso.
+  - `browser-form`: le 134 righe sopra.
+  - Copie `countercheck-2026-11.pre-requeue-20261202T074158Z*.sqlite` e `…T074159Z.sqlite`. La copia prima del primo
+    requeue era stata sovrascritta dal secondo, partito nello stesso secondo. È ricostruita da quella copia più le
+    righe di `results_requeued` (`…-rebuilt-before-home-proxy-night.sqlite`, 30.072 righe). Il nome della copia ora non
+    si ripete mai.
 
 ## Ritmo e tunnel condivisi fra processi, versione ops-pace-0.3 (2/12/2026, adozione degli slot da parte della controprova; 0.2 e 0.1 del 1/12)
 
@@ -1712,6 +1761,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| residential-countercheck-0.3 | 2026-12-02 | controprova (W1-1), dopo la notte 1-2/12: un errore del proxy SOCKS («connection to proxy closed», handshake SOCKS, «Proxy CONNECT aborted», Chromium `ERR_SOCKS_*`/`ERR_PROXY_*`) non è mai un verdetto: prova del tunnel severa (ogni sito di prova, mai la cache) e, se fallisce, tunnel perso (attesa, nuova prova, URL rifatto); se passa, una riprova e poi rinvio nella tabella `deferred` con la risposta DNS del server (host senza indirizzo nemmeno dal server o rinviato in 3 notti = fermo, gli altri si riprovano); freno: oltre il 60% di errori di rete da casa sugli ultimi 50 URL della sessione (rinvii di host senza DNS esclusi) pausa di 10 minuti con allarme `brake` in `health.json`, al terzo stop (rc 2); fonti PVL L1 lette con la riclassificazione pvl-L1-0.4 (`invalid_url` fuori, `fetch_url` richiesto); requeue `home-proxy` (1.867 righe della notte 1-2/12 su 1.528 host, più 2 del 24/11) e `browser-form` (134 `invalid_url` che la 0.4 apre nella forma del browser), con copia; i verdetti esistenti non cambiano significato |
 | at-map-0.4 (correzioni della verifica, 2/12) | 2026-12-02 | ricontrollo della mappa AT (W1-2), regola `recheck-confirm-2`: un URL con conferma aperta (`ko_provisional`, `measured`) si rimisura oltre i 3 giorni entro `--max-span`; esiti di rete con ≥ 12 h fra due misure e ≥ 36 h fra la prima e l'ultima della coda (`confirm_series`, parametro `min_span_seconds`); esito di rete confermato dal solo server = `server_confirmed`, confermato per il Monitor solo con la controprova da casa; rinvio anche degli host di `known_at`, `l190_url` e dei tentativi dell'imbuto negli ultimi 30 minuti; `add-ladder` per l'issue #1 (R45 `ice.patisweb.it`, R46); date fisse tolte da `map.py` e `recheck.py` (OPS-05) |
 | residential-countercheck-0.2 (seconda passata della verifica, 2/12) | 2026-12-02 | controprova (W1-1): le 173 righe `blocked_everywhere` della 0.1 con «Protocol … not supported» (link scritti male) riclassificate `invalid_url` senza richieste (`reclassify-malformed`, copia del DB e righe precedenti in `results_reclassified`); nessun verdetto cambia significato |
 | residential-countercheck-0.2 (correzioni della verifica, 2/12) | 2026-12-02 | controprova (W1-1), prima di ogni misura della 0.2: campione ed escalation per host e gruppo di fonti (interne insieme come nella 0.1, ogni fonte esterna a sé); per le risposte HTTP del sito delle liste esterne (404, 401, altri 4xx tranne 401/403/429) un solo client, quello della prima misura (`browser_ua` per il PVL L1), da casa e nella riprova dal server, colonna `client` facoltativa; «Protocol … not supported» = `invalid_url`; host con il campione tutto respinto non più «da fare»; screenshot WebP ridotti al 75% e al 50% oltre q=20, scartati con errore se ancora ≥ 80 KB (colonna `scale`); origine neutra `residential/line-<n>` nella fascia e negli id; nella riga del watchdog `--screenshots none`, screenshot dopo il `.finished`; allarme `not_running` nella finestra; `status` per motivo e con le escalation che non si rifanno; limite dichiarato sulla riprova dal server col bot (2.841 righe, scheda `decisions/residential-countercheck-2026-12-02.md`) |

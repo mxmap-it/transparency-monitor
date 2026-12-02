@@ -1,11 +1,12 @@
-"""Residential counter-check of the server-side failures that may depend on the origin IP (residential-countercheck-0.2).
+"""Residential counter-check of the server-side failures that may depend on the origin IP (residential-countercheck-0.3).
 
     .venv/bin/python tools/residential/countercheck.py run [--slot fabio] [--parallel 3] [--sample 2] [--until 07:00]
                                                           [--screenshots host|all|none] [--slot-wait 600]
     .venv/bin/python tools/residential/countercheck.py status
     .venv/bin/python tools/residential/countercheck.py report      # -> build/residential/index.html
-    .venv/bin/python tools/residential/countercheck.py requeue-contested [--criterion server-network|home-network]
-                                                                        [--dry-run]
+    .venv/bin/python tools/residential/countercheck.py requeue-contested [--criterion server-network|home-network|
+                                                                        home-proxy|browser-form]
+                                                                        [--since ISO] [--before ISO] [--dry-run]
     .venv/bin/python tools/residential/countercheck.py health [--stall-minutes 40] [--restart]
     .venv/bin/python tools/residential/countercheck.py reclassify-malformed [--dry-run]   (0.1 rows of links written wrong)
     .venv/bin/python tools/residential/countercheck.py screenshots [--limit N]   # closing screenshots, backfill
@@ -37,6 +38,15 @@ tunnel is back); never recorded as a failure.
 browser rungs); one origin snapshot per night (ASN, sha256 of the exit IP: the home IP never leaves the local DB);
 closing screenshots (PROBING-METHOD §4, P8: WebP < 80 KB, from home and, for datacenter_blocked, from the server);
 stall watchdog (`health`, called by scripts/jobs_watchdog.sh) with lavoro/residential/health.json.
+0.3 (2/12, night of 1-2/12): an error of the SOCKS proxy ("connection to proxy closed", SOCKS handshake, "Proxy CONNECT
+aborted", curl rc 97) never makes a verdict. Tunnel probe failing -> tunnel lost (no write, wait, probe again, redo).
+Tunnel fine -> one retry, then the URL is deferred (table `deferred`, no row in results) with the server-side DNS
+answer of its host: a host that does not resolve from the server either is held (ssh -D closes the channel when the
+home end cannot resolve or connect: not distinguishable from a tunnel failure), a deferral seen on 3 nights is held;
+the others are retried at the next session. Brake: over the last 50 home measures of a session, more than 60% network
+failures (deferrals of hosts dead in DNS excluded) -> pause of the session, alarm `brake` in health.json, strict probe;
+the 3rd brake of a session stops it (rc 2). PVL L1 candidates read the pvl-L1-0.4 reclassification
+(level1-reclass.csv) when present: `invalid_url` is no candidate, `fetch_url` (browser form) is what is fetched.
 Resumable: results in lavoro/residential/countercheck-<run>.sqlite, one row per (source, item_id).
 """
 from __future__ import annotations
@@ -68,7 +78,7 @@ from visibilita_pa.core import clients, origins, tunnel  # noqa: E402
 from visibilita_pa.core.common import store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 
-METHOD = "residential-countercheck-0.2"
+METHOD = "residential-countercheck-0.3"
 JOB = "countercheck"  # name in core.tunnel.PRIORITY
 TZ = ZoneInfo("Europe/Rome")
 WORK = ROOT / "lavoro" / "residential"
@@ -201,7 +211,26 @@ def migrate(c: sqlite3.Connection) -> None:
         PRIMARY KEY(source, item_id, role))""")
     if "scale" not in {r[1] for r in c.execute("PRAGMA table_info(screenshots)")}:
         c.execute("ALTER TABLE screenshots ADD COLUMN scale INTEGER")
+    c.execute("""CREATE TABLE IF NOT EXISTS deferred(source TEXT, item_id TEXT, url TEXT, host TEXT, server_outcome TEXT,
+        phase TEXT, reason TEXT, home_error TEXT, server_dns TEXT, nights INTEGER, last_night TEXT, first_ts TEXT,
+        last_ts TEXT, method_version TEXT, PRIMARY KEY(source, item_id))""")
     c.commit()
+
+
+def held(c: sqlite3.Connection) -> tuple[set[tuple[str, str]], set[str]]:
+    """Deferrals the run no longer retries (0.3): items deferred on DEFER_HOLD_NIGHTS nights, and hosts whose last
+    deferral found no address from the server either. ((source, item_id) set, host set); empty without the table."""
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE name='deferred'").fetchone():
+        return set(), set()
+    q = ("SELECT source, item_id, host, server_dns, nights FROM deferred d WHERE NOT EXISTS "
+         "(SELECT 1 FROM results r WHERE r.source=d.source AND r.item_id=d.item_id)")
+    keys, hosts = set(), set()
+    for src, iid, host, dns, nights in c.execute(q):
+        if dns == "no_address":
+            hosts.add(host)
+        elif (nights or 0) >= DEFER_HOLD_NIGHTS:
+            keys.add((src, iid))
+    return keys, hosts
 
 
 # --- run lock --------------------------------------------------------------------------------------------------
@@ -308,6 +337,17 @@ def external_items(warn=print) -> list[dict]:
     return out
 
 
+def level1_reclass() -> dict[str, tuple[str, str]]:
+    """pvl-L1-0.4 reclassification of the PVL L1 run (W1-3, lavoro/pvl-level1/<run>/level1-reclass.csv), if present:
+    url_id -> (outcome, fetch_url). A link written wrong is `invalid_url` (C2): nobody can open it, so it is no
+    candidate of the counter-check; a link only the browser can open is fetched in the browser form (`fetch_url`)."""
+    p = ROOT / "lavoro" / "pvl-level1" / LEVEL1_RUN / "level1-reclass.csv"
+    if not p.exists():
+        return {}
+    with p.open(encoding="utf-8", newline="") as f:
+        return {r["url_id"]: (r.get("outcome") or "", (r.get("fetch_url") or "").strip()) for r in csv.DictReader(f)}
+
+
 def items(warn=print) -> list[dict]:
     """All candidate URLs of every source (deterministic order)."""
     out = []
@@ -322,8 +362,14 @@ def items(warn=print) -> list[dict]:
     csvp = ROOT / "lavoro" / "pvl-level1" / LEVEL1_RUN / "level1.csv"
     if csvp.exists():
         waf = waf_cert_hosts()
+        reclass = level1_reclass()
         with csvp.open(encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f):
+                if r["url_id"] in reclass:  # 0.3: the pvl-L1-0.4 outcome replaces the one of the run
+                    outcome, fetch_url = reclass[r["url_id"]]
+                    if outcome == "invalid_url":
+                        continue
+                    r = {**r, "outcome": outcome or r["outcome"], "url": fetch_url or r["url"]}
                 host = r["host"] or host_of(r["url"])
                 if r["confirmation"].startswith("confirmed") and r["outcome"] in PVL_OUTCOMES:
                     src = "pvl-level1"
@@ -367,25 +413,102 @@ TUNNEL_WAIT = 20 * 60  # seconds a worker waits for the tunnel before the run st
 _probe_lock = threading.Lock()
 
 
-def tunnel_ok(origin) -> bool:
+def tunnel_ok(origin, strict: bool = False) -> bool:
     """The tunnel really reaches the internet (not only: the SOCKS port is open). A stale session keeps
     the port open while every request fails: that was taken for 'KO from home' before 24/11. A success is
     cached 20 s; a failure is believed only after 3 probes on 2 targets (one slow answer of the home line
-    used to stop the whole run, 24/11)."""
+    used to stop the whole run, 24/11).
+    strict (0.3, after a proxy error or a brake): never the cached answer, and every target must answer (2 tries each):
+    one answer out of three is not enough to call a tunnel healthy that has just closed a connection."""
     with _probe_lock:
-        if _probe["ok"] and time.time() - _probe["ts"] < 20:
+        if not strict and _probe["ok"] and time.time() - _probe["ts"] < 20:
             return True
-        ok = False
-        for i, target in enumerate((PROBE_TARGETS * 2)[:3]):
-            if i:
-                time.sleep(5)
-            r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "25", *origin.curl_args, target],
-                               capture_output=True)
-            if r.returncode == 0:
-                ok = True
-                break
+        if strict:
+            ok = all(any(_probe_once(origin, t, pause=5 if i else 0) for i in range(2)) for t in PROBE_TARGETS)
+        else:
+            ok = any(_probe_once(origin, t, pause=5 if i else 0) for i, t in enumerate((PROBE_TARGETS * 2)[:3]))
         _probe.update(ts=time.time(), ok=ok)
         return ok
+
+
+def _probe_once(origin, target: str, pause: float = 0) -> bool:
+    if pause:
+        time.sleep(pause)
+    r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "25", *origin.curl_args, target], capture_output=True)
+    return r.returncode == 0
+
+
+# 0.3: errors of the SOCKS proxy (curl rc 97 CURLE_PROXY and its messages, rc 7 towards the proxy port; Chromium
+# net::ERR_PROXY_*/ERR_SOCKS_*/ERR_TUNNEL_*). Through ssh -D they are also what a remote DNS or TCP failure looks like:
+# the home end closes the channel without a SOCKS reply. Never a verdict (night of 1-2/12: 1.864 rows).
+RX_PROXY_ERROR = re.compile(r"connection to proxy closed|proxy connect aborted|\bSOCKS[45]?[a-z]?\b|"
+                            r"from proxy after CONNECT|Failed to connect to (?:127\.0\.0\.1|localhost) port|"
+                            r"net::ERR_(?:PROXY|SOCKS|TUNNEL)_", re.I)
+
+
+def is_proxy_error(err: str | None) -> bool:
+    return bool(err) and bool(RX_PROXY_ERROR.search(err))
+
+
+def server_dns(host: str, timeout: float = 15) -> str:
+    """DNS answer for the host from the server (system resolver, `getent ahosts`): ok, no_address (NXDOMAIN, SERVFAIL,
+    no A/AAAA) or error. Evidence of a deferral only: never a verdict."""
+    try:
+        r = subprocess.run(["getent", "ahosts", host], capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return "error"
+    return "ok" if r.returncode == 0 and r.stdout.strip() else ("no_address" if r.returncode == 2 else "error")
+
+
+DEFER_HOLD_NIGHTS = 3  # a deferral seen on 3 different nights is held (rule of the 3 days)
+BRAKE_WINDOW, BRAKE_SHARE, BRAKE_PAUSE, BRAKE_MAX = 50, 0.6, 10 * 60, 3
+
+
+class Brake:
+    """Sliding window of the last `size` home measures of a session: True = network failure from home (a deferral for
+    a proxy error included), False = anything else; deferrals of hosts that do not resolve from the server and
+    invalid_url are not counted. Trips when the window is full and the failures exceed `share`."""
+
+    def __init__(self, size: int = BRAKE_WINDOW, share: float = BRAKE_SHARE):
+        self.size, self.share, self.marks = size, share, []
+
+    def add(self, failed: bool, ts: str = "") -> bool:
+        self.marks = (self.marks + [(failed, ts)])[-self.size:]
+        return self.tripped()
+
+    def tripped(self) -> bool:
+        return len(self.marks) >= self.size and sum(f for f, _ in self.marks) > self.share * self.size
+
+    def snapshot(self) -> dict:
+        return {"window": len(self.marks), "network_failures": sum(f for f, _ in self.marks),
+                "first_ts": self.marks[0][1] if self.marks else "", "last_ts": self.marks[-1][1] if self.marks else ""}
+
+    def reset(self) -> None:
+        self.marks = []
+
+
+def brake_counts(r: dict) -> bool | None:
+    """What a result (verdict or deferral) adds to the brake: True, False or None (not counted)."""
+    if r.get("deferred"):
+        return None if r.get("server_dns") == "no_address" else True
+    if r.get("verdict") == "invalid_url":
+        return None
+    return r.get("home_kind") == "network"
+
+
+def write_alarm(entry: dict) -> None:
+    """Adds an alarm to HEALTH (kept by `health`, which rewrites the file at every watchdog pass) and sets `brake`."""
+    try:
+        prev = json.loads(HEALTH.read_text())
+    except (OSError, ValueError):
+        prev = {}
+    prev["alarms"] = (list(prev.get("alarms") or []) + [entry])[-20:]
+    prev["brake"] = entry
+    prev["alarm"] = True
+    HEALTH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = HEALTH.with_name(f"{HEALTH.name}.{os.getpid()}.part")
+    tmp.write_text(json.dumps(prev, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, HEALTH)
 
 
 def wait_tunnel(origin, max_wait: int = TUNNEL_WAIT) -> bool:
@@ -610,22 +733,23 @@ def check_one(it: dict, origin, pacer: Pacer, pw_box: dict, exit_ip: str, retrie
                     accepted_by="", active_block="", ladder=json.dumps(s["clients"]), server_now_accepted=None,
                     server_now_kind=None, verdict="invalid_url", exit_ip=exit_ip, ts=now(), method_version=METHOD,
                     **evidence("home", attempts[-1]), **evidence("server", None))
-    # an error of the SOCKS proxy is a tunnel failure only while the tunnel probes fail too: with the tunnel up,
-    # "connection to proxy closed" means the home end could not open the connection (DNS or TCP failure at home;
-    # e.g. a domain that no longer exists). 25-26/11: second tunnel on 1080; 1/12: endless loop on 3 dead hosts.
-    proxy_fail = any("proxy" in (a.get("errore") or "").lower() for a in attempts)
-    if proxy_fail:
-        _probe.update(ts=0.0, ok=False)  # fresh probe, not the cached one
-    if not ok and ((proxy_fail and not retried) or not tunnel_ok(origin)):
-        _probe.update(ts=0.0, ok=False)
-        if proxy_fail and tunnel_ok(origin):  # tunnel fine: redo the URL once, then keep the verdict
-            return check_one(it, origin, pacer, pw_box, exit_ip, retried=True)
-        # a failure seen while the tunnel is down says nothing about the site: wait, then redo the URL
-        print(f"{now()} tunnel non risponde durante {url}: attendo fino a {TUNNEL_WAIT // 60} min", flush=True)
-        if not wait_tunnel(origin):
-            raise TunnelLost(url)
-        print(f"{now()} tunnel di nuovo su: riprovo {url}", flush=True)
-        return check_one(it, origin, pacer, pw_box, exit_ip, retried)
+    # 0.3: an error of the SOCKS proxy never makes a verdict (night of 1-2/12: 1.864 "connection to proxy closed"
+    # recorded as blocked_everywhere because the tunnel probes passed; 0.1 of 1/12 read them as a failure of the site).
+    # Probe failing -> tunnel lost: wait, probe again, redo. Probe passing -> redo once, then defer (no row in results).
+    proxy_err = next((a.get("errore") for a in attempts if is_proxy_error(a.get("errore"))), "")
+    if not ok and (proxy_err or not tunnel_ok(origin)):
+        if not (proxy_err and tunnel_ok(origin, strict=True)):
+            # a failure seen while the tunnel is down says nothing about the site: wait, then redo the URL
+            print(f"{now()} tunnel non risponde durante {url}: attendo fino a {TUNNEL_WAIT // 60} min", flush=True)
+            if not wait_tunnel(origin):
+                raise TunnelLost(url)
+            print(f"{now()} tunnel di nuovo su: riprovo {url}", flush=True)
+            return check_one(it, origin, pacer, pw_box, exit_ip, retried)
+        if proxy_err:
+            if not retried:  # tunnel fine: redo the URL once
+                return check_one(it, origin, pacer, pw_box, exit_ip, retried=True)
+            return dict(deferred=True, reason="proxy_error", home_error=proxy_err[:200], server_dns=server_dns(host),
+                        ts=now(), method_version=METHOD)
     srv_ok, srv_kind, srv = None, None, None
     if ok:  # same moment, from the server: separates an origin block from a site fixed since
         with pacer(host):  # single-client URLs: the same client from the server too
@@ -657,17 +781,27 @@ def deadline(until: str):
     return t if t > datetime.now(TZ) else t + timedelta(days=1)
 
 
-def requeued_pending(c: sqlite3.Connection) -> dict:
+def _key(it: dict) -> tuple[str, str]:
+    return (it["source"], it["item_id"])
+
+
+def requeued_pending(c: sqlite3.Connection, candidates: set[tuple[str, str]] | None = None) -> dict:
     """Requeued URLs not measured again yet, split as the run will treat them (verification of 2/12):
     - samples: always redone;
     - live escalations: redone, because a sample of the host passed from home or a requeued sample is still to do;
     - dead escalations: never redone, because the host's new sample was rejected from home (no escalation).
-    Values: {kind: {host: n URL}}."""
+    With `candidates` (0.3), only the requeued URLs that are still candidates (not e.g. `invalid_url` for pvl-L1-0.4,
+    nor held deferrals). Values: {kind: {host: n URL}}."""
     out: dict = {"sample": defaultdict(int), "escalation": defaultdict(int), "dead_escalation": defaultdict(int)}
     if not c.execute("SELECT 1 FROM sqlite_master WHERE name='results_requeued'").fetchone():
         return out
-    rows = c.execute("SELECT q.host, q.phase, count(*) FROM results_requeued q WHERE NOT EXISTS "
-                     "(SELECT 1 FROM results r WHERE r.source=q.source AND r.item_id=q.item_id) GROUP BY 1, 2").fetchall()
+    q = ("SELECT DISTINCT q.source, q.item_id, q.host, q.phase FROM results_requeued q WHERE NOT EXISTS "
+         "(SELECT 1 FROM results r WHERE r.source=q.source AND r.item_id=q.item_id)")
+    agg: Counter = Counter()
+    for src, iid, h, phase in c.execute(q):
+        if candidates is None or (src, iid) in candidates:
+            agg[(h, phase)] += 1
+    rows = [(h, phase, n) for (h, phase), n in agg.items()]
     for h, phase, n in rows:
         if phase != "escalation":
             out["sample"][h] += n
@@ -683,9 +817,9 @@ def requeued_pending(c: sqlite3.Connection) -> dict:
     return out
 
 
-def requeued_pending_hosts(c: sqlite3.Connection) -> set[str]:
+def requeued_pending_hosts(c: sqlite3.Connection, candidates: set[tuple[str, str]] | None = None) -> set[str]:
     """Hosts with a requeued URL the run will still redo (samples, live escalations): the run does them first."""
-    p = requeued_pending(c)
+    p = requeued_pending(c, candidates)
     return set(p["sample"]) | set(p["escalation"])
 
 
@@ -736,21 +870,62 @@ def cmd_run(a) -> int:
         done = {(s, i): v for s, i, v in c.execute("SELECT source, item_id, home_accepted FROM results")}
         shot_keys = {(h, v) for h, v in c.execute("SELECT DISTINCT host, verdict FROM results "
                                                   "WHERE COALESCE(screenshot_home, '') != ''")}
+        held_keys, dead_hosts = held(c)  # 0.3: deferrals not retried (host dead in DNS, 3 nights)
         by_unit: dict[tuple[str, str], list[dict]] = defaultdict(list)
         for it in items():
-            by_unit[unit_of(it)].append(it)
-        first = requeued_pending_hosts(c)  # requeued hosts first (W1-1: before the night of 2-3/12)
+            if it["host"] not in dead_hosts and (it["source"], it["item_id"]) not in held_keys:
+                by_unit[unit_of(it)].append(it)
+        first = requeued_pending_hosts(c, {k for us in by_unit.values() for k in map(_key, us)})
         todo = plan_hosts(by_unit, done, first, a.sample)
         if a.limit_hosts:
             todo = todo[: a.limit_hosts]
         print(f"{now()} countercheck {RUN} ({METHOD}): {sum(map(len, by_unit.values()))} URL, "
               f"{len({u[1] for u in by_unit})} host, {len(todo)} host×gruppo da fare "
               f"({sum(u[0] == INTERNAL and u[1] in first for u in todo)} rimessi in coda, per primi), {len(slots)} slot, "
+              f"rinviati fermi {len(held_keys)} URL e {len(dead_hosts)} host senza DNS, "
               f"snapshot {sid}, "
               f"screenshot {a.screenshots}", flush=True)
         pacer, lock, stop = Pacer(), threading.Lock(), threading.Event()
         qi = iter(todo)
         stats = Counter()
+        brake, braked, gate_lock, trips = Brake(), threading.Event(), threading.Lock(), []
+        skip: set[tuple[str, str]] = set()  # deferred in this session: not retried before the next one
+
+        def brake_mark(r: dict) -> None:  # under lock
+            flag = brake_counts(r)
+            if flag is not None and brake.add(flag, r.get("ts") or now()):
+                braked.set()
+
+        def gate() -> bool:
+            """Brake (0.3): the first worker that sees it tripped pauses the session (the others wait on gate_lock),
+            writes the alarm and probes the tunnel strictly; the BRAKE_MAX-th trip stops the session. False = stop."""
+            if not braked.is_set():
+                return not stop.is_set()
+            with gate_lock:
+                if stop.is_set() or not braked.is_set():
+                    return not stop.is_set()
+                trips.append(now())
+                with lock:
+                    snap = brake.snapshot()
+                last = len(trips) >= BRAKE_MAX
+                entry = {"ts": now(), "kind": "brake", "job": f"residential-countercheck-{RUN}", "version": METHOD,
+                         "trip": len(trips), "share_limit": BRAKE_SHARE, **snap,
+                         "action": "stop" if last else f"pause {BRAKE_PAUSE // 60} min"}
+                write_alarm(entry)
+                print(f"{now()} freno: {snap['network_failures']}/{snap['window']} errori di rete da casa "
+                      f"({snap['first_ts']} - {snap['last_ts']}), {entry['action']}", flush=True)
+                if last:
+                    stop.set()
+                    return False
+                time.sleep(BRAKE_PAUSE)
+                if not tunnel_ok(origin, strict=True) and not wait_tunnel(origin):
+                    print(f"{now()} freno: tunnel non tornato, stop (nessun esito registrato)", flush=True)
+                    stop.set()
+                    return False
+                with lock:
+                    brake.reset()
+                braked.clear()
+                return not stop.is_set()
 
         def record(it, phase, r):
             row = {**{k: it[k] for k in ("source", "item_id", "url", "host", "server_outcome")}, "phase": phase, **r}
@@ -760,6 +935,7 @@ def cmd_run(a) -> int:
                 c.commit()
                 done[(it["source"], it["item_id"])] = r["home_accepted"]
                 stats[r["verdict"]] += 1
+                brake_mark(r)
                 n = sum(stats.values())
                 if n % 100 == 0:
                     print(f"{now()} countercheck: {n} URL in questa sessione {dict(stats)}", flush=True)
@@ -797,11 +973,38 @@ def cmd_run(a) -> int:
                 c.commit()
             return out
 
-        def measure(it, phase, pw_box, slot):
+        def defer(it, phase, r):
+            """0.3: a proxy error with the tunnel fine is no verdict: one row in `deferred` (nights counted)."""
+            night = datetime.now(TZ).date().isoformat()
+            key = (it["source"], it["item_id"])
+            with lock:
+                prev = c.execute("SELECT nights, last_night, first_ts FROM deferred WHERE source=? AND item_id=?",
+                                 key).fetchone()
+                nights = (prev[0] or 0) + (prev[1] != night) if prev else 1
+                c.execute("INSERT OR REPLACE INTO deferred VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          (*key, it["url"], it["host"], it["server_outcome"], phase, r["reason"], r["home_error"],
+                           r["server_dns"], nights, night, prev[2] if prev else r["ts"], r["ts"], METHOD))
+                c.commit()
+                skip.add(key)
+                if r["server_dns"] == "no_address":
+                    dead_hosts.add(it["host"])
+                stats["deferred"] += 1
+                brake_mark(r)
+
+        def measure(it, phase, pw_box, slot) -> bool:
+            """False = the session stops (brake)."""
+            if not gate():
+                return False
+            if it["host"] in dead_hosts or (it["source"], it["item_id"]) in skip:
+                return True
             r = check_one(it, origin, pacer, pw_box, exit_ip)
+            if r.get("deferred"):
+                defer(it, phase, r)
+                return True
             r["snapshot_id"] = sid
             r.update(shots(it, r, pw_box, slot))
             record(it, phase, r)
+            return True
 
         def worker(slot):
             pw_box: dict = {}
@@ -822,7 +1025,8 @@ def cmd_run(a) -> int:
                             return
                         if (it["source"], it["item_id"]) in done:
                             continue
-                        measure(it, "sample", pw_box, slot)
+                        if not measure(it, "sample", pw_box, slot):
+                            return
                     if any(done.get((i["source"], i["item_id"])) for i in sample):
                         for it in urls:
                             if stop.is_set():
@@ -832,7 +1036,8 @@ def cmd_run(a) -> int:
                                 return
                             if it["item_id"] in sample_ids or (it["source"], it["item_id"]) in done:
                                 continue
-                            measure(it, "escalation", pw_box, slot)
+                            if not measure(it, "escalation", pw_box, slot):
+                                return
             except TunnelLost as exc:
                 print(f"{now()} tunnel perso durante {exc}: stop (nessun esito registrato)", flush=True)
                 stop.set()
@@ -846,6 +1051,8 @@ def cmd_run(a) -> int:
         for t in threads:
             t.join()
         if stop.is_set():
+            if trips:
+                print(f"{now()} freno scattato {len(trips)} volte: sessione ferma {dict(stats)}", flush=True)
             return 2
         if paused.is_set():
             print(f"{now()} fine della finestra notturna: pausa {dict(stats)}", flush=True)
@@ -989,7 +1196,29 @@ REQUEUE_CRITERIA = {
     "server-network": (f"server_outcome IN ({','.join(repr(o) for o in CONTESTED_OUTCOMES)})", "network/5xx"),
     "home-network": ("home_kind='network' AND COALESCE(home_error, '') NOT LIKE 'Protocol %' "
                      "AND COALESCE(home_error, '') NOT LIKE 'URL rejected%'", "home-network"),
+    # 0.3 (2/12): a proxy error recorded as a verdict (0.1 of 1/12-2/12: "connection to proxy closed" with the probes
+    # passing); measured again by 0.3, which defers it instead
+    "home-proxy": ("home_kind='network' AND (lower(COALESCE(home_error, '')) LIKE '%proxy%' "
+                   "OR lower(COALESCE(home_error, '')) LIKE '%socks%')", "home-proxy"),
+    # 0.3 (2/12): `invalid_url` of the counter-check (curl refused the raw link) that pvl-L1-0.4 fetches in the browser
+    # form (`fetch_url`, spaces encoded): measured again with fetch_url
+    "browser-form": ("verdict='invalid_url' AND EXISTS (SELECT 1 FROM temp.browser_form b WHERE b.source=results.source "
+                     "AND b.item_id=results.item_id)", "browser-form pvl-L1-0.4"),
 }
+# period of each criterion, UTC (--since/--before override it): the contested period; the night of 1-2/12 for the
+# proxy errors (0.1 process from 2026-12-01T23:00:21Z); everything for the browser form
+PROXY_NIGHT = ("2026-12-01T23:00", "2026-12-02T06:00")
+REQUEUE_PERIOD = {"server-network": (CONTESTED_SINCE, CONTESTED_UNTIL), "home-network": (CONTESTED_SINCE, CONTESTED_UNTIL),
+                  "home-proxy": PROXY_NIGHT, "browser-form": ("", "9999")}
+
+
+def _browser_form_table(c: sqlite3.Connection) -> None:
+    """temp.browser_form: pvl-level1 items that pvl-L1-0.4 does not call invalid_url but fetches in the browser form."""
+    c.execute("CREATE TEMP TABLE IF NOT EXISTS browser_form(source TEXT, item_id TEXT, PRIMARY KEY(source, item_id))")
+    c.execute("DELETE FROM temp.browser_form")
+    rows = [(src, iid) for iid, (outcome, fetch_url) in level1_reclass().items()
+            if outcome != "invalid_url" and fetch_url for src in ("pvl-level1", "pvl-level1-access")]
+    c.executemany("INSERT OR IGNORE INTO temp.browser_form VALUES(?, ?)", rows)
 
 
 def ensure_requeued(c: sqlite3.Connection, table: str = "results_requeued", at: str = "requeued_at") -> list[str]:
@@ -1010,11 +1239,17 @@ def cmd_requeue_contested(a) -> int:
     run only reads (any hour, no lock)."""
     crit = getattr(a, "criterion", "server-network")
     cond, label = REQUEUE_CRITERIA[crit]
-    where = f"verdict='blocked_everywhere' AND ts >= ? AND ts < ? AND {cond}"
-    args = (CONTESTED_SINCE, CONTESTED_UNTIL)
-    reason = f"contested-tunnel {CONTESTED_SINCE}Z..{CONTESTED_UNTIL}Z {label}"
+    since, before = REQUEUE_PERIOD[crit]
+    since, before = getattr(a, "since", None) or since, getattr(a, "before", None) or before
+    verdict = "" if crit == "browser-form" else "verdict='blocked_everywhere' AND "
+    where = f"{verdict}ts >= ? AND ts < ? AND {cond}"
+    args = (since, before)
+    prefix = "contested-tunnel" if crit in ("server-network", "home-network") else METHOD
+    reason = f"{prefix} {since}Z..{before}Z {label}" if crit != "browser-form" else f"{prefix} {label}"
     if a.dry_run:
         c = db_ro()
+        if c and crit == "browser-form":
+            _browser_form_table(c)
         n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {where}", args).fetchone() if c else (0, 0)
         if c:
             c.close()
@@ -1022,6 +1257,9 @@ def cmd_requeue_contested(a) -> int:
         return 0
     if not a.anytime and datetime.now(TZ).hour < 7:
         print("finestra notturna 00-07: requeue rifiutato (--anytime per forzare a controprova ferma)")
+        return 2
+    if run_processes():
+        print("la controprova è in esecuzione (processo vivo): requeue rifiutato")
         return 2
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     lf = open(LOCK, "a")
@@ -1033,12 +1271,18 @@ def cmd_requeue_contested(a) -> int:
         return 2
     try:
         c = db()
+        if crit == "browser-form":
+            _browser_form_table(c)
         n = c.execute(f"SELECT count(*), count(DISTINCT host) FROM results WHERE {where}", args).fetchone()
         if not n[0]:
             print(f"0 righe da rimettere in coda ({reason})")
             return 0
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         bak = DB.with_name(f"{DB.stem}.pre-requeue-{stamp}.sqlite")
+        n_bak = 1
+        while bak.exists():  # two requeues in the same second must not overwrite the first copy (2/12)
+            n_bak += 1
+            bak = DB.with_name(f"{DB.stem}.pre-requeue-{stamp}-{n_bak}.sqlite")
         dst = sqlite3.connect(bak)
         c.backup(dst)
         dst.close()
@@ -1230,6 +1474,8 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
            "process_age_minutes": None if age_min is None else round(age_min, 1), "last_result_ts": last,
            "minutes_since_last_result": None if since is None else round(since, 1), "stall_minutes": stall_minutes,
            "tunnel_port_open": tunnel_up, "alarm": status in ("stalled", "not_running"), "alarms": alarms}
+    if prev.get("brake"):  # 0.3: the last brake of the run (written by the run itself) stays visible
+        out["brake"] = prev["brake"]
     HEALTH.parent.mkdir(parents=True, exist_ok=True)
     tmp = HEALTH.with_name(f"{HEALTH.name}.{os.getpid()}.part")
     tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1279,12 +1525,14 @@ def cmd_health(a) -> int:
 # --- status and report -----------------------------------------------------------------------------------------
 
 def summarize() -> dict:
+    """Rows of results and candidates per source (`keys`: the candidate (source, item_id) pairs)."""
     c = db_ro()
     rows = c.execute("SELECT source, host, server_outcome, phase, verdict, accepted_by FROM results").fetchall() if c else []
     if c:
         c.close()
-    total = Counter(i["source"] for i in items(warn=lambda *_: None))
-    return dict(rows=rows, total=total)
+    cand = items(warn=lambda *_: None)
+    total = Counter(i["source"] for i in cand)
+    return dict(rows=rows, total=total, keys={_key(i) for i in cand})
 
 
 def cmd_status(a) -> int:
@@ -1300,11 +1548,19 @@ def cmd_status(a) -> int:
                 for reason, q, qh in c.execute("SELECT reason, count(*), count(DISTINCT host) FROM results_requeued "
                                                "GROUP BY 1 ORDER BY min(requeued_at)"):
                     print(f"rimessi in coda ({reason}): {q} URL su {qh} host")
-                p = requeued_pending(c)
-                print(f"ancora da rifare: {len(requeued_pending_hosts(c))} host; campioni {sum(p['sample'].values())} URL "
+                p = requeued_pending(c, s["keys"])
+                print(f"ancora da rifare: {len(requeued_pending_hosts(c, s['keys']))} host; campioni {sum(p['sample'].values())} URL "
                       f"su {len(p['sample'])} host, escalation {sum(p['escalation'].values())} URL su "
                       f"{len(p['escalation'])} host; escalation che non si rifanno (nuovo campione respinto da casa): "
                       f"{sum(p['dead_escalation'].values())} URL su {len(p['dead_escalation'])} host")
+            if c.execute("SELECT 1 FROM sqlite_master WHERE name='deferred'").fetchone():
+                keys, hosts = held(c)
+                d = c.execute("SELECT count(*), count(DISTINCT host), sum(server_dns='no_address') FROM deferred d "
+                              "WHERE NOT EXISTS (SELECT 1 FROM results r WHERE r.source=d.source "
+                              "AND r.item_id=d.item_id)").fetchone()
+                print(f"rinviati per errore del proxy (0.3, nessun verdetto): {d[0]} URL su {d[1]} host; fermi: "
+                      f"{len(hosts)} host senza indirizzo anche dal server ({d[2] or 0} URL), {len(keys)} URL rinviati "
+                      f"in {DEFER_HOLD_NIGHTS} notti; gli altri si riprovano alla sessione successiva")
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='screenshots'").fetchone():
                 n, ok, big = c.execute("SELECT count(*), sum(sha256 != ''), sum(bytes >= ?) FROM screenshots",
                                        (SHOT_MAX_BYTES,)).fetchone()
@@ -1406,7 +1662,10 @@ def main() -> int:
     q = sub.add_parser("requeue-contested", parents=[common], help="rows of the contested tunnel period back in the queue")
     q.add_argument("--criterion", choices=tuple(REQUEUE_CRITERIA), default="server-network",
                    help="server-network (1/12): server outcome of network or 5xx; home-network (2/12): network failure "
-                        "seen from home, links written wrong excluded")
+                        "seen from home, links written wrong excluded; home-proxy (0.3): proxy error recorded as a "
+                        "verdict, night of 1-2/12; browser-form (0.3): invalid_url that pvl-L1-0.4 fetches")
+    q.add_argument("--since", default="", help="UTC ISO start of the period (default: the criterion's)")
+    q.add_argument("--before", default="", help="UTC ISO end of the period, excluded (default: the criterion's)")
     q.add_argument("--dry-run", action="store_true")
     q.add_argument("--anytime", action="store_true", help="also inside the 00-07 window (counter-check stopped)")
     m = sub.add_parser("reclassify-malformed", parents=[common],
