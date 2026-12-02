@@ -10,6 +10,36 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**D1, D2, D4, D5, D9, D15 applicate (2/12 pomeriggio, decisioni di Fabio):** commit 34917c4 (codice, METODO,
+test) e 07560d6 (fixture d'invarianza). Schede in `decisions/pending-2026-12/`, sezione «Applicazione (2/12)».
+- **Doppia statistica (D1, D2; confidence-0.2).** Ogni numero di testa AT e PVL del Monitor ha due cifre affiancate e
+  mai sommate: «confermato» e «non conformità candidata». Ogni cifra candidata porta a `verifica.html` («Come
+  verificare»: per tipo che cosa aprire, che cosa guardare, che cosa conferma e che cosa smentisce). Elenco dei CIG
+  con violazione per ente in `enti/<cf>-cig.csv` (da `build/real/cases.csv.gz`). C1-bis e C1 solo come candidate dello
+  stato per CIG (D2); gli altri stati sono una riga informativa.
+- **Numeri del Monitor** (`build/real/run.json`, 2/12 12:57Z):
+  - AT: **733 confermati**, **1.167 candidati** (enti con sezione non in regola);
+  - PVL: **93.758 confermati**, **253.636 candidati** (CIG).
+  - I candidati PVL sono C1-bis/C1 107.811, C2/C3 in attesa della controprova 121.955 (di cui 81.442 HTTP) e link
+    scritti male 23.870.
+- **D4.** `invalid_link_malformed` nel Monitor con la precedenza decisa: 17.648 CIG. Elenco legacy-govit 0.4.1
+  (`link-defects-2026-12-02-r2.csv`).
+- **D15** (pvl-home-check-0.2). Gli esiti HTTP si confermano solo da casa. La lista `pvl-level1-http-2026-12` entra
+  nella controprova col tetto di D8(g): la regola il pacchetto di D8.
+- **D5** (pvl-L2-0.3). Regola «C5 statica» e soglia di pubblicazione (95% su ≥ 200 casi umani) nel codice. Il
+  passaggio col modello linguistico è approvato ma non ancora scritto. Nessun giro L2 lanciato.
+- **D9.** Nessuna pagina di `build/` porta più il meta noindex. Generatori corretti, `site-real` ricostruito da zero,
+  hub e dashboard rigenerati.
+- **Rigenerare il Monitor:** `sudo -u mxmap.it -H bash -lc 'cd ~/visibilita-pa && .venv/bin/python
+  tools/make_real_data.py && .venv/bin/python -m visibilita_pa.dashboards.build --data build/real/run.json --out
+  build/site-real'`. Il build legge `cases.csv.gz` accanto a `run.json`.
+- **Aperti.**
+  - Le URL di alcuni link PVL e sezioni AT pubblicati dagli enti contengono `token=…` o `password=…` nella query
+    (es. `userid=trasparenza&password=trasparenza`). Sono dati di fonte pubblica: restano originali, va chiesto a
+    Fabio.
+  - D4 domanda D (`path_text`) e numero dopo `2026-12-recheck`; D5 (b) e ratifica di `eval2h`; D2, repository dei
+    file per CIG.
+
 **D8 applicata (2/12 pomeriggio, Fabio: «fai il giro completo», proposta A):** scheda
 `decisions/pending-2026-12/d08-runs-and-night-work.md`, sezione «Applicazione». Tutti i lavori girano come mxmap.it,
 ripartibili, col Pacer condiviso (≥ 5 s per IP). Nessun CAPTCHA, nessuna PEC, nessun cron nuovo.

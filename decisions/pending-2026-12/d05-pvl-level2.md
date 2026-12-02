@@ -1,6 +1,7 @@
 # D5 — Livello 2 PVL: C5 (link generico) e C6 (documenti presenti)
 
-- **Stato:** da decidere.
+- **Stato:** **deciso il 2/12: proposta A** (`decisions/fabio-answers-2026-12-02.md`): sì ad (a), (b) e (c).
+  Applicazione qui sotto.
 - **Gap:** PVL-07. **Chi applica:** W1-6 (preparazione), W3-5 (C5 statica e giro L2).
 - **Fonti:**
   - ROADMAP R3.1: scoperta del dedup del 5/11, regola «C5 statica» ⛔ da validare;
@@ -55,3 +56,13 @@ Il sito con dati finti mostra C5 e C6 con numeri inventati (PVL-07, PUBLIC-M2). 
 - W1-6 prepara il livello 2 con la regola statica, il WARC di C6 e il campione umano.
 - W3-5 lancia il giro L2 (con D8) e pubblica solo sopra la soglia.
 - La riga di registro va in METODO.
+
+## Applicazione (2/12)
+
+- **Codice.** Commit 34917c4, `products/pvl/level2.py` pvl-L2-0.3: `static_c5` (motivo `anac_generic_dashboard`,
+  prima di ogni regola, senza richieste), `publishable` con `PUBLISH_MIN_PRECISION = 0.95` e
+  `PUBLISH_MIN_SAMPLE = 200`. METODO, sezione del livello 2 e riga pvl-L2-0.3.
+- **Non fatto.** (b), il passaggio col modello linguistico: approvato, da scrivere. Nessun giro L2 lanciato (D8 è di
+  un altro pacchetto). Il campione `2026-12-sample` non è riclassificato. Nel Monitor C5 resta fuori dalle pagine: la
+  verifica di W1-6 è di agenti su 50 casi per classe, non un campione umano di 200.
+- **Ancora da ratificare.** La lettura armonizzata `eval2h` (link all'avviso ANAC come «absent»), METODO livello 2.

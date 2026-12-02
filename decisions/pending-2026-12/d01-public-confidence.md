@@ -1,7 +1,9 @@
 # D1 — Vista pubblica e confidenza
 
-- **Stato:** da decidere. **Urgente:** dal 1/12 sera il Monitor sui dati veri è pubblico (D9), e i suoi numeri di testa
-  sommano livelli diversi di confidenza.
+- **Stato:** **deciso il 2/12: doppia statistica** (`decisions/fabio-answers-2026-12-02.md`), nessuna delle opzioni
+  A/B/C da sola. Ogni numero di testa mostra «confermato» e «non conformità candidata», affiancati e mai sommati, con
+  la spiegazione di come verificare la candidata. (b) adottata: «confermato» AT secondo METODO 1.2.0/1.3.0.
+  Applicazione qui sotto.
 - **Gap:** PUBLIC-04, AT-03. **Chi applica:** W3-4 (Monitor pubblico), W2-5 (builder pubblico).
 - **Fonti:** `decisions/confidence-0.1.md` (proposta del 10/11, mai approvata: in `run.json` è
   `confidence-0.1 (proposta)`); METODO 1.2.0 (conferma a ≥ 60 min) e 1.3.0 (regola dei 3 giorni); SPECIFICA §5.4
@@ -70,3 +72,18 @@ la loro riga separata (756.168 grezzi oggi, 107.811 candidate con D2-A). Con «D
   separate.
 - confidence-0.1 passa da «proposta» ad approvata, con una riga nel registro di METODO.
 - Con B si corregge METODO, con C SPECIFICA §2: entrambe nello stesso commit del codice.
+
+## Applicazione (2/12)
+
+- **Codice.** Commit 34917c4: `core/confidence.py` (`VERSION = "confidence-0.2"`, `split`, `public_figure`),
+  `tools/make_real_data.py` (blocco `headline`, `confirmed`/`candidate` per classe, elenco dei casi
+  `build/real/cases.csv.gz`), `dashboards/build.py` (riquadri a due cifre, tabelle per classe, regione e categoria,
+  scheda ente, pagina `verifica.html`, `enti/<cf>-cig.csv`). METODO: sezione «Scala di confidenza e doppia
+  statistica», righe confidence-0.1 (approvata) e confidence-0.2 nel registro. Fixture d'invarianza: 07560d6.
+- **Numeri pubblicati** (`build/real/run.json` del 2/12 12:57Z, controprova del 2/12 mattina):
+  - AT, enti con sezione non in regola: **733 confermati**, **1.167 non conformità candidate**;
+  - PVL, CIG con violazione: **93.758 confermati**, **253.636 non conformità candidate**.
+
+  I confermati PVL sono più dei 67.308 della scheda perché la controprova è andata avanti dal 1/12 sera (85.045 con la
+  regola di allora) e perché D15 conferma anche gli esiti HTTP e di accesso visti KO da casa.
+- **Verifica.** `https://visibilita.51-158-36-151.sslip.io/public/site-real/` e `…/verifica.html`.

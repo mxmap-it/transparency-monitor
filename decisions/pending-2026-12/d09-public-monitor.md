@@ -1,6 +1,9 @@
 # D9 — Monitor pubblico
 
-- **Stato:** deciso e applicato in gran parte. Resta da decidere solo l'indicizzazione e il resto sotto.
+- **Stato:** **deciso il 2/12: noindex tolto, tutte le pagine pubbliche** (`decisions/fabio-answers-2026-12-02.md`).
+  Header Caddy tolto il 2/12 (backup `/etc/caddy/Caddyfile.bak-20261202-index`); meta dei generatori tolti nel commit
+  34917c4. (b) nome e dominio restano quelli provvisori finché Fabio non dice altro; (c) `/public/site` resta pubblico
+  con l'etichetta «dati finti». Applicazione qui sotto.
 - **Decisione registrata.** Fabio, 1/12 sera: **«rendi tutto senza password»** e **«pubblica site-real»**. Il
   registro è `decisions/publication-2026-12-01.md` (commit 80cdfc4, 1/12 23:28), a cura del pacchetto della
   pubblicazione. Questa scheda ne tiene traccia fra le decisioni pendenti per i punti che restano aperti.
@@ -68,3 +71,12 @@ Fonte: `build/real/run.json`, run `2026-11-review`, generato il 2026-12-01T22:10
 - Caddy e hub sono già completi (pacchetto della pubblicazione, 1/12 sera).
 - W3-4 toglie il noindex dopo D1 e D2, con la verifica a 390 e 1440 px.
 - Il registro della decisione sta in `decisions/publication-2026-12-01.md`, a cura di quel pacchetto.
+
+## Applicazione (2/12)
+
+- **Generatori senza `<meta name="robots" content="noindex">`:** `dashboards/build.py`, `tools/build_hub.py`,
+  `dashboards/pvl_level1.py`, `dashboards/foia.py`, `tools/residential/countercheck.py` (report),
+  `tools/indicepa_expand/build_dashboard.py` e il rapporto statico `docs/web/monitoraggio-2026-11-07.html`.
+- **build/ ricostruita:** `site-real` (da zero), `site`, `pvl-level1`, `foia`, `residential`, `indicepa-expand`,
+  hub. Nessuna pagina di `build/` porta più il meta noindex (controllo con `grep -rl` dopo il build).
+- **Ordine.** D1 e D2 applicati prima, nello stesso giro: i numeri di testa sono quelli a due cifre.

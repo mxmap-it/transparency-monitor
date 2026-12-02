@@ -1,7 +1,8 @@
 # D2 — C1-bis e C1 nei totali
 
-- **Stato:** da decidere. Aggiornata il 2/12 notte: numeri esatti nel perimetro (W1-4), effetto combinato con D1,
-  portata dell'art. 111 c.3 (D11).
+- **Stato:** **deciso il 2/12: doppia statistica con la proposta A** (`decisions/fabio-answers-2026-12-02.md`): C1-bis e
+  C1 contano solo come non conformità candidate dello stato per CIG; esenti, non decidibili e difetto di sistema sono
+  una riga informativa. Applicazione qui sotto.
 - **Gap:** PVL-02, PUBLIC-01. **Chi applica:** W1-4 (stato per CIG), W2-1 (Monitor), W3-5 (regole).
 - **Fonti:**
   - `decisions/pvl-0.2.md`: stati di esenzione proposti, nessuno applicato;
@@ -115,3 +116,13 @@ righe separate, mai sommate alla testa.
   non è stata riscritta. Con D2 va deciso anche se tenerli nel repository o toglierli dal ramo.
 - W2-1 cambia il totale del Monitor e aggiunge la riga informativa con esenti, non decidibili e difetto di sistema.
 - W3-5 aggiunge la riga di registro in METODO e ricalcola i numeri.
+
+## Applicazione (2/12)
+
+- **Codice.** Commit 34917c4, `tools/make_real_data.py` (`load_exemptions`, `c1_info`), ingresso
+  `esiti/pvl-exemptions/2026-12-01/cig_status.parquet`. METODO, sezione «Scala di confidenza e doppia statistica».
+- **Numeri nel Monitor.** 107.811 candidate (C1-bis 59.114, C1 48.697) su 756.168 letture; 648.357 esenti per
+  interpretazione (467.287), non decidibili (109.051) o difetto di sistema (72.019), mostrati come righe informative.
+  Esattamente i numeri della scheda.
+- **Ancora aperto.** Se tenere `cig_status.parquet` e `a4_sample.csv` nel repository (sezione «Se Fabio approva»): non
+  toccato.

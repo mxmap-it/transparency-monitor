@@ -1,10 +1,8 @@
 # D4 — Link PVL malformati: serve solo il nome del tipo
 
-- **Stato:** già deciso nel merito.
-  - **Decisione.** Fabio, 1/12: un link PVL scritto male è una violazione con un tipo esplicito, usato ovunque
-    (statistiche, dashboard, database, export, PEC ed esposti).
-  - **Dove è scritta.** METODO legacy-govit-0.2.
-  - **Che cosa resta.** Il nome del quarto tipo e il suo perimetro.
+- **Stato:** **deciso il 2/12: proposta A** (`decisions/fabio-answers-2026-12-02.md`): nome
+  `invalid_link_malformed`, sottotipi `malformed_kind`, perimetro della 0.4 e precedenza fra i tipi. Applicazione qui
+  sotto. Restano aperte la domanda D (sottotipo `path_text`) e il numero dopo la rimisura di `2026-12-recheck`.
 - **Gap:** PVL-M1, PVL-17. **Chi applica:** W1-3, W2-1.
 - **Tipi esistenti** (`run.json`, `violation_type`): `invalid_link_internal_host`, `invalid_link_host_typo`,
   `invalid_link_legacy_govit`.
@@ -118,3 +116,14 @@ e diventano violazione solo se non aprono. Sì o no?
   - **D.** Un sottotipo `path_text` per spazi o testo nel percorso, tipizzato solo se la forma del browser dà un errore
     HTTP, come `concatenated`. Proposta di W1-3: **sì**, con il numero dopo la rimisura.
   - **Altrimenti** resta un C2 HTTP, senza `violation_type`.
+
+## Applicazione (2/12)
+
+- **Codice.** Commit 34917c4: tipo nel Monitor (`tools/make_real_data.py`, `malformed_type`) dal testo del link
+  (`dedup.malformed`) e dalla riclassificazione pvl-L1-0.4 (indirizzi incollati con errore HTTP); precedenza
+  host interno (anche IP non pubblici, `.local`, `.lan`) > refuso e .gov.it scaduto > malformato; elenco legacy-govit
+  0.4.1 (`link-defects-2026-12-02-r2.csv`). `registry/legacy_govit.PENDING_TYPES` vuoto. METODO: riga
+  «pvl-L1-0.4 (D4 decisa, 2/12)».
+- **Numeri nel Monitor.** 17.648 CIG `invalid_link_malformed` (`host_invalid_chars` 10.653, `host_missing` 5.433,
+  `scheme_doubled` 908, `scheme_invalid` 468, `concatenated` 186); host interni 2.436, refusi 3.573, .gov.it scaduti
+  213. Tutti non conformità candidate (livello `measured`).

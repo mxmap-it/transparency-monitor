@@ -1,6 +1,7 @@
 # D15 — Esiti HTTP «indipendenti dall'origine»: confermati dal server o solo da casa?
 
-- **Stato:** da decidere. È una domanda nuova, aggiunta dal critico del piano, correzione A.
+- **Stato:** **deciso il 2/12: proposta A** (`decisions/fabio-answers-2026-12-02.md`): nessuna eccezione, gli esiti
+  HTTP si confermano solo da casa. Applicazione qui sotto.
 - **Il conflitto.** Il piano (PVL-01, W1-3, W2-1) rendeva «confirmed» questi URL con un secondo passaggio dal server.
   Questo contraddice la decisione di Fabio del 1/12: «confermato solo dopo la controprova da casa, ovunque»,
   con l'unica eccezione scritta per il TLS (REVIEW §7.1).
@@ -52,3 +53,16 @@ Oppure entrano nella controprova da casa come tutti gli altri KO?
   notturno di D8(g).
 - W1-3 e W2-1 li contano come candidate fino al verdetto.
 - Con B, la riga di eccezione va in METODO nello stesso commit del codice.
+
+## Applicazione (2/12)
+
+- **Codice.** Commit 34917c4, `products/pvl/home_check.py` pvl-home-check-0.2: esiti HTTP «indipendenti
+  dall'origine» confermati solo con la controprova (URL, o campione dell'host nella lista `pvl-level1-http*`), prima
+  candidati, anche se «non riprodotti» dal server; risposte di accesso confermate solo con l'URL stesso KO da casa
+  (nessuna inferenza dall'host). Lo stesso per il Monitor e la dashboard PVL livello 1. METODO, sezione «Stato
+  «confermato da casa» degli URL PVL».
+- **Numeri nel Monitor** (CIG): 81.442 HTTP candidati in attesa della controprova; 5.448 HTTP e 3.466 di accesso già
+  confermati da casa.
+- **Coda.** La lista `lavoro/residential/sources/pvl-level1-http-2026-12.csv` entra nella controprova col tetto
+  notturno di D8(g): lo regola il pacchetto di D8 (W1-1). Restano fuori i 3.244 URL «serviti» (2xx/3xx), che chiedono
+  un confronto del contenuto.
