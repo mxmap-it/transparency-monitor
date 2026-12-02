@@ -10,6 +10,32 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**PVL livello 2 e 3 sul campione (W1-6, 2/12 ~09:20):** pvl-L2-0.2 e pvl-L3-0.1, METODO «Metodo PVL — livello 2» e
+«livello 3». Nessun giro pieno: aspetta D5 e D8.
+- **Precisione alla cieca (100 casi decisi per caratteristica, `unclear` = errore).** C5: `generic` 0,90 (Wilson
+  0,786-0,957), `specific` 0,98. C6 0.2 su un campione nuovo: `present` 0,98, `absent` 0,94 (0,838-0,979) con la
+  lettura armonizzata del link all'avviso ANAC, 0,76 senza. La 0.1 dava `absent` 0,66 (documenti Maggioli dietro link
+  a script). Le etichette le hanno messe agenti Claude senza vedere la previsione: **non è un controllo umano**.
+- **Dati (in `lavoro/`, fuori da git).** `lavoro/pvl-level2/`: 921 MB, di cui 886 MB di WARC (11 file in
+  `2026-12-sample/warc/`), sqlite 31 MB, `level2.csv`, `summary.json`, `warc-check.json`, revisione in
+  `2026-12-sample/review/`. `lavoro/pvl-level3/`: 2,5 MB (`2026-12-sample/level3.csv`, `hosts.csv`, `summary.json`).
+  Strumenti della verifica in `lavoro/.scratch-w1-6/` (guida, `evidence.py`). Non cancellati.
+- **Job.** Nessuno in esecuzione. Il job della notte (PID 245177) era morto per OOM globale alle 08:19 CET (10,7 GB: un
+  link Nextcloud servito come zip senza fine). Ripreso alle 08:55 CET in scope systemd `MemoryMax=3G`
+  (`pvl-level2-2026-12-sample.scope`, picco ~300 MB), poi tre passate `revisit` della 0.2 (scope `…-r02b/c/d`; la
+  prima, `…-r02`, fallita per i file `-shm`/`-wal` creati da ubuntu: mai aprire i sqlite del run da ubuntu senza
+  `immutable=1`). Log `lavoro/pvl-level2/2026-12-sample.resume2.log` e `.revisit-0.2.log`.
+- **Ripresa a mano (da ubuntu), solo se serve:** `cd /home/mxmap.it/visibilita-pa && setsid nohup systemd-run --user
+  --scope -q --unit=pvl-level2-2026-12-sample -p MemoryMax=3G -p MemorySwapMax=0 sudo -u mxmap.it -H bash -lc 'cd
+  ~/visibilita-pa && exec lavoro/pvl-level2/2026-12-sample.resume2.sh >> lavoro/pvl-level2/2026-12-sample.resume2.log
+  2>&1 < /dev/null' > /dev/null 2>&1 < /dev/null &` (rifà solo ciò che manca). Stop: `systemctl --user stop
+  pvl-level2-2026-12-sample.scope`.
+- **Da fare dopo il `.finished` del run AT `full-2026-12`:** `level3 measure --run 2026-12-sample` (72 origini saltate
+  per IP occupato; 109 host su 1.112 senza indicatore) e `level3 export`.
+- **⛔ Per Fabio (D5):** (1) il link all'avviso di esito ANAC come unico «documento» vale `absent`? (2) le etichette di
+  agenti bastano o serve un controllo umano di un campione? (3) `blocked_robots_generic` (solo «*» escluso, Google e
+  Bing ammessi) resta separato da `blocked_robots`, diversamente dalla mappa AT? (4) giro pieno (D8).
+
 **Denominazioni degli enti di nuovo come nelle fonti (2/12, Fabio revoca la regola dei nomi del 1/12 sera):**
 - **Fabio:** «i dati sono pubblici e devono rimanere originali senza alterazioni; quanto hai fatto in autonomia
   impatta i criteri di integrità e originalità del progetto e dei dati. Ripristina i dati originali».

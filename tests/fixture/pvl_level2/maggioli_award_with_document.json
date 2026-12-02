@@ -1,0 +1,23 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://izslt.maggiolicloud.it/PortaleAppalti/it/procedure/codice/G02835",
+ "final_url": "https://izslt.maggiolicloud.it/PortaleAppalti/it/ppgare_detail.wp?actionPath=/ExtStr2/do/FrontEnd/Bandi/openProcedura.action&currentFrame=7&codice=G02835",
+ "cigs": [
+  "B73E84567E"
+ ],
+ "objects": [
+  "FORNITURA DI GUARNIZIONI PER ESTRATTORE B-811 BUCHI"
+ ],
+ "n_procedures": 1,
+ "trace_sha256": "5265cfc2e6a40f2132cdb19520da7115fd5339a546fd5b3175f625c053488067",
+ "docs": [
+  {
+   "status": 200,
+   "magic": "pdf",
+   "content_type": "application/octet-stream"
+  }
+ ],
+ "expected_c5": "specific",
+ "expected_c6": "present",
+ "html": "maggioli_award_with_document.html"
+}

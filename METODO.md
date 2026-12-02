@@ -2412,6 +2412,143 @@ sulla dimensione del campione.
     `RUN.code.log` registra git HEAD, i file non committati e lo sha256 dei moduli che misurano: il job li importa a
     ogni passo.
 
+# Metodo PVL — livello 2, versione pvl-L2-0.2 (2/12/2026, pacchetto W1-6, solo campione; 0.1 della notte 1-2/12)
+
+Il livello 2 misura la qualità del `documenti_di_gara_link` (SPECIFICA §3.1): **C5**, il link porta all'atto o alla
+pagina della procedura e non a una home o a un elenco; **C6**, da quel link si scaricano documenti della procedura.
+Codice `visibilita_pa/products/pvl/level2.py` (`METHOD = "pvl-L2-0.2"`), WARC `visibilita_pa/core/warc.py`.
+
+**Perimetro.** D5 è aperta (`decisions/pending-2026-12/d05-pvl-level2.md`): nessun modello linguistico sul residuo,
+nessuna «C5 statica» (il link condiviso da molte procedure è solo un segnale), nessun giro pieno (D5 e D8). Ciò che
+le regole non decidono resta `not_decidable`, con il motivo. Nessun esito di livello 2 è pubblico.
+
+**Campione** (run `2026-12-sample`, manifest `lavoro/pvl-level2/2026-12-sample.manifest.json`).
+- Popolazione: gli URL `ok_reachable` dal server del livello 1 di novembre (`2026-11-pvl/level1.csv`, sha256
+  `329ed227…`; 499.038 URL), con i CIG e le procedure di `link_cig.csv` (sha256 `fa5b5f1f…`) e gli oggetti dei CIG
+  dal mirror (31 file, l'ultima versione per CIG).
+- Sei strati, nell'ordine: `document` (il link è un file), `home`, `shared_10` (≥ 10 procedure), `shared_2`,
+  `template` (modello con ≥ 20 URL), `single`; allocazione 150/300/450/600/900/600. Seme `pvl-L2-2026-12`, ordine
+  sha256(url_id + seme), al più 10 URL per IP.
+- IP e host del run AT `full-2026-12` (che non usa il Pacer condiviso; 5.251 chiavi) esclusi al campionamento e
+  prima di ogni richiesta; 275 URL trovati occupati alla misura sostituiti nello stesso strato (`supplement`,
+  tabella `sample_changes`). 14 URL restano `skipped_busy_ip`.
+
+**Misura** (dal server; Pacer condiviso, ≥ 5 s per IP fra tutti i processi; stesso client del livello 1: curl con lo
+User-Agent da browser).
+- Pagina con `checks.curl` (traccia e corpo nell'archivio), meta refresh fino a 3 salti. Corpo tagliato a 20 MB
+  (`--max-filesize`, rc 63, `too_large`): un link che è uno scaricamento senza fine (cartella Nextcloud servita come
+  zip) il 2/12 aveva riempito la memoria (10,7 GB, OOM del kernel). Nessuna pagina misurata prima superava 20 MB
+  (massimo 9,8 MB): nessun esito cambia.
+- Documenti: al più 2 per pagina (prima gli atti chiave: determina, bando, disciplinare…), 15 MB ciascuno, scritti da
+  curl su file e copiati nel WARC a pezzi (`WarcWriter.resource_file`): in memoria non c'è mai un documento intero.
+  Se la pagina non ha documenti si legge una scheda «Documentazione»/«Allegati»/«Pubblicazioni» della stessa
+  procedura.
+- **Novità della 0.2** (dalla verifica a mano della 0.1, vedi sotto):
+  - un link a script con un URL fra apici nel gestore (`href="#"`, `onclick="onDownloadSignedDoc('…')"` di Maggioli
+    PortaleAppalti) vale come link;
+  - se al posto del documento arriva una pagina HTML che porta il file (la pagina «Info firma digitale» di Maggioli,
+    con `det_….pdf.p7m` e `det_….pdf`), un salto verso il suo primo link a documento (`via` nel record);
+  - `revisit` rilegge le pagine e le schede già archiviate con le regole del giorno e scarica solo ciò che manca
+    (per la 0.2: 162 pagine in tre passate, nessuna nuova richiesta alle schede già lette).
+
+**C5, regole in ordine** (vale la prima; motivo in `c5_reason`): pagina non letta → `not_decidable`; sfida anti-bot o
+login senza la procedura → `not_decidable`; il link è un documento → `specific` se contiene CIG o oggetto, altrimenti
+`not_decidable`; risultati di un motore di ricerca → `generic`; home → `generic` (`not_decidable` se cita la
+procedura); registro di atti numerati (≥ 5 link, ≥ 80% numerati) → `generic`; CIG della procedura in pagina →
+`specific`, ma con ≥ 10 CIG di altre procedure è un elenco (`generic` se il link è di ≥ 3 procedure); procedura «non
+disponibile» → `not_decidable`; oggetto in pagina (intero o primi 60 caratteri) → `specific`, con ≥ 3 CIG estranei è
+un elenco; pagina vuota da JavaScript, cartella di file sharing → `not_decidable`; ≥ 3 CIG estranei → `generic`;
+titolo di sezione → `generic`; link di ≥ 3 procedure senza la procedura → `generic`; altrimenti `not_decidable`.
+
+**C6** si valuta solo se C5 è `specific`: il link è il documento, o un documento scaricato (status 2xx, firma dei byte
+non HTML) → `present`; documenti elencati ma non scaricati, scheda non letta, pagina da JavaScript o con login →
+`not_decidable`; altrimenti `absent`. Si misura la **presenza**, non la completezza (gli atti dell'All. 1 della del.
+264): la completezza resta fuori dal livello 2 deterministico.
+
+**WARC (prova di C6).** 11 file `.warc.gz` in `lavoro/pvl-level2/2026-12-sample/warc/` (886 MB): record `resource`
+(corpo così come curl lo consegna) e `metadata` (JSON con URL, status, intestazioni, sha256 della traccia), un membro
+gzip per record, offset e lunghezza negli esiti. `level2 verify-warc` rilegge dal WARC ogni C6 `present` e ne controlla
+lo sha256: **794 su 794 ritrovati** (`warc-check.json`). Il file `…-245177.warc.gz` finisce con un record troncato
+dall'OOM del 2/12: nessun esito vi rimanda.
+
+**Esiti del campione** (3.000 URL; pagine lette 2.817, errori 169, IP occupati 14).
+
+| | specific | generic | not_decidable |
+|---|---:|---:|---:|
+| C5 | 1.111 | 900 | 989 |
+
+| | present | absent | not_decidable | not_assessed |
+|---|---:|---:|---:|---:|
+| C6 (0.1) | 706 | 388 | 17 | 1.889 |
+| C6 (0.2) | 794 | 302 | 15 | 1.889 |
+
+I `not_decidable` di C5 vengono soprattutto da pagine non lette (169), procedura non disponibile (198), home che cita
+la procedura (153), pagine da JavaScript (136), login (108) e pagine senza corrispondenza (103). La 0.2 non cambia
+nessun C5 (stessi motivi e stessi conteggi per strato).
+
+**Verifica alla cieca** (criterio di chiusura di W1-6, critico §5: precisione ≥ 90% su 100 casi per C5 e per C6, con
+il tasso d'errore).
+- **Chi l'ha fatta.** Non una persona: agenti Claude separati, ciascuno su 50 schede, **senza** la previsione (le
+  schede di `level2 show` e le prove complete da `lavoro/.scratch-w1-6/evidence.py`, solo archivio, nessuna rete),
+  con la guida `lavoro/.scratch-w1-6/GUIDE.txt`. Le etichette sono in
+  `lavoro/pvl-level2/2026-12-sample/review/review-<c>-<set>.csv`, le previsioni in `*.key.csv`, i risultati in
+  `evaluation-<set>.json`. Il controllo umano di un campione delle etichette resta da fare (D5).
+- **Campioni.** Solo casi decisi, 50 per classe, estratti con seme da `results` fra le pagine lette, esclusi i casi già
+  visti (set `dev` del 1-2/12: 46 C5 e 30 C6, usati per scrivere le regole). `unclear` conta come errore.
+- **Precisione** (intervallo di Wilson al 95%; errore = 1 − precisione):
+
+| set | classe prevista | n | corretti | precisione | Wilson 95% | errori |
+|---|---|---:|---:|---:|---|---|
+| C5 `eval` | generic | 50 | 45 | 0,90 | 0,786-0,957 | 5 `unclear`: 4 link Maggioli `homepage.wp?…codice=` (letti come home) dove la piattaforma dice «appalto in fase di definizione» o dà errore, 1 report Power BI vuoto |
+| C5 `eval` | specific | 50 | 49 | 0,98 | 0,895-0,997 | 1 elenco di molte determine (regioni.it) |
+| C6 `eval` (0.1) | present | 50 | 49 | 0,98 | 0,895-0,997 | 1 `unclear` |
+| C6 `eval` (0.1) | absent | 50 | 33 | **0,66** | 0,522-0,776 | 15 `present`: documenti dietro link a script (Maggioli) |
+| C6 `eval2` (0.2) | present | 50 | 49 | 0,98 | 0,895-0,997 | 1 elenco della scuola («not the procedure») |
+| C6 `eval2` (0.2) | absent | 50 | 38 | 0,76 | 0,626-0,857 | 12 `unclear`, di cui 9 «solo un link all'avviso ANAC» |
+| C6 `eval2h` (0.2) | absent | 50 | 47 | **0,94** | 0,838-0,979 | 3 `unclear`: cartella Google Drive, ricerca Sintel, home Maggioli |
+
+- **Lettura.** C5 supera la soglia (0,90 e 0,98). C6 0.1 non la superava: la 0.2 corregge la causa e si valuta su un
+  campione **nuovo** (`eval2`), perché `eval` è servito a trovare il difetto.
+- **Armonizzazione dichiarata (`eval2h`).** In `eval2` un etichettatore ha messo `unclear` su 8 pagine Maggioli
+  (più 1 dell'altro) il cui unico «documento» è il link all'avviso di esito su `pubblicitalegale.anticorruzione.it`;
+  gli altri etichettatori, sugli stessi casi in `eval` e in quasi tutta la seconda metà di `eval2`, li hanno letti
+  come `absent` (una pagina web dell'avviso, non un file). `eval2h` applica a tutti la lettura della maggioranza: C6
+  `absent` 0,94. Senza armonizzare 0,76. La lettura va ratificata (D5): se il link all'avviso ANAC conta come
+  documento, quei casi diventano `present` e la regola va cambiata.
+- **Non stimato.** Il richiamo: i `not_decidable` non sono nel campione di valutazione (sono una misura di copertura:
+  C5 33%, C6 1,4% dei casi valutati).
+
+**Riproduzione.** `python -m visibilita_pa.products.pvl.level2 sample|supplement|measure|revisit|classify|export|
+verify-warc|review|show|evaluate --run 2026-12-sample` (vedi la docstring); i passi del 2/12 sono negli script
+`lavoro/pvl-level2/2026-12-sample.resume2.sh` e `.revisit-0.2.sh`, eseguiti come mxmap.it in scope systemd con
+`MemoryMax=3G`.
+
+# Metodo PVL — livello 3, versione pvl-L3-0.1 (2/12/2026, pacchetto W1-6, solo campione)
+
+C8 (indicizzabilità del link) è un **indicatore, mai una violazione** (`normativa/PVL.md` §3: l'art. 9 d.lgs. 33/2013
+vale per le sezioni AT; per il link PVL C8 è [I]). Codice `visibilita_pa/products/pvl/level3.py`.
+- **Stessi URL** del run di livello 2. Meta robots e `X-Robots-Tag` dallo **stesso corpo** letto al livello 2 (nessuna
+  seconda richiesta alla pagina). Nuove richieste: un `robots.txt` per origine (del link e, dopo i redirect, della
+  pagina finale), con `checks.curl` e lo User-Agent del bot del progetto, come la mappa AT; Pacer condiviso e IP
+  occupati come al livello 2. Lettura del `robots.txt` con `at/indexability.robots_denies` (at-map-0.4).
+- **Valori per URL** (vince l'anello peggiore della catena): `not_decidable` (pagina non letta o `robots.txt` non
+  letto), `blocked_robots` (negato a Googlebot o Bingbot), `robots_unreachable` (5xx, 429 o nessuna risposta: RFC
+  9309 direbbe «tutto negato», la mappa AT lo legge come «niente negato»: qui è un valore a sé), `blocked_noindex`,
+  `blocked_robots_generic`, `indexable`. `ai_blocked` a parte (GPTBot, ClaudeBot, CCBot, Google-Extended,
+  PerplexityBot).
+- **`blocked_robots_generic`** (scelta di W1-6, diversa dalla mappa AT, che conta «*» fra i motori): il gruppo «*» nega
+  il percorso, ma Googlebot e Bingbot hanno un gruppo loro che lo permette. È il caso di Maggioli PortaleAppalti
+  («Disallow: /» per *, `Allow: /PortaleAppalti/it/procedure/codice/*` per googlebot e bingbot). Senza questo valore
+  il campione contava 1.569 `blocked_robots`, di cui 864 in realtà aperti ai due motori principali.
+- **Esiti del campione** (3.000 URL, 1.266 origini: 965 `robots.txt` letti, 212 assenti, 32 irraggiungibili, 72 non
+  letti perché su IP del run AT): `indexable` 1.042, `blocked_robots_generic` 863, `blocked_robots` 705,
+  `blocked_noindex` 63, `robots_unreachable` 35, `not_decidable` 292 (169 pagine non lette, 109 `robots.txt` non
+  letti, 14 IP occupati). URL con crawler di IA esclusi: 1.637.
+- **Copertura.** Indicatore per 1.003 host su 1.112; 109 host hanno solo `not_decidable` (pagina non letta o IP del run
+  AT). Il criterio del piano («tutti gli host del campione») sarà pieno dopo il `.finished` del run AT, rilanciando
+  `level3 measure` (rilegge solo le origini saltate).
+- **Non misurato.** L'indicizzazione effettiva (query `site:`), che è di W1-7.
+
 # Metodo PVL — livello 1, campionamento per modello (regola, 5/11/2026)
 
 Si applica **solo** dove misurare tutti gli URL di un host non è fattibile nel giro mensile al ritmo di
@@ -2500,3 +2637,6 @@ misura tutto.
 | exemptions-0.2 | 2026-12-01 | stato per CIG (`cig_status.parquet`) con CF grezzo ed ente aggregato (office-aggregation-0.4), persone fisiche oscurate; differenza dichiarata fra i parquet d64078b3 e 760adca4; controllo `--expect`; verifica A4 sul mirror locale (97 CIG, 63 confermati, B6 1/31); stati invariati (W1-4) |
 | pvl-0.1.2 | 2026-12-02 | nessun esito né conteggio cambia: file deterministici (schemas in ordine alfabetico, denominazione e regione dell'ente dal CIG più recente, spareggi in tutte le classifiche, parquet ordinato per CIG); due run sugli stessi ingressi identici byte per byte; nessun run nuovo (W1-4, correzioni della verifica) |
 | exemptions-0.2.1 | 2026-12-02 | nessuno stato cambia: A4 con l'esito `unexplained_in_mirror` al posto di `confirmed`, tassi per famiglia con limite basso e alto, nessun tasso grezzo complessivo, stima stratificata sull'universo (54,6-82,2%), prove del mirror su B6 senza esito (perfezionamento, scadenza delle offerte, RdO del MePA), opzione `--awards`; ordine stabile di `dim_*` e `signals` (W1-4, correzioni della verifica) |
+| pvl-L2-0.1 | 2026-12-02 | PVL livello 2, solo campione (W1-6): C5 e C6 con regole deterministiche, campione stratificato di 3.000 URL (`2026-12-sample`), documenti nel WARC, verifica alla cieca; C6 `absent` al 66% di precisione su 50 casi (documenti dietro link a script non visti): superata dalla 0.2 |
+| pvl-L2-0.2 | 2026-12-02 | link a script con URL fra apici (Maggioli `onDownloadSignedDoc`) e un salto dalla pagina HTML che porta il file; `revisit` sulle schede già archiviate; corpo delle pagine tagliato a 20 MB e documenti scritti su file e nel WARC in streaming (dopo l'OOM del 2/12; nessun esito cambia); `verify-warc` (794/794 C6 `present` ritrovati); C5 invariato (precisione 0,90 `generic`, 0,98 `specific`); C6 su un campione nuovo: `present` 0,98, `absent` 0,94 con la lettura armonizzata del link all'avviso ANAC (0,76 senza); nessun giro pieno (D5, D8) |
+| pvl-L3-0.1 | 2026-12-02 | PVL livello 3, solo campione (W1-6): indicatore C8 per URL (robots.txt per origine col bot del progetto, meta robots e X-Robots-Tag dal corpo del livello 2), valore `blocked_robots_generic` per il solo gruppo «*» con Googlebot e Bingbot ammessi, `robots_unreachable` a sé, crawler di IA a parte; indicatore per 1.003 host su 1.112 |

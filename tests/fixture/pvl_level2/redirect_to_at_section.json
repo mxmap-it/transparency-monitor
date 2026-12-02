@@ -1,0 +1,15 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://www2.enea.it/it/dettaglio_esito?id=19430",
+ "final_url": "https://www.amministrazionetrasparente.enea.it/bandi-di-gara-e-contratti/procedure/informazioni-sulle-singole-procedure-in-formato-tabellare/avvisi-sui-risultati",
+ "cigs": [
+  "B8EC4E3A14",
+  "B8ECC1F268"
+ ],
+ "objects": [
+  "MATERIALE VARIO PER LABORATORIO"
+ ],
+ "n_procedures": 2,
+ "expected_c5": "generic",
+ "html": "redirect_to_at_section.html"
+}

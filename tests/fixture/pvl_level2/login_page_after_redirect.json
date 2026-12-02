@@ -1,0 +1,14 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://stradeanas.sharepoint.com/sites/portale",
+ "final_url": "https://login.microsoftonline.com:443/f57babab-d7b5-4fb8-8ddd-057ce542d039/oauth2/authorize?client%5Fid=00000003",
+ "cigs": [
+  "BB1BF82063"
+ ],
+ "objects": [
+  "NOLEGGIO BIENNALE DI N. 8 EROGATORI DI ACQUA MICROFILTRATA"
+ ],
+ "n_procedures": 2,
+ "expected_c5": "not_decidable",
+ "html": "login_page_after_redirect.html"
+}

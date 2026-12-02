@@ -1,0 +1,14 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://apps.romagnafaentina.it/L190/?idSezione=637080&id=&ricerca=2024-6939",
+ "final_url": "https://apps.romagnafaentina.it/L190/?idSezione=637080&id=&ricerca=2024-6939",
+ "cigs": [
+  "B2C870EDCC"
+ ],
+ "objects": [
+  "SERVIZIO DI INGEGNERIA E ARCHITETTURA: PROGETTAZIONE DI FATTIBILITÀ TECNICO-ECONOMICA"
+ ],
+ "n_procedures": 2,
+ "expected_c5": "not_decidable",
+ "html": "bot_challenge_page.html"
+}

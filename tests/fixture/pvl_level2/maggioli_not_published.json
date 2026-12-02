@@ -1,0 +1,14 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://albofornitori.toscana-aeroporti.com/PortaleAppalti/it/procedure/codice/G08699",
+ "final_url": "https://albofornitori.toscana-aeroporti.com/PortaleAppalti/it/ppgare_detail.wp?actionPath=/ExtStr2/do/FrontEnd/Bandi/openProcedura.action&currentFrame=7&codice=G08699",
+ "cigs": [
+  "B9C0A6B558"
+ ],
+ "objects": [
+  "CONTRATTO REPERIBILITÀ PER RIMOZIONE CARICHI PESANTI PISA E FIRENZE "
+ ],
+ "n_procedures": 1,
+ "expected_c5": "not_decidable",
+ "html": "maggioli_not_published.html"
+}

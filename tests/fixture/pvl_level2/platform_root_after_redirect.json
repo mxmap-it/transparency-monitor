@@ -1,0 +1,14 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://santa-maria-capua-vetere.acquistitelematici.it/tender-simple/139",
+ "final_url": "https://santa-maria-capua-vetere.acquistitelematici.it/",
+ "cigs": [
+  "B26762D3E6"
+ ],
+ "objects": [
+  "ELIMINAZIONE DELLE BARRIERE ARCHITETTONICHE NEGLI IMMOBILI DI PROPRIETA' DEL COMUNE"
+ ],
+ "n_procedures": 1,
+ "expected_c5": "generic",
+ "html": "platform_root_after_redirect.html"
+}

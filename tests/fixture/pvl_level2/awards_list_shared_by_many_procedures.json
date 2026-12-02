@@ -1,0 +1,15 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://www.bandi-altoadige.it/awards/list/advancedSearch/1",
+ "final_url": "https://www.bandi-altoadige.it/awards/list/advancedSearch/1",
+ "cigs": [
+  "B464D106F8",
+  "B5ACC00FDE"
+ ],
+ "objects": [
+  "PROLUNGAMENTO REGISTRO DIGITALE - UNTIS - TEACHINO - WLAN"
+ ],
+ "n_procedures": 14,
+ "expected_c5": "generic",
+ "html": "awards_list_shared_by_many_procedures.html"
+}

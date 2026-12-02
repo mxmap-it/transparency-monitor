@@ -1,0 +1,22 @@
+{
+ "source": "estratto ridotto di una pagina reale del campione 2026-12-sample (pvl-L2-0.1), nomi di persona tolti",
+ "url": "https://questure.poliziadistato.it/it/Macerata/articolo/2921699d5323167eb104068075/",
+ "final_url": "https://questure.poliziadistato.it/it/Macerata/articolo/2921699d5323167eb104068075/",
+ "cigs": [
+  "BAB5658B87"
+ ],
+ "objects": [
+  "GESTIONE IN CONCESSIONE DEL LIDO DELLA POLIZIA DI CIVITANOVA MARCHE. PERIODO 2026-2028"
+ ],
+ "n_procedures": 2,
+ "docs": [
+  {
+   "status": 200,
+   "magic": "pdf",
+   "content_type": "application/pdf"
+  }
+ ],
+ "expected_c5": "specific",
+ "expected_c6": "present",
+ "html": "article_with_cig_and_documents.html"
+}
