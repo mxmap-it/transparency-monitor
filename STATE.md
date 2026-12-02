@@ -362,6 +362,29 @@ ricercabile):** run `indicepa-expand-extension-2026-12` pubblicato (`data/LATEST
   2023, enti S13 non inclusi).
 
 
+**Accesso civico, foia-pipeline-0.3 (chiusura dei punti aperti di W1-8 e W1-9, 2/12 mattina):** METODO «Accesso
+civico: pipeline» (sezione e riga di registro). Senza rete.
+- **Codice.** La regola di conoscenza di trasparenza-pa.net scatta solo alla fine, dopo partenza, radice e «Altri
+  contenuti» (`knowledge=False`). Una pagina d'errore della piattaforma (`…/error.html`) su partenza, radice o «Altri
+  contenuti» è un errore tecnico: `at_error_page`, segnale `platform_error_page`, mai «non trovato». `export.py`
+  importa `rules.OFFICE_TYPE_EXPORT`. Test: `tests/test_foia_crawl.py` (3 nuovi).
+- **Replay del pilota** come mxmap.it, da commit pulito e con `--with-units`, in
+  `lavoro/foia/runs/foia-pilot-2026-12-replay-pipeline03/`: conformi 19, candidati 30, non trovati 33 → 31, non
+  decidibili 118 → 120 (2 partenze su error.html). trasparenza-pa.net: 20 `link_text`, 4 `knowledge_rule`, 2 senza
+  link. Instradamento: PEC IPA 169, non instradabili 20, ufficio indicato 7, URP 4. `export --validate`: 0 errori.
+- **Pilota rifatto `foia-pilot-2026-12b` lasciato in attesa (PID 2927286), non avviato a mano.** Il Pacer condiviso
+  (W1-0) distanzia solo i processi che lo usano, e il `discovery run` 2678147 è partito prima e non lo legge (sopra,
+  «Pacer condiviso»). Alle 07:54Z l'imbuto era a 11.873 enti su 23.813, al ritmo di circa 1.150 l'ora. Dei 145 host
+  di partenza del pilota, 75 compaiono negli enti che l'imbuto deve ancora visitare: trasparenza-pa.net (26 enti
+  del pilota, 761 dell'imbuto), halleyweb.com (11 e 191), webs.rete.toscana.it (2 e 200). Partire ora metterebbe
+  a rischio i 5 s per host. Il pilota parte da solo alla fine dell'imbuto, oppure al riavvio dell'imbuto col Pacer
+  condiviso, che spetta ad (a). Quando parte importa la foia-pipeline-0.3. Dopo il giro serve `export --run
+  foia-pilot-2026-12b --validate`, che lo script lancia da sé.
+- **Per Fabio (D12).** Le PEC e le email nominative contano come recapito ma non si conservano (foia-0.2.1). È una
+  scelta del pacchetto da confermare: non è stata cambiata.
+- **Aperto.** W1-10: gold set e richiamo. W1-16 o W2-6: riga 86 di `normativa/FOIA-ACCESSO-CIVICO.md`. Pacchetto
+  PVL L2/L3: righe di METODO per pvl-L2-0.1 e pvl-L3-0.1 (`test_versions` rosso solo per queste).
+
 **Accesso civico, foia-pipeline-0.2 (W1-9 corretto dopo la verifica, 2/12 notte):** METODO «Accesso civico:
 pipeline», commit f1a9a01.
 - **Correzioni.**
@@ -381,7 +404,8 @@ pipeline», commit f1a9a01.
     misura;
   - export `--validate`: 0 errori sul pilota e sui due replay; 200 enti su 200, 0 righe in errore.
 - **Pilota rifatto `foia-pilot-2026-12b`.** È ancora in attesa (PID 2927286) della fine o del riavvio di 2678147.
-  Quando parte importa la 0.2. Stop e ripresa: voce W1-9 del 1/12 qui sotto.
+  Quando parte importa la versione in vigore (dal 2/12 mattina la 0.3, voce sopra). Stop e ripresa: voce W1-9
+  del 1/12 qui sotto.
 - **Aperto.**
   - Orchestratore o (a): riavviare il runner dell'imbuto.
   - W1-10: gold set.

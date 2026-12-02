@@ -1408,10 +1408,12 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
     (3 con «Altri contenuti» che dà error.html, 1 con «Altri contenuti» non archiviata), 2 senza link.
   - Il crawler attuale (W1-9) chiama la funzione senza parametro e registra 14 `knowledge_rule` e 10 `link_text`:
     adottare la nuova chiamata è lavoro di W1-9. Senza parametro il comportamento è quello della foia-0.2.
+    La pipeline foia-pipeline-0.3 adotta la nuova chiamata: nel replay registra 20 `link_text`, 4 `knowledge_rule` e
+    2 senza link, come previsto qui.
 - **Test.** `tests/test_foia_rules.py`: 53 test. Le fixture reali sono 26: in più l'indice AT di unich.it e il
   registro dell'USP Brindisi, con sha256 e URL in `SOURCES.json` e caselle nominative e nomi sostituiti.
 
-## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.2 (2/12/2026, pacchetto W1-9; la prima versione è del 1/12)
+## Accesso civico: pipeline, replay, instradamento ed export, versione foia-pipeline-0.3 (2/12/2026, pacchetto W1-9; la 0.2 è della notte del 2/12, la 0.1 del 1/12)
 
 - **Perché.** Il crawler del pilota non era pronto a un giro (FOIA-06, OPS-22): campione e base dati fissi,
   `TODAY = 1/12`, nessun `run_id`, eccezioni registrate come esiti, prove non collegabili alle tracce (FOIA-14),
@@ -1419,7 +1421,30 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   `files[0]` e date dal testo della pagina (FOIA-08, FOIA-M3), nessun instradamento tipizzato (FOIA-11), nessuno
   schema né export (FOIA-12), moduli non scaricati (FOIA-13). Le regole d'estrazione restano quelle di `rules.py`
   (foia-0.2, W1-8); qui cambia come si naviga, si registra e si esporta. Codice:
-  `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, `PIPELINE = "foia-pipeline-0.2"`.
+  `visibilita_pa/products/foia/{crawl,fetch,routing,export}.py`, `PIPELINE = "foia-pipeline-0.3"`.
+- **Cosa cambia nella 0.3** (punti lasciati aperti dalla correzione di W1-8, foia-0.2.1):
+  - **Provenienza del link all'accesso civico.** Partenza, radice della sezione e «Altri contenuti» si leggono
+    con `find_access_link(…, knowledge=False)`. La regola di conoscenza della piattaforma
+    (`knowledge_url(pagina, "access")`, trasparenza-pa.net node=26178) si applica solo alla fine, se nessuna pagina
+    letta ha il link scritto. Così `access_how` registra la prova scritta quando c'è. Quando la pagina
+    dell'accesso civico non si legge, la provenienza del link resta in `access_link_how`.
+  - **Pagina d'errore della piattaforma.** Una partenza, una radice o un «Altri contenuti» che, dopo il rinvio,
+    finisce su `…/error.html` (anche `errore.html` e `404.html`, come `ERROR_PAGE` della mappa AT, revisione R1.4)
+    è un errore tecnico, non una pagina letta. Si registra il segnale `platform_error_page`.
+    - Sulla partenza l'ente è «non decidibile» con `not_decidable_reason = at_error_page`. Prima era «non trovato».
+    - Su radice o «Altri contenuti» il passo entra negli errori tecnici: se l'esito sarebbe «non trovato»,
+      l'ente diventa «non decidibile» (`technical_error:other_contents`).
+  - `export.py` usa la mappa del tipo d'ufficio delle regole (`rules.OFFICE_TYPE_EXPORT`), non più una copia.
+  - Il flusso del pilota (`--flow pilot`, replay di confronto) resta quello di allora.
+  - **Replay del pilota** (foia-0.2.1, pipeline 0.3, `--with-units`, senza rete), confrontato con la pipeline 0.2:
+    - non trovati 33 → 31 e non decidibili 118 → 120: sono i 2 enti di trasparenza-pa.net che partono da una
+      pagina d'errore (Argo), ora `at_error_page`;
+    - conformi 19 e candidati 30, invariati;
+    - dei 26 enti di trasparenza-pa.net, la provenienza del link è `link_text` per 20 (10 dalla partenza, 10 da
+      «Altri contenuti»), `knowledge_rule` per 4 (con «Altri contenuti» che dà error.html) e nessun link per 2.
+      Con la 0.2 erano 14 dalla regola e 10 scritti.
+    - La pagina node=26178 resta non archiviata, quindi 24 di quei 26 enti restano non decidibili nel replay.
+      I numeri veri vengono dal pilota rifatto `foia-pilot-2026-12b`.
 - **Cosa cambia nella 0.2** (correzioni della verifica di W1-9, prima del pilota rifatto):
   - un errore tecnico su una sotto-pagina che poteva dare l'ufficio rende l'ente «non decidibile» (prima restava
     «candidato» o «non trovato»);
@@ -1524,6 +1549,10 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
   - Le AOO (G4b) non sono applicate: il dataset non è in locale.
   - Nel replay del pilota con foia-0.2: PEC IPA 169, non instradabili 20, ufficio dedicato 5, URP 4, altro ufficio
     indicato 2.
+  - Con le regole foia-0.2.1 (pipeline 0.2 e 0.3, stessi numeri): PEC IPA 169, non instradabili 20, ufficio
+    indicato 7, URP 4, ufficio dedicato 0. Con la 0.2.1 il «Responsabile della trasparenza» è `rpct` e non più
+    `dedicated` (fra i conformi, dedicati 6 → 0). Fra i 19 conformi i tipi sono rpct 16, protocollo 1, URP 1,
+    altro 1, quindi la regola G2 (ufficio dedicato) non instrada nessun ente del pilota.
 - **Export** (`export.py`). Scrive solo in `lavoro/foia/runs/<run_id>/export/`, niente va online:
   - **Schema interno** `schemas/civic_access/1.0` (chiavi in inglese, nessun nome di persona) e `datapackage.json`
     Frictionless: `civic_access.json`/`.csv`, `forms.csv`, `changes.csv`.
@@ -1860,6 +1889,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
 | ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
 | foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |
+| foia-pipeline-0.3 | 2026-12-02 | punti aperti dalla foia-0.2.1 (W1-9): regola di conoscenza di trasparenza-pa.net solo dopo partenza, radice e «Altri contenuti» (`find_access_link(knowledge=False)`, poi `knowledge_url`), così `access_how` registra il link scritto quando c'è (`access_link_how` se la pagina non si legge); pagina d'errore della piattaforma (`…/error.html`) su partenza, radice o «Altri contenuti» = errore tecnico (`at_error_page`, segnale `platform_error_page`), mai «non trovato»; `export.py` importa `rules.OFFICE_TYPE_EXPORT`; flusso del pilota invariato. Replay del pilota: non trovati 33 → 31, non decidibili 118 → 120, conformi 19 e candidati 30 invariati; trasparenza-pa.net 20 `link_text`, 4 `knowledge_rule`, 2 senza link (prima 10/14/2); instradamento PEC IPA 169, non instradabili 20, ufficio indicato 7, URP 4 |
 | foia-pipeline-0.2 | 2026-12-02 | correzioni della verifica di W1-9, prima del pilota rifatto: errore tecnico su una sotto-pagina che poteva dare l'ufficio (generalizzato, semplice, altra pagina d'accesso) → «non decidibile» (`technical_error:subpage:<tipo>`) invece di «candidato» o «non trovato»; ufficio dalla prima pagina con ufficio e recapito (nella 0.1 vinceva la pagina dell'accesso civico anche senza recapito); registro «fermo» dal solo testo con il file più recente non scaricato → «data non leggibile»; confidenza per campo dalla pagina del campo; commit del codice nei manifest; replay che non riscrive giri misurati; righe in errore contate nell'export; `aco/LEGGIMI.md`; guardia del giro completo (`--full-run-approved`, D8). Replay foia-0.2 del pilota: candidati 79 → 30, non trovati 37 → 33, non decidibili 65 → 118, conformi 19; con le regole del pilota ancora 200 esiti su 200 identici |
 | residential-countercheck-0.1 (requeue 1/12) | 2026-12-01 | controprova: righe `blocked_everywhere` del periodo conteso (25/11 00:00Z - 30/11 16:43Z) con esito dal server di rete o 5xx spostate in `results_requeued` dopo una copia (711 righe, 330 host) e rifatte per prime; nessuna classificazione cambia (W1-1) |
 | evidence-index-0.2 | 2026-12-01 | indice delle prove, interrogazioni: `at` di `find_trace` in ISO 8601 con lo scostamento convertito in UTC e la data sola come giorno UTC (nella 0.1 errore o scostamento ignorato); ogni run porta `via` (`blob`, `body`, `text`), perché il legame traccia → run è per corpo finché le misure non registrano la traccia; riferimenti anche dai giri della pipeline dell'accesso civico (`lavoro/foia/runs/*/foia.sqlite`); errori espliciti dalla riga di comando; lettore dei blob invariato (0.1), nessuna misura né classificazione cambia (W1-12) |

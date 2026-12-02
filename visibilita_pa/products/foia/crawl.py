@@ -51,6 +51,7 @@ import csv
 import fcntl
 import hashlib
 import importlib.util
+import inspect
 import io
 import json
 import random
@@ -295,6 +296,31 @@ def technical(r: dict) -> bool:
     """Errore tecnico (non un fatto della pagina): rete, 5xx, 403/429, limiti, blocco, pagina non archiviata."""
     s = r.get("status")
     return bool(r.get("skipped")) or not s or s >= 500 or s in F.BLOCK_STATUS
+
+
+# pagina d'errore della piattaforma servita con 200 dopo un rinvio (es. trasparenza-pa.net/error.html, Argo): come in
+# products/at/rules.py ERROR_PAGE, revisione R1.4
+ERROR_PAGE_PATH = re.compile(r"/(?:error|errore|404)\.html?$", re.I)
+
+
+def error_page(r: dict, url: str = "") -> bool:
+    """Vero se la risposta, pur con 2xx/3xx, è la pagina d'errore della piattaforma (URL finale …/error.html): per
+    la misura vale come errore tecnico, non come pagina letta (foia-pipeline-0.3)."""
+    try:
+        path = urlsplit(r.get("finale") or url or "").path
+    except ValueError:
+        return False
+    return bool(ERROR_PAGE_PATH.search(path or ""))
+
+
+def _access_link_kw(rules) -> dict:
+    """`knowledge=False` se le regole lo accettano (dalla foia-0.2.1): la regola di conoscenza si chiama a parte,
+    solo alla fine; le regole più vecchie (replay con --rules-ref) si chiamano come allora."""
+    try:
+        params = inspect.signature(rules.find_access_link).parameters
+    except (TypeError, ValueError):
+        return {}
+    return {"knowledge": False} if "knowledge" in params and hasattr(rules, "knowledge_url") else {}
 
 
 def fetch_file(pacer: Pacer, url: str) -> tuple[bytes, str]:
@@ -591,38 +617,57 @@ def measure(e: dict, fetcher=None, *, rules=None, flow: str = FLOW, started: dat
 
     start = e.get("start_url")
     at_ok, tech, seen, sub_tech = False, [], [], []
+    # foia-pipeline-0.3: la regola di conoscenza (trasparenza-pa.net) solo dopo partenza, radice e «Altri contenuti»,
+    # così la provenienza registrata è il link scritto quando c'è; la pagina d'errore della piattaforma (error.html)
+    # sulla partenza, sulla radice o su «Altri contenuti» è un errore tecnico. Il flusso del pilota resta com'era.
+    kw = {} if legacy else _access_link_kw(rules)
+    errpage = (lambda rr, u: False) if legacy else error_page
     if start:
         r = page(start, "at_start")
-        at_ok = ok(r)
+        at_ok = ok(r) and not errpage(r, start)
         html, base = r.get("_html") or "", r.get("finale") or start
         if not at_ok:
-            out["not_decidable_reason"] = r.get("skipped") or ("at_unreachable" if technical(r) else
-                                                               f"at_http_{r.get('status')}")
+            if ok(r):  # 2xx/3xx sulla pagina d'errore della piattaforma
+                visit.signal("platform_error_page")
+                out["not_decidable_reason"] = "at_error_page"
+            else:
+                out["not_decidable_reason"] = r.get("skipped") or ("at_unreachable" if technical(r) else
+                                                                   f"at_http_{r.get('status')}")
         else:
             seen.append(("at_start", html, base))
             out.update(evidence_url=base, evidence_sha256=r.get("sha256_corpo", ""),
                        evidence_trace_sha256=r.get("traccia_sha256", ""), evidence_date=today.isoformat())
-            acc, how = rules.find_access_link(html, base)
+            acc, how = rules.find_access_link(html, base, **kw)
             root = rules.at_root(base) if not acc else ""
             if root:  # partenza da una pagina interna della sezione: si prova la radice della sezione AT
                 rr0 = page(root, "at_root")
-                if ok(rr0):
+                if ok(rr0) and not errpage(rr0, root):
                     html, base = rr0["_html"], rr0.get("finale") or root
                     seen.append(("at_root", html, base))
-                    acc, how = rules.find_access_link(html, base)
+                    acc, how = rules.find_access_link(html, base, **kw)
                     how = f"at_root/{how}" if acc else ""
-                elif technical(rr0):
+                elif technical(rr0) or errpage(rr0, root):
                     tech.append("at_root")
+                    if ok(rr0):
+                        visit.signal("platform_error_page")
             if not acc:
                 other = rules.find_other_contents_link(html, base)
                 if other:
                     r2 = page(other, "other_contents")
-                    if ok(r2):
+                    if ok(r2) and not errpage(r2, other):
                         seen.append(("other_contents", r2["_html"], r2.get("finale") or other))
-                        acc, how = rules.find_access_link(r2["_html"], r2.get("finale") or other)
+                        acc, how = rules.find_access_link(r2["_html"], r2.get("finale") or other, **kw)
                         how = f"altri_contenuti/{how}" if acc else ""
-                    elif technical(r2):
+                    elif technical(r2) or errpage(r2, other):
                         tech.append("other_contents")
+                        if ok(r2):
+                            visit.signal("platform_error_page")
+            if not acc and kw:  # regola di conoscenza della piattaforma, solo alla fine
+                for _, _, b in seen:
+                    k = rules.knowledge_url(b, "access")
+                    if k and k.split("#")[0].rstrip("/") != b.split("#")[0].rstrip("/"):
+                        acc, how = k, "knowledge_rule"
+                        break
             if acc:
                 ra = page(acc, "access")
                 if ok(ra):
@@ -661,6 +706,7 @@ def measure(e: dict, fetcher=None, *, rules=None, flow: str = FLOW, started: dat
                         _forms(out, merged, fetcher, visit, rules)
                 else:
                     out["access_link"] = acc
+                    out["access_link_how"] = how  # provenienza del link anche quando la pagina non si legge
                     if technical(ra):
                         tech.append("access")
                     acc = ""

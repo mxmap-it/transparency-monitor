@@ -92,7 +92,7 @@ def test_enum_maps_cover_the_internal_enums():
     assert set(X.ACO_ROUTING) == set(internal["routing_rule"]["enum"]) == set(RT.RULES)
     assert set(X.ACO_REGISTER) == set(internal["register_outcome"]["enum"])
     assert set(X.ROUTING_LABELS) == set(RT.RULES)
-    assert X.ACO_OFFICE_TYPE == getattr(R, "OFFICE_TYPE_EXPORT", X.ACO_OFFICE_TYPE)  # stessa mappa delle regole
+    assert X.ACO_OFFICE_TYPE is R.OFFICE_TYPE_EXPORT  # la mappa delle regole, importata (foia-pipeline-0.3)
 
 
 def test_shared_pages_and_changes():

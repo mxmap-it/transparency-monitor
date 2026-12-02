@@ -32,7 +32,7 @@ from visibilita_pa.core import common
 from visibilita_pa.core.common import UA_BOT, store_blob
 from visibilita_pa.core.probes import basic as probe_basic, checks
 
-PIPELINE = "foia-pipeline-0.2"  # 0.2: errori delle sotto-pagine e registro «fermo» non verificato
+PIPELINE = "foia-pipeline-0.3"  # 0.3: regola di conoscenza solo alla fine, error.html = errore tecnico
 MAX_PAGES, MAX_DOCS, MAX_BYTES = 30, 10, 20_000_000  # ENT-R12, per ente e per visita
 BLOCK_DAYS = 7  # ENT-R13
 BLOCK_STATUS = {403: "http_403", 429: "http_429"}

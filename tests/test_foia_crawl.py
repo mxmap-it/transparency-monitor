@@ -570,3 +570,70 @@ def test_run_records_exceptions_as_errors_and_retries(tmp_path, monkeypatch):
     assert "outcome" not in rows["00000000002"][2] and rows["00000000002"][2]["error"].startswith("RuntimeError")
     assert calls.count("00000000002") == C.MAX_ATTEMPTS and calls.count("00000000001") == 1
     assert not (d / "finished").exists()
+
+
+# --- foia-pipeline-0.3: regola di conoscenza solo alla fine, pagina d'errore della piattaforma -------------------
+
+TPN = "https://trasparenza-pa.net/?codcli=SC1"
+TPN_START, TPN_OTHER, TPN_ACCESS = TPN + "&node=44", TPN + "&node=68", TPN + "&node=26178"
+TPN_ERROR = "https://trasparenza-pa.net/error.html"
+TPN_FACTS = {TPN_ACCESS: {"office_name": "Ufficio Protocollo", "pec": ["comune.sc1@pec.it"], "email": [],
+                          "mentions_access": True, "register_url": "",
+                          "contact_block": {"via": "block", "pec": ["comune.sc1@pec.it"], "email": []}}}
+
+
+def _tpn(pages: dict, redirects: dict | None = None):
+    """Ente su trasparenza-pa.net; `redirects`: URL → URL finale (pagina d'errore servita con 200 dopo il rinvio)."""
+    def get(url, ua):
+        d = fake_get(pages)(url, ua)
+        if url in (redirects or {}):
+            d.update(finale=redirects[url], status=200, _html="<h1>Errore</h1>")
+        return d
+    return C.measure(entity(TPN_START, platform="trasparenza-pa.net"), live(page_get=get), started=T0,
+                     rules=fake_rules(TPN_FACTS))
+
+
+def test_knowledge_rule_only_after_the_written_link():
+    # nessun link sulla partenza, «Accesso civico» scritto su «Altri contenuti» (node=68, dalla regola di
+    # navigazione): si registra la prova scritta, non la regola di conoscenza (nella 0.2 scattava sulla partenza)
+    pages = {TPN_START: "<p>Amministrazione trasparente</p>",
+             TPN_OTHER: f'<a href="{TPN_ACCESS}">Accesso civico</a>', TPN_ACCESS: "<p>accesso civico</p>"}
+    r = _tpn(pages)
+    assert (r["access_url"], r["access_how"], r["outcome"]) == (TPN_ACCESS, "altri_contenuti/link_text", R.COMPLIANT)
+    # «Altri contenuti» senza il link: la regola di conoscenza, alla fine
+    pages[TPN_OTHER] = "<p>Altri contenuti</p>"
+    r = _tpn(pages)
+    assert (r["access_url"], r["access_how"], r["outcome"]) == (TPN_ACCESS, "knowledge_rule", R.COMPLIANT)
+
+
+def test_platform_error_page_is_a_technical_error():
+    pages = {TPN_START: "<p>Amministrazione trasparente</p>", TPN_OTHER: "", TPN_ACCESS: "<p>accesso civico</p>"}
+    # «Altri contenuti» → error.html: errore tecnico; la regola di conoscenza dà comunque la pagina
+    r = _tpn(pages, {TPN_OTHER: TPN_ERROR})
+    assert (r["access_how"], r["outcome"]) == ("knowledge_rule", R.COMPLIANT)
+    assert "platform_error_page" in r["signals"]
+    # partenza → error.html: non decidibile, mai «non trovato»
+    r = _tpn(pages, {TPN_START: TPN_ERROR})
+    assert (r["outcome"], r["not_decidable_reason"]) == (R.NOT_DECIDABLE, "at_error_page")
+    assert "platform_error_page" in r["signals"] and r["access_url"] == ""
+    # sito senza regola di conoscenza: «Altri contenuti» → error.html rende l'ente non decidibile
+    base = "https://www.comune.esempio.it/trasparenza/"
+    err = {base + "altri-contenuti": "https://www.comune.esempio.it/error.html"}
+
+    def get(url, ua):
+        d = fake_get({base: AT, base + "altri-contenuti": ""})(url, ua)
+        if url in err:
+            d.update(finale=err[url], status=200, _html="<h1>Errore</h1>")
+        return d
+    r = C.measure(entity(base), live(page_get=get), started=T0, rules=fake_rules({}))
+    assert (r["outcome"], r["not_decidable_reason"]) == (R.NOT_DECIDABLE, "technical_error:other_contents")
+    assert r["outcome_without_errors"] == R.NOT_FOUND
+
+
+def test_pilot_flow_keeps_the_old_navigation():
+    # flusso del pilota (replay di confronto): regola di conoscenza già sulla partenza, error.html come pagina letta
+    pages = {TPN_START: "<p>Amministrazione trasparente</p>",
+             TPN_OTHER: f'<a href="{TPN_ACCESS}">Accesso civico</a>', TPN_ACCESS: "<p>accesso civico</p>"}
+    r = C.measure(entity(TPN_START), live(page_get=fake_get(pages)), started=T0, rules=fake_rules(TPN_FACTS),
+                  flow=C.PILOT_FLOW)
+    assert r["access_how"] == "knowledge_rule"

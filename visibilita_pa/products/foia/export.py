@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import contracts  # noqa: E402
 from visibilita_pa.products.foia import crawl as C, fetch as F, routing  # noqa: E402
+from visibilita_pa.products.foia import rules as R  # noqa: E402
 
 SCHEMA = ("civic_access", "1.0")
 ACO_SCHEMA = ("civic_access_aco", "1.0")
@@ -43,8 +44,7 @@ ACO_SCHEMA_VERSION = "1.0.0"
 REGISTER_FORMATS = ("pdf", "xlsx", "csv", "html")
 
 # mappa degli enum interni → contratto esterno ACO (spec 0.1 § 4)
-ACO_OFFICE_TYPE = {"dedicated": "dedicato", "urp": "urp", "protocol": "protocollo", "rpct": "rpct", "other": "altro",
-                   "not_indicated": "non_indicato"}
+ACO_OFFICE_TYPE = R.OFFICE_TYPE_EXPORT  # una sola mappa, quella delle regole (foia-0.2.1)
 ACO_REGISTER = {"foia_register_present": "presente", "foia_register_stale": "fermo_oltre_6_mesi",
                 "foia_register_missing": "assente", "foia_register_undated": "non_verificabile",
                 "not_verifiable": "non_verificabile"}
