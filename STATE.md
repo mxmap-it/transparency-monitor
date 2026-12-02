@@ -155,15 +155,32 @@ ripartibili, col Pacer condiviso (≥ 5 s per IP). Nessun CAPTCHA, nessuna PEC, 
   verdetti nuovi della controprova, 845 enti con PVL aggiornato).
 - **Restano:** IP di casa mascherato, «uscita residenziale attiva», niente `.bak`/archivi in `build/`, sfida anti-bot
   non vale come prova, diciture «interna» tolte, esclusioni precedenti al 1/12 (CF `01467250245`, imprese
-  individuali, CF di persone fisiche). ⛔ Per Fabio: togliere anche queste?
+  individuali, CF di persone fisiche): **tolte nella 0.5.2** (Fabio, 2/12, sotto).
 - **Run 0.5.1 pubblicato (2/12, correzioni delle tre verifiche del run 0.5).** `data/runs/indicepa-expand-extension-2026-12r1`
   (metodo `indicepa-expand-extension-0.5.1`, codice `59df498`), `data/LATEST` punta lì; il run 0.5 resta com'è.
   Incluse 982 → 967 (6 scuole statali, 2 uffici scolastici, 7 enti già in IPA al 1/12); 43 righe corrette in
   `changes-from-2026-12.csv`. Riprodotto byte per byte da clone pulito anche con una `DATA` che contiene solo le fonti
   del manifest (`data/indicepa-expand.md`). Decisione, sezione «Correzioni 0.5.1». Non corretto: ex Soprintendenza
-  GNAM resta a `m_bac` (criterio unico dei predecessori). ⛔ Per Fabio: un solo ente autonomo per USR? (Vercelli resta
-  autonomo con la sezione AT sul dominio dell'USR Piemonte). Per riprodurre la 0.5: in
+  GNAM resta a `m_bac` (criterio unico dei predecessori). USR: deciso nella 0.5.2. Per riprodurre la 0.5: in
   `lavoro/release/2026-12/inputs/mim/` la copia dell'a.s. 2025/26 aggiunta alle 00:54 va esclusa.
+
+**indicepa-expand 0.5.2 pubblicato (2/12 pomeriggio, Fabio: «togli le esclusioni … dobbiamo solo creare cose utili»):**
+- **Run** `data/runs/indicepa-expand-extension-2026-12r2` (metodo `indicepa-expand-extension-0.5.2`, codice
+  `cf9ddf6`), `data/LATEST` punta lì; r1 resta com'è. Incluse 967 → 966; articolazioni 2.489 → 2.494; 61 righe in
+  `changes-from-2026-12r1.csv` (10 ambiti scolastici escono, entrano 7 USR e 2 fondi).
+- **Esclusioni tolte.** Nome di 01467250245 («DI FELICE») come nella fonte; persone fisiche (nessuna nel database) e
+  imprese individuali (1: Utility Alliance del Piemonte) tra le non incluse con i motivi `natural_person` e
+  `individual_enterprise`, fuori dal conteggio delle organizzazioni; colonne delle fonti senza sostituzioni (tornata
+  la sezione AT di 80020960821).
+- **Casi particolari.** Un ente autonomo per USR (d.lgs. 300/1999 art. 75, CF da SFE, 18 teste in
+  `office_overrides.csv`), ambiti territoriali e Vercelli come articolazioni; «9 Reparto volo» resta alla Polizia di
+  Stato; Fondo edifici di culto e Fondo di assistenza per il personale della PS enti autonomi per legge (regola
+  `legal_person_by_law`). Fonti nuove in `lavoro/release/2026-12/inputs-r2/`.
+- **Verifiche.** Clone pulito a `cf9ddf6`: run e mappa identici byte per byte; r1 ancora riproducibile al suo commit;
+  pagina pubblica rifatta e verificata via HTTP (ricerca, filtri, nessun errore JS); test indicepa verdi.
+- **⛔ Per Fabio** (decisione, sezione «Versione 0.5.2»): Utility Alliance del Piemonte come impresa individuale (natura
+  AUSA) va bene? Adottare USR e fondi anche nella mappa degli uffici del Monitor? Amministrazione degli archivi
+  notarili come ente autonomo?
 
 **Controprova residenziale 0.3, errori del proxy (W1-1, 2/12 08:45):**
 - **Causa.** Nella notte 1-2/12 la 0.1 ha registrato 1.864 «connection to proxy closed» come `blocked_everywhere`. La

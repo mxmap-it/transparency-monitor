@@ -1,7 +1,7 @@
 # indicepa-expand — enti che dovrebbero stare in IndicePA
 
 Stazioni appaltanti presenti nel registro ANAC (dati L. 190/2012) ma assenti da IndicePA. Per ciascuna il dataset
-dice se, secondo il criterio del metodo `indicepa-expand-extension-0.5.1`, dovrebbe essere iscritta in IndicePA e
+dice se, secondo il criterio del metodo `indicepa-expand-extension-0.5.2`, dovrebbe essere iscritta in IndicePA e
 perché, oppure perché no: articolazione di un ente (ricondotta all'ente di appartenenza), soppressa o accorpata (con
 il successore in IndicePA), cessata, già in IndicePA con un altro codice, quotata, di diritto privato. Pagina pubblica
 con ricerca, filtri, grafici e scheda per organizzazione:
@@ -11,10 +11,11 @@ Classificazione **proposta**, in attesa della validazione giuridica: non è un a
 
 ## Dati
 
-Run corrente [`runs/indicepa-expand-extension-2026-12r1/`](runs/indicepa-expand-extension-2026-12r1/) (metodo
-0.5.1, 2/12/2026): corregge gli errori trovati dalle verifiche indipendenti nel run
-[`runs/indicepa-expand-extension-2026-12/`](runs/indicepa-expand-extension-2026-12/) (metodo 0.5), che resta
-pubblicato e immutabile ma è sostituito. Il run [`runs/indicepa-expand-extension-2026-11/`](runs/indicepa-expand-extension-2026-11/)
+Run corrente [`runs/indicepa-expand-extension-2026-12r2/`](runs/indicepa-expand-extension-2026-12r2/) (metodo
+0.5.2, 2/12/2026): toglie le esclusioni del 1/12 e decide i casi particolari (decisione di Fabio del 2/12). Sostituisce
+il run [`runs/indicepa-expand-extension-2026-12r1/`](runs/indicepa-expand-extension-2026-12r1/) (metodo 0.5.1), che a
+sua volta correggeva [`runs/indicepa-expand-extension-2026-12/`](runs/indicepa-expand-extension-2026-12/) (metodo
+0.5): entrambi restano pubblicati e immutabili. Il run [`runs/indicepa-expand-extension-2026-11/`](runs/indicepa-expand-extension-2026-11/)
 (metodo 0.4) resta pubblicato e immutabile ed è il run di confronto.
 
 | file | contenuto |
@@ -22,14 +23,24 @@ pubblicato e immutabile ma è sostituito. Il run [`runs/indicepa-expand-extensio
 | `extension.csv` | enti inclusi (dovrebbero stare in IndicePA), con motivo, regola, prova, livello e basi normative |
 | `not-included.csv` | organizzazioni non incluse, con il motivo, la regola, la prova e l'ente di riferimento |
 | `changes-from-2026-11.csv` | CF il cui motivo cambia rispetto al run 0.4 (motivo vecchio e nuovo, regola) |
-| `changes-from-2026-12.csv` | correzioni rispetto al run 0.5: CF con motivo o ente di riferimento diverso, prima e dopo |
+| `changes-from-2026-12r1.csv` | righe che cambiano rispetto al run 0.5.1: CF con motivo o ente di riferimento diverso, prima e dopo |
 | `extension.json` | tutte le righe, conteggi, etichette italiane dei codici, registro dei motivi |
 | `manifest.json` | sha256 di ogni file e degli ingressi, commit del codice, registri dei motivi e delle regole con le fonti |
 | `README.md` | conteggi, regole, colonne, fonti, sha256 |
 
-Solo organizzazioni: le persone fisiche sono escluse; nessuna PEC, email o nome di persona.
+Dati delle fonti pubbliche come sono (dalla 0.5.2): nessuna riga tolta, nessuna denominazione o colonna di fonte
+mascherata. Persone fisiche e imprese individuali non sono amministrazioni: stanno tra le non incluse con i motivi
+`natural_person` e `individual_enterprise` e fuori dal conteggio delle organizzazioni.
 
-Conteggi del run 0.5.1: 6.932 organizzazioni; **967 incluse** (controllo pubblico MEF 725, categoria di PA 200, ente
+Conteggi del run 0.5.2: 6.933 righe, 6.932 organizzazioni (più 1 impresa individuale); **966 incluse** (controllo
+pubblico MEF 725, categoria di PA 199, ente pubblico economico 42); 2.494 articolazioni (di un ente IPA 1.873, di un
+ente autonomo 621); 3.473 altre non incluse (successore in IPA 1.736, cessate 400, già in IPA 89, quotate 10,
+minoranza 84, diritto privato 32, nessuna prova di controllo pubblico 652, natura non determinabile 469, impresa
+individuale 1). Rispetto al run 0.5.1: 61 righe cambiano; escono dalle incluse 10 ambiti territoriali scolastici
+(articolazioni del loro ufficio scolastico regionale), entrano 7 uffici scolastici regionali, il Fondo edifici di culto
+e il Fondo di assistenza per il personale della Polizia di Stato.
+
+Conteggi del run 0.5.1 (sostituito): 6.932 organizzazioni; **967 incluse** (controllo pubblico MEF 725, categoria di PA 200, ente
 pubblico economico 42); 2.489 articolazioni (di un ente IPA 1.919, di un ente autonomo 570); 3.476 altre non incluse
 (soppresse o accorpate con successore in IPA 1.736, cessate 400, già in IPA 89, quotate 10, partecipazioni di minoranza
 84, enti di diritto privato 32, nessuna prova di controllo pubblico 653, natura non determinabile 472). Rispetto al run
@@ -82,6 +93,13 @@ professionali. Decisione: `decisions/indicepa-expand-pruning-2026-12-01.md` del 
 
 ### Versioni
 
+- `indicepa-expand-extension-0.5.2` (2/12/2026, decisione di Fabio «dobbiamo solo creare cose utili, non cose
+  inutili»; decisione `decisions/indicepa-expand-pruning-2026-12-01.md`, sezione «Versione 0.5.2»): nome di
+  01467250245 come nella fonte, persone fisiche e imprese individuali tra le non incluse (motivi `natural_person`,
+  `individual_enterprise`), colonne delle fonti senza sostituzioni; un ente autonomo per ufficio scolastico regionale
+  (d.lgs. 300/1999 art. 75) con gli ambiti territoriali come articolazioni; Fondo edifici di culto e Fondo di
+  assistenza per il personale della Polizia di Stato enti autonomi per legge. Effetto: incluse 967 → 966. Run
+  `indicepa-expand-extension-2026-12r2`, con `changes-from-2026-12r1.csv`.
 - `indicepa-expand-extension-0.5.1` (2/12/2026, correzioni delle verifiche indipendenti di dati, riproduzione e
   pagina; decisione `decisions/indicepa-expand-pruning-2026-12-01.md`, sezione «Correzioni 0.5.1»): scuole annesse ai
   convitti anche con la sede «convitto nazionale», scuole riconosciute dal sito e da altre abbreviazioni, ambiti
@@ -118,7 +136,8 @@ Il metodo completo è in `METODO.md` del repository del codice, sezione «Estens
 
 ## Fonti
 
-Le fonti del run 0.5.1 (comprese quelle nuove delle regole: storici IndicePA, anagrafi MIM, CIG ANAC 2024-2025, ISTAT,
+Le fonti del run 0.5.2 (come la 0.5.1, più d.lgs. 300/1999 art. 75, L. 222/1985 artt. 55-56 e d.P.R. 244/2010 da
+Normattiva, in `lavoro/release/2026-12/inputs-r2/`) e quelle del run 0.5.1 (comprese quelle nuove delle regole: storici IndicePA, anagrafi MIM, CIG ANAC 2024-2025, ISTAT,
 Gazzetta Ufficiale e Normattiva) sono nel README e nel manifest del run, chiave `sources`; per le fonti con più file
 (anagrafi MIM, CIG) il manifest elenca ogni file con nome, URL, data e sha256. Le copie nuove stanno in
 `lavoro/release/2026-12/inputs/` con `SHA256SUMS` e `SOURCES.md`, scritti da `tools/indicepa_expand/pruning/sources.py`. La tabella qui sotto è quella del run 0.4.
@@ -145,6 +164,44 @@ fuori da git. La provenienza di ogni colonna è nel README del run, tabella «Pr
 | Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py) | — | 2026-12-01 | `lavoro/ipa/legacy-govit-2026-12-01.csv` | `50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36` | non usato da questo export (Monitor) |
 
 ## Come riprodurre
+
+### Run 0.5.2 (`indicepa-expand-extension-2026-12r2`)
+
+Come per la 0.5.1 (sotto), al commit del manifest (`code.commit` = `cf9ddf6`); le fonti aggiunte dalla 0.5.2 stanno in
+`lavoro/release/2026-12/inputs-r2/` (SHA256SUMS e SOURCES.md propri), la cartella della 0.5.1 non cambia.
+
+```
+git clone https://github.com/mxmap-it/transparency-monitor && cd transparency-monitor
+git checkout cf9ddf6
+DATA=/percorso/della/cartella/con/lavoro
+OUT=/percorso/di/uscita
+(cd tools/indicepa_expand && python3 -m pruning.sources --data-root $DATA --check \
+    && python3 -m pruning.run --data-root $DATA --check)
+python3 tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv \
+    --ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --rules visibilita_pa/registry/office_rules.csv \
+    --out $OUT/office-map-2026-12r2.csv
+python3 tools/indicepa_expand/export_extension.py --data-root $DATA \
+    --db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite \
+    --at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite \
+    --office-map $OUT/office-map-2026-12r2.csv --out $OUT/run
+sha256sum $OUT/office-map-2026-12r2.csv $OUT/run/*
+```
+
+| file | sha256 |
+|---|---|
+| `office-map-2026-12r2.csv` | `108924b5614e095b31b1f43dfe302496ce67fce8dc6d8df1c5fbd434ccc03dca` |
+| `extension.csv` | `88269daf8ef27df2266f8b2f3579e54001d1bc4ce5069615af8659292391167e` |
+| `not-included.csv` | `1f3f1fcc5dc50c569dd60d1e997a21748c97845406e51e43aba2661a8df878ab` |
+| `extension.json` | `428dbe57b5064b95ba58348a2c43f2f48a7908fb20e9a2760ee04d8fd30c75f5` |
+| `changes-from-2026-11.csv` | `c55bb0c76d22e27ab42536ff3fd6fa8c9e99283df0244f95f1b34609e46b59d8` |
+| `changes-from-2026-12r1.csv` | `d4a74feee185e81a6d16643e88dc2b44841d57f61023c431e46b597b6549b4fc` |
+| `README.md` | `552dee98e7e666b17ed6ed40aec3c5d46437018ac77cd097724dc4bf74a893a4` |
+| `manifest.json` | `5c6cbe059a7e4afc2e961e2a7ed5b7bb0a2870405ffe381fef6545f18ef95a58` |
+
+**Prova del 2/12/2026.** Clone pulito al commit `cf9ddf6` in `lavoro/` del server, `DATA` = la cartella del server,
+comandi qui sopra così come sono: fonti e registro coerenti, mappa degli uffici e tutti i file del run **identici byte
+per byte** a quelli pubblicati (`cmp`). Con la stessa `DATA`, un clone al commit `59df498` passa ancora i controlli del
+run 0.5.1 (`pruning.sources --check`, `pruning.run --check`).
 
 ### Run 0.5.1 (`indicepa-expand-extension-2026-12r1`)
 
