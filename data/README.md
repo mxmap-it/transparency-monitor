@@ -20,6 +20,10 @@ con lo stesso nome del run, e il `manifest.json` nella cartella del run ne ripor
 - `series/` — serie storiche longitudinali per ente e per CIG, ricostruibili dai run.
 - `changes/` — registro dei cambiamenti: diff di ogni run rispetto al precedente.
 - `LATEST` — run_id dell ultimo run pubblicato (puntatore, mai una copia).
+- `releases/indicepa-arricchito/AAAA-MM/` — **IndicePA arricchito**, rilascio mensile che unisce i dati per ente dei
+  progetti (ponte CF ↔ codice IPA, valori con provenienza, conflitti, discrepanze con IndicePA, indicatori; issue #4).
+  Licenza **CC BY-SA 4.0** (`geo_osm.csv`: ODbL 1.0). In git i file piccoli, `manifest.json`, schema e `LEGGIMI.md`;
+  i file grandi e `inputs.tar.gz` sono allegati alla release GitHub `indicepa-arricchito-AAAA-MM`.
 - [`indicepa-expand.md`](indicepa-expand.md) — enti fuori IndicePA che dovrebbero esserci, e perché: dati in
   `runs/indicepa-expand-extension-2026-12r1/` (metodo 0.5.1, corrente: correzioni delle verifiche del run 0.5),
   `runs/indicepa-expand-extension-2026-12/` (metodo 0.5, sostituito, immutabile) e

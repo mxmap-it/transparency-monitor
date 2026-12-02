@@ -1,0 +1,637 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/mxmap-it/transparency-monitor/schemas/indicepa_enriched/1.0.0.json",
+ "title": "IndicePA arricchito",
+ "version": "1.0.0",
+ "description": "Schema delle tabelle del rilascio mensile IndicePA arricchito (semver: una modifica che rompe la compatibilità alza la versione principale e si annuncia un mese prima).",
+ "x-themes": {
+  "0": "anagrafica",
+  "1": "esistenza",
+  "2": "legami",
+  "3": "ambito soggettivo",
+  "4": "sito e dominio",
+  "5": "sezione AT",
+  "6": "accesso civico",
+  "7": "posta",
+  "8": "geografia",
+  "9": "discrepanze",
+  "10": "indicatori"
+ },
+ "x-levels": {
+  "V": "verificato su fonte primaria",
+  "R": "dedotto o misurato automaticamente",
+  "candidato": "da verificare"
+ },
+ "$defs": {
+  "entity": {
+   "type": "object",
+   "properties": {
+    "entity_id": {
+     "type": "string",
+     "description": "chiave dell'ente: codice fiscale; «ipa:<codice>» se IndicePA non ha il CF o se il codice è solo in mxmap.it"
+    },
+    "cf": {
+     "type": "string",
+     "description": "codice fiscale dell'ente"
+    },
+    "ipa_code": {
+     "type": "string",
+     "description": "codice IPA (se l'ente è in IndicePA)"
+    },
+    "in_ipa": {
+     "type": "string",
+     "description": "true se il CF è nel dump IndicePA del rilascio"
+    },
+    "bridged_ipa_code": {
+     "type": "string",
+     "description": "per gli enti fuori IndicePA: codice IPA collegato dal ponte (ufficio di, successore…)"
+    },
+    "name": {
+     "type": "string",
+     "description": "denominazione dell'ente",
+     "x-theme": 0
+    },
+    "category_code": {
+     "type": "string",
+     "description": "codice categoria IndicePA (L6 comune, L33 scuola…)",
+     "x-theme": 0
+    },
+    "pec": {
+     "type": "string",
+     "description": "PEC dell'ente dichiarata in IndicePA",
+     "x-theme": 0
+    },
+    "expand_included": {
+     "type": "string",
+     "description": "fuori IndicePA: dovrebbe esserci (true) o no (false), secondo indicepa-expand",
+     "x-theme": 1
+    },
+    "expand_reason": {
+     "type": "string",
+     "description": "motivo di indicepa-expand (codice)",
+     "x-theme": 1
+    },
+    "expand_rule_id": {
+     "type": "string",
+     "description": "regola di indicepa-expand che ha deciso",
+     "x-theme": 1
+    },
+    "expand_flags": {
+     "type": "string",
+     "description": "segnalazioni di indicepa-expand",
+     "x-theme": 1
+    },
+    "parent_ipa_code": {
+     "type": "string",
+     "description": "codice IPA dell'ente padre, successore o ente collegato",
+     "x-theme": 2
+    },
+    "parent_cf": {
+     "type": "string",
+     "description": "codice fiscale dell'ente padre, successore o ente collegato",
+     "x-theme": 2
+    },
+    "parent_relation": {
+     "type": "string",
+     "description": "relazione con l'ente padre: office_of, successor, unit_of, same_entity, linked_to",
+     "x-theme": 2
+    },
+    "art2bis_basis": {
+     "type": "string",
+     "description": "categoria art. 2-bis d.lgs. 33/2013, normalizzata (c1, c2a, c2b, c3)",
+     "x-theme": 3
+    },
+    "art2bis_type": {
+     "type": "string",
+     "description": "tipo di soggetto secondo l'analisi dell'ambito soggettivo",
+     "x-theme": 3
+    },
+    "art2bis_outcome": {
+     "type": "string",
+     "description": "esito dell'ambito soggettivo (includere, escludere, incerto…)",
+     "x-theme": 3
+    },
+    "public_control_chain": {
+     "type": "string",
+     "description": "catena di controllo pubblico",
+     "x-theme": 3
+    },
+    "listed_securities": {
+     "type": "string",
+     "description": "titoli quotati (ISIN), separati da punto e virgola",
+     "x-theme": 3
+    },
+    "analysis_url": {
+     "type": "string",
+     "description": "URL della scheda di analisi",
+     "x-theme": 3
+    },
+    "mef_public_share": {
+     "type": "string",
+     "description": "quota pubblica diretta dichiarata al MEF (censimento 2023), %",
+     "x-theme": 3
+    },
+    "mef_control_type": {
+     "type": "string",
+     "description": "tipo di controllo dichiarato al MEF",
+     "x-theme": 3
+    },
+    "public_share_declared": {
+     "type": "string",
+     "description": "quota pubblica dichiarata (società ICT), %",
+     "x-theme": 3
+    },
+    "ict_company_class": {
+     "type": "string",
+     "description": "classe della società ICT pubblica (in-house, controllata…)",
+     "x-theme": 3
+    },
+    "legal_status": {
+     "type": "string",
+     "description": "stato giuridico (fonte ANAC/AUSA)",
+     "x-theme": 3
+    },
+    "website": {
+     "type": "string",
+     "description": "sito istituzionale (host)",
+     "x-theme": 4
+    },
+    "website_status": {
+     "type": "string",
+     "description": "stato del sito .gov.it dichiarato in IndicePA (replaced, not_found, resolves)",
+     "x-theme": 4
+    },
+    "website_successor": {
+     "type": "string",
+     "description": "sito che sostituisce il .gov.it scaduto",
+     "x-theme": 4
+    },
+    "site_diagnosis": {
+     "type": "string",
+     "description": "diagnosi dell'indisponibilità persistente (D1 dominio inesistente … D7)",
+     "x-theme": 4
+    },
+    "mail_domain": {
+     "type": "string",
+     "description": "dominio di posta usato (mxmap.it)",
+     "x-theme": 4
+    },
+    "mail_domain_source": {
+     "type": "string",
+     "description": "via che ha trovato il dominio di posta",
+     "x-theme": 4
+    },
+    "at_url": {
+     "type": "string",
+     "description": "URL della sezione Amministrazione trasparente",
+     "x-theme": 5
+    },
+    "at_art9_class": {
+     "type": "string",
+     "description": "esito art. 9 normalizzato: accessible, blocked_robots, noindex, blocked_waf, other",
+     "x-theme": 5
+    },
+    "at_outcome": {
+     "type": "string",
+     "description": "esito della misura AT come lo scrive il progetto",
+     "x-theme": 5
+    },
+    "at_platform": {
+     "type": "string",
+     "description": "piattaforma della sezione AT",
+     "x-theme": 5
+    },
+    "at_measured_on": {
+     "type": "string",
+     "description": "data della misura AT",
+     "x-theme": 5
+    },
+    "at_url_declared_wrong": {
+     "type": "string",
+     "description": "URL AT dichiarato nei file L.190 risultato errato (true/false)",
+     "x-theme": 5
+    },
+    "civic_access_pec": {
+     "type": "string",
+     "description": "PEC per l'accesso civico (o PEC dell'ente se assente in IndicePA)",
+     "x-theme": 6
+    },
+    "civic_access_email": {
+     "type": "string",
+     "description": "email dedicata all'accesso civico",
+     "x-theme": 6
+    },
+    "civic_access_form": {
+     "type": "string",
+     "description": "modulo online per l'accesso civico (sì/no)",
+     "x-theme": 6
+    },
+    "civic_access_page_url": {
+     "type": "string",
+     "description": "pagina «Accesso civico» della sezione AT",
+     "x-theme": 6
+    },
+    "access_register_url": {
+     "type": "string",
+     "description": "registro degli accessi",
+     "x-theme": 6
+    },
+    "rpct_name": {
+     "type": "string",
+     "description": "nome dell'RPCT come pubblicato nella pagina d'origine (con fonte e data)",
+     "x-theme": 6
+    },
+    "civic_access_recipient_ipa_code": {
+     "type": "string",
+     "description": "codice IPA dell'ente a cui indirizzare la richiesta",
+     "x-theme": 6
+    },
+    "mail_provider": {
+     "type": "string",
+     "description": "fornitore di posta",
+     "x-theme": 7
+    },
+    "sovereignty_bucket": {
+     "type": "string",
+     "description": "giurisdizione del fornitore di posta (bucket mxmap.it)",
+     "x-theme": 7
+    },
+    "mx_jurisdiction": {
+     "type": "string",
+     "description": "giurisdizione dei server MX",
+     "x-theme": 7
+    },
+    "mx_records": {
+     "type": "string",
+     "description": "record MX",
+     "x-theme": 7
+    },
+    "gateway": {
+     "type": "string",
+     "description": "gateway di posta",
+     "x-theme": 7
+    },
+    "dkim_tenant": {
+     "type": "string",
+     "description": "tenant cloud dedotto dal DKIM (prova di tenant)",
+     "x-theme": 7
+    },
+    "spf_includes": {
+     "type": "string",
+     "description": "include SPF",
+     "x-theme": 7
+    },
+    "mail_confidence": {
+     "type": "string",
+     "description": "confidenza della classificazione della posta (0-1)",
+     "x-theme": 7
+    },
+    "region": {
+     "type": "string",
+     "description": "regione",
+     "x-theme": 8
+    },
+    "province": {
+     "type": "string",
+     "description": "provincia (sigla)",
+     "x-theme": 8
+    },
+    "istat_municipality_code": {
+     "type": "string",
+     "description": "codice ISTAT del comune",
+     "x-theme": 8
+    },
+    "website_source": {
+     "type": "string",
+     "description": "progetto da cui viene il valore di website"
+    },
+    "at_url_source": {
+     "type": "string",
+     "description": "progetto da cui viene at_url"
+    },
+    "mail_web_domain_differs": {
+     "type": "string",
+     "description": "true se il dominio di posta (mxmap.it) non coincide con il sito scelto"
+    },
+    "conflicts": {
+     "type": "string",
+     "description": "numero di campi in conflitto fra progetti"
+    },
+    "ipa_discrepancies": {
+     "type": "string",
+     "description": "tipi di discrepanza con IndicePA"
+    },
+    "ipa_Codice_IPA": {
+     "type": "string",
+     "description": "colonna «Codice_IPA» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Denominazione_ente": {
+     "type": "string",
+     "description": "colonna «Denominazione_ente» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_fiscale_ente": {
+     "type": "string",
+     "description": "colonna «Codice_fiscale_ente» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipologia": {
+     "type": "string",
+     "description": "colonna «Tipologia» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_Categoria": {
+     "type": "string",
+     "description": "colonna «Codice_Categoria» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_natura": {
+     "type": "string",
+     "description": "colonna «Codice_natura» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_ateco": {
+     "type": "string",
+     "description": "colonna «Codice_ateco» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Ente_in_liquidazione": {
+     "type": "string",
+     "description": "colonna «Ente_in_liquidazione» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_MIUR": {
+     "type": "string",
+     "description": "colonna «Codice_MIUR» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_ISTAT": {
+     "type": "string",
+     "description": "colonna «Codice_ISTAT» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Acronimo": {
+     "type": "string",
+     "description": "colonna «Acronimo» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Nome_responsabile": {
+     "type": "string",
+     "description": "colonna «Nome_responsabile» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Cognome_responsabile": {
+     "type": "string",
+     "description": "colonna «Cognome_responsabile» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Titolo_responsabile": {
+     "type": "string",
+     "description": "colonna «Titolo_responsabile» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_comune_ISTAT": {
+     "type": "string",
+     "description": "colonna «Codice_comune_ISTAT» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Codice_catastale_comune": {
+     "type": "string",
+     "description": "colonna «Codice_catastale_comune» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_CAP": {
+     "type": "string",
+     "description": "colonna «CAP» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Indirizzo": {
+     "type": "string",
+     "description": "colonna «Indirizzo» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Mail1": {
+     "type": "string",
+     "description": "colonna «Mail1» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipo_Mail1": {
+     "type": "string",
+     "description": "colonna «Tipo_Mail1» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Mail2": {
+     "type": "string",
+     "description": "colonna «Mail2» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipo_Mail2": {
+     "type": "string",
+     "description": "colonna «Tipo_Mail2» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Mail3": {
+     "type": "string",
+     "description": "colonna «Mail3» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipo_Mail3": {
+     "type": "string",
+     "description": "colonna «Tipo_Mail3» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Mail4": {
+     "type": "string",
+     "description": "colonna «Mail4» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipo_Mail4": {
+     "type": "string",
+     "description": "colonna «Tipo_Mail4» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Mail5": {
+     "type": "string",
+     "description": "colonna «Mail5» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Tipo_Mail5": {
+     "type": "string",
+     "description": "colonna «Tipo_Mail5» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Sito_istituzionale": {
+     "type": "string",
+     "description": "colonna «Sito_istituzionale» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Url_facebook": {
+     "type": "string",
+     "description": "colonna «Url_facebook» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Url_linkedin": {
+     "type": "string",
+     "description": "colonna «Url_linkedin» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Url_twitter": {
+     "type": "string",
+     "description": "colonna «Url_twitter» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Url_youtube": {
+     "type": "string",
+     "description": "colonna «Url_youtube» del dataset Enti di IndicePA, come scaricata"
+    },
+    "ipa_Data_aggiornamento": {
+     "type": "string",
+     "description": "colonna «Data_aggiornamento» del dataset Enti di IndicePA, come scaricata"
+    }
+   },
+   "required": [
+    "entity_id"
+   ]
+  },
+  "value": {
+   "type": "object",
+   "required": [
+    "entity_id",
+    "field",
+    "value",
+    "project",
+    "level"
+   ],
+   "properties": {
+    "entity_id": {
+     "type": "string"
+    },
+    "theme": {
+     "type": "string"
+    },
+    "field": {
+     "enum": [
+      "name",
+      "category_code",
+      "pec",
+      "expand_included",
+      "expand_reason",
+      "expand_rule_id",
+      "expand_flags",
+      "parent_ipa_code",
+      "parent_cf",
+      "parent_relation",
+      "art2bis_basis",
+      "art2bis_type",
+      "art2bis_outcome",
+      "public_control_chain",
+      "listed_securities",
+      "analysis_url",
+      "mef_public_share",
+      "mef_control_type",
+      "public_share_declared",
+      "ict_company_class",
+      "legal_status",
+      "website",
+      "website_status",
+      "website_successor",
+      "site_diagnosis",
+      "mail_domain",
+      "mail_domain_source",
+      "at_url",
+      "at_art9_class",
+      "at_outcome",
+      "at_platform",
+      "at_measured_on",
+      "at_url_declared_wrong",
+      "civic_access_pec",
+      "civic_access_email",
+      "civic_access_form",
+      "civic_access_page_url",
+      "access_register_url",
+      "rpct_name",
+      "civic_access_recipient_ipa_code",
+      "mail_provider",
+      "sovereignty_bucket",
+      "mx_jurisdiction",
+      "mx_records",
+      "gateway",
+      "dkim_tenant",
+      "spf_includes",
+      "mail_confidence",
+      "region",
+      "province",
+      "istat_municipality_code"
+     ]
+    },
+    "value": {
+     "type": "string"
+    },
+    "project": {
+     "enum": [
+      "indicepa",
+      "transparency-monitor",
+      "analisi-spesa-ict",
+      "mxmap.it"
+     ]
+    },
+    "source_id": {
+     "type": "string",
+     "description": "id dell'ingresso in manifest.json"
+    },
+    "source_ref": {
+     "type": "string",
+     "description": "riferimento puntuale: URL, sha256, regola"
+    },
+    "date": {
+     "type": "string"
+    },
+    "level": {
+     "enum": [
+      "V",
+      "R",
+      "candidato"
+     ]
+    },
+    "method_version": {
+     "type": "string"
+    }
+   }
+  },
+  "conflict": {
+   "type": "object",
+   "properties": {
+    "entity_id": {
+     "type": "string"
+    },
+    "field": {
+     "type": "string"
+    },
+    "project": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    },
+    "source_id": {
+     "type": "string"
+    },
+    "date": {
+     "type": "string"
+    },
+    "level": {
+     "type": "string"
+    },
+    "decision": {
+     "type": "string"
+    },
+    "rule_id": {
+     "type": "string"
+    }
+   }
+  },
+  "ipa_discrepancy": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "category_reclassified",
+      "missing_entity",
+      "pec_missing_found_elsewhere",
+      "site_domain_nonexistent",
+      "site_govit_expired",
+      "site_missing_found_elsewhere"
+     ]
+    }
+   }
+  },
+  "bridge": {
+   "type": "object",
+   "properties": {
+    "relation": {
+     "enum": [
+      "entity",
+      "office_sfe",
+      "office_of",
+      "successor",
+      "unit_of",
+      "same_entity",
+      "linked_to",
+      "civic_access_recipient",
+      "domain_match",
+      "name_match"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+# file grandi: allegati alla release GitHub indicepa-arricchito-2026-12
+*.jsonl.gz
+*.parquet
+entities.csv
+indicators.csv.gz
+values.csv.gz

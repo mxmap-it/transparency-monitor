@@ -1,0 +1,7 @@
+rule_id,field,rule
+rule_website,website,"vale transparency-monitor (fonte canonica del sito istituzionale, #4 § 6); poi livello più alto"
+rule_at_url,at_url,"confronto sull'host (stesso host e pagina diversa non è conflitto); vale transparency-monitor se ha misurato (fonte canonica AT, #4 § 3); altrimenti analisi-spesa-ict"
+rule_at_art9_class,at_art9_class,"confronto solo fra esiti art. 9 (accessible, blocked_robots, noindex, blocked_waf); vale transparency-monitor (misura più recente); la differenza può essere un cambiamento reale fra il 3/11 e la misura del monitor, o una differenza di metodo (controprova residenziale)"
+rule_art2bis_basis,art2bis_basis,"vale il livello più alto; a parità, analisi-spesa-ict (analisi giuridica per ente con prove)"
+rule_parent_ipa_code,parent_ipa_code,"vale il livello più alto; a parità, transparency-monitor (office-map e indicepa-expand)"
+rule_region,region,"vale il livello più alto; a parità, l'ordine indicepa, mxmap.it, transparency-monitor, analisi-spesa-ict"

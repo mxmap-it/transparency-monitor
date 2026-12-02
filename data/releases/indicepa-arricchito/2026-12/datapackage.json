@@ -1,0 +1,142 @@
+{
+ "name": "indicepa-arricchito-2026-12",
+ "title": "IndicePA arricchito 2026-12",
+ "version": "1.0.0",
+ "licenses": [
+  {
+   "name": "CC-BY-SA-4.0",
+   "path": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+ ],
+ "homepage": "https://visibilita.51-158-36-151.sslip.io/public/indicepa-arricchito/",
+ "sources": [
+  {
+   "title": "IndicePA",
+   "path": "https://indicepa.gov.it/ipa-dati/"
+  },
+  {
+   "title": "transparency-monitor",
+   "path": "https://github.com/mxmap-it/transparency-monitor"
+  },
+  {
+   "title": "analisi-spesa-ict",
+   "path": "https://github.com/mxmap-it/analisi-spesa-ict"
+  },
+  {
+   "title": "mxmap.it",
+   "path": "https://github.com/mxmap-it/mxmap.it"
+  }
+ ],
+ "resources": [
+  {
+   "name": "entities",
+   "path": "entities.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 31956
+  },
+  {
+   "name": "values",
+   "path": "values.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 853018
+  },
+  {
+   "name": "conflicts",
+   "path": "conflicts.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 16468
+  },
+  {
+   "name": "conflict-rules",
+   "path": "conflict_rules.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 6
+  },
+  {
+   "name": "cf-ipa-bridge",
+   "path": "cf_ipa_bridge.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 34015
+  },
+  {
+   "name": "ipa-discrepancies",
+   "path": "ipa_discrepancies.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 1590
+  },
+  {
+   "name": "indicators",
+   "path": "indicators.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 260466
+  },
+  {
+   "name": "geo-osm",
+   "path": "geo_osm.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "ODbL-1.0"
+    }
+   ],
+   "x-rows": 16344
+  },
+  {
+   "name": "changes",
+   "path": "CHANGES.csv",
+   "format": "csv",
+   "encoding": "utf-8",
+   "licenses": [
+    {
+     "name": "CC-BY-SA-4.0"
+    }
+   ],
+   "x-rows": 0
+  }
+ ]
+}

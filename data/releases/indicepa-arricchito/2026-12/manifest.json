@@ -1,0 +1,579 @@
+{
+ "schema": "indicepa-enriched.manifest/1",
+ "release": "2026-12",
+ "method_version": "indicepa-enriched-1.0",
+ "schema_version": "1.0.0",
+ "code": {
+  "repository": "https://github.com/mxmap-it/transparency-monitor",
+  "commit": "1ed6d0a024014d80e3fd73da3f23d8a7e3d76f3a",
+  "path": "tools/indicepa_enriched/build.py",
+  "uncommitted_changes_in_tool": false,
+  "sha256_build_py": "6782dff1994361066d21ef587c075bc81ec129a0a71b6467fd2bd3d6565bdf1f",
+  "sha256_inputs_json": "aa1099345d0a1e2c885c20e693cf24bcdadf4b452b2e50a666b0826c813c6db1"
+ },
+ "license": {
+  "default": "CC-BY-SA-4.0",
+  "geo_osm.csv": "ODbL-1.0"
+ },
+ "inputs": [
+  {
+   "id": "asi_ambito_enti",
+   "project": "analisi-spesa-ict",
+   "description": "ambito soggettivo art. 2-bis d.lgs. 33/2013 per ente (tipo, esito, base giuridica, livello)",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/ambito-soggettivo/enti.csv",
+   "path": "dati/ambito-soggettivo/enti.csv",
+   "date": "2026-12-02",
+   "method": "ambito-soggettivo 0.6",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "040ac438c89881b39e2f9c36ca12cbc263626b2d975aeee8357193db98e1a36c",
+   "bytes": 182936,
+   "git_tracked": true,
+   "git_commit": "00d6a7c1523e7fd02c266d43020a24c4e6645cbb",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "asi_ambito_public",
+   "project": "analisi-spesa-ict",
+   "description": "schede dell'ambito soggettivo: categoria art. 2-bis, catena di controllo, titoli, URL della scheda",
+   "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/ambito.csv",
+   "path": "sito/static/dati/ambito-soggettivo/ambito.csv",
+   "date": "2026-12-02",
+   "method": "ambito-soggettivo 0.6",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "0524ffe1f728e6539e72e17ff86ac49d8ee354e34729ab1e352d7f90568c31dd",
+   "bytes": 13969,
+   "git_tracked": true,
+   "git_commit": "00d6a7c1523e7fd02c266d43020a24c4e6645cbb",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "asi_ambito_securities",
+   "project": "analisi-spesa-ict",
+   "description": "titoli quotati (ISIN, emissione, scadenza, rimborso) delle società esaminate",
+   "url": "https://analisi-spesa-ict.mxmap.it/dati/ambito-soggettivo/titoli.csv",
+   "path": "sito/static/dati/ambito-soggettivo/titoli.csv",
+   "date": "2026-12-02",
+   "method": "ambito-soggettivo 0.6",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "06180752f229596da2a2961d647862b4ab54cfc05ee2e344c19a021291cc6e90",
+   "bytes": 13533,
+   "git_tracked": true,
+   "git_commit": "35e974b48ab3871a102d54bd50aa7f02908417d5",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "asi_at_declared_wrong",
+   "project": "analisi-spesa-ict",
+   "description": "URL AT dichiarati nei file L.190 e verificati (R82)",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/acquisizione/l4js-url-at.csv",
+   "path": "esiti/2026-11-09/acquisizione/l4js-url-at.csv",
+   "date": "2026-11-09",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "13c5a6481369a5d39c844de8016537c70f3a2750f3ef72e3dd461f62fbaa7f64",
+   "bytes": 55638,
+   "git_tracked": true,
+   "git_commit": "aa95765f535bc3c330282d168ee4da2745ea91cd",
+   "git_date": "2026-11-09"
+  },
+  {
+   "id": "asi_civic_recipients",
+   "project": "analisi-spesa-ict",
+   "description": "destinatari dell'accesso civico per ente: PEC, email dedicata, modulo, registro, RPCT (giro del 9/11)",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
+   "path": "esiti/2026-11-09/accesso-civico/destinatari.csv.gz",
+   "date": "2026-11-09",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "148cdd9c1ac19fd85d3643afcf61483abbcb646b7d8878be105a3ad651b8c6d1",
+   "bytes": 616124,
+   "git_tracked": true,
+   "git_commit": "54c8f84af4191fa8ae1fa8b7cf53bf665724dd38",
+   "git_date": "2026-11-09"
+  },
+  {
+   "id": "asi_inhouse",
+   "project": "analisi-spesa-ict",
+   "description": "società ICT a partecipazione pubblica, con quota pubblica anche a catena",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/dati/inhouse/societa-ict-pa.csv",
+   "path": "dati/inhouse/societa-ict-pa.csv",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "b7b6417f88207b658f575d4136e4c2bd8e09599a001881e354c093490096a2c3",
+   "bytes": 70930,
+   "git_tracked": true,
+   "git_commit": "a795d8f0fe739e3b29accf96ef06aa5dbf7f2935",
+   "git_date": "2026-11-20"
+  },
+  {
+   "id": "asi_pec_contacts",
+   "project": "analisi-spesa-ict",
+   "description": "PEC degli enti che ne sono privi in IndicePA, con pagina archiviata (sha256) e livello",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/config/accesso-civico/recapiti-pec.csv",
+   "path": "config/accesso-civico/recapiti-pec.csv",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "7d4831f6352919748f439de42d841a71522b23cdeb6143bf9497b6eaf134d28b",
+   "bytes": 84462,
+   "git_tracked": true,
+   "git_commit": "00d6a7c1523e7fd02c266d43020a24c4e6645cbb",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "asi_siope_ict",
+   "project": "analisi-spesa-ict",
+   "description": "SIOPE: spesa ICT e TLC pagata per ente, 2022-2025",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-10/siope/ict-enti.csv",
+   "path": "esiti/2026-11-10/siope/ict-enti.csv",
+   "date": "2026-11-10",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "68b42e802f74fe87b7ce47bf80b1e06b940a12f6f21c85c9e3e190ef80b6cfa8",
+   "bytes": 2329087,
+   "git_tracked": true,
+   "git_commit": "45d143f3d0a18d2795ab2680ae5d76be370adf35",
+   "git_date": "2026-11-10"
+  },
+  {
+   "id": "asi_transparency_census",
+   "project": "analisi-spesa-ict",
+   "description": "monitor art. 9 di analisi-spesa-ict (giro del 3/11): URL AT, esito, piattaforma",
+   "url": "https://analisi-spesa-ict.mxmap.it/dati/trasparenza/ultimo/enti.csv.gz",
+   "path": "sito/static/dati/trasparenza/ultimo/enti.csv.gz",
+   "date": "2026-11-03",
+   "method": "trasparenza giro 2026-11-03",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "f3689be313eeb5badea738eb2a7520a04ce1527a19720e336960e609ad7f312a",
+   "bytes": 4984476,
+   "git_tracked": true,
+   "git_commit": "6ea44dedd0ba3de13cdd74367d3b573d1d1c3e9f",
+   "git_date": "2026-11-30"
+  },
+  {
+   "id": "asi_unavailability",
+   "project": "analisi-spesa-ict",
+   "description": "diagnosi delle indisponibilità persistenti (D1 dominio inesistente … D7)",
+   "url": "https://github.com/mxmap-it/analisi-spesa-ict/blob/main/esiti/2026-11-30/indisponibilita/diagnosi.csv",
+   "path": "esiti/2026-11-30/indisponibilita/diagnosi.csv",
+   "date": "2026-11-30",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "2be5970e9034acdcf0d97ba3e9ae9a3da4b7e47a1ee9e1bb6660e90f9f935b1d",
+   "bytes": 198184,
+   "git_tracked": true,
+   "git_commit": "6ea44dedd0ba3de13cdd74367d3b573d1d1c3e9f",
+   "git_date": "2026-11-30"
+  },
+  {
+   "id": "ipa_administrations",
+   "project": "indicepa",
+   "description": "IndicePA, «Amministrazioni» (regione, provincia, comune, tipologia ISTAT)",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
+   "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/502ff370-1b2c-4310-94c7-f39ceb7500e3/resource/3ed63523-ff9c-41f6-a6fe-980f3d9e501f/download/amministrazioni.txt",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-4.0",
+   "sha256": "112159030856758f85f723bd67380c80613bd1b90f85eba9bee8d4082b1268b1",
+   "bytes": 8601513,
+   "git_tracked": false
+  },
+  {
+   "id": "ipa_entities",
+   "project": "indicepa",
+   "description": "IndicePA, dataset «Enti» (anagrafica come scaricata; copia dell'archivio content-addressed di analisi-spesa-ict)",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
+   "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/5baa3eb8-266e-455a-8de8-b1f434c279b2/resource/d09adf99-dc10-4349-8c53-27b1e5aa97b6/download/enti.xlsx",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-4.0",
+   "sha256": "cb9f40525fbe95b42dd8bcc1b3cc5c53a9c7c4cbb86762d528e2ee0cda4b6a4f",
+   "bytes": 4189827,
+   "git_tracked": false
+  },
+  {
+   "id": "ipa_ou",
+   "project": "indicepa",
+   "description": "IndicePA, unità organizzative (UO): denominazione dell'unità e domini delle caselle",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
+   "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/7a2db7d8-4123-41b4-a1d6-d7b712a193f1/resource/4740588c-eb09-4ce8-92b0-86626508ad49/download/ou.txt",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-4.0",
+   "sha256": "f4856ba679d791f4216c78bf69f766d71625ce90767f83578d490e33eea8f73d",
+   "bytes": 29418418,
+   "git_tracked": false
+  },
+  {
+   "id": "ipa_sfe",
+   "project": "indicepa",
+   "description": "IndicePA, servizi di fatturazione elettronica (SFE): codice fiscale dell'unità e amministrazione",
+   "url": "https://indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
+   "path": "archivio/mirror/indicepa.gov.it/ipa-dati/dataset/f8a0b6e0-a7a6-4475-8d9c-5ff49cc4dce2/resource/af0b8c06-7ff0-4779-8e1f-be0e8169795a/download/servizi-fatturazione-elettronica.txt",
+   "date": "2026-12-02",
+   "method": "",
+   "license": "CC-BY-4.0",
+   "sha256": "0f3dd328e9315d4f2c1898c6af220071556fe2e8a60b35c3348c4d86708b828b",
+   "bytes": 7897146,
+   "git_tracked": false
+  },
+  {
+   "id": "mx_dataset",
+   "project": "mxmap.it",
+   "description": "mxmap.it: dominio di posta, fornitore, giurisdizione, MX, SPF, DKIM, geografia ISTAT",
+   "url": "https://mxmap.it/dist/mxmap_it_dataset.csv",
+   "path": "dist/mxmap_it_dataset.csv",
+   "date": "2026-11-30",
+   "method": "",
+   "license": "CC-BY-SA-4.0",
+   "sha256": "421434511dc8c3ae942c440551f585652b187c0a046cce49b94edf15baf05493",
+   "bytes": 12133499,
+   "git_tracked": true,
+   "git_commit": "6e8d4fa2bff8137bdf926a10fdcb871cbb47f550",
+   "git_date": "2026-11-30"
+  },
+  {
+   "id": "mx_geocoding",
+   "project": "mxmap.it",
+   "description": "coordinate geocodificate con Nominatim (OpenStreetMap) per 8.451 enti",
+   "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istruzione_points.json",
+   "path": "data/it_istruzione_points.json",
+   "date": "2026-11-30",
+   "method": "",
+   "license": "ODbL-1.0",
+   "sha256": "e34ecaa6812a79448066503f087f3b7ddcbca8082471b73df78dc0ef76ee316b",
+   "bytes": 2708980,
+   "git_tracked": true,
+   "git_commit": "6e8d4fa2bff8137bdf926a10fdcb871cbb47f550",
+   "git_date": "2026-11-30"
+  },
+  {
+   "id": "mx_osm_crosswalk",
+   "project": "mxmap.it",
+   "description": "corrispondenza codice IPA / comune ISTAT → relazione OpenStreetMap (da Wikidata)",
+   "url": "https://github.com/mxmap-it/mxmap.it/blob/main/data/it_istat_osm_crosswalk.json",
+   "path": "data/it_istat_osm_crosswalk.json",
+   "date": "2026-05-02",
+   "method": "",
+   "license": "ODbL-1.0",
+   "sha256": "24a59a1c2688fc538d5034f7bfae9c909bb29e165b86cf9c1e4c396112ddf296",
+   "bytes": 335827,
+   "git_tracked": true,
+   "git_commit": "1d9ddd2e1b5d38889047ac6c80753cedb0fe89ca",
+   "git_date": "2026-05-02"
+  },
+  {
+   "id": "tm_at_run",
+   "project": "transparency-monitor",
+   "description": "esiti per ente del Transparency Monitor (sezione AT, art. 9, piattaforma, PVL), run 2026-11-review",
+   "url": "https://visibilita.51-158-36-151.sslip.io/real/run.json",
+   "path": "build/real/run.json",
+   "date": "2026-12-02",
+   "method": "at-map-0.2; confidence-0.2",
+   "license": "CC-BY-4.0",
+   "sha256": "f72fdd61a622b439ced3cdf76017abc9186b6acad92908dc0e4009e75ecef3b4",
+   "bytes": 42837457,
+   "git_tracked": false
+  },
+  {
+   "id": "tm_expand_extension",
+   "project": "transparency-monitor",
+   "description": "indicepa-expand run 2026-12r2: enti fuori IndicePA che dovrebbero esserci",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
+   "path": "data/runs/indicepa-expand-extension-2026-12r2/extension.csv",
+   "date": "2026-12-02",
+   "method": "indicepa-expand-extension-0.5.2",
+   "license": "CC-BY-4.0",
+   "sha256": "88269daf8ef27df2266f8b2f3579e54001d1bc4ce5069615af8659292391167e",
+   "bytes": 624340,
+   "git_tracked": true,
+   "git_commit": "949e45992dc233fee9bcaaf09db80e799b85232e",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "tm_expand_not_included",
+   "project": "transparency-monitor",
+   "description": "indicepa-expand run 2026-12r2: organizzazioni non incluse, con motivo ed ente di riferimento",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
+   "path": "data/runs/indicepa-expand-extension-2026-12r2/not-included.csv",
+   "date": "2026-12-02",
+   "method": "indicepa-expand-extension-0.5.2",
+   "license": "CC-BY-4.0",
+   "sha256": "1f3f1fcc5dc50c569dd60d1e997a21748c97845406e51e43aba2661a8df878ab",
+   "bytes": 3300764,
+   "git_tracked": true,
+   "git_commit": "949e45992dc233fee9bcaaf09db80e799b85232e",
+   "git_date": "2026-12-02"
+  },
+  {
+   "id": "tm_legacy_govit",
+   "project": "transparency-monitor",
+   "description": "siti .gov.it dichiarati in IndicePA e scaduti, con il successore (tools/legacy_govit.py); pubblicato per la prima volta in questo rilascio",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_legacy_govit.csv",
+   "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
+   "date": "2026-12-01",
+   "method": "legacy-govit-0.4.1",
+   "license": "CC-BY-4.0",
+   "sha256": "50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36",
+   "bytes": 69607,
+   "git_tracked": false
+  },
+  {
+   "id": "tm_office_map",
+   "project": "transparency-monitor",
+   "description": "mappa degli uffici verso l'ente padre (SFE ed eccezioni rivedute; tools/build_office_map.py); pubblicata per la prima volta in questo rilascio",
+   "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/data/releases/indicepa-arricchito/2026-12/inputs/tm_office_map.csv",
+   "path": "lavoro/ipa/office-map-2026-12-01.csv",
+   "date": "2026-12-01",
+   "method": "office-aggregation-0.4",
+   "license": "CC-BY-4.0",
+   "sha256": "6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4",
+   "bytes": 572920,
+   "git_tracked": false
+  }
+ ],
+ "outputs": {
+  "CHANGES.csv": {
+   "sha256": "44b084163e227d85da8e92f836d4e381e6b5b5f8938661bd210ab03f6a2ba0b0",
+   "bytes": 44
+  },
+  "cf_ipa_bridge.csv": {
+   "sha256": "d6904b8588ce7efa5712b1ef63dfd5ab6987a522f496912e32a5dd92672838ae",
+   "bytes": 3656984
+  },
+  "cf_ipa_bridge.jsonl.gz": {
+   "sha256": "16c0f970724571b8538d0cfa3b3b5ee0d4f3d8e68f427de1ae3b62ec969f746e",
+   "bytes": 495964
+  },
+  "cf_ipa_bridge.parquet": {
+   "sha256": "314807dfe409045638434491ff77dce31a1f9419db35444a033d553570f96594",
+   "bytes": 413164
+  },
+  "conflict_rules.csv": {
+   "sha256": "f2fd3420289f3879a4a0481b0d3347ecb20e39b97a16e9a6961e296266bbd577",
+   "bytes": 1023
+  },
+  "conflict_rules.jsonl.gz": {
+   "sha256": "ce1f291567d50b93ea62fde9bd283429b1c9e81e665c97856e74ed3fca7d6216",
+   "bytes": 530
+  },
+  "conflict_rules.parquet": {
+   "sha256": "0c2bc1d25a3389a62406c815e33e87a5362c963291bb5ab3360b04724e4dd54b",
+   "bytes": 1781
+  },
+  "conflicts.csv": {
+   "sha256": "f6b4f4dddceb823d87d50af7ee6c9b0440c9e01429b497e493c6211b218e1e67",
+   "bytes": 2261632
+  },
+  "conflicts.jsonl.gz": {
+   "sha256": "f12c0d7f6bcf2518b6ca31790fc03ebd4c888e7822f212c71965b4cebf20272a",
+   "bytes": 234378
+  },
+  "conflicts.parquet": {
+   "sha256": "4ee4e3e32dfe572d3efb25864a82af37e0e927e04ced94eda021d9c078f64fe1",
+   "bytes": 169390
+  },
+  "datapackage.json": {
+   "sha256": "c8ba08e153aba09eec9bcb4a1fb693f87def82129654f276af75634a63d6acb1",
+   "bytes": 2459
+  },
+  "entities.csv": {
+   "sha256": "8d5bad769432bbb5025224ea76cd45244fe4a443f0047f87b6d604ac02d7432f",
+   "bytes": 22318558
+  },
+  "entities.jsonl.gz": {
+   "sha256": "cf7d0d161f934a2f24e2d31ea31983f65ab534454038c3aa66467915b186dc17",
+   "bytes": 6587699
+  },
+  "entities.parquet": {
+   "sha256": "8cff60bc52acac3baf6e21f87ed8807890486b6345424bdcb0136a4e62d1045d",
+   "bytes": 4661198
+  },
+  "geo_osm.csv": {
+   "sha256": "dd8f45e70626bc99cb70eef93c3704c79fad0fcdfef963bb4acff54ebc0f128c",
+   "bytes": 1432148
+  },
+  "geo_osm.jsonl.gz": {
+   "sha256": "0f28bfe964e2ceaf8a7df5b9f85e39f2a234b6aaa1248d69a8dd16a53f0e26eb",
+   "bytes": 397984
+  },
+  "geo_osm.parquet": {
+   "sha256": "a2a4f345b33157d64f79212b736b118a4b09279a73dd51ad7b7e012e34f5811d",
+   "bytes": 341181
+  },
+  "indicators.csv.gz": {
+   "sha256": "6c6c07f0c0a471582943ee4bf0beef616517ee0faf653933c470ab44fc096c5c",
+   "bytes": 1590631
+  },
+  "indicators.jsonl.gz": {
+   "sha256": "d445347fcbf5234dc0c20399d7046e297cdb90f0899c41635a26885bd7a0dbfa",
+   "bytes": 1877964
+  },
+  "indicators.parquet": {
+   "sha256": "4c9eab3326c030d11751baa0d4376d1ff8d68573447ff15e4baa97935dbe2ead",
+   "bytes": 892126
+  },
+  "inputs/tm_legacy_govit.csv": {
+   "sha256": "50e38e09f0404b12156df9d023ab4a69a2bb65c737bf2d0fce4eadf452dd7f36",
+   "bytes": 69607
+  },
+  "inputs/tm_office_map.csv": {
+   "sha256": "6d75adaafa4a8d9efce6d95532066bdb5ee538b203bfe039c79e75dbefc8cdf4",
+   "bytes": 572920
+  },
+  "ipa_discrepancies.csv": {
+   "sha256": "1def929667e2735ab5249b6a1839372c3b3a359b29cc4bba1da57f7b95ff079a",
+   "bytes": 779161
+  },
+  "ipa_discrepancies.jsonl.gz": {
+   "sha256": "aa91d84d52e0620eef89b7d11c233897f47fec6746c0ba5e8c4f7f7ae5710829",
+   "bytes": 74971
+  },
+  "ipa_discrepancies.parquet": {
+   "sha256": "70ac585ff14edabbbc28d802b2271d6d2a654cb5407bff78f91a0c9f71ac23b4",
+   "bytes": 74262
+  },
+  "schema.json": {
+   "sha256": "abd54efbe9ba7c61499dd3931ffcf0f54ebe9382c8749637a1c0b5268f9de9a0",
+   "bytes": 17486
+  },
+  "values.csv.gz": {
+   "sha256": "29deafba4ad48da74d585f7302d6bb18f7644f3f301c4ba7233aacac3c042e88",
+   "bytes": 9861636
+  },
+  "values.jsonl.gz": {
+   "sha256": "b166e41dc670d2089b416c75a940c06695c2b8ebd2215fde0fef793f676edbaa",
+   "bytes": 11836260
+  },
+  "values.parquet": {
+   "sha256": "2faa530b603b525d3620e69fa138a5431d87bc90ee723cf820adaff17803037f",
+   "bytes": 5226542
+  }
+ },
+ "stats": {
+  "entities": 31956,
+  "in_ipa": 23779,
+  "outside_ipa": 8177,
+  "coverage_by_theme": {
+   "0 anagrafica": 31682,
+   "1 esistenza": 6932,
+   "2 legami": 5297,
+   "3 ambito soggettivo": 6988,
+   "4 sito e dominio": 29967,
+   "5 sezione AT": 30729,
+   "6 accesso civico": 3343,
+   "7 posta": 22935,
+   "8 geografia": 30077
+  },
+  "coverage_by_field": {
+   "name": 31682,
+   "category_code": 23784,
+   "pec": 23725,
+   "expand_included": 6932,
+   "expand_reason": 6932,
+   "expand_rule_id": 6932,
+   "expand_flags": 512,
+   "parent_ipa_code": 4684,
+   "parent_cf": 5296,
+   "parent_relation": 5296,
+   "art2bis_basis": 1262,
+   "art2bis_type": 408,
+   "art2bis_outcome": 408,
+   "public_control_chain": 13,
+   "listed_securities": 15,
+   "analysis_url": 44,
+   "mef_public_share": 879,
+   "mef_control_type": 658,
+   "public_share_declared": 218,
+   "ict_company_class": 218,
+   "legal_status": 6461,
+   "website": 29963,
+   "website_status": 295,
+   "website_successor": 149,
+   "site_diagnosis": 1073,
+   "mail_domain": 22935,
+   "mail_domain_source": 22935,
+   "at_url": 24927,
+   "at_art9_class": 30716,
+   "at_outcome": 30716,
+   "at_platform": 16007,
+   "at_measured_on": 30716,
+   "at_url_declared_wrong": 152,
+   "civic_access_pec": 483,
+   "civic_access_email": 1164,
+   "civic_access_form": 2784,
+   "civic_access_page_url": 2784,
+   "access_register_url": 1339,
+   "rpct_name": 256,
+   "civic_access_recipient_ipa_code": 341,
+   "mail_provider": 22935,
+   "sovereignty_bucket": 22935,
+   "mx_jurisdiction": 22935,
+   "mx_records": 22295,
+   "gateway": 3455,
+   "dkim_tenant": 1763,
+   "spf_includes": 17283,
+   "mail_confidence": 22935,
+   "region": 30077,
+   "province": 23784,
+   "istat_municipality_code": 23784
+  },
+  "values": 853018,
+  "values_by_project": {
+   "indicepa": 165551,
+   "mxmap.it": 320016,
+   "transparency-monitor": 156192,
+   "analisi-spesa-ict": 211259
+  },
+  "values_by_level": {
+   "V": 416038,
+   "R": 346562,
+   "candidato": 90418
+  },
+  "conflicts_entities_by_field": {
+   "at_art9_class": 3259,
+   "at_url": 4807,
+   "art2bis_basis": 15,
+   "website": 153
+  },
+  "ipa_discrepancies_by_type": {
+   "missing_entity": 966,
+   "pec_missing_found_elsewhere": 2,
+   "site_domain_nonexistent": 300,
+   "site_govit_expired": 254,
+   "site_missing_found_elsewhere": 68
+  },
+  "ipa_discrepancies_by_level": {
+   "candidato": 291,
+   "R": 917,
+   "V": 382
+  },
+  "bridge_rows": 34015,
+  "bridge_by_relation": {
+   "entity": 23778,
+   "successor": 1736,
+   "office_of": 4849,
+   "office_sfe": 2991,
+   "same_entity": 86,
+   "civic_access_recipient": 340,
+   "linked_to": 235
+  },
+  "bridge_by_level": {
+   "V": 30755,
+   "candidato": 1343,
+   "R": 1917
+  },
+  "indicators_rows": 260466,
+  "indicators_entities": 21356,
+  "geo_osm_rows": 16344,
+  "comparable_entities_by_field": {
+   "at_url": 12641,
+   "at_art9_class": 7817,
+   "region": 28977,
+   "art2bis_basis": 28,
+   "website": 209,
+   "parent_ipa_code": 241
+  }
+ }
+}
