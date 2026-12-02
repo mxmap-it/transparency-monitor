@@ -19,12 +19,32 @@
      "host": "vg.camcom.gov.it"
     },
     {
+     "cigs_unreachable": 4,
+     "host": "trasparenza.cultura.gov.it"
+    },
+    {
+     "cigs_unreachable": 4,
+     "host": "www.comune.valguarnera.en.it"
+    },
+    {
+     "cigs_unreachable": 3,
+     "host": "www.promofirenze.it"
+    },
+    {
+     "cigs_unreachable": 2,
+     "host": "www.comune.ripateatina.ch.it"
+    },
+    {
      "cigs_unreachable": 1,
      "host": "acquistinretepa.it"
     },
     {
      "cigs_unreachable": 1,
      "host": "www.acquistinrete.it"
+    },
+    {
+     "cigs_unreachable": 1,
+     "host": "www.fi.camcom.gov.it"
     }
    ],
    "lead": "Host dei documenti di gara con più CIG il cui link è risultato irraggiungibile in 3 giorni diversi dal server e anche dalla controprova da casa (campione PVL livello 1 di novembre). Dove il gestore è uno, la correzione è una.",
@@ -71,6 +91,16 @@
   "sfe_units": 1,
   "units": 0
  },
+ "c1_info": {
+  "available": true,
+  "candidate": 29,
+  "exempt_interpretation": 108,
+  "not_decidable": 20,
+  "raw": 187,
+  "system_defect": 30
+ },
+ "cases": 199,
+ "cases_file": "cases.csv.gz",
  "changes": [
   {
    "after_measured_on": "2026-12-01",
@@ -94,7 +124,7 @@
    "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
   }
  ],
- "confidence_version": "confidence-0.1 (proposta)",
+ "confidence_version": "confidence-0.2",
  "css_file": true,
  "dummy": false,
  "entities": [
@@ -139,9 +169,9 @@
      "outcome": "accessible"
     },
     "pvl": {
-     "candidate": 2,
+     "candidate": 4,
      "confirmed": 36,
-     "measured": 21,
+     "measured": 7,
      "unknown": 0
     }
    },
@@ -154,7 +184,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 5,
+    "c1_exempt_interpretation": 10,
     "c1_missing": 6,
+    "c1_not_decidable": 3,
+    "c1_system_defect": 1,
+    "c1bis_candidate": 2,
     "c1bis_missing": 15,
     "cigs": 135,
     "datacenter_blocked": 0,
@@ -163,6 +198,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -172,8 +208,8 @@
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 2,
     "unreachable": 36,
-    "unreachable_candidate": 2,
-    "unreachable_pending": 2
+    "unreachable_candidate": 4,
+    "unreachable_pending": 0
    },
    "region": "Calabria",
    "site_note": ""
@@ -200,7 +236,7 @@
     "pvl": {
      "candidate": 1,
      "confirmed": 0,
-     "measured": 1,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -213,7 +249,12 @@
    "page": true,
    "platform": "not_measured",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 1,
     "c1_missing": 0,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 0,
+    "c1bis_candidate": 0,
     "c1bis_missing": 1,
     "cigs": 9,
     "datacenter_blocked": 0,
@@ -222,6 +263,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -280,9 +322,9 @@
      "outcome": "not_decidable"
     },
     "pvl": {
-     "candidate": 0,
-     "confirmed": 0,
-     "measured": 17,
+     "candidate": 12,
+     "confirmed": 4,
+     "measured": 4,
      "unknown": 0
     }
    },
@@ -295,7 +337,12 @@
    "page": true,
    "platform": "not_measured",
    "pvl": {
+    "c1_candidate": 2,
+    "c1_exempt_interpretation": 11,
     "c1_missing": 6,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 2,
+    "c1bis_candidate": 2,
     "c1bis_missing": 11,
     "cigs": 100,
     "datacenter_blocked": 28,
@@ -304,6 +351,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -312,9 +360,9 @@
     "ok": 35,
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 1,
-    "unreachable": 0,
-    "unreachable_candidate": 0,
-    "unreachable_pending": 16
+    "unreachable": 4,
+    "unreachable_candidate": 12,
+    "unreachable_pending": 0
    },
    "region": "Sicilia",
    "site_note": ""
@@ -358,9 +406,9 @@
      "outcome": "accessible"
     },
     "pvl": {
-     "candidate": 2,
+     "candidate": 1,
      "confirmed": 1,
-     "measured": 3,
+     "measured": 1,
      "unknown": 0
     }
    },
@@ -373,7 +421,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 2,
     "c1_missing": 1,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 1,
+    "c1bis_candidate": 0,
     "c1bis_missing": 2,
     "cigs": 72,
     "datacenter_blocked": 0,
@@ -382,6 +435,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 1,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -391,7 +445,7 @@
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 3,
     "unreachable": 1,
-    "unreachable_candidate": 2,
+    "unreachable_candidate": 1,
     "unreachable_pending": 0
    },
    "region": "Sicilia",
@@ -441,9 +495,9 @@
      "active_block": "blocked_waf_ip"
     },
     "pvl": {
-     "candidate": 0,
+     "candidate": 14,
      "confirmed": 0,
-     "measured": 32,
+     "measured": 5,
      "unknown": 0
     }
    },
@@ -456,7 +510,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 5,
+    "c1_exempt_interpretation": 11,
     "c1_missing": 9,
+    "c1_not_decidable": 12,
+    "c1_system_defect": 4,
+    "c1bis_candidate": 0,
     "c1bis_missing": 23,
     "cigs": 167,
     "datacenter_blocked": 15,
@@ -465,16 +524,17 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 14,
     "link_unknown": 0,
     "measured": true,
     "not_applicable": 13,
     "not_decidable": 10,
-    "ok": 68,
+    "ok": 54,
     "tls_incomplete_chain": 2,
     "to_verify_under_5k": 15,
     "unreachable": 0,
-    "unreachable_candidate": 0,
+    "unreachable_candidate": 14,
     "unreachable_pending": 0
    },
    "region": "Emilia-Romagna",
@@ -501,8 +561,8 @@
     },
     "pvl": {
      "candidate": 1,
-     "confirmed": 1,
-     "measured": 10,
+     "confirmed": 3,
+     "measured": 2,
      "unknown": 0
     }
    },
@@ -515,7 +575,12 @@
    "page": true,
    "platform": "not_measured",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 8,
     "c1_missing": 0,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 0,
+    "c1bis_candidate": 2,
     "c1bis_missing": 10,
     "cigs": 83,
     "datacenter_blocked": 9,
@@ -524,6 +589,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 20,
     "link_unknown": 0,
     "measured": true,
@@ -532,9 +598,9 @@
     "ok": 25,
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 4,
-    "unreachable": 1,
+    "unreachable": 3,
     "unreachable_candidate": 1,
-    "unreachable_pending": 2
+    "unreachable_pending": 0
    },
    "region": "Abruzzo",
    "site_note": "sito dichiarato in IPA scaduto, sito non trovato"
@@ -593,7 +659,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 2,
+    "c1_exempt_interpretation": 0,
     "c1_missing": 2,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 0,
+    "c1bis_candidate": 3,
     "c1bis_missing": 3,
     "cigs": 150,
     "datacenter_blocked": 0,
@@ -602,6 +673,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 2,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -680,7 +752,7 @@
     "pvl": {
      "candidate": 0,
      "confirmed": 0,
-     "measured": 2,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -693,7 +765,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 0,
     "c1_missing": 0,
+    "c1_not_decidable": 2,
+    "c1_system_defect": 0,
+    "c1bis_candidate": 0,
     "c1bis_missing": 2,
     "cigs": 8,
     "datacenter_blocked": 0,
@@ -702,6 +779,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -762,7 +840,7 @@
     "pvl": {
      "candidate": 1,
      "confirmed": 0,
-     "measured": 15,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -775,7 +853,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 13,
     "c1_missing": 2,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 2,
+    "c1bis_candidate": 0,
     "c1bis_missing": 13,
     "cigs": 82,
     "datacenter_blocked": 0,
@@ -784,6 +867,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 33,
     "link_unknown": 0,
     "measured": true,
@@ -840,7 +924,7 @@
     "pvl": {
      "candidate": 0,
      "confirmed": 9,
-     "measured": 21,
+     "measured": 5,
      "unknown": 0
     }
    },
@@ -853,7 +937,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 15,
     "c1_missing": 1,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 1,
+    "c1bis_candidate": 0,
     "c1bis_missing": 15,
     "cigs": 107,
     "datacenter_blocked": 0,
@@ -862,6 +951,7 @@
     "link_host_typo": 0,
     "link_internal_host": 5,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -899,7 +989,7 @@
     "pvl": {
      "candidate": 0,
      "confirmed": 0,
-     "measured": 3,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -924,7 +1014,12 @@
    "page": true,
    "platform": "not_measured",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 0,
     "c1_missing": 3,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 3,
+    "c1bis_candidate": 0,
     "c1bis_missing": 0,
     "cigs": 58,
     "datacenter_blocked": 0,
@@ -933,6 +1028,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -1025,9 +1121,9 @@
      "outcome": "accessible"
     },
     "pvl": {
-     "candidate": 0,
-     "confirmed": 0,
-     "measured": 26,
+     "candidate": 2,
+     "confirmed": 1,
+     "measured": 4,
      "unknown": 0
     }
    },
@@ -1051,7 +1147,12 @@
    "page": true,
    "platform": "other_third_party",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 13,
     "c1_missing": 9,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 9,
+    "c1bis_candidate": 4,
     "c1bis_missing": 17,
     "cigs": 155,
     "datacenter_blocked": 0,
@@ -1060,6 +1161,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -1068,9 +1170,9 @@
     "ok": 73,
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 15,
-    "unreachable": 0,
-    "unreachable_candidate": 0,
-    "unreachable_pending": 3
+    "unreachable": 1,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 0
    },
    "region": "Toscana",
    "site_note": ""
@@ -1124,7 +1226,7 @@
     "pvl": {
      "candidate": 0,
      "confirmed": 0,
-     "measured": 6,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -1137,7 +1239,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 3,
     "c1_missing": 3,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 3,
+    "c1bis_candidate": 0,
     "c1bis_missing": 3,
     "cigs": 81,
     "datacenter_blocked": 0,
@@ -1146,6 +1253,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -1190,8 +1298,8 @@
     },
     "pvl": {
      "candidate": 2,
-     "confirmed": 0,
-     "measured": 27,
+     "confirmed": 3,
+     "measured": 2,
      "unknown": 0
     }
    },
@@ -1204,7 +1312,12 @@
    "page": true,
    "platform": "not_measured",
    "pvl": {
+    "c1_candidate": 1,
+    "c1_exempt_interpretation": 19,
     "c1_missing": 4,
+    "c1_not_decidable": 3,
+    "c1_system_defect": 3,
+    "c1bis_candidate": 1,
     "c1bis_missing": 23,
     "cigs": 188,
     "datacenter_blocked": 0,
@@ -1213,6 +1326,7 @@
     "link_host_typo": 0,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -1221,9 +1335,9 @@
     "ok": 136,
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 9,
-    "unreachable": 0,
+    "unreachable": 3,
     "unreachable_candidate": 2,
-    "unreachable_pending": 3
+    "unreachable_pending": 0
    },
    "region": "Toscana",
    "site_note": ""
@@ -1275,9 +1389,9 @@
      "outcome": "accessible"
     },
     "pvl": {
-     "candidate": 0,
-     "confirmed": 0,
-     "measured": 4,
+     "candidate": 2,
+     "confirmed": 4,
+     "measured": 1,
      "unknown": 0
     }
    },
@@ -1290,7 +1404,12 @@
    "page": true,
    "platform": "own_site",
    "pvl": {
+    "c1_candidate": 0,
+    "c1_exempt_interpretation": 2,
     "c1_missing": 1,
+    "c1_not_decidable": 0,
+    "c1_system_defect": 1,
+    "c1bis_candidate": 0,
     "c1bis_missing": 2,
     "cigs": 108,
     "datacenter_blocked": 0,
@@ -1299,6 +1418,7 @@
     "link_host_typo": 1,
     "link_internal_host": 0,
     "link_legacy_govit": 0,
+    "link_malformed": 0,
     "link_not_sampled": 0,
     "link_unknown": 0,
     "measured": true,
@@ -1307,24 +1427,38 @@
     "ok": 85,
     "tls_incomplete_chain": 0,
     "to_verify_under_5k": 2,
-    "unreachable": 0,
-    "unreachable_candidate": 0,
-    "unreachable_pending": 6
+    "unreachable": 4,
+    "unreachable_candidate": 2,
+    "unreachable_pending": 0
    },
    "region": "Calabria",
    "site_note": ""
   }
  ],
  "entity_index": "by_region",
- "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1 · at-discovery-0.1",
+ "headline": {
+  "at": {
+   "candidate": 2,
+   "confirmed": 1,
+   "not_decidable": 0,
+   "unit": "enti"
+  },
+  "pvl": {
+   "candidate": 80,
+   "confirmed": 119,
+   "unit": "CIG"
+  }
+ },
+ "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.1 · albo-1 · pvl-home-check-0.2",
+ "method_version_problems": [],
  "months": [
   "2026-11"
  ],
  "notes": [
-  "Perimetro: i 140 CIG C1-bis e i 47 CIG C1 qui contati sono delle stazioni appaltanti del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC (649.925 C1-bis e 146.901 C1): la differenza di 796.639 CIG è di stazioni appaltanti fuori dal perimetro. Le articolazioni sono già contate nel loro ente.",
+  "Perimetro: i 140 CIG C1-bis e i 47 CIG C1 letti qui sono delle stazioni appaltanti del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC (649.925 C1-bis e 146.901 C1): la differenza di 796.639 CIG è di stazioni appaltanti fuori dal perimetro. Le articolazioni sono già contate nel loro ente. Fra le violazioni entrano solo le non conformità candidate dell'analisi delle esenzioni (decisione del 2/12/2026).",
   "Articolazioni: 1 codici fiscali di uffici di enti IPA (reparti, comandi, questure, prefetture, uffici giudiziari…) sono contati nell'ente di appartenenza (1 enti, 24 CIG), non come enti a sé; il dettaglio è nella scheda dell'ente. Fonte: dataset SFE di IndicePA ed eccezioni riviste a mano (pagina Metodo). 1 uffici con sito e sezione AT propri o autonomi per legge (musei autonomi, Guardia costiera, Vigili del fuoco…) restano enti a sé e sono solo collegati all'ente.",
   "0 enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi.",
-  "Domini .gov.it scaduti: 2 enti dichiarano in IPA un sito .gov.it che non esiste più (1 con il sito nuovo trovato e confermato, 1 senza: «sito non trovato», mai una violazione). Link PVL scritti male (violazioni con tipo proprio): 1 CIG con un refuso dell'host, 2 verso un dominio .gov.it scaduto, 5 verso un host interno o di collaudo.",
+  "Domini .gov.it scaduti: 2 enti dichiarano in IPA un sito .gov.it che non esiste più (1 con il sito nuovo trovato e confermato, 1 senza: «sito non trovato», mai una violazione). Link PVL scritti male (violazioni con tipo proprio): 1 CIG con un refuso dell'host, 2 verso un dominio .gov.it scaduto, 5 verso un host interno o di collaudo, 1 con un link che il browser non può aprire così come è scritto.",
   "Catena TLS incompleta: 2 URL del campione PVL livello 1 (2 CIG) stanno su host che non inviano il certificato intermedio; browser e motori di ricerca completano la catena (AIA) e il contenuto si legge: sono raggiungibili, con un avviso tecnico, non violazioni."
  ],
  "platforms": {
@@ -1376,11 +1510,26 @@
   },
   {
    "date": "2026-11-22 → 2026-11-26",
-   "detail": "IN CORSO: 1553 verdetti; 11 URL KO ancora in coda",
+   "detail": "IN CORSO: 1553 verdetti; 21 URL KO ancora in coda",
    "method": "residential-countercheck-0.1",
    "name": "Controprova residenziale",
    "path": "<work>/residential.sqlite",
    "run_id": "countercheck-2026-11"
+  },
+  {
+   "date": "exemptions",
+   "detail": "solo le non conformità candidate entrano nelle violazioni (D2)",
+   "method": "",
+   "name": "Stato per CIG di C1-bis e C1 (esenzioni, proposto)",
+   "path": "<work>/exemptions/cig_status.parquet",
+   "run_id": "exemptions"
+  },
+  {
+   "date": "",
+   "detail": "regole  sull'export di novembre",
+   "name": "Link scritti male del livello 1 (riclassificazione senza rete)",
+   "path": "<inputs>/level1-reclass.csv",
+   "run_id": ""
   },
   {
    "date": "2026-12-01",
@@ -1412,51 +1561,18 @@
   }
  ],
  "violations": {
-  "avviso PVL assente (C1-bis, proposto)": {
-   "code": "c1bis_missing",
-   "count": 140,
+  "avviso PVL assente, non conformità candidata (C1-bis, proposto)": {
+   "candidate": 14,
+   "code": "c1bis_candidate",
+   "confirmed": 0,
+   "count": 14,
    "norm": "del. ANAC 529/2025",
    "product": "pvl",
    "top": [
     {
-     "entity_id": "00053930384",
-     "n": 23,
-     "name": "Comune di Copparo"
-    },
-    {
-     "entity_id": "06178350481",
-     "n": 23,
-     "name": "PromoFirenze Azienda Speciale della CCIAA"
-    },
-    {
      "entity_id": "80002690487",
-     "n": 17,
+     "n": 4,
      "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
-    },
-    {
-     "entity_id": "00008010803",
-     "n": 15,
-     "name": "Comune di Cinquefrondi"
-    },
-    {
-     "entity_id": "02326130511",
-     "n": 15,
-     "name": "Camera di Commercio Arezzo Siena"
-    },
-    {
-     "entity_id": "01486510421",
-     "n": 13,
-     "name": "Agenzia Regionale Sanitaria Marche"
-    },
-    {
-     "entity_id": "00046840864",
-     "n": 11,
-     "name": "Comune di Valguarnera Caropepe"
-    },
-    {
-     "entity_id": "00179840699",
-     "n": 10,
-     "name": "Comune di Ripa Teatina"
     },
     {
      "entity_id": "01275660320",
@@ -1464,19 +1580,69 @@
      "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
     },
     {
-     "entity_id": "00608860581",
-     "n": 3,
-     "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche"
+     "entity_id": "00008010803",
+     "n": 2,
+     "name": "Comune di Cinquefrondi"
     },
     {
-     "entity_id": "00050460856",
+     "entity_id": "00046840864",
      "n": 2,
-     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
+     "name": "Comune di Valguarnera Caropepe"
     },
     {
-     "entity_id": "01464570702",
+     "entity_id": "00179840699",
      "n": 2,
-     "name": "Unione Dei Comuni della Valle del Tammaro"
+     "name": "Comune di Ripa Teatina"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 1,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    }
+   ],
+   "trend": [
+    14
+   ],
+   "unit": "CIG",
+   "violation_type": "pvl_notice_missing"
+  },
+  "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)": {
+   "candidate": 42,
+   "code": "unreachable_candidate",
+   "confirmed": 0,
+   "count": 42,
+   "norm": "art. 27 c.3; art. 85 c.4",
+   "product": "pvl",
+   "top": [
+    {
+     "entity_id": "00053930384",
+     "n": 14,
+     "name": "Comune di Copparo"
+    },
+    {
+     "entity_id": "00046840864",
+     "n": 12,
+     "name": "Comune di Valguarnera Caropepe"
+    },
+    {
+     "entity_id": "00008010803",
+     "n": 4,
+     "name": "Comune di Cinquefrondi"
+    },
+    {
+     "entity_id": "01275660320",
+     "n": 2,
+     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
+    },
+    {
+     "entity_id": "80002690487",
+     "n": 2,
+     "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 2,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
     },
     {
      "entity_id": "92094410807",
@@ -1487,44 +1653,11 @@
      "entity_id": "00040060865",
      "n": 1,
      "name": "Automobile Club Enna"
-    }
-   ],
-   "trend": [
-    140
-   ],
-   "unit": "CIG",
-   "violation_type": "c1bis_missing"
-  },
-  "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)": {
-   "code": "unreachable_candidate",
-   "count": 11,
-   "norm": "art. 27 c.3; art. 85 c.4",
-   "product": "pvl",
-   "top": [
-    {
-     "entity_id": "00008010803",
-     "n": 2,
-     "name": "Comune di Cinquefrondi"
     },
     {
      "entity_id": "00050460856",
-     "n": 2,
-     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
-    },
-    {
-     "entity_id": "01275660320",
-     "n": 2,
-     "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
-    },
-    {
-     "entity_id": "06178350481",
-     "n": 2,
-     "name": "PromoFirenze Azienda Speciale della CCIAA"
-    },
-    {
-     "entity_id": "00040060865",
      "n": 1,
-     "name": "Automobile Club Enna"
+     "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
     },
     {
      "entity_id": "00179840699",
@@ -1538,13 +1671,15 @@
     }
    ],
    "trend": [
-    11
+    42
    ],
    "unit": "CIG",
-   "violation_type": "unreachable_candidate"
+   "violation_type": "link_unreachable"
   },
   "link PVL a un dominio .gov.it scaduto": {
+   "candidate": 2,
    "code": "link_legacy_govit",
+   "confirmed": 0,
    "count": 2,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1562,7 +1697,9 @@
    "violation_type": "invalid_link_legacy_govit"
   },
   "link PVL a un host interno o di collaudo": {
+   "candidate": 5,
    "code": "link_internal_host",
+   "confirmed": 0,
    "count": 5,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1580,7 +1717,9 @@
    "violation_type": "invalid_link_internal_host"
   },
   "link PVL con l'indirizzo scritto male (refuso dell'host)": {
+   "candidate": 1,
    "code": "link_host_typo",
+   "confirmed": 0,
    "count": 1,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1601,14 +1740,16 @@
    "code": "generic",
    "count": null,
    "norm": "del. 529/2025",
-   "note": "non ancora misurato (livello 2 PVL)",
+   "note": "regola «C5 statica» approvata (D5): fuori dalle pagine finché un campione umano stratificato di almeno 200 casi non dà almeno il 95% di precisione",
    "product": "pvl",
    "trend": [],
    "unit": "CIG"
   },
   "link PVL irraggiungibile, confermato su 3 giorni e da casa (C2/C3)": {
+   "candidate": 0,
    "code": "unreachable",
-   "count": 105,
+   "confirmed": 119,
+   "count": 119,
    "norm": "art. 27 c.3; art. 85 c.4",
    "product": "pvl",
    "top": [
@@ -1628,62 +1769,64 @@
      "name": "Camera di Commercio Arezzo Siena"
     },
     {
+     "entity_id": "00046840864",
+     "n": 4,
+     "name": "Comune di Valguarnera Caropepe"
+    },
+    {
+     "entity_id": "92094410807",
+     "n": 4,
+     "name": "Museo Archeologico Nazionale di Reggio Calabria"
+    },
+    {
+     "entity_id": "00179840699",
+     "n": 3,
+     "name": "Comune di Ripa Teatina"
+    },
+    {
+     "entity_id": "06178350481",
+     "n": 3,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    },
+    {
      "entity_id": "00050460856",
      "n": 1,
      "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
     },
     {
-     "entity_id": "00179840699",
+     "entity_id": "80002690487",
      "n": 1,
-     "name": "Comune di Ripa Teatina"
+     "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
     }
    ],
    "trend": [
-    105
+    119
    ],
    "unit": "CIG",
-   "violation_type": "unreachable"
+   "violation_type": "link_unreachable"
   },
-  "link PVL mancante (C1, proposto)": {
-   "code": "c1_missing",
-   "count": 47,
+  "link PVL mancante, non conformità candidata (C1, proposto)": {
+   "candidate": 15,
+   "code": "c1_candidate",
+   "confirmed": 0,
+   "count": 15,
    "norm": "art. 88 c.1; del. 263 art. 6.2",
    "product": "pvl",
    "top": [
     {
-     "entity_id": "00053930384",
-     "n": 9,
-     "name": "Comune di Copparo"
-    },
-    {
-     "entity_id": "80002690487",
-     "n": 9,
-     "name": "Camera di Commercio, Industria, Artigianato e Agricoltura di Firenze"
-    },
-    {
      "entity_id": "00008010803",
-     "n": 6,
+     "n": 5,
      "name": "Comune di Cinquefrondi"
     },
     {
+     "entity_id": "00053930384",
+     "n": 5,
+     "name": "Comune di Copparo"
+    },
+    {
      "entity_id": "00046840864",
-     "n": 6,
+     "n": 2,
      "name": "Comune di Valguarnera Caropepe"
-    },
-    {
-     "entity_id": "06178350481",
-     "n": 4,
-     "name": "PromoFirenze Azienda Speciale della CCIAA"
-    },
-    {
-     "entity_id": "80000040677",
-     "n": 3,
-     "name": "Convitto Nazionale Delfico - Teramo"
-    },
-    {
-     "entity_id": "00608860581",
-     "n": 3,
-     "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche"
     },
     {
      "entity_id": "01275660320",
@@ -1691,34 +1834,41 @@
      "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia"
     },
     {
-     "entity_id": "01486510421",
-     "n": 2,
-     "name": "Agenzia Regionale Sanitaria Marche"
-    },
+     "entity_id": "06178350481",
+     "n": 1,
+     "name": "PromoFirenze Azienda Speciale della CCIAA"
+    }
+   ],
+   "trend": [
+    15
+   ],
+   "unit": "CIG",
+   "violation_type": "pvl_link_missing"
+  },
+  "link PVL scritto male (schema, host o indirizzi incollati)": {
+   "candidate": 1,
+   "code": "link_malformed",
+   "confirmed": 0,
+   "count": 1,
+   "norm": "art. 85 c.4; art. 27 c.3",
+   "product": "pvl",
+   "top": [
     {
      "entity_id": "00050460856",
      "n": 1,
      "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta"
-    },
-    {
-     "entity_id": "02326130511",
-     "n": 1,
-     "name": "Camera di Commercio Arezzo Siena"
-    },
-    {
-     "entity_id": "92094410807",
-     "n": 1,
-     "name": "Museo Archeologico Nazionale di Reggio Calabria"
     }
    ],
    "trend": [
-    47
+    1
    ],
    "unit": "CIG",
-   "violation_type": "c1_missing"
+   "violation_type": "invalid_link_malformed"
   },
   "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)": {
+   "candidate": 0,
    "code": "at_datacenter_blocked",
+   "confirmed": 1,
    "count": 1,
    "norm": "art. 9 c.1 d.lgs. 33/2013",
    "product": "at",
@@ -1744,7 +1894,9 @@
    "unit": "enti"
   },
   "sezione AT non indicizzabile (robots/noindex)": {
+   "candidate": 1,
    "code": "at_not_indexable",
+   "confirmed": 0,
    "count": 1,
    "norm": "art. 9 c.1 d.lgs. 33/2013",
    "product": "at",
@@ -1761,7 +1913,9 @@
    "unit": "enti"
   },
   "sezione AT respinta ai client automatici (WAF/challenge)": {
+   "candidate": 1,
    "code": "at_browser_only",
+   "confirmed": 0,
    "count": 1,
    "norm": "art. 9 c.1 d.lgs. 33/2013",
    "product": "at",

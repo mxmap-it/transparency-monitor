@@ -1,0 +1,2 @@
+url_id,url,host,origin_id,outcome_before,characteristic_before,confirmation_before,outcome,characteristic,malformed_kind,violation_type,rule,remeasure,fetch_url,detail,method_version
+0926083d20c039b3ff7faef232b49a11b3f768ef80c3afbe66491af342d85511,http://acquistiinrete/,acquistiinrete,server,dns_error,C3,confirmed (3 days),invalid_url,C2,host_missing,invalid_link_malformed,malformed,,,"link scritto male: host assente, interno o senza un dominio esistente",pvl-L1-0.4

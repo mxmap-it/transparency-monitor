@@ -20,6 +20,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -63,6 +64,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -113,6 +115,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -163,6 +166,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -198,6 +202,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -233,6 +238,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -283,6 +289,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -333,6 +340,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -368,6 +376,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -427,6 +436,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -461,6 +471,7 @@
    "characteristic": "",
    "confirmation": "confirmed (3 days)",
    "outcome": "network_disagreement",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "network_disagreement",
@@ -496,6 +507,7 @@
    "characteristic": "",
    "confirmation": "confirmed (3 days)",
    "outcome": "network_disagreement",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "network_disagreement",
@@ -531,6 +543,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -566,6 +579,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -600,6 +614,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -659,6 +674,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "empty_page",
+   "status": "200",
    "tls_content_readable": ""
   },
   "server_outcome": "empty_page",
@@ -719,6 +735,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -754,6 +771,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -789,6 +807,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -865,6 +884,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -917,6 +937,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": "False"
   },
   "server_outcome": "timeout",
@@ -967,6 +988,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -1090,6 +1112,7 @@
    "characteristic": "C2",
    "confirmation": "",
    "outcome": "captcha",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "captcha",
@@ -1140,6 +1163,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -1191,6 +1215,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -1292,6 +1317,7 @@
    "characteristic": "C3",
    "confirmation": "",
    "outcome": "http_4xx",
+   "status": "403",
    "tls_content_readable": ""
   },
   "server_outcome": "http_4xx",
@@ -1326,6 +1352,7 @@
    "characteristic": "",
    "confirmation": "",
    "outcome": "tool_error",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "tool_error",
@@ -1401,6 +1428,7 @@
    "characteristic": "",
    "confirmation": "",
    "outcome": "tool_error",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "tool_error",
@@ -1526,6 +1554,7 @@
    "characteristic": "",
    "confirmation": "",
    "outcome": "tool_error",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "tool_error",
@@ -1585,6 +1614,7 @@
    "characteristic": "",
    "confirmation": "",
    "outcome": "tool_error",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "tool_error",
@@ -1619,6 +1649,7 @@
    "characteristic": "",
    "confirmation": "",
    "outcome": "tool_error",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "tool_error",
@@ -1655,6 +1686,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -1691,6 +1723,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -1777,6 +1810,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",
@@ -1813,6 +1847,7 @@
    "characteristic": "C3",
    "confirmation": "confirmed (3 days)",
    "outcome": "timeout",
+   "status": "",
    "tls_content_readable": ""
   },
   "server_outcome": "timeout",

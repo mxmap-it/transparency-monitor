@@ -13,7 +13,7 @@
  {
   "accepted_by": "",
   "active_block": "not_decidable",
-  "final_state": "ko_pending",
+  "final_state": "ko_confirmed",
   "final_state_without_url_verdict": "ko_pending",
   "home_passed": false,
   "item_id": "11f9ed9e58dc7e33712465f11ce580df804ff08db89d0a70924409ea567f88f5",
@@ -292,7 +292,7 @@
  {
   "accepted_by": "",
   "active_block": "not_decidable",
-  "final_state": "ko_pending",
+  "final_state": "ko_confirmed",
   "final_state_without_url_verdict": "ko_pending",
   "home_passed": false,
   "item_id": "b59a49bb15aa57cedda31930e0860e3bfecd4ffae32d46378d95d0633f3f10c3",
@@ -303,7 +303,7 @@
  {
   "accepted_by": "",
   "active_block": "blocked_waf_ip",
-  "final_state": "ko_pending",
+  "final_state": "ko_confirmed",
   "final_state_without_url_verdict": "ko_pending",
   "home_passed": false,
   "item_id": "cde4859b969eadb55f32df14fc5977bc131d376d1cc5ff3d351f741fab2fabf4",
@@ -314,7 +314,7 @@
  {
   "accepted_by": "",
   "active_block": "blocked_waf_ip",
-  "final_state": "ko_pending",
+  "final_state": "ko_confirmed",
   "final_state_without_url_verdict": "ko_pending",
   "home_passed": false,
   "item_id": "5e1cf0d63e212c5aca8e8f8e5a2eda4902a09062b46e45616177d6943b0d281d",
@@ -341,7 +341,7 @@
  {
   "accepted_by": "",
   "active_block": "unreachable",
-  "final_state": "ko_pending",
+  "final_state": "ko_confirmed",
   "final_state_without_url_verdict": "ko_pending",
   "home_passed": false,
   "item_id": "0e36e7308a480c7e51de4b3fe8da25e385e0fcc2a83227f22c765ad0fe6d5930",

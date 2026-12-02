@@ -1,197 +1,197 @@
-url_id,url,host,outcome,characteristic,confirmation,tls_content_readable,method_version
-01bf7600a4436d927c4159431ff2e623168e43d51948d94ad55fdc5a7852e303,https://agirabruzzo.acquistitelematici.it/tender-esiti/dettaglio/275,agirabruzzo.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-02b728b84f5ded2c8995920b581dfd994166c5cdbae3327fa22ee9d70b78c89a,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/523,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-0549464c6c9557e9583520a603166186013d76ac4c7b23c71be7a9aa8aa6a086,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_46098_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-05d7e7713e8e5995192c147db6ffeecc2919eebecf870778bf3fca7aa064b742,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38686_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-065fd6abc13ee1a9317c8ab44acc169a9c7c74a8ccfd0f006733461a8285aa4c,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=12,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-075113d17dca42c3b9aa5e279e58ddc36589eb46638b2baacd51b9c78e85a552,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_41577_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-07c2b7a1afe9d3e614740e1e2410bc69cfed3dc2b4a0fde2a8dad46919a523a6,https://www.fi.camcom.gov.it/amministrazione-trasparenza-0,www.fi.camcom.gov.it,http_not_found,C3,,,pvl-L1-0.2
-07e88fafdbf6aa000d3599978b0c700cc5a51823ca67d30130499c4ab07eb9aa,http://www.comunecinquefrondi.rc.it/,www.comunecinquefrondi.rc.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-0893ed737a8c8070b4f494cfc62033f52e10dbfe71fd33b662a72dacaf82201a,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=2,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-08a87a5faedb6129b59e692a4703799c34266e3cda0dff6c3fd8de8ca80fd599,http://omune.ripateatina.ch.it/,omune.ripateatina.ch.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-0926083d20c039b3ff7faef232b49a11b3f768ef80c3afbe66491af342d85511,http://acquistiinrete/,acquistiinrete,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-0a1512ecc3059970b7b0f66b03a09557ae9e4c2084fdb911acbf252e031d099c,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index/categoria/114,servizionline.comune.copparo.fe.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-0badc79bed846b904910747ad43178dd2dcc2414b3552b5256b3f0838a73c07d,https://tender.garaspot.it/tender/177,tender.garaspot.it,ok_reachable,,,,pvl-L1-0.2
-0d59865aa954ee370b02a37c2ce1a2be868ca63e4929b2c812deb2df3e23188b,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/i,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-0dfa61276370cc40394f4abca0e94201e9be0407a6de7c3713f38a3a9b7fdbfe,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G10584,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2
-0e75706d0f7c05c8eadcbbdd4d1060eaee99b833a0fa712bc8a1b3662de13e2b,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=19,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-0fea962831e70b4b48da6debf1404d6f537b750fdca45d19d5160bf42a8a897f,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-107eae95e1bcd78baa8c528144e33738a5f6712793c5b63b2d7150588ae16307,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/Bandi-di-gara-e-contratti/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2
-110a8b6ddb8c2328e433a6c63e8be6eaa8902ae9b9ec6f7038772f0bb465d1af,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=104,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-14680c2413b2a13ec5d7426476c6b60c7ae267c8d8fa7581f358710d08a08a53,https://intranet.infocamere.it/web/cciaa/home,intranet.infocamere.it,ok_reachable,,,,pvl-L1-0.2
-152243f2bac1c6080617a072daec3927b40316e6f9f96eef8b727f1b390bc359,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=14,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-16325adfadf138b7192e110be1abebe01ce19e6578979b32bbf391597767ec67,https://servizionline.comune.copparo.fe.it/zf/index.php/bandi-gara/bandi-gara/bandi,servizionline.comune.copparo.fe.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-17cdb98169f3f123efb3e6cec02e540472a2ba6daa3fb683c6a69b968b1c28b2,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38691_566_1,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-18fce631c3703c3ec814f6f2482493d26c0737e19d0129aa4680fc75767e4036,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=12,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-1a1a9c9b591a03977ce439db56fc0996ba0e432b576a5c86f80129ff2a8ddba0,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=7,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-1bfce6dfe738086a2029e3e4a7689f90ce0af7d4cca2f39aa5b19a63e78dbfca,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=3,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-1e2a12c4c92df0b1e830597e5dde5fa4b2bb26dc623f60184df4092028fd3051,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=2,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-1e51781f8cfde1627fb20b7ab5dc32f7b3006f19f0ae33c4f5192a8c1168ebd4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=3,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-1fd409f99850c93ed467961b4b50315a36f131fb27ca3ad9aaf504af981f1f53,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/643,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-20bc142d4454a18481bbe936e7828d37d40b80d2a5ca7881e5e5d8b6e8d2b65c,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3792,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2
-276212f7959b1292aed564292f671cd5b4cdbf01362ee97d119be165684bdbfb,https://agirabruzzo.acquistitelematici.it/tender-esiti/dettaglio/306,agirabruzzo.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-27afd51460dc31841e19e4b3768f955945a38a126f1752c5adcdd7bf7cb1ebd0,https://intercenter.regione.emilia-romagna.it/search_bandi_form,intercenter.regione.emilia-romagna.it,ok_reachable,,,,pvl-L1-0.2
-2860f6e4dac966ffc7077d4f39cbd82d5670b978b3b71c260ad74606beae16b8,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=8,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-2874ed1bf06095b5bcc4783b447d27188a5c855450bc640946547e1c4909ab48,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=17,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-2915b556ca2230f27a7443a001e019014cf60d6c107e4534c7eab0a545bc7091,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=265,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-2a96e1ff9eace9af097564e22f4781d2c0a35c78a682af3d2280e3356049bd5f,https://www.as.camcom.it/amministrazione-trasparente,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2
-2ccfa5cf9e5d9d7e9c6c10f43d7688ba63d3655b7308e90ff558db99e87fd828,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=6,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-2ee97a70ead5b21f78c75e980ee32ba95500becbcffadd15a6ef2545a1e64bae,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=1,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-3074ff69231b7718e33c522c3bf66cdab99e265ba27cf1f4e092a0e35b110521,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32125_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-3189692c30c8037aeb0e1c7a0b09729dbc3ffc47f2e97ec35f0ec193d9d166fd,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=4,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-325a90f00c23130fc1be2971315e819d001932472c24d4f505314d504cbf3ebb,https://manrc.authorityonline.eu/index.php?option=com_content&view=category&id=90&Itemid=156,manrc.authorityonline.eu,ok_reachable,,,,pvl-L1-0.2
-33b0238e87eced765217fa406853d4f6ba451fb5737de517390fef311a37b636,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=805,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-341fc55f91aa628b4c9868e6ef1a081d73c5fe404f95cf2a6d31a2da7eaf98f0,https://www.comune.cinquefrondi.rc.it/hh/index.php?jvs=0&acc=1,www.comune.cinquefrondi.rc.it,http_not_found,C3,,,pvl-L1-0.2
-366e65ba8d82f63abac046935163c610e2c02ff571c4e9bf2872d51dc914586e,https://www.iccu.sbn.it/it/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2
-38b87f5a78f97ae26f5ddf4e397eda5f1b490a35da35cea53f8ae9059d6088af,https://www.comune.valguarnera.en.it/,www.comune.valguarnera.en.it,ok_reachable,,,,pvl-L1-0.2
-3908d9c9ecf3329c870792614911e8360eceb2d5d861226d347d26f8fcb4e22f,https://cinquefrondi.halleyegov.it/,cinquefrondi.halleyegov.it,ok_reachable,,,,pvl-L1-0.2
-3a8dcd2e3716e77cce04bd3a4eba96794ff134314ef3135439afe2a262ce593a,https://museoarcheologicoreggiocalabria.cultura.gov.it/,museoarcheologicoreggiocalabria.cultura.gov.it,ok_reachable,,,,pvl-L1-0.2
-3bd59a10e9dbd55bc67f60593cebb15051ce64c5bb8ece7b40dda5efb4afd14d,https://www.valguarneratrasparenza.it/albo-bacheca.html,www.valguarneratrasparenza.it,waf_blocked,C3,,,pvl-L1-0.2
-3caafe5c4857de48a4d35c1864bc7d01653a8b8206b8b5413477855b1dfc33d1,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/607,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-3cd11a8b6c1460ba11686937225854aaf66b9c319dfc9feb71f06642dbd201bb,https://vg.camcom.gov.it/,vg.camcom.gov.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-3d814abfcdd558aa9b537ccf8b07394fb0082582315d317d354db124913a7d42,https://www.as.camcom.it/amministrazione-trasparente/bandi-di-gara-e-contratti,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2
-3e63120fb9a964ae502b5ad7dc9b66d25eaf087c53d0b39b33d53d430bbeec58,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/provvedimenti/index/list/categoria/114/tipoProvvedimento/0/tipo/2,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2
-3f4b739d99be4853fd14b20aabd54e89af34646fa6c35cfc042c3d96772e76a9,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_43972_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-4227fbc14149da17f22c69991cb963964ef9cbcb070bf399fbbbb0dbf5453f6e,https://valguarneracaropepe.halleyegov.it/homepage.html,valguarneracaropepe.halleyegov.it,ok_reachable,,,,pvl-L1-0.2
-44b4a709f482767c0bb54e94a0be255259f945c8357b5e29dcf4803ef812e428,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/628,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-45fb222f16573c46fe97d8e56491f09fa208433231de82609125ad55078e4859,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_42489_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-48895f888af24f9ebd0c544d937029e6cfa625125238700cad886031da8639ba,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=13,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-498804dc73361700dbe4694ea2149059a5af169781a13c3729ea94d87d0a802b,https://contabilita.intra.infocamere.it/c2cp/,contabilita.intra.infocamere.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2
-4abda7014cef6728e15d04f28d991c8a4e4ca47a651c92dea362e6dfa9369a57,https://www.promofirenze.it/bandi-e-contratti/,www.promofirenze.it,waf_blocked,C3,,,pvl-L1-0.2
-4b779378ee7105232ffd8a963a8ff82094d04abcf6067589579822b69ab7595e,http://www.promofirenze.it/,www.promofirenze.it,ok_reachable,,,,pvl-L1-0.2
-4c8d3b9b912a7f72c501c80be6955e7c367aae27384b3d09262138a145a98e60,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/614,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-4d7c87e0f8739fb43caa960850d343b9eb6cae650b83ec7df08c302202d6e9ed,https://enna.aci.it/amministrazione-trasparente/pagina837_atti-relativi-alla-programmazione-di-lavori-opere-servizi-e-forniture.html,enna.aci.it,http_5xx,C3,confirmed (3 days),,pvl-L1-0.2
-4dd1760720240a7b0eedd9113a94276afccd0e347fe344ba4be097a01b4864e5,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=21,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-4e06c0641d89ef7c531aa12c32a90d0d495c1dcaeab014818ba2930a73abdfee,https://www.comune.cinquefrondi.rc.it/EG0/EGHOMEPAGE.HBL,www.comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2
-4f6b156441f35938e2db8afe976f637af67cb1af5d59573aa26f3417289072cf,https://acquistiinretepa.it/,acquistiinretepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-50b006a88dc0c1f809af3fac89bbc640c3b3c1ee93a030b3bffb2bf5b2ab04a7,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=20,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-517cc9089bda0e4eaf90022e186813126d455834f284a8fdad7da99cd7012a1e,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=8,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-536479b1d52cd34f89925c6c874d63eee8e8cf1aea92c73894e9f82bc4a16085,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09494,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2
-54e9f6898ea1965f8e5e2f92140a013138f0e4cdcc1cee6a4807cfdaaf28a26c,https://www.comune.copparo.fe.it/,www.comune.copparo.fe.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-556252ed40b9e2df291ebdead1d1a2ae847cbbb779014a1df79fdeaa369ec6b4,https://www.fi.camcom.gov.it/servizi-online,www.fi.camcom.gov.it,http_4xx,C3,,,pvl-L1-0.2
-57feb70e49fcfadde7785a98b45058ab8ea54b90640c7761c0dbebe224872d50,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09546,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2
-581d00dcc8d4e53de2147f4a3d7589e058558d89412a192315c918c21bb71061,https://tender.garaspot.it/tender/139,tender.garaspot.it,ok_reachable,,,,pvl-L1-0.2
-584000ed04b39ad511ae2a391b5d0108c60489c8965747b1597a3a45580aabc2,https://www.fi.camcom.gov.it/amministrazione-trasparente,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2
-5905e0f7192ef98bd4e96f587bb14bd6f908bfc5ce2ad7327489787a5d4ef48c,http://www.fi.camcom.gov.it/,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2
-592c5229442ba77d01eae39f81a03e48334d54610556dfa07121f5d8f6d26650,http://www.iacp.cl.it/mc/mc_p_ricerca.php,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2
-59d0b968b30ae96529664e14376747c9c79b2691d5376467236c1605e9b40741,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32050_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-5c9e79d8e644a279f4426294ec3568edcbc5fad8bc8ef11105488999ae58a59d,https://sac5.halleysac.it/c038007/zf/index.php/trasparenza/index/index,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-5d6ba7b6746715b02cf889e0426f62e3d494e565d09968667dd566febd54b42c,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_47295_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-5e517e18048518d86ba19efbb941553557367687310ab188d7474a735ba42556,https://unionevalledeltammaro.acquistitelematici.it/tender/589,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-5fcb9562f6986430bd19a766f494e0885a4dae7eab08fc4778f7a299b64c2677,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G11396,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2
-602c7e2c6a3c9eb55c9d1f431069103fb114c893252381514e7134aa3edf81a8,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/780,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-61986725b2fb51e37712f3701a8285b71ab3b88aec6edbb180fa4c8f95da0a07,https://www.acquistinretepa.it/opencms/opencms/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2
-61a27c22a21caf178404098ff1be95f65093a5128d57d943d0d4f67e62ffc4e4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=1,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-6252d3f1a2b54e11957fe5a8af6282165b1960a38f66f93324122a8f3691b8f6,https://cucversanteionico.tuttogare.it/gare/dettaglio.php?codice=224,cucversanteionico.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-64baf1dcbac0333838aec4b3a49526927487b2284556706c9493f94b18accf87,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_45627_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-6517496fb69d895b4cb2888fdefdda85d6d755a09c09d600e0b53e273a22d08d,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44247_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-66451030510182cb9f0c3ff0ee1e5f25b17335ea81ff8ffd0173be7dacd20fcb,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3772,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2
-695da89edd52b2acb069c6bfe3b359bae7645dd3e6ff13924b8013091d6db717,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=9,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-6a064ede1bf0dcc17fa2cd150c0020a967d1ca30d717a5e77d2040a5933c7ea0,https://dati.anticorruzione.it/superset/dashboard/appalti/,dati.anticorruzione.it,ok_reachable,,,,pvl-L1-0.2
-6c5c4f03a813110e93fc0aa2313e6617decb07eeb0beed2922311a267db2ecf4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=11,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-6f370bc94e2016802795a598c8aad3ff1f0b6a67adb10319de1cfebedbba0d04,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=29,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-7095ecf3d1e1f9cb0c0ad08b18cc3b2d2c9e5abbaaa1258f84cb1b577870a7e2,https://trsparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32298_566_1.html,trsparenza.cultura.gov.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-70ec881ab0e7b3df023b7f998122d8f997747ec7d44efae4d95b7bc980eabfd8,http://comune.cinquefrondi.rc.it/,comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2
-72bcbc8b35711eb171f59680241b16b06330f7069f30b8665e418bb3de7056d7,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38689_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-72cfcdb3d4ee5471de68a76899f6e669c4533e8c2c7fdfb4631fd9be0c75c8b3,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=18,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-7360e543fbded7d08fb83617d79c09b38db39a15cf5706563784b90201229756,http://www.acquistiinretepa.it/,www.acquistiinretepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-743340909fc82fdd7325748735b7fc8c67f1611f6e4aef824c507e5fe1a2cdbc,http://sac5.halleysac.it/c038007/zf/index.php/trasparenza/index/index,sac5.halleysac.it,network_disagreement,,confirmed (3 days),,pvl-L1-0.2
-751c8e348b17301aa184297805044fe4452d9714e158adecd35ba7d7a93e772f,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44977_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-76c8b7a579ab61490344bf1376cafca39ad03bda9c55468e43cdcf179ca13aaa,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=25,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-771b03a551591b42e68c02b91d238f9bfe7586da237f4e66fec843cff68b6ff3,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/bandi-gara/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2
-78051cd952a3c0fa42d11497a47eeea1edea012baf5209588e5dc8107bc61b56,http://www.iacp.cl.it/,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2
-78987f92af99059d9a055fbd4cb8d64dff8cfb62565e7e6994f2ca52e11812d4,https://fano.tuttogare.it/gare/dettaglio.php?codice=1531,fano.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-78beed90772da6d44bea8e662e55094f0e2bc69579d4c16815eee6dcc798bf3c,https://www.fi.camcom.gov.it/amministrazione-trasparennte-0,www.fi.camcom.gov.it,http_not_found,C3,,,pvl-L1-0.2
-79841aa3299519d65f8d81c14b8ed0e1defd0be5d1f3aa35c12785471341bc42,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=24,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-79eacaf1ff4f563b2d4fceeee062aa3d3d2658568e7b3854146547588a579c58,https://www.enic.it/,www.enic.it,ok_reachable,,,,pvl-L1-0.2
-7ac46212d82cb56fb55957adebd32d36559d861785096fb55dd578280bebdfea,https://webs.rete.toscana.it/sitat/trasparenza/,webs.rete.toscana.it,ok_reachable,,,,pvl-L1-0.2
-7b3fe8637f9c2f951d768cabfc13b1017139f162169c1fee08c41d8ad5247a91,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3787,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2
-7b47a698270087e7cb121107ebf4d7d87f5fdc9cd04004a739a7209ee7d9bf46,https://servizionline.comune.copparo.fe.it/zf/index.php/atti-amministrativi/determine,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-7b937f3e15c07e01538f85b0adbc2b7730c5744f29bd29a3eab5abb451d72932,https://94.177.183.50:8080/CompanyView_Test_Deter/jsp/determine_promofirenze_portlet.jsp?key=bs7uy94las&keyG=0000000004,94.177.183.50,network_other,C3,confirmed (3 days),False,pvl-L1-0.2
-7ba1f631f294125359ae2ab154663ea00e93598965754f7e25258c478a24a6bc,https://www.comune.valguarnera.en.it/atti-amministrativi,www.comune.valguarnera.en.it,empty_page,C3,,,pvl-L1-0.2
-7cf1910551e403fe36d125dcdcf42fe33df0e0db73871089402e9834f41f1a14,https://fi.camcom.it/,fi.camcom.it,ok_reachable,,,,pvl-L1-0.2
-7cf31d359341e0903c41809b9a6935811645d5a5d2564a125fe66ce16104c9b1,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_29992_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-7d8a1332d83a8f49c1bec088c3b3bbff2a9291ad5cc93e428aae111cb050fa8f,https://gtmultie-intra.regione.marche.it/PortaleAppalti/it/homepage.wp?actionPath=/ExtStr2/do/FrontEnd/Esiti/view.action&currentFrame=7&codice=G04327,gtmultie-intra.regione.marche.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-84f276b52fcbd5d08348105c68698d131e34e6dc44d342155217a5cdabd288d6,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09918,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2
-85da8ade9945f98282d3282cbac277fccda9ff67c7deca240f0635fb3e259a8c,https://www.comune.valguarnera.en.it/index.php/albo-bacheca,www.comune.valguarnera.en.it,http_4xx,C3,,,pvl-L1-0.2
-864bc8eb9d53e16d55b2c791913b166a977fa0d4d4b0ceacef4e1857ab0f7803,https://acquistinretepa.it/,acquistinretepa.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-87011b30cacaa54b6f85ebc0290258e1ab6eb8adf6bf948b9e38c7ec7750697d,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=6,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-88b4a9626316c68aa97c9bca6a5b4440986b209bc1423ee362a65e1247e39a2f,https://www.comune.valguarnera.en.it/amministrazione-trasparente/bandi-di-gara-e-contratti/delibere-a-contrarre.html,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2
-892a9a550b1f731b270005d1eca7ec10f9773f98f1ceedf888455bfeed3c6c60,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=15,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-8abe544f37f9828977f73ae8be2e6eb2cfd72319cafcfae3f7efa34afb735799,https://www.comune.copparo.fe.it/nqcontent.cfm?a_id=1,www.comune.copparo.fe.it,http_not_found,C3,not_reproduced (timeout -> http_not_found),,pvl-L1-0.2
-8adcbc39949ba4f7724486a9b184d51f933bb95b72da4b8bb8c59646b197a428,https://trasparenza.cultura.gov.it/,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-8c13d815a70d3e8eb1ae570088322cd28474dc065ec575ab93e99c3b4e489fc6,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3779,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2
-8fbe73c59febfc6a1117b1af552ea41baff7bbc7f6dd45e7e972b2f342a7a875,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=4,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-908204846e17c54edb3ba7b90320401ec2506fb47882e6d4ae95a8e425c105ab,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2
-90bb4a0eb09f28d0cc2e6ea5f6b88a48ac69053cab6a518827413317c6e2c477,http://www.iacp.cl.it/zf/index.php/trasparenza,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2
-92fe8383d51e79675792c8980d20a2916b6e9be011ec2488c526f401d5eac923,https://ingate.invitalia.it/,ingate.invitalia.it,login_required,C2,,,pvl-L1-0.2
-98a66048965837bf6a2ee2c18fd0400d6f6ace19c0e4d2d6b8a9ad0618104f8a,https://www.acquistinretepa.it/opencms/opencms/cruscotto/index.html,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2
-9aebc86fc0b7e25580903d6ed512020837a2e15278bf45d8bc3a8b4422a1fd48,https://www.comune.valguarnera.en.it/atti-amministrativi/determine-dirigenti.html?view=connection,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2
-9bc93a6d08f41f7378bfb76dd42e85550d68b4ce9603a1c4c1297e85e1acf247,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/index.html,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2
-9be3d40964973d005c3eeaee3958e859cd8a318c625245c6c1074430246e644c,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=11,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-9c7d5196ca7ca315bae86496641859c8b00f7e5835f5964c64a06097340067a8,https://www.fi.camcom.gov.it/,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2
-9c9653ef7f2bb5d89437d096a8601db870fc4798963f8d1f0ac485c3c792f9c6,https://acquistiinrepa.it/,acquistiinrepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-a08a12d130566d33cc6dbf963a6c2dc3deeb819fb8668cec9759e2eecce7fd9e,https://www.acquistinretepa.it/npa/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2
-a332066924400320edbe914da2217449075061567d10384fc556a7c62634282e,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=779,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-a6ae3e3e6e756c7b08232bdbfce77ce632022bfb7d944bfe231c00c65e7944eb,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44448_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-ab75866489d62ffc0d282d9fa18fb4d1d96bbd10c0a1abcb6695daf706cd16b9,http://sac5.halleysac.it/c038007/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,sac5.halleysac.it,network_disagreement,,confirmed (3 days),,pvl-L1-0.2
-ada8cd354cd26456cdf4ced32ce07a37a3bcb616d3d2b248195cdc7942f76ddd,https://www.acquistinretepa.it/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2
-aec35cc3fa20b4ad2b4c1862324a393a4a96d8783b9fc34810680257cb3feefd,https://www.valguarneratrasparenza.it/amministrazione-trasparente/bandi-di-gara-e-contratti/delibere-a-contrarre.html,www.valguarneratrasparenza.it,waf_blocked,C3,,,pvl-L1-0.2
-b09274991a5e49bc49ed1213ca499e0e42d10226d4b5434179869fb40266a8f1,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/INDEX,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-b0d615d8fa0bfe957842d9f34b7ed592111a307c69085365d74dae7e0583615b,https://halleyweb.com/c069072/zf/index.php/uffici,halleyweb.com,ok_reachable,,,,pvl-L1-0.2
-b0e51963411039ee33772d9ae0b66832217bb54104621c843a3afe204695b73f,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38688_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-b0f70fcd9bd2936a56253a52bcf9519520db9e1f233addace2b33321d4ed4d95,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=22,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-b1c0bb567f7ad5af1f7a6ab10692a016b621f9e52b225e9f49da591b011529e8,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=773,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-b2922538e6e9e814f32a946aa85c7e6d56598b96773c1b79113ab20f62bcba83,https://www.comune.cinquefrondi.rc.it/,www.comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2
-b2d53dd75afa434212e6424b1d4ff04e099fd2c5a3bd921abaad60ae86fe9755,https://servizionline.comune.copparo.fe.it/zf/index.php/trasparenza/index/index/categoria/114,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-b35a4bd93fd512b8bcbfae21187488d9c60fba3f49d33d6bf73861a9dcff7c9c,https://www.comune.ripateatina.ch.it/zf/index.php/trasparenza/index/index,www.comune.ripateatina.ch.it,http_4xx,C3,,,pvl-L1-0.2
-b53dd17d35e100e909fa3552cf3341540e02a8b456e7097f9d341aed9dd3144c,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2
-b94c6c5be01486104501bdb1eb195f91fffae67f2c04e7c29d31298bee66a49f,https://trasparenza.cultura.gov.it/index.php?id_sezione=566&id_cat=0,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-b992807746d895b3181bfd2643280a969714d2aee3fd64ca6fcfd533fc2cca3b,http://www.comune.copparo.fe.it/,www.comune.copparo.fe.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2
-bd564358c6f878305064273dbf02caa009f4370317bbc9ecbddf43a42ce2d7d5,https://www.unioneterrefiumi.fe.it/ae00741/zf/index.php/atti-amministrativi/determine,www.unioneterrefiumi.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-bde439ba873a6bf077e33dc613a14205e476092395b447f87f419d14baebc521,https://www.camcom.vg.gov.it/,www.camcom.vg.gov.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2
-bea9e4538b7135494e0b0dcd312acbd2712a16702005a6c8b104d3b034041958,https://www.fi.camcom.gov.it/amministrazione-trasparente/bandi-di-gara-e-contratti,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2
-c09d63651277c8a165b674ba9bd40f4d6b932e5d6565edb48e1ae5d70e2f8d72,https://www.fi.camcom.it/,www.fi.camcom.it,ok_reachable,,,,pvl-L1-0.2
-c0a47b3a7ce25a30a590a61725cba85006bdeb38773c2e2c75b08326681a6d49,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/979,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-c5d16f7ee55ff80309c5a9a27e44e5e75f3af402c8f4dd068e6c7946d70b77e8,https://www.vg.camcom.gov.it/,www.vg.camcom.gov.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-c6f9fed3b352f67f7ef9f047a8fdf9f8075b72e3a0282ce67da2a72691d1b4fc,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=15,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-c84468dcece94444a00f16ea85040dbbcf555065fda40c221b16eff541473a5b,https://unionevalledeltammaro.acquistitelematici.it/,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-c8525bb06ce7359682f9aeb649f54679c05ed099b70d2e8fda980a0348850a88,https://ingate.invitalia.it/esop/guest/go/opportunity/detail?opportunityId=15736,ingate.invitalia.it,login_required,C2,,,pvl-L1-0.2
-c9c968cb258f2d0e5177432d665c0480a812bfbf0acd5d2513eac5395b80c45b,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=23,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-cb0ec76b5072f7f49f46541e8240dbffdbecaa390393d468f6e09cac8883c72f,https://garetelematiche.cittametropolitana.rc.it/portale/index.php/bandi,garetelematiche.cittametropolitana.rc.it,http_not_found,C3,,,pvl-L1-0.2
-d07de768f90585320764aed148ee754aade2b514205759333886837ec457724f,http://comune.ripateatina.ch.it/,comune.ripateatina.ch.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2
-d1c53bbb7f68dce71342e0becac0b56cb24ecd3a6c2f2c8a2d5dd09c2f0121da,https://www.convittoteramo.edu.it/,www.convittoteramo.edu.it,ok_reachable,,,,pvl-L1-0.2
-d4e03724262ef0c5084d4f0cc9df3a434d0c3bda19ecf848dcb79d4c7126ac56,https://www.comune.ripateatina.ch.it/,www.comune.ripateatina.ch.it,ok_reachable,,,,pvl-L1-0.2
-d528948862d9879385f339382c0f8661a71bc3b4d6b8db2bbc39135672e62883,http://94.177.183.50:8080/CompanyView_Test_Deter/jsp/determine_promofirenze_portlet.jsp?key=bs7uy94las&keyG=0000000004,94.177.183.50,ok_reachable,,,,pvl-L1-0.2
-d5f1fbb7d5b7c93f2ca4df085c099ba9e0d225fbdce8ea79eaa5e5dbf1ae7242,https://www.regione.marche.it/ars/Amministrazione-trasparente/Bandi-di-gara-e-contratti,www.regione.marche.it,waf_blocked,C3,,,pvl-L1-0.2
-d6222e07843bd54745ccc4cad65bed2eed344c5c2ff7de70aca6a8b410fc8fb4,http://www.comune.ripateatina.ch.it/,www.comune.ripateatina.ch.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2
-d7efeb3bfad31c6fde15dd44e20f3cebda4246e9848abc1cea63697e39b28891,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=5,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-da9a97abcfec6cbc469d73b9c26e768c2087dd89c3ec2fa9e7f50f710267e567,https://manrc.authorityonline.eu/,manrc.authorityonline.eu,ok_reachable,,,,pvl-L1-0.2
-dc4e6965e4ee041eb560c992164b542472ec89b8fa4eac872efefd0b09a470cf,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-de06e28f2d31f43b38d4cff9031a57418dfcab1cde0f63069b17e98fe7cf2914,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/bandi-gara/bandi-gara/bandi,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-e0fa0916aca247539c4b080a132452143a233978e370ca64b83e37c45125f7f4,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_27007_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-e18a83af2502e0d048373a1b535a0abbff0b17c6bf97b5bc5422d80462c4ca2c,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index/categoria/114,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-e3124992e704685bc35aeba479cfb1faad4a93c08c43a45396e8342f435504e9,https://www.comune.valguarnera.en.it/amministrazione-trasparente/bandi-di-gara-e-contratti/atti-delle-amministrazioni-aggiudicatrici-e-degli-enti-aggiudicatari-distintamente-per-ogni-procedura.html,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2
-e439252ded82e67afcff46627aecfb56c043cda9ab2e196799f880691825a6e3,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=19,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-e5d48ca641996ee282cd701ccdeb793b67c4a2e943fe6c1d72b947faffdc502a,https://unionevalledeltammaro.acquistitelematici.it/tender/707,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2
-e6aad932795ae5bfb0bd6e14e0ed5fa3aa0e5fe3d0387d999e2825af739ee71c,https://www.acquistinrete.it/,www.acquistinrete.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2
-ea28374efeb5d3dd4a57070bdfea0349769ec95d1de3b3a610dc8b65beabfc6d,https://www.comune.ripateatina.ch.it/hh/index.php,www.comune.ripateatina.ch.it,http_4xx,C3,,,pvl-L1-0.2
-ea6e29522cbad263318f635b3af28c3c45cbb864897ae4340cb95223322a565d,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=16,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-eb087609b1171765fc742dd1dfa3074cd5c848168b11bf209b69984ba32ae533,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/bandi-gara/bandi-gara/bandi?cig=&oggetto=&tipologiaAllegato=&ricerca-bandi-gara=0,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-ec2e9fea4abf24e4176fb80eb10db5d46da27a1c81d8da53b26a9ff71943ea81,https://www.museoarcheologicoreggiocalabria.it/,www.museoarcheologicoreggiocalabria.it,ok_reachable,,,,pvl-L1-0.2
-ec62faf739d4c34804f167b34025978ec503d039f00a232f51cda1fb7fd85bda,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_35649_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-ecbb3e9e7808fca8cc1246a7865d2bc003599b9d0121bef3b51a52edeee35f75,https://gdel.infocamere.it/gdel/home?state=RNB7mZmz&code=fDE85GjRPG,gdel.infocamere.it,ok_reachable,,,,pvl-L1-0.2
-ed47e0bf88ddeb8f81ebba2b0791e86917d75ffce5229d7d3d68f1c63ac889f9,https://www.fi.camcom.it/amministrazione-trasparente-0,www.fi.camcom.it,ok_reachable,,,,pvl-L1-0.2
-eee56325e97a713e6062a8085c045d10b52892105b158f39da584fb9488ce17b,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/623,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-eff7936b6f9389340b2e675101ff90266c008ed2d437aec1bb28bd76a8521d3d,https://sac5.halleysac.it/c038007/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-f01f7d64dd22498d03b5c713c20f27bbdd5ece313af372d67fce2131a70d377e,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=30,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-f477f87e3720baa9207d2c4cefd51ec5691d80bb673747e54540bd7723ad48cd,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=675,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-f4bebc24bea5073dee78246580b717f618e3beaf909cade814b61414091d5410,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=27,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-f652677c6167e250a19cbe0050726b95fba2a8a39aa9818b27c956c79726a9cf,https://www.as.camcom.it/,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2
-f6b62c8989fc9bf0936c5c2fc3e69769090b5c0f3e8fe4dd90ee5f2f23392642,https://cultura.gov.it/comunicati/avvisi,cultura.gov.it,ok_reachable,,,,pvl-L1-0.2
-f8e8461042eb00b4237e95a7294a6e194b1c6641467c766c13dc0da0e6a21b3f,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=16,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2
-fad1088c4f3d17536f41f58159997c5045af333632f20f443c360f034d181bb6,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/548,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2
-fc1b3168f23207d495f02d77854cd855d0e949408ca42981592131cbbfc9d3b5,https://www.acquistinretepa.it/eproc2Rdo/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2
-fcc67887fcdf153fa0b0c66f33e52f1827f3c9c10a434940a21fbaf325d0c2ef,https://vg.camcom.it/amministrazione-trasparente,vg.camcom.it,ok_reachable,,,,pvl-L1-0.2
-fd431005a88b9df17f812d8f202b8f0f5da68c2e326b5e3cbc20aaa41784e0e5,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38693_566_1,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2
-fed5044f62779a3005dccaa0a11189e7c05f64d7f7ac66a4a922c17f528fab3b,https://www.fi.camcom.gov.it/amministrazione-trasparente-0,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2
+url_id,url,host,outcome,characteristic,confirmation,tls_content_readable,method_version,status
+01bf7600a4436d927c4159431ff2e623168e43d51948d94ad55fdc5a7852e303,https://agirabruzzo.acquistitelematici.it/tender-esiti/dettaglio/275,agirabruzzo.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+02b728b84f5ded2c8995920b581dfd994166c5cdbae3327fa22ee9d70b78c89a,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/523,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+0549464c6c9557e9583520a603166186013d76ac4c7b23c71be7a9aa8aa6a086,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_46098_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+05d7e7713e8e5995192c147db6ffeecc2919eebecf870778bf3fca7aa064b742,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38686_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+065fd6abc13ee1a9317c8ab44acc169a9c7c74a8ccfd0f006733461a8285aa4c,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=12,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+075113d17dca42c3b9aa5e279e58ddc36589eb46638b2baacd51b9c78e85a552,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_41577_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+07c2b7a1afe9d3e614740e1e2410bc69cfed3dc2b4a0fde2a8dad46919a523a6,https://www.fi.camcom.gov.it/amministrazione-trasparenza-0,www.fi.camcom.gov.it,http_not_found,C3,,,pvl-L1-0.2,404
+07e88fafdbf6aa000d3599978b0c700cc5a51823ca67d30130499c4ab07eb9aa,http://www.comunecinquefrondi.rc.it/,www.comunecinquefrondi.rc.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+0893ed737a8c8070b4f494cfc62033f52e10dbfe71fd33b662a72dacaf82201a,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=2,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+08a87a5faedb6129b59e692a4703799c34266e3cda0dff6c3fd8de8ca80fd599,http://omune.ripateatina.ch.it/,omune.ripateatina.ch.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+0926083d20c039b3ff7faef232b49a11b3f768ef80c3afbe66491af342d85511,http://acquistiinrete/,acquistiinrete,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+0a1512ecc3059970b7b0f66b03a09557ae9e4c2084fdb911acbf252e031d099c,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index/categoria/114,servizionline.comune.copparo.fe.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+0badc79bed846b904910747ad43178dd2dcc2414b3552b5256b3f0838a73c07d,https://tender.garaspot.it/tender/177,tender.garaspot.it,ok_reachable,,,,pvl-L1-0.2,200
+0d59865aa954ee370b02a37c2ce1a2be868ca63e4929b2c812deb2df3e23188b,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/i,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+0dfa61276370cc40394f4abca0e94201e9be0407a6de7c3713f38a3a9b7fdbfe,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G10584,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2,200
+0e75706d0f7c05c8eadcbbdd4d1060eaee99b833a0fa712bc8a1b3662de13e2b,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=19,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+0fea962831e70b4b48da6debf1404d6f537b750fdca45d19d5160bf42a8a897f,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+107eae95e1bcd78baa8c528144e33738a5f6712793c5b63b2d7150588ae16307,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/Bandi-di-gara-e-contratti/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2,200
+110a8b6ddb8c2328e433a6c63e8be6eaa8902ae9b9ec6f7038772f0bb465d1af,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=104,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+14680c2413b2a13ec5d7426476c6b60c7ae267c8d8fa7581f358710d08a08a53,https://intranet.infocamere.it/web/cciaa/home,intranet.infocamere.it,ok_reachable,,,,pvl-L1-0.2,200
+152243f2bac1c6080617a072daec3927b40316e6f9f96eef8b727f1b390bc359,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=14,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+16325adfadf138b7192e110be1abebe01ce19e6578979b32bbf391597767ec67,https://servizionline.comune.copparo.fe.it/zf/index.php/bandi-gara/bandi-gara/bandi,servizionline.comune.copparo.fe.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+17cdb98169f3f123efb3e6cec02e540472a2ba6daa3fb683c6a69b968b1c28b2,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38691_566_1,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+18fce631c3703c3ec814f6f2482493d26c0737e19d0129aa4680fc75767e4036,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=12,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+1a1a9c9b591a03977ce439db56fc0996ba0e432b576a5c86f80129ff2a8ddba0,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=7,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+1bfce6dfe738086a2029e3e4a7689f90ce0af7d4cca2f39aa5b19a63e78dbfca,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=3,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+1e2a12c4c92df0b1e830597e5dde5fa4b2bb26dc623f60184df4092028fd3051,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=2,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+1e51781f8cfde1627fb20b7ab5dc32f7b3006f19f0ae33c4f5192a8c1168ebd4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=3,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+1fd409f99850c93ed467961b4b50315a36f131fb27ca3ad9aaf504af981f1f53,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/643,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+20bc142d4454a18481bbe936e7828d37d40b80d2a5ca7881e5e5d8b6e8d2b65c,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3792,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2,200
+276212f7959b1292aed564292f671cd5b4cdbf01362ee97d119be165684bdbfb,https://agirabruzzo.acquistitelematici.it/tender-esiti/dettaglio/306,agirabruzzo.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+27afd51460dc31841e19e4b3768f955945a38a126f1752c5adcdd7bf7cb1ebd0,https://intercenter.regione.emilia-romagna.it/search_bandi_form,intercenter.regione.emilia-romagna.it,ok_reachable,,,,pvl-L1-0.2,200
+2860f6e4dac966ffc7077d4f39cbd82d5670b978b3b71c260ad74606beae16b8,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=8,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+2874ed1bf06095b5bcc4783b447d27188a5c855450bc640946547e1c4909ab48,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=17,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+2915b556ca2230f27a7443a001e019014cf60d6c107e4534c7eab0a545bc7091,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=265,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+2a96e1ff9eace9af097564e22f4781d2c0a35c78a682af3d2280e3356049bd5f,https://www.as.camcom.it/amministrazione-trasparente,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+2ccfa5cf9e5d9d7e9c6c10f43d7688ba63d3655b7308e90ff558db99e87fd828,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=6,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+2ee97a70ead5b21f78c75e980ee32ba95500becbcffadd15a6ef2545a1e64bae,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=1,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+3074ff69231b7718e33c522c3bf66cdab99e265ba27cf1f4e092a0e35b110521,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32125_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+3189692c30c8037aeb0e1c7a0b09729dbc3ffc47f2e97ec35f0ec193d9d166fd,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=4,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+325a90f00c23130fc1be2971315e819d001932472c24d4f505314d504cbf3ebb,https://manrc.authorityonline.eu/index.php?option=com_content&view=category&id=90&Itemid=156,manrc.authorityonline.eu,ok_reachable,,,,pvl-L1-0.2,200
+33b0238e87eced765217fa406853d4f6ba451fb5737de517390fef311a37b636,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=805,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+341fc55f91aa628b4c9868e6ef1a081d73c5fe404f95cf2a6d31a2da7eaf98f0,https://www.comune.cinquefrondi.rc.it/hh/index.php?jvs=0&acc=1,www.comune.cinquefrondi.rc.it,http_not_found,C3,,,pvl-L1-0.2,404
+366e65ba8d82f63abac046935163c610e2c02ff571c4e9bf2872d51dc914586e,https://www.iccu.sbn.it/it/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2,200
+38b87f5a78f97ae26f5ddf4e397eda5f1b490a35da35cea53f8ae9059d6088af,https://www.comune.valguarnera.en.it/,www.comune.valguarnera.en.it,ok_reachable,,,,pvl-L1-0.2,200
+3908d9c9ecf3329c870792614911e8360eceb2d5d861226d347d26f8fcb4e22f,https://cinquefrondi.halleyegov.it/,cinquefrondi.halleyegov.it,ok_reachable,,,,pvl-L1-0.2,200
+3a8dcd2e3716e77cce04bd3a4eba96794ff134314ef3135439afe2a262ce593a,https://museoarcheologicoreggiocalabria.cultura.gov.it/,museoarcheologicoreggiocalabria.cultura.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+3bd59a10e9dbd55bc67f60593cebb15051ce64c5bb8ece7b40dda5efb4afd14d,https://www.valguarneratrasparenza.it/albo-bacheca.html,www.valguarneratrasparenza.it,waf_blocked,C3,,,pvl-L1-0.2,403
+3caafe5c4857de48a4d35c1864bc7d01653a8b8206b8b5413477855b1dfc33d1,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/607,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+3cd11a8b6c1460ba11686937225854aaf66b9c319dfc9feb71f06642dbd201bb,https://vg.camcom.gov.it/,vg.camcom.gov.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+3d814abfcdd558aa9b537ccf8b07394fb0082582315d317d354db124913a7d42,https://www.as.camcom.it/amministrazione-trasparente/bandi-di-gara-e-contratti,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+3e63120fb9a964ae502b5ad7dc9b66d25eaf087c53d0b39b33d53d430bbeec58,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/provvedimenti/index/list/categoria/114/tipoProvvedimento/0/tipo/2,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2,200
+3f4b739d99be4853fd14b20aabd54e89af34646fa6c35cfc042c3d96772e76a9,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_43972_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+4227fbc14149da17f22c69991cb963964ef9cbcb070bf399fbbbb0dbf5453f6e,https://valguarneracaropepe.halleyegov.it/homepage.html,valguarneracaropepe.halleyegov.it,ok_reachable,,,,pvl-L1-0.2,200
+44b4a709f482767c0bb54e94a0be255259f945c8357b5e29dcf4803ef812e428,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/628,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+45fb222f16573c46fe97d8e56491f09fa208433231de82609125ad55078e4859,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_42489_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+48895f888af24f9ebd0c544d937029e6cfa625125238700cad886031da8639ba,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=13,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+498804dc73361700dbe4694ea2149059a5af169781a13c3729ea94d87d0a802b,https://contabilita.intra.infocamere.it/c2cp/,contabilita.intra.infocamere.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2,
+4abda7014cef6728e15d04f28d991c8a4e4ca47a651c92dea362e6dfa9369a57,https://www.promofirenze.it/bandi-e-contratti/,www.promofirenze.it,waf_blocked,C3,,,pvl-L1-0.2,200
+4b779378ee7105232ffd8a963a8ff82094d04abcf6067589579822b69ab7595e,http://www.promofirenze.it/,www.promofirenze.it,ok_reachable,,,,pvl-L1-0.2,200
+4c8d3b9b912a7f72c501c80be6955e7c367aae27384b3d09262138a145a98e60,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/614,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+4d7c87e0f8739fb43caa960850d343b9eb6cae650b83ec7df08c302202d6e9ed,https://enna.aci.it/amministrazione-trasparente/pagina837_atti-relativi-alla-programmazione-di-lavori-opere-servizi-e-forniture.html,enna.aci.it,http_5xx,C3,confirmed (3 days),,pvl-L1-0.2,503
+4dd1760720240a7b0eedd9113a94276afccd0e347fe344ba4be097a01b4864e5,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=21,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+4e06c0641d89ef7c531aa12c32a90d0d495c1dcaeab014818ba2930a73abdfee,https://www.comune.cinquefrondi.rc.it/EG0/EGHOMEPAGE.HBL,www.comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2,200
+4f6b156441f35938e2db8afe976f637af67cb1af5d59573aa26f3417289072cf,https://acquistiinretepa.it/,acquistiinretepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+50b006a88dc0c1f809af3fac89bbc640c3b3c1ee93a030b3bffb2bf5b2ab04a7,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=20,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+517cc9089bda0e4eaf90022e186813126d455834f284a8fdad7da99cd7012a1e,https://cmdrc.tuttogare.it/gare/dettaglio.php?codice=8,cmdrc.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+536479b1d52cd34f89925c6c874d63eee8e8cf1aea92c73894e9f82bc4a16085,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09494,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2,200
+54e9f6898ea1965f8e5e2f92140a013138f0e4cdcc1cee6a4807cfdaaf28a26c,https://www.comune.copparo.fe.it/,www.comune.copparo.fe.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+556252ed40b9e2df291ebdead1d1a2ae847cbbb779014a1df79fdeaa369ec6b4,https://www.fi.camcom.gov.it/servizi-online,www.fi.camcom.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+57feb70e49fcfadde7785a98b45058ab8ea54b90640c7761c0dbebe224872d50,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09546,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2,200
+581d00dcc8d4e53de2147f4a3d7589e058558d89412a192315c918c21bb71061,https://tender.garaspot.it/tender/139,tender.garaspot.it,ok_reachable,,,,pvl-L1-0.2,200
+584000ed04b39ad511ae2a391b5d0108c60489c8965747b1597a3a45580aabc2,https://www.fi.camcom.gov.it/amministrazione-trasparente,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+5905e0f7192ef98bd4e96f587bb14bd6f908bfc5ce2ad7327489787a5d4ef48c,http://www.fi.camcom.gov.it/,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+592c5229442ba77d01eae39f81a03e48334d54610556dfa07121f5d8f6d26650,http://www.iacp.cl.it/mc/mc_p_ricerca.php,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2,200
+59d0b968b30ae96529664e14376747c9c79b2691d5376467236c1605e9b40741,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32050_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+5c9e79d8e644a279f4426294ec3568edcbc5fad8bc8ef11105488999ae58a59d,https://sac5.halleysac.it/c038007/zf/index.php/trasparenza/index/index,sac5.halleysac.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+5d6ba7b6746715b02cf889e0426f62e3d494e565d09968667dd566febd54b42c,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_47295_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+5e517e18048518d86ba19efbb941553557367687310ab188d7474a735ba42556,https://unionevalledeltammaro.acquistitelematici.it/tender/589,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+5fcb9562f6986430bd19a766f494e0885a4dae7eab08fc4778f7a299b64c2677,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G11396,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2,200
+602c7e2c6a3c9eb55c9d1f431069103fb114c893252381514e7134aa3edf81a8,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/780,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+61986725b2fb51e37712f3701a8285b71ab3b88aec6edbb180fa4c8f95da0a07,https://www.acquistinretepa.it/opencms/opencms/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2,200
+61a27c22a21caf178404098ff1be95f65093a5128d57d943d0d4f67e62ffc4e4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=1,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+6252d3f1a2b54e11957fe5a8af6282165b1960a38f66f93324122a8f3691b8f6,https://cucversanteionico.tuttogare.it/gare/dettaglio.php?codice=224,cucversanteionico.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+64baf1dcbac0333838aec4b3a49526927487b2284556706c9493f94b18accf87,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_45627_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+6517496fb69d895b4cb2888fdefdda85d6d755a09c09d600e0b53e273a22d08d,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44247_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+66451030510182cb9f0c3ff0ee1e5f25b17335ea81ff8ffd0173be7dacd20fcb,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3772,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2,200
+695da89edd52b2acb069c6bfe3b359bae7645dd3e6ff13924b8013091d6db717,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=9,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+6a064ede1bf0dcc17fa2cd150c0020a967d1ca30d717a5e77d2040a5933c7ea0,https://dati.anticorruzione.it/superset/dashboard/appalti/,dati.anticorruzione.it,ok_reachable,,,,pvl-L1-0.2,200
+6c5c4f03a813110e93fc0aa2313e6617decb07eeb0beed2922311a267db2ecf4,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=11,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+6f370bc94e2016802795a598c8aad3ff1f0b6a67adb10319de1cfebedbba0d04,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=29,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+7095ecf3d1e1f9cb0c0ad08b18cc3b2d2c9e5abbaaa1258f84cb1b577870a7e2,https://trsparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_32298_566_1.html,trsparenza.cultura.gov.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+70ec881ab0e7b3df023b7f998122d8f997747ec7d44efae4d95b7bc980eabfd8,http://comune.cinquefrondi.rc.it/,comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2,200
+72bcbc8b35711eb171f59680241b16b06330f7069f30b8665e418bb3de7056d7,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38689_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+72cfcdb3d4ee5471de68a76899f6e669c4533e8c2c7fdfb4631fd9be0c75c8b3,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=18,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+7360e543fbded7d08fb83617d79c09b38db39a15cf5706563784b90201229756,http://www.acquistiinretepa.it/,www.acquistiinretepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+743340909fc82fdd7325748735b7fc8c67f1611f6e4aef824c507e5fe1a2cdbc,http://sac5.halleysac.it/c038007/zf/index.php/trasparenza/index/index,sac5.halleysac.it,network_disagreement,,confirmed (3 days),,pvl-L1-0.2,
+751c8e348b17301aa184297805044fe4452d9714e158adecd35ba7d7a93e772f,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44977_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+76c8b7a579ab61490344bf1376cafca39ad03bda9c55468e43cdcf179ca13aaa,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=25,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+771b03a551591b42e68c02b91d238f9bfe7586da237f4e66fec843cff68b6ff3,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/bandi-gara/,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2,200
+78051cd952a3c0fa42d11497a47eeea1edea012baf5209588e5dc8107bc61b56,http://www.iacp.cl.it/,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2,200
+78987f92af99059d9a055fbd4cb8d64dff8cfb62565e7e6994f2ca52e11812d4,https://fano.tuttogare.it/gare/dettaglio.php?codice=1531,fano.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+78beed90772da6d44bea8e662e55094f0e2bc69579d4c16815eee6dcc798bf3c,https://www.fi.camcom.gov.it/amministrazione-trasparennte-0,www.fi.camcom.gov.it,http_not_found,C3,,,pvl-L1-0.2,404
+79841aa3299519d65f8d81c14b8ed0e1defd0be5d1f3aa35c12785471341bc42,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=24,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+79eacaf1ff4f563b2d4fceeee062aa3d3d2658568e7b3854146547588a579c58,https://www.enic.it/,www.enic.it,ok_reachable,,,,pvl-L1-0.2,200
+7ac46212d82cb56fb55957adebd32d36559d861785096fb55dd578280bebdfea,https://webs.rete.toscana.it/sitat/trasparenza/,webs.rete.toscana.it,ok_reachable,,,,pvl-L1-0.2,200
+7b3fe8637f9c2f951d768cabfc13b1017139f162169c1fee08c41d8ad5247a91,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3787,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2,200
+7b47a698270087e7cb121107ebf4d7d87f5fdc9cd04004a739a7209ee7d9bf46,https://servizionline.comune.copparo.fe.it/zf/index.php/atti-amministrativi/determine,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+7b937f3e15c07e01538f85b0adbc2b7730c5744f29bd29a3eab5abb451d72932,https://94.177.183.50:8080/CompanyView_Test_Deter/jsp/determine_promofirenze_portlet.jsp?key=bs7uy94las&keyG=0000000004,94.177.183.50,network_other,C3,confirmed (3 days),False,pvl-L1-0.2,
+7ba1f631f294125359ae2ab154663ea00e93598965754f7e25258c478a24a6bc,https://www.comune.valguarnera.en.it/atti-amministrativi,www.comune.valguarnera.en.it,empty_page,C3,,,pvl-L1-0.2,200
+7cf1910551e403fe36d125dcdcf42fe33df0e0db73871089402e9834f41f1a14,https://fi.camcom.it/,fi.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+7cf31d359341e0903c41809b9a6935811645d5a5d2564a125fe66ce16104c9b1,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_29992_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+7d8a1332d83a8f49c1bec088c3b3bbff2a9291ad5cc93e428aae111cb050fa8f,https://gtmultie-intra.regione.marche.it/PortaleAppalti/it/homepage.wp?actionPath=/ExtStr2/do/FrontEnd/Esiti/view.action&currentFrame=7&codice=G04327,gtmultie-intra.regione.marche.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+84f276b52fcbd5d08348105c68698d131e34e6dc44d342155217a5cdabd288d6,https://appaltisuam.regione.marche.it/PortaleAppalti/it/procedure/codice/G09918,appaltisuam.regione.marche.it,ok_reachable,,,,pvl-L1-0.2,200
+85da8ade9945f98282d3282cbac277fccda9ff67c7deca240f0635fb3e259a8c,https://www.comune.valguarnera.en.it/index.php/albo-bacheca,www.comune.valguarnera.en.it,http_4xx,C3,,,pvl-L1-0.2,403
+864bc8eb9d53e16d55b2c791913b166a977fa0d4d4b0ceacef4e1857ab0f7803,https://acquistinretepa.it/,acquistinretepa.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+87011b30cacaa54b6f85ebc0290258e1ab6eb8adf6bf948b9e38c7ec7750697d,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=6,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+88b4a9626316c68aa97c9bca6a5b4440986b209bc1423ee362a65e1247e39a2f,https://www.comune.valguarnera.en.it/amministrazione-trasparente/bandi-di-gara-e-contratti/delibere-a-contrarre.html,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2,404
+892a9a550b1f731b270005d1eca7ec10f9773f98f1ceedf888455bfeed3c6c60,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=15,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+8abe544f37f9828977f73ae8be2e6eb2cfd72319cafcfae3f7efa34afb735799,https://www.comune.copparo.fe.it/nqcontent.cfm?a_id=1,www.comune.copparo.fe.it,http_not_found,C3,not_reproduced (timeout -> http_not_found),,pvl-L1-0.2,404
+8adcbc39949ba4f7724486a9b184d51f933bb95b72da4b8bb8c59646b197a428,https://trasparenza.cultura.gov.it/,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+8c13d815a70d3e8eb1ae570088322cd28474dc065ec575ab93e99c3b4e489fc6,https://appalti.regionesiciliana.lavoripubblici.sicilia.it/gare/dettaglio.php?codice=3779,appalti.regionesiciliana.lavoripubblici.sicilia.it,ok_reachable,,,,pvl-L1-0.2,200
+8fbe73c59febfc6a1117b1af552ea41baff7bbc7f6dd45e7e972b2f342a7a875,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=4,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+908204846e17c54edb3ba7b90320401ec2506fb47882e6d4ae95a8e425c105ab,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2,200
+90bb4a0eb09f28d0cc2e6ea5f6b88a48ac69053cab6a518827413317c6e2c477,http://www.iacp.cl.it/zf/index.php/trasparenza,www.iacp.cl.it,ok_reachable,,,,pvl-L1-0.2,200
+92fe8383d51e79675792c8980d20a2916b6e9be011ec2488c526f401d5eac923,https://ingate.invitalia.it/,ingate.invitalia.it,login_required,C2,,,pvl-L1-0.2,200
+98a66048965837bf6a2ee2c18fd0400d6f6ace19c0e4d2d6b8a9ad0618104f8a,https://www.acquistinretepa.it/opencms/opencms/cruscotto/index.html,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2,200
+9aebc86fc0b7e25580903d6ed512020837a2e15278bf45d8bc3a8b4422a1fd48,https://www.comune.valguarnera.en.it/atti-amministrativi/determine-dirigenti.html?view=connection,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2,404
+9bc93a6d08f41f7378bfb76dd42e85550d68b4ce9603a1c4c1297e85e1acf247,https://www.iccu.sbn.it/it/footer/amministrazione-trasparente/index.html,www.iccu.sbn.it,ok_reachable,,,,pvl-L1-0.2,200
+9be3d40964973d005c3eeaee3958e859cd8a318c625245c6c1074430246e644c,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=11,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+9c7d5196ca7ca315bae86496641859c8b00f7e5835f5964c64a06097340067a8,https://www.fi.camcom.gov.it/,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+9c9653ef7f2bb5d89437d096a8601db870fc4798963f8d1f0ac485c3c792f9c6,https://acquistiinrepa.it/,acquistiinrepa.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+a08a12d130566d33cc6dbf963a6c2dc3deeb819fb8668cec9759e2eecce7fd9e,https://www.acquistinretepa.it/npa/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2,200
+a332066924400320edbe914da2217449075061567d10384fc556a7c62634282e,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=779,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+a6ae3e3e6e756c7b08232bdbfce77ce632022bfb7d944bfe231c00c65e7944eb,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_44448_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+ab75866489d62ffc0d282d9fa18fb4d1d96bbd10c0a1abcb6695daf706cd16b9,http://sac5.halleysac.it/c038007/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,sac5.halleysac.it,network_disagreement,,confirmed (3 days),,pvl-L1-0.2,
+ada8cd354cd26456cdf4ced32ce07a37a3bcb616d3d2b248195cdc7942f76ddd,https://www.acquistinretepa.it/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2,200
+aec35cc3fa20b4ad2b4c1862324a393a4a96d8783b9fc34810680257cb3feefd,https://www.valguarneratrasparenza.it/amministrazione-trasparente/bandi-di-gara-e-contratti/delibere-a-contrarre.html,www.valguarneratrasparenza.it,waf_blocked,C3,,,pvl-L1-0.2,403
+b09274991a5e49bc49ed1213ca499e0e42d10226d4b5434179869fb40266a8f1,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/INDEX,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+b0d615d8fa0bfe957842d9f34b7ed592111a307c69085365d74dae7e0583615b,https://halleyweb.com/c069072/zf/index.php/uffici,halleyweb.com,ok_reachable,,,,pvl-L1-0.2,200
+b0e51963411039ee33772d9ae0b66832217bb54104621c843a3afe204695b73f,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38688_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+b0f70fcd9bd2936a56253a52bcf9519520db9e1f233addace2b33321d4ed4d95,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=22,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+b1c0bb567f7ad5af1f7a6ab10692a016b621f9e52b225e9f49da591b011529e8,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=773,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+b2922538e6e9e814f32a946aa85c7e6d56598b96773c1b79113ab20f62bcba83,https://www.comune.cinquefrondi.rc.it/,www.comune.cinquefrondi.rc.it,ok_reachable,,,,pvl-L1-0.2,200
+b2d53dd75afa434212e6424b1d4ff04e099fd2c5a3bd921abaad60ae86fe9755,https://servizionline.comune.copparo.fe.it/zf/index.php/trasparenza/index/index/categoria/114,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+b35a4bd93fd512b8bcbfae21187488d9c60fba3f49d33d6bf73861a9dcff7c9c,https://www.comune.ripateatina.ch.it/zf/index.php/trasparenza/index/index,www.comune.ripateatina.ch.it,http_4xx,C3,,,pvl-L1-0.2,403
+b53dd17d35e100e909fa3552cf3341540e02a8b456e7097f9d341aed9dd3144c,https://www.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index,www.comune.cinquefrondi.rc.it,empty_page,C3,,,pvl-L1-0.2,200
+b94c6c5be01486104501bdb1eb195f91fffae67f2c04e7c29d31298bee66a49f,https://trasparenza.cultura.gov.it/index.php?id_sezione=566&id_cat=0,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+b992807746d895b3181bfd2643280a969714d2aee3fd64ca6fcfd533fc2cca3b,http://www.comune.copparo.fe.it/,www.comune.copparo.fe.it,ok_reachable,,not_reproduced (timeout -> ok_reachable),,pvl-L1-0.2,200
+bd564358c6f878305064273dbf02caa009f4370317bbc9ecbddf43a42ce2d7d5,https://www.unioneterrefiumi.fe.it/ae00741/zf/index.php/atti-amministrativi/determine,www.unioneterrefiumi.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+bde439ba873a6bf077e33dc613a14205e476092395b447f87f419d14baebc521,https://www.camcom.vg.gov.it/,www.camcom.vg.gov.it,dns_error,C3,confirmed (3 days),,pvl-L1-0.2,
+bea9e4538b7135494e0b0dcd312acbd2712a16702005a6c8b104d3b034041958,https://www.fi.camcom.gov.it/amministrazione-trasparente/bandi-di-gara-e-contratti,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+c09d63651277c8a165b674ba9bd40f4d6b932e5d6565edb48e1ae5d70e2f8d72,https://www.fi.camcom.it/,www.fi.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+c0a47b3a7ce25a30a590a61725cba85006bdeb38773c2e2c75b08326681a6d49,https://unionevalledeltammaro.acquistitelematici.it/tender-esiti/dettaglio/979,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+c5d16f7ee55ff80309c5a9a27e44e5e75f3af402c8f4dd068e6c7946d70b77e8,https://www.vg.camcom.gov.it/,www.vg.camcom.gov.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+c6f9fed3b352f67f7ef9f047a8fdf9f8075b72e3a0282ce67da2a72691d1b4fc,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=15,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+c84468dcece94444a00f16ea85040dbbcf555065fda40c221b16eff541473a5b,https://unionevalledeltammaro.acquistitelematici.it/,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+c8525bb06ce7359682f9aeb649f54679c05ed099b70d2e8fda980a0348850a88,https://ingate.invitalia.it/esop/guest/go/opportunity/detail?opportunityId=15736,ingate.invitalia.it,login_required,C2,,,pvl-L1-0.2,401
+c9c968cb258f2d0e5177432d665c0480a812bfbf0acd5d2513eac5395b80c45b,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=23,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+cb0ec76b5072f7f49f46541e8240dbffdbecaa390393d468f6e09cac8883c72f,https://garetelematiche.cittametropolitana.rc.it/portale/index.php/bandi,garetelematiche.cittametropolitana.rc.it,http_not_found,C3,,,pvl-L1-0.2,404
+d07de768f90585320764aed148ee754aade2b514205759333886837ec457724f,http://comune.ripateatina.ch.it/,comune.ripateatina.ch.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2,
+d1c53bbb7f68dce71342e0becac0b56cb24ecd3a6c2f2c8a2d5dd09c2f0121da,https://www.convittoteramo.edu.it/,www.convittoteramo.edu.it,ok_reachable,,,,pvl-L1-0.2,200
+d4e03724262ef0c5084d4f0cc9df3a434d0c3bda19ecf848dcb79d4c7126ac56,https://www.comune.ripateatina.ch.it/,www.comune.ripateatina.ch.it,ok_reachable,,,,pvl-L1-0.2,200
+d528948862d9879385f339382c0f8661a71bc3b4d6b8db2bbc39135672e62883,http://94.177.183.50:8080/CompanyView_Test_Deter/jsp/determine_promofirenze_portlet.jsp?key=bs7uy94las&keyG=0000000004,94.177.183.50,ok_reachable,,,,pvl-L1-0.2,200
+d5f1fbb7d5b7c93f2ca4df085c099ba9e0d225fbdce8ea79eaa5e5dbf1ae7242,https://www.regione.marche.it/ars/Amministrazione-trasparente/Bandi-di-gara-e-contratti,www.regione.marche.it,waf_blocked,C3,,,pvl-L1-0.2,200
+d6222e07843bd54745ccc4cad65bed2eed344c5c2ff7de70aca6a8b410fc8fb4,http://www.comune.ripateatina.ch.it/,www.comune.ripateatina.ch.it,timeout,C3,confirmed (3 days),,pvl-L1-0.2,
+d7efeb3bfad31c6fde15dd44e20f3cebda4246e9848abc1cea63697e39b28891,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=5,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+da9a97abcfec6cbc469d73b9c26e768c2087dd89c3ec2fa9e7f50f710267e567,https://manrc.authorityonline.eu/,manrc.authorityonline.eu,ok_reachable,,,,pvl-L1-0.2,200
+dc4e6965e4ee041eb560c992164b542472ec89b8fa4eac872efefd0b09a470cf,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/trasparenza/index/index,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+de06e28f2d31f43b38d4cff9031a57418dfcab1cde0f63069b17e98fe7cf2914,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/bandi-gara/bandi-gara/bandi,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+e0fa0916aca247539c4b080a132452143a233978e370ca64b83e37c45125f7f4,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_27007_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+e18a83af2502e0d048373a1b535a0abbff0b17c6bf97b5bc5422d80462c4ca2c,https://servizi.comune.cinquefrondi.rc.it/cinquefrondi/zf/index.php/trasparenza/index/index/categoria/114,servizi.comune.cinquefrondi.rc.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+e3124992e704685bc35aeba479cfb1faad4a93c08c43a45396e8342f435504e9,https://www.comune.valguarnera.en.it/amministrazione-trasparente/bandi-di-gara-e-contratti/atti-delle-amministrazioni-aggiudicatrici-e-degli-enti-aggiudicatari-distintamente-per-ogni-procedura.html,www.comune.valguarnera.en.it,http_not_found,C3,,,pvl-L1-0.2,404
+e439252ded82e67afcff46627aecfb56c043cda9ab2e196799f880691825a6e3,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=19,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+e5d48ca641996ee282cd701ccdeb793b67c4a2e943fe6c1d72b947faffdc502a,https://unionevalledeltammaro.acquistitelematici.it/tender/707,unionevalledeltammaro.acquistitelematici.it,ok_reachable,,,,pvl-L1-0.2,200
+e6aad932795ae5bfb0bd6e14e0ed5fa3aa0e5fe3d0387d999e2825af739ee71c,https://www.acquistinrete.it/,www.acquistinrete.it,tls_invalid,C3,confirmed (3 days),True,pvl-L1-0.2,
+ea28374efeb5d3dd4a57070bdfea0349769ec95d1de3b3a610dc8b65beabfc6d,https://www.comune.ripateatina.ch.it/hh/index.php,www.comune.ripateatina.ch.it,http_4xx,C3,,,pvl-L1-0.2,403
+ea6e29522cbad263318f635b3af28c3c45cbb864897ae4340cb95223322a565d,https://comunediripateatina.tuttogare.it/gare/dettaglio.php?codice=16,comunediripateatina.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+eb087609b1171765fc742dd1dfa3074cd5c848168b11bf209b69984ba32ae533,https://servizionline.comune.copparo.fe.it/c038007/zf/index.php/bandi-gara/bandi-gara/bandi?cig=&oggetto=&tipologiaAllegato=&ricerca-bandi-gara=0,servizionline.comune.copparo.fe.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+ec2e9fea4abf24e4176fb80eb10db5d46da27a1c81d8da53b26a9ff71943ea81,https://www.museoarcheologicoreggiocalabria.it/,www.museoarcheologicoreggiocalabria.it,ok_reachable,,,,pvl-L1-0.2,200
+ec62faf739d4c34804f167b34025978ec503d039f00a232f51cda1fb7fd85bda,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_35649_566_1.html,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+ecbb3e9e7808fca8cc1246a7865d2bc003599b9d0121bef3b51a52edeee35f75,https://gdel.infocamere.it/gdel/home?state=RNB7mZmz&code=fDE85GjRPG,gdel.infocamere.it,ok_reachable,,,,pvl-L1-0.2,200
+ed47e0bf88ddeb8f81ebba2b0791e86917d75ffce5229d7d3d68f1c63ac889f9,https://www.fi.camcom.it/amministrazione-trasparente-0,www.fi.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+eee56325e97a713e6062a8085c045d10b52892105b158f39da584fb9488ce17b,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/623,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+eff7936b6f9389340b2e675101ff90266c008ed2d437aec1bb28bd76a8521d3d,https://sac5.halleysac.it/c038007/zf/index.php/bandi-di-gara/bandi-di-gara/tabelle-riassuntive,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+f01f7d64dd22498d03b5c713c20f27bbdd5ece313af372d67fce2131a70d377e,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=30,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+f477f87e3720baa9207d2c4cefd51ec5691d80bb673747e54540bd7723ad48cd,https://sac5.halleysac.it/c038007/eg0/EGBANDI.HBL?bando=675,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+f4bebc24bea5073dee78246580b717f618e3beaf909cade814b61414091d5410,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=27,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+f652677c6167e250a19cbe0050726b95fba2a8a39aa9818b27c956c79726a9cf,https://www.as.camcom.it/,www.as.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+f6b62c8989fc9bf0936c5c2fc3e69769090b5c0f3e8fe4dd90ee5f2f23392642,https://cultura.gov.it/comunicati/avvisi,cultura.gov.it,ok_reachable,,,,pvl-L1-0.2,200
+f8e8461042eb00b4237e95a7294a6e194b1c6641467c766c13dc0da0e6a21b3f,https://comunecinquefrondi.tuttogare.it/gare/dettaglio.php?codice=16,comunecinquefrondi.tuttogare.it,ok_reachable,,,,pvl-L1-0.2,200
+fad1088c4f3d17536f41f58159997c5045af333632f20f443c360f034d181bb6,https://sac5.halleysac.it/c038007/zf/index.php/bandi-gara/bandi-gara/dettaglio-bando/bando/548,sac5.halleysac.it,timeout,C3,confirmed (3 days),False,pvl-L1-0.2,
+fc1b3168f23207d495f02d77854cd855d0e949408ca42981592131cbbfc9d3b5,https://www.acquistinretepa.it/eproc2Rdo/,www.acquistinretepa.it,ok_reachable,,,,pvl-L1-0.2,200
+fcc67887fcdf153fa0b0c66f33e52f1827f3c9c10a434940a21fbaf325d0c2ef,https://vg.camcom.it/amministrazione-trasparente,vg.camcom.it,ok_reachable,,,,pvl-L1-0.2,200
+fd431005a88b9df17f812d8f202b8f0f5da68c2e326b5e3cbc20aaa41784e0e5,https://trasparenza.cultura.gov.it/archivio105_procedure-dal-01012024_0_38693_566_1,trasparenza.cultura.gov.it,http_4xx,C3,,,pvl-L1-0.2,403
+fed5044f62779a3005dccaa0a11189e7c05f64d7f7ac66a4a922c17f528fab3b,https://www.fi.camcom.gov.it/amministrazione-trasparente-0,www.fi.camcom.gov.it,ok_reachable,,,,pvl-L1-0.2,200
