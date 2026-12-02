@@ -81,6 +81,17 @@ night && tunnel_up && job residential-countercheck-2026-11 lavoro/residential/co
     lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished log/indicepa-expand-confirm.log \
     .venv/bin/python tools/indicepa_expand/validate_control.py --recheck-home-errors
 
+# D8 (g1, 2/12): ripasso unico da casa delle 1.061 righe rc97 del 26/11 (+32 control_check), slot `indicepa-recheck`,
+# conta nel tetto della notte; rc 2 (finestra chiusa, tetto, precedenza) non scrive il marcatore e riprende dopo
+[ -f lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished ] && night && tunnel_up && \
+    job indicepa-recheck-rc97 lavoro/indicepa-expand/confirm.lock \
+    lavoro/indicepa-expand/recheck-rc97-2026-11.finished log/indicepa-expand-confirm.log \
+    .venv/bin/python tools/indicepa_expand/confirm_sites.py --recheck-rc97 --limit 100000
+[ -f lavoro/indicepa-expand/recheck-rc97-2026-11.finished ] && night && tunnel_up && \
+    job indicepa-control-recheck-rc97 lavoro/indicepa-expand/confirm.lock \
+    lavoro/indicepa-expand/control-recheck-rc97-2026-11.finished log/indicepa-expand-confirm.log \
+    .venv/bin/python tools/indicepa_expand/validate_control.py --recheck-rc97
+
 # --- D8, opzione 1 del watchdog (Fabio, 2/12: «fai il giro completo»): righe solo per i lavori lunghi esistenti, nessun
 # orario nuovo. Ogni lavoro ha il suo lock e il suo marcatore; un .alarm o un .stop lo lasciano fermo per un controllo
 # a mano. I lavori via casa seguono la regola g1 (core/tunnel.py, ops-pace-0.4).
