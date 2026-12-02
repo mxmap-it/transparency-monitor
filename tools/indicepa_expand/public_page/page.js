@@ -7,27 +7,36 @@ const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const NF = new Intl.NumberFormat('it-IT');
 const fmt = n => NF.format(n);
-const OUTCOMES = ['included', 'excluded', 'office'];           // ordine dei segmenti (slot 1-2-3)
+const OUTCOMES = ['included', 'office', 'excluded'];           // un solo ordine ovunque: barre, legende, tabelle
 const OUT_VAR = {included: '--s-included', excluded: '--s-excluded', office: '--s-office'};
 const CONF_ORDER = {confirmed: 0, measured: 1, candidate: 2, unknown: 3};
 const OUT_ORDER = {included: 0, office: 1, excluded: 2};
 const SITE = [['verified', 'verificato'], ['candidate', 'candidato'], ['none', 'nessuno']];
 const AT = [['at_map', 'da link PVL'], ['beta_probe', 'candidata'], ['none', 'nessuna']];
-const AUTONOMY = [['office', 'articolazione'], ['autonomous', 'ente autonomo collegato'], ['none', 'nessuno']];
+const AUTONOMY = [['office', 'articolazione (non è un ente a sé)'], ['autonomous', 'ente autonomo collegato a un ente'],
+  ['none', 'nessuna: organizzazione a sé']];
 const LIQ = [['yes', 'sì'], ['no', 'no']];
-const CHANGED = [['yes', 'cambiate'], ['no', 'invariate'], ['new', 'nuove']];
-const ABBR = [[/\bist\b/, 'istituto'], [/\bcompr\b|\bcomp\b/, 'comprensivo'], [/\bi c\b|\bic\b/, 'istituto comprensivo'],
-  [/\biiss?\b|\bi i s\b/, 'istituto istruzione superiore'], [/\bvv f\b|\bvvf\b|\bvv ff\b|\bv v f\b/, 'vigili del fuoco'],
-  [/\bc c i a a\b|\bcciaa\b/, 'camera di commercio'], [/\busr\b|\bu s r\b/, 'ufficio scolastico regionale'],
-  [/\bp s\b/, 'pubblica sicurezza'], [/\bcc\b/, 'carabinieri'], [/\bd d\b|\bc d\b|\bcd\b/, 'direzione didattica circolo didattico'],
-  [/\bsms\b|\bs m s\b/, 'scuola media statale'], [/\bitis\b/, 'istituto tecnico industriale'],
-  [/\bipsia\b|\bipssar\b/, 'istituto professionale'], [/\bmin\b/, 'ministero'], [/\bcomm\b/, 'commercio'],
-  [/\bprov\b/, 'provinciale'], [/\baut\b/, 'autonomo'], [/\bpolstrada\b/, 'polizia stradale']];
+// «changed» ha più valori per riga: «out»/«in» (esito cambiato) sono anche «yes» (motivo cambiato)
+const CHANGED = [['out', 'uscite dalle incluse'], ['in', 'entrate tra le incluse'], ['yes', 'motivo cambiato'],
+  ['no', 'invariate'], ['new', 'nuove']];
+// abbreviazioni, sul testo normalizzato: valgono sia nelle righe (si aggiunge l'espansione) sia nella ricerca (la
+// parola abbreviata diventa «una qualsiasi delle espansioni», confrontata a inizio parola)
+const ABBR = [[/\bi c(?: s)?\b|\bics?\b/, ['istituto comprensivo']], [/\bi i s(?: s)?\b|\biiss?\b|\bi s i s(?: s)?\b|\bisiss?\b/, ['istituto istruzione superiore']],
+  [/\bvv f+\b|\bvvf+\b|\bv v f\b/, ['vigili del fuoco']], [/\bc c i a a\b|\bcciaa\b/, ['camera di commercio']],
+  [/\busr\b|\bu s r\b/, ['ufficio scolastico regionale']], [/\busp\b|\bu s p\b/, ['ufficio scolastico provinciale']],
+  [/\bc s a\b|\bcsa\b/, ['centro servizi amministrativi']], [/\bp s\b/, ['pubblica sicurezza', 'polizia di stato']],
+  [/\bd d\b|\bdd\b|\bc d\b|\bcd\b/, ['direzione didattica', 'circolo didattico']], [/\bsms\b|\bs m s\b/, ['scuola media statale']],
+  [/\bitis\b|\bi t i s\b/, ['istituto tecnico industriale']], [/\bipsia\b|\bipssar\b|\bipsseoa\b|\bipsss?\b/, ['istituto professionale']],
+  [/\bist\b/, ['istituto']], [/\bcompr\b|\bcomp\b/, ['comprensivo']], [/\bmin\b/, ['ministero']],
+  [/\bcomm\b/, ['commercio', 'commerciale']], [/\bprov\b|\bprov le\b/, ['provinciale', 'provincia']], [/\baut\b/, ['autonomo']],
+  [/\bpolstrada\b/, ['polizia stradale']], [/\bcc\b/, ['carabinieri']]];
+const orgs = n => fmt(n) + (n === 1 ? ' organizzazione' : ' organizzazioni');
 
-let P = null, R = [], DIM = {}, details = null, detailsP = null;
+let P = null, R = [], DIM = {}, details = null, detailsP = null, links = null, linksP = null, CODES = new Set();
 const S = {q: '', f: {}, sort: '', page: 1, size: 50, entity: null};
 let counts = {}, result = [], openNodes = new Set(['__branches']), panelOpen = false, facetFilter = {};
-let tips = [], renderQueued = false, hashTimer = null, liveTimer = null;
+let tips = [], renderQueued = false, hashTimer = null, liveTimer = null, chartsTimer = null, qTimer = null;
+const facetLimit = {};
 
 function norm(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -80,7 +89,7 @@ function defDims() {
       name: v => SITE.find(x => x[0] === v)[1]},
     at: {label: 'Sezione AT', val: r => r.atk, codeOf: v => v, fromCode: c => AT.some(x => x[0] === c) ? c : undefined,
       name: v => AT.find(x => x[0] === v)[1]},
-    autonomy: {label: 'Legame', val: r => r.autonomy, codeOf: v => v,
+    autonomy: {label: 'Autonomia', val: r => r.autonomy, codeOf: v => v,
       fromCode: c => AUTONOMY.some(x => x[0] === c) ? c : undefined, name: v => AUTONOMY.find(x => x[0] === v)[1]},
     liquidation: {label: 'In liquidazione', val: r => r.liqk, codeOf: v => v,
       fromCode: c => LIQ.some(x => x[0] === c) ? c : undefined, name: v => LIQ.find(x => x[0] === v)[1]},
@@ -88,13 +97,13 @@ function defDims() {
       fromCode: c => dm.branch.some(b => b.code === c) ? c : undefined, name: v => dm.branch.find(b => b.code === v).label},
     parent: {label: 'Ente di riferimento', val: r => r.anc, multi: true, codeOf: v => dm.parent[v].cf,
       fromCode: (m => c => m.get(c))(idx(dm.parent, x => x.cf)), name: v => dm.parent[v].name || dm.parent[v].cf},
-    relation: {label: 'Legame con l\'ente', val: r => r.rel, codeOf: v => dm.relation[v].code,
+    relation: {label: 'Legame con l\'ente di riferimento', val: r => r.rel, codeOf: v => dm.relation[v].code,
       fromCode: (m => c => m.get(c))(idx(dm.relation, x => x.code)), name: v => dm.relation[v].label},
     rule: {label: 'Regola', val: r => r.rule, codeOf: v => dm.rule[v].id,
       fromCode: (m => c => m.get(c))(idx(dm.rule, x => x.id)), name: v => dm.rule[v].label},
     flag: {label: 'Segnalazione', val: r => r.flags, multi: true, codeOf: v => dm.flag[v].code,
       fromCode: (m => c => m.get(c))(idx(dm.flag, x => x.code)), name: v => dm.flag[v].label},
-    changed: {label: 'Rispetto al run 0.4', val: r => r.changed, codeOf: v => v,
+    changed: {label: 'Rispetto al run 0.4', val: r => r.chg, multi: true, codeOf: v => v,
       fromCode: c => CHANGED.some(x => x[0] === c) ? c : undefined, name: v => CHANGED.find(x => x[0] === v)[1]},
   };
 }
@@ -102,42 +111,94 @@ const DIM_ORDER = ['outcome', 'reason', 'region', 'province', 'municipality', 'c
   'confidence', 'site', 'at', 'autonomy', 'liquidation', 'flag', 'rule', 'changed'];
 
 /* --- dati ------------------------------------------------------------------------------------------- */
+function expand(t) {           // testo normalizzato + espansioni delle abbreviazioni che contiene
+  const extra = [];
+  for (const [re, alts] of ABBR) if (re.test(t)) extra.push(...alts);
+  return ' ' + t + ' ' + extra.join(' ') + ' ';
+}
+function searchText(r) {
+  const dm = P.dims, pn = r.parent >= 0 ? dm.parent[r.parent] : null;
+  return expand(norm([r.name, r.alias, r.cf, r.mun >= 0 ? dm.municipality[r.mun] : '', r.prov >= 0 ? dm.province[r.prov].label : '',
+    r.region >= 0 ? dm.region[r.region].label : '', dm.category[r.cat] ? dm.category[r.cat].label : '',
+    pn ? pn.name : '', pn ? pn.cf : '', r.ausa || '', r.web ? host(r.web) : ''].join(' ')));
+}
 function decode() {
   const c = {}; P.columns.forEach((k, i) => c[k] = i);
   const dm = P.dims, par = dm.parent;
+  CODES = new Set(par.map(p => (p.ipa || '').toLowerCase()).filter(Boolean));
   R = P.rows.map((x, i) => {
     const g = k => x[c[k]];
     const reason = g('reason');
     const r = {i, cf: g('cf'), name: g('name'), alias: g('alias'), reason, outcome: dm.reason[reason].outcome,
       other: g('other'), rule: g('rule'), conf: g('conf'), cat: g('cat'), region: g('region'), prov: g('prov'),
       mun: g('mun'), legal: g('legal'), liq: g('liq'), share: g('share'), mefctl: g('mefctl'), ctrl: g('ctrl'),
-      web: g('web'), webconf: g('webconf'), webchk: g('webchk'), at: g('at'), atsrc: g('atsrc'), atconf: g('atconf'),
-      ausa: g('ausa'), parent: g('parent'), rel: g('rel'), match: g('match'), auto: g('auto'),
+      hasweb: g('hasweb'), web: '', webconf: g('webconf'), webchk: g('webchk'), at: '', atsrc: g('atsrc'), atconf: g('atconf'),
+      ausa: '', parent: g('parent'), rel: g('rel'), match: g('match'), auto: g('auto'),
       autobasis: g('autobasis'), ipabasis: g('ipabasis'), flags: g('flags'), prev: g('prev')};
     const wc = r.webconf >= 0 ? dm.website_confidence[r.webconf] : '';
-    r.site = (wc === 'measured' || wc === 'confirmed') ? 'verified' : (r.web ? 'candidate' : 'none');
+    r.site = (wc === 'measured' || wc === 'confirmed') ? 'verified' : (r.hasweb ? 'candidate' : 'none');
     const as = r.atsrc >= 0 ? dm.at_source[r.atsrc].code : '';
     r.atk = as === 'at_map' ? 'at_map' : (as === 'beta_probe' ? 'beta_probe' : 'none');
     r.autonomy = r.auto >= 0 ? dm.autonomy[r.auto].code : 'none';
     r.liqk = r.liq ? 'yes' : 'no';
     r.changed = r.prev === -1 ? 'no' : (r.prev === -2 ? 'new' : 'yes');
+    // esito nel run 0.4: dal motivo di allora (prev ≥ 0) o, se il motivo è lo stesso, dall'esito di oggi
+    const was = r.prev >= 0 ? dm.reason[r.prev].outcome === 'included' : (r.prev === -1 ? r.outcome === 'included' : null);
+    r.chg = r.changed !== 'yes' ? [r.changed] : (was && r.outcome !== 'included' ? ['yes', 'out']
+      : (was === false && r.outcome === 'included' ? ['yes', 'in'] : ['yes']));
     r.anc = [];
     for (let p = r.parent, guard = 0; p >= 0 && guard < 8; p = par[p].up, guard++) r.anc.push(p);
+    r._codes = new Set(r.anc.map(p => (par[p].ipa || '').toLowerCase()).filter(Boolean));
     r.branch = r.parent >= 0 ? par[r.parent].branch : null;
-    const pn = r.parent >= 0 ? par[r.parent] : null;
-    let s = norm([r.name, r.alias, r.cf, r.mun >= 0 ? dm.municipality[r.mun] : '', r.prov >= 0 ? dm.province[r.prov].label : '',
-      r.region >= 0 ? dm.region[r.region].label : '', dm.category[r.cat] ? dm.category[r.cat].label : '',
-      pn ? pn.name : '', pn ? pn.ipa : '', pn ? pn.cf : '', r.ausa, r.web ? host(r.web) : ''].join(' '));
-    const extra = [];
-    for (const [re, add] of ABBR) if (re.test(s)) extra.push(add);
     r._n = norm(r.name + ' ' + (r.alias || ''));
-    r._s = ' ' + s + ' ' + extra.join(' ') + ' ';
+    r._ns = expand(r._n);
+    r._s = searchText(r);
     return r;
   });
 }
+function applyLinks(d) {       // sito, sezione AT e codice AUSA (links.json, stesso ordine delle righe)
+  if (!d || !Array.isArray(d.rows) || d.rows.length !== R.length) return false;
+  d.rows.forEach((l, i) => {
+    const r = R[i]; r.web = l[0] || ''; r.ausa = l[2] || '';
+    const m = /^(https?:\/\/[^/?#]+)/.exec(r.web);
+    r.at = l[1] && l[1][0] === '~' ? (m ? m[1] + l[1].slice(1) : '') : (l[1] || '');
+    r._s = searchText(r);
+  });
+  return true;
+}
+function loadLinks() {
+  if (!linksP) linksP = fetch('data/links.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { links = applyLinks(d); return links; }).catch(() => { links = false; return false; });
+  return linksP;
+}
 
 /* --- motore: un passaggio, conteggi disgiuntivi ----------------------------------------------------- */
-function tokens() { return norm(S.q).split(' ').filter(Boolean); }
+function terms(q) {
+  // parole cercate a inizio parola; un codice IPA esatto vale come codice dell'ente di riferimento; un'abbreviazione
+  // nota vale come «una qualsiasi delle sue espansioni»
+  const out = [], rest = [];
+  for (const raw of String(q || '').trim().split(/\s+/).filter(Boolean)) {
+    const low = raw.toLowerCase();
+    if (CODES.has(low)) out.push({code: low, n: norm(low)}); else rest.push(raw);
+  }
+  let nq = ' ' + norm(rest.join(' ')) + ' ';
+  for (const [re, alts] of ABBR) {
+    nq = nq.replace(new RegExp(re.source, 'g'), () => { out.push({alts: alts.map(a => a.split(' '))}); return ' '; });
+  }
+  for (const w of nq.split(' ').filter(Boolean)) out.push({word: w});
+  return out;
+}
+function hit(text, t, r) {
+  if (t.word) return text.includes(' ' + t.word);
+  if (t.code) return (r && r._codes.has(t.code)) || text.includes(' ' + t.n + ' ');
+  return t.alts.some(ws => ws.every(w => text.includes(' ' + w)));
+}
+function matches(r, ts) { for (const t of ts) if (!hit(r._s, t, r)) return false; return true; }
+function tokens() {            // parole da evidenziare nei nomi
+  const out = [];
+  for (const t of terms(S.q)) { if (t.word) out.push(t.word); else if (t.alts) for (const ws of t.alts) out.push(...ws); }
+  return out;
+}
 function passes(d, r) {
   const sel = S.f[d]; const v = DIM[d].val(r);
   if (DIM[d].multi) { for (const x of v) if (sel.has(x)) return true; return false; }
@@ -151,12 +212,12 @@ function addCount(d, r) {
   }
 }
 function compute() {
-  const toks = tokens();
+  const ts = terms(S.q);
   const active = DIM_ORDER.filter(d => S.f[d] && S.f[d].size);
   counts = {}; for (const d of DIM_ORDER) counts[d] = new Map();
   result = [];
   for (const r of R) {
-    if (toks.length && !toks.every(t => r._s.includes(t))) continue;
+    if (ts.length && !matches(r, ts)) continue;
     let fails = 0, fd = null;
     for (const d of active) { if (!passes(d, r)) { fails++; fd = d; if (fails > 1) break; } }
     if (fails === 0) { result.push(r); for (const d of DIM_ORDER) addCount(d, r); }
@@ -192,6 +253,10 @@ function hashToState(h) {
   S.entity = e && R.some(r => r.cf === e) ? e : null;
   return dropped;
 }
+function viewUrl() {           // link alla vista: sempre dallo stato (filtri, ricerca, scheda aperta)
+  const h = stateToHash();
+  return location.origin + location.pathname + location.search + (h ? '#' + h : '');
+}
 function writeHash(push) {
   clearTimeout(hashTimer);
   const go = () => {
@@ -225,7 +290,11 @@ function tipFor(title, a) {
   return String(tips.length - 1);
 }
 function ariaLabel(name, a, pressed) {
-  return `${name}: ${fmt(tot(a))} organizzazioni, ${fmt(a ? a[0] : 0)} da iscrivere, ${fmt(a ? a[2] : 0)} articolazioni, ${fmt(a ? a[1] : 0)} altre` + (pressed ? ', selezionata' : '');
+  return `${name}: ${orgs(tot(a))}, ${fmt(a ? a[0] : 0)} da iscrivere, ${fmt(a ? a[1] : 0)} articolazioni, ${fmt(a ? a[2] : 0)} altre` + (pressed ? ', selezionata' : '');
+}
+function miniLegend() {        // legenda dei tre esiti dentro ogni grafico a barre impilate
+  return el('p', {class: 'mini-legend', 'aria-hidden': 'true'}, OUTCOMES.map(o =>
+    el('span', null, el('i', {style: `background:var(${OUT_VAR[o]})`}), P.dims.outcome.find(x => x.code === o).legend)));
 }
 function barRow(d, v, name, a, max, sub) {
   const sel = S.f[d], pressed = !!(sel && sel.has(v)), dim = sel && sel.size && !pressed;
@@ -261,20 +330,25 @@ function entriesOf(d, filterFn) {
   if (S.f[d]) for (const v of S.f[d]) if (!counts[d].has(v) && (!filterFn || filterFn(v))) out.push({v, a: [0, 0, 0], name: DIM[d].name(v)});
   return out.sort((x, y) => tot(y.a) - tot(x.a) || String(x.name).localeCompare(String(y.name), 'it'));
 }
-function chartCard(id, title, body, tableFn, caption) {
+function chartCard(id, title, body, tableFn, caption, noLegend) {
   const fig = el('figure', {class: 'chart', id: 'c-' + id});
   const tb = el('button', {type: 'button', class: 'btn small', 'aria-expanded': openNodes.has('tbl:' + id) ? 'true' : 'false',
     onclick: () => { openNodes.has('tbl:' + id) ? openNodes.delete('tbl:' + id) : openNodes.add('tbl:' + id); queue(); }}, 'Tabella');
   fig.append(el('header', null, el('h3', null, title), tableFn ? tb : null));
   if (caption) fig.append(el('figcaption', null, caption));
+  if (!noLegend) fig.append(miniLegend());
   fig.append(body);
-  if (tableFn && openNodes.has('tbl:' + id)) fig.append(el('div', {class: 'twin'}, tableFn()));
+  if (tableFn && openNodes.has('tbl:' + id)) fig.append(twinBox(tableFn(), title + ' (tabella)'));
   return fig;
 }
-function outRow(e) { return [e.name, tot(e.a), e.a[0], e.a[2], e.a[1]]; }
+function twinBox(table, label) {   // tabella che può scorrere: raggiungibile da tastiera, con un nome
+  return el('div', {class: 'twin', tabindex: '0', role: 'region', 'aria-label': label}, table);
+}
+function outRow(e) { return [e.name, tot(e.a), e.a[0], e.a[1], e.a[2]]; }
 const TW_HEAD = ['valore', 'totale', 'da iscrivere', 'articolazioni', 'altre'];
 
 function renderCharts() {
+  tips = [];
   const box = $('#charts'); box.textContent = '';
   // motivi, per esito
   {
@@ -309,14 +383,18 @@ function renderCharts() {
     for (const c of cells) {
       const e = byV.get(c.v) || {a: [0, 0, 0]}; const n = tot(e.a); const k = c.v < 0 ? 0 : cls(n);
       const pressed = !!(sel && sel.has(c.v));
-      const st = `grid-column:${c.g.x + 1};grid-row:${c.g.y + 1};` + (k ? `background:var(--seq-${k});color:var(--seq-ink-${k});border-color:transparent` : '');
-      tiles.append(el('button', {type: 'button', class: 'tile' + (c.v < 0 ? ' nd' : '') + (sel && sel.size && !pressed ? ' dim' : ''),
+      const dim = sel && sel.size && !pressed;
+      // attenuata: il colore della casella si schiarisce, il testo resta pieno (contrasto ≥ 4,5:1)
+      const st = `grid-column:${c.g.x + 1};grid-row:${c.g.y + 1};` + (k ? (dim
+        ? `background:color-mix(in srgb, var(--seq-${k}) 28%, var(--card));color:var(--fg);border-color:var(--line)`
+        : `background:var(--seq-${k});color:var(--seq-ink-${k});border-color:transparent`) : '');
+      tiles.append(el('button', {type: 'button', class: 'tile' + (c.v < 0 ? ' nd' : '') + (dim ? ' dim' : ''),
         style: st, 'aria-pressed': pressed ? 'true' : 'false', 'aria-label': ariaLabel(c.g.label, e.a, pressed),
         'data-tt': tipFor(c.g.label, e.a), onclick: () => setFilter('region', c.v)},
       el('span', {class: 't'}, c.g.tile), el('span', {class: 'v'}, fmt(n))));
     }
     const left = el('div', null, tiles);
-    const scale = el('div', {class: 'scale'}, 'Più scuro = più organizzazioni nella selezione:');
+    const scale = el('div', {class: 'scale'}, 'Colore più intenso = più organizzazioni nella selezione:');
     const lo = [1].concat(cuts.map(c => c + 1)), hi = cuts.concat([vals[vals.length - 1] || 0]);
     for (let k = 1; k <= 5; k++) if (vals.length && lo[k - 1] <= hi[k - 1]) scale.append(el('span', null, el('span', {class: 'k', style: `background:var(--seq-${k})`}), `${fmt(lo[k - 1])}–${fmt(hi[k - 1])}`));
     left.append(scale);
@@ -343,7 +421,7 @@ function renderCharts() {
   {
     const es = entriesOf('category');
     box.append(chartCard('category', 'Categoria giuridica (ANAC)', barList('category', es, 10),
-      () => twin('Organizzazioni per categoria', TW_HEAD, es.map(e => [P.dims.category[e.v].raw || e.name, tot(e.a), e.a[0], e.a[2], e.a[1]]))));
+      () => twin('Organizzazioni per categoria', TW_HEAD, es.map(e => [P.dims.category[e.v].raw || e.name, tot(e.a), e.a[0], e.a[1], e.a[2]]))));
   }
   // ente di riferimento per ramo (albero)
   box.append(renderTree());
@@ -363,7 +441,7 @@ function renderCharts() {
     body.append(mini('Livello della prova', 'confidence', v => CONF_ORDER[P.dims.confidence[v].code] ?? 9),
       mini('Sito', 'site', v => SITE.findIndex(x => x[0] === v)),
       mini('Sezione AT', 'at', v => AT.findIndex(x => x[0] === v)),
-      mini('Legame con un ente', 'autonomy', v => AUTONOMY.findIndex(x => x[0] === v)),
+      mini('Autonomia (mappa degli uffici)', 'autonomy', v => AUTONOMY.findIndex(x => x[0] === v)),
       mini('In liquidazione o procedura concorsuale', 'liquidation', v => LIQ.findIndex(x => x[0] === v)),
       mini('Segnalazioni da verificare', 'flag', v => v),
       mini('Rispetto al run 0.4', 'changed', v => CHANGED.findIndex(x => x[0] === v)));
@@ -380,27 +458,28 @@ function renderTree() {
   const branches = P.dims.branch.map(b => ({b, a: bc.get(b.code) || [0, 0, 0]})).filter(x => tot(x.a) || (S.f.branch && S.f.branch.has(x.b.code)))
     .sort((x, y) => tot(y.a) - tot(x.a));
   if (!openNodes.has('__init_tree')) { branches.slice(0, 3).forEach(x => openNodes.add('b:' + x.b.code)); openNodes.add('__init_tree'); }
-  const node = (key, row, kidsFn) => {
-    const open = openNodes.has(key);
-    const kids = kidsFn ? kidsFn() : null;
+  const visible = ids => ids.filter(p => tot(pc.get(p)) || (S.f.parent && S.f.parent.has(p)));
+  // un nodo si apre solo se ha figli nella selezione; i figli si costruiscono solo per i nodi aperti
+  const node = (key, row, name, kidIds, kidsFn) => {
+    const has = kidIds.length > 0, open = has && openNodes.has(key);
     const li = el('li', null);
-    const tog = el('button', {type: 'button', class: 'tog', 'aria-expanded': open ? 'true' : 'false', disabled: !kidsFn,
-      'aria-label': open ? 'Chiudi' : 'Apri', onclick: () => { open ? openNodes.delete(key) : openNodes.add(key); queue(); }}, open ? '▾' : '▸');
+    const tog = el('button', {type: 'button', class: 'tog', 'aria-expanded': has ? (open ? 'true' : 'false') : null, disabled: !has,
+      'aria-label': has ? `${open ? 'Chiudi' : 'Apri'} «${name}»` : `«${name}»: nessun ente sotto, nella selezione`,
+      onclick: () => { open ? openNodes.delete(key) : openNodes.add(key); queue(); }}, open ? '▾' : '▸');
     li.append(el('div', {class: 'tree-row'}, tog, row.firstChild));
-    if (open && kids) li.append(kids);
+    if (open) li.append(kidsFn(kidIds));
     return li;
   };
   const parentList = (ids, key) => {
     const ul = el('ul', {class: 'tree-kids'});
-    const es = ids.map(p => ({p, a: pc.get(p) || [0, 0, 0]})).filter(x => tot(x.a) || (S.f.parent && S.f.parent.has(x.p)))
-      .sort((x, y) => tot(y.a) - tot(x.a));
+    const es = ids.map(p => ({p, a: pc.get(p) || [0, 0, 0]})).sort((x, y) => tot(y.a) - tot(x.a));
     const max = Math.max(1, ...es.map(x => tot(x.a)));
     const lim = openNodes.has('more:' + key) ? es.length : 12;
     for (const x of es.slice(0, lim)) {
       const p = pd[x.p];
       const sub = [p.ipa ? 'IPA ' + p.ipa : 'CF ' + p.cf, p.note].filter(Boolean).join(' · ');
       const row = barRow('parent', x.p, p.name || p.cf, x.a, max, sub);
-      ul.append(node('p:' + x.p, row, p.kids && p.kids.length ? () => parentList(p.kids, 'p' + x.p) : null));
+      ul.append(node('p:' + x.p, row, p.name || p.cf, visible(p.kids || []), k => parentList(k, 'p' + x.p)));
     }
     if (es.length > lim || lim > 12) ul.append(el('li', null, el('button', {type: 'button', class: 'linkbtn more-row', onclick: () => {
       openNodes.has('more:' + key) ? openNodes.delete('more:' + key) : openNodes.add('more:' + key); queue(); }},
@@ -409,20 +488,20 @@ function renderTree() {
   };
   for (const x of branches) {
     const row = barRow('branch', x.b.code, x.b.label, x.a, bmax, null);
-    body.append(node('b:' + x.b.code, row, () => parentList(P.dims.branch_roots[x.b.code] || [], 'b' + x.b.code)));
+    body.append(node('b:' + x.b.code, row, x.b.label, visible(P.dims.branch_roots[x.b.code] || []), k => parentList(k, 'b' + x.b.code)));
   }
   const without = result.filter(r => r.parent < 0).length;
   const frag = document.createDocumentFragment();
-  frag.append(body, el('p', {class: 'notice'}, `${fmt(without)} organizzazioni della selezione senza ente di riferimento. I rami servono solo a navigare: non cambiano nessun esito.`));
+  frag.append(body, el('p', {class: 'notice'}, `${orgs(without)} della selezione senza ente di riferimento. I rami servono solo a navigare: non cambiano nessun esito.`));
   return chartCard('parent', 'Di chi sono (ente di riferimento, per ramo)', frag, () => twin('Organizzazioni per ramo', TW_HEAD,
-    branches.map(x => [x.b.label, tot(x.a), x.a[0], x.a[2], x.a[1]])),
-  'Articolazioni (acqua), enti autonomi collegati e organizzazioni soppresse con il loro successore, sotto l\'ente di riferimento.');
+    branches.map(x => [x.b.label, tot(x.a), x.a[0], x.a[1], x.a[2]])),
+  'Articolazioni, enti autonomi collegati e organizzazioni soppresse con il loro successore, sotto l\'ente di riferimento.');
 }
 
 function renderSummary() {
   const a = [0, 0, 0]; for (const r of result) a[OUTCOMES.indexOf(r.outcome)]++;
   const lg = $('#legend'); lg.textContent = '';
-  for (const o of ['included', 'office', 'excluded']) {
+  for (const o of OUTCOMES) {
     const k = OUTCOMES.indexOf(o), lab = P.dims.outcome.find(x => x.code === o).legend;
     lg.append(el('button', {type: 'button', onclick: () => { S.f.outcome = new Set([o]); S.page = 1; writeHash(); queue(); }},
       el('span', {class: 'legend-dot', style: `background:var(${OUT_VAR[o]})`}), lab, el('span', {class: 'n'}, fmt(a[k]))));
@@ -436,12 +515,12 @@ function renderSummary() {
   if (ps !== null) {
     const p = P.dims.parent[ps];
     const rules = new Map(); for (const r of result) if (r.anc.includes(ps)) rules.set(r.rule, (rules.get(r.rule) || 0) + 1);
-    band.append(el('b', null, p.name || p.cf), ` · ${p.ipa ? 'IPA ' + p.ipa + ' · ' : ''}CF ${p.cf} — ${fmt(result.length)} organizzazioni collegate; regole: `,
+    band.append(el('b', null, p.name || p.cf), ` · ${p.ipa ? 'IPA ' + p.ipa + ' · ' : ''}CF ${p.cf} — ${orgs(result.length)} collegat${result.length === 1 ? 'a' : 'e'}; regole: `,
       [...rules].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, n]) => `${P.dims.rule[k].label} ${fmt(n)}`).join(', '));
     if (p.row >= 0) band.append(' · ', el('button', {type: 'button', class: 'linkbtn', onclick: () => openEntity(R[p.row].cf, true)}, 'Apri la scheda dell\'ente'));
   } else if (S.f.region && S.f.region.size === 1) {
     const v = [...S.f.region][0];
-    band.append(el('b', null, DIM.region.name(v)), ` — ${fmt(result.length)} organizzazioni nella selezione.`);
+    band.append(el('b', null, DIM.region.name(v)), ` — ${orgs(result.length)} nella selezione.`);
   }
 }
 function renderBar() {
@@ -449,10 +528,11 @@ function renderBar() {
   for (const b of $$('#outcome-seg button')) {
     const o = b.dataset.o; const on = o === 'all' ? !(S.f.outcome && S.f.outcome.size) : !!(S.f.outcome && S.f.outcome.has(o));
     b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;               // gruppo di scelta: un solo punto di tabulazione, frecce per muoversi
     const n = o === 'all' ? [...oc.values()].reduce((s, a) => s + tot(a), 0) : tot(oc.get(o));
     $('.c', b).textContent = fmt(n);
   }
-  $('#count').textContent = fmt(result.length) + (result.length === 1 ? ' organizzazione' : ' organizzazioni');
+  $('#count').textContent = orgs(result.length);
   clearTimeout(liveTimer);
   liveTimer = setTimeout(() => { $('#live').textContent = $('#count').textContent; }, 400);
   const nf = DIM_ORDER.reduce((s, d) => s + (S.f[d] ? S.f[d].size : 0), 0) - (S.f.outcome ? S.f.outcome.size : 0);
@@ -474,20 +554,24 @@ function resetAll() { S.q = ''; S.f = {}; S.page = 1; $('#q').value = ''; writeH
 
 /* --- pannello delle faccette ------------------------------------------------------------------------ */
 const FACETS = [['reason', 'Motivo'], ['region', 'Regione'], ['province', 'Provincia'], ['branch', 'Ramo'],
-  ['parent', 'Ente di riferimento'], ['relation', 'Legame con l\'ente'], ['category', 'Categoria giuridica (ANAC)'],
-  ['confidence', 'Livello della prova'], ['site', 'Sito'], ['at', 'Sezione AT'], ['autonomy', 'Legame con un ente'],
+  ['parent', 'Ente di riferimento'], ['relation', 'Legame con l\'ente di riferimento'], ['category', 'Categoria giuridica (ANAC)'],
+  ['confidence', 'Livello della prova'], ['site', 'Sito'], ['at', 'Sezione AT'], ['autonomy', 'Autonomia (mappa degli uffici)'],
   ['liquidation', 'In liquidazione o procedura concorsuale'], ['flag', 'Segnalazioni'], ['changed', 'Rispetto al run 0.4'],
   ['rule', 'Regola']];
 const FACET_ALL = {reason: () => P.dims.reason.map((x, i) => i).filter(i => P.dims.reason[i].current),
-  region: () => P.dims.region.map((x, i) => i).concat([-1]), branch: () => P.dims.branch.map(b => b.code),
+  // regioni in ordine alfabetico, «senza regione» in fondo, tutte visibili
+  region: () => P.dims.region.map((x, i) => i).sort((a, b) => cmpS(P.dims.region[a].label, P.dims.region[b].label)).concat([-1]),
+  branch: () => P.dims.branch.map(b => b.code),
   relation: () => P.dims.relation.map((x, i) => i), confidence: () => P.dims.confidence.map((x, i) => i),
   site: () => SITE.map(x => x[0]), at: () => AT.map(x => x[0]), autonomy: () => AUTONOMY.map(x => x[0]),
   liquidation: () => LIQ.map(x => x[0]), flag: () => P.dims.flag.map((x, i) => i), changed: () => CHANGED.map(x => x[0]),
   rule: () => P.dims.rule.map((x, i) => i)};
 function renderPanel() {
   const pn = $('#facet-panel'); if (!panelOpen) return;
-  const keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.ff;
+  const ae = document.activeElement, keepFocus = ae && ae.dataset && ae.dataset.ff, keepKey = ae && ae.dataset && ae.dataset.k;
   pn.textContent = '';
+  pn.append(el('div', {class: 'facet-top'}, el('h3', {id: 'facet-title', tabindex: '-1'}, 'Filtri'),
+    el('button', {type: 'button', class: 'btn small', onclick: () => togglePanel(false)}, 'Chiudi')));
   for (const [d, title] of FACETS) {
     const fs = el('fieldset', null, el('legend', null, title));
     let vals;
@@ -498,44 +582,70 @@ function renderPanel() {
     const ff = facetFilter[d] || '';
     const long = ['province', 'parent', 'category', 'rule'].includes(d);
     if (long) fs.append(el('input', {type: 'search', placeholder: 'filtra…', value: ff, 'data-ff': d, 'aria-label': 'Filtra ' + title,
-      oninput: e => { facetFilter[d] = e.target.value; renderPanel(); }}));
-    if (ff) { const n = norm(ff); es = es.filter(e => norm(e.name).includes(n)); }
+      oninput: e => { facetFilter[d] = e.target.value; facetLimit[d] = 0; renderPanel(); }}));
+    if (ff) { const n = norm(ff); es = es.filter(e => (' ' + norm(e.name)).includes(' ' + n)); }
     if (d === 'reason') {
-      for (const o of ['included', 'office', 'excluded']) {
+      for (const o of OUTCOMES) {
         fs.append(el('div', {class: 'fs-sub'}, P.dims.outcome.find(x => x.code === o).short));
         for (const e of es.filter(e => P.dims.reason[e.v].outcome === o)) fs.append(checkRow(d, e));
       }
     } else {
       if (!FACET_ALL[d] || d === 'rule') es.sort((x, y) => tot(y.a) - tot(x.a) || String(x.name).localeCompare(String(y.name), 'it'));
-      const lim = openNodes.has('fm:' + d) || ff ? 300 : (d === 'parent' ? 25 : 12);
+      // voci visibili: le prime (12, 25 per gli enti, tutte le regioni), poi «Mostra altre» a blocchi di 300
+      const base = d === 'region' ? es.length : (d === 'parent' ? 25 : 12);
+      const lim = base + (facetLimit[d] || 0);
       for (const e of es.slice(0, lim)) fs.append(checkRow(d, e));
-      if (es.length > lim) fs.append(el('button', {type: 'button', class: 'linkbtn fs-more', onclick: () => { openNodes.add('fm:' + d); renderPanel(); }}, `Mostra tutte (${es.length})`));
+      if (es.length > lim) {
+        const more = Math.min(300, es.length - lim);
+        fs.append(el('button', {type: 'button', class: 'linkbtn fs-more', onclick: () => { facetLimit[d] = (facetLimit[d] || 0) + 300; renderPanel(); }},
+          `Mostra altre ${fmt(more)} (${fmt(lim)} di ${fmt(es.length)})`));
+      } else if (facetLimit[d]) fs.append(el('button', {type: 'button', class: 'linkbtn fs-more', onclick: () => { facetLimit[d] = 0; renderPanel(); }}, 'Mostra meno'));
     }
     pn.append(fs);
   }
   pn.append(el('div', {class: 'facet-close'}, el('button', {type: 'button', class: 'btn', onclick: resetAll}, 'Azzera'),
-    el('button', {type: 'button', class: 'btn', onclick: () => togglePanel(false)}, `Mostra ${fmt(result.length)} risultati`)));
-  if (keepFocus) { const i = $(`input[data-ff="${keepFocus}"]`, pn); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    el('button', {type: 'button', class: 'btn', onclick: () => togglePanel(false)}, `Mostra ${orgs(result.length)}`)));
+  if (keepFocus) { const i = pn.querySelector(`input[data-ff="${keepFocus}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  else if (keepKey) { const i = Array.from(pn.querySelectorAll('input[data-k]')).find(x => x.dataset.k === keepKey); if (i) i.focus(); }
 }
 function checkRow(d, e) {
   const sel = S.f[d], on = !!(sel && sel.has(e.v)), n = tot(e.a);
-  return el('label', {class: n ? null : 'zero'}, el('input', {type: 'checkbox', checked: on, disabled: !n && !on,
+  return el('label', {class: n ? null : 'zero'}, el('input', {type: 'checkbox', checked: on, disabled: !n && !on, 'data-k': d + ':' + e.v,
     onchange: ev => setFilter(d, e.v, ev.target.checked)}), el('span', null, e.name), el('span', {class: 'n'}, fmt(n)));
+}
+let inerted = [];
+function trapOutside(node, on) {
+  // pannello a tutto schermo sul telefono: il resto della pagina non riceve focus né lettura (inert)
+  for (const x of inerted) x.inert = false;
+  inerted = [];
+  if (!on) return;
+  for (let n = node; n && n !== document.body; n = n.parentElement) {
+    for (const sib of n.parentElement.children) if (sib !== n && !sib.inert && sib.tagName !== 'SCRIPT') { sib.inert = true; inerted.push(sib); }
+  }
 }
 function togglePanel(on) {
   panelOpen = on === undefined ? !panelOpen : on;
-  $('#facet-panel').hidden = !panelOpen; $('#facet-btn').setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
-  if (panelOpen) renderPanel(); else $('#facet-btn').focus();
+  const pn = document.getElementById('facet-panel');
+  pn.hidden = !panelOpen; document.getElementById('facet-btn').setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+  const narrow = matchMedia('(max-width:760px)').matches;
+  if (panelOpen) {
+    renderPanel();
+    pn.setAttribute('role', narrow ? 'dialog' : 'region'); pn.setAttribute('aria-labelledby', 'facet-title');
+    if (narrow) pn.setAttribute('aria-modal', 'true'); else pn.removeAttribute('aria-modal');
+    trapOutside(pn, narrow);
+    document.getElementById('facet-title').focus();
+  } else { trapOutside(pn, false); document.getElementById('facet-btn').focus(); }
 }
 
 /* --- elenco ------------------------------------------------------------------------------------------- */
-function score(r, toks, q) {
-  if (q && r.cf === q.toUpperCase()) return 100;
+function score(r, ts, q) {
+  if (q && r.cf === q.trim().toUpperCase()) return 100;
   const n = r._n; const qq = norm(q);
   if (qq && n.startsWith(qq)) return 80;
-  if (toks.every(t => n.includes(t))) return 60;
-  const p = r.parent >= 0 ? norm(P.dims.parent[r.parent].name) : '';
-  if (p && toks.every(t => p.includes(t))) return 40;
+  if (ts.every(t => hit(r._ns, t, null))) return 60;
+  const p = r.parent >= 0 ? ' ' + norm(P.dims.parent[r.parent].name) + ' ' : '';
+  if (p && ts.every(t => hit(p, t, null))) return 40;
+  if (ts.some(t => t.code) && ts.every(t => !t.code || r._codes.has(t.code))) return 30;
   return 20;
 }
 const SORTS = {
@@ -554,11 +664,11 @@ const SORTS = {
 function cmpS(a, b) { return String(a || '').localeCompare(String(b || ''), 'it'); }
 function cmpName(a, b) { return (a.name ? 0 : 1) - (b.name ? 0 : 1) || cmpS(a._n, b._n); }
 function sorted() {
-  const q = S.q.trim(); const toks = tokens();
+  const q = S.q.trim(); const ts = terms(q);
   let key = S.sort || (q ? 'relevance' : 'outcome'); let dir = 1;
   if (key.startsWith('-')) { dir = -1; key = key.slice(1); }
   const arr = result.slice();
-  if (key === 'relevance') { const sc = new Map(arr.map(r => [r, score(r, toks, q)])); arr.sort((a, b) => sc.get(b) - sc.get(a) || cmpName(a, b) || cmpS(a.cf, b.cf)); }
+  if (key === 'relevance') { const sc = new Map(arr.map(r => [r, score(r, ts, q)])); arr.sort((a, b) => sc.get(b) - sc.get(a) || cmpName(a, b) || cmpS(a.cf, b.cf)); }
   else { const f = SORTS[key] || SORTS.outcome; arr.sort((a, b) => dir * f(a, b) || cmpS(a.cf, b.cf)); }
   return arr;
 }
@@ -566,7 +676,13 @@ function outcomeChip(r) {
   const o = P.dims.outcome.find(x => x.code === r.outcome);
   return el('span', {class: 'oc ' + r.outcome}, el('i'), o.short);
 }
-function badge(i) { const c = P.dims.confidence[i]; return c ? el('span', {class: 'badge c-' + c.code}, c.label) : null; }
+// livello della prova: etichetta neutra con un indicatore a tre tacche (nessun colore che si confonda con gli esiti)
+const LEVEL = {confirmed: 3, measured: 2, candidate: 1, unknown: 0};
+function badge(i) {
+  const c = P.dims.confidence[i]; if (!c) return null;
+  const n = LEVEL[c.code] ?? 0;
+  return el('span', {class: 'badge lv' + n}, el('span', {class: 'meter', 'aria-hidden': 'true'}, el('i'), el('i'), el('i')), c.label);
+}
 function whyBlock(r) {
   const p = r.parent >= 0 ? P.dims.parent[r.parent] : null; const rel = r.rel >= 0 ? P.dims.relation[r.rel] : null;
   return el('div', {class: 'why'}, P.dims.reason[r.reason].label,
@@ -575,9 +691,13 @@ function whyBlock(r) {
 }
 function siteBlock(r) {
   const out = el('div', {class: 'links'});
-  if (r.web) out.append(ext(r.web, 'sito ↗'), el('span', {class: 'src'}, r.site === 'verified' ? 'sito verificato' : 'sito candidato'));
-  if (r.at) out.append(ext(r.at, 'AT ↗'), el('span', {class: 'src'}, r.atk === 'at_map' ? 'sezione AT da link PVL' : 'sezione AT candidata'));
-  if (!r.web && !r.at) out.append(el('span', {class: 'muted'}, '—'));
+  const siteLab = r.site === 'verified' ? 'sito verificato' : 'sito candidato';
+  const atLab = r.atk === 'at_map' ? 'sezione AT da link PVL' : 'sezione AT candidata';
+  if (r.web) out.append(ext(r.web, 'sito ↗'), el('span', {class: 'src'}, siteLab));
+  else if (r.hasweb) out.append(el('span', {class: 'src'}, siteLab + (links === null ? ' (collegamento in caricamento)' : '')));
+  if (r.at) out.append(ext(r.at, 'AT ↗'), el('span', {class: 'src'}, atLab));
+  else if (r.atk !== 'none') out.append(el('span', {class: 'src'}, atLab + (links === null ? ' (collegamento in caricamento)' : '')));
+  if (!r.hasweb && r.atk === 'none') out.append(el('span', {class: 'muted'}, '—'));
   return out;
 }
 function entLink(r) {
@@ -587,11 +707,13 @@ function entLink(r) {
 }
 function highlight(text) {
   const toks = tokens(); if (!toks.length) return [document.createTextNode(text)];
-  // posizione dei token nel testo normalizzato carattere per carattere (stessa lunghezza dopo NFD senza segni)
+  // posizione delle parole cercate nel testo normalizzato carattere per carattere (stessa lunghezza dopo NFD senza
+  // segni); si evidenzia solo a inizio parola, come cerca il motore
   const base = text.normalize('NFD').replace(/[̀-ͯ]/g, '');
   if (base.length !== text.length) return [document.createTextNode(text)];
   const low = base.toLowerCase(); const mark = new Array(text.length).fill(false);
-  for (const t of toks) { let i = low.indexOf(t); while (i >= 0) { for (let k = i; k < i + t.length; k++) mark[k] = true; i = low.indexOf(t, i + t.length); } }
+  const start = k => k === 0 || !/[a-z0-9]/.test(low[k - 1]);
+  for (const t of toks) { let i = low.indexOf(t); while (i >= 0) { if (start(i)) for (let k = i; k < i + t.length; k++) mark[k] = true; i = low.indexOf(t, i + 1); } }
   const out = []; let i = 0;
   while (i < text.length) { let j = i; while (j < text.length && mark[j] === mark[i]) j++; out.push(mark[i] ? el('mark', null, text.slice(i, j)) : document.createTextNode(text.slice(i, j))); i = j; }
   return out;
@@ -602,7 +724,7 @@ function terr(r) {
 }
 function changeChip(r) {
   if (r.changed === 'no') return null;
-  const t = r.changed === 'new' ? 'nuova' : 'cambiata';
+  const t = r.changed === 'new' ? 'nuova' : (r.chg.includes('out') ? 'uscita dalle incluse' : (r.chg.includes('in') ? 'entrata tra le incluse' : 'cambiata'));
   const prev = r.prev >= 0 ? P.dims.reason[r.prev] : null;
   return el('span', {class: 'chg', title: prev ? `run 0.4: ${prev.label} (${prev.outcome === 'included' ? 'inclusa' : 'non inclusa'})` : 'assente nel run 0.4'}, t);
 }
@@ -611,7 +733,7 @@ function renderList() {
   const arr = sorted(); const pages = Math.max(1, Math.ceil(arr.length / S.size));
   if (S.page > pages) S.page = pages;
   const slice = arr.slice((S.page - 1) * S.size, S.page * S.size);
-  $('#res-title').textContent = `Elenco · ${fmt(arr.length)} organizzazioni`;
+  $('#res-title').textContent = `Elenco · ${orgs(arr.length)}`;
   if (!arr.length) {
     box.append(el('div', {class: 'empty'}, el('p', null, 'Nessuna organizzazione con questi filtri.'),
       el('button', {type: 'button', class: 'btn', onclick: resetAll}, 'Azzera tutto')));
@@ -621,7 +743,7 @@ function renderList() {
   const key = (S.sort || (S.q ? 'relevance' : 'outcome'));
   if (wide) {
     const t = el('table', {id: 'rows'}, el('caption', null, `Pagina ${S.page} di ${pages}, ordinate per ${$('#sort option[value="' + key.replace('-', '') + '"]') ? $('#sort option[value="' + key.replace('-', '') + '"]').textContent.toLowerCase() : key}`));
-    const cols = [['name', 'Ente', '27%'], ['reason', 'Esito e motivo', '27%'], ['category', 'Categoria', '14%'], ['confidence', 'Livello', '10%'], [null, 'Sito · AT', '13%'], ['changed', 'Δ', '9%']];
+    const cols = [['name', 'Ente', '27%'], ['reason', 'Esito e motivo', '27%'], ['category', 'Categoria', '14%'], ['confidence', 'Livello', '11%'], [null, 'Sito · AT', '13%'], ['changed', 'Δ', '8%']];
     t.append(el('colgroup', null, cols.map(c => el('col', {style: 'width:' + c[2]}))));
     const tr = el('tr');
     for (const [k, h] of cols) {
@@ -654,11 +776,13 @@ function renderList() {
     el('label', {class: 'small muted'}, 'Vai a ', el('input', {type: 'number', min: 1, max: pages, value: S.page, onchange: e => go(+e.target.value)})));
 }
 
+// disegno in due tempi: subito conteggi, elenco e filtri; i grafici dopo (la digitazione resta fluida sul telefono)
 function render() {
-  tips = [];
   compute();
-  renderBar(); renderSummary(); renderCharts(); renderList(); renderPanel();
+  renderBar(); renderSummary(); renderList(); renderPanel();
   if ($('#q') !== document.activeElement) $('#q').value = S.q;
+  clearTimeout(chartsTimer);
+  chartsTimer = setTimeout(renderCharts, 0);
 }
 
 /* --- ricerca con suggerimenti (combobox ARIA 1.2) ---------------------------------------------------- */
@@ -667,20 +791,26 @@ function buildSuggest() {
   const q = $('#q').value.trim(); const ul = $('#suggest');
   ul.textContent = ''; sugItems = []; sugActive = -1;
   if (q.length < 2) { ul.hidden = true; $('#q').setAttribute('aria-expanded', 'false'); return; }
-  const toks = norm(q).split(' ').filter(Boolean);
-  const rows = result.slice(0, 4000).filter(r => toks.every(t => r._s.includes(t)))
-    .map(r => [score(r, toks, q), r]).sort((a, b) => b[0] - a[0] || cmpName(a[1], b[1])).slice(0, 4).map(x => x[1]);
+  // `result` è già filtrato dalla stessa ricerca (stesse regole: inizio parola, abbreviazioni, codici IPA)
+  const ts = terms(q);
+  const rows = result.slice(0, 4000).map(r => [score(r, ts, q), r]).sort((a, b) => b[0] - a[0] || cmpName(a[1], b[1]))
+    .slice(0, 4).map(x => x[1]);
   const facets = [];
-  const nq = norm(q);
-  const tryDim = (d, list) => { for (const [v, name] of list) if (norm(name).includes(nq)) { facets.push({d, v, name, n: tot(counts[d].get(v))}); } };
-  tryDim('parent', P.dims.parent.map((p, i) => [i, p.name || p.cf]).concat(P.dims.parent.map((p, i) => [i, p.ipa]).filter(x => x[1] && norm(x[1]) === nq)));
+  const nq = norm(q), low = q.toLowerCase();
+  const starts = name => (' ' + norm(name)).includes(' ' + nq);
+  const tryDim = (d, list) => { for (const [v, name, sub] of list) if (starts(name)) facets.push({d, v, name, sub, n: tot(counts[d].get(v))}); };
+  // enti di riferimento: per nome, oppure per codice IPA esatto (si mostra il nome dell'ente, il codice accanto)
+  const pd = P.dims.parent;
+  tryDim('parent', pd.map((p, i) => [i, p.name || p.cf, p.ipa ? 'IPA ' + p.ipa : 'CF ' + p.cf]));
+  pd.forEach((p, i) => { if (p.ipa && p.ipa.toLowerCase() === low) facets.push({d: 'parent', v: i, name: p.name || p.cf, sub: 'IPA ' + p.ipa, n: tot(counts.parent.get(i)), exact: true}); });
   tryDim('branch', P.dims.branch.map(b => [b.code, b.label]));
   tryDim('region', P.dims.region.map((g, i) => [i, g.label]));
   tryDim('province', P.dims.province.map((g, i) => [i, g.label]));
   tryDim('municipality', P.dims.municipality.map((g, i) => [i, g]));
   tryDim('category', P.dims.category.map((g, i) => [i, g.label]));
   tryDim('rule', P.dims.rule.map((g, i) => [i, g.label]));
-  const fs = facets.filter((x, i, a) => a.findIndex(y => y.d === x.d && y.v === x.v) === i).sort((a, b) => b.n - a.n).slice(0, 4);
+  const fs = facets.filter((x, i, a) => a.findIndex(y => y.d === x.d && y.v === x.v) === i)
+    .sort((a, b) => (b.exact ? 1 : 0) - (a.exact ? 1 : 0) || b.n - a.n).slice(0, 4);
   if (rows.length) { ul.append(el('li', {class: 'grp', role: 'presentation'}, 'Apri la scheda')); }
   for (const r of rows) {
     const id = 'sg' + sugItems.length; sugItems.push({kind: 'row', r});
@@ -691,7 +821,8 @@ function buildSuggest() {
   for (const f of fs) {
     const id = 'sg' + sugItems.length; const k = sugItems.length; sugItems.push({kind: 'facet', f});
     ul.append(el('li', {id, role: 'option', 'aria-selected': 'false', onmousedown: e => { e.preventDefault(); chooseSug(k); }},
-      el('span', null, `${DIM[f.d].label} · ${f.name}`), el('span', {class: 'n'}, fmt(f.n))));
+      el('span', null, `${DIM[f.d].label}: `, el('b', null, f.name), f.sub ? el('span', {class: 'code'}, ' ' + f.sub) : null),
+      el('span', {class: 'n'}, fmt(f.n))));
   }
   const has = sugItems.length > 0;
   ul.hidden = !has; $('#q').setAttribute('aria-expanded', has ? 'true' : 'false');
@@ -799,7 +930,7 @@ function openEntity(cf, push) {
   body.append(el('section', null, el('details', null, el('summary', null, 'Provenienza dei campi'), provT)));
   const same = r.parent >= 0 ? R.filter(x => x.parent === r.parent && x !== r).slice(0, 5) : R.filter(x => x.mun === r.mun && x.mun >= 0 && x !== r).slice(0, 5);
   body.append(el('section', null, el('h3', null, 'Altro'),
-    el('p', null, el('button', {type: 'button', class: 'btn small', onclick: e => { navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { e.target.textContent = 'link copiato'; }); }}, 'Copia il link a questa scheda'), ' ',
+    el('p', null, el('button', {type: 'button', class: 'btn small', onclick: e => { navigator.clipboard && navigator.clipboard.writeText(viewUrl()).then(() => { e.target.textContent = 'link copiato'; }); }}, 'Copia il link a questa scheda'), ' ',
       el('button', {type: 'button', class: 'btn small', onclick: () => download(`${r.cf}.json`, JSON.stringify(rowObject(r), null, 1), 'application/json')}, 'Scarica la riga (JSON)')),
     same.length ? el('p', {class: 'small muted'}, r.parent >= 0 ? 'Altre organizzazioni dello stesso ente:' : 'Altre organizzazioni dello stesso comune:') : null,
     same.length ? el('ul', {class: 'small'}, same.map(x => el('li', null, el('a', {href: '#entity=' + x.cf, onclick: e => { e.preventDefault(); openEntity(x.cf, true); }}, x.name || x.cf)))) : null));
@@ -841,7 +972,7 @@ function rowObject(r) {
 function csvCell(v) { v = v === true ? 'true' : v === false ? 'false' : String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function downloadView(kind) {
   loadDetails().then(() => {
-    const rows = sorted().map(rowObject); const name = `indicepa-expand-${P.run.run_id}-vista.${kind}`;
+    const rows = sorted().map(rowObject); const name = `${P.run.run_id}-vista.${kind}`;
     if (kind === 'json') download(name, JSON.stringify(rows, null, 1), 'application/json');
     else download(name, [P.run.csv_columns.join(','), ...rows.map(o => P.run.csv_columns.map(c => csvCell(o[c])).join(','))].join('\n') + '\n', 'text/csv');
   });
@@ -860,7 +991,7 @@ function verify(btn) {
 function tipShow(t, x, y) {
   const tt = $('#tooltip'); const spec = tips[+t.dataset.tt]; if (!spec) return;
   tt.textContent = '';
-  tt.append(el('div', null, el('b', null, fmt(spec.total) + ' organizzazioni')), el('div', {class: 'muted'}, spec.title));
+  tt.append(el('div', null, el('b', null, orgs(spec.total))), el('div', {class: 'muted'}, spec.title));
   for (const [l, n, v] of spec.parts) tt.append(el('div', {class: 'r'}, el('i', {style: `background:var(${v})`}), `${l} ${fmt(n)}` + (spec.total ? ` (${Math.round(n / spec.total * 100)}%)` : '')));
   tt.hidden = false;
   const w = tt.offsetWidth, h = tt.offsetHeight;
@@ -877,26 +1008,54 @@ function applyLink(spec) {
 }
 function wire() {
   const q = $('#q');
-  q.addEventListener('input', () => { S.q = q.value; S.page = 1; writeHash(); queue(); buildSuggest(); });
+  // attesa di 150 ms tra un tasto e l'altro prima del ricalcolo; poi elenco e conteggi subito, grafici dopo
+  q.addEventListener('input', () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { S.q = q.value; S.page = 1; writeHash(); render(); buildSuggest(); }, 150);
+  });
   q.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); moveSug(sugActive + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveSug(sugActive - 1); }
     else if (e.key === 'Escape') closeSug();
     else if (e.key === 'Enter') {
       if (sugActive >= 0) { e.preventDefault(); const opt = $$('#suggest li[role=option]')[sugActive]; chooseSug(+opt.id.slice(2)); }
-      else { const v = q.value.trim().toUpperCase(); const hit = R.find(r => r.cf === v); closeSug(); if (hit) openEntity(hit.cf, true); }
+      else {
+        if (S.q !== q.value) { clearTimeout(qTimer); S.q = q.value; S.page = 1; writeHash(); render(); }
+        const v = q.value.trim().toUpperCase(); const hit = R.find(r => r.cf === v); closeSug(); if (hit) openEntity(hit.cf, true);
+      }
     }
   });
   q.addEventListener('blur', () => setTimeout(closeSug, 150));
+  // sul telefono la ricerca sale in cima allo schermo: i suggerimenti restano visibili sotto
+  q.addEventListener('focus', () => { if (matchMedia('(max-width:760px)').matches) { const t = $('#filter-bar').getBoundingClientRect().top; if (t > 1) scrollTo({top: scrollY + t}); } });
   for (const b of $$('#outcome-seg button')) b.addEventListener('click', () => {
     const o = b.dataset.o; if (o === 'all') delete S.f.outcome; else S.f.outcome = new Set([o]); S.page = 1; writeHash(); queue(); });
+  $('#outcome-seg').addEventListener('keydown', e => {      // gruppo radio: frecce per scegliere, Home e Fine
+    const bs = $$('#outcome-seg button'); const k = bs.indexOf(document.activeElement); if (k < 0) return;
+    const to = {ArrowRight: k + 1, ArrowDown: k + 1, ArrowLeft: k - 1, ArrowUp: k - 1, Home: 0, End: bs.length - 1}[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); const b = bs[(to + bs.length) % bs.length]; b.focus(); b.click();
+  });
   $('#facet-btn').addEventListener('click', () => togglePanel());
   $('#sort').addEventListener('change', e => { S.sort = e.target.value; S.page = 1; writeHash(); queue(); });
   $('#size').addEventListener('change', e => { S.size = +e.target.value; S.page = 1; writeHash(); queue(); });
   $('#dl-view').addEventListener('change', e => { if (e.target.value) downloadView(e.target.value); e.target.value = ''; });
   for (const a of $$('[data-apply]')) a.addEventListener('click', e => { e.preventDefault(); applyLink(a.dataset.apply); });
   for (const b of $$('[data-verify]')) b.addEventListener('click', () => verify(b));
-  $('#copy-view').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => { e.target.textContent = 'link copiato'; }); });
+  $('#copy-view').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(viewUrl()).then(() => { e.target.textContent = 'link copiato'; }); });
+  // ancore interne (indice, «Elenco ↓», «Salta all'elenco», regole, fonti): si scorre alla sezione senza toccare
+  // l'hash, che porta lo stato della vista (filtri e ricerca restano nel link)
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.hasAttribute('data-apply') || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = decodeURIComponent(a.getAttribute('href').slice(1)); if (!id || id.includes('=')) return;
+    const t = document.getElementById(id); if (!t) return;
+    e.preventDefault();
+    const d = t.closest('details'); if (d && !d.open) d.open = true;
+    t.scrollIntoView({block: 'start'});
+    if (!t.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) t.setAttribute('tabindex', '-1');
+    t.focus({preventScroll: true});
+  });
   for (const b of $$('[data-copy]')) b.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = 'copiato'; }); });
   const dlg = $('#entity-dialog'); dlg.addEventListener('close', onDialogClose);
   $('.dlg-close').addEventListener('click', closeEntity);

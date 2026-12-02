@@ -178,6 +178,19 @@ def test_scuole_funzioni():
         not schools.NOT_STATE.search("IC VICO EQUENSE 3 A. SCARLATTI")                 # «SCARL» a parola intera
     assert schools.STATE_SCHOOL.search("POLO ARTISTICO STATALE DI LATINA")
     assert schools.ordinal("68 CIRCOLO DIDATTICO NAPOLI") == 68
+    # 0.5.1 (verifica dei dati): numero romano in fondo ai nomi MIM delle direzioni didattiche
+    assert schools.ordinal("NOCERA INFERIORE IV", trailing=True) == 4 and schools.ordinal("NOCERA INFERIORE IV") is None
+    assert schools.ordinal("D.D. PARTINICO I - LA FATA", trailing=True) == 1
+    assert schools.ordinal("CIRCOLO GIOVANNI XXIII", trailing=True) is None             # papa, non numero d'ordine
+    # abbreviazioni dei nomi di scuola e «AZIENDA» solo a parola intera
+    for n in ("ISTIT.TEC.STATALE PERITI AZIENDALI", "IPSSS \"E. DE AMICIS\"", "S.S.S. 1 GRADO 'GIOVANNI XXIII'"):
+        assert schools.STATE_SCHOOL.search(n) and not schools.NOT_STATE.search(n), n
+    assert schools.NOT_STATE.search("AZIENDA SPECIALE SCOLASTICA")
+    # ambiti territoriali senza preposizione, non gli ambiti ottimali o sociali
+    assert schools.USR.search("UFFICIO II AMBITO TERRITORIALE POTENZA")
+    assert schools.USR.search("UFFICIO XI AMBITO TERRITORIALE MONZA BRIANZA")
+    for n in ("AMBITO TERRITORIALE OTTIMALE 3", "AMBITO TERRITORIALE SOCIALE N. 4", "AMBITO TERRITORIALE DI CACCIA"):
+        assert not schools.USR.search(n), n
 
 
 def test_scuole_successore_e_convitto(tmp):
@@ -223,11 +236,20 @@ def test_cessati_cig_e_comuni(tmp):
     w.writerow(["cig", "data_pubblicazione", "cf_amministrazione_appaltante", "CF_SA_DELEGANTE"])
     w.writerows([["A1", "2024-03-01", "00000000041", ""], ["A1", "2024-02-01", "00000000041", ""],
                  ["A2", "2025-11-01", "99999999999", "00000000041"], ["A3", "2025-01-01", "00000000042", ""]])
-    with zipfile.ZipFile(tmp / "lavoro/release/2026-12/inputs/anac-cig/cig_csv_2024_01.zip", "w") as z:
-        z.writestr("cig_csv_2024_01.csv", buf.getvalue())
+    d = tmp / "lavoro/release/2026-12/inputs/anac-cig"
+    for i, f in enumerate(sources.CIG_FILES):          # elenco esplicito dei 24 file (0.5.1): tutti presenti
+        with zipfile.ZipFile(d / f["name"], "w") as z:
+            z.writestr(f["name"][:-4] + ".csv", buf.getvalue() if i == 0 else buf.getvalue().splitlines()[0] + "\n")
     ctx = fake_ctx(tmp, [])
     idx = ceased.cig_index(ctx, {"00000000041"})
     assert idx == {"00000000041": {"A1": "2024-02-01", "A2": "2025-11-01"}}   # CIG distinti, data più vecchia
+    (d / sources.CIG_FILES[5]["name"]).unlink()            # un file mancante: errore, non un salto silenzioso
+    with pytest.raises(FileNotFoundError):
+        ceased.cig_index(ctx, {"00000000041"})
+    (d / sources.CIG_FILES[5]["name"]).write_bytes(b"")
+    (d / "cig_csv_2026_01.zip").write_bytes(b"")             # un file in più che il glob prenderebbe: errore
+    with pytest.raises(FileNotFoundError):
+        ceased.cig_index(ctx, {"00000000041"})
     assert ceased._norm_com("COMUNE DI SANT'ANGELO (PROVA)") == "SANT ANGELO"
 
 
@@ -295,6 +317,38 @@ def test_registro_coerente():
     for r in rules.PRUNING_RULES + rules.BASE_RULES:
         assert r["sources"] and set(r["sources"]) <= ids, r["id"]
         assert re.fullmatch(r"[a-z0-9_]+", r["id"])
+
+
+def test_fonti_con_piu_file_e_leggi():
+    """0.5.1 (verifica della riproduzione): elenco esplicito dei file, ids unici, laws.csv coerente col disco."""
+    assert len(sources.BY_ID) == len(sources.SOURCES)
+    for s in sources.SOURCES:
+        if s.get("files"):
+            names = [f["name"] for f in s["files"]]
+            assert names == sorted(names) and len(set(names)) == len(names), s["id"]
+            assert all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) for f in s["files"]), s["id"]
+    assert sources.files_digest([{"name": "b", "sha256": "2"}, {"name": "a", "sha256": "1"}]) == \
+        __import__("hashlib").sha256(b"1  a\n2  b").hexdigest()
+    import export_extension as ext
+    dup = [{"id": "ipa_ou_20261201", "name": "x", "url": "", "downloaded": "", "path": "lavoro/altro.json",
+            "used_for": ""}]
+    old = ext.SOURCES
+    try:
+        ext.SOURCES = old + dup
+        with pytest.raises(ValueError):          # stesso id, file diversi: l'export si ferma
+            ext.all_sources(ROOT)
+    finally:
+        ext.SOURCES = old
+    with open(REG / "pruning" / "laws.csv", encoding="utf-8", newline="") as f:
+        laws = list(csv.DictReader(f))
+    for r in laws:
+        fs, hs = [x for x in r["frozen_file"].split(";") if x], [x for x in r["sha256"].split(";") if x]
+        assert len(fs) == len(hs), r["law_id"]
+        assert all(re.fullmatch(r"[0-9a-f]{64}", h) for h in hs), r["law_id"]
+        for f, h in zip(fs, hs):
+            assert f.startswith(sources.INPUTS_REL + "/"), r["law_id"]
+            if (ROOT / f).exists():
+                assert sources.sha256_file(ROOT / f) == h, r["law_id"]
 
 
 def test_scrub():

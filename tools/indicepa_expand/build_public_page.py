@@ -1,11 +1,14 @@
-"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.5).
+"""indicepa-expand: pagina pubblica «Enti che dovrebbero stare in IndicePA» (metodo indicepa-expand-extension-0.5.1).
 
 Legge il run pubblicato (data/runs/<run_id>/, scritto da export_extension.py; se manca, quello in lavoro/ o lo
 genera) e il run di confronto (data/runs/indicepa-expand-extension-2026-11, metodo 0.4), e scrive:
   build/public/indicepa-expand/index.html        pagina statica: testata, KPI, imbuto, esplorazione (ricerca,
                                                  faccette, grafici, elenco, scheda), cambiamenti, regole e fonti,
                                                  metodo, norme, dati e riproduzione; numeri citabili già nell'HTML
-  build/public/indicepa-expand/data/page.json    righe compatte a dizionari (schema indicepa-expand.page/2)
+  build/public/indicepa-expand/data/page.json    righe compatte a dizionari (schema indicepa-expand.page/3)
+  build/public/indicepa-expand/data/links.json   sito, sezione AT e codice AUSA per riga, nell'ordine di page.json
+                                                 (caricato subito dopo il primo disegno: page.json resta sotto i
+                                                 350 KB compressi della specifica)
   build/public/indicepa-expand/data/details.json evidenza per riga (caricata solo all'apertura di una scheda)
   build/public/indicepa-expand/data/<file del run> copia dei file scaricabili
 Specifica: scratchpad «ipaexp05/design.md» del 1/12/2026, riassunta in METODO.md. CSS e JS sono in public_page/,
@@ -39,11 +42,13 @@ DEFAULT_RUN = ROOT / "data" / "runs" / ext.RUN_ID
 DEFAULT_BASELINE = ext.DEFAULT_BASELINE
 REPO_URL = ext.DATA_REPO
 GITHUB_DOC = f"{REPO_URL}/blob/main/data/indicepa-expand.md"
-RUN_FILES = ["extension.csv", "not-included.csv", "extension.json", ext.CHANGES_FILE, "manifest.json", "README.md"]
+RUN_FILES = ["extension.csv", "not-included.csv", "extension.json", ext.CHANGES_FILE, ext.CORRECTIONS_FILE,
+             "manifest.json", "README.md"]
 DOWNLOADS = [("extension.csv", "CSV — da iscrivere in IndicePA"), ("not-included.csv", "CSV — non incluse, con il motivo"),
-             (ext.CHANGES_FILE, "CSV — cambiamenti rispetto al run 0.4"), ("extension.json", "JSON — tutte le righe"),
+             (ext.CHANGES_FILE, "CSV — cambiamenti rispetto al run 0.4"),
+             (ext.CORRECTIONS_FILE, "CSV — correzioni rispetto al run 0.5"), ("extension.json", "JSON — tutte le righe"),
              ("manifest.json", "Manifest (sha256, regole, fonti)"), ("README.md", "README del run")]
-PAGE_SCHEMA = "indicepa-expand.page/2"
+PAGE_SCHEMA = "indicepa-expand.page/3"
 
 CATEGORY_LABELS = {  # categoria grezza (anagrafe tributaria) -> testo leggibile
     "ENTI PUBBLICI NON ECONOMICI": "Ente pubblico non economico",
@@ -102,12 +107,17 @@ BRANCH_BY_RULE = {"school_ipa_history": "education", "school_mim_website": "educ
                   "school_office_mim": "education", "student_aid_merged": "education",
                   "municipality_merged": "local", "municipality_other_cf": "local", "local_body_suppressed": "local",
                   "chamber_of_commerce_merged": "local", "health_reform": "health", "port_authority_merged": "transport"}
-FAMILIES = {"base": "Criterio di base (0.4)", "interior": "Interno", "defence": "Difesa", "justice_other":
+FAMILIES = {"base": "Criterio di base (0.4)", "reconcile": "Riconciliazione con IndicePA", "interior": "Interno", "defence": "Difesa", "justice_other":
             "Giustizia e uffici statali", "schools": "Scuole e MIM", "ceased": "Enti cessati", "non_pa": "Enti non PA"}
 SOURCE_SHORT = {"anac_l190": "ANAC L.190", "ausa": "AUSA", "ipa_enti": "IndicePA", "ipa_sfe": "IndicePA SFE",
                 "mef_2023": "MEF 2023", "site_crawl": "crawl", "expand_db": "indicepa-expand", "at_map": "mappa AT",
                 "office_overrides": "eccezioni", "office_map": "mappa uffici", "office_rules": "regole",
-                "entity_status": "regole", "dpcm_57_2024": "DPCM 57/2024"}
+                "entity_status": "regole", "dpcm_57_2024": "DPCM 57/2024 art. 24", "ipa_ou": "IndicePA UO (ministeri)",
+                "ipa_ou_20261201": "IndicePA UO 1/12", "ipa_enti_20261201": "IndicePA 1/12",
+                "ipa_ou_interior": "IndicePA UO Interno", "ipa_pec_history": "IndicePA storico PEC",
+                "ipa_domicile_history": "IndicePA domicili cessati", "ipa_aoo_ceased": "IndicePA AOO cessate",
+                "ipa_categories": "IndicePA categorie", "mim_school_registry": "MIM anagrafi",
+                "anac_cig_2024_2025": "ANAC CIG 2024-25", "base_run": "run 0.4"}
 CHECK_LABELS = {"confirmed": "controllo pubblico confermato sul sito", "signals": "solo segnali deboli (d.lgs. 33, L. 190)",
                 "no_signals": "nessun segnale sul sito", "error": "sito non raggiungibile, anche da connessione domestica"}
 CURL = {"6": "nome a dominio non risolto", "7": "connessione rifiutata", "28": "tempo scaduto", "35": "errore TLS",
@@ -143,7 +153,9 @@ LEGAL = [  # (riferimento, che cosa dice, fonte)
     ("DM 294/2016; DL 109/2018 art. 12; DL 24/2022 art. 2", "autorità di bacino distrettuali; ANSF → ANSFISA; Unità per "
      "la campagna vaccinale → Ministero della salute", "GU e Normattiva, congelati"),
     ("L. 196/2009 art. 1 c.3; DM 55/2013 art. 3", "elenco ISTAT delle amministrazioni pubbliche (S13); uffici di "
-     "fatturazione elettronica in IPA", "ISTAT, elenco S13 2026 (GU 30/9/2026), congelato"),
+     "fatturazione elettronica in IPA", "ISTAT, elenco S13 2026 (GU 30/9/2026), e Normattiva, congelati"),
+    ("DPCM 57/2024, art. 24", "uffici del Ministero della cultura dotati di autonomia speciale (musei, archivi, "
+     "biblioteche, istituti centrali)", "testo congelato (Normattiva, 1/12/2026)"),
 ]
 TO_VERIFY = [
     "la base normativa dell'iscrizione in IPA degli enti pubblici economici;",
@@ -154,7 +166,11 @@ TO_VERIFY = [
     "Isernia, Grosseto);",
     "il testo della L. 190/2014 art. 1 c.381 (INEA → CREA), non scaricabile per intero da Normattiva;",
     "le scuole riconosciute solo dal nome (regola `school_type_only`) e i successori segnalati come incerti;",
-    "le reti degli uffici scolastici del MIM: un ente autonomo per USR, come per i corpi, è da decidere;",
+    "le reti degli uffici scolastici del MIM: un ente autonomo per USR, come per i corpi, è da decidere (oggi alcuni "
+    "uffici provinciali con la sezione AT sul sito regionale restano autonomi per le eccezioni del 1/12, altri sono "
+    "articolazioni dell'ufficio regionale);",
+    "le confluenze dei predecessori nei musei autonomi del MiC (ex Soprintendenza speciale GNAM, Museo Pigorini, Museo "
+    "d'arte orientale): senza il decreto di confluenza congelato restano al Ministero della cultura;",
     "la validazione giuridica complessiva della classificazione (R2.5).",
 ]
 
@@ -309,11 +325,12 @@ def build_page_data(m: dict, body: dict, rows: list[dict], base: dict[str, dict]
         nc = note_counts[i]
         p["note"] = " · ".join(f"{k} {n_it(nc[k])}" for k in ("SFE", "regole", "eccezioni") if nc.get(k)) if len(nc) > 1 \
             else ""
+    # sito, sezione AT e codice AUSA stanno in links.json (stesso ordine delle righe), caricato dopo il primo disegno
     cols = ["cf", "name", "alias", "reason", "other", "rule", "conf", "cat", "region", "prov", "mun", "legal", "liq",
-            "share", "mefctl", "ctrl", "web", "webconf", "webchk", "at", "atsrc", "atconf", "ausa", "parent", "rel",
+            "share", "mefctl", "ctrl", "hasweb", "webconf", "webchk", "atsrc", "atconf", "parent", "rel",
             "match", "auto", "autobasis", "ipabasis", "flags", "prev"]
     aliases = _aliases()
-    out_rows, details = [], {}
+    out_rows, details, links = [], {}, []
     for r in rows:
         cat = cats.add(r["category_source"] or "", {"code": slug(category_label(r["category_source"])),
                                                     "raw": r["category_source"], "label": category_label(r["category_source"])})
@@ -325,10 +342,7 @@ def build_page_data(m: dict, body: dict, rows: list[dict], base: dict[str, dict]
             pr = prov_region.get(r["province"])
             prov = provinces.add(r["province"], {"code": slug(r["province"]), "label": r["province"],
                                                  "region": pr.most_common(1)[0][0] if pr else -1})
-        try:
-            share = round(float(r["mef_public_share"].replace(",", ".")), 2) if r["mef_public_share"] else None
-        except ValueError:
-            share = None
+        share = r["mef_public_share"] or None      # testo come in extension.csv (es. «100.0»)
         chk = r["website_check"]
         wc = -1
         if chk:
@@ -345,12 +359,13 @@ def build_page_data(m: dict, body: dict, rows: list[dict], base: dict[str, dict]
             [reason_idx[x] for x in r["other_reasons"].split(";") if x], rule_idx[r["rule_id"]],
             conf_idx.get(r["confidence"], conf_idx["unknown"]), cat, reg, prov, muni.add(r["municipality"]),
             legal.add(r["legal_status"]), 1 if r["in_liquidation"] == "true" else 0, share,
-            mefctl.add(r["mef_control_type"]), ctrl_idx.get(r["control_check"], -1), r["website"],
-            wconf.add(r["website_confidence"]), wc, r["at_section_url"], at_idx.get(r["at_section_source"], -1),
-            conf_idx.get(r["at_section_confidence"], -1), r["ausa_code"],
+            mefctl.add(r["mef_control_type"]), ctrl_idx.get(r["control_check"], -1), 1 if r["website"] else 0,
+            wconf.add(r["website_confidence"]), wc, at_idx.get(r["at_section_source"], -1),
+            conf_idx.get(r["at_section_confidence"], -1),
             parents.idx.get(r["parent_cf"], -1) if r["parent_cf"] else -1, rel_idx.get(r["parent_relation"], -1),
             om_idx.get(r["office_match"], -1), au_idx.get(r["autonomy"], -1), autobasis.add(r["autonomy_basis"]),
             ipab.add(r["ipa_basis"]), [flag_idx[f] for f in r["flags"].split(";") if f], prev])
+        links.append([r["website"], _rel_url(r["website"], r["at_section_url"]), r["ausa_code"]])
         if r["rule_evidence"]:
             details[r["cf"]] = r["rule_evidence"]
     branch_roots = {b: sorted(v) for b, v in sorted(roots.items())}
@@ -375,7 +390,16 @@ def build_page_data(m: dict, body: dict, rows: list[dict], base: dict[str, dict]
             "autonomy_basis": autobasis.items, "ipa_basis": ipab.items},
         "provenance": m["column_provenance"],
         "columns": cols, "rows": out_rows}
-    return page, details
+    return page, details, {"schema": PAGE_SCHEMA, "columns": ["web", "at", "ausa"],
+                           "note": "at che inizia con «~» = stesso schema e host di web", "rows": links}
+
+
+def _rel_url(web: str, at: str) -> str:
+    """Sezione AT accorciata: «~/percorso» se ha lo stesso schema e host del sito (la pagina la ricompone)."""
+    m = re.match(r"^(https?://[^/?#]+)", web or "")
+    if at and m and at.startswith(m.group(1)) and at[len(m.group(1)):len(m.group(1)) + 1] in ("/", "?", "#", ""):
+        return "~" + at[len(m.group(1)):]
+    return at or ""
 
 
 def _aliases() -> dict[str, str]:
@@ -396,11 +420,19 @@ def outcome_counts(rows: list[dict]) -> Counter:
                    for r in rows)
 
 
-def kpis(s: dict, oc: Counter, boc: Counter | None, m: dict) -> str:
+def orgs(n: int) -> str:
+    """«1 organizzazione», «2 organizzazioni» (numero con il punto delle migliaia)."""
+    return f"{n_it(n)} organizzazion{'e' if n == 1 else 'i'}"
+
+
+def kpis(s: dict, oc: Counter, boc: Counter | None, m: dict, coc: Counter | None = None) -> str:
     n_par = len({r for r in s.get("offices_by_parent", {})})
 
     def d(k):
-        return f"<div class='d'>{signed(oc[k] - boc[k])} rispetto al run 0.4</div>" if boc else ""
+        out = f"{signed(oc[k] - boc[k])} rispetto al run 0.4" if boc else ""
+        if coc and oc[k] != coc[k]:
+            out += f" · {signed(oc[k] - coc[k])} con le correzioni del run 0.5"
+        return f"<div class='d'>{out}</div>" if out else ""
     return f"""<div class="kpis">
 <a class="kpi" href="#explore" data-apply=""><div class="l">organizzazioni fuori IndicePA</div><div class="v">{n_it(s['organisations'])}</div><div class="d">persone fisiche escluse: {n_it(s['natural_persons_excluded'])}</div></a>
 <a class="kpi hero" href="#explore" data-apply="outcome=included"><div class="l"><span class="sw" style="background:var(--s-included)"></span>da iscrivere in IndicePA</div><div class="v">{n_it(oc['included'])}</div>{d('included')}</a>
@@ -411,13 +443,18 @@ def kpis(s: dict, oc: Counter, boc: Counter | None, m: dict) -> str:
 
 
 def funnel(rows: list[dict], reasons: list[dict]) -> str:
+    """Imbuto come elenco ordinato di link (ruolo di link e di voce di elenco entrambi conservati)."""
     total = len(rows)
     by = Counter(r["reason"] for r in rows)
     lab = {r["code"]: r["label"] for r in reasons}
     steps = [r for r in reasons if r["precedence"] <= 5]
-    out = ["<div class='funnel' role='list'>",
-           f"<a class='step total' role='listitem' href='#explore' data-apply=''><span class='lab'>Fuori IndicePA</span>"
-           f"<span class='num'>{n_it(total)}</span><span class='track'><span class='ctx' style='width:100%'></span></span></a>"]
+
+    def li(cls, apply, label, num, bars, title=""):
+        t = f" title='{title}'" if title else ""
+        return (f"<li class='{cls}'><a href='#explore' data-apply='{apply}'{t}><span class='lab'>{label}</span>"
+                f"<span class='num'>{num}</span><span class='track' aria-hidden='true'>{bars}</span></a></li>")
+    out = ["<ol class='funnel'>",
+           li("step total", "", "Fuori IndicePA", n_it(total), "<span class='ctx' style='width:100%'></span>")]
     left = total
     for r in steps:
         n = by.get(r["code"], 0)
@@ -425,58 +462,74 @@ def funnel(rows: list[dict], reasons: list[dict]) -> str:
             continue
         rest = left - n
         var = "--s-office" if r["outcome"] == "office" else "--s-excluded"
-        out.append(f"<a class='step' role='listitem' href='#explore' data-apply='reason={r['code']}' "
-                   f"title='{n / total * 100:.1f}% del totale'><span class='lab'>− {esc(r['label'])}</span>"
-                   f"<span class='num'>−{n_it(n)}</span><span class='track'><span class='ctx' style='width:{rest / total * 100:.3f}%'>"
-                   f"</span><span style='width:{n / total * 100:.3f}%;background:var({var})'></span></span></a>")
+        out.append(li("step", f"reason={r['code']}", f"− {esc(r['label'])}", f"−{n_it(n)}",
+                      f"<span class='ctx' style='width:{rest / total * 100:.3f}%'></span>"
+                      f"<span style='width:{n / total * 100:.3f}%;background:var({var})'></span>",
+                      f"{n / total * 100:.1f}% del totale"))
         left = rest
     inc = sum(n for k, n in by.items() if ext.REASON_OUTCOME[k] == "included")
     exc = left - inc
-    out.append(f"<a class='step total' role='listitem' href='#explore' data-apply=''><span class='lab'>= Da classificare</span>"
-               f"<span class='num'>{n_it(left)}</span><span class='track'><span class='ctx' style='width:{left / total * 100:.3f}%'></span></span></a>")
     inc_codes = [r["code"] for r in reasons if r["outcome"] == "included"]
     exc_codes = [r["code"] for r in reasons if r["outcome"] == "excluded" and r["precedence"] > 5]
-    out.append(f"<a class='step result' role='listitem' href='#explore' data-apply='outcome=included'><span class='lab'>"
-               f"Da iscrivere in IndicePA</span><span class='num'>{n_it(inc)}</span><span class='track'><span style='width:"
-               f"{inc / total * 100:.3f}%;background:var(--s-included)'></span></span></a>")
-    out.append("<div class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in inc_codes if by.get(c))
-               + "</div>")
-    out.append(f"<a class='step result' role='listitem' href='#explore' data-apply='reason={','.join(exc_codes)}'>"
-               f"<span class='lab'>Non incluse dopo la classificazione</span><span class='num'>{n_it(exc)}</span>"
-               f"<span class='track'><span style='width:{exc / total * 100:.3f}%;background:var(--s-excluded)'></span>"
-               f"</span></a>")
-    out.append("<div class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in exc_codes if by.get(c))
-               + "</div></div>")
+    out.append(li("step total", "reason=" + ",".join(inc_codes + exc_codes), "= Da classificare", n_it(left),
+                  f"<span class='ctx' style='width:{left / total * 100:.3f}%'></span>"))
+    out.append(li("step result", "outcome=included", "Da iscrivere in IndicePA", n_it(inc),
+                  f"<span style='width:{inc / total * 100:.3f}%;background:var(--s-included)'></span>"))
+    out.append("<li class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in inc_codes if by.get(c))
+               + "</li>")
+    out.append(li("step result", "reason=" + ",".join(exc_codes), "Non incluse dopo la classificazione", n_it(exc),
+                  f"<span style='width:{exc / total * 100:.3f}%;background:var(--s-excluded)'></span>"))
+    out.append("<li class='sub'>" + " · ".join(f"{esc(lab[c])} {n_it(by.get(c, 0))}" for c in exc_codes if by.get(c))
+               + "</li></ol>")
     return "\n".join(out)
 
 
+def twin_wrap(table: str, label: str) -> str:
+    """Tabella che può scorrere in orizzontale: raggiungibile da tastiera, con un nome."""
+    return f"<div class='twin' tabindex='0' role='region' aria-label='{esc(label)}'>{table}</div>"
+
+
+def dumbbell(oc: Counter, boc: Counter, m: dict) -> str:
+    """Prima e dopo per esito: punto colorato = questo run, con il valore e la differenza; punto grigio = run 0.4,
+    con il suo valore. Etichette sopra (questo run) e sotto (run 0.4) la linea, tenute dentro il riquadro."""
+    w, x0, x1, top, step = 760, 200, 720, 44, 52
+    h = top + step * len(OUTCOMES) - 6
+    mx = max(max(oc.values()), max(boc.values()), 1)
+    sc = lambda v: x0 + (x1 - x0) * v / mx  # noqa: E731
+
+    def anchor(x):  # etichetta dentro il riquadro: inizio, centro o fine secondo la posizione
+        return ("start", x - 6) if x < x0 + 60 else ("end", x + 6) if x > w - 90 else ("middle", x)
+    svg = [f"<svg class='dumbbell' viewBox='0 0 {w} {h}' role='img' aria-labelledby='db-t db-d'>"
+           f"<title id='db-t'>Organizzazioni per esito, run 0.4 e questo run</title><desc id='db-d'>"
+           + "; ".join(f"{lab.split(' (')[0]}: {n_it(oc[c])} in questo run, {n_it(boc[c])} nel run 0.4"
+                       for c, lab, _ in OUTCOMES) + "</desc>",
+           f"<g class='lg'><circle cx='{x0 + 6}' cy='12' r='6' class='now'/><text x='{x0 + 18}' y='16'>questo run "
+           f"({esc(m['method_version'].rsplit('-', 1)[-1])}): valore e differenza</text>"
+           f"<circle cx='{x0 + 300}' cy='12' r='6' class='old'/><text x='{x0 + 312}' y='16'>run 0.4</text></g>"]
+    for k, (code, lab, _) in enumerate(OUTCOMES):
+        y = top + k * step
+        a, b = boc[code], oc[code]
+        var = {"included": "--s-included", "office": "--s-office", "excluded": "--s-excluded"}[code]
+        svg.append(f"<text x='0' y='{y + 5}' class='rl'>{esc(lab.split(' (')[0])}</text>")
+        svg.append(f"<line x1='{sc(a):.1f}' x2='{sc(b):.1f}' y1='{y}' y2='{y}' class='link'/>")
+        svg.append(f"<circle cx='{sc(a):.1f}' cy='{y}' r='6' class='old'/>")
+        svg.append(f"<circle cx='{sc(b):.1f}' cy='{y}' r='7' fill='var({var})' class='now'/>")
+        an, xb = anchor(sc(b))
+        svg.append(f"<text x='{xb:.1f}' y='{y - 12}' text-anchor='{an}' class='v'>{n_it(b)} ({signed(b - a)})</text>")
+        an, xa = anchor(sc(a))
+        svg.append(f"<text x='{xa:.1f}' y='{y + 22}' text-anchor='{an}' class='mut'>run 0.4: {n_it(a)}</text>")
+    svg.append("</svg>")
+    return "".join(svg)
+
+
 def changes_section(m: dict, rows: list[dict], base_rows: dict, oc: Counter, boc: Counter | None,
-                    page: dict) -> str:
+                    page: dict, coc: Counter | None = None) -> str:
     if not boc:
         return "<p>Questo è il run di riferimento: nessun confronto.</p>"
     ch = m["changes"]
     rlab = {r["id"]: r for r in m["rules"]}
     reason_lab = {r["code"]: r["label"] for r in page["dims"]["reason"]}
     reason_out = {r["code"]: r["outcome"] for r in page["dims"]["reason"]}
-    # dumbbell: tre esiti, prima e dopo
-    w, h, x0, x1 = 760, 150, 230, 700
-    mx = max(max(oc.values()), max(boc.values()), 1)
-    sc = lambda v: x0 + (x1 - x0) * v / mx  # noqa: E731
-    svg = [f"<svg class='dumbbell' viewBox='0 0 {w} {h}' role='img' aria-labelledby='db-t'><title id='db-t'>Organizzazioni "
-           f"per esito, run 0.4 e questo run</title>"]
-    for k, (code, lab, _) in enumerate(OUTCOMES):
-        y = 30 + k * 42
-        a, b = boc[code], oc[code]
-        var = {"included": "--s-included", "office": "--s-office", "excluded": "--s-excluded"}[code]
-        svg.append(f"<text x='0' y='{y + 4}'>{esc(lab.split(' (')[0])}</text>")
-        svg.append(f"<line x1='{sc(a):.1f}' x2='{sc(b):.1f}' y1='{y}' y2='{y}' stroke='var(--s-context)' stroke-width='2'/>")
-        svg.append(f"<circle cx='{sc(a):.1f}' cy='{y}' r='6' fill='var(--s-context)' stroke='var(--card)' stroke-width='2'/>")
-        svg.append(f"<circle cx='{sc(b):.1f}' cy='{y}' r='6' fill='var({var})' stroke='var(--card)' stroke-width='2'/>")
-        lx, rx = (sc(a), sc(b)) if a <= b else (sc(b), sc(a))
-        lv, rv = (a, b) if a <= b else (b, a)
-        svg.append(f"<text x='{lx - 10:.1f}' y='{y - 10}' text-anchor='end' class='mut'>{n_it(lv)}</text>")
-        svg.append(f"<text x='{rx + 10:.1f}' y='{y - 10}'>{n_it(rv)} ({signed(b - a)})</text>")
-    svg.append("</svg>")
     twin = ("<table class='plain'><caption>Prima e dopo, per esito</caption><thead><tr><th scope='col'>esito</th>"
             "<th class='num' scope='col'>run 0.4</th><th class='num' scope='col'>questo run</th><th class='num' "
             "scope='col'>differenza</th></tr></thead><tbody>" + "".join(
@@ -498,27 +551,47 @@ def changes_section(m: dict, rows: list[dict], base_rows: dict, oc: Counter, boc
             f"<li><span>{esc(reason_lab.get(a, a))} → <b>{esc(reason_lab.get(b, b))}</b></span><span class='num'>{n_it(c)}</span>"
             f"<span class='bar' style='width:{c / mx2 * 100:.2f}%;background:var(--s-{reason_out.get(b, 'excluded')})'></span></li>"
             for (a, b), c in sorted(pairs[rid].items(), key=lambda kv: (-kv[1], kv[0])))
-        items.append(f"<li><b>{esc(rr['label'])}</b> <span class='code'>{esc(rid)}</span> · {n_it(n)} organizzazioni"
+        see = "Vedi l'organizzazione" if n == 1 else f"Vedi le {n_it(n)} organizzazioni"
+        items.append(f"<li><b>{esc(rr['label'])}</b> <span class='code'>{esc(rid)}</span> · {orgs(n)}"
                      f" · <a class='small' href='#rule-{esc(rid)}'>regola e fonti</a>"
                      f"<ul class='pairs'>{lis}</ul><a href='#explore' class='btn small' data-apply='changed=yes&amp;rule={esc(rid)}'>"
-                     f"Vedi le {n_it(n)} organizzazioni</a></li>")
-    # per ramo
+                     f"{see}</a></li>")
+    # uscite dalle incluse, per ramo dell'ente di riferimento (il link applica «uscite dalle incluse» e il ramo)
     pmap = {p["cf"]: p for p in page["dims"]["parent"]}
-    br = Counter()
+    br, no_parent = Counter(), 0
     for r in rows:
         b = base_rows.get(r["cf"])
-        if b and b["included"] == "true" and r["included"] == "false" and r["parent_cf"] in pmap:
-            br[pmap[r["parent_cf"]]["branch"]] += 1
+        if b and b["included"] == "true" and r["included"] == "false":
+            if r["parent_cf"] in pmap:
+                br[pmap[r["parent_cf"]]["branch"]] += 1
+            else:
+                no_parent += 1
     blab = dict(BRANCHES)
-    branch_rows = "".join(f"<li><a href='#explore' data-apply='changed=yes&amp;branch={b}'>{esc(blab[b])}</a> "
+    branch_rows = "".join(f"<li><a href='#explore' data-apply='changed=out&amp;branch={b}'>{esc(blab[b])}</a> "
                           f"<span class='num'>{n_it(n)}</span></li>" for b, n in br.most_common())
+    if no_parent:
+        branch_rows += (f"<li>senza ente di riferimento (cessate, quotate, di diritto privato…) "
+                        f"<span class='num'>{n_it(no_parent)}</span></li>")
+    fx = m.get("corrections")
+    corr = ""
+    if fx:
+        corr = f"""<h3 id="corrections">Correzioni rispetto al run 0.5 ({esc(m['corrects_run_id'])})</h3>
+<p>Questo run sostituisce il run 0.5, che resta pubblicato e immutabile. Le verifiche indipendenti dei dati, della
+riproduzione e della pagina hanno trovato errori, corretti qui: {orgs(fx['changed_rows'])} cambiano motivo o ente di
+riferimento; {orgs(fx['included_to_not_included'])} esc{'e' if fx['included_to_not_included'] == 1 else 'ono'} dalle
+incluse (scuole statali e uffici scolastici non riconosciuti, scuole annesse ai convitti, enti iscritti in IndicePA dopo
+l'11/11). Elenco per CF, con l'ente di riferimento prima e dopo:
+<a href="data/{esc(ext.CORRECTIONS_FILE)}" download>{esc(ext.CORRECTIONS_FILE)}</a> (sha256
+<span class="sha">{esc(m['files'][ext.CORRECTIONS_FILE]['sha256'])}</span>).</p>"""
     return f"""<p>Dal run {esc(m['baseline_run_id'])} (metodo 0.4, pubblicato e congelato il 1/12/2026) a questo run
-(metodo {esc(m['method_version'])}): <b>{n_it(ch['changed_reason'])}</b> organizzazioni hanno cambiato motivo,
+(metodo {esc(m['method_version'])}): <b>{orgs(ch['changed_reason'])}</b> hanno cambiato motivo,
 <b>{n_it(ch['changed_outcome'])}</b> hanno cambiato esito (da incluse a non incluse {n_it(ch['included_to_not_included'])},
 da non incluse a incluse {n_it(ch['not_included_to_included'])}). CF nuovi: {n_it(ch['new'])}; non più presenti:
 {n_it(ch['removed'])}.</p>
-<figure class="chart"><header><h3>Prima e dopo, per esito</h3></header>{''.join(svg)}
-<details><summary class="small">Tabella</summary>{twin}</details></figure>
+<figure class="chart"><header><h3>Prima e dopo, per esito</h3></header>{dumbbell(oc, boc, m)}
+<div class="db-table">{twin_wrap(twin, 'Prima e dopo, per esito (tabella)')}</div>
+<details class="db-details"><summary class="small">Tabella</summary>{twin_wrap(twin, 'Prima e dopo, per esito (tabella)')}</details></figure>
+{corr}
 <h3 style="margin-top:18px">Spostamenti per regola</h3>
 <ul class="moves">{''.join(items)}</ul>
 <h3>Uscite dalle incluse, per ramo dell'ente di riferimento</h3>
@@ -573,7 +646,8 @@ def data_section(m: dict) -> str:
         f"<tr id='src-{esc(s['id'])}'><td data-l='fonte'><b>{esc(s['name'])}</b> <span class='code'>{esc(s['id'])}</span>"
         f"{'<br><a href=' + chr(39) + esc(s['url']) + chr(39) + ' rel=' + chr(39) + 'nofollow noopener' + chr(39) + '>' + esc(s['url'][:90]) + '</a>' if s.get('url', '').startswith('http') else ''}</td>"
         f"<td data-l='data'>{esc(s.get('downloaded') or '—')}</td><td data-l='uso' class='small'>{esc(s.get('used_for', ''))}"
-        f"<div class='sha'>{('sha256 ' + esc(s['sha256'])) if s.get('sha256') else ''}</div></td></tr>" for s in m["sources"])
+        f"<div class='sha'>{('sha256 ' + esc(s['sha256'])) if s.get('sha256') else ''}</div>{_files_list(s)}</td></tr>"
+        for s in m["sources"])
     cite = (f"Transparency Monitor, indicepa-expand, run {m['run_id']}, metodo {m['method_version']}, "
             f"https://visibilita.51-158-36-151.sslip.io/public/indicepa-expand/, licenza CC BY 4.0")
     return f"""<div class="dl">{''.join(cards)}</div>
@@ -594,6 +668,18 @@ Comando di generazione:</p><pre>{esc(m['generation']['command'])}</pre>
 chiave <code>column_provenance</code> del manifest.</p>
 <table class="plain stack"><thead><tr><th>fonte</th><th>scaricata o letta</th><th>uso e sha256 della copia</th></tr></thead>
 <tbody>{srcs}</tbody></table></details>"""
+
+
+def _files_list(s: dict) -> str:
+    """Elenco dei file di una fonte con più file (nome, data, sha256): lo sha256 della fonte è il digest di questo
+    elenco, ordinato per nome."""
+    if not s.get("files"):
+        return ""
+    lis = "".join(f"<li><a href='{esc(f['url'])}' rel='nofollow noopener'>{esc(f['name'])}</a> "
+                  f"<span class='muted'>{esc(f['retrieved'])}</span> <span class='sha'>{esc(f['sha256'])}</span></li>"
+                  for f in s["files"])
+    return (f"<details><summary>{len(s['files'])} file; lo sha256 della fonte è quello dell'elenco «sha256  nome» "
+            f"ordinato per nome</summary><ul class='small'>{lis}</ul></details>")
 
 
 def method_section(m: dict, s: dict) -> str:
@@ -654,10 +740,11 @@ resta (il CF non è quello di una scuola attuale). Le righe incerte sono segnala
 
 
 def page_html(m: dict, body: dict, rows: list[dict], base_rows: dict, base_m: dict | None, page: dict,
-              css: str, js: str) -> str:
+              css: str, js: str, fix_rows: dict | None = None) -> str:
     s = m["summary"]
     oc = outcome_counts(rows)
     boc = outcome_counts(list(base_rows.values())) if base_rows else None
+    coc = outcome_counts(list(fix_rows.values())) if fix_rows else None
     script_hash = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
     csp = (f"default-src 'self'; script-src 'sha256-{script_hash}'; style-src 'unsafe-inline'; img-src 'self' data:; "
            f"connect-src 'self'; base-uri 'none'; form-action 'none'")
@@ -669,6 +756,8 @@ def page_html(m: dict, body: dict, rows: list[dict], base_rows: dict, base_m: di
              ("parent", "Ente di riferimento"), ("cf", "Codice fiscale"), ("changed", "Cambiate prima")]
     sort_opts = "".join(f"<option value='{k}'>{esc(v)}</option>" for k, v in sorts)
     gen = (m.get("generated") or "")[:10]
+    corr_note = (f" Sostituisce il run <code>{esc(m['corrects_run_id'])}</code> (metodo 0.5) con le correzioni delle "
+                 f"verifiche: <a href='#corrections'>che cosa cambia</a>." if m.get("corrects_run_id") else "")
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
@@ -685,7 +774,7 @@ iscritto (ricondotto all'ente di appartenenza), chi è cessato, accorpato o già
 perché. Cerca, filtra e apri la scheda di ogni organizzazione.</p>
 <div class="status-note" role="note"><b>Classificazione proposta, non validata giuridicamente.</b> Non accerta
 violazioni; il livello di ogni riga dice quanto è solida la prova. Run <code>{esc(m['run_id'])}</code> · metodo
-<code>{esc(m['method_version'])}</code> · dati al {esc(gen)} · licenza CC BY 4.0.
+<code>{esc(m['method_version'])}</code> · dati al {esc(gen)} · licenza CC BY 4.0.{corr_note}
 <details><summary>Come leggere questa pagina</summary><ul class="small">
 <li><span class="legend-dot" style="background:var(--s-included)"></span><b>Da iscrivere in IndicePA</b>: secondo il
 metodo l'organizzazione dovrebbe essere iscritta, con il motivo.</li>
@@ -694,11 +783,11 @@ proprio di un ente già in IndicePA o di un ente autonomo; gli obblighi sono del
 <li><span class="legend-dot" style="background:var(--s-excluded)"></span><b>Altra non inclusa</b>: cessata, accorpata
 (il successore è in IndicePA), già in IndicePA, quotata, di diritto privato o non determinabile.</li></ul></details></div>
 <nav class="toc" aria-label="Indice"><a href="#explore">Esplora</a><a href="#changes">Cosa è cambiato</a>
-<a href="#rules">Regole e fonti</a><a href="#method">Metodo</a><a href="#law">Norme</a><a href="#data">Dati</a></nav>
+{'<a href="#corrections">Correzioni</a>' if m.get('corrections') else ''}<a href="#rules">Regole e fonti</a><a href="#method">Metodo</a><a href="#law">Norme</a><a href="#data">Dati</a></nav>
 </div></header>
 <main>
 <h2 id="summary-h">In sintesi</h2>
-{kpis(s, oc, boc, m)}
+{kpis(s, oc, boc, m, coc)}
 <h3>Dall'elenco ANAC all'elenco proposto</h3>
 {funnel(rows, page['dims']['reason'][:len(body['reasons'])])}
 <p class="small muted">Persone fisiche escluse dall'elenco: {n_it(s['natural_persons_excluded'])}. Denominazioni non
@@ -710,7 +799,7 @@ pubblicate perché potrebbero essere un nome di persona: {n_it(s.get('names_with
 <div class="fb-row">
 <div class="search"><input id="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false"
 aria-controls="suggest" aria-label="Cerca per nome, codice fiscale, comune, ente di riferimento, codice IPA" placeholder="Cerca: nome, CF, comune, ente, codice IPA…" autocomplete="off" disabled>
-<ul id="suggest" role="listbox" hidden></ul></div>
+<ul id="suggest" role="listbox" aria-label="Suggerimenti" hidden></ul></div>
 <button type="button" class="btn" id="facet-btn" aria-expanded="false" aria-controls="facet-panel" disabled>Filtri</button>
 <span class="count" id="count"></span><a href="#results-head" class="small">Elenco ↓</a>
 </div>
@@ -736,7 +825,7 @@ aria-controls="suggest" aria-label="Cerca per nome, codice fiscale, comune, ente
 </section>
 
 <section id="changes" aria-labelledby="changes-h"><h2 id="changes-h">Cosa è cambiato rispetto al run 0.4</h2>
-{changes_section(m, rows, base_rows, oc, boc, page)}</section>
+{changes_section(m, rows, base_rows, oc, boc, page, coc)}</section>
 
 <section id="rules" aria-labelledby="rules-h"><h2 id="rules-h">Regole applicate e fonti</h2>
 <p>Ogni organizzazione ha la regola che ha deciso il motivo; ogni regola cita le fonti ufficiali (URL, data di
@@ -779,7 +868,11 @@ def build(run_dir: Path | None = None, out: Path = DEFAULT_OUT, baseline: Path |
     if baseline and (Path(baseline) / "manifest.json").exists() and Path(baseline).resolve() != run_dir.resolve():
         base_m = json.loads((Path(baseline) / "manifest.json").read_text(encoding="utf-8"))
         base_rows = {r["cf"]: r for r in read_rows(Path(baseline))}
-    page, details = build_page_data(m, body, rows, base_rows, base_m)
+    fix_rows = {}
+    fix_dir = ROOT / "data" / "runs" / m["corrects_run_id"] if m.get("corrects_run_id") else None
+    if fix_dir and (fix_dir / "manifest.json").exists():
+        fix_rows = {r["cf"]: r for r in read_rows(fix_dir)}
+    page, details, links = build_page_data(m, body, rows, base_rows, base_m)
     if out.is_symlink():  # fino al 1/12 era un link alla dashboard interna
         out.unlink()
     data = out / "data"
@@ -789,12 +882,13 @@ def build(run_dir: Path | None = None, out: Path = DEFAULT_OUT, baseline: Path |
             shutil.copyfile(run_dir / name, data / name)
     (data / "page.json").write_text(_dump(page) + "\n", encoding="utf-8")
     (data / "details.json").write_text(_dump(details) + "\n", encoding="utf-8")
+    (data / "links.json").write_text(_dump(links) + "\n", encoding="utf-8")
     css = (HERE / "page.css").read_text(encoding="utf-8")
     js = (HERE / "page.js").read_text(encoding="utf-8")
     if "</script" in js.lower():
         raise ValueError("page.js contiene «</script»")
     p = out / "index.html"
-    p.write_text(page_html(m, body, rows, base_rows, base_m, page, css, js), encoding="utf-8")
+    p.write_text(page_html(m, body, rows, base_rows, base_m, page, css, js, fix_rows), encoding="utf-8")
     return p
 
 

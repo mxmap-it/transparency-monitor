@@ -1,4 +1,4 @@
-"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.5).
+"""indicepa-expand: export riproducibile dell'«estensione di IndicePA» (metodo indicepa-expand-extension-0.5.1).
 
 Per ogni organizzazione di expand.sqlite (enti stazioni appaltanti in ANAC ma assenti da IndicePA) decide se,
 secondo il criterio di METODO.md («Estensione di IndicePA»), dovrebbe stare in IndicePA e perché, oppure perché
@@ -24,6 +24,13 @@ in IPA (`merged_into_ipa_entity`), cessato o soppresso (`ceased`), già in IPA c
 (`private_law_body`), ordine professionale da includere. Ogni riga ha la regola (`rule_id`), l'evidenza
 (`rule_evidence`), il tipo di legame con l'ente delle colonne `parent_*` (`parent_relation`) e le segnalazioni che non
 cambiano il motivo (`flags`). Il run porta `changes-from-2026-11.csv` (motivo nel run 0.4 e motivo nuovo per CF).
+0.5.1 (2/12/2026, correzioni delle verifiche indipendenti del run 0.5; run `indicepa-expand-extension-2026-12r1`, che
+sostituisce `indicepa-expand-extension-2026-12` senza riscriverlo): scuole annesse ai convitti anche con la sede
+«convitto nazionale», scuole riconosciute anche dal sito e da altre abbreviazioni, ambiti territoriali senza
+preposizione, padre degli uffici scolastici da SFE, sezione AT identica o ufficio regionale (niente «CF più basso»),
+nomi canonici degli enti autonomi, CF iscritti in IPA dopo l'11/11 (`already_in_ipa`), elenco esplicito dei file delle
+fonti con più file (anche nel manifest), sha256 della mappa degli uffici e dello stato dal file passato, fonti con lo
+stesso id ma file diversi rifiutate. In più `changes-from-2026-12.csv`: le correzioni rispetto al run 0.5.
 
     .venv/bin/python tools/indicepa_expand/export_extension.py [--db PATH] [--at-db PATH] [--office-map PATH]
         [--status PATH] [--baseline DIR] [--out DIR]
@@ -68,21 +75,26 @@ sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
 from pruning import rules as pruning_rules  # noqa: E402
 from pruning import sources as pruning_sources  # noqa: E402
 
-METHOD_VERSION = "indicepa-expand-extension-0.5"
-RUN_ID = "indicepa-expand-extension-2026-12"
+METHOD_VERSION = "indicepa-expand-extension-0.5.1"
+RUN_ID = "indicepa-expand-extension-2026-12r1"
 BASELINE_RUN_ID = "indicepa-expand-extension-2026-11"
-COMMAND = ".venv/bin/python tools/indicepa_expand/export_extension.py"
+# run corretto da questo (stesso metodo 0.5, correzioni delle verifiche): elenco delle correzioni per CF
+CORRECTED_RUN_ID = "indicepa-expand-extension-2026-12"
+COMMAND = "python3 tools/indicepa_expand/export_extension.py"
 DATA_REPO = "https://github.com/mxmap-it/transparency-monitor"
 # ingressi congelati (copie di sola lettura del 1/12/2026): la mappa AT viva cambia con la rimisura
 INPUTS = ROOT / "lavoro" / "release" / "2026-11" / "inputs"
 DEFAULT_DB = INPUTS / "expand-2026-12-01.sqlite"
 DEFAULT_AT_DB = INPUTS / "cross-pvl-2026-11.snapshot-2026-12-01.sqlite"
-# mappa degli uffici con le regole 0.5 (tools/build_office_map.py --rules visibilita_pa/registry/office_rules.csv)
-DEFAULT_OFFICE_MAP = ROOT / "lavoro" / "release" / "2026-12" / "office-map-2026-12-01.csv"
+# mappa degli uffici con le regole 0.5.1 (tools/build_office_map.py --rules visibilita_pa/registry/office_rules.csv)
+OFFICE_MAP_REL = "lavoro/release/2026-12/office-map-2026-12r1.csv"
+DEFAULT_OFFICE_MAP = ROOT / OFFICE_MAP_REL
 DEFAULT_STATUS = ROOT / "visibilita_pa" / "registry" / "entity_status.csv"
 DEFAULT_BASELINE = ROOT / "data" / "runs" / BASELINE_RUN_ID
+DEFAULT_CORRECTED = ROOT / "data" / "runs" / CORRECTED_RUN_ID
 DEFAULT_OUT = ROOT / "lavoro" / "release" / "2026-12" / "runs" / RUN_ID
 CHANGES_FILE = "changes-from-2026-11.csv"
+CORRECTIONS_FILE = "changes-from-2026-12.csv"
 
 # --- criterio ------------------------------------------------------------------------------------------------
 # Categorie (anagrafe tributaria, dal registro ANAC; ripiego sulla natura AUSA) che OBLIGATION-CLASS §1 punto 3
@@ -134,7 +146,8 @@ TRANSPARENCY_BASIS = {
     "private_law_body": "d.lgs. 33/2013 art. 2-bis c.2 lett. c (requisiti non misurati); iscrizione in IPA non dovuta "
                         "per il CAD art. 2 c.2 lett. c, che riguarda solo le società",
     "office_of_ipa_entity": "obblighi in capo all'ente di appartenenza, già in IndicePA",
-    "office_of_autonomous_entity": "obblighi in capo all'ente autonomo di appartenenza (corpo o forza armata)",
+    "office_of_autonomous_entity": "obblighi in capo all'ente autonomo di appartenenza (corpo, forza armata, istituto "
+                                   "o ufficio con autonomia propria)",
 }
 IPA_BASIS = {
     "public_administration_category": "d.lgs. 82/2005 (CAD) art. 6-ter e art. 2 c.2 lett. a: iscrizione "
@@ -166,7 +179,7 @@ LABELS = {  # codice -> testo italiano mostrato (AGENTS.md: le etichette stanno 
                         "same_entity": "stesso ente, già in IndicePA con un altro identificativo"},
     "flags": {k: v[0] for k, v in pruning_rules.FLAGS.items()},
     "rule": {r["id"]: r["label"] for r in pruning_rules.BASE_RULES + pruning_rules.PRUNING_RULES},
-    "autonomy": {"office": "articolazione di un ente IPA", "autonomous": "ente autonomo collegato a un ente IPA"},
+    "autonomy": {"office": "articolazione (non è un ente a sé)", "autonomous": "ente autonomo collegato a un ente IPA"},
     "confidence": {"confirmed": "confermato", "measured": "misurato", "candidate": "candidato",
                    "unknown": "ignoto"},
     "at_source": {"at_map": "mappa AT (link PVL)", "beta_probe": "sonda della beta"},
@@ -208,9 +221,10 @@ REASON_EXPLANATION = {  # spiegazione estesa di ogni motivo (registro dei motivi
               "cessato nel censimento MEF, oppure (dalla 0.5) soppressione per legge, cancellazione da IndicePA "
               "senza attività successiva, scuola che non è più un'istituzione autonoma, quando il successore non si "
               "può determinare. Un ente cessato non va iscritto.",
-    "already_in_ipa": "L'ente è già in IndicePA: alla riconciliazione con il dump IPA, oppure (dalla 0.5) con un "
-                      "altro codice fiscale (partita IVA, CF nuovo della stessa scuola o dello stesso comune, ente "
-                      "indicato nelle colonne parent_*).",
+    "already_in_ipa": "L'ente è già in IndicePA: alla riconciliazione con il dump IPA dell'11/11/2026, nel dump del "
+                      "1/12/2026 (dalla 0.5.1: iscritto dopo la riconciliazione), oppure (dalla 0.5) con un altro "
+                      "codice fiscale (partita IVA, CF nuovo della stessa scuola o dello stesso comune, ente indicato "
+                      "nelle colonne parent_*).",
     "merged_into_ipa_entity": "L'organizzazione è stata soppressa, fusa o accorpata e il successore è già in "
                               "IndicePA (colonne parent_*): camere di commercio accorpate, comuni fusi, scuole "
                               "accorpate dal dimensionamento, aziende sanitarie riordinate, autorità portuali, enti "
@@ -270,10 +284,6 @@ SOURCES = [
      "url": "", "downloaded": "2026-12-01",
      "path": "lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite",
      "used_for": "sezione «Amministrazione trasparente» trovata dai link PVL"},
-    {"id": "dpcm_57_2024", "name": "DPCM 15 marzo 2024, n. 57, art. 24 (istituti MiC dotati di autonomia speciale)",
-     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.consiglio.ministri:decreto:2024-03-15;57",
-     "downloaded": "2026-12-01 (letto)", "path": "",
-     "used_for": "enti autonomi del Ministero della cultura (base nelle eccezioni)"},
     {"id": "office_overrides", "name": "Eccezioni riviste a mano (articolazioni, enti autonomi, reparti)",
      "url": "https://github.com/mxmap-it/transparency-monitor/blob/main/visibilita_pa/registry/office_overrides.csv",
      "downloaded": "", "path": "visibilita_pa/registry/office_overrides.csv",
@@ -288,12 +298,9 @@ SOURCES = [
      "used_for": "successore in IPA, cessato, già in IPA con altro CF, quotata, ente di diritto privato, segnalazioni"},
     {"id": "office_map", "name": "Mappa articolazione → ente (tools/build_office_map.py da ipa_sfe, ipa_enti, "
                                  "office_overrides, office_rules)", "url": "", "downloaded": "2026-12-01",
-     "path": "lavoro/release/2026-12/office-map-2026-12-01.csv",
-     "used_for": "motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy"},
-    {"id": "mim_anagrafe", "name": "MIM, anagrafe delle scuole statali a.s. 2025/26",
-     "url": "https://dati.istruzione.it/opendata/opendata/catalogo/elements1/SCUANAGRAFESTAT20252620250901.csv",
-     "downloaded": "2026-12-01", "path": "lavoro/mim/SCUANAGRAFESTAT20252620250901.csv",
-     "used_for": "anagrafe 2025/26 delle regole sulle scuole (le altre annate: mim_school_registry)"},
+     "path": OFFICE_MAP_REL,
+     "used_for": "motivi office_of_ipa_entity e office_of_autonomous_entity, colonne parent_*, autonomy (sha256 del "
+                 "file passato con --office-map)"},
     {"id": "legacy_govit", "name": "Siti IPA .gov.it scaduti e loro sostituti (tools/legacy_govit.py)",
      "url": "", "downloaded": "2026-12-01", "path": "lavoro/ipa/legacy-govit-2026-12-01.csv",
      "used_for": "non usato da questo export (Monitor)"},
@@ -341,14 +348,38 @@ COLUMN_PROVENANCE = {
 }
 
 
-def sources_with_sha(data_root: Path = ROOT) -> list[dict]:
+def sources_with_sha(data_root: Path = ROOT, files: dict[str, Path] | None = None) -> list[dict]:
     """Fonti con sha256 della copia locale: i file in `lavoro/` (fuori da git) si cercano sotto `data_root`, quelli
-    del repository sotto ROOT."""
+    del repository sotto ROOT. `files` dà il file effettivamente letto per una fonte (0.5.1, verifica della
+    riproduzione: lo sha256 di `office_map` e di `entity_status` viene dal file passato all'export, non dal percorso
+    predefinito)."""
     out = []
     for s in SOURCES:
         p = ((data_root if s["path"].startswith("lavoro/") else ROOT) / s["path"]) if s["path"] else None
+        if files and files.get(s["id"]) is not None:
+            p = Path(files[s["id"]])
         out.append({**s, "sha256": sha256_file(p) if p and p.exists() else ""})
     return out
+
+
+def all_sources(data_root: Path = ROOT, files: dict[str, Path] | None = None) -> list[dict]:
+    """Fonti dell'export e delle regole di sfoltimento, ciascuna una volta. Un id presente in entrambi gli elenchi
+    deve indicare lo stesso file (0.5.1: `ipa_ou` indicava due file diversi e vinceva il primo); altrimenti errore.
+    Le fonti con più file portano l'elenco dei file (nome, URL, data, sha256)."""
+    out = sources_with_sha(data_root, files)
+    have = {x["id"]: x for x in out}
+    for x in pruning_sources.with_sha(data_root):
+        if x["id"] in have:
+            if have[x["id"]]["path"] != x["path"]:
+                raise ValueError(f"fonte {x['id']}: file diversi nell'export ({have[x['id']]['path']}) e nelle regole "
+                                 f"({x['path']})")
+            continue
+        out.append({"id": x["id"], "name": x["name"], "url": x["url"], "downloaded": x.get("retrieved", ""),
+                    "path": x["path"], "used_for": x["used_for"], "sha256": x["sha256"],
+                    **({"files": x["files"]} if "files" in x else {})})
+    return out
+
+
 ADDR_RE = re.compile(r",\s*(\d{5}),\s*(.+?)\s*\(([^()]*)\)\s*$")
 
 COLUMNS = ["cf", "name", "category_source", "region", "municipality", "province", "included", "reason",
@@ -638,22 +669,32 @@ def read_run(d: Path) -> dict[str, dict]:
 
 CHANGE_COLUMNS = ["cf", "name", "from_included", "from_reason", "to_included", "to_reason", "rule_id",
                   "to_parent_ipa_code", "to_parent_name"]
+CORRECTION_COLUMNS = ["cf", "name", "from_included", "from_reason", "from_parent_ipa_code", "from_parent_cf",
+                      "to_included", "to_reason", "to_parent_ipa_code", "to_parent_cf", "to_parent_name", "rule_id"]
 
 
-def changes(rows: list[dict], base: dict[str, dict]) -> tuple[list[dict], dict]:
+def changes(rows: list[dict], base: dict[str, dict], baseline_id: str = BASELINE_RUN_ID,
+            parent: bool = False) -> tuple[list[dict], dict]:
     """Righe il cui motivo o esito cambia rispetto al run di confronto, e riepilogo (per coppia di motivi e per
-    regola). Un CF assente dal run di confronto ha from_reason vuoto."""
+    regola). Un CF assente dal run di confronto ha from_reason vuoto. Per le correzioni (`parent=True`) contano anche
+    le righe con lo stesso motivo e un altro ente di riferimento (colonne from_parent_*)."""
     out = []
     for r in rows:
         b = base.get(r["cf"])
-        if b is not None and b["reason"] == r["reason"] and b["included"] == _cell(r["included"]):
+        same = b is not None and b["reason"] == r["reason"] and b["included"] == _cell(r["included"])
+        if same and (not parent or b["parent_cf"] == r["parent_cf"]):
             continue
-        out.append({"cf": r["cf"], "name": r["name"], "from_included": b["included"] if b else "",
-                    "from_reason": b["reason"] if b else "", "to_included": _cell(r["included"]),
-                    "to_reason": r["reason"], "rule_id": r["rule_id"], "to_parent_ipa_code": r["parent_ipa_code"],
-                    "to_parent_name": r["parent_name"]})
+        c = {"cf": r["cf"], "name": r["name"], "from_included": b["included"] if b else "",
+             "from_reason": b["reason"] if b else "", "to_included": _cell(r["included"]),
+             "to_reason": r["reason"], "rule_id": r["rule_id"], "to_parent_ipa_code": r["parent_ipa_code"],
+             "to_parent_name": r["parent_name"]}
+        if parent:
+            c.update(from_parent_ipa_code=b["parent_ipa_code"] if b else "", from_parent_cf=b["parent_cf"] if b else "",
+                     to_parent_cf=r["parent_cf"])
+        out.append(c)
     cur = {r["cf"] for r in rows}
-    s = {"baseline_run_id": BASELINE_RUN_ID, "changed_reason": len(out),
+    s = {"baseline_run_id": baseline_id, "changed_reason": sum(1 for c in out if c["from_reason"] != c["to_reason"]),
+         "changed_rows": len(out),
          "changed_outcome": sum(1 for c in out if c["from_included"] != c["to_included"]),
          "included_to_not_included": sum(1 for c in out if c["from_included"] == "true" and c["to_included"] == "false"),
          "not_included_to_included": sum(1 for c in out if c["from_included"] == "false" and c["to_included"] == "true"),
@@ -664,12 +705,19 @@ def changes(rows: list[dict], base: dict[str, dict]) -> tuple[list[dict], dict]:
     return out, s
 
 
-def rules_registry(rows: list[dict], data_root: Path) -> list[dict]:
+def write_changes(p: Path, rows: list[dict], red: Redactor, cols: list[str] = CHANGE_COLUMNS) -> None:
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(cols)
+    for c in rows:
+        w.writerow([red.text(_cell(c[k])) for k in cols])
+    p.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def rules_registry(rows: list[dict], srcs: list[dict]) -> list[dict]:
     """Regole usate nel run, con conteggio e fonti (URL, data, sha256 della copia congelata)."""
     used = Counter(r["rule_id"] for r in rows)
-    src = {x["id"]: x for x in sources_with_sha(data_root)}
-    for x in pruning_sources.with_sha(data_root):
-        src.setdefault(x["id"], {**x, "downloaded": x.get("retrieved", "")})
+    src = {x["id"]: x for x in srcs}
     out = []
     for r in pruning_rules.BASE_RULES + pruning_rules.PRUNING_RULES:
         if not used.get(r["id"]):
@@ -695,7 +743,7 @@ def reasons_registry() -> list[dict]:
 def readme(m: dict) -> str:
     s, f, ch = m["summary"], m["files"], m["changes"]
     lines = [
-        "# indicepa-expand — enti che dovrebbero stare in IndicePA (dicembre 2026, metodo 0.5)", "",
+        "# indicepa-expand — enti che dovrebbero stare in IndicePA (dicembre 2026, metodo 0.5.1)", "",
         "Organizzazioni che risultano stazioni appaltanti nel registro ANAC (L. 190/2012) ma non sono in "
         "IndicePA, e che secondo il criterio del metodo `" + METHOD_VERSION + "` dovrebbero esserci, con il "
         "motivo. Le organizzazioni non incluse sono in `not-included.csv`, ciascuna con il suo motivo e la regola "
@@ -703,6 +751,9 @@ def readme(m: dict) -> str:
         "autonomi (reparti, comandi, questure, uffici giudiziari, uffici scolastici, scuole annesse ai convitti…) "
         "non sono enti a sé; le organizzazioni soppresse o accorpate hanno il successore in IndicePA.", "",
         f"- **run_id**: `{m['run_id']}`; run di confronto: `{m['baseline_run_id']}` (metodo 0.4, invariato)",
+        f"- **Correzione di**: `{m['corrects_run_id']}` (metodo 0.5, pubblicato il 2/12/2026 e lasciato com'è): questo "
+        "run lo sostituisce con le correzioni delle verifiche indipendenti; elenco per CF in "
+        f"`{CORRECTIONS_FILE}`" if m.get("corrects_run_id") else "",
         f"- **Metodo**: `{m['method_version']}` (METODO.md del repo del codice, sezione «Estensione di "
         f"IndicePA»; decisione `{pruning_rules.DECISION}`; commit `{m['code']['commit']}`)",
         f"- **Dati aggiornati al**: {m['generated']}",
@@ -724,6 +775,19 @@ def readme(m: dict) -> str:
               f"- elenco per CF in `{CHANGES_FILE}`; per regola:", ""]
     lines += ["| regola | righe cambiate |", "|---|---:|"]
     lines += [f"| `{k}` | {v} |" for k, v in ch["by_rule"].items()]
+    fx = m.get("corrections")
+    if fx:
+        lines += ["", f"## Correzioni rispetto al run `{m['corrects_run_id']}` (metodo 0.5)", "",
+                  "Il run 0.5 resta pubblicato e immutabile; le verifiche indipendenti (dati, riproduzione, pagina) "
+                  "hanno trovato errori che questo run corregge (decisione "
+                  f"`{pruning_rules.DECISION}`, sezione «Correzioni 0.5.1»).", "",
+                  f"- righe che cambiano: {fx['changed_rows']} (motivo {fx['changed_reason']}, solo ente di "
+                  f"riferimento {fx['changed_rows'] - fx['changed_reason']}); esito cambiato {fx['changed_outcome']}: "
+                  f"da incluse a non incluse {fx['included_to_not_included']}, da non incluse a incluse "
+                  f"{fx['not_included_to_included']}",
+                  f"- elenco per CF, con l'ente di riferimento prima e dopo, in `{CORRECTIONS_FILE}`; per regola:", "",
+                  "| regola | righe |", "|---|---:|"]
+        lines += [f"| `{k}` | {v} |" for k, v in fx["by_rule"].items()]
     lines += ["", "## Regole e fonti", "",
               "Ogni riga ha la regola che ha deciso il motivo (`rule_id`) e la prova (`rule_evidence`). Le regole, con "
               "le fonti (URL, data, sha256 della copia congelata), sono nel manifest, chiave `rules`.", "",
@@ -766,6 +830,12 @@ def readme(m: dict) -> str:
               for c, (src, how) in COLUMN_PROVENANCE.items()]
     lines += ["",
               "## Versioni del metodo", "",
+              "- `indicepa-expand-extension-0.5.1` (2/12/2026, correzioni delle verifiche indipendenti del run 0.5): "
+              "scuole annesse ai convitti anche con la sede «convitto nazionale», scuole riconosciute anche dal sito e "
+              "da altre abbreviazioni del nome, ambiti territoriali senza preposizione, padre degli uffici scolastici "
+              "da SFE, dalla sezione AT identica o dall'ufficio regionale, nomi canonici degli enti autonomi, CF "
+              "iscritti in IndicePA dopo l'11/11 come `already_in_ipa`, elenco esplicito dei file delle fonti con più "
+              "file, fonti citate con il file giusto. Run `indicepa-expand-extension-2026-12r1`.",
               "- `indicepa-expand-extension-0.5` (1/12/2026 notte, decisione dell'agente su delega di Fabio): "
               "sfoltimento con regole riproducibili per famiglia (Interno, Difesa, Giustizia e uffici statali, "
               "scuole e MIM, enti cessati, enti non PA), nuovi motivi `merged_into_ipa_entity` e "
@@ -777,18 +847,20 @@ def readme(m: dict) -> str:
               "prima versione.", "",
               "## Come rigenerare", "",
               "Da un checkout pulito del repo del codice (`" + CODE_REPO + "`) al commit indicato sopra, con le "
-              "copie locali delle fonti (sha256 nella tabella «Fonti»; `DATA` = cartella che contiene `lavoro/`):", "",
+              "copie locali delle fonti (sha256 nella tabella «Fonti»; per le fonti con più file l'elenco dei file è "
+              "nel manifest, chiave `sources`, voce `files`; `DATA` = cartella che contiene `lavoro/`). Bastano "
+              "`python3` (3.11 o successivo) e la libreria standard: nessuna `.venv` da creare.", "",
               "```",
               "git checkout " + m["code"]["commit"],
-              "(cd tools/indicepa_expand && ../../.venv/bin/python -m pruning.run --data-root $DATA --check)",
-              ".venv/bin/python tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv "
+              "(cd tools/indicepa_expand && python3 -m pruning.sources --data-root $DATA --check "
+              "&& python3 -m pruning.run --data-root $DATA --check)",
+              "python3 tools/build_office_map.py --sfe $DATA/lavoro/ipa/sfe-2026-12-01/unita-organizzative-sfe.csv "
               "--ipa $DATA/lavoro/ipa/enti-2026-11-11.csv --rules visibilita_pa/registry/office_rules.csv "
-              "--perimeter $DATA/lavoro/at-map/ipa-reconcile-2026-11-11/perimeter.csv "
-              "--level0-entities $DATA/lavoro/pvl-level0/by_entity.csv --out OUT/office-map-2026-12-01.csv",
-              ".venv/bin/python tools/indicepa_expand/export_extension.py --data-root $DATA "
+              f"--out OUT/{Path(OFFICE_MAP_REL).name}",
+              "python3 tools/indicepa_expand/export_extension.py --data-root $DATA "
               "--db $DATA/lavoro/release/2026-11/inputs/expand-2026-12-01.sqlite "
               "--at-db $DATA/lavoro/release/2026-11/inputs/cross-pvl-2026-11.snapshot-2026-12-01.sqlite "
-              "--office-map OUT/office-map-2026-12-01.csv --out OUT/run",
+              f"--office-map OUT/{Path(OFFICE_MAP_REL).name} --out OUT/run",
               "sha256sum OUT/run/*", "```", "",
               "Il primo comando rifà le regole dalle fonti congelate e controlla che coincidano con le tabelle del "
               "registro. Gli sha256 attesi sono quelli della tabella «File» e di `manifest.json`: i file non contengono "
@@ -799,7 +871,8 @@ def readme(m: dict) -> str:
 
 def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path = DEFAULT_OUT,
            office_map: Path | None = DEFAULT_OFFICE_MAP, data_root: Path = ROOT,
-           status_path: Path | None = DEFAULT_STATUS, baseline: Path | None = DEFAULT_BASELINE) -> dict:
+           status_path: Path | None = DEFAULT_STATUS, baseline: Path | None = DEFAULT_BASELINE,
+           corrected: Path | None = DEFAULT_CORRECTED) -> dict:
     rows, meta = build_rows(db, at_db, office_map, status_path)
     out.mkdir(parents=True, exist_ok=True)
     red = Redactor()
@@ -809,14 +882,15 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
     write_csv(out / "not-included.csv", exc, red)
     base = read_run(baseline) if baseline else {}
     ch_rows, ch = changes(rows, base)
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(CHANGE_COLUMNS)
-    for c in ch_rows:
-        w.writerow([red.text(_cell(c[k])) for k in CHANGE_COLUMNS])
-    (out / CHANGES_FILE).write_text(buf.getvalue(), encoding="utf-8")
+    write_changes(out / CHANGES_FILE, ch_rows, red)
+    # correzioni rispetto al run 0.5 che questo run sostituisce (0.5.1)
+    fix_rows, fix = changes(rows, read_run(corrected), CORRECTED_RUN_ID, parent=True) if corrected else ([], {})
+    if corrected:
+        write_changes(out / CORRECTIONS_FILE, fix_rows, red, CORRECTION_COLUMNS)
     s = summary(rows, meta)
-    rreg = rules_registry(rows, data_root)
+    srcs = all_sources(data_root, {"office_map": office_map, "entity_status": status_path, "at_map": at_db,
+                                   "expand_db": db})
+    rreg = rules_registry(rows, srcs)
     body = {"run_id": RUN_ID, "method_version": METHOD_VERSION, "generated": meta["generated"],
             "summary": s, "labels": LABELS, "transparency_basis": TRANSPARENCY_BASIS, "ipa_basis": IPA_BASIS,
             "reasons": reasons_registry(), "columns": COLUMNS,
@@ -826,6 +900,8 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
                                         encoding="utf-8")
     files = {"extension.csv": {"rows": len(inc)}, "not-included.csv": {"rows": len(exc)},
              "extension.json": {"rows": len(rows)}, CHANGES_FILE: {"rows": len(ch_rows)}}
+    if corrected:
+        files[CORRECTIONS_FILE] = {"rows": len(fix_rows)}
     for name, e in files.items():
         p = out / name
         e.update(sha256=sha256_file(p), bytes=p.stat().st_size)
@@ -834,12 +910,6 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
               for role, f in (("expand_db", db), ("at_map", at_db), ("office_map", office_map),
                               ("entity_status", status_path))
               if f and Path(f).exists()]
-    srcs = sources_with_sha(data_root)
-    have = {x["id"] for x in srcs}
-    srcs += [{"id": x["id"], "name": x["name"], "url": x["url"], "downloaded": x.get("retrieved", ""),
-              "path": x["path"], "used_for": x["used_for"], "sha256": x["sha256"],
-              **({"files": x["files"]} if "files" in x else {})}
-             for x in pruning_sources.with_sha(data_root) if x["id"] not in have]
     m = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": RUN_ID, "generated": meta["generated"],
          "method_version": METHOD_VERSION, "status": "published", "baseline_run_id": BASELINE_RUN_ID,
          "code": {"repo": CODE_REPO, "commit": git("rev-parse", "--short", "HEAD") or "unknown",
@@ -847,7 +917,8 @@ def export(db: Path = DEFAULT_DB, at_db: Path | None = DEFAULT_AT_DB, out: Path 
          "entities": len(rows), "files": files, "immutable": True, "license": "CC BY 4.0",
          "generation": {"command": COMMAND, "inputs": inputs,
                         "deterministic": "con gli stessi ingressi gli sha256 dei file non cambiano"},
-         "summary": s, "changes": ch, "reasons": reasons_registry(), "rules": rreg,
+         "summary": s, "changes": ch, **({"corrects_run_id": CORRECTED_RUN_ID, "corrections": fix} if corrected else {}),
+         "reasons": reasons_registry(), "rules": rreg,
          "sources": srcs,
          "column_provenance": {c: {"sources": src, "derivation": how} for c, (src, how) in COLUMN_PROVENANCE.items()},
          "personal_data": {"natural_persons_excluded": s["natural_persons_excluded"],
@@ -869,12 +940,14 @@ def main(argv=None) -> int:
     ap.add_argument("--office-map", default=str(DEFAULT_OFFICE_MAP))
     ap.add_argument("--status", default=str(DEFAULT_STATUS), help="visibilita_pa/registry/entity_status.csv")
     ap.add_argument("--baseline", default=str(DEFAULT_BASELINE), help="run di confronto (cartella pubblicata)")
+    ap.add_argument("--corrected", default=str(DEFAULT_CORRECTED), help="run 0.5 corretto da questo (cartella)")
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--data-root", default=str(ROOT), help="cartella che contiene lavoro/ (per lo sha256 delle fonti)")
     a = ap.parse_args(argv)
     m = export(Path(a.db), Path(a.at_db) if a.at_db else None, Path(a.out),
                Path(a.office_map) if a.office_map else None, Path(a.data_root),
-               Path(a.status) if a.status else None, Path(a.baseline) if a.baseline else None)
+               Path(a.status) if a.status else None, Path(a.baseline) if a.baseline else None,
+               Path(a.corrected) if a.corrected else None)
     s = m["summary"]
     print(f"{RUN_ID}: {s['organisations']} organizzazioni, incluse {s['included']} {s['included_by_reason']}, "
           f"non incluse {s['not_included']} {s['not_included_by_reason']}")

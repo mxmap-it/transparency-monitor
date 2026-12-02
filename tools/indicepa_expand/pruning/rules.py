@@ -1,4 +1,4 @@
-"""Registro delle regole del metodo indicepa-expand-extension-0.5: per ogni `rule_id` etichetta, che cosa fa, motivo
+"""Registro delle regole del metodo indicepa-expand-extension-0.5.1: per ogni `rule_id` etichetta, che cosa fa, motivo
 che produce, fonti (id di sources.py o di export_extension.SOURCES), decisione e proposta d'origine.
 
 Le regole «base» ripetono il criterio 0.4 (motivo ricavato da SFE, eccezioni riviste, riconciliazione, AUSA/MEF,
@@ -14,13 +14,15 @@ OFFICE_DECISION = "decisions/office-aggregation-2026-12-01.md"
 BASE_RULES = [
     {"id": "office_ipa_sfe", "family": "base", "label": "Articolazione da SFE (IndicePA)",
      "text": "Il CF fattura come unità organizzativa di un ente IPA (dataset SFE): è un ufficio di quell'ente.",
-     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_sfe", "ipa_enti"], "decision": OFFICE_DECISION},
+     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_sfe", "ipa_enti", "dm_55_2013_art1", "dm_55_2013_art3"],
+     "decision": OFFICE_DECISION},
     {"id": "office_override", "family": "base", "label": "Articolazione da eccezione rivista a mano",
      "text": "Riga `aggregate` di office_overrides.csv, con il motivo per riga.",
      "reasons": ["office_of_ipa_entity"], "sources": ["office_overrides"], "decision": OFFICE_DECISION},
-    {"id": "office_autonomous_override", "family": "base", "label": "Unità di un corpo o di una forza armata",
-     "text": "Riga di office_overrides.csv che somma il CF a un ente autonomo (corpo, forza armata, istituto MiC).",
-     "reasons": ["office_of_autonomous_entity"], "sources": ["office_overrides"], "decision": OFFICE_DECISION},
+    {"id": "office_autonomous_override", "family": "base", "label": "Unità di un ente autonomo (eccezione rivista)",
+     "text": "Riga di office_overrides.csv che somma il CF a un ente autonomo (corpo, forza armata, istituto MiC, "
+             "ufficio scolastico regionale), con il motivo e la fonte per riga.",
+     "reasons": ["office_of_autonomous_entity"], "sources": ["office_overrides", "ipa_sfe"], "decision": OFFICE_DECISION},
     {"id": "ipa_reconcile", "family": "base", "label": "Già in IndicePA (riconciliazione)",
      "text": "Alla riconciliazione con il dump IPA dell'11/11/2026 il CF risulta già iscritto.",
      "reasons": ["already_in_ipa"], "sources": ["ipa_enti", "expand_db"], "decision": ""},
@@ -58,7 +60,7 @@ PRUNING_RULES = [
      "text": "Questure, Polizia stradale e ferroviaria, reparti mobili e di volo, autocentri: il file L.190 sta su "
              "poliziadistato.it (o interno.it con nome di polizia) → articolazione della Polizia di Stato (XZR4RNHR).",
      "reasons": ["office_of_ipa_entity"], "sources": ["anac_l190", "ipa_ou_interior", "ipa_enti", "ipa_sfe", "ausa",
-                                                      "dpr_208_2001"]},
+                                                      "dpr_208_2001", "l_121_1981"]},
     {"id": "fire_brigade_l190_host", "family": "interior", "proposal": "R-INT-02", "verdict": "accept_with_changes",
      "label": "Comandi dei Vigili del fuoco (host L.190)",
      "text": "Comandi provinciali e scuole del Corpo nazionale: il file L.190 sta su vigilfuoco.it → unità del Corpo "
@@ -98,21 +100,21 @@ PRUNING_RULES = [
      "label": "Uffici della Giustizia", "text": "UEPE, istituti penitenziari, PRAP, CISIA, giustizia minorile, OPG, "
      "archivi notarili, UNEP, giudici di pace (nome; per la prima accoglienza anche il file L.190 su giustizia.it) → "
      "Ministero della giustizia (m_dg); TRGA di Bolzano → giustizia amministrativa (cds).",
-     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou", "ipa_enti", "ausa", "anac_l190", "l_81_2014"]},
+     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou_20261201", "ipa_enti", "ausa", "anac_l190", "l_81_2014"]},
     {"id": "culture_office", "family": "justice_other", "proposal": "R-GA03", "verdict": "accept_with_changes",
      "label": "Uffici del Ministero della cultura",
      "text": "Soprintendenze, DG soppresse, uffici non autonomi → m_bac; uffici sotto un istituto con autonomia speciale "
              "nell'albero UO di IPA → quell'istituto.", "reasons": ["office_of_ipa_entity", "office_of_autonomous_entity"],
-     "sources": ["ipa_ou", "ipa_enti", "ausa", "anac_l190"]},
+     "sources": ["ipa_ou_20261201", "ipa_enti", "ausa", "anac_l190", "dpcm_57_2024"]},
     {"id": "health_office", "family": "justice_other", "proposal": "R-GA04", "verdict": "accept",
      "label": "Uffici del Ministero della salute", "text": "USMAF-SASN, uffici veterinari, DG → m_sa.",
-     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou", "ipa_enti", "ausa"]},
+     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou_20261201", "ipa_enti", "ausa"]},
     {"id": "transport_office", "family": "justice_other", "proposal": "R-GA05", "verdict": "accept_with_changes",
      "label": "Uffici del MIT", "text": "USTIF, motorizzazione e centri prova, direzioni e SIIT → m_inf.",
-     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou", "ipa_enti", "ausa", "dl_109_2018_art12"]},
+     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou_20261201", "ipa_enti", "ausa", "dl_109_2018_art12"]},
     {"id": "ministry_office_other", "family": "justice_other", "proposal": "R-GA06", "verdict": "accept",
      "label": "Uffici di altri ministeri", "text": "Direzioni provinciali del lavoro → INL; ICQRF → m_paf; DG ambiente → m_amte.",
-     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou", "ipa_enti", "ausa"]},
+     "reasons": ["office_of_ipa_entity"], "sources": ["ipa_ou_20261201", "ipa_enti", "ausa"]},
     {"id": "school_annexed_to_boarding", "family": "schools", "proposal": "R01 (correzione)", "verdict": "accept_with_changes",
      "label": "Scuola annessa a un convitto",
      "text": "Codice MIM attivo con caratteristica «annesso a convitto»: articolazione del convitto in IPA.",
@@ -121,8 +123,14 @@ PRUNING_RULES = [
      "label": "Uffici scolastici del MIM",
      "text": "Ex provveditorati, USP, ambiti territoriali, CSA → m_pi; sezione AT sul dominio di un ufficio già autonomo "
              "→ articolazione di quell'ufficio; sezione AT su dominio proprio trovata dalla mappa AT → ente autonomo.",
-     "reasons": ["office_of_ipa_entity", "office_of_autonomous_entity"], "sources": ["ipa_sfe", "ipa_enti", "office_overrides"]},
-    # --- già in IPA con un altro identificativo -----------------------------------------------------------------
+     "reasons": ["office_of_ipa_entity", "office_of_autonomous_entity"],
+     "sources": ["ipa_sfe", "ipa_enti", "office_overrides", "at_map", "base_run"]},
+    # --- già in IPA ----------------------------------------------------------------------------------------------
+    {"id": "ipa_registered_after_reconcile", "family": "reconcile", "proposal": "verifica dei dati 0.5, punto 5",
+     "verdict": "accept", "label": "Iscritto in IndicePA dopo l'11/11",
+     "text": "Il CF è già un ente nel dump IndicePA del 1/12/2026 (non in quello dell'11/11 usato per la "
+             "riconciliazione): non va più proposto per l'iscrizione.",
+     "reasons": ["already_in_ipa"], "sources": ["ipa_enti_20261201", "ipa_enti"]},
     {"id": "municipality_other_cf", "family": "ceased", "proposal": "R08", "verdict": "accept",
      "label": "Comune già in IPA con un altro CF", "text": "Comune attivo (ISTAT) già in IPA con lo stesso codice ISTAT.",
      "reasons": ["already_in_ipa"], "sources": ["istat_municipalities", "ipa_enti"]},
@@ -133,10 +141,11 @@ PRUNING_RULES = [
     {"id": "chamber_of_commerce_merged", "family": "justice_other", "proposal": "R-GA01 / R04", "verdict": "accept_with_changes",
      "label": "Camere di commercio accorpate", "text": "Camera provinciale accorpata (DM MISE 16/2/2018): successore la "
      "camera accorpata in IPA, dalla provincia AUSA.", "reasons": ["merged_into_ipa_entity"],
-     "sources": ["gu_2018_057", "gu_2017_219", "dlgs_219_2016", "ipa_enti_20261201", "ipa_pec_history", "ausa"]},
+     "sources": ["gu_2018_057", "gu_2018_057_dm", "gu_2017_219", "dlgs_219_2016", "ipa_enti_20261201",
+                 "ipa_pec_history", "ausa"]},
     {"id": "port_authority_merged", "family": "justice_other", "proposal": "R-GA07 / R09", "verdict": "accept_with_changes",
      "label": "Autorità portuali", "text": "Autorità portuali sostituite dalle Autorità di sistema portuale (d.lgs. 169/2016).",
-     "reasons": ["merged_into_ipa_entity"], "sources": ["gu_2016_203", "ipa_enti"]},
+     "reasons": ["merged_into_ipa_entity"], "sources": ["gu_2016_203", "dlgs_169_2016", "ipa_enti"]},
     {"id": "state_body_suppressed", "family": "justice_other", "proposal": "R-GA07", "verdict": "accept_with_changes",
      "label": "Enti statali soppressi per legge", "text": "Autorità di bacino, INEA, ANSF, Unità per la campagna "
      "vaccinale: successore in IPA per legge.", "reasons": ["merged_into_ipa_entity"],
@@ -190,7 +199,7 @@ PRUNING_RULES = [
     {"id": "private_law_body_mef", "family": "non_pa", "proposal": "R03", "verdict": "accept_with_changes",
      "label": "Fondazioni e associazioni in controllo pubblico", "text": "Enti di diritto privato non societari: il CAD "
      "art. 2 c.2 lett. c vale solo per le società; non nell'elenco S13.", "reasons": ["private_law_body"],
-     "sources": ["mef_2023", "istat_s13_2026", "cad_art2", "dlgs_33_2013_art2bis"]},
+     "sources": ["mef_2023", "istat_s13_2026", "istat_s13_2026_text", "cad_art2", "dlgs_33_2013_art2bis"]},
     {"id": "professional_order_include", "family": "non_pa", "proposal": "R09", "verdict": "accept_with_changes",
      "label": "Ordine professionale da includere", "text": "Ordine professionale (ente pubblico non economico) assente "
      "da IPA.", "reasons": ["public_administration_category"], "sources": ["ipa_enti", "ipa_categories"]},

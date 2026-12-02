@@ -151,7 +151,7 @@ def test_classificazione(work):
     assert s["not_included_by_reason"]["office_of_ipa_entity"] == 2
     assert s["not_included_by_reason"]["office_of_autonomous_entity"] == 1
     assert s["offices_by_parent"] == {"Ministero della Difesa": 1, "Parco": 1, "Polizia di Stato": 1}
-    assert m["method_version"] == "indicepa-expand-extension-0.5"
+    assert m["method_version"] == "indicepa-expand-extension-0.5.1"
     # regola e legame con l'ente (0.5)
     assert (o["rule_id"], o["parent_relation"]) == ("office_ipa_sfe", "office_of")
     assert r["80019570722"]["rule_id"] == "office_override"
@@ -195,13 +195,20 @@ def test_export_riproducibile(work):
     assert [(i["role"], i["file"]) for i in a["generation"]["inputs"]] == \
         [("expand_db", "expand.sqlite"), ("at_map", "at.sqlite"), ("office_map", "offices.csv"),
          ("entity_status", "status.csv")]
+    # sha256 della mappa degli uffici e dello stato dal file passato all'export (0.5.1, verifica della riproduzione)
+    srcs = {s["id"]: s for s in a["sources"]}
+    assert srcs["office_map"]["sha256"] == ext.sha256_file(d / "offices.csv")
+    assert srcs["entity_status"]["sha256"] == ext.sha256_file(st)
+    assert srcs["ipa_ou_20261201"]["path"].endswith("ou-reduced.csv")        # la fonte delle regole sugli uffici statali
+    assert srcs["ipa_ou"]["path"].endswith("ou-ministries.json")
+    assert srcs["mim_school_registry"]["files"]                                # fonti con più file: elenco nel manifest
     # fonti e provenienza di ogni colonna (richiesta di Fabio del 1/12)
     assert {s["id"] for s in a["sources"]} >= {"anac_l190", "ipa_enti", "ipa_sfe", "ausa", "mef_2023",
-                                               "mim_anagrafe", "dpcm_57_2024", "office_overrides", "office_map",
+                                               "ipa_ou_20261201", "dpcm_57_2024", "office_overrides", "office_map",
                                                "legacy_govit", "office_rules", "entity_status", "mim_school_registry",
                                                "ipa_pec_history", "anac_cig_2024_2025", "istat_suppressed"}
     assert set(a["column_provenance"]) == set(ext.COLUMNS)
-    assert all(set(v["sources"]) <= {s["id"] for s in ext.SOURCES} for v in a["column_provenance"].values())
+    assert all(set(v["sources"]) <= {s["id"] for s in a["sources"]} for v in a["column_provenance"].values())
     assert a["status"] == "published" and a["baseline_run_id"] == ext.BASELINE_RUN_ID
     readme = (d / "a" / "README.md").read_text(encoding="utf-8")
     assert "## Fonti" in readme and "## Provenienza delle colonne" in readme and "--data-root" in readme
@@ -289,7 +296,7 @@ def test_pagina_pubblica(work):
     h = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
     assert f"script-src 'sha256-{h}'" in t and t.count("</script>") == 1
     pj = json.loads((out / "data" / "page.json").read_text(encoding="utf-8"))
-    assert pj["schema"] == "indicepa-expand.page/2" and len(pj["rows"]) == m["entities"] == len(ENTITIES) - 2
+    assert pj["schema"] == "indicepa-expand.page/3" and len(pj["rows"]) == m["entities"] == len(ENTITIES) - 2
     cols = pj["columns"]
     reasons = [x["code"] for x in pj["dims"]["reason"]]
     got = Counter(reasons[r_[cols.index("reason")]] for r_ in pj["rows"])

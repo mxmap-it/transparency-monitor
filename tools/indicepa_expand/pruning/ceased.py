@@ -59,7 +59,7 @@ def _zip_csv(path, suffix: str) -> list[dict]:
 def cig_index(ctx: Ctx, cfs: set[str]) -> dict[str, dict[str, str]]:
     """{cf: {cig: data di pubblicazione}} dai 24 file CIG 2024-2025: il CF come stazione appaltante o delegante."""
     out: dict[str, dict[str, str]] = defaultdict(dict)
-    for z in sorted(ctx.inp("anac-cig").glob("cig_csv_*.zip")):
+    for z in ctx.files("anac_cig_2024_2025"):
         with zipfile.ZipFile(z) as zz, zz.open(sorted(zz.namelist())[0]) as fh:
             rd = csv.reader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"), delimiter=";")
             h = next(rd)

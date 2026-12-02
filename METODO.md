@@ -943,7 +943,37 @@ soprintendenze, capitanerie… Decisione e motivazione: `decisions/office-aggreg
   delegati presso le Regioni, Agenzia Industrie Difesa, musei autonomi del Ministero della Cultura) sono elencati
   nella decisione.
 
-## Estensione di IndicePA, versione indicepa-expand-extension-0.5 (2/12/2026, proposta; 0.4 sotto)
+## Estensione di IndicePA, versione indicepa-expand-extension-0.5.1 (2/12/2026, proposta; 0.5 e 0.4 sotto)
+
+**0.5.1 — correzioni delle verifiche indipendenti del run 0.5** (dati, riproduzione, pagina; decisione
+`decisions/indicepa-expand-pruning-2026-12-01.md`, sezione «Correzioni 0.5.1»). Run `indicepa-expand-extension-2026-12r1`,
+che sostituisce `indicepa-expand-extension-2026-12` senza riscriverlo (il run 0.5 resta pubblicato e immutabile);
+le righe che cambiano rispetto al run 0.5 sono in `changes-from-2026-12.csv`. Incluse 982 → 967.
+- **Scuole.** Annesse a un convitto anche quando la sede MIM è «convitto nazionale» o i plessi sono «annesso a
+  convitto»; riconosciute anche dal sito (host o etichetta uguali a quelli di una scuola MIM o di un ente IPA L33,
+  piattaforme escluse) e dalle abbreviazioni `ISTIT.TEC`, `ISTIT.PROF`, `IPSSS`, `S.S.S.`; `AZIENDA` esclude solo a
+  parola intera; numero romano in fondo ai nomi MIM delle direzioni didattiche («NOCERA INFERIORE IV»); tra i codici
+  MIM del sito vale prima quello il cui ente IPA ha lo stesso sito.
+- **Uffici scolastici.** «Ambito territoriale» anche senza preposizione (non «ottimale», «sociale», «integrato»);
+  padre da SFE (la UO «Ambito Territoriale di …» di `m_pi` fattura con il CF dell'ufficio regionale autonomo), poi dalla
+  sezione AT identica, poi dall'ufficio regionale della stessa regione; tolta la convenzione del «CF più basso».
+  Lo stesso criterio SFE corregge 4 righe riviste a mano (Asti, Cuneo, Torino, Modena) in `office_overrides.csv`.
+  Nomi canonici degli enti autonomi in `office_overrides.csv` (non più la descrizione di una UO SFE).
+- **Già in IndicePA dopo l'11/11.** Regola `ipa_registered_after_reconcile` (`pruning/reconcile.py`): CF che nel
+  dump IPA del 1/12 è già un ente → `already_in_ipa`, legame `same_entity` (9 righe, 7 erano incluse).
+- **Fonti.** Fonti con più file (anagrafi MIM, CIG ANAC) con elenco esplicito di nome, URL, data e sha256 in
+  `pruning/sources.py`, errore se un file manca o ce n'è uno in più, elenco pubblicato nel manifest; `SHA256SUMS` e
+  `SOURCES.md` scritti da `python -m pruning.sources --write` e controllati con `--check`; id `ipa_ou_20261201`
+  per le UO lette dalle regole sugli uffici statali (prima citate con il file di un'altra fonte con lo stesso id) e
+  export che si ferma se un id indica due file; sha256 di `office_map` ed `entity_status` dal file passato;
+  `laws.csv` con gli sha256 reali; registrate le fonti congelate senza URL (L. 121/1981, DM MEF 55/2013, TUSP art.
+  1, DM MISE 16/2/2018, L. 197/2022, d.lgs. 169/2016, DPCM 57/2024 art. 24, testo S13 estratto con `pdftotext
+  -layout`, nota ISTAT); `school_office_mim` cita `at_map` e `base_run`. Bastano `python3` e la libreria standard.
+- **Pagina.** Stato nel link conservato dalle ancore interne e dal pulsante «Copia»; ricerca a inizio parola con le
+  abbreviazioni anche nella query e i codici IPA come codice dell'ente; filtro «uscite dalle incluse»; attesa di
+  150 ms tra i tasti; contrasto delle voci attenuate; legenda per grafico e un solo ordine degli esiti; ARIA
+  (imbuto `ol/li/a`, nomi dei pulsanti dell'albero, tabelle scorrevoli raggiungibili, pannello dei filtri modale sul
+  telefono); `page.json` 257 KB compressi (sito, sezione AT e AUSA in `links.json`).
 
 **0.5 — sfoltimento con regole riproducibili** (richiesta di Fabio del 1/12 sera: «sfoltire gli enti riconducibili a
 polizia, esercito o scuole del Ministero dell'istruzione», con autonomia di decisione; decisione dell'agente su
@@ -1849,6 +1879,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | office-aggregation-0.4 | 2026-12-01 | enti autonomi non in IPA nel perimetro del Monitor, con pagina, etichetta e riquadro esplicativo; elenco MiC verificato sul DPCM 57/2024 art. 24 (Normattiva) e sulla pagina MiC, con comma, lettera e numero per riga; Bargello articolazione della Galleria dell'Accademia; 41° Stormo all'Aeronautica, DEPOMUNI e VLF Tavolara alla Marina (risposte di Fabio) |
 | legacy-govit-0.2 | 2026-12-01 | link PVL scritti male come violazioni tipizzate (`invalid_link_internal_host`, `invalid_link_host_typo`, `invalid_link_legacy_govit`), livello measured, nei totali; regola dei refusi (solo `www.` su host vivo dell'ente, elenco esplicito); sostituti dei siti IPA da MIM e avvisi ANAC; comunicazioni sospese (decisione di Fabio) |
 | office-aggregation-0.3 | 2026-12-01 | un ente autonomo per corpo (Guardia costiera, Vigili del fuoco) con le unità; Esercito, Marina e Aeronautica autonomi dal Ministero della Difesa con i loro reparti (albero IPA e denominazione); uffici con sezione AT su dominio proprio autonomi (decisione di Fabio) |
+| indicepa-expand-extension-0.5.1 | 2026-12-02 | correzioni delle verifiche indipendenti del run 0.5: scuole annesse ai convitti e scuole riconosciute dal sito e da altre abbreviazioni, ambiti territoriali senza preposizione, padre degli uffici scolastici da SFE (niente «CF più basso»), nomi canonici degli enti autonomi, CF iscritti in IPA dopo l'11/11 (`already_in_ipa`), elenco esplicito dei file delle fonti con più file, fonti citate con il file giusto; run `indicepa-expand-extension-2026-12r1`, incluse 982 → 967 |
 | indicepa-expand-extension-0.5 | 2026-12-02 | sfoltimento con regole riproducibili per famiglia (Interno, Difesa, Giustizia e uffici statali, scuole e MIM, enti cessati, enti non PA), fonti congelate con sha256, tabelle del registro `office_rules.csv` ed `entity_status.csv`; motivi `merged_into_ipa_entity` e `private_law_body`; colonne `rule_id`, `rule_evidence`, `parent_relation`, `flags`; file dei cambiamenti; pagina pubblica con ricerca, faccette e grafici; incluse 2.768 → 982 (decisione su delega di Fabio, richiesta del 1/12) |
 | indicepa-expand-extension-0.4 | 2026-12-01 | motivo `office_of_autonomous_entity` per le unità di corpi e Forze armate (decisione di Fabio) |
 | legacy-govit-0.1 | 2026-12-01 | siti IPA .gov.it scaduti (`ipa_site_legacy_govit`, sito sostitutivo confermato sulla pagina o «sito non trovato», mai violazione); link PVL a .gov.it scaduti o host interni come difetti del link contati a parte; host interni mai sezioni AT (decisione di Fabio) |

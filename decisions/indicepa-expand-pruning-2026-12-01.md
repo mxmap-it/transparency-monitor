@@ -1,4 +1,4 @@
-# indicepa-expand: sfoltimento con regole riproducibili (metodo indicepa-expand-extension-0.5)
+# indicepa-expand: sfoltimento con regole riproducibili (metodo indicepa-expand-extension-0.5, correzioni 0.5.1)
 
 **Stato:** decisione presa dall'agente su delega di Fabio, 1-2/12/2026. Run pubblicato
 `indicepa-expand-extension-2026-12`; il run 0.4 (`indicepa-expand-extension-2026-11`) resta pubblicato, immutabile, ed
@@ -135,15 +135,71 @@ fonti»; `tools/indicepa_expand/pruning/sources.py`.
   risoluzione corretta finiscono nelle regole di sopra, le altre restano com'erano con la segnalazione
   `school_active_not_in_ipa`.
 
+
+## Correzioni 0.5.1 (2/12/2026, verifiche indipendenti del run 0.5)
+
+Tre verifiche indipendenti (dati, riproduzione, pagina) hanno trovato errori nel run `indicepa-expand-extension-2026-12`.
+Il run 0.5 resta pubblicato e immutabile; il run `indicepa-expand-extension-2026-12r1` (metodo
+`indicepa-expand-extension-0.5.1`) lo sostituisce. Le righe che cambiano rispetto al run 0.5 sono in
+`changes-from-2026-12.csv`: 43, di cui 15 escono dalle incluse (982 → 967), nessuna entra.
+
+**Dati (corretti).**
+1. Sei scuole statali incluse. Due annesse a un convitto con la sede MIM «convitto nazionale» (BNIC85800N, CEIS001003):
+   ora `school_annexed_to_boarding` anche con sede «convitto» o plessi «annesso a convitto» → articolazioni dei convitti
+   in IPA. Quattro non riconosciute come scuole: riconoscimento anche dal sito (scuola MIM o ente IPA L33 con lo stesso
+   host o etichetta, piattaforme escluse) e dalle abbreviazioni `ISTIT.TEC`, `ISTIT.PROF`, `IPSSS`, `S.S.S.`;
+   `AZIENDA` solo a parola intera. Tradate → `itemt` (stesso sito e codice MIM VATD22000N attivo), Milano → `iissgr`,
+   Roma → `idac`; Acquaviva (BAMM25500P, divisa tra due istituti) → `ceased` senza successore unico, come la regola
+   `school_type_only` prevede quando i candidati sono più di uno.
+2. Due uffici scolastici inclusi: «AMBITO TERRITORIALE» senza preposizione (esclusi «ottimale», «sociale»,
+   «integrato»). Potenza → articolazione dell'USR Basilicata (stessa sezione AT); Monza → `m_pi` (nessuna sezione AT).
+3. Padre degli uffici scolastici del Piemonte: Alessandria, Novara e Biella → USR Piemonte (SFE: le UO «Ambito
+   Territoriale di …» fatturano con il CF 97613140017). Tolta la convenzione del «CF più basso». Con lo stesso criterio
+   SFE 4 righe riviste a mano di `office_overrides.csv` passano dal Ministero all'ufficio regionale autonomo: Asti,
+   Cuneo, Torino (97613140017) e Modena (80062970373); fonte per riga: UO SFE e CF di fatturazione. Gli uffici del
+   Ministero restano a `m_pi` dove SFE fattura con un CF non autonomo (Lombardia, Sicilia).
+4. Nomi del padre fuorvianti (descrizione di una UO SFE): nomi canonici degli enti autonomi in `office_overrides.csv`
+   (USR Emilia-Romagna, Veneto, Sardegna, Piemonte…, Agenzia Industrie Difesa).
+5. Sette incluse già in IPA nel dump del 1/12: regola `ipa_registered_after_reconcile` → `already_in_ipa` con fonte
+   `ipa_enti_20261201` (9 righe in tutto).
+6. `SHA256SUMS` non aggiornato: rigenerato da `pruning/sources.py` (`--write`, controllo `--check`), con i 14 file MIM
+   reali.
+7. Nocera Inferiore IV: `ordinal()` legge il numero romano in fondo ai nomi MIM delle direzioni didattiche →
+   `merged_into_ipa_entity` (anche Nocera Inferiore III, Sarno III e il 2° circolo «Cavour» di Marsala, prima `ceased`).
+
+**Dati (non corretto).** 7b, ex Soprintendenza speciale GNAM (`80218230581`) a `m_bac`: il DPCM 57/2024 art. 24, ora
+congelato, prova che la Galleria nazionale d'arte moderna e contemporanea è un istituto autonomo, non che la
+Soprintendenza sia confluita in quell'istituto (serve il decreto di riorganizzazione del 2014). Resta il criterio unico
+dei predecessori (anche Pigorini e Museo d'arte orientale); l'esito (non inclusa) non cambia.
+
+**Riproduzione (corretti).** 1. Id `ipa_ou` con due file: le regole leggono `ipa_ou_20261201` (`ou-reduced.csv`) e
+l'export si ferma se un id indica due file diversi (test). 2. Fonti con più file: elenco esplicito di nome, URL, data e
+sha256 in `sources.py`, errore se un file manca o ce n'è uno in più (test), elenco nel manifest. 3. sha256 di
+`office_map` ed `entity_status` dal file passato all'export (test). 4. `laws.csv`: sha256 reali, percorso ISTAT
+corretto, due file per `dlgs_2016_219_dm_2018`, test contro il disco. 5. Fonti congelate senza URL registrate in
+`sources.py` (estrazione di `s13-2026.txt` con `pdftotext -layout`). 6. DPCM 57/2024 art. 24 congelato da Normattiva
+e citato da `culture_office`. 7. `school_office_mim` cita `at_map` e `base_run`. Nota: i comandi usano `python3`.
+
+**Pagina (corretti).** Stato nel link con le ancore interne e il pulsante «Copia»; ricerca a inizio parola, con le
+abbreviazioni anche nella query (anche «I.C.» e «dd») e i codici IPA come codice dell'ente; grafico «prima e dopo» con
+legenda, etichette per serie e tabella scorrevole sotto 761 px; filtro «uscite dalle incluse» e «Da classificare» con
+gli 8 motivi; attesa di 150 ms tra i tasti; contrasto delle voci attenuate; didascalia della mappa valida nei due temi;
+«Mostra altre» a blocchi di 300; pannello dei filtri modale sul telefono (`inert`); suggerimenti visibili e non
+deformati; un solo ordine degli esiti; ARIA (imbuto, albero, tabelle scorrevoli, frecce nella scelta dell'esito);
+filtro «Autonomia» distinto da «Legame con l'ente di riferimento»; numeri a destra; regioni tutte visibili; CSV della
+vista con `mef_public_share` come in `extension.csv` e nome senza prefisso ripetuto; `page.json` 257 KB compressi
+(sito, sezione AT e AUSA in `links.json`); legenda in ogni grafico e livello della prova senza verde; plurali.
+
 ## Scelte dell'agente (da rivedere se Fabio non concorda)
 1. **Uffici scolastici con sezione AT su un dominio proprio.** Il verificatore proponeva: prima la mappa AT
    (autonomi), poi il dominio di un ufficio già autonomo (articolazione). Ho invertito l'ordine, seguendo il criterio
    prudente della 0.2 («una sezione AT sul dominio dell'ente è la sezione dell'ente, non prova di autonomia»): AT sul
-   dominio di un ufficio autonomo → articolazione di quell'ufficio (11, tra cui Padova, Novara e Biella su
-   istruzioneveneto.gov.it e istruzionepiemonte.it; se più uffici autonomi usano lo stesso dominio, per convenzione
-   quello con il CF più basso, ad esempio Vercelli per il Piemonte); AT su un dominio davvero proprio trovata dalla mappa AT → ente
-   autonomo (Foggia, Bari); AT candidata non confermata → nessun cambio, segnalata (9). **Da decidere:** un ente
-   autonomo per USR, come per i corpi.
+   dominio di un ufficio autonomo → articolazione di quell'ufficio; AT su un dominio davvero proprio trovata dalla
+   mappa AT → ente autonomo (Foggia, Bari); AT candidata non confermata → nessun cambio, segnalata (9). Dalla 0.5.1 il
+   padre si sceglie da SFE, poi dalla sezione AT identica, poi dall'ufficio regionale (la convenzione del «CF più
+   basso» della 0.5 dava Vercelli come padre di Alessandria, Novara e Biella: errore, sezione «Correzioni 0.5.1»).
+   **Da decidere:** un ente autonomo per USR, come per i corpi (oggi Vercelli resta autonomo con la sua sezione AT
+   sul dominio dell'USR Piemonte).
 2. **80003690924 «DEMANIO DELLO STATO ROMA DIFESA».** Due verificatori in disaccordo: la Difesa lo voleva lasciare fuori
    (nome che contraddice l'host), l'Interno lo ha attribuito al XIII Reparto mobile di Cagliari con l'indirizzo AUSA
    uguale alla UO IPA. Ho seguito la prova più specifica (indirizzo e file L.190). Era già non incluso.
@@ -163,8 +219,7 @@ fonti»; `tools/indicepa_expand/pruning/sources.py`.
   controllo dichiarato da una minoranza delle PA: restano incluse, segnalate.
 - Fondo edifici di culto e Fondo di assistenza per il personale della PS (oggi articolazioni via SFE): possibili enti
   autonomi.
-- Proposte delle famiglie non ancora applicate (nessun verdetto): CF entrati in IPA dopo l'11/11 (12, di cui 7
-  inclusi), partite IVA di enti già in IPA (232, di cui 14 incluse), comuni fusi prima del 2023 non nello storico
+- Proposte delle famiglie non ancora applicate (nessun verdetto): partite IVA di enti già in IPA (232, di cui 14 incluse), comuni fusi prima del 2023 non nello storico
   (≈200 candidati per nome, serve l'elenco ISTAT completo), enti S13 oggi non inclusi (Fondazione Ugo Bordoni, Institut
   Agricole Régional, BBT SE…), ENIT.
 

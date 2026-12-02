@@ -94,6 +94,11 @@ class Ctx:
     def inp(self, rel: str) -> Path:
         return self.data_root / src.INPUTS_REL / rel
 
+    def files(self, source_id: str) -> list[Path]:
+        """File della fonte con elenco esplicito (sources.py), in ordine di nome; errore se uno manca o c'è un file
+        in più."""
+        return src.files_of(src.BY_ID[source_id], self.data_root)
+
     # --- run di partenza ------------------------------------------------------------------------------------------
     @cached_property
     def run(self) -> dict[str, dict]:

@@ -1,4 +1,4 @@
-"""Esegue le regole di sfoltimento e scrive le tabelle del registro (metodo indicepa-expand-extension-0.5).
+"""Esegue le regole di sfoltimento e scrive le tabelle del registro (metodo indicepa-expand-extension-0.5.1).
 
     .venv/bin/python -m tools.indicepa_expand.pruning.run [--data-root DIR] [--check] [--summary FILE]
 
@@ -23,7 +23,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "pruning"
 
-from . import ceased, defence, interior, justice_other, non_pa, rules, schools  # noqa: E402
+from . import ceased, defence, interior, justice_other, non_pa, reconcile, rules, schools, sources  # noqa: E402
 from .common import ROOT, Ctx, Decision  # noqa: E402
 
 REGISTRY = ROOT / "visibilita_pa" / "registry"
@@ -33,8 +33,8 @@ OFFICE_COLUMNS = ["office_cf", "office_name", "action", "autonomy", "group", "pa
                   "parent_name", "reason", "basis", "source", "rule_id", "confidence"]
 STATUS_COLUMNS = ["cf", "name", "rule_id", "reason", "flags", "parent_ipa_code", "parent_cf", "parent_name",
                   "parent_relation", "confidence", "evidence"]
-FAMILIES = [("interior", interior), ("defence", defence), ("justice_other", justice_other), ("schools", schools),
-            ("ceased", ceased), ("non_pa", non_pa)]
+FAMILIES = [("reconcile", reconcile), ("interior", interior), ("defence", defence), ("justice_other", justice_other),
+            ("schools", schools), ("ceased", ceased), ("non_pa", non_pa)]
 RELATION = {"merged_into_ipa_entity": "successor", "already_in_ipa": "same_entity"}
 
 
@@ -129,6 +129,7 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="confronta con il registro senza scrivere")
     ap.add_argument("--summary", default="", help="resoconto JSON (conteggi per regola, conflitti)")
     a = ap.parse_args(argv)
+    sources.verify(Path(a.data_root))       # 0.5.1: file delle fonti con più file tutti presenti, sha256 attesi
     ctx = Ctx(Path(a.data_root))
     office, status, report = consolidate(ctx, collect(ctx))
     texts = {OFFICE_RULES: to_csv(OFFICE_COLUMNS, office), ENTITY_STATUS: to_csv(STATUS_COLUMNS, status)}

@@ -35,7 +35,7 @@ import re
 from collections import Counter, defaultdict
 from functools import cached_property
 
-from .common import Ctx, Decision, OFFICE_REASONS, host_of, scrub
+from .common import Ctx, Decision, OFFICE_REASONS, host_of, norm, scrub
 
 LATEST = "202627"
 SKIP = set(OFFICE_REASONS) | {"already_in_ipa"}
@@ -54,6 +54,8 @@ STATE_SCHOOL = re.compile("|".join([
     r"LICEO", r"LICEI", B + r"LIC\.", r"GINNASIO", B + r"LS\s",
     B + r"IST(ITUTO|\.|ITUT|TUTO|\.TO)?\s*(STAT(ALE|\.)?\s*)?(TECNICO|TECN?\.|TEC\.|TENCICO|TECNCO|TECNOLOGICO)",
     B + r"IST(ITUTO|\.|\.TO)?\s*(STAT(ALE|\.)?\s*)?(PROFESS?(IONALE|\.|\.LE|\.\s?LE)?|PROF\.?\s?(LE|\.)|PROF\s)",
+    # 0.5.1 (verifica dei dati): abbreviazioni «ISTIT.TEC», «ISTIT. PROFESS.», «IPSSS», «S.S.S.», «SCUOLA SEC.»
+    B + r"ISTIT\.?\s*(TEC|PROF)", B + r"IPSS+" + E, B + r"S\.\s?S\.\s?S\.", r"SCUOLA\s+SEC\.",
     B + r"(IST(ITUTO|\.)?|STITUTO)\s*(STAT(ALE|\.)?\s*)?MAGISTRALE", B + r"IST(ITUTO|\.)?\s*(STAT(ALE|\.)?\s*)?D.?\s*ARTE",
     r"ISTITUTO\s+SUPERIORE\s+(STATALE|DI\s+ISTRUZIONE|D.ISTRUZIONE|[\"'])", r"ISTITUTO\s+SUPERIORE\s+[A-Z]",
     B + r"IST(ITUTO|\.)?\s*SUP(\.|ERIORE)", r"ISTITUTO\s+STATALE\s+SUPERIORE", r"ISTITUTO\s+SECONDARIO",
@@ -78,16 +80,18 @@ NOT_STATE = re.compile(
     r"CONGREGAZ|DIOCES|FONDAZIONE|S\.?\s?R\.?\s?L\.?(?![A-Z])|S\.?\s?P\.?\s?A\.?(?![A-Z])|S\.?C\.?P\.?A|SCARL(?![A-Z])|"
     r"S\.C\.A\.R\.L|COOPERATIV|SOC\.\s?COOP|ONLUS|ASSOCIAZIONE|CASA\s+CIRCONDARIALE|PENITENZIAR|CARCER|POLIZIA|"
     r"CARABINIERI|ESERCITO|AERONAUTICA|GUARDIA\s+DI\s+FINANZA|COMANDO|REPARTO|BRIGATA|UNIVERSIT|POLITECNICO|ACCADEMIA|"
-    r"CONSERVATORIO\s+(DI\s+MUSICA|STATALE)|ISTITUTO\s+TECNICO\s+SUPERIORE|(?<![A-Z])ITS(?![A-Z])|I\.T\.S\.\s|"
+    r"CONSERVATORIO\s+(DI\s+MUSICA|STATALE)|ISTITUTO\s+TECNICO\s+SUPERIORE|(?<![A-Z])ITS(?![A-Z])|"
+    r"I\.T\.S\.\s(?!COMMERCIALE|INDUSTRIALE|PER\s+GEOMETRI|STATALE)|"
     r"FORMAZIONE\s+PROFESSIONALE|ENTE\s+SCUOLA|SCUOLA\s+EDILE|CASSA\s+EDILE|ZOOPROFILATTIC|CONSORZIO|COMUNE\s+DI|"
-    r"PROVINCIA\s+(DI|AUTONOMA)|REGIONE\s|AZIENDA|INSEDIAMENTI", re.I)
+    r"PROVINCIA\s+(DI|AUTONOMA)|REGIONE\s|(?<![A-Z])AZIENDA(?![A-Z])|INSEDIAMENTI", re.I)
 COMPANY_CAT = re.compile(r"SOCIETA'|S\.P\.A|S\.R\.L|COOPERATIV|FONDAZION|DITTE", re.I)
 DSU = re.compile(r"DIRITTO\s+ALLO\s+STUDIO|(?<![A-Z])(ERSU|ERSUM|ADISU|A\.DI\.S\.U|E\.DI\.S\.U|EDISU|ERDIS|ERDISU|ARDSU|"
                  r"ARDIS|DSU|ESU|ESU\.|LAZIODISCO|DISCO|ER\.GO|ARSSU|A\.R\.S\.S\.U)(?![A-Z])|SERVIZI\s+SCOLASTICI\s+"
                  r"UNIVERSITARI|OPERA\s+UNIVERSITARIA", re.I)
 USR = re.compile(
     r"PROVV[IE]DI?TORATO\s+(AGLI\s+)?STUDI|PROVVIDORATO\s+(AGLI\s+)?STUDI|UFF(ICIO|\.)?\s*SCOL(ASTICO|\.)?|"
-    r"PROVV(\.|EDITORATO)\s*(AGLI\s+)?STUDI|AMBITO\s*TERRIT(ORIALE|\.|\.LE)?\s+(DI|PER|PROVINC|DELLA)(?!.*CACCIA)|"
+    r"PROVV(\.|EDITORATO)\s*(AGLI\s+)?STUDI|AMBITO\s*TERRIT(?:ORIALE|\.\s?LE|\.)?(?![A-Z])"
+    r"(?!\s*(?:OTTIMALE|SOCIALE|INTEGRATO))(?!.*CACCIA)|"
     r"(?<![A-Z])A\.\s?T\.\s|CENTRO\s+SERVIZI\s+AMM(INISTRATIVI|\.VI|\.)?\s*(PER\s+LA\s+PROVINCIA\s+)?(DI\s+)?"
     r"(?!.*(AZIENDA|CAMERA))|C\.\s?SERV\.\s?AM|(?<![A-Z])C\.?\s?S\.?\s?A\.?\s+(DI\s+)?[A-Z]|(?<![A-Z])U\.\s?S\.\s?R\.|"
     r"(?<![A-Z])USR(?![A-Z])|(?<![A-Z])U\.\s?S\.\s?P\.|(?<![A-Z])USP(?![A-Z])|(?<![A-Z])M\.?\s?I\.?\s?U\.?\s?R\.?(?![A-Z])|"
@@ -174,7 +178,15 @@ def toks(n: str) -> set[str]:
     return {t for t in n.split() if len(t) >= 3 and t not in STOP and not t.isdigit()}
 
 
-def ordinal(n: str):
+TRAILING = re.compile(r"(?<![A-Z0-9'])(?<!PAOLO )(?<!PIO )(?<!LEONE )(?<!EMANUELE )(?<!UMBERTO )(?<!FEDERICO )"
+                      r"(?<!CARLO )(?<!GIOVANNI )(?<!PAPA )(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|"
+                      r"XVIII|XIX|XX|\d{1,2})(?:\s*-\s*[^-]*)?\s*$")
+
+
+def ordinal(n: str, trailing: bool = False):
+    """Numero d'ordine del circolo o dell'istituto nel nome. Con `trailing` (nomi MIM delle direzioni didattiche,
+    0.5.1) vale anche il numero in fondo al nome, anche seguito da «- intitolazione»: «NOCERA INFERIORE IV» → 4,
+    «D.D. PARTINICO I - LA FATA» → 1."""
     n = (n or "").upper()
     m = re.search(r"(?<![A-Z0-9])(\d{1,2})\s*.?\s*(CIRCOLO|C\.\s?D|CD|ISTITUTO|IST|I\.?\s?C|IC|COMPRENSIVO|CIRC)", n) or \
         re.search(r"(CIRCOLO|C\.D\.|CD|IC|I\.C\.|COMPRENSIVO|N\.|NR\.?|N\s)\s*(\d{1,2})(?![0-9])", n)
@@ -185,7 +197,12 @@ def ordinal(n: str):
     m = re.search(r"(?<![A-Z])(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX|PRIMO|SECONDO|TERZO|"
                   r"QUARTO|QUINTO|SESTO|SETTIMO|OTTAVO|NONO|DECIMO)(?![A-Z])\s*.?\s*(CIRCOLO|C\.\s?D|CD|ISTITUTO|IST|"
                   r"COMPRENSIVO|CIRC)", n)
-    return ROMAN[m.group(1)] if m else None
+    if m:
+        return ROMAN[m.group(1)]
+    m = TRAILING.search(n.strip()) if trailing else None
+    if m:
+        return int(m.group(1)) if m.group(1).isdigit() else ROMAN[m.group(1)]
+    return None
 
 
 def geo_check(a: str, b: str) -> str:
@@ -202,8 +219,7 @@ class Mim:
     """Anagrafi MIM (scuole statali e province autonome) di tutti gli anni, indicizzate."""
 
     def __init__(self, ctx: Ctx):
-        files = sorted(ctx.inp("mim").glob("SCUANAGRAFESTAT*.csv")) + \
-            [ctx.lav("lavoro/mim/SCUANAGRAFESTAT20252620250901.csv")] + sorted(ctx.inp("mim").glob("SCUANAAUTSTAT*.csv"))
+        files = ctx.files("mim_school_registry")     # elenco esplicito di sources.py (0.5.1), in ordine di nome
         self.ist: dict[tuple, dict] = {}
         self.plessi: list[tuple] = []
         for f in files:
@@ -219,10 +235,15 @@ class Mim:
                     omni = (x.get("INDICAZIONESEDEOMNICOMPRENSIVO") or "").upper()
                     if MECC.fullmatch(omni or "-") and omni != ic:
                         d["omni"].add(omni)
+                    car = (x.get("DESCRIZIONECARATTERISTICASCUOLA") or "").upper()
                     if sc == ic:
                         d["comune_sede"] = x["CODICECOMUNESCUOLA"]
-                        if "ANNESS" in (x.get("DESCRIZIONECARATTERISTICASCUOLA") or "").upper():
+                        # 0.5.1 (verifica dei dati): anche la sede «CONVITTO NAZIONALE» di un istituto che non è
+                        # il convitto (es. BNIC85800N, CEIS001003: scuole annesse con un codice proprio)
+                        if "ANNESS" in car or ("CONVITTO" in car and ic[2:4] not in ("VC", "VE")):
                             d["annexed"] = True
+                    elif ("ANNESSO A CONVITTO" in car or "ANN. A EDUCANDATO" in car) and ic[2:4] not in ("VC", "VE"):
+                        d["annexed"] = True        # plessi «annesso a convitto» di un istituto non convitto
                     self.plessi.append((y, ic, sc, x["CODICECOMUNESCUOLA"], norm_addr(x["INDIRIZZOSCUOLA"]),
                                         x["DENOMINAZIONESCUOLA"]))
         self.years = sorted({y for y, _ in self.ist})
@@ -353,6 +374,7 @@ class Schools:
         fam: dict[str, set] = {}
         H = {cf for cf in rows if any(("Istruzione Statale" in a["cat"]) or a["code"].startswith("istsc_")
                                      for a in hist.get(cf, []))}
+        self._indexes(rows, facts)
         for cf, r in rows.items():
             n, cat = (r["name"] or "").upper(), r["category_source"] or ""
             t = set()
@@ -364,13 +386,15 @@ class Schools:
                 t.add("uni")
             elif AFAM.search(n):
                 t.add("afam")
-            if not t and STATE_SCHOOL.search(n) and not NOT_STATE.search(n) and not COMPANY_CAT.search(cat):
-                t.add("school")
+            if not t and not NOT_STATE.search(n) and not COMPANY_CAT.search(cat):
+                if STATE_SCHOOL.search(n):
+                    t.add("school")
+                elif self.site_codes(cf)[0] or self.site_codes(cf)[1]:
+                    t |= {"school", "site"}    # 0.5.1: il sito è quello di una scuola MIM o di un ente IPA L33
             if cf in H:
                 t |= {"school", "ipa_hist"}
             if t:
                 fam[cf] = t
-        self._indexes(rows, facts)
         out: list[Decision] = []
         for cf in sorted(fam):
             if rows[cf]["reason"] in SKIP:
@@ -432,6 +456,22 @@ class Schools:
         hs.discard("")
         return hs
 
+    def site_codes(self, cf: str) -> tuple[set[str], list[str]]:
+        """(codici MIM, codici IPA L33 di un altro CF) il cui sito coincide con un sito del CF: host uguale o etichetta
+        uguale, escluse le piattaforme e i siti condivisi da più scuole."""
+        dcodes, ipa_host = set(), set()
+        for h in sorted(self.site_hosts(cf)):
+            if h in self.shared:
+                continue
+            dcodes |= self.host_codes.get(h, set())
+            lab = self.label(h)
+            if lab and lab in self.label_codes and lab not in self.label_shared:
+                dcodes |= self.label_codes[lab]
+            for x in self.res.by_host.get(h, []):
+                if x["Codice_Categoria"] == "L33" and x["Codice_fiscale_ente"] != cf:
+                    ipa_host.add(x["Codice_IPA"])
+        return dcodes, sorted(ipa_host)
+
     def label(self, h: str) -> str:
         if h in getattr(self, "shared", set()) or h.count(".") < 1:
             return ""
@@ -456,7 +496,7 @@ class Schools:
             ys = mim.codes_years[c]
             names = sorted({mim.ist[(y, c)]["name"] for y in ys})
             mt = set().union(*[toks(x) for x in names])
-            mo = {ordinal(x) for x in names} - {None}
+            mo = {ordinal(x, trailing=c[2:4] == "EE") for x in names} - {None}
             addr_hit = bool(aaddr) and any(aaddr == p[4] for y in ys for p in mim.by_ist[(y, c)] if p[2] == c)
             score = len(nt & mt) * 2 + (2 if (no and no in mo) else 0) + (-3 if (no and mo and no not in mo) else 0) \
                 + (3 if addr_hit else 0)
@@ -506,18 +546,7 @@ class Schools:
         if not own:
             own = set(hcodes)
         hs = self.site_hosts(cf)
-        dcodes, ipa_host = set(), []
-        for h in sorted(hs):
-            if h in self.shared:
-                continue
-            dcodes |= self.host_codes.get(h, set())
-            lab = self.label(h)
-            if lab and lab in self.label_codes and lab not in self.label_shared:
-                dcodes |= self.label_codes[lab]
-            for x in self.res.by_host.get(h, []):
-                if x["Codice_Categoria"] == "L33" and x["Codice_fiscale_ente"] != cf:
-                    ipa_host.append(x["Codice_IPA"])
-        ipa_host = sorted(set(ipa_host))
+        dcodes, ipa_host = self.site_codes(cf)
         nm: list = []
         if hrec:
             rule, codes = "school_ipa_history", set(hcodes) or set(dcodes)
@@ -534,6 +563,9 @@ class Schools:
         det = self.succ_of(codes)
         aprov = (ctx.ausa(cf).get("citta_codice") or "")[:3]
         best, geo, flags = None, "", []
+        if rule == "school_mim_website" and ipa_host:
+            # 0.5.1 (verifica dei dati): tra i codici MIM del sito vale prima quello il cui ente IPA ha lo stesso sito
+            det = sorted(det, key=lambda x: not (x["ipa"] and x["ipa"]["Codice_IPA"] in ipa_host))
         for x in det:
             if x["ipa"] and x["ipa"]["Codice_fiscale_ente"] != cf:
                 g = geo_check(aprov, x["ipa"].get("Codice_comune_ISTAT", "")[:3])
@@ -639,18 +671,40 @@ class Schools:
 
     # --- uffici scolastici e diritto allo studio ------------------------------------------------------------------
     def usr_offices(self, fam) -> list[Decision]:
+        """Uffici scolastici periferici (R05). Ordine delle prove (0.5.1, verifica dei dati: niente più «CF più basso»
+        tra gli uffici autonomi sullo stesso dominio):
+        1. sezione AT su un dominio proprio (non piattaforma, non dominio di un ufficio autonomo): trovata dalla mappa
+           AT → ente autonomo (regola 0.3 punto 3); altrimenti nessun cambio, segnalata;
+        2. SFE: la UO «Ambito Territoriale di <provincia>» fattura con il CF di un ufficio autonomo → sua
+           articolazione; con il CF di un'altra UO del MIM → articolazione del Ministero (m_pi);
+        3. nessuna sezione AT, o sezione su una piattaforma o sul sito del Ministero → m_pi;
+        4. sezione AT sul dominio di uffici autonomi → l'ufficio con la sezione AT identica, altrimenti l'ufficio
+           scolastico regionale della stessa regione (SFE «RicezioneFatture…-<regione>»), altrimenti l'unico ufficio
+           autonomo di quel dominio; se nessuno dei tre decide, nessun cambio, segnalata."""
         ctx = self.ctx
         mpi = ctx.ipa_entity("m_pi")
         auto = {cf: o for cf, o in ctx.overrides.items() if o.get("autonomy") == "autonomous"
                 and o.get("parent_cf") == mpi[1]}
-        sib_domain = {}
+        head_at, head_dom = {}, defaultdict(set)
         for cf, o in sorted(auto.items()):
             at = re.search(r"https?://\S+", o.get("source", ""))
-            dom = _reg_domain(host_of(at.group(0))) if at else ""
-            row = ctx.run.get(cf, {})
-            dom = dom or _reg_domain(host_of(row.get("at_section_url", "")))
-            if dom:
-                sib_domain.setdefault(dom, cf)
+            url = at.group(0) if at else ctx.run.get(cf, {}).get("at_section_url", "")
+            head_at[cf] = _url_key(url)
+            if _reg_domain(host_of(url)):
+                head_dom[_reg_domain(host_of(url))].add(cf)
+        # SFE: CF di fatturazione delle UO del MIM (ambiti territoriali e uffici regionali)
+        sfe_ambito, head_region = defaultdict(set), {}
+        for x in ctx.sfe:
+            if x["Codice_IPA"] != "m_pi":
+                continue
+            d, bcf = x["Descrizione_uo"].strip(), x["Codice_fiscale_sfe"].strip()
+            m = re.match(r"(?i)ambito\s+territoriale\s+(?:di\s+)?(.+)$", d)
+            if m:
+                for place in re.split(r"(?i)\s+ed?\s+(?:di\s+)?", m.group(1)):
+                    sfe_ambito[_place(place)].add((bcf, d))
+            m = re.match(r"(?i)RicezioneFattureContabilita\w*-(.+)$", d)
+            if m and bcf in auto:
+                head_region[bcf] = _place(m.group(1))
         out = []
         for cf in sorted(fam):
             if "usr" not in fam[cf]:
@@ -664,30 +718,69 @@ class Schools:
             base_ev = (f"denominazione di ufficio periferico del Ministero dell'istruzione (USR, ambito territoriale, "
                        f"ex provveditorato, CSA); CF assente da IPA e da SFE; ultimo anno L.190: "
                        f"{ctx.l190_year(cf) or '-'}")
-            if not h or USR_PLATFORMS.search(h):
+            platform = not h or USR_PLATFORMS.search(h)
+            # 1. dominio proprio
+            if not platform and dom not in head_dom:
+                if at_src == "at_map":
+                    ev = base_ev + f"; sezione AT propria trovata dalla mappa AT: {at_url}"
+                    out.append(Decision(cf, "school_office_mim", "office", "", *mpi, confidence="measured", evidence=ev,
+                                        office_name=r["name"], basis="Ufficio con sito e sezione «Amministrazione "
+                                        "trasparente» propri (trovata dalla mappa AT): regola 0.3 punto 3 della "
+                                        "decisione office-aggregation-2026-12-01", extra={"autonomous": True,
+                                                                                         "source": f"at_map: {at_url}"}))
+                else:
+                    out.append(Decision(cf, "school_office_mim", "flag", flag="own_domain_at_unverified",
+                                        confidence="candidate", evidence=base_ev + f"; sezione AT candidata {at_url} "
+                                        f"su dominio proprio, non confermata dalla mappa AT: resta com'è"))
+                continue
+            # 2. SFE: ambito territoriale della provincia dell'ufficio
+            prov = _place(r.get("province", ""))
+            where = set(prov.split()) if prov else set(_place(r["name"]).split())
+            hits = {bd for place, bds in sfe_ambito.items() if place and set(place.split()) <= where for bd in bds}
+            if len({b for b, _ in hits}) == 1:
+                bcf, desc = sorted(hits)[0]
+                sev = (f"; SFE: la UO «{desc}» del Ministero dell'istruzione fattura con il CF {bcf}"
+                       + (f"; sezione AT {at_url}" if at_url else ""))
+                if bcf in auto:
+                    out.append(self._usr_member(cf, r, bcf, auto, base_ev + sev + f", ufficio autonomo", "measured"))
+                else:
+                    out.append(Decision(cf, "school_office_mim", "office", "office_of_ipa_entity", *mpi,
+                                        confidence="measured", evidence=base_ev + sev + ", articolazione del Ministero",
+                                        office_name=r["name"],
+                                        extra={"text": "Ufficio periferico del Ministero dell'istruzione e del merito"}))
+                continue
+            # 3. nessuna sezione AT propria
+            if platform:
                 ev = base_ev + (f"; sezione AT su piattaforma o sito del ministero ({h})" if h else "; nessuna sezione AT")
                 out.append(Decision(cf, "school_office_mim", "office", "office_of_ipa_entity", *mpi,
                                     confidence="candidate", evidence=ev, office_name=r["name"],
                                     extra={"text": "Ufficio periferico del Ministero dell'istruzione e del merito"}))
-            elif dom in sib_domain and sib_domain[dom] != cf:
-                head = sib_domain[dom]
-                hname = auto[head].get("office_name") or ctx.run.get(head, {}).get("name", "")
-                ev = base_ev + f"; sezione AT {at_url} sul dominio {dom} dell'ufficio autonomo {head} «{hname}»"
-                out.append(Decision(cf, "school_office_mim", "office", "office_of_autonomous_entity", "", head, hname,
-                                    confidence="candidate", evidence=ev, office_name=r["name"], group="",
-                                    extra={"text": f"articolazione dell'ufficio scolastico autonomo «{hname}»"}))
-            elif at_src == "at_map":
-                ev = base_ev + f"; sezione AT propria trovata dalla mappa AT: {at_url}"
-                out.append(Decision(cf, "school_office_mim", "office", "", *mpi, confidence="measured", evidence=ev,
-                                    office_name=r["name"], basis="Ufficio con sito e sezione «Amministrazione "
-                                    "trasparente» propri (trovata dalla mappa AT): regola 0.3 punto 3 della decisione "
-                                    "office-aggregation-2026-12-01", extra={"autonomous": True,
-                                                                             "source": f"at_map: {at_url}"}))
+                continue
+            # 4. dominio di uffici autonomi
+            cands = sorted(head_dom[dom] - {cf})
+            same = [x for x in cands if head_at.get(x) and head_at[x] == _url_key(at_url)]
+            regional = [x for x in cands if head_region.get(x) and head_region[x] == _place(r.get("region", ""))]
+            if len(same) == 1:
+                head, why = same[0], "sezione AT identica a quella dell'ufficio autonomo"
+            elif len(regional) == 1:
+                head, why = regional[0], (f"ufficio scolastico regionale della stessa regione (SFE: «RicezioneFatture"
+                                          f"…-{head_region[regional[0]]}»)")
+            elif len(cands) == 1:
+                head, why = cands[0], "unico ufficio autonomo con la sezione AT su quel dominio"
             else:
                 out.append(Decision(cf, "school_office_mim", "flag", flag="own_domain_at_unverified",
-                                    confidence="candidate", evidence=base_ev + f"; sezione AT candidata {at_url} su "
-                                    f"dominio proprio, non confermata dalla mappa AT: resta com'è"))
+                                    confidence="candidate", evidence=base_ev + f"; sezione AT {at_url} sul dominio {dom} "
+                                    f"di più uffici autonomi ({' '.join(cands)}), nessuna prova che scelga: resta com'è"))
+                continue
+            ev = base_ev + f"; sezione AT {at_url} sul dominio {dom}: {why}"
+            out.append(self._usr_member(cf, r, head, auto, ev, "candidate"))
         return out
+
+    def _usr_member(self, cf: str, r: dict, head: str, auto: dict, ev: str, conf: str) -> Decision:
+        hname = auto[head].get("office_name") or self.ctx.run.get(head, {}).get("name", "")
+        return Decision(cf, "school_office_mim", "office", "office_of_autonomous_entity", "", head, hname,
+                        confidence=conf, evidence=ev + f" {head} «{hname}»", office_name=r["name"], group="",
+                        extra={"text": f"articolazione dell'ufficio scolastico autonomo «{hname}»"})
 
     def dsu(self, fam) -> list[Decision]:
         ctx = self.ctx
@@ -709,6 +802,18 @@ class Schools:
             out.append(Decision(cf, "student_aid_merged", "status", "merged_into_ipa_entity", p["Codice_IPA"],
                                 p["Codice_fiscale_ente"], p["Denominazione_ente"], confidence="candidate", evidence=ev))
         return out
+
+
+def _url_key(u: str) -> str:
+    """URL confrontabile: senza schema, «www.» e barra finale, minuscolo."""
+    u = re.sub(r"^[a-z]+://", "", (u or "").strip().lower())
+    return re.sub(r"^www\d?\.", "", u).rstrip("/")
+
+
+def _place(s: str) -> str:
+    """Nome di luogo confrontabile (maiuscole ASCII, apostrofi e trattini come spazi, senza «di», «e», «della»)."""
+    t = re.sub(r"[^A-Z0-9 ]", " ", norm(s))
+    return " ".join(w for w in t.split() if w not in ("DI", "E", "ED", "DELLA", "DEL", "PER", "LA", "L"))
 
 
 def _reg_domain(h: str) -> str:
