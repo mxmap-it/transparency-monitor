@@ -6,6 +6,14 @@ name's distinctive tokens. A match upgrades the website fact to `measured`
 
 Resumable; >=5 s between requests (same-host rule covers all hosts here).
 Usage: python tools/indicepa_expand/confirm_sites.py [--limit N] [--db PATH]
+
+Via casa (`--retry-errors`, `--recheck-home-errors`, `--recheck-rc97`; ops-pace-0.4, regola g1 di D8): uno slot di
+core/tunnel.py (lavoro `indicepa-recheck`, subito dopo controprova e cross-pvl-residential) per tutto il ripasso, e
+prima di ogni sito `Slot.admit_url()` (un URL del tetto comune della notte). Senza slot, a finestra chiusa, a tetto
+raggiunto o con un lavoro più importante in attesa: rc 2, nulla registrato per il sito non mandato, il ripasso
+riprende da lì. Esiti e classificazione invariati.
+`--recheck-rc97`: una sola riprova da casa dei 1.061 `error curl_rc97` del ripasso del 26/11 (tunnel conteso, OPS-14),
+fonte `confirm_crawl_residential3`; prima di scrivere copia il DB in `expand.before-recheck-rc97.sqlite`.
 """
 from __future__ import annotations
 
@@ -20,6 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 UA = "Mozilla/5.0 (compatible; visibilita-pa/1.0; +https://github.com/mxmap-it)"
+TUNNEL_JOB = "indicepa-recheck"  # nome in visibilita_pa/core/tunnel.PRIORITY (rc97 e ripassi indicepa)
+RC97_BACKUP = "expand.before-recheck-rc97.sqlite"
 STOP = {"di", "del", "della", "delle", "dei", "degli", "e", "per", "la", "il", "lo",
         "srl", "spa", "s.r.l.", "s.p.a.", "societa", "azienda", "ente", "comune",
         "provincia", "regione", "istituto", "consorzio"}
@@ -41,6 +51,33 @@ def tunnel_ok(socks: str) -> bool:
                           capture_output=True).returncode == 0:
             return True
     return False
+
+
+def take_slot(job: str = TUNNEL_JOB):
+    """Uno slot del tunnel per il ripasso (regola g1), o None dopo aver stampato perché."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from visibilita_pa.core import tunnel
+    slot = tunnel.acquire_slot(job)
+    if slot is None:
+        reason = "outside_window" if not tunnel.in_night_window() else tunnel.gate_reason(job) or "no_slot"
+        print(f"nessuno slot del tunnel ({reason}): nulla da fare")
+    return slot
+
+
+def backup_once(db: str, name: str = RC97_BACKUP) -> Path:
+    """Copia del DB prima del primo ripasso che lo scrive (API di backup di sqlite); non sovrascrive una copia esistente."""
+    dst = Path(db).with_name(name)
+    if not dst.exists():
+        part = dst.with_name(dst.name + ".part")
+        src, out = sqlite3.connect(db), sqlite3.connect(part)
+        try:
+            src.backup(out)
+        finally:
+            out.close()
+            src.close()
+        part.replace(dst)
+    return dst
 
 
 def fetch(url: str, socks: str = "", insecure: bool = False) -> tuple[str, str]:
@@ -72,9 +109,13 @@ def main(argv=None):
                     help="redo once the errors of the 18/11 residential retry, which had no tunnel check: "
                          "the tunnel is verified before each failure is recorded; certificate errors "
                          "(curl rc 60) are refetched without verification and recorded as site_tls=invalid")
+    ap.add_argument("--recheck-rc97", action="store_true",
+                    help="redo once from home the 'error curl_rc97' rows of the --recheck-home-errors pass "
+                         "(26/11, tunnel contended): same checks, source confirm_crawl_residential3, DB copied first")
     ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
-    socks = a.socks if (a.retry_errors or a.recheck_home_errors) else ""
+    socks = a.socks if (a.retry_errors or a.recheck_home_errors or a.recheck_rc97) else ""
+    verified = a.recheck_home_errors or a.recheck_rc97  # tunnel verified before each failure is recorded
     con = sqlite3.connect(a.db)
     cur = con.cursor()
     if a.retry_errors:
@@ -91,23 +132,51 @@ def main(argv=None):
             "SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2), e.name, c.value FROM facts c "
             "JOIN entities e ON e.cf=c.cf WHERE c.field='site_check' AND c.value LIKE 'error%' "
             "AND c.source='confirm_crawl_residential' ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
-        if todo and not tunnel_ok(socks):
-            print("tunnel non raggiunge internet: nulla da fare")
-            return 2
+    elif a.recheck_rc97:
+        todo = cur.execute(
+            "SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2), e.name, c.value FROM facts c "
+            "JOIN entities e ON e.cf=c.cf WHERE c.field='site_check' AND c.value LIKE 'error curl_rc97 %' "
+            "AND c.source='confirm_crawl_residential2' ORDER BY c.cf LIMIT ?", (a.limit,)).fetchall()
     else:
         todo = cur.execute(
             "SELECT f.cf, f.value, e.name FROM facts f JOIN entities e ON e.cf=f.cf "
             "WHERE f.field='website' AND f.confidence='candidate' "
             "AND NOT EXISTS (SELECT 1 FROM facts c WHERE c.cf=f.cf AND c.field='site_check') "
             "ORDER BY f.cf LIMIT ?", (a.limit,)).fetchall()
+    slot = None
+    if todo and socks:
+        slot = take_slot()
+        if slot is None:
+            return 2
+        if verified and not tunnel_ok(socks):
+            slot.release()
+            print("tunnel non raggiunge internet: nulla da fare")
+            return 2
+        if a.recheck_rc97:
+            print(f"copia del DB: {backup_once(a.db)}")
+    try:
+        return _run(a, con, cur, todo, socks, verified, slot)
+    finally:
+        if slot is not None:
+            slot.release()
+
+
+def _run(a, con, cur, todo, socks, verified, slot):
     n_ok = n_no = n_err = 0
-    src = ("confirm_crawl_residential2" if a.recheck_home_errors
+    src = ("confirm_crawl_residential3" if a.recheck_rc97
+           else "confirm_crawl_residential2" if a.recheck_home_errors
            else "confirm_crawl_residential" if socks else "confirm_crawl")
-    for cf, site, name, *prev in todo:
+    for n, (cf, site, name, *prev) in enumerate(todo):
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         insecure = bool(prev) and prev[0].startswith("error curl_rc60")
+        if slot is not None:
+            reason = slot.admit_url()
+            if reason:
+                print(f"{ts} slot del tunnel lasciato ({reason}) a {n}/{len(todo)}: stop")
+                con.commit()
+                return 2
         html, err = fetch(site, socks, insecure)
-        if err and a.recheck_home_errors and not tunnel_ok(socks):
+        if err and verified and not tunnel_ok(socks):
             print(f"{ts} tunnel perso durante {site}: stop, nulla registrato")
             con.commit()
             return 2

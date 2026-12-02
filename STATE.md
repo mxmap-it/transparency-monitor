@@ -130,7 +130,22 @@ ripartibili, col Pacer condiviso (≥ 5 s per IP). Nessun CAPTCHA, nessuna PEC, 
   - Priorità: controprova > cross-pvl-residential > rc97/ripassi indicepa > AT-04 > L5 dell'imbuto > D7 seconda
     origine > blacklist > W1-2 > L5 FOIA.
   - La controprova conta nel tetto ma non viene rifiutata.
-  - Limite: cross-pvl-residential e i ripassi indicepa sono lavori legacy senza slot e non registrano URL.
+  - **cross-pvl-residential e ripassi indicepa agli slot (2/12 sera, METODO «Regola g1», registro ops-pace-0.4).**
+    - `map cross-pvl-residential` prende uno slot `cross-pvl-residential` (posto subito dopo la controprova).
+      `confirm_sites.py` e `validate_control.py` via casa prendono uno slot `indicepa-recheck` (posto di rc97 nell'ordine
+      di D8).
+    - Prima di ogni URL chiedono `Slot.admit_url()`: un URL per coppia o per sito nel tetto della notte. Il robots.txt
+      da casa di cross-pvl si registra dopo, senza rifiuto.
+    - Senza slot, finestra chiusa, tetto raggiunto o cessione del posto: rc 2, nessun `.finished`, il passo dopo
+      riprende da lì. Esiti e classificazione invariati.
+    - Nuovo `--recheck-rc97` (una riprova dei 1.061 `site_check` e dei 32 `control_check` `error curl_rc97`, fonte
+      `*_residential3`, copia del DB in `expand.before-recheck-rc97.sqlite` prima di scrivere).
+      **Non lanciato e senza riga nel watchdog.** Comando, come mxmap.it, di notte e dopo il `.finished` della
+      controprova: `.venv/bin/python tools/indicepa_expand/confirm_sites.py --recheck-rc97 --limit 100000`, poi
+      `validate_control.py --recheck-rc97`.
+    - Test in `tests/test_tunnel.py` (ultime cinque funzioni).
+    - Nessun processo cross-pvl-residential o indicepa era attivo al cambiamento. Le righe del watchdog restano
+      com'erano: la prossima partenza di cross-pvl-residential usa già il codice nuovo.
 - **Watchdog, opzione 1.** In `scripts/jobs_watchdog.sh`, nel cron */30 esistente, righe per imbuto, L5, W1-2 (2),
   W1-3, giro PVL, W1-6 e FOIA.
   - Nuova funzione `script_job` per i programmi che prendono da sé il lock e scrivono da sé il marcatore. Guarda il
@@ -141,7 +156,8 @@ ripartibili, col Pacer condiviso (≥ 5 s per IP). Nessun CAPTCHA, nessuna PEC, 
   - (Fabio, D5) L2 pieno.
   - (W1-10) Gold set FOIA prima di pubblicare. Nuova verifica a mano del richiamo, obiettivo ≥ 85%
     (`docs/FOIA-PILOT.md`, ultima sezione): non fatta sul pilota rifatto.
-  - (indicepa-expand) Adozione degli slot e del tetto in `confirm_sites.py` e `validate_control.py`.
+  - (D8) Lancio del ripasso rc97 (`--recheck-rc97`): a mano o con una riga nel watchdog, dopo il `.finished` della
+    controprova.
   - (W2-8) L5 FOIA.
   - (D7) Seconda origine.
 

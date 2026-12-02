@@ -769,8 +769,8 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
     contare 3 connessioni.
   - Ritmo, budget e verifica della lista nera non cambiano. Le costanti di `pacing.py` e `blacklist_check.py` passano a
     ops-pace-0.3 solo per allineare la famiglia.
-  - I ripassi indicepa (`confirm_sites.py`, `validate_control.py`) non usano ancora gli slot: i loro file sono di un
-    altro lavoro in corso. Restano fra i lavori legacy.
+  - I ripassi indicepa (`confirm_sites.py`, `validate_control.py`) non usavano ancora gli slot: i loro file erano di
+    un altro lavoro in corso. Li hanno adottati il 2/12 sera, con cross-pvl-residential (regola g1, sotto).
 
 - **Regola g1 per i lavori via casa (ops-pace-0.4, 2/12, decisione di Fabio su D8, proposta A).** Vale per i lavori
   via casa oltre la controprova (scheda `decisions/pending-2026-12/d08-runs-and-night-work.md`, punto g).
@@ -788,11 +788,30 @@ classificazione cambia. Codice: `visibilita_pa/core/pacing.py`, `visibilita_pa/c
   - **La controprova** (approvata il 24/11) non aspetta se stessa e tiene i suoi 3 fili. Ogni suo URL via casa si
     registra nel tetto ma non viene rifiutato: la notte in cui finisce, gli altri lavori hanno solo il residuo.
   - **L5 dell'imbuto** (`discovery residential`) prende uno slot e gira con un filo, prima fino a 3.
-  - **Limiti dichiarati.** I lavori legacy senza slot (cross-pvl-residential e ripassi indicepa, compreso quello dei
-    1.061 rc97) non registrano i loro URL. Contano per le connessioni ma non per il tetto, finché non adottano gli
-    slot: i loro file sono di altri lavori. I due processi del ricontrollo W1-2 avviati il 2/12 alle 07:56Z hanno
-    caricato la ops-pace-0.3 e adottano la regola solo al riavvio. Fino ad allora possono prendere uno slot della scala
-    di notte, se nessuno più importante aspetta.
+  - **cross-pvl-residential e ripassi indicepa (2/12 sera).** Prendono anche loro uno slot (lavori
+    `cross-pvl-residential` e `indicepa-recheck`) e prima di ogni URL via casa chiedono `Slot.admit_url()`: finestra
+    aperta, tetto non raggiunto, nessun lavoro più importante in attesa a tunnel pieno, poi un URL registrato nel tetto.
+    - Unità: cross-pvl-residential un URL per coppia (la scala su quell'URL); il robots.txt chiesto da casa per la
+      sezione aggiunta si registra dopo, senza rifiuto. Ripassi indicepa: un URL per sito (curl con i redirect). Le
+      prove del tunnel (`tunnel_ok`, richieste a google.com e wikipedia.org) non contano, come altrove.
+    - Se manca lo slot, se la finestra chiude, se il tetto è raggiunto o se il lavoro deve cedere il posto: rc 2, la
+      coppia o il sito non mandati restano con l'esito di prima, il watchdog non scrive il `.finished` e il passo dopo
+      riprende da lì. Gli esiti e la classificazione non cambiano.
+    - Il crawl dal server di `confirm_sites.py` e `validate_control.py` (senza opzioni via casa) non prende slot.
+    - **Ripasso dei 1.061 rc97** (`confirm_sites.py --recheck-rc97`; `validate_control.py --recheck-rc97` per i 32
+      `control_check`): una sola riprova da casa delle righe `error curl_rc97` del ripasso del 26/11 (fonte
+      `*_residential2`, tunnel conteso, OPS-14), con gli stessi controlli di `--recheck-home-errors`. Il tunnel si
+      verifica prima di registrare ogni errore. Fonte nuova `confirm_crawl_residential3` / `site_crawl_residential3`,
+      così le righe rifatte non si ripescano. Prima di scrivere, copia del DB in
+      `lavoro/indicepa-expand/expand.before-recheck-rc97.sqlite`. L'export dell'estensione legge
+      `confirm_crawl_residential3` per prima: sui dati di oggi non cambia nulla, perché righe così non ce ne sono.
+    - Restano in `LEGACY_JOBS` le righe di comando di prima, solo per un processo avviato prima del cambiamento e
+      senza slot. L'L5 dell'imbuto (`discovery.TUNNEL_JOBS`, file di (a)) li conta ancora anche con `pgrep`, oltre
+      allo slot: è un doppio conteggio dal lato sicuro, come per la controprova.
+  - **Limiti dichiarati.** Fino al 2/12 sera cross-pvl-residential e i ripassi indicepa non registravano i loro URL
+    (nessuno dei due ha girato via casa da quando c'è la regola g1). I due processi del ricontrollo W1-2 avviati il
+    2/12 alle 07:56Z hanno caricato la ops-pace-0.3 e adottano la regola solo al riavvio. Fino ad allora possono
+    prendere uno slot della scala di notte, se nessuno più importante aspetta.
 - **Priorità** fra chi aspetta uno slot (ops-pace-0.4, ordine di D8): controprova > cross-pvl-residential > ripassi
   indicepa (rc97) > AT-04 da casa > L5 dell'imbuto > seconda origine di D7 > `blacklist_check` > scala di map
   (`--ladder` e coda da casa del recheck, W1-2) > L5 FOIA.
@@ -2018,6 +2037,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
 | pvl-L1-0.4 | 2026-12-02 | PVL livello 1 (W1-3): link scritti male `invalid_url` (C2) con `malformed_kind` (scheme_invalid, scheme_doubled, host_invalid_chars, host_missing, concatenated) e tipo proposto `invalid_link_malformed` (D4), senza richieste né OONI; richiesta nella forma del browser (spazi, controlli, barre rovesciate); curl rc=1 → invalid_url, rc=3 → tool_error da rimisurare; nel campione i link scritti male e quelli che solo il browser apre; colonne `malformed_kind`, `violation_type`, `fetch_url`; riclassificazione offline di novembre (invalid_url 3 → 3.761, tool_error 2.367 → 516 prima della rimisura); seconde misure dal server su 29.263 URL, che per gli esiti HTTP non confermano (D15); lista `pvl-level1-http-2026-12` per la controprova (21.569 URL 4xx) |
 | at-map-0.4 | 2026-12-02 | mappa AT (W1-2): firme WAF lette solo sulle risposte respinte (`active_block`; scala con `clients.run_ladder_served`, giudizio served-0.1): 16 sezioni «solo browser» erano pagine servite; stato del robots.txt registrato (`robots_ok`, `robots_absent`, `robots_unreachable`) con verdetto invariato e testo archiviato; tracce di pagina, robots e gradini (`trace_sha256`); controprova di `--ladder` solo con uno slot del tunnel, altrimenti in coda; ricontrollo confermabile `recheck` in un DB a parte (3 giorni UTC, stesso client e UA, catena con il robots dell'host istituzionale, conferma a 60 minuti o 3 giorni con `confirm_series`, storia) e scala dal server su 1.084 + 14 URL; coda residenziale solo come lista |
 | residential-countercheck-0.2 | 2026-12-02 | controprova (W1-1): uno slot di `core/tunnel.py` per filo e lock del run; parametri `--run`, `--level1-run`, `--cross-run`; fonte `pvl-level1-tls-waf` (certificato predefinito di un WAF o proxy TLS, 15 URL) e fonti esterne `lavoro/residential/sources/*.csv`; sha256 del corpo da casa e dal server, testo dei gradini browser archiviato; `origin_snapshots` per notte (ASN, IP solo come sha256); screenshot di chiusura WebP < 80 KB da casa e, per `datacenter_blocked`, dal server, uno per host e verdetto, e comando `screenshots` per i casi già chiusi; sorveglianza `health` con allarme in `health.json` e riavvio dopo 40 minuti senza esiti; nessun verdetto cambia significato |
+| ops-pace-0.4 (cross-pvl-residential e ripassi indicepa agli slot, 2/12 sera) | 2026-12-02 | cross-pvl-residential (`map cross-pvl-residential`) e i ripassi indicepa (`confirm_sites.py`, `validate_control.py` con `--retry-errors`, `--recheck-home-errors` e il nuovo `--recheck-rc97`) prendono uno slot di `core/tunnel.py` e chiedono ogni URL via casa con `Slot.admit_url()` (finestra, tetto g1 della notte, cessione del posto); stop con rc 2 e ripresa dal punto lasciato; priorità invariata (controprova > cross-pvl-residential > ripassi indicepa e rc97 > AT-04 > …); `--recheck-rc97`: una riprova sola dei 1.061 + 32 `error curl_rc97` del 26/11, fonte `*_residential3`, copia del DB prima; l'export dell'estensione legge `confirm_crawl_residential3` per prima (nessuna riga così oggi); esiti e classificazione invariati |
 | ops-pace-0.4 | 2026-12-02 | regola g1 di D8 (Fabio, 2/12) per i lavori via casa oltre la controprova: slot solo dopo `countercheck-2026-11.finished`, uno slot per lavoro, tetto comune di 2.800 URL via casa per notte (`lavoro/residential/night-budget/`, `Slot.consume`/`record`, rifiuto sotto lock), controprova contata ma mai rifiutata; priorità nell'ordine di D8; L5 dell'imbuto con uno slot e un filo; nessuna classificazione cambia |
 | ops-pace-0.3 | 2026-12-02 | slot del tunnel adottati dalla controprova (W1-1): chi tiene uno slot, con i suoi lanciatori, e i lanciatori di chi chiede non contano come lavori legacy; `legacy_jobs(base=…)`; ritmo, budget e verifica della lista nera invariati (costanti allineate alla famiglia) |
 | foia-0.2.1 | 2026-12-02 | correzioni della verifica di W1-8: confidenza dei recapiti d'ufficio secondo l'associazione (pagina = `low`); «404» da solo solo in titolo e h1; «Responsabile della trasparenza» = `rpct`; ufficio legato alle richieste (400 caratteri, o stesso ufficio legato altrove); header di una section come contenuto; pagina corta con ufficio e recapito non vuota; PEC nominative contate e non conservate; estratto del blocco e valori del modello senza nomi; `find_access_link(knowledge=False)` per la prova scritta prima della regola di conoscenza; esiti del pilota invariati |

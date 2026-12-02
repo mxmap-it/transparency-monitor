@@ -266,7 +266,8 @@ REASON_EXPLANATION = {  # spiegazione estesa di ogni motivo (registro dei motivi
                             "motivo.",
 }
 
-SITE_CHECK_SOURCES = ("confirm_crawl_residential2", "confirm_crawl_residential", "confirm_crawl")
+# residential3: riprova unica dei rc97 del 26/11 (confirm_sites.py --recheck-rc97), la più recente
+SITE_CHECK_SOURCES = ("confirm_crawl_residential3", "confirm_crawl_residential2", "confirm_crawl_residential", "confirm_crawl")
 CONF_RANK = {"confirmed": 0, "measured": 1, "candidate": 2}
 
 # --- fonti e provenienza (richiesta di Fabio del 1/12: ogni campo con la sua fonte, tutto riproducibile) ----------

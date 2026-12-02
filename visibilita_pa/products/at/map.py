@@ -200,6 +200,7 @@ def default_changes_path(now=None) -> Path:
 
 
 TUNNEL_JOB = "map-ladder"  # nome del lavoro in core/tunnel.PRIORITY (scala di map e coda residenziale del recheck)
+CROSS_PVL_RESIDENTIAL_JOB = "cross-pvl-residential"  # nome in core/tunnel.PRIORITY (subito dopo la controprova)
 _queue_lock = threading.Lock()
 
 
@@ -584,10 +585,14 @@ def cmd_cross_pvl_residential(a):
     residential tunnel with the client ladder; when the page answers like an AT section it joins the map
     with access_scope `datacenter_blocked` and active block `blocked_waf_ip` — search engines crawl from
     datacenters, so the block weighs on indexability exactly like in map_entity. One connection at a time.
-    Resumable: the pair outcome in `pairs_done` becomes `*_residential`. Tunnel down -> rc 2, nothing recorded."""
+    Resumable: the pair outcome in `pairs_done` becomes `*_residential`. Tunnel down -> rc 2, nothing recorded.
+    ops-pace-0.4 (regola g1 di D8): one slot of core/tunnel.py for the whole pass; before every pair
+    `Slot.admit_url()` (one URL of the night cap per pair, i.e. per ladder; the robots.txt fetched from home is
+    recorded afterwards, never refused). No slot, window closed, night cap reached or a more important job waiting:
+    rc 2, the pair is left untouched and the next pass resumes from it. Outcomes and classification unchanged."""
     import re as _re
     import sqlite3 as _sq
-    from visibilita_pa.core import origins
+    from visibilita_pa.core import origins, tunnel
     c = db(a.run)
     rx = _re.compile(r"amministrazione[-_ ]?trasparente|trasparenza", _re.I)
     cc = _sq.connect(a.countercheck_db or DEFAULT_COUNTERCHECK_DB)
@@ -600,8 +605,21 @@ def cmd_cross_pvl_residential(a):
     print(f"{now_utc()} cross-pvl-residential: {len(todo)} coppie da rifare da casa", flush=True)
     pacer, robots_cache, added = Pacer(), {}, 0
     pw_ctx = None
+    slot = None
+    if todo:
+        slot = tunnel.acquire_slot(CROSS_PVL_RESIDENTIAL_JOB)
+        if slot is None:
+            reason = ("outside_window" if not tunnel.in_night_window() else
+                      tunnel.gate_reason(CROSS_PVL_RESIDENTIAL_JOB) or "no_slot")
+            print(f"{now_utc()} cross-pvl-residential: nessuno slot del tunnel ({reason}): stop", flush=True)
+            return 2
     try:
         for n, (eid, url, server_outcome) in enumerate(todo, 1):
+            reason = slot.admit_url()
+            if reason:
+                print(f"{now_utc()} cross-pvl-residential: slot lasciato ({reason}) a {n - 1}/{len(todo)}: stop",
+                      flush=True)
+                return 2
             o = origins.first_residential_available()
             if o is None:
                 print(f"{now_utc()} tunnel giu: stop", flush=True)
@@ -641,6 +659,7 @@ def cmd_cross_pvl_residential(a):
                 continue
             sec_host = _host(final)
             if sec_host not in robots_cache:  # robots.txt from home too: the server is rejected by the WAF
+                slot.record(1)  # ops-pace-0.4: counted in the night cap, never refused (the pair is already admitted)
                 with pacer(sec_host):
                     rr = checks.curl(f"https://{sec_host}/robots.txt", UA_BOT, extra_args=tuple(o.curl_args))
                 text = rr.get("_html") if rr.get("status") == 200 else None
@@ -670,6 +689,8 @@ def cmd_cross_pvl_residential(a):
     finally:
         if pw_ctx is not None:
             pw_ctx.stop()
+        if slot is not None:
+            slot.release()
     print(f"{now_utc()} cross-pvl-residential: aggiunte {added} sezioni", flush=True)
     return 0
 

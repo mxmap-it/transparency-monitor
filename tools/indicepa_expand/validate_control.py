@@ -13,6 +13,12 @@ Any signal -> fact control_evidence (source site_crawl, measured). societa_trasp
 or socio_pubblico counts as independent confirmation: obligation_class is upgraded to
 confirmed (two independent sources: MEF census + the entity's own site). Resumable,
 >=5 s per request. Usage: ... validate_control.py [--limit N]
+
+Via casa (`--retry-errors`, `--recheck-home-errors`, `--recheck-rc97`; ops-pace-0.4, regola g1 di D8): come
+confirm_sites.py, uno slot di core/tunnel.py (lavoro `indicepa-recheck`) e `Slot.admit_url()` prima di ogni sito;
+senza slot, a finestra chiusa, a tetto raggiunto o con un lavoro più importante in attesa: rc 2, il ripasso riprende da
+lì. `--recheck-rc97`: una sola riprova da casa dei 32 `error curl_rc97` del ripasso precedente, fonte
+`site_crawl_residential3`, dopo la copia del DB. Esiti e classificazione invariati.
 """
 from __future__ import annotations
 
@@ -68,9 +74,13 @@ def main(argv=None):
     ap.add_argument("--recheck-home-errors", action="store_true",
                     help="redo once the errors of the residential retry, which had no tunnel check: "
                          "the tunnel is verified before each failure is recorded")
+    ap.add_argument("--recheck-rc97", action="store_true",
+                    help="redo once from home the 'error curl_rc97' rows of the --recheck-home-errors pass: "
+                         "same checks, source site_crawl_residential3, DB copied first")
     ap.add_argument("--socks", default="127.0.0.1:1080")
     a = ap.parse_args(argv)
-    socks = a.socks if (a.retry_errors or a.recheck_home_errors) else ""
+    socks = a.socks if (a.retry_errors or a.recheck_home_errors or a.recheck_rc97) else ""
+    verified = a.recheck_home_errors or a.recheck_rc97  # tunnel verified before each failure is recorded
     con = sqlite3.connect(a.db)
     cur = con.cursor()
     if a.retry_errors:
@@ -83,14 +93,16 @@ def main(argv=None):
               AND c.source='site_crawl'  -- residential errors are final: retrying them would loop
             ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
     elif a.recheck_home_errors:
-        from confirm_sites import tunnel_ok
         todo = cur.execute("""
             SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2) FROM facts c
             WHERE c.field='control_check' AND c.value LIKE 'error%' AND c.source='site_crawl_residential'
             ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
-        if todo and not tunnel_ok(socks):
-            print("tunnel non raggiunge internet: nulla da fare")
-            return 2
+    elif a.recheck_rc97:
+        todo = cur.execute("""
+            SELECT c.cf, substr(c.value, instr(c.value, ' @') + 2) FROM facts c
+            WHERE c.field='control_check' AND c.value LIKE 'error curl_rc97 %'
+              AND c.source='site_crawl_residential2'
+            ORDER BY c.cf LIMIT ?""", (a.limit,)).fetchall()
     else:
         todo = cur.execute("""
         SELECT e.cf,
@@ -100,16 +112,44 @@ def main(argv=None):
         JOIN facts o ON o.cf=e.cf AND o.field='obligation_class' AND o.value='controllo_pubblico'
         WHERE NOT EXISTS (SELECT 1 FROM facts c WHERE c.cf=e.cf AND c.field='control_check')
         ORDER BY e.cf LIMIT ?""", (a.limit,)).fetchall()
+    slot = None
+    if todo and socks:
+        from confirm_sites import backup_once, take_slot, tunnel_ok
+        slot = take_slot()
+        if slot is None:
+            return 2
+        if verified and not tunnel_ok(socks):
+            slot.release()
+            print("tunnel non raggiunge internet: nulla da fare")
+            return 2
+        if a.recheck_rc97:
+            print(f"copia del DB: {backup_once(a.db)}")
+    try:
+        return _run(a, con, cur, todo, socks, verified, slot)
+    finally:
+        if slot is not None:
+            slot.release()
+
+
+def _run(a, con, cur, todo, socks, verified, slot):
+    if verified:
+        from confirm_sites import tunnel_ok
     n_conf = n_sig = n_none = n_err = 0
-    for cf, site in todo:
+    for n, (cf, site) in enumerate(todo):
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        src = ("site_crawl_residential2" if a.recheck_home_errors
+        src = ("site_crawl_residential3" if a.recheck_rc97
+               else "site_crawl_residential2" if a.recheck_home_errors
                else "site_crawl_residential" if socks else "site_crawl")
         if not site:
             verdict = "no_website"
         else:
+            reason = slot.admit_url() if slot is not None else ""
+            if reason:
+                print(f"{ts} slot del tunnel lasciato ({reason}) a {n}/{len(todo)}: stop")
+                con.commit()
+                return 2
             html, err = fetch(site, socks)
-            if err and a.recheck_home_errors and not tunnel_ok(socks):
+            if err and verified and not tunnel_ok(socks):
                 print(f"{ts} tunnel perso durante {site}: stop, nulla registrato")
                 con.commit()
                 return 2

@@ -529,3 +529,195 @@ def test_g1_l5_takes_one_slot_after_countercheck(tmp_path, monkeypatch, capsys):
     assert cp("a.it") == "a.it" and cp("b.it") == "b.it" and cp.key_for("x") == "k:x"
     assert tunnel.night_budget(NIGHT)["jobs"] == {d.L5_JOB: 2}
     s.release()
+
+
+# --- ops-pace-0.4, 2/12 sera: cross-pvl-residential e ripassi indicepa (rc97) agli slot e al tetto della notte --------
+
+def test_admit_url_reasons(monkeypatch):
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", 1)
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 3)
+    s = tunnel.acquire_slot("indicepa-recheck", now=NIGHT)
+    assert s.admit_url(now=NIGHT) == "" and s.admit_url(2, NIGHT) == ""
+    assert tunnel.night_budget(NIGHT)["jobs"] == {"indicepa-recheck": 3}
+    assert s.admit_url(now=NIGHT) == "night_cap"
+    assert s.admit_url(now=DAY) == "window_closed"
+    s.release()
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 100)
+    low = tunnel.acquire_slot("foia-l5", now=NIGHT)
+    others = [tunnel.acquire_slot(j, now=NIGHT) for j in ("map-ladder", "blacklist-check")]
+    tunnel.SLOT_DIR.joinpath(tunnel.WAIT_SUBDIR).mkdir(exist_ok=True)
+    tunnel.SLOT_DIR.joinpath(tunnel.WAIT_SUBDIR, "w.wait").write_text(
+        json.dumps({"job": "indicepa-recheck", "pid": os.getpid()}))
+    assert low.admit_url(now=NIGHT) == "yielded"  # tunnel pieno e un lavoro più importante aspetta: niente URL
+    assert tunnel.night_budget(NIGHT)["jobs"] == {"indicepa-recheck": 3}
+    for x in [low, *others]:
+        x.release()
+
+
+def _expand_db(path):
+    import sqlite3
+    c = sqlite3.connect(path)
+    c.executescript("""CREATE TABLE entities(cf TEXT PRIMARY KEY, name TEXT, category TEXT, region TEXT, status TEXT,
+                         first_seen TEXT, last_seen TEXT);
+      CREATE TABLE facts(cf TEXT, field TEXT, value TEXT, source TEXT, confidence TEXT, first_seen TEXT, last_seen TEXT,
+                         PRIMARY KEY (cf, field, value, source));
+      CREATE TABLE log(ts TEXT, cf TEXT, field TEXT, value TEXT, source TEXT, action TEXT);""")
+    ts = "2026-11-26T01:00:00Z"
+    for cf, name in (("00000000001", "ACQUE LOMBARDE SPA"), ("00000000002", "COMUNE DI PROVA"),
+                     ("00000000003", "ALTRO ENTE")):
+        c.execute("INSERT INTO entities VALUES (?,?,?,?,?,?,?)", (cf, name, "", "", "", ts, ts))
+    rows = [("00000000001", "website", "https://a.example", "anac", "candidate"),
+            ("00000000001", "site_check", "error curl_rc97 @https://a.example", "confirm_crawl_residential2", "measured"),
+            ("00000000002", "website", "https://b.example", "anac", "candidate"),
+            ("00000000002", "site_check", "error curl_rc97 @https://b.example", "confirm_crawl_residential2", "measured"),
+            ("00000000003", "site_check", "error curl_rc28 @https://c.example", "confirm_crawl_residential2", "measured"),
+            ("00000000001", "control_check", "error curl_rc97 @https://a.example", "site_crawl_residential2", "measured"),
+            ("00000000001", "obligation_class", "controllo_pubblico", "mef_census_2023", "measured")]
+    for r in rows:
+        c.execute("INSERT INTO facts VALUES (?,?,?,?,?,?,?)", (*r, ts, ts))
+    c.commit()
+    c.close()
+
+
+def _facts(path, field):
+    import sqlite3
+    c = sqlite3.connect(path)
+    try:
+        return {(cf, v, s) for cf, v, s in c.execute("SELECT cf, value, source FROM facts WHERE field=?", (field,))}
+    finally:
+        c.close()
+
+
+@pytest.fixture
+def indicepa(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "tools" / "indicepa_expand"))
+    import confirm_sites as cs
+    import validate_control as vc
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", 1)
+    monkeypatch.setattr(tunnel, "in_night_window", lambda now=None: True)
+    monkeypatch.setattr(cs, "tunnel_ok", lambda socks: True)
+    monkeypatch.setattr(cs.time, "sleep", lambda s: None)
+    monkeypatch.setattr(vc.time, "sleep", lambda s: None)
+    db = tmp_path / "expand.sqlite"
+    _expand_db(db)
+    return cs, vc, db
+
+
+def test_indicepa_rc97_takes_slot_and_counts(indicepa, monkeypatch):
+    """--recheck-rc97: uno slot `indicepa-recheck`, un URL del tetto per sito, copia del DB prima di scrivere, solo le
+    righe rc97 del ripasso precedente, stessi controlli (fonte residential3); slot liberato alla fine."""
+    cs, vc, db = indicepa
+    pages = {"https://a.example": ("acque lombarde spa 00000000001", ""), "https://b.example": ("", "curl_rc97")}
+    seen = []
+
+    def fake_fetch(url, socks="", insecure=False):
+        seen.append((url, tunnel.slots_in_use(), tunnel.held_slots()[0]["job"]))
+        return pages[url]
+    monkeypatch.setattr(cs, "fetch", fake_fetch)
+    assert cs.main(["--recheck-rc97", "--db", str(db), "--limit", "100"]) == 0
+    assert seen == [("https://a.example", 1, "indicepa-recheck"), ("https://b.example", 1, "indicepa-recheck")]
+    assert tunnel.slots_in_use() == 0
+    assert tunnel.night_budget()["jobs"] == {"indicepa-recheck": 2}
+    assert (db.parent / cs.RC97_BACKUP).exists()
+    checks = _facts(db, "site_check")
+    assert ("00000000001", "match_cf @https://a.example", "confirm_crawl_residential3") in checks
+    assert ("00000000002", "error curl_rc97 @https://b.example", "confirm_crawl_residential3") in checks
+    assert ("00000000003", "error curl_rc28 @https://c.example", "confirm_crawl_residential2") in checks  # non rc97
+    assert ("00000000001", "datacenter_blocked", "confirm_crawl_residential3") in _facts(db, "site_access_scope")
+    seen.clear()
+    assert cs.main(["--recheck-rc97", "--db", str(db)]) == 0 and seen == []  # una riprova sola
+
+    monkeypatch.setattr(vc, "fetch", lambda url, socks="": ("<a>Società trasparente</a>", ""))
+    assert vc.main(["--recheck-rc97", "--db", str(db)]) == 0
+    assert ("00000000001", "confirmed societa_trasparente @https://a.example", "site_crawl_residential3") in \
+        _facts(db, "control_check")
+    assert tunnel.night_budget()["jobs"] == {"indicepa-recheck": 3} and tunnel.slots_in_use() == 0
+
+
+def test_indicepa_recheck_stops_without_slot_or_budget(indicepa, monkeypatch, tmp_path):
+    """Controprova non finita: rc 2, nessun sito mandato, DB intatto e niente copia. Tetto della notte esaurito a metà:
+    rc 2 al sito successivo, che resta in coda col suo esito di prima."""
+    cs, vc, db = indicepa
+    called = []
+    monkeypatch.setattr(cs, "fetch", lambda url, socks="", insecure=False: called.append(url) or ("", "curl_rc97"))
+    before = _facts(db, "site_check")
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).unlink()
+    assert cs.main(["--recheck-rc97", "--db", str(db)]) == 2
+    assert vc.main(["--recheck-rc97", "--db", str(db)]) == 2
+    assert called == [] and _facts(db, "site_check") == before and not (db.parent / cs.RC97_BACKUP).exists()
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).touch()
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 1)
+    assert cs.main(["--recheck-rc97", "--db", str(db)]) == 2
+    assert called == ["https://a.example"] and tunnel.slots_in_use() == 0
+    after = _facts(db, "site_check")
+    assert ("00000000002", "error curl_rc97 @https://b.example", "confirm_crawl_residential2") in after
+    assert tunnel.night_budget()["used"] == 1 and tunnel.night_budget()["refused"] == {}  # tetto già pieno: nulla chiesto
+
+
+def test_indicepa_datacenter_pass_takes_no_slot(indicepa, monkeypatch, tmp_path):
+    """Il crawl dal server (senza opzioni via casa) non tocca il tunnel: nessuno slot, nessun URL nel tetto."""
+    cs, vc, db = indicepa
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).unlink()  # anche senza controprova finita
+    monkeypatch.setattr(cs, "fetch", lambda url, socks="", insecure=False: ("", "URLError: x"))
+    import sqlite3
+    c = sqlite3.connect(db)
+    c.execute("INSERT INTO entities VALUES ('00000000004','NUOVO ENTE','','','','t','t')")
+    c.execute("INSERT INTO facts VALUES ('00000000004','website','https://d.example','anac','candidate','t','t')")
+    c.commit()
+    c.close()
+    assert cs.main(["--db", str(db)]) == 0
+    assert ("00000000004", "error URLError: x @https://d.example", "confirm_crawl") in _facts(db, "site_check")
+    assert tunnel.night_budget()["used"] == 0
+
+
+def test_cross_pvl_residential_takes_slot_and_counts(tmp_path, monkeypatch, capsys):
+    """map cross-pvl-residential: uno slot `cross-pvl-residential`, un URL del tetto per coppia (robots.txt da casa
+    registrato, mai rifiutato); senza slot o a tetto raggiunto rc 2 e la coppia resta da fare."""
+    import sqlite3
+    from types import SimpleNamespace
+    from visibilita_pa.core import origins
+    from contextlib import nullcontext
+    from visibilita_pa.core import clients
+    from visibilita_pa.products.at import map as atmap
+    monkeypatch.setattr(tunnel, "DEFAULT_JOB_SLOTS", 1)
+    monkeypatch.setattr(tunnel, "in_night_window", lambda now=None: True)
+    monkeypatch.setattr(atmap, "WORK", tmp_path / "at-map")
+    monkeypatch.setattr(atmap, "Pacer", lambda: (lambda host: nullcontext()))  # niente DB del ritmo condiviso
+    cc = sqlite3.connect(tmp_path / "cc.sqlite")
+    cc.execute("CREATE TABLE results(item_id TEXT, source TEXT, verdict TEXT)")
+    pairs = [("E1", "https://a.example/at"), ("E2", "https://b.example/trasparenza")]
+    for eid, url in pairs:
+        cc.execute("INSERT INTO results VALUES (?,?,?)", (f"{eid}|{url}", "cross-pvl", "datacenter_blocked"))
+    cc.commit()
+    cc.close()
+    c = atmap.db("r")
+    for eid, url in pairs:
+        c.execute("INSERT INTO pairs_done VALUES (?,?,?,?)", (eid, url, "waf_blocked", "t"))
+    c.commit()
+    monkeypatch.setattr(origins, "first_residential_available", lambda: origins.residential("fabio"))
+    sent = []
+
+    def fake_attempt(client, url, origin=None, **kw):
+        sent.append((url, tunnel.held_slots()[0]["job"]))
+        return clients.normalize("bot", {"status": 200, "titolo": "Amministrazione trasparente", "byte": 50000, "finale": url})
+    monkeypatch.setattr(atmap.clients, "attempt", fake_attempt)
+    monkeypatch.setattr(atmap.checks, "curl", lambda *a, **k: {"status": 404})
+    a = SimpleNamespace(run="r", countercheck_db=str(tmp_path / "cc.sqlite"), limit=0)
+    outcomes = lambda: dict(((e, u), o) for e, u, o in atmap.db("r").execute("SELECT entity_id, url, outcome FROM pairs_done"))  # noqa: E731
+
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).unlink()
+    assert atmap.cmd_cross_pvl_residential(a) == 2 and sent == []
+    assert "countercheck_not_finished" in capsys.readouterr().out
+    (tmp_path / tunnel.COUNTERCHECK_MARKER).touch()
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 2)  # coppia 1 + robots.txt di a.example: la coppia 2 non parte
+    assert atmap.cmd_cross_pvl_residential(a) == 2
+    assert sent == [("https://a.example/at", "cross-pvl-residential")] and tunnel.slots_in_use() == 0
+    o = outcomes()
+    assert o[("E1", "https://a.example/at")] == "at_section_added_residential"
+    assert o[("E2", "https://b.example/trasparenza")] == "waf_blocked"
+    nb = tunnel.night_budget()
+    assert nb["jobs"] == {"cross-pvl-residential": 2} and nb["refused"] == {}
+    monkeypatch.setattr(tunnel, "NIGHT_URL_CAP", 100)
+    assert atmap.cmd_cross_pvl_residential(a) == 0  # riprende dalla coppia lasciata
+    assert outcomes()[("E2", "https://b.example/trasparenza")] == "at_section_added_residential"
+    assert tunnel.night_budget()["jobs"] == {"cross-pvl-residential": 4}

@@ -47,8 +47,9 @@ Regole:
   - La controprova (approvata il 24/11) non è soggetta a queste tre regole: tiene i suoi 3 fili e i suoi URL si
     registrano nel tetto della notte con `Slot.record()` (contano, non vengono rifiutati). Così la notte in cui finisce
     gli altri lavori hanno solo il residuo.
-  - I lavori legacy senza slot (cross-pvl-residential, ripassi indicepa) non registrano URL: limite dichiarato in
-    METODO, finché non adottano gli slot.
+  - Dal 2/12 sera anche cross-pvl-residential (`map cross-pvl-residential`) e i ripassi indicepa (`confirm_sites.py`
+    e `validate_control.py` con `--retry-errors`, `--recheck-home-errors`, `--recheck-rc97`) prendono uno slot e
+    chiedono ogni URL con `Slot.admit_url()`; restano in `LEGACY_JOBS` solo per i processi avviati prima.
 """
 from __future__ import annotations
 
@@ -95,6 +96,7 @@ DEFAULT_JOB_SLOTS = 1
 # `pgrep -f`, lavoro, connessioni al massimo). I frammenti letterali sono quelli di discovery.TUNNEL_JOBS, scritti con
 # re.escape: `legacy_jobs(except_fragments=...)` li riconosce così.
 # la controprova 0.2 prende gli slot: questa voce conta solo un processo 0.1 ancora vivo (chi tiene uno slot è escluso)
+# idem per cross-pvl-residential e per i ripassi indicepa, che prendono uno slot dal 2/12 sera (ops-pace-0.4)
 LEGACY_JOBS = ((re.escape("countercheck.py run"), "countercheck", 3),
                (re.escape("map cross-pvl-residential"), "cross-pvl-residential", 1),
                (re.escape("confirm_sites.py --retry-errors"), "indicepa-recheck", 1),
@@ -424,6 +426,19 @@ class Slot:
         if self.expired(now):
             return False
         return consume(self.job, n, strict=gated(self.job), now=now, base=self._base)
+
+    def admit_url(self, n: int = 1, now: datetime | None = None) -> str:
+        """Da chiamare prima di ogni URL via casa dei lavori a un filo (cross-pvl-residential, ripassi indicepa): '' =
+        si può mandare, e gli `n` URL sono già registrati nel tetto della notte; altrimenti il motivo per cui lo slot va
+        lasciato senza mandare nulla: `window_closed` (07:00), `night_cap` (tetto g1 raggiunto o rifiutato),
+        `yielded` (un lavoro più importante aspetta e il tunnel è pieno)."""
+        if self.expired(now):
+            return "window_closed"
+        if gated(self.job) and night_budget(now, self._base)["remaining"] <= 0:
+            return "night_cap"
+        if self.should_yield(now):
+            return "yielded"
+        return "" if self.consume(n, now) else "night_cap"
 
     def record(self, n: int = 1, now: datetime | None = None) -> None:
         """Registra `n` URL già mandati via casa, senza rifiuto (controprova; conti a posteriori). Mai un errore."""
