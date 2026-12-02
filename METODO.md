@@ -1920,9 +1920,90 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
     sono nell'archivio.
   - Le tracce senza connessione hanno solo l'host, non l'URL.
 
+## Scala di confidenza e doppia statistica, versione confidence-0.2 (2/12/2026, decisione di Fabio su D1 e D2; confidence-0.1 del 10/11, approvata con D1)
+
+- **Decisione.** Fabio, 2/12/2026 (`decisions/fabio-answers-2026-12-02.md`, schede D1 e D2): «doppia statistica sia
+  con confermato che non conformità candidata, però anche la spiegazione di come verificare la non conformità
+  candidata». Nessuna delle opzioni A/B/C di D1 da sola: ogni numero di testa mostra due cifre.
+- **Scala (confidence-0.1, `core/confidence.py`).** Il livello non si misura: è una funzione pura dei campi che i run
+  registrano già (esito, `ko_days`, conferma, blocco attivo, controprova). `confirmed` = riprodotto secondo la regola
+  del suo tipo; `measured` = una misura diretta completa, conferma non ancora maturata; `candidate` = una sola
+  origine, inferenza o fonte non probativa; `unknown` = non decidibile, mai una violazione.
+- **Le due cifre (confidence-0.2).** In ogni numero di testa AT e PVL del Monitor pubblico (riquadri della
+  panoramica, tabella per classe, pagina Violazioni, tabelle per regione e per categoria, scheda ente, elenchi degli
+  enti) stanno affiancate, **mai sommate**:
+  - **«confermato»**: livello `confirmed`;
+  - **«non conformità candidata»**: violazione di livello `measured` o `candidate`, non ancora confermata. Ogni cifra
+    candidata porta alla pagina pubblica «Come verificare» (`verifica.html`), che per ogni tipo dice che cosa aprire,
+    che cosa guardare, quale esito conferma e quale smentisce.
+
+  In `run.json`: blocco `headline` (`at` e `pvl`, `confirmed` e `candidate`), campi `confirmed` e `candidate` per
+  classe in `violations`; `confidence.split()` e `confidence.public_figure()` le calcolano.
+- **«Confermato» per l'AT (D1, punto b).** Robots, noindex e WAF: una seconda misura concorde a ≥ 60 minuti (METODO
+  1.2.0). Esiti di rete e blocchi per IP: 3 giorni UTC diversi (1.3.0) più la controprova da casa. È la regola di
+  METODO, adottata al posto dei «≥ 3 misure in giorni diversi» di SPECIFICA §5.4. Oggi la mappa AT di novembre è un
+  solo passaggio dal server: è confermato solo il blocco ai datacenter visto dalla controprova (733 enti); il
+  ricontrollo at-map-0.4 (W1-2) porterà gli altri esiti a «confermato» quando entra nel Monitor (W2-2).
+- **«Confermato» per il PVL.** C2/C3 irraggiungibile: KO dal server e KO anche dalla controprova da casa (regola
+  `pvl-home-check-0.2`, sotto; l'unica eccezione scritta resta il TLS non valido confermato su 3 giorni). C1-bis, C1 e
+  link scritti male sono letture del mirror ANAC, livello `measured`: entrano solo come non conformità candidate.
+- **C1-bis e C1 (D2, proposta A).** Fra le violazioni entrano **solo** i CIG `candidate_non_compliance` dello stato
+  per CIG delle esenzioni (`esiti/pvl-exemptions/2026-12-01/cig_status.parquet`, W1-4, stati proposti). Esenti per
+  interpretazione, non decidibili e difetto di sistema sono una riga informativa (`c1_info`), mai una violazione, fino
+  alla validazione legale (R2.5). Senza il file dello stato per CIG nessun C1-bis/C1 è contato. Le letture grezze
+  restano nella scheda ente e nella nota del perimetro.
+- **Elenco verificabile per ente.** `make_real_data` scrive `build/real/cases.csv.gz`, un CIG con violazione per
+  riga: `entity_id`, `office_cf` (articolazione, se il CIG è di un ufficio aggregato), `cig`, `figure`
+  (`confirmed`/`candidate`), `code` (classe), `violation_type` (codice stabile: `pvl_notice_missing`,
+  `pvl_link_missing`, `link_unreachable`, `invalid_link_*`), `detail` (esito del livello 1, sottotipo
+  `malformed_kind` o famiglia delle esenzioni) e `link`. Il sito lo divide in `enti/<cf>-cig.csv`, collegato dalla
+  scheda dell'ente. Sono dati di fonte pubblica (mirror ANAC), senza RUP né nomi di persona.
+- **Indicizzazione (D9).** Dal 2/12/2026 le pagine pubbliche non portano più `<meta name="robots" content="noindex">`
+  (generatori: `dashboards/build.py`, `tools/build_hub.py`, dashboard PVL livello 1, accesso civico, controprova,
+  estensione di IndicePA) e Caddy non manda più `X-Robots-Tag`. Restano tutte pubbliche.
+- **Numeri del Monitor al 2/12/2026** (run `2026-11-review`, ingressi di novembre, controprova al 2/12 mattina):
+  - AT, enti con sezione non in regola: **733 confermati**, **1.167 non conformità candidate** (1.156 non
+    indicizzabili e 11 solo a browser, un passaggio dal server);
+  - PVL, CIG con violazione: **93.758 confermati** (C2/C3 KO anche da casa: 62.403 di rete, 22.441 TLS, 5.448
+    HTTP, 3.466 di accesso), **253.636 non conformità candidate**: C1-bis 59.114 e C1 48.697 (107.811 su 756.168
+    letture; 648.357 esenti, non decidibili o difetto di sistema), C2/C3 in attesa della controprova 121.955 (40.513
+    di rete, 81.442 HTTP), link scritti male 23.870 (malformati 17.648, refusi 3.573, host interni 2.436, .gov.it
+    scaduti 213).
+  I numeri cambiano a ogni rigenerazione con la controprova in corso; quelli di ogni run stanno in `run.json`.
+
+## Stato «confermato da casa» degli URL PVL, versione pvl-home-check-0.2 (2/12/2026, decisione di Fabio su D15; 0.1 del 1/12)
+
+- **Decisione.** Fabio, 2/12/2026, D15 proposta A: nessuna eccezione per gli esiti HTTP «indipendenti dall'origine»
+  (404, altri 4xx che non sono di accesso, login richiesto, soft-404, redirect senza fine). Si confermano solo da
+  casa, come ogni altro C2/C3, con la loro fonte della controprova (`pvl-level1-http*`, lista
+  `lavoro/residential/sources/pvl-level1-http-2026-12.csv` di pvl-L1-0.4) e il campione già approvato il 24/11, 2 URL
+  per host: l'esito del campione vale per l'host, con la stessa regola degli esiti di rete. L'unica eccezione scritta
+  resta il TLS non valido (REVIEW §7.1). Alcuni «404» e «login» sono risposte del WAF al datacenter (Difesa, Seeweb).
+- **Regola per URL** (`products/pvl/home_check.py`, la stessa per il Monitor e per la dashboard PVL livello 1):
+  - esito di rete confermato su 3 giorni dal server: `ko_confirmed` se KO da casa (l'URL o il campione del suo host
+    nelle fonti interne), altrimenti candidato (invariato dalla 0.1);
+  - esito HTTP indipendente dall'origine: `ko_confirmed` se KO da casa (l'URL, o il campione del suo host nella lista
+    `pvl-level1-http*`), `datacenter_blocked` o `ok` se passa da casa, altrimenti **candidato**
+    (`ko_confirmed_residential_pending`), qualunque cosa abbia detto il server nelle misure successive. Vale anche per
+    un KO di rete «non riprodotto» il cui esito finale è uno di questi: nella 0.1 contava «ok»;
+  - risposta di accesso (WAF, CAPTCHA, pagina vuota, 401/403/429; fonte `pvl-level1-access`): `ko_confirmed` solo se
+    la controprova ha visto KO **l'URL stesso**, senza inferenza dal campione dell'host (la risposta di un WAF può
+    dipendere dal percorso e dal client); altrimenti `ko_pending`, non una violazione, come nella 0.1;
+  - TLS non valido confermato su 3 giorni: `ko_confirmed` (eccezione scritta); catena incompleta via AIA: raggiungibile
+    con avviso (tls-aia-0.1).
+- **Fonti lette.** `pvl-level1`, `pvl-level1-access`, `pvl-level1-tls-waf` (gruppo interno, campione per host comune)
+  e ogni lista `pvl-level1-http*` (gruppo a sé, residential-countercheck-0.2).
+- **Effetto al 2/12** (Monitor, CIG): i C2/C3 confermati passano da 85.045 (stessa controprova, regola 0.1) a 93.758
+  con 3.466 CIG di accesso KO anche da casa e 5.448 HTTP con l'URL già provato da casa, al netto dei CIG che ora hanno
+  il tipo dei link scritti male; i candidati da 51.572 a 121.955 con 81.442 CIG HTTP in attesa della controprova. La
+  lista HTTP entra nella controprova nel tetto notturno di D8(g) (W1-1).
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| confidence-0.2 | 2026-12-02 | doppia statistica (decisione di Fabio su D1 e D2): ogni numero di testa AT e PVL del Monitor con due cifre affiancate e mai sommate, «confermato» e «non conformità candidata»; pagina pubblica «Come verificare» per tipo, collegata da ogni cifra candidata; C1-bis e C1 nelle violazioni solo come `candidate_non_compliance` dello stato per CIG, gli altri stati in una riga informativa; tipo `invalid_link_malformed` nel Monitor con la precedenza di D4; elenco dei CIG con violazione per ente (`cases.csv.gz`, `enti/<cf>-cig.csv`); `method_version` del Monitor calcolato con `run_method_version()`; noindex tolto dalle pagine (D9) |
+| confidence-0.1 | 2026-11-10 | scala di confidenza derivata (`confirmed`, `measured`, `candidate`, `unknown`), funzione pura dei campi misurati (decisions/confidence-0.1.md); proposta del 10/11, approvata da Fabio con D1 il 2/12/2026 |
+| pvl-L1-0.4 (D4 decisa, 2/12) | 2026-12-02 | Fabio ratifica D4, proposta A: nome `invalid_link_malformed`, sottotipi `malformed_kind`, perimetro della 0.4 (spazi nel percorso fuori, rimisurati nella forma del browser) e precedenza fra i tipi; nessun esito del livello 1 cambia |
 | residential-countercheck-0.3 | 2026-12-02 | controprova (W1-1), dopo la notte 1-2/12: un errore del proxy SOCKS («connection to proxy closed», handshake SOCKS, «Proxy CONNECT aborted», Chromium `ERR_SOCKS_*`/`ERR_PROXY_*`) non è mai un verdetto: prova del tunnel severa (ogni sito di prova, mai la cache) e, se fallisce, tunnel perso (attesa, nuova prova, URL rifatto); se passa, una riprova e poi rinvio nella tabella `deferred` con la risposta DNS del server (host senza indirizzo nemmeno dal server o rinviato in 3 notti = fermo, gli altri si riprovano); freno: oltre il 60% di errori di rete da casa sugli ultimi 50 URL della sessione (rinvii di host senza DNS esclusi) pausa di 10 minuti con allarme `brake` in `health.json`, al terzo stop (rc 2); fonti PVL L1 lette con la riclassificazione pvl-L1-0.4 (`invalid_url` fuori, `fetch_url` richiesto); requeue `home-proxy` (1.867 righe della notte 1-2/12 su 1.528 host, più 2 del 24/11) e `browser-form` (134 `invalid_url` che la 0.4 apre nella forma del browser), con copia; i verdetti esistenti non cambiano significato |
 | at-map-0.4 (pausa per limite di traffico, 2/12) | 2026-12-02 | ricontrollo della mappa AT (W1-2): un 429/509 ferma per un'ora l'IP che lo manda (`RATE_COOLDOWN`), il resto del suo gruppo aspetta; esiti e regola di conferma invariati |
 | at-map-0.4 (correzioni della verifica, 2/12) | 2026-12-02 | ricontrollo della mappa AT (W1-2), regola `recheck-confirm-2`: un URL con conferma aperta (`ko_provisional`, `measured`) si rimisura oltre i 3 giorni entro `--max-span`; esiti di rete con ≥ 12 h fra due misure e ≥ 36 h fra la prima e l'ultima della coda (`confirm_series`, parametro `min_span_seconds`); esito di rete confermato dal solo server = `server_confirmed`, confermato per il Monitor solo con la controprova da casa; rinvio anche degli host di `known_at`, `l190_url` e dei tentativi dell'imbuto negli ultimi 30 minuti; `add-ladder` per l'issue #1 (R45 `ice.patisweb.it`, R46); date fisse tolte da `map.py` e `recheck.py` (OPS-05) |
@@ -2349,9 +2430,11 @@ sulla dimensione del campione.
 
 ### Link scritti male, forma del browser e seconde misure, versione pvl-L1-0.4 (2/12/2026, pacchetto W1-3)
 
-- **Regola.** Decisione di Fabio del 1/12: un link PVL scritto male è una violazione con un tipo esplicito. Il tipo
-  proposto è `invalid_link_malformed`, caratteristica C2, esito `invalid_url` con il sottotipo `malformed_kind`. Nome e
-  perimetro aspettano la ratifica di Fabio (D4, `decisions/pending-2026-12/d04-malformed-link-type.md`).
+- **Regola.** Decisione di Fabio del 1/12: un link PVL scritto male è una violazione con un tipo esplicito. Il tipo è
+  `invalid_link_malformed`, caratteristica C2, esito `invalid_url` con il sottotipo `malformed_kind`. Nome, perimetro e
+  precedenza decisi da Fabio il 2/12 (D4, proposta A, `decisions/pending-2026-12/d04-malformed-link-type.md`). Nel
+  Monitor il tipo viene dal testo del link e dalla riclassificazione di novembre (sezione «Scala di confidenza e
+  doppia statistica»).
 - **Quando un link è scritto male.** Quando un browser non può nemmeno fare la richiesta. Le regole seguono il WHATWG
   URL Standard, cioè quelle dei browser, e la sintassi dei nomi a dominio. Sono una funzione pura dell'URL,
   `dedup.malformed`, con test sui link reali:
@@ -2425,8 +2508,9 @@ sulla dimensione del campione.
   scritta. `export --previous 2026-11-pvl` dà la stabilità C4 per URL; `level1_review compare` scrive il confronto in
   `second-pass.csv` e nel suo riepilogo.
 - **La seconda misura non conferma un C2/C3 HTTP.** Lo dice la correzione del critico del piano (§5 A), e vale la
-  decisione di Fabio del 1/12: «confermato» solo dopo la controprova da casa, ovunque. Gli esiti HTTP restano
-  candidati finché Fabio non decide D15. Il piano prevedeva `export --confirm-with`: non c'è.
+  decisione di Fabio del 1/12: «confermato» solo dopo la controprova da casa, ovunque. Fabio l'ha confermato con D15
+  (proposta A, 2/12): gli esiti HTTP sono candidati fino alla controprova (`pvl-home-check-0.2`). Il piano prevedeva
+  `export --confirm-with`: non c'è.
   - **Lista per la controprova** (`level1_review http-source`): `lavoro/residential/sources/pvl-level1-http-2026-12.csv`,
     letta da `tools/residential/countercheck.py` 0.2 come fonte `pvl-level1-http-2026-12`. Contiene 21.569 URL su
     3.311 host con una risposta 4xx dal server. Dopo la seconda misura la lista si riscrive senza gli URL tornati
@@ -2452,7 +2536,7 @@ sulla dimensione del campione.
 - **Correzioni della verifica, prima di ogni misura della 0.4** (2/12; nessuna misura 0.4 era stata fatta).
   - Forma del browser come Chromium e `--globoff` (sopra); istantanea dei domini di primo livello (sopra). La
     riclassificazione di novembre ha gli stessi conteggi; cambia solo `fetch_url` in 7 righe.
-  - **Precedenza fra i tipi** (proposta, D4): un CIG ha un solo `violation_type`. Vince il più specifico:
+  - **Precedenza fra i tipi** (decisa con D4 il 2/12): un CIG ha un solo `violation_type`. Vince il più specifico:
     `invalid_link_internal_host` (anche gli IP non pubblici e gli host `.local`/`.lan`, che la 0.4 dice
     `host_missing`), poi `invalid_link_host_typo` e `invalid_link_legacy_govit`, poi `invalid_link_malformed`. Sui file
     di legacy-govit del 1/12 e del 2/12 le sovrapposizioni sono 14 e 55 righe. La applica W2-1.
@@ -2464,15 +2548,32 @@ sulla dimensione del campione.
     `RUN.code.log` registra git HEAD, i file non committati e lo sha256 dei moduli che misurano: il job li importa a
     ogni passo.
 
-# Metodo PVL — livello 2, versione pvl-L2-0.2 (2/12/2026, pacchetto W1-6, solo campione; 0.1 della notte 1-2/12)
+# Metodo PVL — livello 2, versione pvl-L2-0.3 (2/12/2026, decisione di Fabio su D5; 0.2 dello stesso giorno, pacchetto W1-6, solo campione; 0.1 della notte 1-2/12)
 
 Il livello 2 misura la qualità del `documenti_di_gara_link` (SPECIFICA §3.1): **C5**, il link porta all'atto o alla
 pagina della procedura e non a una home o a un elenco; **C6**, da quel link si scaricano documenti della procedura.
-Codice `visibilita_pa/products/pvl/level2.py` (`METHOD = "pvl-L2-0.2"`), WARC `visibilita_pa/core/warc.py`.
+Codice `visibilita_pa/products/pvl/level2.py` (`METHOD = "pvl-L2-0.3"`), WARC `visibilita_pa/core/warc.py`.
 
-**Perimetro.** D5 è aperta (`decisions/pending-2026-12/d05-pvl-level2.md`): nessun modello linguistico sul residuo,
-nessuna «C5 statica» (il link condiviso da molte procedure è solo un segnale), nessun giro pieno (D5 e D8). Ciò che
-le regole non decidono resta `not_decidable`, con il motivo. Nessun esito di livello 2 è pubblico.
+**Decisione D5 (Fabio, 2/12/2026, proposta A).**
+- **(a) «C5 statica».** Un link condiviso da procedure diverse (≥ 2) che porta alla dashboard generica degli open
+  data ANAC (`https://dati.anticorruzione.it/superset/dashboard/appalti`, senza filtro salvato) o al dettaglio del
+  CIG con un segnaposto al posto del CIG (`…/dettaglio_cig/?cig=CODICECIG`, `?cig=`, `?cig=0000000000`) è un link
+  generico: C5 `generic`, motivo `anac_generic_dashboard`, funzione pura del link (`static_c5`), prima di ogni altra
+  regola e senza leggere la pagina. Nel mirror sono 63.885 CIG col solo link alla dashboard (dedup del 5/11). Per i
+  bandi l'art. 88 c.1 d.lgs. 36/2023 [V] chiede «il collegamento ipertestuale presso il quale i documenti di gara sono
+  accessibili»; per avvisi di esito e affidamenti diretti C5 resta [I] e si presenta come rilievo (`normativa/PVL.md`
+  §3).
+- **(b) Modello linguistico sul residuo.** Approvato, sulle sole pagine già archiviate, con modello e prompt
+  registrati con la versione del metodo e un campione umano che dichiara il tasso d'errore. Non è ancora fatto: fino
+  ad allora il residuo resta `not_decidable`.
+- **(c) Soglia di pubblicazione.** Nessun C5 o C6 in pubblico sotto il 95% di precisione su un campione umano
+  stratificato di almeno 200 casi (`PUBLISH_MIN_PRECISION`, `PUBLISH_MIN_SAMPLE`, `publishable`). La verifica alla
+  cieca di W1-6 (sotto) è fatta da agenti, non da persone, su 50 casi per classe: non basta. Nel Monitor la classe C5
+  resta fuori dalle pagine con questa motivazione.
+
+**Perimetro.** Nessun giro pieno senza D8. Ciò che le regole non decidono resta `not_decidable`, con il motivo.
+Nessun esito di livello 2 è pubblico. La 0.3 non riclassifica il campione `2026-12-sample`: la regola statica vale
+dal prossimo `classify`.
 
 **Campione** (run `2026-12-sample`, manifest `lavoro/pvl-level2/2026-12-sample.manifest.json`).
 - Popolazione: gli URL `ok_reachable` dal server del livello 1 di novembre (`2026-11-pvl/level1.csv`, sha256
@@ -2647,8 +2748,8 @@ misura tutto.
   (`blocked_everywhere`, `invalid_url`) oppure il campione del suo host tutto KO da casa. Se un URL del campione
   passa da casa, la controprova riprova tutti gli URL dell'host e quelli non ancora riprovati restano in coda.
   Finché manca la controprova il CIG è **candidato** (`unreachable_candidate`, una sola origine) e ha una riga
-  sua: «KO dal server, controprova da casa in corso». Gli esiti HTTP (404, 410…) non dipendono dall'origine e non
-  aspettano la controprova. Lo stesso vale per un certificato TLS non valido (scaduto, nome sbagliato, autofirmato):
+  sua: «KO dal server, controprova da casa in corso». Gli esiti HTTP (404, 410…) non aspettavano la controprova:
+  dal 2/12 sì (D15, `pvl-home-check-0.2`, sezione «Stato «confermato da casa» degli URL PVL»). Lo stesso vale per un certificato TLS non valido (scaduto, nome sbagliato, autofirmato):
   è uguale da ogni IP ed è fuori dalla controprova per metodo (residential-countercheck-0.1). Se la catena si
   completa via AIA, il link è raggiungibile con un avviso tecnico (tls-aia-0.1).
 - **Una sola regola per URL, `pvl-home-check-0.1`** (`products/pvl/home_check.py`, 1/12/2026 sera). La usano sia il
@@ -2691,4 +2792,6 @@ misura tutto.
 | exemptions-0.2.1 | 2026-12-02 | nessuno stato cambia: A4 con l'esito `unexplained_in_mirror` al posto di `confirmed`, tassi per famiglia con limite basso e alto, nessun tasso grezzo complessivo, stima stratificata sull'universo (54,6-82,2%), prove del mirror su B6 senza esito (perfezionamento, scadenza delle offerte, RdO del MePA), opzione `--awards`; ordine stabile di `dim_*` e `signals` (W1-4, correzioni della verifica) |
 | pvl-L2-0.1 | 2026-12-02 | PVL livello 2, solo campione (W1-6): C5 e C6 con regole deterministiche, campione stratificato di 3.000 URL (`2026-12-sample`), documenti nel WARC, verifica alla cieca; C6 `absent` al 66% di precisione su 50 casi (documenti dietro link a script non visti): superata dalla 0.2 |
 | pvl-L2-0.2 | 2026-12-02 | link a script con URL fra apici (Maggioli `onDownloadSignedDoc`) e un salto dalla pagina HTML che porta il file; `revisit` sulle schede già archiviate; corpo delle pagine tagliato a 20 MB e documenti scritti su file e nel WARC in streaming (dopo l'OOM del 2/12; nessun esito cambia); `verify-warc` (794/794 C6 `present` ritrovati); C5 invariato (precisione 0,90 `generic`, 0,98 `specific`); C6 su un campione nuovo: `present` 0,98, `absent` 0,94 con la lettura armonizzata del link all'avviso ANAC (0,76 senza); nessun giro pieno (D5, D8) |
+| pvl-home-check-0.2 | 2026-12-02 | D15, proposta A (decisione di Fabio): gli esiti HTTP «indipendenti dall'origine» sono confermati solo da casa (URL o campione dell'host nella lista `pvl-level1-http*`), prima candidati, anche se «non riprodotti» dal server; risposte di accesso confermate solo con l'URL stesso KO da casa, senza inferenza dall'host; fonti `pvl-level1-tls-waf` e `pvl-level1-http*` lette; nel Monitor al 2/12 C2/C3 confermati 93.758 CIG, candidati 121.955 |
+| pvl-L2-0.3 | 2026-12-02 | D5, proposta A (decisione di Fabio): regola «C5 statica» (`static_c5`: link di ≥ 2 procedure alla dashboard generica degli open data ANAC o al dettaglio del CIG con un segnaposto → `generic`, motivo `anac_generic_dashboard`, nessuna richiesta); passaggio con modello linguistico sul residuo approvato ma non ancora fatto; soglia di pubblicazione (`publishable`: ≥ 95% di precisione su un campione umano stratificato di ≥ 200 casi); nessun esito del campione riclassificato, nessun C5/C6 pubblico |
 | pvl-L3-0.1 | 2026-12-02 | PVL livello 3, solo campione (W1-6): indicatore C8 per URL (robots.txt per origine col bot del progetto, meta robots e X-Robots-Tag dal corpo del livello 2), valore `blocked_robots_generic` per il solo gruppo «*» con Googlebot e Bingbot ammessi, `robots_unreachable` a sé, crawler di IA a parte; indicatore per 1.003 host su 1.112 |

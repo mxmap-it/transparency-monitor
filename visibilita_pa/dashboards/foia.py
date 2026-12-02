@@ -137,7 +137,7 @@ def render(rows: list[dict], review: dict | None = None) -> str:
         rev = (f"<h2>Verifica a mano</h2><p>{e(review.get('summary', ''))}</p>")
     js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accesso civico (sperimentale)</title><style>{CSS}</style></head><body><main>
 <p class="small muted"><a href="../index.html">visibilita-pa</a> · accesso civico</p>
 <h1>Accesso civico (sperimentale)</h1>

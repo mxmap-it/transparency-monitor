@@ -6,7 +6,10 @@ Run veri (tools/make_real_data.py -> build/real/run.json -> build/site-real/, pu
 decisione di Fabio, decisions/publication-2026-12-01.md): banner con gli stati proposti (R2.5), fonti in ogni pagina,
 stati non misurati mostrati come ignoti, nessuna pagina RUP, pagine ente solo per gli enti misurati.
 Le pagine sono quelle della SPECIFICA §2: panoramica, ente, RUP (solo nel disegno con dati finti), piattaforma/hoster,
-violazione, cambiamenti, articoli, metodo.
+violazione, cambiamenti, articoli, metodo; più «Come verificare» (verifica.html).
+Doppia statistica (confidence-0.2, decisione di Fabio su D1 e D2 del 2/12/2026): ogni numero di testa AT e PVL ha due
+cifre affiancate, «confermato» e «non conformità candidata», mai sommate; ogni cifra candidata porta alla spiegazione
+di come chiunque può verificarla. Le pagine sono indicizzabili (D9, 2/12/2026: niente meta robots noindex).
 """
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from visibilita_pa.core import privacy  # noqa: E402
+from visibilita_pa.core import confidence, privacy  # noqa: E402
 
 CSS = """
 :root{--bg:#fafaf8;--fg:#1a1a1a;--muted:#5b5b56;--card:#fff;--line:#e3e2dd;--accent:#1a5fb4;
@@ -38,6 +41,9 @@ h1{font-size:26px;margin:18px 0 6px}h2{font-size:20px;margin:26px 0 8px}h3{font-
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .card .n{font-size:26px;font-weight:700}.card .l{color:var(--muted);font-size:13px}
+.figs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:4px}.figs .n{font-size:24px}
+.card.wide{grid-column:span 2}@media (max-width:520px){.card.wide{grid-column:auto}}
+.verify h3{margin-top:14px}.verify dt{font-weight:600;margin-top:6px}.verify dd{margin:2px 0 6px 0}
 table{border-collapse:collapse;width:100%;margin:10px 0;background:var(--card);font-size:14.5px}
 th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
 th{background:var(--chip)}td.num,th.num{text-align:right}
@@ -100,7 +106,8 @@ CF_UPGRADE = {"measured": "rimisura nei giorni successivi (già in coda automati
 
 NAV = [("index.html", "Panoramica"), ("enti/index.html", "Enti"), ("piattaforme.html", "Piattaforme"),
        ("violazioni.html", "Violazioni"), ("cambiamenti.html", "Cambiamenti"), ("articoli.html", "Articoli"),
-       ("approfondimento.html", "Approfondimento"), ("metodo.html", "Metodo"), ("rup.html", "RUP")]
+       ("approfondimento.html", "Approfondimento"), ("verifica.html", "Come verificare"), ("metodo.html", "Metodo"),
+       ("rup.html", "RUP")]
 
 STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma non indicizzabile": "warn",
               "accessibile solo a browser": "warn", "bloccato dal datacenter": "warn",
@@ -125,9 +132,11 @@ OUTCOME_LABEL = {"indexable": "indicizzabile", "blocked_robots_home": "bloccata 
                  "not_measured": "non ancora misurata", "not_decidable": "non decidibile"}
 PLATFORM_LABEL = {"own_site": "sito proprio dell'ente", "other_third_party": "altri hoster terzi (< 10 enti)",
                   "not_measured": "non misurato"}
-# schede PVL della pagina ente: run veri (stati giuridici «proposti», R2.5)
-PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL (C1-bis, proposto)"),
-                  ("c1_missing", "avviso senza link (C1, proposto)"),
+# schede PVL della pagina ente: run veri (stati giuridici «proposti», R2.5); C1-bis e C1 solo come non conformità
+# candidate (D2), le letture grezze nella riga informativa
+PVL_CARDS_REAL = [("cigs", "CIG dal 2024"),
+                  ("c1bis_candidate", "senza avviso PVL, non conformità candidata (C1-bis, proposto)"),
+                  ("c1_candidate", "avviso senza link, non conformità candidata (C1, proposto)"),
                   ("unreachable", "link irraggiungibile, confermato (3 giorni e da casa)"),
                   ("unreachable_candidate", "link KO dal server, controprova da casa in corso (candidato)"),
                   ("datacenter_blocked", "link bloccato solo ai datacenter"),
@@ -136,16 +145,29 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"), ("c1bis_missing", "senza avviso PVL 
                   ("link_host_typo", "link con l'indirizzo scritto male (violazione)"),
                   ("link_legacy_govit", "link a un dominio .gov.it scaduto (violazione)"),
                   ("link_internal_host", "link a un host interno o di collaudo (violazione)"),
+                  ("link_malformed", "link scritto male (violazione)"),
                   ("tls_incomplete_chain", "avviso tecnico: catena TLS incompleta, link raggiungibile (non violazione)"),
                   ("link_not_sampled", "link non nel campione L1"),
                   ("to_verify_under_5k", "esenzione < 5.000 € da verificare (proposto)"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
 
 
-# chiavi PVL che sono violazioni (tutti i livelli): la loro somma è il riquadro, la ciambella e la tabella per classe;
-# un KO di un solo giorno (`unreachable_pending`) non è una violazione (regola dei 3 giorni)
-PVL_VIOLATION_KEYS = ("c1bis_missing", "c1_missing", "unreachable", "unreachable_candidate", "generic",
-                      "link_internal_host", "link_host_typo", "link_legacy_govit")
+# chiavi PVL che sono violazioni (confermate e candidate): la loro somma è il riquadro e la tabella per classe; un KO
+# di un solo giorno (`unreachable_pending`) non è una violazione (regola dei 3 giorni). C1-bis e C1 contano solo come
+# non conformità candidate dello stato per CIG (D2); i run senza stato per CIG (dummy) usano le chiavi grezze.
+PVL_VIOLATION_KEYS = ("c1bis_candidate", "c1_candidate", "unreachable", "unreachable_candidate", "generic",
+                      "link_internal_host", "link_host_typo", "link_legacy_govit", "link_malformed")
+PVL_VIOLATION_KEYS_RAW = ("c1bis_missing", "c1_missing", "unreachable", "unreachable_candidate", "generic",
+                          "link_internal_host", "link_host_typo", "link_legacy_govit")
+# doppia statistica (confidence-0.2): etichette delle due cifre e ancore della pagina «Come verificare» per classe
+FIG_LABEL = {"confirmed": "confermato", "candidate": "non conformità candidata"}
+VERIFY_PAGE = "verifica.html"
+VERIFY_ANCHOR = {"c1bis_candidate": "c1bis", "c1_candidate": "c1", "unreachable": "c2c3",
+                 "unreachable_candidate": "c2c3", "link_internal_host": "link-internal", "link_host_typo": "link-typo",
+                 "link_legacy_govit": "link-govit", "link_malformed": "link-malformed",
+                 "at_not_indexable": "at-robots", "at_browser_only": "at-waf", "at_datacenter_blocked": "at-datacenter"}
+C1_INFO_LABEL = {"exempt_interpretation": "esenti per interpretazione", "not_decidable": "non decidibili",
+                 "system_defect": "difetto di sistema (avvio della PCP)"}
 # la scala di confidenza riguarda il dato misurato, non la qualificazione giuridica (revisione R1.4 §3)
 CF_SCOPE = ("La confidenza descrive il dato misurato, non la qualificazione giuridica: C1-bis e C1 sono letture "
             "misurate dello snapshot ANAC, ma i loro stati giuridici restano proposti fino alla validazione legale "
@@ -163,18 +185,29 @@ HOW_MEASURED = {
     "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
     "c1bis_missing": "livello 0: lettura dello snapshot del mirror ANAC, CIG senza avviso nella PVL",
     "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
+    "c1bis_candidate": "livello 0: CIG senza avviso nella PVL nello snapshot del mirror ANAC, che l'analisi delle "
+                       "esenzioni (famiglie E1-E15, stati proposti) non spiega come esente, non decidibile o difetto di "
+                       "sistema; restano fuori gli esenti per interpretazione, i non decidibili e i difetti di sistema",
+    "c1_candidate": "livello 0: avviso senza link ai documenti di gara nello snapshot del mirror ANAC, non spiegato "
+                    "dall'analisi delle esenzioni (stati proposti)",
+    "link_malformed": "il link ai documenti di gara, così come è scritto nell'avviso, non si può aprire con un browser "
+                      "(schema sbagliato o doppio, caratteri non validi nell'host, host assente, due indirizzi "
+                      "incollati); funzione pura del testo del link, nessuna richiesta; METODO pvl-L1-0.4",
     "unreachable": "livello 1: link KO dal server in 3 giorni diversi e KO anche dalla controprova da casa "
-                   "(l'URL stesso o il campione del suo host); esclusi i link bloccati solo ai datacenter",
+                   "(l'URL stesso o, per gli errori di rete e HTTP, il campione del suo host); esclusi i link "
+                   "bloccati solo ai datacenter",
     "link_internal_host": "host del link ai documenti di gara con un'etichetta interna o di collaudo (`int`, `*-val`, "
                           "`redazione-*`): nessuno lo può aprire dall'esterno; METODO legacy-govit-0.2",
     "link_host_typo": "host del link che non risolve nel DNS ed è una variante sbagliata di un host vivo dell'ente "
                       "(solo `www.` di differenza, o elenco esplicito di refusi rivisto a mano); METODO legacy-govit-0.2",
     "link_legacy_govit": "host .gov.it del link che non risolve nel DNS né con né senza `www.` (dominio scaduto); "
                          "METODO legacy-govit-0.2",
-    "unreachable_candidate": "livello 1: link KO dal server in 3 giorni diversi, non ancora riprovato da casa; "
-                             "finché manca la controprova resta candidato (circa 2 KO su 3 si sono rivelati "
-                             "blocchi del datacenter)",
-    "generic": "non ancora misurato (livello 2 PVL)",
+    "unreachable_candidate": "livello 1: link KO dal server (errore di rete in 3 giorni diversi, oppure errore HTTP "
+                             "come 404, login o redirect senza fine), non ancora riprovato da casa; finché manca la "
+                             "controprova resta candidato (circa 2 KO di rete su 3 si sono rivelati blocchi del "
+                             "datacenter)",
+    "generic": "regola «C5 statica» approvata (D5, 2/12/2026), ancora fuori dalle pagine: nessun C5 o C6 in "
+               "pubblico sotto il 95% di precisione su un campione umano stratificato di almeno 200 casi",
 }
 # cambiamenti tra due misure (codici di tools/make_real_data.py; i run dummy portano già il testo)
 DIRECTION_LABEL = {"improved": "migliorato", "worsened": "peggiorato", "changed": "cambiato"}
@@ -199,8 +232,39 @@ def at_bad(x: dict) -> bool:
 
 
 def pvl_viol(p: dict) -> int:
-    """CIG con violazione PVL (tutti i livelli); le chiavi non misurate (None) non contano."""
-    return sum(p.get(k) or 0 for k in PVL_VIOLATION_KEYS)
+    """CIG con violazione PVL (confermate e candidate); le chiavi non misurate (None) non contano."""
+    keys = PVL_VIOLATION_KEYS if "c1bis_candidate" in p else PVL_VIOLATION_KEYS_RAW
+    return sum(p.get(k) or 0 for k in keys)
+
+
+def pvl_figs(x: dict) -> dict:
+    """Doppia statistica PVL di un ente: {"confirmed", "candidate"} dal tally di confidenza (confidence-0.2)."""
+    return confidence.split(x["confidence"]["pvl"])
+
+
+def at_fig(x: dict) -> str:
+    """Cifra pubblica dello stato AT di un ente: "confirmed", "candidate" o "" (in regola o non misurato)."""
+    return confidence.public_figure(x["confidence"]["at"]) if at_bad(x) else ""
+
+
+def at_figs(ents) -> dict:
+    c = Counter(at_fig(x) for x in ents)
+    return {"confirmed": c.get("confirmed", 0), "candidate": c.get("candidate", 0)}
+
+
+def verify_link(anchor: str = "", up: str = "", text: str = "come verificarla") -> str:
+    return f'<a href="{up}{VERIFY_PAGE}{"#" + anchor if anchor else ""}">{e(text)}</a>'
+
+
+def fig_pair(f: dict, up: str = "", anchor: str = "") -> str:
+    """Le due cifre affiancate: confermato e non conformità candidata (con il link a «Come verificare»)."""
+    return (f'<div class="figs"><div><div class="n">{num(f["confirmed"])}</div><div class="l">'
+            f'{FIG_LABEL["confirmed"]}</div></div><div><div class="n">{num(f["candidate"])}</div><div class="l">'
+            f'{verify_link(anchor, up, FIG_LABEL["candidate"])}</div></div></div>')
+
+
+def fig_card(label: str, f: dict, up: str = "", anchor: str = "") -> str:
+    return f'<div class="card wide"><div class="l"><b>{e(label)}</b></div>{fig_pair(f, up, anchor)}</div>'
 
 
 def num(v) -> str:
@@ -312,7 +376,7 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>{e(title)} — Transparency Monitor</title>{style}</head><body>
 <header><div class="in"><b>Transparency Monitor</b> <span class="muted">· osservatorio PVL e Amministrazione trasparente</span>
@@ -415,44 +479,45 @@ def build_index(run, dest):
     if run.get("review"):
         unm = st.get("at_not_measured", 0)
         cards = [(len(ents), "enti nel perimetro IPA"), (len(ents) - unm, "enti con sezione AT misurata"),
-                 (nbad, "enti con sezione AT non in regola (tra i misurati)"), (cig, "CIG dal 2024 (mirror ANAC)"),
-                 (bad, "CIG con violazione PVL, tutti i livelli (stati proposti)")]
+                 (cig, "CIG dal 2024 (mirror ANAC)")]
     else:
         cards = [(len(ents), "enti monitorati"), (cig, "CIG con avviso PVL"), (bad, "CIG con violazione PVL"),
                  (nbad, "enti con sezione AT non in regola"),
                  (sum(len(x["notices"]) for x in ents), "PEC preparate nel ciclo")]
     body = "<h1>Panoramica nazionale</h1>"
     body += '<div class="cards">' + "".join(f'<div class="card"><div class="n">{num(n)}</div><div class="l">{e(l)}</div></div>'
-                                            for n, l in cards) + "</div>"
+                                            for n, l in cards)
+    if run.get("review"):
+        body += fig_card("enti con sezione AT non in regola (tra i misurati)", at_figs(ents))
+        body += fig_card("CIG con violazione PVL (stati proposti)", confidence.split(cf_pvl_tally(ents)))
+    body += "</div>"
+    if run.get("review"):
+        body += double_note(run)
     body += autonomy_note(run)
     for nt in run.get("notes") or []:
         body += f'<div class="note">{e(nt)}</div>'
     # --- qualità del dato (confidence-0.1): il denominatore resta onesto --------------------------
     at_t, pvl_t = cf_at_tally(ents), cf_pvl_tally(ents)
     excl = sum(at_t[lv] for lv in ("measured", "candidate", "unknown"))
-    body += "<h2>Qualità del dato (scala di confidenza)</h2>"
+    if not run.get("review"):
+        body += "<h2>Qualità del dato (scala di confidenza)</h2>"
     if run.get("review"):
-        body += (f'<div class="note">In questa versione di revisione i conteggi includono <b>tutti i livelli</b>; '
-                 f'verso gli enti conteranno solo gli esiti {cfchip("confirmed")}. Oggi <b>{num(excl)}</b> enti hanno '
-                 f'un esito AT non ancora confermato (<a href="approfondimento.html">coda di approfondimento</a>). '
-                 f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
-                 f'campi misurati, mai assegnato a mano.</div>')
+        pass  # doppia statistica nei riquadri (confidence-0.2): niente ciambelle dei quattro livelli
     else:
         body += (f'<div class="note">Ogni numero di questa vista pubblica conta solo esiti '
                  f'{cfchip("confirmed")}; sono esclusi <b>{excl}</b> enti con esito non ancora confermato '
                  f'(<a href="approfondimento.html">coda di approfondimento</a>). '
                  f'Scala: <b>{e(run.get("confidence_version", "confidence-0.1"))}</b>, livello derivato dai '
                  f'campi misurati, mai assegnato a mano.</div>')
-    body += '<div class="duo">'
-    body += ('<div class="card"><h3 style="margin-top:0">Sezioni AT per livello</h3>' + donut(at_t, "AT") +
-             cfbar(at_t) + "".join(f'<div>{cfchip(lv)} <b>{num(at_t[lv])}</b> enti</div>' for lv in CF_LEVELS) + "</div>")
-    body += ('<div class="card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
-             cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{num(pvl_t[lv])}</b> CIG</div>' for lv in CF_LEVELS) + "</div>")
-    body += "</div>" + cflegend()
-    if run.get("review"):
-        body += (f'<p class=muted>{e(CF_SCOPE)} Sezioni AT: un blocco per IP è confermato solo dalla controprova da '
-                 'casa e ogni altro esito AT viene da un solo passaggio dal server, quindi pochi enti sono già '
-                 '«confermati»: non è un errore del grafico.</p>')
+    if not run.get("review"):
+        body += '<div class="duo">'
+        body += ('<div class="card"><h3 style="margin-top:0">Sezioni AT per livello</h3>' + donut(at_t, "AT") +
+                 cfbar(at_t) + "".join(f'<div>{cfchip(lv)} <b>{num(at_t[lv])}</b> enti</div>' for lv in CF_LEVELS) +
+                 "</div>")
+        body += ('<div class="card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
+                 cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{num(pvl_t[lv])}</b> CIG</div>' for lv in CF_LEVELS) +
+                 "</div>")
+        body += "</div>" + cflegend()
     body += "<h2>Stato delle sezioni «Amministrazione trasparente»</h2>"
     body += bar([(st.get(s, 0), STATUS_COLOR[c]) for s, c in STATUS_CLS.items()])
     body += "<table><tr><th>stato (tassonomia §5.4)</th><th class=num>enti</th><th class=num>%</th></tr>"
@@ -461,13 +526,32 @@ def build_index(run, dest):
     body += discovery_overview(run)
     months = len(run.get("months") or []) or 5
     head = "trend" if months == 1 else f"trend {months} mesi"
-    body += ("</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th>"
-             f"<th class=num>casi</th><th>{head}</th></tr>")
-    for cls, v in run["violations"].items():
-        unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
-        body += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td><td class=muted>{e(v["norm"])}</td>'
-                 f"<td class=num>{num(v['count'])}{unit}</td><td>{trend_html(v['trend'], months)}</td></tr>")
-    body += "</table><h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th>confidenza (AT)</th></tr>"
+    if run.get("review"):
+        body += ("</table><h2>Violazioni per classe</h2><table><tr><th>classe</th><th>norma</th>"
+                 f"<th class=num>{FIG_LABEL['confirmed']}</th><th class=num>{FIG_LABEL['candidate']}</th>"
+                 f"<th>{head}</th></tr>")
+        for cls, v in run["violations"].items():
+            unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
+            cand = (f'{num(v.get("candidate"))}{unit} · {verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))}'
+                    if v.get("candidate") else (num(v.get("candidate")) if v["count"] is not None else "—"))
+            conf = f'{num(v.get("confirmed"))}{unit}' if v["count"] is not None else num(None)
+            body += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td>'
+                     f'<td class=muted>{e(v["norm"])}</td><td class=num>{conf}</td><td class=num>{cand}</td>'
+                     f"<td>{trend_html(v['trend'], months)}</td></tr>")
+        body += "</table>" + c1_info_html(run)
+    else:
+        body += ("</table><h2>Violazioni per classe (con trend)</h2><table><tr><th>classe</th><th>norma</th>"
+                 f"<th class=num>casi</th><th>{head}</th></tr>")
+        for cls, v in run["violations"].items():
+            unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
+            body += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td><td class=muted>{e(v["norm"])}</td>'
+                     f"<td class=num>{num(v['count'])}{unit}</td><td>{trend_html(v['trend'], months)}</td></tr>")
+        body += "</table>"
+    if run.get("review"):
+        body += regions_categories_review(ents)
+        page(dest, "index.html", "Panoramica", body, run)
+        return
+    body += "<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th>confidenza (AT)</th></tr>"
     reg = Counter(x["region"] for x in ents)
     regbad = Counter(x["region"] for x in ents if at_bad(x))
     groups = defaultdict(list)
@@ -489,6 +573,55 @@ def build_index(run, dest):
                  f"<td class=num>{num(gviol)}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
     body += "</table>" + cflegend()
     page(dest, "index.html", "Panoramica", body, run)
+
+
+def double_note(run: dict) -> str:
+    """Nota sotto i riquadri: che cosa sono le due cifre (confidence-0.2)."""
+    return ('<div class="note"><b>Due cifre, mai sommate.</b> «Confermato»: la violazione è stata riprodotta secondo '
+            'la regola del suo tipo (per i link irraggiungibili: KO dal server e anche dalla controprova da una '
+            'connessione di casa; per le sezioni AT bloccate ai datacenter: controprova da casa). «Non conformità '
+            'candidata»: misurata ma non ancora confermata; chiunque può verificarla seguendo '
+            f'{verify_link("", "", "le istruzioni per tipo")}. Gli stati giuridici di C1-bis e C1 restano proposti '
+            f'fino alla validazione legale. Scala <code>{e(run.get("confidence_version", ""))}</code>.</div>')
+
+
+def c1_info_html(run: dict) -> str:
+    """Riga informativa di C1-bis e C1 (D2): gli stati che non sono violazioni."""
+    c = run.get("c1_info") or {}
+    if not c.get("available"):
+        return ""
+    rest = ", ".join(f"{num(c.get(s, 0))} {C1_INFO_LABEL[s]}" for s in C1_INFO_LABEL)
+    return (f'<p class=muted>C1-bis e C1: delle {num(c["raw"])} letture dello snapshot del mirror ANAC (CIG senza '
+            f'avviso o senza link), <b>{num(c["candidate"])}</b> sono non conformità candidate e stanno nella tabella; '
+            f'le altre non sono violazioni: {rest} (stati proposti, analisi delle esenzioni, pagina '
+            '<a href="../exemptions.html">Esenzioni PVL</a>).</p>')
+
+
+def regions_categories_review(ents) -> str:
+    """Tabelle per regione e per categoria con le due cifre (confidence-0.2)."""
+    hc, hd = FIG_LABEL["confirmed"], FIG_LABEL["candidate"]
+    b = ("<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th>"
+         f"<th class=num>AT non in regola, {hc}</th><th class=num>AT non in regola, {hd}</th>"
+         f"<th class=num>CIG PVL, {hc}</th><th class=num>CIG PVL, {hd}</th></tr>")
+    groups, cats = defaultdict(list), defaultdict(list)
+    for x in ents:
+        groups[x["region"]].append(x)
+        cats[x["category"]].append(x)
+
+    def row(name, grp):
+        a = at_figs(grp)
+        pv = confidence.split(cf_pvl_tally(grp))
+        return (f"<tr><td>{e(name)}</td><td class=num>{num(len(grp))}</td><td class=num>{num(a['confirmed'])}</td>"
+                f"<td class=num>{num(a['candidate'])}</td><td class=num>{num(pv['confirmed'])}</td>"
+                f"<td class=num>{num(pv['candidate'])}</td></tr>")
+    for r0, grp in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        b += row(r0, grp)
+    b += ("</table><h2>Per categoria</h2><table><tr><th>categoria</th><th class=num>enti</th>"
+          f"<th class=num>AT non in regola, {hc}</th><th class=num>AT non in regola, {hd}</th>"
+          f"<th class=num>CIG PVL, {hc}</th><th class=num>CIG PVL, {hd}</th></tr>")
+    for cat in sorted(cats):
+        b += row(cat, cats[cat])
+    return b + "</table>"
 
 
 def discovery_overview(run: dict) -> str:
@@ -528,7 +661,14 @@ def ent_link(x: dict, up: str = "") -> str:
     return e(x["name"])
 
 
-def entity_rows(ents) -> str:
+def entity_rows(ents, review: bool = False) -> str:
+    if review:  # doppia statistica (confidence-0.2): mai la somma di confermati e candidati
+        return "".join(
+            f'<tr><td>{ent_link(x)}</td><td>{e(x["category"])}</td><td>{e(x["region"])}</td>'
+            f'<td>{chip(x["at"]["status"])}{" " + FIG_LABEL[at_fig(x)] if at_fig(x) else ""}</td>'
+            f'<td class=num>{num(x["pvl"]["cigs"])}</td><td class=num>{num(pvl_figs(x)["confirmed"])}</td>'
+            f'<td class=num>{num(pvl_figs(x)["candidate"])}</td></tr>'
+            for x in sorted(ents, key=lambda x: x["name"]))
     return "".join(
         f'<tr><td>{ent_link(x)}</td><td>{e(x["category"])}</td>'
         f'<td>{e(x["region"])}</td><td>{chip(x["at"]["status"])}</td><td>{cfchip(x["confidence"]["at"])}</td>'
@@ -538,6 +678,9 @@ def entity_rows(ents) -> str:
 
 ENT_HEAD = ("<table><tr><th>ente</th><th>categoria</th><th>regione</th><th>stato AT</th>"
             "<th>confidenza</th><th class=num>CIG</th><th class=num>CIG con violazioni</th></tr>")
+ENT_HEAD_REVIEW = ("<table><tr><th>ente</th><th>categoria</th><th>regione</th><th>stato AT</th>"
+                   "<th class=num>CIG</th><th class=num>CIG con violazione, confermato</th>"
+                   "<th class=num>CIG con violazione, non conformità candidata</th></tr>")
 
 SEARCH_JS = """<script>
 (function(){var q=document.getElementById('q'),out=document.getElementById('res'),data=null;
@@ -583,8 +726,9 @@ def build_entity_index_by_region(run, dest):
               f'<td class=num>{num(sum(1 for x in grp if STATUS_CLS.get(x["at"]["status"]) != "muted"))}</td>'
               f'<td class=num>{num(sum(1 for x in grp if at_bad(x)))}</td></tr>')
         page(dest, f"enti/regione-{slug(r0)}.html", f"Enti — {r0}",
-             f'<h1>Enti — {e(r0)}</h1><p><a href="index.html">← tutte le regioni</a></p>' + ENT_HEAD +
-             entity_rows(grp) + "</table>", run)
+             f'<h1>Enti — {e(r0)}</h1><p><a href="index.html">← tutte le regioni</a></p>' +
+             (ENT_HEAD_REVIEW if run.get("review") else ENT_HEAD) + entity_rows(grp, run.get("review")) + "</table>",
+             run)
     page(dest, "enti/index.html", "Enti", b + "</table>", run)
 
 
@@ -720,9 +864,16 @@ def pvl_html(x: dict, run: dict) -> str:
     b = "<h2>PVL</h2>"
     if run.get("review") and not p.get("measured"):
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
+    if run.get("review"):
+        f = pvl_figs(x)
+        b += ('<div class="cards">' + fig_card("CIG con violazione PVL", f, "../") + "</div>")
+        if x.get("cases_csv"):
+            b += (f'<p>Elenco dei CIG con violazione, uno per riga, con la cifra, il tipo e il link: '
+                  f'<a href="{e(x["entity_id"])}-cig.csv">{e(x["entity_id"])}-cig.csv</a> (CSV). Serve per '
+                  f'{verify_link("", "../", "verificare ogni caso")}.</p>')
     b += "<div class=cards>"
     for k, l in cards:
-        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo",
+        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo", "link_malformed",
                                  "tls_incomplete_chain") and not p[k]):
             b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
     b += "</div>"
@@ -735,6 +886,12 @@ def pvl_html(x: dict, run: dict) -> str:
               '«Bloccato solo ai datacenter»: la controprova da una connessione domestica lo apre, quindi non è '
               'contato come irraggiungibile. Il campione L1 non copre ogni link: «non nel campione» = non misurato.</p>')
         b += f'<p class=muted>{e(CF_SCOPE)}</p>'
+        if p.get("c1bis_missing") or p.get("c1_missing"):
+            rest = ", ".join(f"{num(p.get('c1_' + s, 0))} {C1_INFO_LABEL[s]}" for s in C1_INFO_LABEL)
+            b += (f'<p class=muted>C1-bis e C1 nello snapshot: {num(p["c1bis_missing"])} CIG senza avviso e '
+                  f'{num(p["c1_missing"])} avvisi senza link; non conformità candidate '
+                  f'{num(p.get("c1bis_candidate", 0) + p.get("c1_candidate", 0))}; non sono violazioni: {rest}.</p>')
+        return b
     cfx = x["confidence"]
     if any(cfx["pvl"].values()):
         b += ("<p>Confidenza delle violazioni PVL:</p>" + cfbar(cfx["pvl"]) + cflegend() +
@@ -766,7 +923,17 @@ def build_entities(run, dest):
             b += (f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; decisione del "
                   "1/12/2026).</p>")
         cfx = x["confidence"]
-        b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {cfchip(cfx['at'])}</h2>"
+        if run.get("review"):
+            fig = at_fig(x)
+            tag = ("" if not fig else f'<span class="cf cf-confirmed">{FIG_LABEL["confirmed"]}</span>' if fig ==
+                   "confirmed" else f'<span class="cf cf-candidate">{FIG_LABEL["candidate"]}</span>')
+            b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {tag}</h2>"
+            if fig == "candidate":
+                b += (f'<p class=muted>Non conformità candidata: misurata con un passaggio dal server, non ancora '
+                      f'confermata. {verify_link(VERIFY_ANCHOR.get(x["at"]["status"], ""), "../", "Come verificarla")} '
+                      'sulla sezione elencata qui sotto.</p>')
+        else:
+            b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {cfchip(cfx['at'])}</h2>"
         sig = cfx.get("at_signals") or {}
         if sig:
             b += (f'<p class=muted>Livello di confidenza: <b>{e(CF_LABEL[cfx["at"]])}</b> ({e(CF_DESC[cfx["at"]])}).</p>'
@@ -786,12 +953,15 @@ def build_entities(run, dest):
         if x.get("rup"):
             b += ("<h3>RUP (solo nel disegno con dati finti: nome e iniziale)</h3><table><tr><th>RUP</th><th class=num>CIG</th><th class=num>violazioni</th></tr>" +
                   "".join(f"<tr><td>{e(r['display'])}</td><td class=num>{r['cigs']}</td><td class=num>{r['violations']}</td></tr>" for r in x["rup"]) + "</table>")
-        b += "<h2>Storico e cambiamenti</h2><table><tr><th>mese</th><th>stato AT</th><th class=num>violazioni PVL</th></tr>"
+        hv = ("violazioni PVL (confermate · candidate)" if run.get("review") else "violazioni PVL")
+        b += f"<h2>Storico e cambiamenti</h2><table><tr><th>mese</th><th>stato AT</th><th class=num>{hv}</th></tr>"
         for h in x["history"]:
             pv = "—" if h["pvl_violations"] is None else num(h["pvl_violations"])
             b += f"<tr><td>{e(h['month'])}</td><td>{chip(h['at_status'])}</td><td class=num>{pv}</td></tr>"
         now = x["at"].get("measured_on") if x["history"] and x["at"].get("measured_on") else run["run_id"][:7]
-        b += f"<tr><td><b>{e(now)}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{num(pvl_viol(p))}</td></tr></table>"
+        cur = (f'{num(pvl_figs(x)["confirmed"])} · {num(pvl_figs(x)["candidate"])}' if run.get("review")
+               else num(pvl_viol(p)))
+        b += f"<tr><td><b>{e(now)}</b></td><td>{chip(x['at']['status'])}</td><td class=num>{cur}</td></tr></table>"
         if x["at"].get("changes"):
             b += "<h3>Cambiamenti delle sezioni</h3>" + changes_table(x["at"]["changes"], run, with_entity=False)
         if not x["history"] and not x["at"].get("changes") and run.get("review"):
@@ -842,15 +1012,23 @@ def build_platforms(run, dest):
 def build_violations(run, dest):
     b = "<h1>Violazioni</h1><p>Una pagina per classe: definizione, norma, come si misura, enti coinvolti, trend.</p>"
     t = cf_pvl_tally(run["entities"])
-    b += ('<div class="note">Confidenza complessiva delle violazioni PVL: ' + cfbar(t) +
-          " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
-          ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.'
-          + (f' {e(CF_SCOPE)}' if run.get("review") else "") + '</div>')
+    if run.get("review"):
+        b += double_note(run)
+    else:
+        b += ('<div class="note">Confidenza complessiva delle violazioni PVL: ' + cfbar(t) +
+              " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
+              ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
     months = len(run.get("months") or []) or 5
     for cls, v in run["violations"].items():
         unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
+        if run.get("review") and v["count"] is not None:
+            cases = (f'<b>{FIG_LABEL["confirmed"]}:</b> {num(v.get("confirmed"))}{unit} · '
+                     f'<b>{FIG_LABEL["candidate"]}:</b> {num(v.get("candidate"))}{unit}'
+                     + (f' ({verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))})' if v.get("candidate") else ""))
+        else:
+            cases = f'<b>casi:</b> {num(v["count"])}{unit}'
         b += (f'<h2 id="{e(slug(cls))}">{e(cls)}</h2><p><b>Norma:</b> {e(v["norm"])} · <b>prodotto:</b> '
-              f'{e(v["product"].upper())} · <b>casi:</b> {num(v["count"])}{unit}</p>')
+              f'{e(v["product"].upper())} · {cases}</p>')
         if v.get("trend"):
             b += f'<p>Trend: {trend_html(v["trend"], months)}</p>' if months == 1 else spark(v["trend"])
         if v.get("note"):
@@ -869,6 +1047,8 @@ def build_violations(run, dest):
                   f"<th class=num>{'CIG del caso' if v['product'] == 'pvl' else 'CIG dal 2024'}</th></tr>" +
                   "".join(f'<tr><td>{ent_link(known.get(t["entity_id"], t), "enti/")}</td><td class=num>{num(t["n"])}</td></tr>'
                           for t in v["top"]) + "</table></details>")
+    if run.get("review"):
+        b += c1_info_html(run)
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 
@@ -1040,7 +1220,8 @@ def build_insight(run, dest):
     b += ("<h2>Coda degli enti</h2><p class=muted>Ordinata per peso (violazioni PVL) dentro ogni livello: "
           "da dove conviene partire.</p>"
           "<table><tr><th>ente</th><th>piattaforma</th><th>esito AT</th><th>livello</th>"
-          "<th class=num>violazioni PVL</th><th>prossimo passo</th></tr>")
+          f"<th class=num>{'CIG PVL, non conformità candidata' if run.get('review') else 'violazioni PVL'}</th>"
+          "<th>prossimo passo</th></tr>")
     order = {"unknown": 0, "candidate": 1}
     for x in sorted(queue, key=lambda x: (order[x["confidence"]["at"]], -pvl_viol(x["pvl"])))[:30]:
         lv = x["confidence"]["at"]
@@ -1048,7 +1229,8 @@ def build_insight(run, dest):
         b += (f'<tr><td>{ent_link(x, "enti/")}</td>'
               f'<td class=muted>{e(PLATFORM_LABEL.get(x["platform"], x["platform"]))}</td>'
               f'<td>{e(OUTCOME_LABEL.get(x["at"]["outcome"], x["at"]["outcome"]))}</td><td>{cfchip(lv)}</td>'
-              f'<td class=num>{num(pvl_viol(x["pvl"]))}</td><td class=muted>{e(nxt)}</td></tr>')
+              f'<td class=num>{num(pvl_figs(x)["candidate"] if run.get("review") else pvl_viol(x["pvl"]))}</td>'
+              f'<td class=muted>{e(nxt)}</td></tr>')
     b += "</table>"
     months = run.get("months", [])
     if months and run.get("dummy"):
@@ -1056,6 +1238,140 @@ def build_insight(run, dest):
               "ciclo: la coda deve scendere. [Serie vera nel run reale; qui andamento finto]</p>" +
               spark([max(1, len(queue) + (7 - 3 * i)) for i in range(len(months))]))
     page(dest, "approfondimento.html", "Approfondimento", b, run)
+
+
+VERIFY_INTRO = """<h1>Come verificare una non conformità candidata</h1>
+<p>Ogni numero di testa ha due cifre. <b>Confermato</b>: la violazione è stata riprodotta secondo la regola del suo
+tipo. <b>Non conformità candidata</b>: è stata misurata, ma la conferma non c'è ancora. Le due cifre non si sommano.
+Qui sotto, per ogni tipo, che cosa aprire, che cosa guardare e quale esito conferma o smentisce il caso. Bastano un
+browser e una connessione qualsiasi; per i link PVL l'elenco dei casi di un ente è nel file
+<code>&lt;codice fiscale&gt;-cig.csv</code> della sua scheda (colonne <code>cig</code>, <code>figure</code>,
+<code>violation_type</code>, <code>detail</code>, <code>link</code>).</p>
+<p class=muted>Dove trovare un CIG: la scheda del CIG negli open data ANAC
+(<code>https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=</code> seguito dal CIG) e la ricerca per
+CIG della Piattaforma per la pubblicità legale (<code>https://pubblicitalegale.anticorruzione.it</code>).</p>"""
+
+VERIFY_TYPES = [  # (ancora, titolo, che cosa aprire, che cosa guardare, conferma, smentisce)
+    ("c1bis", "PVL, C1-bis: avviso assente (proposto)",
+     "La ricerca per CIG della Piattaforma per la pubblicità legale e la scheda del CIG negli open data ANAC.",
+     "Se per quel CIG c'è un avviso (bando, avviso di aggiudicazione o affidamento diretto). La colonna "
+     "<code>detail</code> dice la famiglia della procedura nell'analisi delle esenzioni (per esempio "
+     "<code>B6_procedure_with_notice</code>, procedura con bando).",
+     "Nessun avviso per il CIG, e la procedura non rientra in un'esenzione (per esempio non è un appalto basato su un "
+     "accordo quadro dell'art. 59 d.lgs. 36/2023, che ha l'avviso trimestrale raggruppato).",
+     "L'avviso c'è (il mirror ANAC che leggiamo era più vecchio o incompleto), oppure la procedura rientra in "
+     "un'esenzione: allora il caso esce, e conviene segnalarcelo."),
+    ("c1", "PVL, C1: avviso senza link ai documenti di gara (proposto)",
+     "L'avviso del CIG sulla Piattaforma per la pubblicità legale.",
+     "Il campo del collegamento ai documenti di gara (art. 88 c.1 d.lgs. 36/2023: «il collegamento ipertestuale "
+     "presso il quale i documenti di gara sono accessibili»).",
+     "Il campo è vuoto e la procedura non rientra in un'esenzione.",
+     "Il link c'è nell'avviso, oppure la procedura rientra in un'esenzione."),
+    ("c2c3", "PVL, C2/C3: link ai documenti di gara irraggiungibile",
+     "Il link della colonna <code>link</code>, con un browser, da una connessione di casa o del telefono, "
+     "in due giorni diversi.",
+     "Se si apre la pagina della procedura. La colonna <code>detail</code> dice che cosa ha visto il nostro server: "
+     "<code>timeout</code>, <code>dns_error</code>, <code>connect_error</code> (errore di rete), "
+     "<code>http_not_found</code> (404), <code>http_4xx</code>, <code>login_required</code>, "
+     "<code>redirect_loop</code>, <code>soft_404</code> (errore della pagina), <code>tls_invalid</code> "
+     "(certificato non valido).",
+     "Anche da casa il link non si apre o dà lo stesso errore, in giorni diversi. È la nostra controprova: "
+     "un caso «confermato» l'ha già superata.",
+     "Da casa la pagina si apre: allora il blocco riguardava solo i server dei datacenter (non è irraggiungibile per "
+     "il cittadino), oppure il problema è stato corretto."),
+    ("link-malformed", "PVL, link scritto male (<code>invalid_link_malformed</code>)",
+     "La scheda del CIG negli open data ANAC o l'avviso sulla PVL: il link come è scritto, non come lo correggerebbe "
+     "un lettore.",
+     "Il difetto indicato in <code>detail</code>: <code>scheme_invalid</code> (schema sbagliato, «htps://»), "
+     "<code>scheme_doubled</code> («http://https//…»), <code>host_invalid_chars</code> (spazi o virgole nel nome "
+     "del sito), <code>host_missing</code> (nome del sito assente o di una parte sola), <code>concatenated</code> "
+     "(due indirizzi incollati).",
+     "Il testo pubblicato ha il difetto e il browser non apre la pagina della procedura copiandolo così com'è.",
+     "Il testo pubblicato è corretto (la nostra copia è diversa) o il browser apre la pagina."),
+    ("link-internal", "PVL, link a un host interno (<code>invalid_link_internal_host</code>)",
+     "Il link della colonna <code>link</code>.",
+     "Il nome del sito: un nome interno, di redazione o di collaudo (<code>int</code>, <code>intranet</code>, "
+     "<code>…-val</code>, <code>redazione-…</code>), un indirizzo di rete privata (192.168…, 10…) o un nome "
+     "<code>.local</code> o <code>.lan</code>.",
+     "Dall'esterno il nome non esiste o non risponde.",
+     "Il sito è pubblico e apre la pagina della procedura."),
+    ("link-typo", "PVL, refuso nell'indirizzo (<code>invalid_link_host_typo</code>)",
+     "Il link della colonna <code>link</code> e lo stesso link con o senza <code>www.</code>.",
+     "Se il nome scritto esiste nel DNS (per esempio con <code>nslookup</code> o aprendolo nel browser).",
+     "Il nome scritto non esiste, la variante corretta sì ed è il sito dell'ente.",
+     "Il nome scritto esiste e apre la pagina."),
+    ("link-govit", "PVL, link a un dominio .gov.it scaduto (<code>invalid_link_legacy_govit</code>)",
+     "Il link della colonna <code>link</code>, con e senza <code>www.</code>.",
+     "Se il dominio .gov.it esiste ancora.",
+     "Il dominio non esiste più né con né senza <code>www.</code>.",
+     "Il dominio esiste e apre la pagina."),
+    ("at-robots", "AT, sezione non indicizzabile (robots.txt o noindex)",
+     "La sezione «Amministrazione trasparente» indicata nella scheda dell'ente; poi <code>/robots.txt</code> del suo "
+     "sito e del sito istituzionale; poi il sorgente della pagina.",
+     "Una regola <code>Disallow</code> che copre il percorso della sezione per <code>*</code>, Googlebot o Bingbot; "
+     "oppure <code>&lt;meta name=\"robots\" content=\"noindex\"&gt;</code> nella pagina o l'intestazione "
+     "<code>X-Robots-Tag: noindex</code>.",
+     "La regola o il noindex ci sono anche a distanza di almeno un'ora (è la nostra conferma per questi esiti).",
+     "Nessuna regola blocca la sezione: il robots.txt o la pagina sono cambiati, e il caso esce alla rimisura."),
+    ("at-waf", "AT, sezione respinta ai client automatici (WAF o challenge)",
+     "La sezione indicata nella scheda dell'ente, con un browser e con un client senza JavaScript (per esempio "
+     "<code>curl</code> con uno User-Agent dichiarato).",
+     "Se il client automatico riceve la pagina o un rifiuto (403, pagina di verifica, challenge JavaScript).",
+     "Il browser apre la sezione, il client automatico no, anche a distanza di almeno un'ora.",
+     "Anche il client automatico riceve la pagina."),
+    ("at-datacenter", "AT, sezione bloccata ai soli datacenter (confermata)",
+     "La sezione indicata nella scheda dell'ente, da casa e da un server in un datacenter.",
+     "Se il datacenter riceve la pagina.",
+     "Da casa si apre, dal datacenter no: è il caso confermato dalla nostra controprova.",
+     "Anche dal datacenter si apre."),
+]
+
+
+def build_verify(run, dest):
+    """Pagina «Come verificare» (confidence-0.2, decisione di Fabio su D1 e D2): per tipo, che cosa aprire, che cosa
+    guardare, quale esito conferma e quale smentisce una non conformità candidata."""
+    b = VERIFY_INTRO + '<div class="verify">'
+    for anchor, title, what, look, yes, no in VERIFY_TYPES:
+        b += (f'<h2 id="{anchor}">{title}</h2><dl><dt>Che cosa aprire</dt><dd>{what}</dd>'
+              f'<dt>Che cosa guardare</dt><dd>{look}</dd><dt>Conferma</dt><dd>{yes}</dd>'
+              f'<dt>Smentisce</dt><dd>{no}</dd></dl>')
+    b += ('</div><p class=muted>Un caso smentito o corretto va segnalato: esce alla misura successiva, che resta '
+          'pubblica con le sue prove. Le regole complete sono nella pagina <a href="metodo.html">Metodo</a>.</p>')
+    page(dest, "verifica.html", "Come verificare", b, run)
+
+
+def split_cases(run: dict, src: Path, dest: Path) -> int:
+    """`enti/<cf>-cig.csv` dall'elenco dei casi accanto al run (make_real_data, `cases_file`): solo enti con pagina.
+    Segna `cases_csv` sugli enti che hanno il file."""
+    import csv
+    import gzip
+    name = run.get("cases_file")
+    path = src.parent / name if name else None
+    if not path or not path.exists():
+        return 0
+    pages = {x["entity_id"]: x for x in run["entities"] if x.get("page", True)}
+    (dest / "enti").mkdir(parents=True, exist_ok=True)
+    n, cur, fh, w = 0, None, None, None
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
+        r = csv.DictReader(f)
+        fields = [c for c in r.fieldnames if c != "entity_id"]
+        for row in r:  # ordinato per ente (make_real_data.write_cases)
+            eid = row["entity_id"]
+            if eid not in pages:
+                continue
+            if eid != cur:
+                if fh:
+                    fh.close()
+                cur = eid
+                fh = open(dest / "enti" / f"{eid}-cig.csv", "w", encoding="utf-8", newline="")
+                w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+                w.writeheader()
+                pages[eid]["cases_csv"] = True
+                n += 1
+            w.writerow(row)
+    if fh:
+        fh.close()
+    return n
 
 
 def build_method(run, dest):
@@ -1089,10 +1405,11 @@ def main(argv=None):
     dest = a.out or a.out_pos or ROOT / "build" / "site"
     run = json.loads(src.read_text(encoding="utf-8"))
     dest.mkdir(parents=True, exist_ok=True)
+    split_cases(run, src, dest)
     if run.get("css_file"):
         (dest / "style.css").write_text(CSS, encoding="utf-8")
     steps = [build_index, build_entities, build_platforms, build_violations,
-             build_changes, build_articles, build_insight, build_method]
+             build_changes, build_articles, build_insight, build_verify, build_method]
     if run.get("rup", True):  # i run veri non portano dati personali: nessuna pagina RUP
         steps.append(build_rup)
     for f in steps:

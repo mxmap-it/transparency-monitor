@@ -1618,7 +1618,7 @@ def report() -> Path:
 <div class="tw"><table><tr><th>host</th><th class="n">URL ok da casa, KO dal server</th><th class="n">URL provati</th></tr>{h_rows}</table></div>""")
     from visibilita_pa.dashboards.pvl_level1 import CSS
     page = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Controprova residenziale</title><style>{CSS}h3{{font-size:14px;margin:18px 0 8px}}</style></head><body><main>
 <p class="mut"><a href="../index.html">← indice</a></p>
 <h1>Controprova residenziale</h1>

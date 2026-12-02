@@ -325,11 +325,12 @@ def extract_countercheck(n: int = 50) -> list[dict]:
         d = duckdb.connect()
         d.execute("SET threads=2; SET memory_limit='2GB'")
         inlist = ",".join(f"'{u}'" for u in uids if all(ch in "0123456789abcdef" for ch in u))
-        for uid, outcome, ch, conf, readable in d.execute(
+        for uid, outcome, ch, conf, readable, status in d.execute(
                 f"""SELECT url_id, outcome, coalesce(characteristic, ''), coalesce(confirmation, ''),
-                coalesce(tls_content_readable, '') FROM read_csv('{SOURCES["pvl_level1_csv"]}', header=true,
-                all_varchar=true) WHERE url_id IN ({inlist})""").fetchall():
-            l1[uid] = {"outcome": outcome, "characteristic": ch, "confirmation": conf, "tls_content_readable": readable}
+                coalesce(tls_content_readable, ''), coalesce(status, '') FROM read_csv('{SOURCES["pvl_level1_csv"]}',
+                header=true, all_varchar=true) WHERE url_id IN ({inlist})""").fetchall():
+            l1[uid] = {"outcome": outcome, "characteristic": ch, "confirmation": conf, "tls_content_readable": readable,
+                       "status": status}
     out = []
     for rid in sorted(chosen, key=key):
         r = rows[rid]
@@ -354,10 +355,12 @@ def compute_countercheck(rows: list[dict]) -> list[dict]:
             args = (l1["outcome"], l1["characteristic"], l1["confirmation"], r["host"])
             e["url_state"] = home_check.url_state(l1["outcome"], l1["characteristic"], l1["confirmation"],
                                                   r["stored"]["verdict"])
+            # status (401/403/429 = risposta di accesso, pvl-home-check-0.2): aggiunto alle fixture il 2/12
+            kw = {"status": l1.get("status", "")}
             e["final_state"] = home_check.final_state(*args, r["stored"]["verdict"], Counter(r["host_verdicts"]),
-                                                      l1["tls_content_readable"])
+                                                      l1["tls_content_readable"], **kw)
             e["final_state_without_url_verdict"] = home_check.final_state(*args, None, Counter(r["host_verdicts"]),
-                                                                          l1["tls_content_readable"])
+                                                                          l1["tls_content_readable"], **kw)
         out.append(e)
     return out
 
@@ -496,7 +499,7 @@ def extract_real_data() -> dict:
     d.execute("CREATE TEMP TABLE uids(url_id VARCHAR)")
     d.executemany("INSERT INTO uids VALUES (?)", [(u,) for u in uids])
     l1cols = ["url_id", "url", "host", "outcome", "characteristic", "confirmation", "tls_content_readable",
-              "method_version"]
+              "method_version", "status"]
     l1 = d.execute(f"""SELECT {', '.join(l1cols)} FROM read_csv('{P['level1']}', header=true, all_varchar=true)
         JOIN uids USING (url_id) ORDER BY url_id""").fetchall()
     _write_csv(RD / "level1.csv", l1cols, [dict(zip(l1cols, r)) for r in l1])
@@ -521,8 +524,24 @@ def extract_real_data() -> dict:
     _write_csv(RD / "tls-diagnosis.csv", cols, rows)
     cols, rows = _csv_rows(P["pvl_link_defects"], lambda r: r["cf"] in cfs)
     _write_csv(RD / "link-defects.csv", cols, rows)
+    extract_real_data_d1(d, P, cfs, set(uids))
     return {"entities": sorted(chosen), "closure": sorted(cfs - chosen), "cigs": len(l0), "links": len(links),
             "level1_urls": len(l1), "residential_rows": len(res), "maps": len(maps)}
+
+
+EX_COLS = ["cig", "entity_cf", "outcome", "family", "status"]
+
+
+def extract_real_data_d1(d, P: dict, cfs: set, uids: set) -> None:
+    """Ingressi aggiunti il 2/12 (confidence-0.2, D2 e D4): lo stato per CIG delle esenzioni degli enti scelti e le
+    righe della riclassificazione pvl-L1-0.4 dei loro URL."""
+    inlist = ",".join(f"'{x}'" for x in sorted(cfs))
+    ex = d.execute(f"SELECT {', '.join(EX_COLS)} FROM read_parquet('{P['exemptions']}') "
+                   f"WHERE entity_cf IN ({inlist}) ORDER BY cig").fetchall() if Path(P["exemptions"]).exists() else []
+    _write_csv(RD / "exemptions.csv", EX_COLS, [dict(zip(EX_COLS, r)) for r in ex])
+    cols, rows = (_csv_rows(P["level1_reclass"], lambda r: r["url_id"] in uids) if Path(P["level1_reclass"]).exists()
+                  else (["url_id", "violation_type"], []))
+    _write_csv(RD / "level1-reclass.csv", cols, rows)
 
 
 def materialize_real_data(work: Path) -> list[str]:
@@ -547,6 +566,9 @@ def materialize_real_data(work: Path) -> list[str]:
     d = duckdb.connect()
     d.execute(f"COPY (SELECT * FROM read_csv('{RD / 'level0.csv'}', header=true, all_varchar=true) ORDER BY cig) "
               f"TO '{work / 'level0.parquet'}' (FORMAT parquet)")
+    (work / "exemptions").mkdir(exist_ok=True)
+    d.execute(f"COPY (SELECT * FROM read_csv('{RD / 'exemptions.csv'}', header=true, all_varchar=true) ORDER BY cig) "
+              f"TO '{work / 'exemptions' / 'cig_status.parquet'}' (FORMAT parquet)")
     d.close()
     with open(RD / "beta.csv", encoding="utf-8") as src, gzip.open(work / "beta.csv.gz", "wt", encoding="utf-8") as dst:
         dst.write(src.read())
@@ -565,6 +587,7 @@ def materialize_real_data(work: Path) -> list[str]:
             "--office-map", s("office-map.csv"), "--at-additions", work / "additions.jsonl",
             "--legacy-govit", s("legacy-govit.csv"), "--sfe", s("sfe.csv"), "--tls-diagnosis", s("tls-diagnosis.csv"),
             "--pvl-link-defects", s("link-defects.csv"), "--at-discovery", work / "discovery",
+            "--level1-reclass", s("level1-reclass.csv"), "--exemptions", work / "exemptions" / "cig_status.parquet",
             "--out", work / "run.json"]
     return [str(a) for a in args]
 

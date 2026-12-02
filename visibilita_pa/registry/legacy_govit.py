@@ -60,12 +60,12 @@ LINK_LEGACY = "invalid_link_legacy_govit"
 LINK_INTERNAL = "invalid_link_internal_host"
 LINK_TYPO = "invalid_link_host_typo"
 LINK_DEFECTS = (LINK_INTERNAL, LINK_TYPO, LINK_LEGACY)
-# Quarto tipo, link malformato (D4, decisions/pending-2026-12/d04-malformed-link-type.md). Nel merito è deciso (Fabio,
-# 1/12: un link scritto male è una violazione tipizzata); il nome è la proposta di D4 e attende Fabio. Resta fuori da
-# LINK_DEFECTS (e quindi dai conteggi) finché il nome non è deciso; gli URL li classifica W1-3 (`invalid_url` del
-# livello 1 con sottotipo), il Monitor li porta W2-1.
+# Quarto tipo, link malformato (D4, decisions/pending-2026-12/d04-malformed-link-type.md): nome e perimetro decisi da
+# Fabio il 2/12 (proposta A). Il tipo viene dal testo del link (`dedup.malformed`, pvl-L1-0.4), non da questo elenco
+# degli host: resta fuori da LINK_DEFECTS, che sono i tipi dell'host; il Monitor lo applica (tools/make_real_data.py)
+# con la precedenza di LINK_TYPE_ORDER.
 LINK_MALFORMED = "invalid_link_malformed"
-PENDING_TYPES = {LINK_MALFORMED: "D4"}
+PENDING_TYPES: dict[str, str] = {}  # tipi con il nome ancora in attesa di Fabio (D4 decisa il 2/12)
 LINK_TYPE_ORDER = (*LINK_DEFECTS, LINK_MALFORMED)  # precedenza per un CIG con più difetti
 TYPOS = Path(__file__).with_name("link_host_typos.csv")
 # stati DNS (dns_status): solo `nxdomain` e `nodata` sono «non risolve»; gli altri non provano nulla
@@ -170,7 +170,7 @@ def was_reachable(host: str, ok_counts: dict[str, dict[str, int]]) -> bool:
 def link_violation_type(host_type: str, l1_outcome: str = "", not_normalisable: bool = False) -> str:
     """Tipo di violazione del link di un CIG (mappatura per W2-1): prima il tipo dell'host (classify_link_host), poi il
     link malformato, cioè URL non normalizzabile nel dedup (`dedup.normalise` → `invalid:`) o esito `invalid_url` del
-    livello 1 (W1-3). "" se nessun tipo. LINK_MALFORMED ha il nome proposto in D4 (PENDING_TYPES)."""
+    livello 1 (W1-3). "" se nessun tipo. LINK_MALFORMED ha il nome deciso con D4 (2/12)."""
     if host_type in LINK_DEFECTS:
         return host_type
     if not_normalisable or l1_outcome == "invalid_url":

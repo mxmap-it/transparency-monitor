@@ -431,3 +431,22 @@ def test_real_pages(name):
     assert c5 == case["expected_c5"], (name, f)
     if "expected_c6" in case:
         assert l2.classify_c6(c5, f, case.get("docs", []), case.get("subpage"))[0] == case["expected_c6"]
+
+
+def test_static_c5_anac_generic_dashboard():
+    # D5 (a), pvl-L2-0.3: link di procedure diverse alla dashboard generica ANAC = C5 generico, senza leggere la pagina
+    dash = "https://dati.anticorruzione.it/superset/dashboard/appalti/"
+    assert l2.static_c5(dash, 5) and l2.static_c5(dash.rstrip("/"), 2)
+    assert not l2.static_c5(dash, 1)                                        # una sola procedura: decidono le regole
+    assert not l2.static_c5(dash + "?native_filters_key=abc", 5)            # filtro salvato: non è la dashboard nuda
+    assert l2.static_c5("https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=CODICECIG", 3)
+    assert l2.static_c5("https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=", 3)
+    assert not l2.static_c5("https://dati.anticorruzione.it/superset/dashboard/dettaglio_cig/?cig=B0CB5FE924", 3)
+    assert not l2.static_c5("https://www.comune.x.it/superset/dashboard/appalti/", 9)
+    assert l2.classify_c5({"page_outcome": "page_error"}, 4, dash) == ("generic", "anac_generic_dashboard")
+    assert l2.classify_c5({"page_outcome": "page_error"}, 4) == ("not_decidable", "page_page_error")
+
+
+def test_publication_threshold():
+    # D5 (c): nessun C5/C6 in pubblico sotto il 95% su un campione umano di almeno 200 casi
+    assert l2.publishable(0.95, 200) and not l2.publishable(0.98, 100) and not l2.publishable(0.94, 400)

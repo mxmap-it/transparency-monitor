@@ -257,7 +257,7 @@ def test_cmd_pvl_end_to_end_without_network(tmp_path, monkeypatch):
 
 
 def test_malformed_type_mapping_is_pending():
-    assert lg.LINK_MALFORMED not in lg.LINK_DEFECTS and lg.PENDING_TYPES[lg.LINK_MALFORMED] == "D4"
+    assert lg.LINK_MALFORMED not in lg.LINK_DEFECTS and lg.LINK_MALFORMED not in lg.PENDING_TYPES  # D4 decisa
     assert lg.link_violation_type(lg.LINK_TYPO, "invalid_url") == lg.LINK_TYPO   # il tipo dell'host prevale
     assert lg.link_violation_type("", "invalid_url") == lg.LINK_MALFORMED
     assert lg.link_violation_type("", "", not_normalisable=True) == lg.LINK_MALFORMED

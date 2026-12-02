@@ -1,10 +1,19 @@
 """PVL level 2 — quality of the documenti_di_gara_link: C5 (the link leads to the act of the specific procedure, not
-to a home or a generic list) and C6 (the documents are there), with deterministic rules only (METODO «PVL livello 2»,
-method pvl-L2-0.2 (0.1 of 2/12 night: script links not read); SPECIFICA §3.1, ROADMAP R5.1-R5.2).
+to a home or a generic list) and C6 (the documents are there), with deterministic rules (METODO «PVL livello 2»,
+method pvl-L2-0.3; 0.2 and 0.1 of 2/12: script links not read in 0.1; SPECIFICA §3.1, ROADMAP R5.1-R5.2).
 
-D5 is pending (decisions/pending-2026-12/d05-pvl-level2.md): no language model on the residue, no «C5 statica» (a
-link shared by many procedures is only the signal `shared_link`), no full run (D8). What a rule cannot decide stays
-`not_decidable`, with the reason.
+D5 decided by Fabio on 2/12/2026 (proposal A, decisions/pending-2026-12/d05-pvl-level2.md):
+- (a) «C5 statica» (pvl-L2-0.3): a link shared by different procedures that points to ANAC's generic open-data
+  dashboard (`dati.anticorruzione.it/superset/dashboard/appalti`, or the CIG detail with a placeholder instead of a
+  CIG, `?cig=CODICECIG`) is a generic link, C5 [I] (`static_c5`, reason `anac_generic_dashboard`); for calls for
+  tender art. 88 c.1 d.lgs. 36/2023 [V] asks for the link where the documents are, for award notices and direct
+  awards C5 stays [I] and is presented as a «rilievo»;
+- (b) a language-model pass on the residue the rules do not decide is approved, on archived pages only, with model
+  and prompt registered with the method version and a human sample that declares the error rate: not implemented
+  yet, the residue stays `not_decidable` until then;
+- (c) publication threshold (`PUBLISH_MIN_PRECISION`, `PUBLISH_MIN_SAMPLE`): no C5 or C6 outcome in public below
+  95% precision on a stratified human sample of at least 200 cases (`publishable`).
+No full run without D8. What a rule cannot decide stays `not_decidable`, with the reason.
 
     python -m visibilita_pa.products.pvl.level2 sample   --run R --seed S [--size 3000] [--busy-entities F.json]
     python -m visibilita_pa.products.pvl.level2 supplement --run R      # replaces URLs found busy at measure time
@@ -60,7 +69,7 @@ from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
 from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id  # noqa: E402
 
-METHOD = "pvl-L2-0.2"
+METHOD = "pvl-L2-0.3"
 SCHEMA = "visibilita-pa.pvl.level2/0.1"
 WORK = Path(os.environ.get("PVL_L2_WORK", ROOT / "lavoro" / "pvl-level2"))
 LEVEL1 = ROOT / "lavoro" / "pvl-level1" / "2026-11-pvl" / "level1.csv"
@@ -78,6 +87,14 @@ MAX_OBJECTS_PER_URL = 40     # distinct objects compared with the page
 IP_CAP = 10                  # sampled URLs per target IP
 FOREIGN_LIST = 3             # >= 3 CIGs of other procedures and none of ours: a list
 FOREIGN_MANY = 10            # >= 10 CIGs of other procedures: list-like even with ours
+# D5 (c): publication threshold of C5 and C6, on a stratified human sample
+PUBLISH_MIN_PRECISION = 0.95
+PUBLISH_MIN_SAMPLE = 200
+# D5 (a), «C5 statica»: ANAC's generic open-data dashboard, and the CIG detail with a placeholder instead of a CIG
+ANAC_HOST = "dati.anticorruzione.it"
+ANAC_GENERIC_PATHS = ("/superset/dashboard/appalti",)
+ANAC_CIG_DETAIL = "/superset/dashboard/dettaglio_cig"
+RX_CIG = re.compile(r"^[0-9A-Z]{10}$")
 
 # --- strata of the sample (priority order: the first that applies) ---------------------------------------------------
 STRATA = ("document", "home", "shared_10", "shared_2", "template", "single")
@@ -391,9 +408,40 @@ def page_features(html: str, url: str, final_url: str, cigs: list[str], family: 
             "login_form": bool(RX_PASSWORD.search((html or "")[:300_000]))}
 
 
-def classify_c5(f: dict, n_procedures: int = 1) -> tuple[str, str]:
+def static_c5(url: str, n_procedures: int) -> bool:
+    """«C5 statica» (D5 a, pvl-L2-0.3): the link, shared by different procedures (n_procedures >= 2), points to ANAC's
+    generic open-data dashboard (no saved filter) or to the CIG detail with a placeholder instead of a real CIG
+    (`?cig=CODICECIG`, `?cig=`, `?cig=0000000000`). A pure function of the link: no request."""
+    if n_procedures < 2:
+        return False
+    try:
+        p = urlsplit((url or "").strip())
+    except ValueError:
+        return False
+    if (p.hostname or "").lower() != ANAC_HOST:
+        return False
+    path = p.path.rstrip("/")
+    from urllib.parse import parse_qs
+    q = parse_qs(p.query, keep_blank_values=True)
+    if path in ANAC_GENERIC_PATHS:
+        return not p.query
+    if path == ANAC_CIG_DETAIL:
+        cig = (q.get("cig") or [""])[0].strip().upper()
+        return not RX_CIG.match(cig) or cig == "0000000000"
+    return False
+
+
+def publishable(precision: float, n: int) -> bool:
+    """D5 (c): a C5 or C6 class can go public only with precision >= 95% on a human sample of >= 200 cases."""
+    return n >= PUBLISH_MIN_SAMPLE and precision >= PUBLISH_MIN_PRECISION
+
+
+def classify_c5(f: dict, n_procedures: int = 1, url: str = "") -> tuple[str, str]:
     """C5 from the page facts (pvl-L2-0.1). Returns (outcome, reason); the first rule that applies decides, in the
-    order of METODO «PVL livello 2». `n_procedures`: procedures (id_appalto) whose notices carry this link."""
+    order of METODO «PVL livello 2». `n_procedures`: procedures (id_appalto) whose notices carry this link. With
+    `url`, the «C5 statica» rule (pvl-L2-0.3) comes first and needs no page."""
+    if url and static_c5(url, n_procedures):
+        return "generic", "anac_generic_dashboard"
     if f.get("page_outcome") != "page_ok":
         return "not_decidable", f"page_{f.get('page_outcome') or 'missing'}"
     matched = bool(f["cigs_found"]) or f["object_match"] in ("exact", "prefix")
@@ -1143,7 +1191,7 @@ def classify_measure(m: dict, u: dict, cigs: list, fam: set, objs: list) -> dict
     f = page_features(html, u["url"], page.get("final_url") or u["url"], cigs, fam, objs, ct, doc_text)
     f |= out
     f["doc_url"] = f["doc_url"] or is_doc
-    c5, r5 = classify_c5(f, u.get("n_procedures") or 1)
+    c5, r5 = classify_c5(f, u.get("n_procedures") or 1, u["url"])
     c6, r6 = classify_c6(c5, f, m.get("docs") or [], m.get("subpage"))
     f["docs_downloaded"] = sum(1 for d in m.get("docs") or [] if is_document(d))
     f["docs_tried"] = len(m.get("docs") or [])

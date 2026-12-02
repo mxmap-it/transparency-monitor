@@ -34,7 +34,7 @@ Regole (decisione 24/11 e AGENTS.md):
 - enti autonomi non presenti in IndicePA (office-aggregation-0.4, decisione di Fabio 1/12): entrano nel perimetro
   del Monitor con pagina propria (CIG, violazioni e AT, con le loro articolazioni), etichetta «ente autonomo non
   presente in IndicePA» e un riquadro che spiega perché (`autonomy_info`);
-- imbuto di scoperta AT dalla home (at-discovery-0.1, decisione di Fabio 1/12, docs/AT-DISCOVERY-FUNNEL.md): gli esiti
+- imbuto di scoperta AT dalla home (at-discovery-0.1, decisione di Fabio 1/12, decisions/at-discovery-funnel-2026-12-01.md): gli esiti
   per ente (`lavoro/at-discovery/*-outcomes.jsonl`) vanno in `at.discovery` (livello e metodo che hanno trovato la
   sezione, o «non raggiungibile dalla home» dopo tutti i livelli: un dato, non una violazione) e i conteggi per
   livello in `at_discovery`; le sezioni trovate entrano come misure aggiunte (additions) con `discovery`;
@@ -42,6 +42,16 @@ Regole (decisione 24/11 e AGENTS.md):
   livello 1 su un host la cui catena si completa via AIA (`lavoro/tls-diagnosis-*.csv`, tools/tls_recheck.py) e il
   cui contenuto si leggeva (`tls_content_readable`) è raggiungibile, con l'avviso tecnico `tls_incomplete_chain`:
   non è una violazione. Inferenza per host, senza rileggere gli URL;
+- doppia statistica (confidence-0.2, decisione di Fabio su D1 e D2 del 2/12): ogni numero di testa AT e PVL ha due
+  cifre, «confermato» (livello `confirmed`) e «non conformità candidata» (violazioni misurate o candidate, non ancora
+  confermate), mai sommate; `headline` in run.json, `confirmed`/`candidate` per classe;
+- C1-bis e C1 (D2): nei conteggi delle violazioni entrano solo i CIG `candidate_non_compliance` dello stato per CIG
+  delle esenzioni (`esiti/pvl-exemptions/<data>/cig_status.parquet`); esenti per interpretazione, non decidibili e
+  difetto di sistema sono righe informative (`c1_info`), mai violazioni; senza il file nessun C1-bis/C1 è contato;
+- link scritti male (D4, pvl-L1-0.4): `invalid_link_malformed` con `malformed_kind`, dal testo del link
+  (`dedup.malformed`) o dalla riclassificazione del livello 1 (indirizzi incollati con errore HTTP); precedenza
+  `invalid_link_internal_host` (anche IP non pubblici, `.local`, `.lan`) > refuso e .gov.it scaduto > malformato;
+- esiti HTTP «indipendenti dall'origine» (D15, pvl-home-check-0.2): confermati solo da casa, prima candidati;
 - nessun dato personale: nessun RUP, nessun nome di persona.
 Fonti aperte in sola lettura (SQLite con `mode=ro`: alcuni file sono scritti da lavori in corso).
 """
@@ -59,11 +69,12 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from visibilita_pa.core import confidence  # noqa: E402
+from visibilita_pa.core import confidence, versions  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import rules  # noqa: E402
 from visibilita_pa.products.pvl import home_check  # noqa: E402
-from visibilita_pa.products.pvl.dedup import INVALID, normalise, url_id  # noqa: E402
+from visibilita_pa.products.pvl.dedup import INVALID, malformed, normalise, url_id  # noqa: E402
+from visibilita_pa.registry import legacy_govit as lg  # noqa: E402
 from visibilita_pa.registry import ipa_offices  # noqa: E402
 
 L = ROOT / "lavoro"
@@ -87,7 +98,11 @@ DEFAULTS = {
     "legacy_govit": L / "ipa" / "legacy-govit-2026-12-01.csv",
     "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",  # comune ISTAT degli enti autonomi
     "tls_diagnosis": L / "tls-diagnosis-2026-12-01.csv",  # tools/tls_recheck.py; può mancare
-    "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-01.csv",
+    "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-02-r2.csv",  # legacy-govit-0.4.1 (verificato)
+    # riclassificazione del livello 1 con le regole pvl-L1-0.4 (link scritti male, D4); può mancare
+    "level1_reclass": L / "pvl-level1" / "2026-11-pvl" / "level1-reclass.csv",
+    # stato per CIG delle esenzioni (W1-4, D2): solo le `candidate_non_compliance` sono violazioni; può mancare
+    "exemptions": ROOT / "esiti" / "pvl-exemptions" / "2026-12-01" / "cig_status.parquet",
     # imbuto di scoperta AT dalla home (products/at/discovery.py export): esiti per ente; la cartella può mancare
     "at_discovery": L / "at-discovery",
 }
@@ -381,8 +396,10 @@ load_residential = home_check.load_residential
 load_tls_incomplete = home_check.load_tls_incomplete
 
 
-def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None) -> tuple[dict, dict, Counter]:
+def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None,
+                outcomes: dict | None = None) -> tuple[dict, dict, Counter]:
     """({url_id: state}, {url_id: host}, Counter of KO-confirmed eligible URLs by residential coverage).
+    outcomes: se dato, si riempie con {url_id: esito del livello 1} degli URL non raggiungibili (elenco dei casi).
 
     Revisione R1.4 (Fabio, 1/12): un KO di rete resta `ko_confirmed` solo se la controprova lo ha visto KO anche
     da casa: l'URL stesso, oppure il campione del suo host è tutto KO da casa (se almeno un URL del campione passa,
@@ -392,24 +409,30 @@ def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None
     d.execute("SET threads=2; SET memory_limit='2GB'")
     with open(path, encoding="utf-8") as f:
         header = f.readline()
-    readable_col = "coalesce(tls_content_readable, '')" if "tls_content_readable" in header else "''"
+    cols = header.strip().split(",")
+    readable_col = "coalesce(tls_content_readable, '')" if "tls_content_readable" in cols else "''"
+    status_col = "coalesce(status, '')" if "status" in cols else "''"
     rows = d.execute(f"""SELECT url_id, host, outcome, coalesce(characteristic, ''), coalesce(confirmation, ''),
-        {readable_col} FROM read_csv('{path}', header=true, all_varchar=true)""").fetchall()
+        {readable_col}, {status_col} FROM read_csv('{path}', header=true, all_varchar=true)""").fetchall()
     by_url, by_host_res, _ = residential
     tls_incomplete = tls_incomplete or set()
     states, hosts, coverage = {}, {}, Counter()
-    for uid, host, outcome, ch, cf, readable in rows:
+    for uid, host, outcome, ch, cf, readable, status in rows:
         uv = by_url.get(uid)
-        st = home_check.final_state(outcome, ch, cf, host, uv, by_host_res.get(host), readable, tls_incomplete)
+        st = home_check.final_state(outcome, ch, cf, host, uv, by_host_res.get(host), readable, tls_incomplete,
+                                    status, by_host_res.get((home_check.GROUP_HTTP, host)))
         if st == "ok_tls_incomplete_chain":
             # catena incompleta completata via AIA, contenuto già letto senza verifica: raggiungibile (avviso tecnico)
             coverage["tls_incomplete_chain_freed"] += 1
             coverage["tls_incomplete_chain_freed_confirmed"] += cf.startswith("confirmed")
         elif st == "ko_confirmed_residential_pending":
             coverage["pending"] += 1
+            coverage["pending_http"] += home_check.kind_of(outcome, status) == "http"
         elif st == "ko_confirmed" and outcome in RESIDENTIAL_ELIGIBLE and uv is None:
             coverage["host_sampled"] += 1   # campione dell'host tutto KO da casa
         states[uid], hosts[uid] = st, host
+        if outcomes is not None and outcome != "ok_reachable":
+            outcomes[uid] = outcome
     return states, hosts, coverage
 
 
@@ -424,17 +447,63 @@ def cig_links(link_cig: Path, level0_parquet: Path) -> list[tuple[str, str, str]
         WHERE coalesce(p.documenti_di_gara_link, '') <> ''""").fetchall()
 
 
-LINK_TYPES = ("invalid_link_internal_host", "invalid_link_host_typo", "invalid_link_legacy_govit")
+# tipi dei link scritti male in ordine di precedenza (D4, Fabio 2/12: vince il più specifico, che dice all'ente la
+# causa e la correzione): host interno > refuso dell'host e .gov.it scaduto > link malformato
+LINK_TYPES = lg.LINK_TYPE_ORDER  # internal_host, host_typo, legacy_govit, malformed
+MALFORMED = lg.LINK_MALFORMED
+
+
+def internal_by_syntax(link: str) -> bool:
+    """Link `host_missing` che porta alla rete interna dell'ente (IP non pubblico, `.local`, `.lan`): per la
+    precedenza di D4 è `invalid_link_internal_host`."""
+    import ipaddress
+    import re
+    rest = re.sub(r"^[A-Za-z][A-Za-z0-9+.\-]*:", "", (link or "").strip()).lstrip("/\\")
+    host = re.split(r"[/\\?#]", rest)[0].rsplit("@", 1)[-1].lower().strip(".")
+    host = host.strip("[]") if host.startswith("[") else host.split(":")[0]
+    if host.endswith((".local", ".lan")) or host == "localhost":
+        return True
+    try:
+        return not ipaddress.ip_address(host).is_global
+    except ValueError:
+        return False
+
+
+def malformed_type(link: str, uid: str, reclass: set) -> str:
+    """Tipo del link scritto male dal suo testo (pvl-L1-0.4, `dedup.malformed`) o dalla riclassificazione del
+    livello 1 (indirizzi incollati con un errore HTTP); "" se il link è scritto bene."""
+    kind, hard = malformed(link)
+    if hard:
+        return lg.LINK_INTERNAL if kind == "host_missing" and internal_by_syntax(link) else MALFORMED
+    return MALFORMED if uid and uid in reclass else ""
+
+
+# stato del link di un CIG -> chiave PVL della violazione (elenco dei casi)
+STATE_KEY = {"ko_confirmed": "unreachable", "ko_confirmed_residential_pending": "unreachable_candidate",
+             "invalid_link_internal_host": "link_internal_host", "invalid_link_host_typo": "link_host_typo",
+             "invalid_link_legacy_govit": "link_legacy_govit", "invalid_link_malformed": "link_malformed"}
+
+
+def load_reclass(path: Path) -> set[str]:
+    """url_id con tipo `invalid_link_malformed` nella riclassificazione pvl-L1-0.4 del livello 1 (può mancare)."""
+    if not path or not Path(path).exists():
+        return set()
+    with open(path, encoding="utf-8", newline="") as f:
+        return {r["url_id"] for r in csv.DictReader(f) if r.get("violation_type") == MALFORMED}
 
 
 def pvl_link_counts(rows, states: dict, hosts: dict, entities: set,
-                    typed: dict | None = None) -> tuple[dict, dict]:
+                    typed: dict | None = None, reclass: set | None = None,
+                    cases: list | None = None, outcomes: dict | None = None) -> tuple[dict, dict]:
     """Per ente: {state: CIG}. Per host: {state: CIG} (articoli). Un CIG con più link prende lo stato peggiore.
-    typed: {(CF, CIG): tipo} dei link scritti male (legacy-govit-0.2): il tipo prevale su ogni stato del livello 1."""
-    typed = typed or {}
+    typed: {(CF, CIG): tipo} dei link scritti male (legacy-govit); reclass: url_id malformati della riclassificazione
+    del livello 1. Il tipo prevale su ogni stato del livello 1; fra i tipi vale la precedenza di D4.
+    cases: se data, riceve un caso per CIG con violazione (case_rows), per l'elenco verificabile per ente."""
+    typed, reclass = typed or {}, reclass or set()
     order = {s: i for i, s in enumerate(LINK_TYPES + ("ko_confirmed", "ko_confirmed_residential_pending")
                                         + URL_STATES[1:])}
     ids: dict[str, str] = {}
+    kinds: dict[str, str] = {}
     per_cig: dict[tuple[str, str], tuple[str, str]] = {}
     for eid, cig, link in rows:
         if eid not in entities:
@@ -442,14 +511,24 @@ def pvl_link_counts(rows, states: dict, hosts: dict, entities: set,
         if link not in ids:
             n = normalise(link)
             ids[link] = url_id(link) if n and not n.startswith(INVALID) else ""
+            kinds[link] = malformed_type(link, ids[link], reclass)
         uid = ids[link]
-        st = typed.get((eid, cig)) or (states.get(uid, "not_sampled") if uid else "not_sampled")
+        types = [x for x in (typed.get((eid, cig)), kinds[link]) if x]
+        st = min(types, key=LINK_TYPES.index) if types else (states.get(uid, "not_sampled") if uid else "not_sampled")
         cur = per_cig.get((eid, cig))
         if cur is None or order[st] < order[cur[0]]:
-            per_cig[(eid, cig)] = (st, hosts.get(uid, ""))
+            per_cig[(eid, cig)] = (st, hosts.get(uid, ""), link, uid)
+    if cases is not None:
+        outcomes = outcomes or {}
+        for (eid, cig), (st, host, link, uid) in sorted(per_cig.items()):
+            key = STATE_KEY.get(st)
+            if key:
+                detail = ((malformed(link)[0] or ("concatenated" if st == MALFORMED else "")) if st in LINK_TYPES
+                          else outcomes.get(uid, ""))
+                cases.append({"office_cf": eid, "cig": cig, "code": key, "detail": detail, "link": link})
     by_entity: dict[str, Counter] = defaultdict(Counter)
     by_host: dict[str, Counter] = defaultdict(Counter)
-    for (eid, _), (st, host) in per_cig.items():
+    for (eid, _), (st, host, _l, _u) in per_cig.items():
         by_entity[eid][st] += 1
         if host:
             by_host[host][st] += 1
@@ -460,8 +539,9 @@ def pvl_link_counts(rows, states: dict, hosts: dict, entities: set,
 # Solo le chiavi che sono violazioni: la somma del tally è pvl_viol(p) (riquadro, ciambella e tabella coincidono).
 # Un KO di un solo giorno (`unreachable_pending`) e un esito discorde (`link_unknown`) non sono violazioni.
 PVL_RECORDS = {
-    "c1bis_missing": {"outcome": "notice_absent_in_mirror"},      # una lettura dello snapshot: misurato
-    "c1_missing": {"outcome": "link_absent_in_mirror"},
+    # C1-bis e C1: solo le non conformità candidate dello stato per CIG (D2); una lettura dello snapshot: misurato
+    "c1bis_candidate": {"outcome": "notice_absent_in_mirror"},
+    "c1_candidate": {"outcome": "link_absent_in_mirror"},
     # 3 giorni dal server e KO anche da casa: confermato
     "unreachable": {"outcome": "unreachable", "ko_days": 3},
     # 3 giorni dal server, controprova da casa in corso: una sola origine, candidato
@@ -470,13 +550,82 @@ PVL_RECORDS = {
     "link_internal_host": {"outcome": "invalid_link_host"},
     "link_host_typo": {"outcome": "invalid_link_host"},
     "link_legacy_govit": {"outcome": "invalid_link_host"},
+    "link_malformed": {"outcome": "invalid_link_syntax"},          # dal testo del link (D4): misurato
 }
+# stati informativi di C1-bis e C1 nello stato per CIG (D2): non sono violazioni
+C1_INFO = ("exempt_interpretation", "not_decidable", "system_defect")
+C1_CANDIDATE = "candidate_non_compliance"
 
 
-def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
-    """(blocco `pvl`, tally di confidenza delle violazioni PVL) di un ente."""
+def exemption_cases(path: Path) -> list[dict]:
+    """Casi C1-bis e C1 `candidate_non_compliance` dello stato per CIG (D2), per l'elenco verificabile per ente."""
+    if not path or not Path(path).exists():
+        return []
+    import duckdb
+    d = duckdb.connect()
+    d.execute("SET threads=2; SET memory_limit='2GB'")
+    return [{"office_cf": cf, "cig": cig, "code": "c1bis_candidate" if o == "C1bis_no_pvl_notice" else "c1_candidate",
+             "detail": fam or "", "link": ""}
+            for cf, cig, o, fam in d.execute(f"""SELECT entity_cf, cig, outcome, family FROM read_parquet('{path}')
+                WHERE status = '{C1_CANDIDATE}' ORDER BY entity_cf, cig""").fetchall()]
+
+
+CASE_FIELDS = ["entity_id", "office_cf", "cig", "figure", "code", "violation_type", "detail", "link"]
+
+
+def write_cases(path: Path, cases: list[dict], office_parent: dict[str, str], inside: set[str]) -> int:
+    """Elenco dei CIG con violazione (doppia statistica, confidence-0.2): uno per riga, con la cifra pubblica
+    («confirmed» o «candidate»), il codice della classe, il tipo, il dettaglio (esito del livello 1, sottotipo del
+    link o famiglia delle esenzioni) e il link. Dati di fonte pubblica (mirror ANAC), nessun dato personale. Il sito
+    lo divide per ente (`enti/<cf>-cig.csv`)."""
+    import gzip
+    n = 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CASE_FIELDS)
+        w.writeheader()
+        for c in sorted(cases, key=lambda c: (office_parent.get(c["office_cf"], c["office_cf"]), c["code"], c["cig"])):
+            eid = office_parent.get(c["office_cf"], c["office_cf"])
+            if eid not in inside:
+                continue
+            fig = confidence.public_figure(confidence.level(PVL_RECORDS[c["code"]]))
+            w.writerow({**c, "entity_id": eid, "office_cf": "" if c["office_cf"] == eid else c["office_cf"],
+                        "figure": fig, "violation_type": VIOLATION_TYPE.get(c["code"], c["code"])})
+            n += 1
+    tmp.replace(path)
+    return n
+
+
+def load_exemptions(path: Path, office_parent: dict[str, str] | None = None) -> dict[str, Counter] | None:
+    """{ente: Counter} dallo stato per CIG delle esenzioni (W1-4): chiavi `c1bis_candidate`, `c1_candidate` e
+    `c1_<stato informativo>` (C1-bis e C1 insieme). Le articolazioni vanno all'ente di appartenenza. None se il file
+    manca: allora nessun C1-bis/C1 è contato come violazione (D2)."""
+    if not path or not Path(path).exists():
+        return None
+    import duckdb
+    office_parent = office_parent or {}
+    d = duckdb.connect()
+    d.execute("SET threads=2; SET memory_limit='2GB'")
+    out: dict[str, Counter] = defaultdict(Counter)
+    for cf, outcome, status, n in d.execute(f"""SELECT entity_cf, outcome, status, count(*)
+            FROM read_parquet('{path}') GROUP BY ALL""").fetchall():
+        eid = office_parent.get(cf, cf)
+        if status == C1_CANDIDATE:
+            out[eid]["c1bis_candidate" if outcome == "C1bis_no_pvl_notice" else "c1_candidate"] += n
+        else:
+            out[eid][f"c1_{status}"] += n
+    return out
+
+
+def pvl_block(l0: dict | None, links: Counter, ex: Counter | None = None) -> tuple[dict, dict]:
+    """(blocco `pvl`, tally di confidenza delle violazioni PVL) di un ente. ex: stato per CIG di C1-bis e C1
+    (load_exemptions); senza, C1-bis e C1 restano letture dello snapshot e nessuno è una violazione (D2)."""
     g = lambda k: int((l0 or {}).get(k) or 0)  # noqa: E731
+    ex = ex or Counter()
     p = {"cigs": g("cigs"), "c1bis_missing": g("C1bis_no_pvl_notice"), "c1_missing": g("C1_no_link"),
+         "c1bis_candidate": ex.get("c1bis_candidate", 0), "c1_candidate": ex.get("c1_candidate", 0),
+         **{f"c1_{s}": ex.get(f"c1_{s}", 0) for s in C1_INFO},
          "unreachable": links.get("ko_confirmed", 0),
          "unreachable_candidate": links.get("ko_confirmed_residential_pending", 0),
          "unreachable_pending": links.get("ko_pending", 0),
@@ -485,7 +634,8 @@ def pvl_block(l0: dict | None, links: Counter) -> tuple[dict, dict]:
          "link_internal_host": links.get("invalid_link_internal_host", 0),
          "link_host_typo": links.get("invalid_link_host_typo", 0),
          "link_legacy_govit": links.get("invalid_link_legacy_govit", 0),
-         "generic": None,  # C5 non ancora misurato
+         "link_malformed": links.get(MALFORMED, 0),
+         "generic": None,  # C5: regola statica approvata (D5), fuori dalle pagine sotto la soglia di precisione
          "ok": links.get("ok", 0) + links.get("ok_tls_incomplete_chain", 0), "has_link": g("ok_has_link"),
          "tls_incomplete_chain": links.get("ok_tls_incomplete_chain", 0),  # avviso tecnico, non violazione
          "to_verify_under_5k": g("to_verify_direct_award_under_5k"),
@@ -602,6 +752,7 @@ def load_link_types(path: Path) -> dict[tuple[str, str], str]:
 
 
 AUTONOMOUS_CATEGORY = "Enti autonomi non presenti in IndicePA"
+CASES_NAME = "cases.csv.gz"  # accanto a run.json
 
 
 def source_host(source: str) -> str:
@@ -710,8 +861,8 @@ AT_CLASSES = [  # (status, classe, norma); come si misura: dashboards/build.py H
 ]
 AT_MISSING = "at_missing"  # sezione irraggiungibile, assente o introvabile: non misurata
 PVL_CLASSES = [  # (chiave pvl, classe, norma)
-    ("c1bis_missing", "avviso PVL assente (C1-bis, proposto)", "del. ANAC 529/2025"),
-    ("c1_missing", "link PVL mancante (C1, proposto)", "art. 88 c.1; del. 263 art. 6.2"),
+    ("c1bis_candidate", "avviso PVL assente, non conformità candidata (C1-bis, proposto)", "del. ANAC 529/2025"),
+    ("c1_candidate", "link PVL mancante, non conformità candidata (C1, proposto)", "art. 88 c.1; del. 263 art. 6.2"),
     ("unreachable", "link PVL irraggiungibile, confermato su 3 giorni e da casa (C2/C3)", "art. 27 c.3; art. 85 c.4"),
     ("unreachable_candidate", "link PVL KO dal server, controprova da casa in corso (C2/C3, candidato)",
      "art. 27 c.3; art. 85 c.4"),
@@ -719,10 +870,13 @@ PVL_CLASSES = [  # (chiave pvl, classe, norma)
     ("link_internal_host", "link PVL a un host interno o di collaudo", "art. 85 c.4; art. 27 c.3"),
     ("link_host_typo", "link PVL con l'indirizzo scritto male (refuso dell'host)", "art. 85 c.4; art. 27 c.3"),
     ("link_legacy_govit", "link PVL a un dominio .gov.it scaduto", "art. 85 c.4; art. 27 c.3"),
+    ("link_malformed", "link PVL scritto male (schema, host o indirizzi incollati)", "art. 85 c.4; art. 27 c.3"),
 ]
 # codice stabile del tipo di violazione (notifiche, esposti, export)
 VIOLATION_TYPE = {"link_internal_host": "invalid_link_internal_host", "link_host_typo": "invalid_link_host_typo",
-                  "link_legacy_govit": "invalid_link_legacy_govit"}
+                  "link_legacy_govit": "invalid_link_legacy_govit", "link_malformed": MALFORMED,
+                  "c1bis_candidate": "pvl_notice_missing", "c1_candidate": "pvl_link_missing",
+                  "unreachable": "link_unreachable", "unreachable_candidate": "link_unreachable"}
 
 
 def change_rows(at: dict, cf: str, name: str) -> list[dict]:
@@ -756,10 +910,12 @@ def change_rows(at: dict, cf: str, name: str) -> list[dict]:
 def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, maps: dict,
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
               changes: dict | None = None, offices: dict | None = None, linked: dict | None = None,
-              legacy_sites: dict | None = None, discovery: dict | None = None) -> dict:
-    """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts e changes arrivano già
-    aggregati all'ente."""
+              legacy_sites: dict | None = None, discovery: dict | None = None,
+              exemptions: dict | None = None) -> dict:
+    """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts, changes ed exemptions
+    (load_exemptions) arrivano già aggregati all'ente."""
     ents, all_changes = [], []
+    exemptions = exemptions or {}
     changes, offices, linked = changes or {}, offices or {}, linked or {}
     legacy_sites, discovery = legacy_sites or {}, discovery or {}
     for row in perimeter:
@@ -768,7 +924,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
         old = legacy_sites.get(cf)
         site = (old or {}).get("successor") or ("" if old else row.get("ipa_site") or rec.get("Sito_istituzionale", ""))
         at = at_entity(maps.get(cf), site, changes.get(cf))
-        p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()))
+        p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()), exemptions.get(cf))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
         name = row.get("name") or rec.get("Denominazione_ente", "") or cf
@@ -820,7 +976,9 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
     viol = {}
     for st, cls, norm in AT_CLASSES:
         grp = [x for x in ents if x["at"]["status"] == st]
+        figs = Counter(confidence.public_figure(x["confidence"]["at"]) for x in grp)
         viol[cls] = {"code": st, "norm": norm, "product": "at", "count": len(grp), "unit": "enti", "trend": [len(grp)],
+                     "confirmed": figs.get("confirmed", 0), "candidate": figs.get("candidate", 0),
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"]["cigs"]}
                              for x in sorted(grp, key=lambda x: (-x["pvl"]["cigs"], x["name"]))[:20]]}
     viol["sezione AT irraggiungibile, assente o introvabile dalla home"] = {
@@ -829,11 +987,14 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
     for key, cls, norm in PVL_CLASSES:
         if key == "generic":
             viol[cls] = {"code": key, "norm": norm, "product": "pvl", "count": None, "unit": "CIG", "trend": [],
-                         "note": "non ancora misurato (livello 2 PVL)"}
+                         "note": "regola «C5 statica» approvata (D5): fuori dalle pagine finché un campione umano "
+                                 "stratificato di almeno 200 casi non dà almeno il 95% di precisione"}
             continue
         n = sum(x["pvl"][key] for x in ents)
+        fig = confidence.public_figure(confidence.level(PVL_RECORDS[key]))
         viol[cls] = {"code": key, "violation_type": VIOLATION_TYPE.get(key, key), "norm": norm, "product": "pvl",
                      "count": n, "unit": "CIG", "trend": [n],
+                     "confirmed": n if fig == "confirmed" else 0, "candidate": n if fig == "candidate" else 0,
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"][key]}
                              for x in sorted(ents, key=lambda x: -x["pvl"][key])[:20] if x["pvl"][key]]}
     # articoli generati dai dati
@@ -860,15 +1021,39 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "lead": "Hoster delle sezioni «Amministrazione trasparente» con più enti non indicizzabili o "
                              "respinti ai client automatici (mappa AT di novembre, sezioni trovate dai link PVL).",
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
+    generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    method_version, problems = versions.run_method_version(meta.get("input_versions") or [], as_of=generated[:10])
     return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
-            "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.3 · tls-aia-0.1 · at-discovery-0.1",
-            "confidence_version": "confidence-0.1 (proposta)",
-            "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "method_version": method_version, "method_version_problems": problems,
+            "confidence_version": confidence.VERSION,
+            "generated": generated,
+            "headline": headline(ents), "c1_info": c1_info(ents, exemptions),
             "entities": ents, "platforms": plats, "violations": viol,
             "changes": sorted(all_changes, key=lambda c: (c["date"], c["name"])), "articles": arts,
             "at_discovery": discovery_block(discovery, ents),
             "months": ["2026-11"], "sources": meta["sources"], "notes": meta.get("notes", [])}
+
+
+def headline(ents: list[dict]) -> dict:
+    """Doppia statistica dei numeri di testa (confidence-0.2): «confermato» e «non conformità candidata», mai
+    sommate. AT: enti con sezione non in regola per livello dell'ente; PVL: CIG con violazione per livello."""
+    at = Counter(confidence.public_figure(x["confidence"]["at"]) for x in ents
+                 if x["at"]["status"] in AT_RANK and x["at"]["status"] != "at_compliant")
+    pvl = confidence.split({lv: sum(x["confidence"]["pvl"].get(lv, 0) for x in ents) for lv in confidence.LEVELS})
+    return {"at": {"confirmed": at.get("confirmed", 0), "candidate": at.get("candidate", 0),
+                   "not_decidable": at.get("", 0), "unit": "enti"},
+            "pvl": {**pvl, "unit": "CIG"}}
+
+
+def c1_info(ents: list[dict], exemptions: dict | None) -> dict:
+    """Riga informativa di C1-bis e C1 (D2): stati dello stato per CIG che non sono violazioni."""
+    if exemptions is None:
+        return {"available": False}
+    return {"available": True,
+            "raw": sum(x["pvl"]["c1bis_missing"] + x["pvl"]["c1_missing"] for x in ents),
+            "candidate": sum(x["pvl"]["c1bis_candidate"] + x["pvl"]["c1_candidate"] for x in ents),
+            **{s: sum(x["pvl"][f"c1_{s}"] for x in ents) for s in C1_INFO}}
 
 
 def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter) -> dict:
@@ -896,6 +1081,22 @@ def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter
     return {"sources": src}
 
 
+def input_versions(meta: dict, paths: dict) -> list[str]:
+    """Versioni di metodo dichiarate dagli ingressi del run (invariance-0.2): fonti misurate, riepilogo dei link
+    scritti male (legacy-govit) e stato per CIG delle esenzioni. La riclassificazione pvl-L1-0.4 del livello 1 non
+    è una misura: la sua versione sta nelle fonti (`detail`), non nel method_version (il livello 1 resta pvl-L1-0.2)."""
+    out = [s["method"] for s in meta["sources"] if s.get("method")]
+    for key, field in (("pvl_link_defects", "method"), ("exemptions", "method_version")):
+        p = paths.get(key)
+        side = Path(p).with_suffix(".json") if p and key == "pvl_link_defects" else \
+            Path(p).with_name("summary.json") if p else None
+        if p and Path(p).exists() and side and side.exists():
+            v = _read_json(side).get(field)
+            if v:
+                out.append(v)
+    return [v for v in out if v and "," not in v]
+
+
 def fmt(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
@@ -919,15 +1120,15 @@ def legacy_note(ents: list[dict]) -> str:
     """Riga sotto i riquadri sui domini .gov.it scaduti (siti IPA e link PVL)."""
     rep = sum(1 for x in ents if x.get("site_note", "").startswith("sito dichiarato in IPA scaduto, sostituito"))
     nf = sum(1 for x in ents if x.get("site_note", "").endswith("sito non trovato"))
-    lg_, ty_, it_ = (sum(x["pvl"].get(k, 0) for x in ents)
-                     for k in ("link_legacy_govit", "link_host_typo", "link_internal_host"))
-    if not (rep or nf or lg_ or ty_ or it_):
+    lg_, ty_, it_, mf_ = (sum(x["pvl"].get(k, 0) for x in ents)
+                          for k in ("link_legacy_govit", "link_host_typo", "link_internal_host", "link_malformed"))
+    if not (rep or nf or lg_ or ty_ or it_ or mf_):
         return ""
     return (f"Domini .gov.it scaduti: {fmt(rep + nf)} enti dichiarano in IPA un sito .gov.it che non esiste più "
             f"({fmt(rep)} con il sito nuovo trovato e confermato, {fmt(nf)} senza: «sito non trovato», mai una "
             f"violazione). Link PVL scritti male (violazioni con tipo proprio): {fmt(ty_)} CIG con un refuso "
             f"dell'host, {fmt(lg_)} verso un dominio .gov.it scaduto, {fmt(it_)} verso un host interno o di "
-            f"collaudo.")
+            f"collaudo, {fmt(mf_)} con un link che il browser non può aprire così come è scritto.")
 
 
 def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
@@ -939,10 +1140,11 @@ def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     c1bis, c1 = (sum(x["pvl"][k] for x in ents) for k in ("c1bis_missing", "c1_missing"))
     a_c1bis, a_c1 = int(tot["C1bis_no_pvl_notice"]), int(tot.get("C1_no_link") or 0)
     diff = a_c1bis + a_c1 - c1bis - c1
-    return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 qui contati sono delle stazioni appaltanti "
+    return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 letti qui sono delle stazioni appaltanti "
             f"del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
             f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
-            f"fuori dal perimetro. Le articolazioni sono già contate nel loro ente.")
+            f"fuori dal perimetro. Le articolazioni sono già contate nel loro ente. Fra le violazioni entrano solo le "
+            f"non conformità candidate dell'analisi delle esenzioni (decisione del 2/12/2026).")
 
 
 def main(argv=None) -> int:
@@ -969,10 +1171,16 @@ def main(argv=None) -> int:
     # articolazioni di enti del perimetro: si contano nell'ente di appartenenza (decisione 1/12)
     office_parent = ipa_offices.parents_in(office_links, inside)
     res = load_residential(paths["residential"])
-    states, hosts, coverage = load_level1(paths["level1"], res, load_tls_incomplete(paths["tls_diagnosis"]))
+    l1_outcomes: dict[str, str] = {}
+    states, hosts, coverage = load_level1(paths["level1"], res, load_tls_incomplete(paths["tls_diagnosis"]),
+                                          l1_outcomes)
+    cases: list[dict] = []
     rows = cig_links(paths["link_cig"], paths["level0_parquet"])
     link_counts, link_hosts = pvl_link_counts(rows, states, hosts, inside | set(office_parent),
-                                              load_link_types(paths["pvl_link_defects"]))
+                                              load_link_types(paths["pvl_link_defects"]),
+                                              load_reclass(paths["level1_reclass"]), cases, l1_outcomes)
+    exemptions = load_exemptions(paths["exemptions"], office_parent)
+    cases += exemption_cases(paths["exemptions"])
     offices = office_breakdown(office_parent, office_links, level0, link_counts, maps)
     linked = autonomous_breakdown(ipa_offices.autonomous_by_parent(office_links, inside), level0, maps, inside,
                                   ipa_offices.members_of(office_links))
@@ -980,6 +1188,21 @@ def main(argv=None) -> int:
     ipa_sites = {r["cf"]: r.get("ipa_site") or (ipa.get(r["cf"]) or {}).get("Sito_istituzionale", "")
                  for r in perimeter}
     meta = sources_meta(paths, maps_meta, res[2], coverage)
+    meta["input_versions"] = input_versions(meta, paths)
+    rel = lambda q: str(q).replace(str(ROOT) + "/", "")  # noqa: E731
+    if exemptions is not None:
+        ex_sum = _read_json(Path(paths["exemptions"]).with_name("summary.json"))
+        meta["sources"].append({"name": "Stato per CIG di C1-bis e C1 (esenzioni, proposto)",
+                                "run_id": Path(paths["exemptions"]).parent.name,
+                                "method": ex_sum.get("method_version", ""), "date": Path(paths["exemptions"]).parent.name,
+                                "path": rel(paths["exemptions"]),
+                                "detail": "solo le non conformità candidate entrano nelle violazioni (D2)"})
+    if Path(paths["level1_reclass"]).exists():
+        rc = _read_json(Path(paths["level1_reclass"]).with_name(Path(paths["level1_reclass"]).stem + ".summary.json"))
+        meta["sources"].append({"name": "Link scritti male del livello 1 (riclassificazione senza rete)",
+                                "run_id": rc.get("run", ""), "date": (rc.get("generated") or "")[:10],
+                                "path": rel(paths["level1_reclass"]),
+                                "detail": f"regole {rc.get('method_version', '')} sull'export di novembre"})
     out_of_perimeter = len(set(maps) - inside - set(office_parent))
     meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi."]
     note = office_note(offices, linked)
@@ -1005,7 +1228,7 @@ def main(argv=None) -> int:
     run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
                     aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
-                    linked, legacy_sites, load_discovery(paths["at_discovery"]))
+                    linked, legacy_sites, load_discovery(paths["at_discovery"]), exemptions)
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)
@@ -1027,6 +1250,8 @@ def main(argv=None) -> int:
     if note:
         run["notes"].insert(0, note)
     a.out.parent.mkdir(parents=True, exist_ok=True)
+    run["cases_file"] = CASES_NAME
+    run["cases"] = write_cases(a.out.with_name(CASES_NAME), cases, office_parent, inside)
     a.out.write_text(json.dumps(run, ensure_ascii=False), encoding="utf-8")
     st = Counter(x["at"]["status"] for x in run["entities"])
     print(f"scritto {a.out}: {len(run['entities'])} enti; AT {dict(st)}; "

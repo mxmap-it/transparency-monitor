@@ -71,7 +71,7 @@ CURL_DNS, CURL_CONNECT, CURL_TIMEOUT, CURL_CLOSED = {6}, {7}, {28}, {52, 56}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
 CURL_REDIRECTS = {47}
 CURL_ORIGIN = {5, 97}  # proxy failures: the origin, not the site (Tor exit could not connect)
-# Link scritti male (pvl-L1-0.4): tipo di violazione proposto a Fabio (D4, decisions/pending-2026-12/d04-…), sottotipi
+# Link scritti male (pvl-L1-0.4): tipo di violazione deciso da Fabio il 2/12 (D4, decisions/pending-2026-12/d04-…), sottotipi
 # in `dedup.MALFORMED_KINDS`. Etichette italiane per i dettagli degli esiti.
 MALFORMED_VIOLATION = "invalid_link_malformed"
 MALFORMED_LABELS = {
@@ -175,7 +175,7 @@ def _split_headers(out: bytes) -> tuple[dict, bytes]:
 # --- classification (pure) -----------------------------------------------------------------------
 
 def invalid_link(kind: str, detail: str = "") -> dict:
-    """Esito `invalid_url` (C2) di un link scritto male, con sottotipo e tipo di violazione proposto (D4)."""
+    """Esito `invalid_url` (C2) di un link scritto male, con sottotipo e tipo di violazione (D4, deciso)."""
     return {"outcome": "invalid_url", "malformed_kind": kind, "violation_type": MALFORMED_VIOLATION,
             "detail": f"link scritto male: {MALFORMED_LABELS.get(kind, kind)}" + (f"; {detail}" if detail else "")}
 

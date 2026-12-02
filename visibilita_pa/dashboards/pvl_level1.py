@@ -89,7 +89,8 @@ def aggregate(path: Path, residential: Path | None = RESIDENTIAL, tls_diagnosis:
                 host_outcomes[h][o] += 1
                 ko_by_char_outcome[(ch, o)] += 1
                 st = home_check.final_state(o, ch, r["confirmation"], h, by_url.get(r["url_id"]), by_host.get(h),
-                                            r.get("tls_content_readable", ""), tls_incomplete)
+                                            r.get("tls_content_readable", ""), tls_incomplete, r.get("status", ""),
+                                            by_host.get((home_check.GROUP_HTTP, h)))
                 home[st] += 1
                 host_home[h][st] += 1
     return dict(n=n, by_outcome=by_outcome, by_conf=by_conf, by_char=by_char, host_ko=host_ko,
@@ -164,7 +165,7 @@ def render(run: str, a: dict, summary: dict) -> str:
         for h, v in hosts)
     gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PVL livello 1</title><style>{CSS}</style></head><body><main>
 <p class="mut"><a href="../index.html">← indice</a></p>
 <h1>PVL livello 1 — run {e(run)}</h1>

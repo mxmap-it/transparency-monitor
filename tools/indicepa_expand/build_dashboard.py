@@ -136,7 +136,7 @@ def main(argv=None):
 
     gen = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     page = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>indicepa-expand</title><style>{CSS}</style></head><body><main>
 <h1>indicepa-expand</h1>
 <p class=muted>Ricostruzione dei dati degli enti fuori IndicePA (decisione perimetro-2026-11-11 p.1).

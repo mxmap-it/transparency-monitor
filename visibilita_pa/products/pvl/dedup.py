@@ -67,8 +67,8 @@ def url_model(url: str) -> str:
 # `normalise` resta quella di sempre (url_id e Monitor non cambiano). Le funzioni qui sotto dicono se un link, così
 # come è scritto, si può aprire con un browser (regole del WHATWG URL Standard, quelle dei browser, più la sintassi dei
 # nomi a dominio) e in che forma il browser lo richiede. Un link che il browser non può aprire è `invalid_url` (C2),
-# con il sottotipo `malformed_kind`; il nome del tipo di violazione, `invalid_link_malformed`, è una proposta in attesa
-# di Fabio (D4).
+# con il sottotipo `malformed_kind`; il nome del tipo di violazione, `invalid_link_malformed`, è deciso da Fabio
+# (D4, 2/12/2026).
 
 MALFORMED_KINDS = ("scheme_invalid", "scheme_doubled", "host_invalid_chars", "host_missing", "concatenated")
 RX_SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*):")

@@ -94,9 +94,9 @@ COMPONENTS: tuple[Component, ...] = (
               ("visibilita_pa/products/at/rules.py::ALBO_RULE_VERSION",), monitor=True),
     Component("pvl-home-check", "Stato «confermato da casa» degli URL PVL",
               ("visibilita_pa/products/pvl/home_check.py::METHOD",), monitor=True),
-    Component("confidence", "Scala di confidenza (decisions/confidence-0.1.md, proposta)",
-              ("tools/make_real_data.py::dict:confidence_version&method_version",),
-              note="proposta in attesa di Fabio (D1); la versione viaggia in run.json come confidence_version"),
+    Component("confidence", "Scala di confidenza e doppia statistica (decisions/confidence-0.1.md; D1 e D2 del 2/12)",
+              ("visibilita_pa/core/confidence.py::VERSION",), section="Scala di confidenza e doppia statistica",
+              note="approvata da Fabio con D1 (2/12); la versione viaggia in run.json come confidence_version"),
     Component("foia", "Accesso civico (dalla foia-0.2; il pilota era foia-pilot-0.1)",
               ("visibilita_pa/products/foia/rules.py::METHOD",), section="Accesso civico"),
     Component("foia-pipeline", "Accesso civico: pipeline, replay, instradamento ed export",
@@ -146,19 +146,12 @@ KNOWN: dict[str, tuple[str, str]] = {
                  "conferma: va scritto in METODO o allineato"),
     "code:at-map:visibilita_pa/products/at/indexability.py::METHOD":
         ("W2-2", "indexability.py dichiara at-map-0.2, map.py la versione corrente"),
-    "unregistered:confidence-0.1":
-        ("W2-6", "confidence-0.1 è una proposta (decisions/confidence-0.1.md), fuori dal registro di METODO"),
     "no_constant:office-aggregation":
         ("W2-6", "nessuna costante nel codice (registry/ipa_offices.py, tools/build_office_map.py)"),
     "no_constant:tls-aia":
         ("W2-6", "nessuna costante nel codice (core/tls_aia.py)"),
     "heading:at-map": ("W2-6", "il titolo della sezione principale cita at-map-0.2 (le sottosezioni nuove citano la "
                                "versione corrente)"),
-    "monitor:tools/make_real_data.py":
-        ("W2-6/W2-7", "method_version scritto a mano in make_real_data: va composto con run_method_version() dalle "
-                      "versioni dichiarate dagli ingressi del run (fonti di run.json) e da quelle registrate per le "
-                      "regole del build (mancano albo-1 e pvl-home-check-0.1); non con monitor_method_version(), che "
-                      "dà le versioni correnti (solo dummy e run nuovi)"),
     "monitor:tools/make_dummy_data.py":
         ("W1-13", "il dummy dichiara il metodo 1.2.1"),
     "fallback:scripts/publish_run.sh":

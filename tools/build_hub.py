@@ -216,7 +216,7 @@ STATE_LABEL = {"done": "concluso", "running": "attivo", "error": "fermo con erro
 def shell(title: str, body: str) -> str:
     gen = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
     return f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><style>{CSS}</style></head><body><main>
 <header><h1>visibilita-pa</h1><nav><a href="index.html">Hub</a><a href="state.html">STATE</a>
 <a href="roadmap.html">ROADMAP</a></nav><span class="mut">generato {gen}</span></header>
@@ -260,7 +260,7 @@ def build_index() -> str:
 PUBLIC_LINKS = ["site", "site-real", "pvl-level1", "residential", "foia", "exemptions.html", "exemptions-cube.csv",
                 "exemptions-cube.json"]
 PUBLIC_INDEX = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<link rel="icon" href="data:,">
 <title>Transparency Monitor — dashboard</title><style>
 :root{--bg:#f7f7f5;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#e3e2dd;--acc:#2456c9;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--mut:#9d9c96;--line:#33322f;--acc:#7aa2ff;color-scheme:dark}}

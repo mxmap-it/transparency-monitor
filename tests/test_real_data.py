@@ -88,11 +88,42 @@ def test_pvl_link_counts_worst_state_per_cig_and_perimeter():
 
 def test_pvl_block_generic_unmeasured_and_tally():
     l0 = {"cigs": "10", "C1bis_no_pvl_notice": "2", "C1_no_link": "1", "ok_has_link": "6"}
-    p, t = mr.pvl_block(l0, Counter({"ko_confirmed": 2, "datacenter_blocked": 1, "ok": 3}))
+    ex = Counter({"c1bis_candidate": 1, "c1_exempt_interpretation": 1, "c1_candidate": 1})
+    p, t = mr.pvl_block(l0, Counter({"ko_confirmed": 2, "datacenter_blocked": 1, "ok": 3}), ex)
     assert p["generic"] is None and p["unreachable"] == 2 and p["datacenter_blocked"] == 1
-    assert build.pvl_viol(p) == 2 + 1 + 2  # C1-bis + C1 + KO confermati; mai i bloccati ai datacenter
-    assert t == {"confirmed": 2, "measured": 3, "candidate": 0, "unknown": 0}
+    # D2: dei 3 C1-bis/C1 letti contano solo i 2 candidati; mai i bloccati ai datacenter
+    assert (p["c1bis_missing"], p["c1_missing"], p["c1bis_candidate"], p["c1_candidate"]) == (2, 1, 1, 1)
+    assert build.pvl_viol(p) == 1 + 1 + 2
+    assert t == {"confirmed": 2, "measured": 2, "candidate": 0, "unknown": 0}
     assert sum(t.values()) == build.pvl_viol(p)
+    # senza lo stato per CIG nessun C1-bis/C1 è una violazione
+    p0, t0 = mr.pvl_block(l0, Counter({"ko_confirmed": 2}))
+    assert build.pvl_viol(p0) == 2 and t0["measured"] == 0
+
+
+def test_double_statistic_split():
+    # confidence-0.2: «confermato» = confirmed; «non conformità candidata» = measured + candidate; unknown mai
+    t = {"confirmed": 3, "measured": 4, "candidate": 5, "unknown": 6}
+    assert mr.confidence.split(t) == {"confirmed": 3, "candidate": 9}
+    assert [mr.confidence.public_figure(lv) for lv in mr.confidence.LEVELS] == ["confirmed", "candidate", "candidate", ""]
+
+
+def test_malformed_link_type_and_precedence():
+    # D4: tipo dal testo del link; host interno (IP privato, .lan) > refuso/.gov.it scaduto > malformato
+    links = {"M1": "htps://gare.x.it/1", "M2": "http://192.168.0.198/gara", "M3": "https://www.x,it/3",
+             "M4": "https://gare.x.it/4", "M5": "https://gare.x.it/a b"}
+    rows = [("E1", c, u) for c, u in links.items()]
+    typed = {("E1", "M3"): "invalid_link_legacy_govit"}
+    reclass = {url_id(links["M4"])}  # indirizzi incollati nel percorso con errore HTTP (riclassificazione)
+    cases = []
+    by_ent, _ = mr.pvl_link_counts(rows, {}, {}, {"E1"}, typed, reclass, cases)
+    assert by_ent["E1"] == Counter({"invalid_link_malformed": 2, "invalid_link_internal_host": 1,
+                                    "invalid_link_legacy_govit": 1, "not_sampled": 1})  # spazi nel percorso: no
+    got = {c["cig"]: (c["code"], c["detail"]) for c in cases}
+    assert got == {"M1": ("link_malformed", "scheme_invalid"), "M2": ("link_internal_host", "host_missing"),
+                   "M3": ("link_legacy_govit", "host_invalid_chars"), "M4": ("link_malformed", "concatenated")}
+    p, t = mr.pvl_block({"cigs": "5", "ok_has_link": "5"}, by_ent["E1"])
+    assert p["link_malformed"] == 2 and t["measured"] == 4
 
 
 def test_pvl_candidate_and_one_day_ko_are_not_confirmed_violations():
@@ -115,7 +146,7 @@ def test_ko_confirmed_only_after_home_countercheck(tmp_path):
     rows = [["u1", "dead.it", "timeout", "C3", "confirmed (3 days)"],     # host campionato, tutto KO da casa
             ["u2", "mixed.it", "timeout", "C3", "confirmed (3 days)"],    # host con un URL passato da casa
             ["u3", "never.it", "timeout", "C3", "confirmed (3 days)"],    # host mai provato
-            ["u4", "never.it", "http_not_found", "C3", "confirmed (3 days)"],  # KO HTTP: nessuna controprova
+            ["u4", "never.it", "http_not_found", "C3", "confirmed (3 days)"],  # KO HTTP: candidato fino a casa (D15)
             ["u5", "never.it", "timeout", "C3", "confirmed (3 days)"]]    # provato lui stesso: KO da casa
     res = ({"x1": "blocked_everywhere", "x2": "blocked_everywhere", "x3": "datacenter_blocked",
             "u5": "blocked_everywhere"},
@@ -123,8 +154,9 @@ def test_ko_confirmed_only_after_home_countercheck(tmp_path):
             "mixed.it": Counter({"blocked_everywhere": 1, "datacenter_blocked": 1})}, {})
     states, _, cov = mr.load_level1(_level1(tmp_path, rows), res)
     assert states == {"u1": "ko_confirmed", "u2": "ko_confirmed_residential_pending",
-                      "u3": "ko_confirmed_residential_pending", "u4": "ko_confirmed", "u5": "ko_confirmed"}
-    assert cov == Counter({"host_sampled": 1, "pending": 2})
+                      "u3": "ko_confirmed_residential_pending", "u4": "ko_confirmed_residential_pending",
+                      "u5": "ko_confirmed"}
+    assert cov == Counter({"host_sampled": 1, "pending": 3, "pending_http": 1})
 
 
 def test_error_pages_dropped_albo_shown_but_not_counted():
@@ -266,6 +298,12 @@ def sources(tmp_path):
                                                    ("B4", "00000000003", "ok_has_link"),
                                                    ("B5", "00000000003", "ok_has_link")])
     d.execute(f"COPY t TO '{s / 'level0.parquet'}' (FORMAT parquet)")
+    # stato per CIG delle esenzioni (D2): il C1-bis di Alfa è candidato, il C1 esente per interpretazione
+    d.execute("CREATE TABLE ex(cig VARCHAR, entity_cf VARCHAR, outcome VARCHAR, family VARCHAR, status VARCHAR)")
+    d.executemany("INSERT INTO ex VALUES (?,?,?,?,?)",
+                  [("C9A", "00000000001", "C1bis_no_pvl_notice", "B6_procedure_with_notice", "candidate_non_compliance"),
+                   ("C9B", "00000000001", "C1_no_link", "B1_framework_call_off", "exempt_interpretation")])
+    d.execute(f"COPY ex TO '{s / 'cig_status.parquet'}' (FORMAT parquet)")
     d.close()
     _write_csv(s / "level1.csv", ["url_id", "host", "outcome", "characteristic", "confirmation"],
                [[url_id(links["B1"]), "gare.alfa.it", "timeout", "C3", "confirmed (3 days)"],
@@ -288,7 +326,8 @@ def sources(tmp_path):
             "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
             "--at-additions", s / "none-additions.jsonl",
             "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
-            "--tls-diagnosis", s / "none-tls.csv",
+            "--tls-diagnosis", s / "none-tls.csv", "--level1-reclass", s / "none-reclass.csv",
+            "--exemptions", s / "cig_status.parquet",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -314,16 +353,39 @@ def test_run_shape_and_counts(sources):
     assert g["pvl"]["link_not_sampled"] == 1 and g["page"] is True
     assert b["pvl"]["measured"] is False and b["page"] is True  # pagina per la misura AT
     assert "rup" not in a and run["rup"] is False and not run["dummy"]
-    assert [s["run_id"] for s in run["sources"]][1:] == ["cross-pvl-2026-11", "pvl-level0", "", "countercheck-2026-11"]
+    assert [s["run_id"] for s in run["sources"]][1:] == ["cross-pvl-2026-11", "pvl-level0", "", "countercheck-2026-11",
+                                                         "src"]  # + stato per CIG delle esenzioni
+    # doppia statistica (confidence-0.2) e riga informativa di C1-bis e C1 (D2)
+    assert run["headline"]["at"] == {"confirmed": 0, "candidate": 1, "not_decidable": 0, "unit": "enti"}
+    assert run["headline"]["pvl"] == {"confirmed": 1, "candidate": 2, "unit": "CIG"}
+    assert run["c1_info"] == {"available": True, "raw": 2, "candidate": 1, "exempt_interpretation": 1,
+                              "not_decidable": 0, "system_defect": 0}
+    assert run["confidence_version"] == "confidence-0.2" and "pvl-home-check-0.2" in run["method_version"]
+
+
+def tmp_path_of(run):
+    return run["_tmp"]
 
 
 def test_pvl_totals_agree(sources):
     # R1.4 §3: riquadro, ciambella per livello e tabella per classe danno lo stesso totale
-    run, _ = sources
+    run, tmp = sources
+    run["_tmp"] = tmp
     tile = sum(build.pvl_viol(x["pvl"]) for x in run["entities"])
     donut = sum(build.cf_pvl_tally(run["entities"]).values())
     classes = sum(v["count"] or 0 for v in run["violations"].values() if v["product"] == "pvl")
-    assert tile == donut == classes == 1 + 1 + 1 + 1  # C1-bis, C1, B2 confermato, B4 candidato
+    assert tile == donut == classes == 1 + 1 + 1  # C1-bis candidato (D2), B2 confermato, B4 candidato
+    figs = sum(v.get("confirmed") or 0 for v in run["violations"].values() if v["product"] == "pvl"), \
+        sum(v.get("candidate") or 0 for v in run["violations"].values() if v["product"] == "pvl")
+    assert figs == (run["headline"]["pvl"]["confirmed"], run["headline"]["pvl"]["candidate"]) == (1, 2)
+    # elenco dei casi: un CIG per riga, stessa somma
+    import gzip
+    with gzip.open(tmp_path_of(run) / "real" / "cases.csv.gz", "rt", encoding="utf-8") as f:
+        cases = list(csv.DictReader(f))
+    assert run["cases"] == len(cases) == 3
+    assert {(c["cig"], c["figure"], c["violation_type"]) for c in cases} == {
+        ("C9A", "candidate", "pvl_notice_missing"), ("B2", "confirmed", "link_unreachable"),
+        ("B4", "candidate", "link_unreachable")}
 
 
 def test_perimeter_note(sources):
@@ -373,11 +435,25 @@ def test_real_site(sources):
             assert person not in h, (name, person)
     idx = pages["index.html"]
     assert "proposto" in idx and "non ancora misurata" in idx
-    # 1 solo ente non in regola: lo scuola non misurata non conta
-    assert '<div class="n">1</div><div class="l">enti con sezione AT non in regola (tra i misurati)</div>' in idx
+    # D9: pagine indicizzabili, nessun meta robots noindex
+    for name, h in pages.items():
+        assert '<meta name="robots"' not in h, name
+    # doppia statistica: 1 solo ente non in regola (la scuola non misurata non conta), misurato e non confermato
+    assert ('<div class="l"><b>enti con sezione AT non in regola (tra i misurati)</b></div><div class="figs"><div>'
+            '<div class="n">0</div><div class="l">confermato</div></div><div><div class="n">1</div><div class="l">'
+            '<a href="verifica.html">non conformità candidata</a>') in idx
+    assert "Due cifre, mai sommate" in idx and "verifica.html#c2c3" in idx
+    ver = pages["verifica.html"]
+    for anchor in ("c1bis", "c1", "c2c3", "link-malformed", "link-internal", "link-typo", "link-govit", "at-robots",
+                   "at-waf"):
+        assert f'id="{anchor}"' in ver, anchor
+    assert ver.count("<dt>Conferma</dt>") == ver.count("<dt>Smentisce</dt>") == ver.count("<dt>Che cosa aprire</dt>")
+    # elenco dei CIG per ente, collegato dalla scheda
+    assert (out / "enti" / "00000000001-cig.csv").exists() and "00000000001-cig.csv" in pages["enti/00000000001.html"]
+    assert "../verifica.html" in pages["enti/00000000001.html"]
     # R1.4: un mese solo = «primo mese»; ogni tabella in un contenitore che scorre; dettagli tecnici richiudibili
     assert "primo mese" in idx and "trend 1 mese" not in idx and "Perimetro:" in idx
-    assert "non la qualificazione giuridica" in idx
+    assert "restano proposti" in idx and "non la qualificazione giuridica" in pages["enti/00000000001.html"]
     for name, h in pages.items():
         assert h.count("<table") == h.count('<div class="tw"><table'), name
     ent = pages["enti/00000000001.html"]

@@ -1,4 +1,5 @@
-"""Derived confidence level (decisions/confidence-0.1.md — PROPOSAL, pending Fabio's decision).
+"""Derived confidence level (decisions/confidence-0.1.md, approved by Fabio with D1 on 2/12/2026) and the double
+statistic of the public numbers (confidence-0.2, decision of Fabio on D1 and D2, 2/12/2026).
 
 The level is NEVER measured: it is a pure function of fields the runs already record
 (outcome, ko_days, confirmation, active_block, access_scope, inferred/non_probative flags),
@@ -8,12 +9,21 @@ so it is recomputable retroactively on every run without re-measuring.
     measured   one complete direct measurement, reproduction rule not yet satisfied
     candidate  indirect clue: single origin, inference, LLM extraction, non-probative source
     unknown    not decidable with current means -> the "approfondimento" queue (with candidate)
+
+Double statistic (confidence-0.2): every public headline number shows two figures side by side, never summed:
+    confirmed  «confermato»: level `confirmed`
+    candidate  «non conformità candidata»: a violation at level `measured` or `candidate`, not yet confirmed; anyone
+               can check it with the instructions of the public page «Come verificare» (verifica.html)
+`unknown` is never a violation: it stays in the "approfondimento" queue.
 """
 from __future__ import annotations
 
 from collections import Counter
 
+VERSION = "confidence-0.2"
 LEVELS = ("confirmed", "measured", "candidate", "unknown")
+# the two public figures (confidence-0.2): {figure: levels it sums}
+PUBLIC_FIGURES = {"confirmed": ("confirmed",), "candidate": ("measured", "candidate")}
 
 # outcomes that are by definition undecidable (METODO 1.3.0, pvl-0.1, at-map-0.2 vocabularies)
 UNKNOWN_OUTCOMES = frozenset({
@@ -50,3 +60,13 @@ def tally(records) -> dict:
     """{level: count} over an iterable of records, every level always present."""
     c = Counter(level(r) for r in records)
     return {lv: c.get(lv, 0) for lv in LEVELS}
+
+
+def split(t: dict) -> dict:
+    """{"confirmed": n, "candidate": n} from a tally {level: n} (confidence-0.2): the two public figures."""
+    return {fig: sum(int(t.get(lv) or 0) for lv in lvs) for fig, lvs in PUBLIC_FIGURES.items()}
+
+
+def public_figure(lv: str) -> str:
+    """Public figure of a level: "confirmed", "candidate" or "" (unknown: not a violation)."""
+    return next((fig for fig, lvs in PUBLIC_FIGURES.items() if lv in lvs), "")
