@@ -627,8 +627,12 @@ def parse_levels(spec: str) -> list[str]:
 
 
 def in_night_window(now: datetime | None = None) -> bool:
+    """Finestra della linea di casa. Con l'ora reale decide core/tunnel.py (estensioni decise da Fabio comprese)."""
+    if now is None:
+        from visibilita_pa.core import tunnel
+        return tunnel.in_night_window()
     from zoneinfo import ZoneInfo
-    now = (now or datetime.now(ZoneInfo("Europe/Rome"))).astimezone(ZoneInfo("Europe/Rome"))
+    now = now.astimezone(ZoneInfo("Europe/Rome"))
     return NIGHT_WINDOW[0] <= now.hour < NIGHT_WINDOW[1]
 
 
