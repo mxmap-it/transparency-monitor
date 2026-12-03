@@ -23,8 +23,9 @@ W=lavoro/at-discovery
 LOG="$W/l5.log"
 ts() { date -u +%FT%TZ; }
 h=$(TZ=Europe/Rome date +%H)
-if [ "${h#0}" -ge 7 ] 2>/dev/null; then
-    echo "$(ts) fuori dalla finestra 00:00-07:00 Europe/Rome (ora $h): niente L5" >> "$LOG"
+# finestra della linea di casa: 00-07 più le estensioni decise da Fabio (core/tunnel.py, window-extension.json)
+if ! .venv/bin/python -c 'import sys; from visibilita_pa.core import tunnel; sys.exit(0 if tunnel.in_night_window() else 1)'; then
+    echo "$(ts) fuori dalla finestra della linea di casa (ora $h Europe/Rome): niente L5" >> "$LOG"
     exit 3
 fi
 exec 9> "$W/l5.lock"
