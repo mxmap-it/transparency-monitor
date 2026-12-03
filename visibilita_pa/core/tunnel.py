@@ -61,7 +61,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -322,7 +322,12 @@ def higher_priority_waiting(job: str, base: Path | None = None) -> list[dict]:
 def night_of(now: datetime | None = None) -> str | None:
     """Data Europe/Rome della finestra notturna in corso (chiave del registro), None fuori finestra."""
     if now is None:  # ora reale: vale anche il recupero deciso da Fabio (window_extension)
-        return datetime.now(TZ).date().isoformat() if in_night_window() else None
+        if not in_night_window():
+            return None
+        real = datetime.now(TZ)
+        if real.hour >= 12:  # sera dentro una finestra estesa («Non aspettare», 3/12): conta sulla notte che segue
+            return (real.date() + timedelta(days=1)).isoformat()
+        return real.date().isoformat()
     now = now.astimezone(TZ)
     return now.date().isoformat() if in_night_window(now) else None
 
