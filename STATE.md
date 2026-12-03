@@ -10,11 +10,17 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
-**Presentazione per Transparency International Italia (3/12):** deck in 16 slide
-<https://visibilita.51-158-36-151.sslip.io/public/presentazione/> e PDF (`presentazione.pdf`, una slide per pagina,
-16:9), da `tools/build_presentation.py` (lanciato a mano come mxmap.it: HTML, PDF e `numbers.json` insieme, numeri
-datati dalle stesse fonti della pagina percorsi; il DB del PVL L1 non si apre, si usa la sua cache). Collegato
-dall'indice pubblico e dall'hub. Nessun numero cambiato, nessun invio.
+**Controprova residenziale finita (3/12, 14:30Z):** `countercheck-2026-11.finished` scritto. Fatti subito:
+export `tools/release/export_runs.py` per pvl-level1, at-map e residential-countercheck; `make_real_data`; build di
+site-real, hub e presentazione. PVL: confermati 93.758 → 95.219, link KO candidati 121.955 → 101.291; AT invariato.
+Con il `.finished` la finestra di recupero di giorno decade: cross-pvl-residential, il ripasso rc97 e L5 partono dalla
+notte del 3-4/12 alle 00:00, sotto g1. Imbuto AT: secondo blocco (log fermo 13:34-14:20Z), fermato a mano; ora il
+watchdog scrive lo stack dei thread (SIGUSR1) e ferma dopo 45 min.
+
+**Presentazione per Transparency International Italia (3/12):** versione 2 in 9 slide concise (Fabio: meno metodo,
+più vigilanza automatizzata sui 4 pilastri, dashboard, notifiche, strumento per ANAC, ruolo di TI)
+<https://visibilita.51-158-36-151.sslip.io/public/presentazione/> e PDF (`presentazione.pdf`), da
+`tools/build_presentation.py` (a mano come mxmap.it). Collegata dall'indice pubblico e dall'hub. Nessun invio.
 
 **Percorsi probatori, accesso civico e whistleblowing (3/12, richieste di Fabio; solo analisi e pagina):**
 - **Analisi** `docs/PERCORSI-PROBATORI.md`: stati AT e PVL per percorso e tentativi, gap rispetto a «non possiamo
