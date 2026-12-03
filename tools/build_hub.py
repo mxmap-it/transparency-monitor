@@ -47,6 +47,8 @@ DASHBOARDS = [
      "KO dal server riprovati da una connessione residenziale: blocchi del datacenter vs siti KO per tutti"),
     ("foia/index.html", "Accesso civico (sperimentale)",
      "Pilota su ~200 enti: ufficio per l'accesso civico (obbligo) e registro degli accessi (soft law); esiti non validati"),
+    ("public/presentazione/index.html", "Presentazione del progetto (16 slide, anche PDF)",
+     "Deck per presentare il Monitor; si rigenera con tools/build_presentation.py (numeri datati, PDF incluso)"),
     ("public/indicepa-expand/index.html", "Enti che dovrebbero stare in IndicePA",
      "Obiettivo, metodo, norme, elenco ricercabile, CSV/JSON con sha256"),
     ("public/indicepa-arricchito/index.html", "IndicePA arricchito (rilascio mensile)",
@@ -253,6 +255,8 @@ def build_index() -> str:
 # /public/: link simbolici verso le build, più un indice (decisioni di Fabio del 18/11 e del 1/12/2026 sera).
 # - site resta il disegno R1.4 con dati finti: i link a /public/site/ condivisi dal 18/11 non si rompono
 #   (rup.html e le schede finte esistono solo lì); il Monitor sui dati veri è /public/site-real/;
+# - presentazione è una cartella vera, scritta da tools/build_presentation.py (lanciato a mano: HTML e PDF insieme,
+#   con i numeri del momento datati), non dall'hub, così deck e PDF restano uguali fra loro;
 # - pvl-level1, residential, foia: dal 1/12 sera pubblici (i loro «← hub» portano a questo indice);
 # - exemptions-cube.*: cubo aggregato scaricabile dalla pagina pubblica (scritto da dashboards/exemptions.py);
 # - indicepa-expand è una cartella vera, non un link: pagina pubblica sua (tools/indicepa_expand/build_public_page.py,
@@ -295,6 +299,9 @@ ricostruzione degli enti fuori IndicePA: copertura per campo, fonti e registro d
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e
 stato di esenzione proposto.</div>
 <h2>Metodo e disegno</h2>
+<div class="card"><b><a href="presentazione/index.html">Presentazione del progetto</a></b>Il Monitor in 16 slide:
+problema, perimetro, imbuto, rigore delle conferme, risultati datati, prove, ciclo continuo, accesso civico e
+whistleblowing, roadmap. Frecce o swipe per scorrere; anche in <a href="presentazione/presentazione.pdf">PDF</a>.</div>
 <div class="card"><b><a href="percorsi/index.html">Percorsi probatori</a></b>Come si arriva a dire «non in regola»:
 imbuti AT e PVL con i numeri veri, matrice degli stati (percorso, tentativi, prove, conferma), KPI, valore peritale
 delle prove, andamento nel tempo; accesso civico e whistleblowing nello stesso quadro.</div>

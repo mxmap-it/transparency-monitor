@@ -10,6 +10,12 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Presentazione per Transparency International Italia (3/12):** deck in 16 slide
+<https://visibilita.51-158-36-151.sslip.io/public/presentazione/> e PDF (`presentazione.pdf`, una slide per pagina,
+16:9), da `tools/build_presentation.py` (lanciato a mano come mxmap.it: HTML, PDF e `numbers.json` insieme, numeri
+datati dalle stesse fonti della pagina percorsi; il DB del PVL L1 non si apre, si usa la sua cache). Collegato
+dall'indice pubblico e dall'hub. Nessun numero cambiato, nessun invio.
+
 **Percorsi probatori, accesso civico e whistleblowing (3/12, richieste di Fabio; solo analisi e pagina):**
 - **Analisi** `docs/PERCORSI-PROBATORI.md`: stati AT e PVL per percorso e tentativi, gap rispetto a «non possiamo
   sbagliare» (negativi AT a misura singola, `known_at` e `l190_url` non usati dall'imbuto, PVL L2 senza JS, prove senza
