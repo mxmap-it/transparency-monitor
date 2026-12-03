@@ -1039,6 +1039,24 @@ def ensure_display() -> str:
         return _XVFB["display"]
 
 
+EVAL_TIMEOUT_MS = 20000
+
+
+def eval_bounded(fr, js: str, arg, timeout_ms: int = EVAL_TIMEOUT_MS):
+    """`evaluate` con un limite di tempo. `Frame.evaluate` di playwright non ne ha: su un frame che non crea mai il
+    contesto JavaScript resta fermo per sempre (blocchi dell'imbuto del 2/12 e 3/12, tutti in `extract`).
+    `wait_for_function` ha il timeout; la funzione deve restituire un valore vero (un array lo è, anche vuoto) e così
+    gira una volta sola."""
+    h = fr.wait_for_function(js, arg=arg, timeout=timeout_ms, polling=250)
+    try:
+        return h.json_value()
+    finally:
+        try:
+            h.dispose()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 class Browser:
     """Un browser pulito per un tentativo (profilo temporaneo: nuovo contesto ogni volta, nessun dato condiviso)."""
 
@@ -1147,7 +1165,7 @@ class Browser:
             except Exception:  # noqa: BLE001
                 continue
         try:
-            cands = self.page.evaluate(JS_CONSENT_CANDIDATES)
+            cands = eval_bounded(self.page.main_frame, JS_CONSENT_CANDIDATES, None)
         except Exception:  # noqa: BLE001
             cands = []
         for c in cands:
@@ -1203,9 +1221,9 @@ class Browser:
             if not same and not cross_origin:
                 continue
             try:
-                got = fr.evaluate(JS_EXTRACT, {"prefix": f"f{fi}x", "jsClickables": js_clickables,
-                                               "known": [urlsplit(k).netloc + urlsplit(k).path.rstrip("/")
-                                                         for k in known]})
+                got = eval_bounded(fr, JS_EXTRACT, {"prefix": f"f{fi}x", "jsClickables": js_clickables,
+                                                    "known": [urlsplit(k).netloc + urlsplit(k).path.rstrip("/")
+                                                              for k in known]})
             except Exception:  # noqa: BLE001  (frame staccato o vuoto)
                 continue
             for l in got:
@@ -1409,7 +1427,7 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
     if not v["valid"] and v["heading"]:
         # pagina intermedia: un secondo salto verso il link AT più forte della pagina (piattaforme esterne)
         try:
-            hop_links = target.main_frame.evaluate(JS_EXTRACT, {"prefix": "h", "jsClickables": False, "known": []})
+            hop_links = eval_bounded(target.main_frame, JS_EXTRACT, {"prefix": "h", "jsClickables": False, "known": []})
         except Exception:  # noqa: BLE001
             hop_links = []
         for nxt in links_to_hop(hop_links, url, home_final):
