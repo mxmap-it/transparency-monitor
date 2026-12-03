@@ -115,10 +115,29 @@ def slot_paths(base: Path | None = None) -> list[Path]:
     return [base / f"tunnel-slot-{i}.lock" for i in range(1, MAX_CONNECTIONS + 1)]
 
 
+WINDOW_EXTENSION = _ROOT / "lavoro" / "residential" / "window-extension.json"
+
+
+def window_extension(now: datetime) -> dict | None:
+    """Recupero di una notte persa, solo su richiesta esplicita di Fabio (es. 3/12: «Tunnel su, recupera la
+    nottata»): `lavoro/residential/window-extension.json` con `from`, `until` (ISO con fuso) e `reason`. Vale solo
+    sull'ora reale (mai quando i test passano `now`) e solo dentro [from, until)."""
+    try:
+        ext = json.loads(WINDOW_EXTENSION.read_text())
+        start, end = datetime.fromisoformat(ext["from"]), datetime.fromisoformat(ext["until"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return ext if start <= now < end else None
+
+
 def in_night_window(now: datetime | None = None) -> bool:
-    """Vero tra le 00:00 e le 07:00 Europe/Rome (stessa regola di discovery e jobs_watchdog.sh)."""
+    """Vero tra le 00:00 e le 07:00 Europe/Rome (stessa regola di discovery e jobs_watchdog.sh), più l'eventuale
+    recupero deciso da Fabio (`window_extension`, solo sull'ora reale)."""
+    real = now is None
     now = (now or datetime.now(TZ)).astimezone(TZ)
-    return NIGHT_WINDOW[0] <= now.hour < NIGHT_WINDOW[1]
+    if NIGHT_WINDOW[0] <= now.hour < NIGHT_WINDOW[1]:
+        return True
+    return real and window_extension(now) is not None
 
 
 def tunnel_up(port: int = SOCKS_PORT, timeout: int = 25) -> bool:
@@ -299,7 +318,9 @@ def higher_priority_waiting(job: str, base: Path | None = None) -> list[dict]:
 
 def night_of(now: datetime | None = None) -> str | None:
     """Data Europe/Rome della finestra notturna in corso (chiave del registro), None fuori finestra."""
-    now = (now or datetime.now(TZ)).astimezone(TZ)
+    if now is None:  # ora reale: vale anche il recupero deciso da Fabio (window_extension)
+        return datetime.now(TZ).date().isoformat() if in_night_window() else None
+    now = now.astimezone(TZ)
     return now.date().isoformat() if in_night_window(now) else None
 
 
