@@ -11,8 +11,10 @@ tunnel_up() {  # residential SOCKS tunnel from Fabio's desktop (probe-0.2): answ
     curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://www.google.com/
 }
 
-night() {  # residential window decided by Fabio (30/11): 00:00-07:00 Europe/Rome (system time zone)
-    local h; h=$(date +%H); [ "$h" -lt 7 ]
+night() {  # residential window decided by Fabio (30/11): 00:00-07:00 Europe/Rome (system time zone),
+    # plus the recovery Fabio asks for explicitly (lavoro/residential/window-extension.json, core/tunnel.py)
+    local h; h=$(date +%H); [ "$h" -lt 7 ] && return 0
+    .venv/bin/python -c 'import sys; from visibilita_pa.core import tunnel; sys.exit(0 if tunnel.in_night_window() else 1)' 2>/dev/null
 }
 
 job() {  # $1 name, $2 lock file, $3 marker, $4 log, rest = command

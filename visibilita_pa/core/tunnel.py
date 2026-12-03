@@ -127,6 +127,9 @@ def window_extension(now: datetime) -> dict | None:
         start, end = datetime.fromisoformat(ext["from"]), datetime.fromisoformat(ext["until"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
+    done = ext.get("until_finished")  # «finché non finisci»: il recupero si chiude col marcatore di fine
+    if done and (_ROOT / done).exists():
+        return None
     return ext if start <= now < end else None
 
 
