@@ -1968,6 +1968,11 @@ def cmd_report(a):
 
 
 def main(argv=None) -> int:
+    # blocchi del 2/12 e 3/12 (processo vivo, nessuna rete): SIGUSR1 scrive lo stack di tutti i thread nel log,
+    # il watchdog lo manda prima di fermare il gruppo
+    import faulthandler
+    import signal
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sample")
