@@ -1423,6 +1423,11 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
     if c is not None:
         try:
             last = c.execute("SELECT max(ts) FROM results").fetchone()[0] or ""
+            try:  # un rinvio (0.3, errore del proxy, nessun verdetto) è lavoro fatto: non è un blocco (3/12)
+                dlast = c.execute("SELECT max(last_ts) FROM deferred").fetchone()[0] or ""
+                last = max(last, dlast)
+            except sqlite3.Error:
+                pass
         except sqlite3.Error:
             last = ""
         finally:
