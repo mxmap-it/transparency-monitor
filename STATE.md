@@ -10,6 +10,8 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**«Non aspettare» (Fabio, 3/12 sera):** finestra della linea di casa aperta dalle 21:40 alle 07:00 (`lavoro/residential/window-extension.json`; la precedente in `window-extension.countercheck-20261203.json`). La sera dentro una finestra estesa conta sul tetto g1 della notte che segue (registro `2026-12-04`); L5 e il suo script ora seguono `core/tunnel.in_night_window`. Partiti 21:20-21:26Z: cross-pvl-residential (0 coppie da rifare, chiuso), ripasso rc97, L5 (1.859 enti in coda). Imbuto AT: causa dei blocchi trovata (`Frame.evaluate` senza timeout), corretta con `eval_bounded` (20 s).
+
 **Controprova residenziale finita (3/12, 14:30Z):** `countercheck-2026-11.finished` scritto. Fatti subito:
 export `tools/release/export_runs.py` per pvl-level1, at-map e residential-countercheck; `make_real_data`; build di
 site-real, hub e presentazione. PVL: confermati 93.758 → 95.219, link KO candidati 121.955 → 101.291; AT invariato.
