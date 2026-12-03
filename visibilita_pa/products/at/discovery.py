@@ -1970,9 +1970,21 @@ def cmd_report(a):
 def main(argv=None) -> int:
     # blocchi del 2/12 e 3/12 (processo vivo, nessuna rete): SIGUSR1 scrive lo stack di tutti i thread nel log,
     # il watchdog lo manda prima di fermare il gruppo
-    import faulthandler
     import signal
-    faulthandler.register(signal.SIGUSR1, all_threads=True)
+
+    def _dump(signum, frame):  # stack dei greenlet di playwright: lì dentro c'è la chiamata ferma
+        import gc
+        import traceback
+        out = [f"{now_utc()} SIGUSR1: stack dei greenlet"]
+        try:
+            import greenlet
+            for g in [o for o in gc.get_objects() if isinstance(o, greenlet.greenlet)]:
+                if g.gr_frame is not None:
+                    out.append("--- greenlet\n" + "".join(traceback.format_stack(g.gr_frame)[-12:]))
+        except Exception as exc:  # noqa: BLE001
+            out.append(f"dump fallito: {exc!r}")
+        print("\n".join(out), file=sys.stderr, flush=True)
+    signal.signal(signal.SIGUSR1, _dump)
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sample")
