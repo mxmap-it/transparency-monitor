@@ -255,3 +255,32 @@ Due livelli, entrambi deterministici (`core/outcomes`, evoluzione di `diagnosi/e
 5. Dominio e server del re-indicizzatore, testi PEC, nomi pubblici dei prodotti (PIANO §5).
 6. Commento su #61 con i numeri del pilota.
 7. User-Agent dei client (oggi `visibilita-pa/1.2` + pagina di analisi-spesa-ict): nuovo nome e nuova pagina del progetto (§0).
+8. Macro-blocchi accesso civico e whistleblowing (§8): approvazione del perimetro; per il whistleblowing,
+   accessibilità d'uso, web o entrambe.
+
+## 8. Macro-blocchi futuri: accesso civico e whistleblowing (3/12/2026, proposta da approvare)
+
+Richiesta di Fabio del 3/12: lo stesso quadro di AT e PVL vale per altre regole di trasparenza. I due blocchi qui
+sotto sono **definiti, non sviluppati**; si sviluppano dopo la pulizia del ciclo continuo di AT e PVL (ROADMAP R10).
+Condividono con AT e PVL l'imbuto di scoperta a livelli (statico, JavaScript, interazione, Chrome, linea di casa,
+modello linguistico solo sul residuo), il modello di stato (tentativi e rilievi, `measured` → `confirmed` /
+`candidate` / `not_decidable`), le prove (WARC, sha256, marca temporale, pacchetto «perizia») e le istantanee
+longitudinali con la versione del metodo. Confronto completo: `docs/PERCORSI-PROBATORI.md` §9.
+
+- **Accesso civico (pilota).** Per ogni ente, nella sezione AT «Altri contenuti – Accesso civico»: ufficio competente,
+  modalità e recapiti (art. 5 c.3 d.lgs. 33/2013, del. ANAC 1310/2016 all. 1); titolare del potere sostitutivo (art. 2
+  c.9-bis l. 241/1990); registro degli accessi, che è una raccomandazione (LG ANAC 1309/2016), mai una violazione.
+  Norme in `normativa/FOIA-ACCESSO-CIVICO.md`; pilota in `docs/FOIA-PILOT.md`; scelte aperte nella scheda D12.
+- **Whistleblowing (in progettazione).** Per ogni ente: pagina dedicata e informazioni sul canale interno (d.lgs.
+  24/2023 [R]); canale utilizzabile e aperto a segnalanti esterni; software della piattaforma con versione; canali
+  (piattaforma, email/PEC, telefono, orale, canale esterno ANAC); accessibilità d'uso (nessun login da dipendente,
+  anonimato, SPID/CIE) e, se Fabio lo conferma, accessibilità web; piano anticorruzione (PIAO o PTPCT) pubblicato e
+  coerente con il PNA [R]. Mai una segnalazione di prova né un account. Definizioni importate dal progetto
+  Whistleblowing Monitor Italia: `docs/WHISTLEBLOWING-DEFINIZIONI.md`. Le norme [R] vanno verificate e archiviate in
+  `normativa/` prima di diventare regole.
+- **Stadio attivo finale (ultima fase, non implementata).** Dopo tutta la misura passiva dei quattro blocchi, per i
+  soli rilievi confermati di un obbligo di pubblicazione: una richiesta di accesso civico semplice (art. 5 c.1 d.lgs.
+  33/2013) come sonda. La risposta dice se il documento c'era (nostro falso negativo), se l'ente lo pubblica
+  (correzione) o se tace. Si innesta sulla piattaforma di accesso civico massivo di analisi-spesa-ict (#58) e parte
+  solo con una decisione di Fabio che sciolga la regola «nessuna comunicazione». Analisi:
+  `docs/PERCORSI-PROBATORI.md` §5.6 e Appendice; ROADMAP R12.

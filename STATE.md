@@ -10,6 +10,21 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Percorsi probatori, accesso civico e whistleblowing (3/12, richieste di Fabio; solo analisi e pagina):**
+- **Analisi** `docs/PERCORSI-PROBATORI.md`: stati AT e PVL per percorso e tentativi, gap rispetto a «non possiamo
+  sbagliare» (negativi AT a misura singola, `known_at` e `l190_url` non usati dall'imbuto, PVL L2 senza JS, prove senza
+  marca temporale né custodia), proposta (registro unico, L2-JS, LLM minimo, agente L6, pacchetto «perizia», ciclo
+  continuo con notifiche spente, pulizia, serie longitudinali), confronto AT/PVL/accesso civico/whistleblowing, stadio
+  attivo finale (accesso civico come sonda, non implementato), fasi F1-F13.
+- **Pagina pubblica** <https://visibilita.51-158-36-151.sslip.io/public/percorsi/> da `tools/build_paths_page.py`,
+  rigenerata da `build_hub.py` ogni ora (DB in sola lettura; PVL L1 in cache 6 h; una riga al giorno in
+  `lavoro/paths-page/kpi-history.jsonl`). Collegata dall'indice pubblico e dalla pagina Metodo del Monitor.
+- **Whistleblowing** `docs/WHISTLEBLOWING-DEFINIZIONI.md`: definizioni importate da Whistleblowing Monitor Italia
+  (archivio `lavoro/archive/wbmonitor-2026-12-03/`, SHA256SUMS), base storica di giugno, cosa tenere e cosa no.
+  Cancellazione del progetto separato: ultimo passo (ROADMAP R11.5), con l'ok finale di Fabio.
+- **SPECIFICA §8 e ROADMAP R10-R12**: ciclo continuo (priorità), accesso civico e whistleblowing dopo, sonda attiva
+  per ultima. Nessuna misura cambiata, nessuna chiamata a modelli, nessun invio.
+
 **Notte del 2-3/12 e recupero di giorno (controllo del 3/12, 07:45):**
 - **Notte persa.**
   - Il tunnel è salito alle 23:23 (sessione `residenziale`, chiave KbO1, ora autorizzata alla riga 4 di `authorized_keys`) ed è caduto prima di mezzanotte.

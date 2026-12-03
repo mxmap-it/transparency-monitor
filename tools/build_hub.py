@@ -295,6 +295,9 @@ ricostruzione degli enti fuori IndicePA: copertura per campo, fonti e registro d
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e
 stato di esenzione proposto.</div>
 <h2>Metodo e disegno</h2>
+<div class="card"><b><a href="percorsi/index.html">Percorsi probatori</a></b>Come si arriva a dire «non in regola»:
+imbuti AT e PVL con i numeri veri, matrice degli stati (percorso, tentativi, prove, conferma), KPI, valore peritale
+delle prove, andamento nel tempo; accesso civico e whistleblowing nello stesso quadro.</div>
 <div class="card"><b><a href="monitoraggio-2026-11-07.html">Monitoraggio PVL e AT (sintesi 7/11)</a></b>Sintesi di
 metodo: tunnel residenziale, difformità registrate, prova su quattro livelli. Datata 7/11.</div>
 <div class="card"><b><a href="site/index.html">Transparency Monitor — disegno R1.4 con dati finti</a></b>Il disegno
@@ -333,6 +336,14 @@ def build_public() -> None:
         enriched_page.build(out=pub / "indicepa-arricchito")
     except Exception as exc:  # noqa: BLE001
         print(f"indicepa-arricchito pubblica non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
+    try:  # percorsi probatori (docs/PERCORSI-PROBATORI.md): imbuti e KPI dai DB dei lavori, in sola lettura
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("paths_page", ROOT / "tools" / "build_paths_page.py")
+        paths_page = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(paths_page)
+        paths_page.build(out=pub / "percorsi")
+    except Exception as exc:  # noqa: BLE001
+        print(f"percorsi probatori non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
     # rapporti statici versionati (ex artifact claude.ai): docs/web/*.html
     for f in sorted((ROOT / "docs" / "web").glob("*.html")):
         (pub / f.name).write_bytes(f.read_bytes())

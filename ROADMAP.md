@@ -90,7 +90,42 @@ R7.3 flusso di approvazione ⛔ (nessuna pubblicazione automatica).
 Come PIANO.md §2 e F4/F5: partono dopo R4; R8 richiede dominio e server dedicati ⛔; R9 riusa `at_map` e il
 profilo robots su tutta la PA, poi i paesi UE pilota.
 
+## R10 — Ciclo continuo e percorsi probatori (3/12/2026, proposta; priorità)
+
+Analisi e fasi in `docs/PERCORSI-PROBATORI.md` (§10, fasi F1-F10), pagina pubblica `public/percorsi/`.
+R10.1 ingressi mancanti dell'imbuto AT (URL AT noto, URL L.190) · R10.2 registro unico di tentativi e rilievi ·
+R10.3 prove con valore peritale (WARC per giorno, marca temporale RFC 3161 ⛔ fornitore, custodia, replay) ·
+R10.4 PVL L2-JS · R10.5 passaggio con modello linguistico sul residuo PVL ⛔ modello e budget · R10.6 agente per i
+negativi AT ⛔ D7 e ricerca online · R10.7 pacchetto «perizia» · R10.8 pulizia per il ciclo continuo · R10.9 ciclo
+continuo con notifiche preparate e spente · R10.10 serie longitudinali.
+
+## R11 — Macro-blocchi accesso civico e whistleblowing (più avanti, dopo R10.8-R10.10)
+
+| # | compito | stato | dipende da |
+|---|---|---|---|
+| R11.1 | accesso civico nel quadro comune: dal pilota (foia-0.2.1, pipeline 0.3) a stati, tentativi, prove e ciclo | pilota | R10.2, R10.3, R10.4, D12 ⛔ |
+| R11.2 | whistleblowing, norme: d.lgs. 24/2023, del. ANAC 311/2023, LG ANAC 1/2025, PIAO/PTPCT e PNA archiviati in `normativa/` | da progettare | — |
+| R11.3 | whistleblowing, misura: pagina e rubrica (`docs/WHISTLEBLOWING-DEFINIZIONI.md`), software, canali, accessibilità ⛔ perimetro | da progettare | R11.1, R11.2 |
+| R11.4 | whistleblowing, piano anticorruzione pubblicato e coerente (rubrica del PNA con modello linguistico e campione umano) | da progettare | R10.5, R11.3 |
+| R11.5 | cancellazione del progetto Whistleblowing Monitor separato e dei suoi dati, dopo l'import delle definizioni (archivio `lavoro/archive/wbmonitor-2026-12-03/`, SHA256SUMS) ⛔ ok finale di Fabio | da fare per ultimo | R11.3 |
+
+## R12 — Stadio attivo: la richiesta di accesso civico come sonda (ultima fase)
+
+Dopo la misura passiva di AT e PVL (R10), il ciclo continuo e la misura passiva di accesso civico e whistleblowing
+(R11.1-R11.4); prima o insieme alla cancellazione del progetto WB separato (R11.5). Per i soli rilievi confermati di
+un obbligo di pubblicazione: richiesta di accesso civico semplice (art. 5 c.1 d.lgs. 33/2013), ondate randomizzate con
+gruppo di controllo, risposte interpretate con regole e modello linguistico e riportate come eventi del rilievo.
+Analisi: `docs/PERCORSI-PROBATORI.md`, §5.6 e Appendice. **Non implementata.**
+
+| # | compito | stato | dipende da |
+|---|---|---|---|
+| R12.1 | innesto come campagna «accesso civico semplice» sulla piattaforma di analisi-spesa-ict (#58, `report/metodo/accesso-civico-specifica.md`): righe dai rilievi, eventi interpretati di ritorno | da progettare | R10.9, R11, piattaforma #58 |
+| R12.2 | prima ondata campione con gruppo di controllo, revisione umana delle risposte | da progettare | R12.1 ⛔ decisione di Fabio che sciolga la regola «nessuna comunicazione» |
+
 ## Sequenza e parallelismi
 
 R0 → R1 (⛔ revisione) → R2 (in parallelo a R1 dopo R0) → R3 → R4 → R5 → R6 (⛔) → R7; R8/R9 a valle di R4.
+Dal 3/12: R10 (ciclo continuo e percorsi probatori di AT e PVL) ha la priorità; R11 (accesso civico, whistleblowing)
+viene dopo la pulizia del ciclo (R10.8-R10.10); R12 (stadio attivo, accesso civico come sonda) è l'ultima fase,
+prima o insieme a R11.5.
 Il lavoro di codice da qui in avanti nasce in inglese (specifica §0).

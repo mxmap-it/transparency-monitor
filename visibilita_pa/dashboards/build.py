@@ -1376,7 +1376,10 @@ def split_cases(run: dict, src: Path, dest: Path) -> int:
 
 def build_method(run, dest):
     md = (ROOT / "METODO.md").read_text(encoding="utf-8")
-    page(dest, "metodo.html", "Metodo", autonomy_note(run) + md_min(privacy.mask_ipv4(md)), run)
+    paths = ('<div class="note"><b>Percorsi probatori.</b> Imbuti AT e PVL con i numeri dei lavori in corso, matrice '
+             'degli stati (quale percorso, quanti tentativi, quali prove, quando un esito è «confermato»), KPI e valore '
+             'peritale delle prove: <a href="/public/percorsi/">pagina dei percorsi probatori</a>.</div>')
+    page(dest, "metodo.html", "Metodo", autonomy_note(run) + paths + md_min(privacy.mask_ipv4(md)), run)
 
 
 def build_rup(run, dest):
