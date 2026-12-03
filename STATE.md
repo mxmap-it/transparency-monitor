@@ -10,6 +10,23 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Notte del 2-3/12 e recupero di giorno (controllo del 3/12, 07:45):**
+- **Notte persa.**
+  - Il tunnel è salito alle 23:23 (sessione `residenziale`, chiave KbO1, ora autorizzata alla riga 4 di `authorized_keys`) ed è caduto prima di mezzanotte.
+  - Alle 00:00 la porta 1080 era chiusa, quindi il watchdog non ha avviato la controprova.
+  - Nessuna richiesta via casa nella finestra 00-07.
+- **Recupero** (Fabio 3/12: «Tunnel su, recupera la nottata», poi «vai avanti finché non finisci»).
+  - `lavoro/residential/window-extension.json` (`core/tunnel.py`, commit 82e26d1 e 89751cf) tiene la finestra aperta anche di giorno fino al `.finished` della controprova, al più fino al 10/12 07:00.
+  - Lo rispettano il watchdog (`night()`), lo stop delle 07:00 e, da oggi, il controllo dei blocchi (`countercheck.py health`).
+  - Controprova ripartita alle 07:05; la porta 1080 è tenuta dall'sshd di `residenziale` (sessione delle 07:03).
+- **Qualità della prima mezz'ora:**
+  - 300 URL: `recovered` 192, `blocked_everywhere` 67 (22%), rinviati per errore del proxy 7 (2%). Sotto la soglia del 60%.
+  - Da fare: 1.076 host, campioni 1.318 URL.
+  - Controprova non finita: export e build di site-real restano dopo il `.finished`.
+- **Imbuto `full-2026-12` bloccato dalle 21:17 alle 22:14Z del 2/12** (vivo, ma senza toccare la rete).
+  - Fermato e ripreso.
+  - Nuova regola del watchdog (0d4ccde): log fermo da 60 minuti → stop del gruppo di processi e ripartenza.
+
 **IndicePA arricchito 2026-12, primo rilascio mensile (2/12 sera, issue #4, decisioni di Fabio del 2/12):**
 - Codice `tools/indicepa_enriched/` (build.py, inputs.json, check_consumers.py, consumers.json, build_public_page.py),
   metodo `indicepa-enriched-1.0` in METODO.md, schema `schemas/indicepa_enriched/1.0.0.json`, regola in AGENTS.md.

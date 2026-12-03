@@ -1414,6 +1414,7 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
     Also an alarm (verification of 2/12): no process at all, the window open for at least `stall_minutes`, no
     `.finished` and no result in the last `stall_minutes` -> `not_running` (a run that dies at start, e.g. a new
     version, or a tunnel down all night); no action, the job line starts it when the tunnel is up."""
+    real_time = now_dt is None  # ora reale: vale anche il recupero deciso da Fabio (tunnel.window_extension)
     now_dt = now_dt or datetime.now(timezone.utc)
     pids = run_processes(pattern)
     ages = [x for x in (_age_seconds(p) for p in pids) if x is not None]
@@ -1432,7 +1433,7 @@ def health(stall_minutes: float = 40, restart: bool = False, now_dt: datetime | 
             since = (now_dt - datetime.fromisoformat(last)).total_seconds() / 60
         except ValueError:
             since = None
-    in_window = tunnel.in_night_window(now_dt)
+    in_window = tunnel.in_night_window() if real_time else tunnel.in_night_window(now_dt)
     finished = DB.with_suffix(".finished").exists() or (WORK / f"countercheck-{RUN}.finished").exists()
     age_min = (min(ages) / 60) if ages else None
     local = now_dt.astimezone(TZ)
