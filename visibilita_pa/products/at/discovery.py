@@ -1061,21 +1061,48 @@ def eval_bounded(fr, js: str, arg, timeout_ms: int = EVAL_TIMEOUT_MS):
             pass
 
 
+BROWSER_DEADLINE_S = 1800  # oltre il tentativo più lungo misurato (1.705 s, full-2026-12 al 4/12)
+
+
+def _kill_tagged(tag: str) -> int:
+    """SIGKILL ai processi il cui cmdline contiene `tag` (i Chrome di un solo tentativo). Quanti ne ha colpiti."""
+    import signal
+    hit = 0
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            if tag.encode() in (d / "cmdline").read_bytes():
+                os.kill(int(d.name), signal.SIGKILL)
+                hit += 1
+        except (OSError, ProcessLookupError):
+            continue
+    return hit
+
+
 class Browser:
-    """Un browser pulito per un tentativo (profilo temporaneo: nuovo contesto ogni volta, nessun dato condiviso)."""
+    """Un browser pulito per un tentativo (profilo temporaneo: nuovo contesto ogni volta, nessun dato condiviso).
+    Limite di tempo per tentativo (4/12): molte chiamate di playwright non hanno timeout (`evaluate`, `mouse.wheel`…) e
+    una pagina che blocca il renderer le ferma per sempre. Dopo BROWSER_DEADLINE_S un timer uccide i processi Chrome
+    del tentativo (riconosciuti da un argomento `--vpa-tag` unico); la chiamata ferma fallisce e il tentativo si chiude
+    con un errore registrato invece di bloccare il lavoratore."""
 
     def __init__(self, pw, level: str, rng: random.Random, ignore_https: bool = False):
+        import uuid
         self.level, self.rng = level, rng
+        self.tag = f"--vpa-tag={uuid.uuid4().hex}"
+        self.killed = False
         self.human = level in ("L4", "L5")
         proxy = {"server": SOCKS} if level == "L5" else None
         if level in ("L2", "L3"):
-            self.br = pw.chromium.launch(headless=True, proxy=proxy) if proxy else pw.chromium.launch(headless=True)
+            kw0 = {"proxy": proxy} if proxy else {}
+            self.br = pw.chromium.launch(headless=True, args=[self.tag], **kw0)
             self.ctx = self.br.new_context(locale="it-IT", ignore_https_errors=ignore_https,
                                            viewport={"width": 1366, "height": 768})
             self.client = f"playwright-chromium/{self.br.version} headless"
         else:
             args = ["--window-size=1366,768", "--lang=it-IT", "--disable-blink-features=AutomationControlled",
-                    "--no-first-run", "--no-default-browser-check"]
+                    "--no-first-run", "--no-default-browser-check", self.tag]
             if level == "L5":
                 args.append("--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1")
             env = {**os.environ, "DISPLAY": ensure_display(), "TZ": "Europe/Rome", "LANG": "it_IT.UTF-8"}
@@ -1091,13 +1118,27 @@ class Browser:
                     ).apply_stealth_sync(self.ctx)
             self.client = f"google-chrome/{self.br.version} headed+xvfb, {STEALTH_VERSION}"
         self.ctx.set_default_timeout(PAGE_TIMEOUT_MS)
+        self._timer = threading.Timer(BROWSER_DEADLINE_S, self._deadline)
+        self._timer.daemon = True
+        self._timer.start()
         self.page = self.ctx.new_page()
 
+    def _deadline(self):
+        self.killed = True
+        n = _kill_tagged(self.tag)
+        print(f"{now_utc()} tentativo {self.level} oltre {BROWSER_DEADLINE_S} s: chiusi {n} processi del browser",
+              file=sys.stderr, flush=True)
+
     def close(self):
+        self._timer.cancel()
         try:
-            self.ctx.close()
-        finally:
-            self.br.close()
+            try:
+                self.ctx.close()
+            finally:
+                self.br.close()
+        except Exception:  # noqa: BLE001
+            if not self.killed:
+                raise
 
     def pause(self, lo: float = 0.3, hi: float = 1.2):
         if self.human:
@@ -1354,7 +1395,8 @@ def _browser_level(ctx: Ctx, level: str, pw) -> dict:
         return _attempt(ctx, level, t0, outcome, final_url=home_final,
                         click_path=steps, detail=detail | {"candidates": tried, "challenge": ck}, **ev)
     except Exception as exc:  # noqa: BLE001
-        return _attempt(ctx, level, t0, "error", detail=detail | {"error": f"{type(exc).__name__}: {exc}"[:300]})
+        extra = {"browser_deadline_s": BROWSER_DEADLINE_S} if b.killed else {}
+        return _attempt(ctx, level, t0, "error", detail=detail | extra | {"error": f"{type(exc).__name__}: {exc}"[:300]})
     finally:
         try:
             b.close()
