@@ -103,9 +103,9 @@ LEGACY_JOBS = ((re.escape("countercheck.py run"), "countercheck", 3),
                (re.escape("confirm_sites.py --recheck-home-errors"), "indicepa-recheck", 1),
                (re.escape("validate_control.py --recheck-home-errors"), "indicepa-recheck", 1),
                (re.escape("discovery residential"), "at-discovery-l5", 3),
-               # ops-pace-0.2: usano il tunnel a ogni ora, senza finestra né slot (AT-M1), finché W1-2 non li adotta.
-               # La scala di map va via casa per ogni candidato blocked_waf_ip, con fino a --parallel fili: 3 = pieno.
-               (r"at[./]map(?:\.py)? \w+ .*--ladder", "map-ladder", 3),
+               # (voce `map … --ladder` tolta il 4/12: dalla at-map-0.4 (W1-2) la scala di map prende uno slot per ogni
+               # prova da casa, `map.residential_countercheck`; contarla anche qui come 3 connessioni piene bloccava
+               # tutto il resto del progetto finché la build girava)
                # probe-0.2, la controprova di prima (case_list via casa, fino a 24 fili): 3 = pieno
                (re.escape("run_cases_tunnel.py"), "countercheck", 3))
 

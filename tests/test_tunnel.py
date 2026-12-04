@@ -99,15 +99,18 @@ def test_legacy_jobs_count(monkeypatch):
 
 
 def test_ladder_and_case_list_jobs_count(monkeypatch):
-    """ops-pace-0.2: `map … --ladder` e run_cases_tunnel.py usano il tunnel senza slot (AT-M1): riempiono il tunnel."""
+    """run_cases_tunnel.py usa il tunnel senza slot: riempie il tunnel. `map … --ladder` dalla at-map-0.4 prende uno
+    slot per ogni prova da casa: non è più un lavoro legacy (4/12; prima bloccava tutto il progetto durante la build)."""
     ladder = ".venv/bin/python -m visibilita_pa.products.at.map build --run r --entities e.json --ladder --parallel 8"
-    for cmd in (ladder, ".venv/bin/python tools/residential/run_cases_tunnel.py --parallel 8"):
+    monkeypatch.setattr(tunnel, "_cmdlines", lambda: [(40, ladder)])
+    assert tunnel.connections_in_use() == 0
+    for cmd in (".venv/bin/python tools/residential/run_cases_tunnel.py --parallel 8",):
         monkeypatch.setattr(tunnel, "_cmdlines", lambda cmd=cmd: [(41, cmd)])
         assert tunnel.connections_in_use() == 3, cmd
         assert tunnel.acquire_slot("countercheck", now=NIGHT) is None
     jobs = {".venv/bin/python -m visibilita_pa.products.at.map build --run r --entities e.json": 0,  # senza scala
             ".venv/bin/python -m visibilita_pa.products.at.map cross-pvl-residential --run r --ladder": 1,
-            ".venv/bin/python visibilita_pa/products/at/map.py build --ladder": 3}
+            ".venv/bin/python visibilita_pa/products/at/map.py build --ladder": 0}
     for cmd, n in jobs.items():
         monkeypatch.setattr(tunnel, "_cmdlines", lambda cmd=cmd: [(42, cmd)])
         assert tunnel.connections_in_use() == n, cmd
@@ -117,9 +120,9 @@ def test_legacy_connections_except_fragments(monkeypatch):
     monkeypatch.setattr(tunnel, "_cmdlines", lambda: [
         (51, ".venv/bin/python tools/residential/countercheck.py run"),
         (52, ".venv/bin/python -m visibilita_pa.products.at.map build --run r --ladder")])
-    assert tunnel.legacy_connections() == 6
-    assert tunnel.legacy_connections(except_fragments=["countercheck.py run"]) == 3
-    assert tunnel.legacy_connections(except_fragments=["map build"]) == 6  # solo frammenti di LEGACY_JOBS
+    assert tunnel.legacy_connections() == 3  # la build con --ladder prende slot (at-map-0.4): non conta
+    assert tunnel.legacy_connections(except_fragments=["countercheck.py run"]) == 0
+    assert tunnel.legacy_connections(except_fragments=["map build"]) == 3  # solo frammenti di LEGACY_JOBS
 
 
 def test_discovery_fragments_are_legacy_patterns():
@@ -236,7 +239,7 @@ def test_discovery_counts_unlisted_legacy_jobs(monkeypatch):
         (62, ".venv/bin/python tools/residential/countercheck.py run")])  # contato da pgrep, qui no
     assert d.tunnel_connections_in_use() == 0
     monkeypatch.setattr(tunnel, "_cmdlines", lambda: [
-        (63, ".venv/bin/python -m visibilita_pa.products.at.map build --run r --ladder")])
+        (63, ".venv/bin/python tools/residential/run_cases_tunnel.py --parallel 8")])
     assert d.tunnel_connections_in_use() == 3
     monkeypatch.setattr(tunnel, "legacy_connections", lambda except_fragments=(): 1 / 0)
     assert d.tunnel_connections_in_use() == d.TUNNEL_MAX  # illeggibili: tunnel pieno (fail closed)
