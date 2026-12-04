@@ -10,6 +10,8 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Notte 3-4/12 (controllo del 4/12, 07:45):** tunnel residenziale spento dalle 22:33 (timeout del client `residenziale`, mai ricollegato); nessuna richiesta via casa dopo, nessuna uscita dal datacenter al suo posto (L5 e ripasso rc97 fermati da soli, tetto g1 usato 36/2.800). Il vecchio dispositivo con la chiave mxmap.it iRig04… ha provato 2.173 collegamenti, tutti senza 1080 (`PermitListen none`). Imbuto AT `full-2026-12` finito alle 02:54Z (quinto blocco in `mouse.wheel`: limite di 30 min per tentativo con browser); partiti da soli build AT `at-home-2026-12`, FOIA `foia-2026-12`, L3 PVL e seconde misure PVL. Export, `make_real_data` e site-real rifatti: numeri di testa invariati. Serve Fabio per riaccendere il tunnel sul PC di casa.
+
 **«Non aspettare» (Fabio, 3/12 sera):** finestra della linea di casa aperta dalle 21:40 alle 07:00 (`lavoro/residential/window-extension.json`; la precedente in `window-extension.countercheck-20261203.json`). La sera dentro una finestra estesa conta sul tetto g1 della notte che segue (registro `2026-12-04`); L5 e il suo script ora seguono `core/tunnel.in_night_window`. Partiti 21:20-21:26Z: cross-pvl-residential (0 coppie da rifare, chiuso), ripasso rc97, L5 (1.859 enti in coda). Imbuto AT: causa dei blocchi trovata (`Frame.evaluate` senza timeout), corretta con `eval_bounded` (20 s).
 
 **Controprova residenziale finita (3/12, 14:30Z):** `countercheck-2026-11.finished` scritto. Fatti subito:
