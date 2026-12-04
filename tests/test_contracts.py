@@ -17,13 +17,32 @@ MANIFEST_OK = {"schema": "transparency-monitor.run-manifest/0.1", "run_id": "202
                "immutable": True, "license": "CC BY 4.0"}
 
 
+# schemi dei rilasci pubblici: `<versione>.json` con $id a URL completo, già citato nei rilasci (non si rinominano)
+RELEASE_SCHEMAS = {"indicepa_enriched"}
+
+
 def test_tutti_gli_schemi_si_caricano():
     # ogni versione di ogni schema (schemas/<nome>/<versione>.schema.json) si carica e dichiara il suo $id
     for d in sorted((Path(__file__).resolve().parents[1] / "schemas").iterdir()):
+        if d.name in RELEASE_SCHEMAS:
+            continue
         versions = [p.name[: -len(".schema.json")] for p in d.glob("*.schema.json")]
         assert versions, d
         for v in versions:
             assert contracts.load(d.name, v).get("$id") == f"{d.name}/{v}"
+
+
+def test_schemi_dei_rilasci_si_caricano():
+    # schemas/<nome>/<versione semver>.json: JSON valido, $id = URL pubblico del file, version = nome del file
+    import json
+    for name in sorted(RELEASE_SCHEMAS):
+        d = Path(__file__).resolve().parents[1] / "schemas" / name
+        files = sorted(d.glob("*.json"))
+        assert files, d
+        for f in files:
+            body = json.loads(f.read_text(encoding="utf-8"))
+            assert body["$id"] == f"https://github.com/mxmap-it/transparency-monitor/schemas/{name}/{f.name}", f
+            assert body["version"] == f.stem, f
 
 
 def test_run_manifest_valido_e_invalido():
