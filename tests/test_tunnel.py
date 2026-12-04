@@ -18,6 +18,12 @@ sys.path.insert(0, str(ROOT))
 
 from visibilita_pa.core import tunnel  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _no_live_window_extension(monkeypatch, tmp_path):
+    """I test non leggono la finestra estesa vera del server (lavoro/residential/window-extension.json)."""
+    monkeypatch.setattr(tunnel, "WINDOW_EXTENSION", tmp_path / "no-window-extension.json")
+
 NIGHT = datetime(2026, 12, 2, 3, 0, tzinfo=tunnel.TZ)
 DAY = datetime(2026, 12, 2, 12, 0, tzinfo=tunnel.TZ)
 

@@ -355,13 +355,24 @@ def _read_budget(path: Path) -> dict:
             "refused": dict(data.get("refused") or {})}
 
 
+def url_cap(now: datetime | None = None) -> int:
+    """Tetto di URL via casa per notte: NIGHT_URL_CAP, o il `cap` della finestra estesa in corso se Fabio ne ha deciso
+    un altro (4/12: «gira pure H24 finché non finisci», tetto tolto per la tornata L5 + ripasso rc97)."""
+    if now is None:
+        ext = window_extension(datetime.now(TZ))
+        if ext and isinstance(ext.get("cap"), int):
+            return ext["cap"]
+    return NIGHT_URL_CAP
+
+
 def night_budget(now: datetime | None = None, base: Path | None = None) -> dict:
     """Stato del tetto della notte: {night, cap, used, remaining, jobs, refused}; fuori finestra remaining = 0."""
     night = night_of(now)
     if night is None:
-        return {"night": None, "cap": NIGHT_URL_CAP, "used": 0, "remaining": 0, "jobs": {}, "refused": {}}
+        return {"night": None, "cap": url_cap(now), "used": 0, "remaining": 0, "jobs": {}, "refused": {}}
     b = _read_budget(_budget_file(night, base))
-    return {"night": night, "cap": NIGHT_URL_CAP, "used": b["used"], "remaining": max(0, NIGHT_URL_CAP - b["used"]),
+    cap = url_cap(now)
+    return {"night": night, "cap": cap, "used": b["used"], "remaining": max(0, cap - b["used"]),
             "jobs": b["jobs"], "refused": b["refused"]}
 
 
@@ -379,7 +390,7 @@ def consume(job: str, n: int = 1, strict: bool = True, now: datetime | None = No
     try:
         fcntl.flock(lk, fcntl.LOCK_EX)
         b = _read_budget(path)
-        ok = not strict or b["used"] + n <= NIGHT_URL_CAP
+        ok = not strict or b["used"] + n <= url_cap(now)
         if ok:
             b["used"] += n
             b["jobs"][job] = int(b["jobs"].get(job, 0)) + n
@@ -387,7 +398,7 @@ def consume(job: str, n: int = 1, strict: bool = True, now: datetime | None = No
             b["refused"][job] = int(b["refused"].get(job, 0)) + n
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
-        tmp.write_text(json.dumps({"night": night, "cap": NIGHT_URL_CAP, "version": TUNNEL_VERSION, **b,
+        tmp.write_text(json.dumps({"night": night, "cap": url_cap(now), "version": TUNNEL_VERSION, **b,
                                    "updated": datetime.now(TZ).isoformat(timespec="seconds")}, ensure_ascii=False))
         try:
             os.chmod(tmp, 0o664)
