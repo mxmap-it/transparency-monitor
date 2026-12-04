@@ -44,7 +44,10 @@ def tunnel_ok(socks: str) -> bool:
     """The tunnel really reaches the internet (an open port is not enough: a stale session keeps it open
     while every request fails, which made the 18/11 retry record false 'error from home' rows)."""
     import subprocess
-    for i, target in enumerate(("https://www.google.com/", "https://www.wikipedia.org/", "https://www.google.com/")):
+    # 4/12: dal vecchio tunnel mxmap.it Google cade sempre in TLS; con un solo sito di riserva un suo errore fermava
+    # il ripasso («tunnel perso» 7 volte il 4/12). Basta che uno risponda.
+    for i, target in enumerate(("https://www.google.com/", "https://www.wikipedia.org/", "https://example.com/",
+                                "https://api.ipify.org/", "https://www.wikipedia.org/")):
         if i:
             time.sleep(5)
         if subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "25", "--socks5-hostname", socks, target],
