@@ -8,7 +8,9 @@ set -u
 cd "$(dirname "$0")/.."
 
 tunnel_up() {  # residential SOCKS tunnel from Fabio's desktop (probe-0.2): answers through 127.0.0.1:1080
-    curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://www.google.com/
+    # 4/12: dal vecchio tunnel mxmap.it Google cade in TLS mentre i siti PA rispondono: basta uno dei due
+    curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://www.google.com/ || \
+        curl -s -o /dev/null -m 15 --socks5-hostname 127.0.0.1:1080 https://example.com/
 }
 
 night() {  # residential window decided by Fabio (30/11): 00:00-07:00 Europe/Rome (system time zone),
