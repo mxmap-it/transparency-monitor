@@ -127,6 +127,12 @@ script_job at-discovery-full-2026-12 lavoro/at-discovery/full-2026-12.lock "$FUN
     script_job at-map-recheck-2026-12 lavoro/at-map/recheck-2026-12.lock lavoro/at-map/recheck-2026-12.finished \
     lavoro/at-map/recheck-2026-12.log env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m visibilita_pa.products.at.map \
     recheck run --run 2026-12 --parallel 6
+# W2-3 (5/12): ricontrollo confermabile delle 13.928 sezioni AT nuove della mappa at-home-2026-12 (universo:
+# lavoro/at-map/recheck-2026-12h-input.json, le sezioni non presenti nel 2026-12); stesso ritmo e stesse regole
+[ ! -f lavoro/at-map/recheck-2026-12h.stop ] && \
+    script_job at-map-recheck-2026-12h lavoro/at-map/recheck-2026-12h.lock lavoro/at-map/recheck-2026-12h.finished \
+    lavoro/at-map/recheck-2026-12h.log env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m visibilita_pa.products.at.map \
+    recheck run --run 2026-12h --parallel 6
 [ ! -f lavoro/at-map/recheck-2026-12.stop ] && \
     script_job at-map-ladder-2026-12 lavoro/at-map/ladder-2026-12.lock lavoro/at-map/ladder-2026-12.finished \
     lavoro/at-map/ladder-2026-12.log env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m visibilita_pa.products.at.map \
