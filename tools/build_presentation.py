@@ -342,15 +342,40 @@ da confermare</span></div><div class="hd">su {num(m['pvl_cigs'])} CIG dal 2024</
 <div class="outs">
 <div class="out"><div class="oi">1</div><h3>Dashboard pubbliche</h3><p>Lo stato di ogni ente, per pilastro, con
 classifiche per tipo di ente e per territorio e l'andamento nel tempo. Già online.</p></div>
-<div class="out"><div class="oi">2</div><h3>Notifiche automatiche agli enti</h3><p>Ogni non conformità confermata
-diventa una segnalazione all'ente con le prove e il modo di correggere; quando l'ente corregge, la rimisura la chiude
-da sola. Pronte, oggi spente.</p></div>
+<div class="out"><div class="oi">2</div><h3>Comunicazioni informative agli enti</h3><p>Un messaggio automatico
+all'RPCT che non accusa: spiega che cosa non abbiamo trovato, rimanda alla pagina dell'ente e chiede l'indirizzo
+giusto. L'ente può mettersi in regola; noi correggiamo ciò che il software non vedeva. Progettate, oggi spente.</p></div>
 <div class="out"><div class="oi">3</div><h3>Uno strumento per ANAC</h3><p>Elenco dei rilievi per ente, con prove
 datate e riproducibili, filtri per priorità e storico: la base per una vigilanza su tutti gli enti, non a
 campione.</p></div>
 <div class="out"><div class="oi">4</div><h3>Serie nel tempo</h3><p>Ciclo continuo di misura: chi migliora, chi
 peggiora, quanto tempo serve a correggere, per ente, categoria e area geografica.</p></div>
 </div>""", f"Pagine pubbliche: {SITE}")
+
+    # 6-bis
+    add("Un approccio morbido: informare prima di contestare", """
+<div class="flow soft">
+<div class="fbox"><b>1 · Misura</b><br>automatica, su tutti gli enti</div>
+<div class="farrow">→</div>
+<div class="fbox"><b>2 · Prima i nostri errori</b><br>ciò che non troviamo si analizza per gruppi e a campione:
+spesso è un limite del software</div>
+<div class="farrow">→</div>
+<div class="fbox"><b>3 · Messaggio all'ente</b><br>all'RPCT, una campagna per volta (AT, accesso civico,
+whistleblowing): «forse è un nostro limite tecnico, ci aiuta?»</div>
+<div class="farrow">→</div>
+<div class="fout">
+<div><b>L'ente ci indica la sezione</b>: il software la verifica e impara a trovarla</div>
+<div><b>L'ente si accorge del problema</b>: pubblica e il caso si chiude con merito</div>
+<div><b>Nessuna risposta</b>: solo allora la non conformità si valida</div></div>
+</div>
+<div class="cols2 soft-cols">
+<div><h3>Una pagina pubblica per ogni ente</h3><p>Che cosa abbiamo testato e misurato, gli esiti, i
+cambiamenti nel tempo, come verificare. Ottimizzata per i motori di ricerca. Un modulo per suggerire l'indirizzo
+corretto, che il software controlla da solo.</p></div>
+<div><h3>Collaborazione, non sanzione</h3><p>Gli enti si ravvedono senza costi; le loro risposte ci fanno
+scoprire e diagnosticare ciò che il software non sapeva rilevare. Il messaggio ringrazia e invita alla comunità del
+progetto.</p></div>
+</div>""", "decisions/verification-campaign-2026-12-05.md; ROADMAP R13. Oggi nessun invio.")
 
     # 7
     add("Il ruolo di Transparency International Italia", """
@@ -362,7 +387,7 @@ risultati; accompagna chi vigila e chi deve adeguarsi</p></div>
 <div class="arr">→</div>
 <div class="act tgt">
 <div><b>ANAC</b>: supporto alla vigilanza con rilievi già documentati</div>
-<div><b>Enti</b>: avviso tempestivo e indicazioni per mettersi in regola</div>
+<div><b>Enti</b>: un messaggio informativo e il modo per mettersi in regola o correggerci</div>
 <div><b>Cittadini e stampa</b>: dashboard aperte e dati riusabili</div></div>
 </div>
 <p class="lead2">Obiettivo comune: il massimo livello di conformità degli enti sulle norme di trasparenza, con un
@@ -375,11 +400,11 @@ controllo diffuso che non dipende dalle forze ispettive.</p>""")
 conferma, prove con valore peritale, agente con modello linguistico sul residuo</p></div>
 <div class="step"><div class="sk">Poi</div><h3>Accesso civico e Whistleblowing</h3><p>stessa macchina:
 recapiti e potere sostitutivo; canali, software, accessibilità, piano anticorruzione</p></div>
-<div class="step"><div class="sk">Infine</div><h3>Notifiche e richieste di accesso civico</h3><p>invio agli enti dei
-rilievi confermati; la richiesta di accesso civico come stimolo gentile e come verifica</p></div>
+<div class="step"><div class="sk">Infine</div><h3>Verifica partecipata con gli enti</h3><p>pagina pubblica per
+ente; messaggio informativo all'RPCT, una campagna per volta; solo dopo lo scambio si valida la non conformità</p></div>
 <div class="step fut"><div class="sk">Sviluppi futuri</div><h3>Dentro i documenti</h3><p>lettura e
 interpretazione dei singoli documenti di gara con l'intelligenza artificiale</p></div>
-</div>""", "ROADMAP R10-R12.")
+</div>""", "ROADMAP R10-R13.")
 
     # 9
     links = [("Indice pubblico", f"{SITE}index.html"),
@@ -479,6 +504,9 @@ svg.rbar{display:block;overflow:visible}svg.rbar .grid{stroke:var(--grid);stroke
 padding:6px 12px;font-size:14.5px}
 .warnbox{background:#fbf0e0;border:1px solid #e9c99a;border-radius:8px;padding:8px 12px;font-size:14.5px}
 .checks li{margin-bottom:9px}
+.flow.soft{grid-template-columns:1fr 28px 1.15fr 28px 1.3fr 28px 1.5fr;margin:6px 0 34px}
+.flow.soft .fbox{font-size:18px;padding:14px 16px}.flow.soft .fout{gap:10px}.flow.soft .fout div{font-size:17px;padding:10px 14px}
+.soft-cols h3{font-size:21px}.soft-cols p{font-size:18.5px}
 .wb .t td{font-size:14px;padding:4px 8px}
 .qs{font-size:17px}.qs li{margin-bottom:11px}.lead2{color:var(--muted);font-size:16px}
 .links{list-style:none;padding:0;font-size:16.5px}.links li{display:grid;grid-template-columns:400px 1fr;gap:16px;
@@ -541,7 +569,7 @@ border-radius:8px;padding:6px 9px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,
  .prow{grid-template-columns:1fr 64px;gap:2px 8px}.prow svg{grid-column:1/-1;grid-row:2}.plab{font-size:13px}
  .rrow{grid-template-columns:minmax(0,1fr) 80px;gap:2px 8px}.rrow svg{grid-column:1/-1;grid-row:2}.rlab{font-size:13px}
  .raxis{display:none}
- .flow{grid-template-columns:1fr}.farrow{transform:rotate(90deg);height:20px}
+ .flow,.flow.soft{grid-template-columns:1fr}.farrow{transform:rotate(90deg);height:20px}
  .t{display:block;overflow-x:auto}.t.blocks{table-layout:auto}.t.blocks td,.t.blocks th{min-width:120px}
  .links li{grid-template-columns:1fr;gap:0}
  .states{grid-template-columns:120px 1fr}
