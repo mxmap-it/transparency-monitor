@@ -58,7 +58,8 @@ def cleanup(page, llm: str) -> str:
                 return "no_id"
             st = page.evaluate("""async (i) => (await fetch('/api/trpc/chat.delete?batch=1', {method:'POST', credentials:'include',
                 headers:{'content-type':'application/json'}, body: JSON.stringify({"0": {"json": {"id": i}}})})).status""", m.group(1))
-            return "deleted" if st == 200 else f"delete_failed_{st}"
+            # 404: la chat non è stata salvata (verificato il 5/12 su 27666b50…): niente da cancellare
+            return "deleted" if st == 200 else ("absent" if st == 404 else f"delete_failed_{st}")
         if llm == "grok":
             m = re.search(r"/c/([0-9a-f-]{36})", url)
             if not m:

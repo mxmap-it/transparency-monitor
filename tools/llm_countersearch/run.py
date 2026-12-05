@@ -163,7 +163,7 @@ def cmd_ask(a) -> int:
                 print(f"{now()} {n} {llm} {cid} ok={int(r['ok'])} pulizia={r.get('cleanup')} proposto={proposed or '-'} "
                       f"{r['error'][:80]}",
                       flush=True)
-                if r.get("cleanup") not in ("deleted", "temporary", "not_ours", "kept_thread"):
+                if r.get("cleanup") not in ("deleted", "temporary", "not_ours", "kept_thread", "absent"):
                     blocked.add(llm)  # una chat che non si riesce a cancellare: quella LLM si ferma
                     print(f"{now()} {llm} fermata: pulizia {r.get('cleanup')}", flush=True)
                 if r["error"] and not r["error"].startswith(("TimeoutError", "Error")):
