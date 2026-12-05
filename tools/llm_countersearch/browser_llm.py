@@ -17,6 +17,7 @@ LLMS = {
     "claude": "https://claude.ai/new",
     "mistral": "https://chat.mistral.ai/chat",
     "grok": "https://grok.com/",
+    "deepseek": "https://chat.deepseek.com/",
     "qwen": "https://chat.qwen.ai/",
     "kimi": "https://www.kimi.ai/",
     "zai": "https://chat.z.ai/",
@@ -58,9 +59,44 @@ def cleanup(page, llm: str) -> str:
             st = page.evaluate("""async (i) => (await fetch('/api/trpc/chat.delete?batch=1', {method:'POST', credentials:'include',
                 headers:{'content-type':'application/json'}, body: JSON.stringify({"0": {"json": {"id": i}}})})).status""", m.group(1))
             return "deleted" if st == 200 else f"delete_failed_{st}"
+        if llm == "grok":
+            m = re.search(r"/c/([0-9a-f-]{36})", url)
+            if not m:
+                return "no_id"
+            st = page.evaluate("""async (c) => (await fetch(`/rest/app-chat/conversations/soft/${c}`,
+                {method:'DELETE', credentials:'include'})).status""", m.group(1))
+            return "deleted" if st == 200 else f"delete_failed_{st}"
+        if llm == "qwen":
+            return _qwen_ui_delete(page, url)
         return "unsupported"
     except Exception as exc:  # noqa: BLE001
         return f"error: {type(exc).__name__}"[:80]
+
+
+def _qwen_ui_delete(page, url: str) -> str:
+    """Qwen: l'API di cancellazione rifiuta le chiamate fuori dall'app (401), si usa il menu della barra laterale.
+    Si cancella solo la voce che, aperta, porta proprio alla nostra chat (stesso id nell'URL)."""
+    import re
+    m = re.search(r"/c/([0-9a-f-]{36})", url)
+    if not m:
+        return "no_id"
+    cid = m.group(1)
+    items = page.locator("div.chat-item-drag")
+    for k in range(min(6, items.count())):
+        it = items.nth(k)
+        it.locator("a[aria-label='chat-item']").click(force=True)
+        page.wait_for_timeout(2500)
+        if cid not in page.url:
+            continue
+        it.hover()
+        it.locator("button[aria-label='Chat Menu']").click(force=True)
+        page.wait_for_timeout(800)
+        page.locator("[role=menuitem]:visible, .ant-dropdown-menu-item:visible", has_text="Delete").first.click()
+        page.wait_for_timeout(1000)
+        page.locator(".ant-modal button:visible, [role=dialog] button:visible", has_text="Delete").last.click()
+        page.wait_for_timeout(2500)
+        return "deleted"
+    return "not_found_in_sidebar"
 
 
 def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) -> dict:

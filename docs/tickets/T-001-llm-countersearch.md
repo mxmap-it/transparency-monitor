@@ -106,6 +106,11 @@ software sull'URL proposto. Una LLM non conferma né smentisce una non conformit
   solo in quel caso; ChatGPT resta in chat temporanea; Gemini escluso (non cerca sul web, cancellazione solo da
   interfaccia); una LLM la cui chat non si cancella si ferma. Pilota ripreso con ChatGPT, Claude e Mistral.
 
+- 5/12/2026: aggiunte Qwen (pulizia dal menu della barra laterale, solo sulla voce che apre la nostra chat; l'API di
+  cancellazione risponde 401 fuori dall'app) e Grok (`DELETE /rest/app-chat/conversations/soft/<id>`); provate con
+  domanda e cancellazione, cronologie verificate pulite. DeepSeek non è collegato nel Chrome condiviso (rimanda al
+  login): escluso finché Fabio non lo collega. Prova su Sabbioneta: Qwen e Grok trovano `sabbioneta.e-pal.it/L190`.
+
 ## Diagnosi (casi)
 
 | # | ente | nostro esito | trovato dalle LLM | verifica | classe | difetto nostro |
