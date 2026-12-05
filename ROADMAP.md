@@ -122,10 +122,26 @@ Analisi: `docs/PERCORSI-PROBATORI.md`, §5.6 e Appendice. **Non implementata.**
 | R12.1 | innesto come campagna «accesso civico semplice» sulla piattaforma di analisi-spesa-ict (#58, `report/metodo/accesso-civico-specifica.md`): righe dai rilievi, eventi interpretati di ritorno | da progettare | R10.9, R11, piattaforma #58 |
 | R12.2 | prima ondata campione con gruppo di controllo, revisione umana delle risposte | da progettare | R12.1 ⛔ decisione di Fabio che sciolga la regola «nessuna comunicazione» |
 
+## R13 — Non trovati, pagina dell'ente e verifica partecipata (5/12/2026, decisione di Fabio)
+
+Decisione: `decisions/verification-campaign-2026-12-05.md`. I «non trovati» di AT e accesso civico sono prima di
+tutto possibili errori nostri; la non conformità si valida solo dopo l'approfondimento e, in ultima istanza, dopo uno
+scambio con l'ente.
+
+| # | compito | stato | dipende da |
+|---|---|---|---|
+| R13.1 | caccia ai difetti sui non trovati AT e accesso civico, per gruppi di firma tecnica (piattaforma, hoster, livello, motivo); correzioni con nuova versione del metodo e rimisura del gruppo; «errori nostri per percorso» come indicatore pubblico | da fare per primo, a giri chiusi | fine di `full-2026-12`, L5, `foia-2026-12` |
+| R13.2 | campione manuale stratificato (seme dichiarato, per esito, categoria, regione) con la scheda di `verifica.html`; tasso di falsi negativi per esito | da progettare | R13.1 |
+| R13.3 | pagina pubblica dell'ente, molto SEO friendly: tutto ciò che è testato, misurato, cambiato, per pilastro; title e description per ente, canonical, JSON-LD (`GovernmentOrganization`, `Dataset`), `sitemap.xml`, `robots.txt`; modulo per suggerire l'indirizzo della sezione, verificato dal software | da progettare | dominio definitivo ⛔ |
+| R13.4 | verifica partecipata: invio massivo, **una campagna per volta** (AT, accesso civico, whistleblowing), al protocollo dell'ente all'attenzione RPCT/RT, con link alla pagina dell'ente; risposta via modulo web o email (regole + modello linguistico, revisione umana); validazione o chiusura del rilievo solo dopo lo scambio; invito alla chat Telegram del progetto | da progettare | R13.1-R13.3, R10.9 ⛔ testi, mittente, avvio |
+| R13.5 | chat Telegram di collaborazione del progetto | todo | ⛔ Fabio |
+
 ## Sequenza e parallelismi
 
 R0 → R1 (⛔ revisione) → R2 (in parallelo a R1 dopo R0) → R3 → R4 → R5 → R6 (⛔) → R7; R8/R9 a valle di R4.
 Dal 3/12: R10 (ciclo continuo e percorsi probatori di AT e PVL) ha la priorità; R11 (accesso civico, whistleblowing)
 viene dopo la pulizia del ciclo (R10.8-R10.10); R12 (stadio attivo, accesso civico come sonda) è l'ultima fase,
 prima o insieme a R11.5.
+Dal 5/12: R13.1-R13.2 (non trovati come possibili errori nostri, campione manuale) seguono subito la fine dei
+giri; R13.4 (verifica partecipata con l'ente) viene prima di R12 e solo con l'ok di Fabio.
 Il lavoro di codice da qui in avanti nasce in inglese (specifica §0).

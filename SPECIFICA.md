@@ -258,6 +258,21 @@ Due livelli, entrambi deterministici (`core/outcomes`, evoluzione di `diagnosi/e
 8. Macro-blocchi accesso civico e whistleblowing (§8): approvazione del perimetro; per il whistleblowing,
    accessibilità d'uso, web o entrambe.
 
+### 5.6 Non trovati, pagina dell'ente SEO e verifica partecipata (5/12/2026, decisione di Fabio)
+
+- **Non trovati = possibili errori nostri.** Un ente senza sezione AT o senza pagina dell'accesso civico trovata non
+  è una non conformità: prima si cercano i nostri difetti per gruppi di firma tecnica, poi si verifica a mano un
+  campione stratificato. Solo il residuo diventa «non conformità candidata».
+- **Pagina dell'ente.** Una per ente, pubblica e molto SEO friendly: che cosa è stato testato e misurato, esiti per
+  pilastro con doppia statistica, cambiamenti, come verificare, modulo per suggerire l'indirizzo giusto (verificato
+  dal software). Title, description, canonical, JSON-LD, sitemap con `lastmod`, testo leggibile senza JavaScript.
+- **Verifica partecipata.** In ultima istanza, una campagna per volta (AT, accesso civico o whistleblowing): messaggio
+  al protocollo dell'ente, all'attenzione RPCT/RT. Il messaggio spiega gli scopi della misura e dice che il rilievo
+  è probabilmente un limite tecnico nostro. Rimanda alla pagina dell'ente e chiede l'indirizzo della sezione, via
+  modulo o risposta email. Ringrazia e invita alla chat di collaborazione del progetto. La non conformità si valida
+  solo dopo lo scambio. Oggi **nessun invio** (§6, regola «nessuna comunicazione» finché Fabio non decide).
+  Dettagli: `decisions/verification-campaign-2026-12-05.md`, ROADMAP R13.
+
 ## 8. Macro-blocchi futuri: accesso civico e whistleblowing (3/12/2026, proposta da approvare)
 
 Richiesta di Fabio del 3/12: lo stesso quadro di AT e PVL vale per altre regole di trasparenza. I due blocchi qui
