@@ -10,6 +10,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from visibilita_pa.core import clients, confirmation  # noqa: E402
@@ -441,7 +443,7 @@ def test_defaults_follow_run():
 
 
 def test_run_pauses_ip_on_rate_limit(monkeypatch, tmp_path):
-    """Un 509 (o 429) ferma il gruppo del suo IP: gli altri URL sullo stesso IP aspettano RATE_COOLDOWN."""
+    """Un 509 ferma il suo sito per RATE_COOLDOWN: gli altri URL dello stesso sito aspettano."""
     answers = dict(ANSWERS) | {"https://shared.example/at": {"status": 509, "codice_curl": 0, "intest": {}}}
     blobs, fetched = _env(monkeypatch, tmp_path, answers)
     a = _args(tmp_path, days=1)
@@ -457,3 +459,27 @@ def test_run_pauses_ip_on_rate_limit(monkeypatch, tmp_path):
     assert "https://shared.example/at" in fetched and "https://shared.example/zz" not in fetched
     last = json.loads(rc.connect("t").execute("SELECT value FROM meta WHERE key='last_cycle'").fetchone()[0])
     assert last["rate_cooldown"] == 1 and last["groups"] == 0
+
+
+@pytest.mark.parametrize("status,other_fetched", [(509, True), (429, False)])
+def test_rate_limit_scope_509_site_429_ip(monkeypatch, tmp_path, status, other_fetched):
+    """5/12: il 509 (banda del singolo sito, hosting condiviso) ferma solo quel sito; il 429 ferma tutto l'IP.
+    Prima un 509 di una scuola fermava per un'ora decine di altre scuole sullo stesso IP."""
+    answers = dict(ANSWERS) | {"https://shared.example/at": {"status": status, "codice_curl": 0, "intest": {}}}
+    blobs, fetched = _env(monkeypatch, tmp_path, answers)
+    a = _args(tmp_path, days=1)
+    rc.cmd_init(a)
+    c = rc.connect("t")
+    # un altro sito sullo stesso IP (FakePacer: busy-home.it e shared.example hanno lo stesso IP), misurato dopo
+    c.execute("INSERT INTO targets(entity_id, url, host, home_host, sections) VALUES('E8', 'https://shared.example/zz2', "
+              "'shared.example', '', 1)")
+    c.execute("INSERT INTO targets(entity_id, url, host, home_host, sections) VALUES('E9', 'https://shared.example/~/zz', "
+              "'shared.example', '', 1)")
+    c.commit()
+    monkeypatch.setattr(rc.Stopper, "install", lambda self: None)
+    monkeypatch.setattr(rc, "_sleep", lambda stop, seconds: stop.flag.set())
+    monkeypatch.setattr(rc, "_host", lambda u: "busy-home.it" if "/~/" in u else u.split("/")[2])
+    rc.cmd_run(a)
+    assert "https://shared.example/at" in fetched
+    assert "https://shared.example/zz2" not in fetched  # stesso sito: aspetta in entrambi i casi
+    assert ("https://shared.example/~/zz" in fetched) is other_fetched

@@ -719,7 +719,7 @@ def cmd_run(a) -> int:
             if "*" in busy or keys & busy:
                 deferred += 1
                 continue
-            if cooldown.get(k, 0) > mono:
+            if cooldown.get(k, 0) > mono or cooldown.get("host:" + _host(u), 0) > mono:
                 cooling += 1
                 continue
             groups[k].append(u)
@@ -738,6 +738,8 @@ def cmd_run(a) -> int:
             for u in group:
                 if stop.stopped() or time.monotonic() >= deadline:
                     return
+                if cooldown.get("host:" + _host(u), 0) > time.monotonic():
+                    continue  # sito in pausa per 509 in questo stesso giro
                 try:
                     fetch, recs = measure_url(u, targets[u], pacer, robots, day)
                 except Exception as exc:  # noqa: BLE001 - un URL difettoso non ferma il giro
@@ -758,7 +760,14 @@ def cmd_run(a) -> int:
                         print(f"{now_utc()} {done_n[0]} misure in questo processo; ultimo {u} -> "
                               f"{fetch['accessibility']}", flush=True)
                 if fetch["accessibility"] == "rate_limited":
-                    # l'IP chiede di rallentare (429, 509): il gruppo si ferma e torna dopo RATE_COOLDOWN
+                    if fetch.get("http_status") == 509:
+                        # 509 = banda del singolo sito esaurita (hosting condiviso): si ferma solo quel sito, non
+                        # l'IP con decine di altre scuole (5/12: 963 URL fermi a una misura all'ora)
+                        cooldown["host:" + _host(u)] = time.monotonic() + RATE_COOLDOWN
+                        print(f"{now_utc()} limite di traffico da {_host(u)} (HTTP 509): pausa di "
+                              f"{RATE_COOLDOWN // 60} minuti per questo sito", flush=True)
+                        continue
+                    # 429: l'IP chiede di rallentare: il gruppo si ferma e torna dopo RATE_COOLDOWN
                     cooldown[pacer.key_for(_host(u))] = time.monotonic() + RATE_COOLDOWN
                     print(f"{now_utc()} limite di traffico da {_host(u)} (HTTP {fetch['http_status']}): pausa di "
                           f"{RATE_COOLDOWN // 60} minuti per il suo IP", flush=True)
