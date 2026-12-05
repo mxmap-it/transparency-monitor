@@ -140,8 +140,11 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) ->
         return {"llm": llm, "ok": bool(answer) and not err, "answer": answer, "error": err, "url": url,
                 "seconds": round(time.monotonic() - t0, 1), "cleanup": cleaned}
     except Exception as exc:  # noqa: BLE001
-        return {"llm": llm, "ok": False, "answer": "", "error": f"{type(exc).__name__}: {exc}"[:300], "url": page.url,
-                "seconds": round(time.monotonic() - t0, 1)}
+        # errore dopo l'invio: se la domanda è in pagina la chat esiste e va cancellata comunque
+        ours = prompt[-60:] in _body(page)
+        return {"llm": llm, "ok": False, "answer": "", "error": f"{type(exc).__name__}: {exc}"[:300],
+                "url": page.url if ours else "", "seconds": round(time.monotonic() - t0, 1),
+                "cleanup": cleanup(page, llm) if ours else "not_ours"}
     finally:
         try:
             page.close()
