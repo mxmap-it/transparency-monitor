@@ -151,8 +151,12 @@ def cmd_ask(a) -> int:
                            json.dumps(urls), proposed, METHOD))
                 c.commit()
                 n += 1
-                print(f"{now()} {n} {llm} {cid} ok={int(r['ok'])} proposto={proposed or '-'} {r['error'][:80]}",
+                print(f"{now()} {n} {llm} {cid} ok={int(r['ok'])} pulizia={r.get('cleanup')} proposto={proposed or '-'} "
+                      f"{r['error'][:80]}",
                       flush=True)
+                if r.get("cleanup") not in ("deleted", "temporary", "not_ours"):
+                    blocked.add(llm)  # una chat che non si riesce a cancellare: quella LLM si ferma
+                    print(f"{now()} {llm} fermata: pulizia {r.get('cleanup')}", flush=True)
                 if r["error"] and not r["error"].startswith(("TimeoutError", "Error")):
                     blocked.add(llm)
                     print(f"{now()} {llm} fermata per la sessione: {r['error'][:80]}", flush=True)
@@ -266,7 +270,7 @@ def main(argv=None) -> int:
     s.add_argument("--foia", type=int, default=20)
     s = sub.add_parser("ask")
     s.add_argument("--run", required=True)
-    s.add_argument("--llms", default="chatgpt,gemini,claude,mistral")
+    s.add_argument("--llms", default="chatgpt,claude,mistral")
     s.add_argument("--gap", type=int, default=90, help="secondi fra due domande (a rotazione fra le LLM)")
     s.add_argument("--limit", type=int, default=0)
     for name in ("verify", "report"):

@@ -97,6 +97,15 @@ software sull'URL proposto. Una LLM non conferma né smentisce una non conformit
   `T-001-pilot`: 20 AT + 20 accesso civico, 4 LLM (ChatGPT in chat temporanea, Gemini, Claude, Mistral), una domanda
   ogni 90 s a rotazione (~6 ore). Gemini risponde senza cercare sul web; ChatGPT, Claude e Mistral navigano.
 
+- 5/12/2026, 13:00: Fabio: «La history delle sessioni di Claude è ora piena delle tue singole ricerche, devi pulirle e
+  chiuderle». Pilota fermato; cancellate le chat create: Claude 26 (API, dopo verifica che il primo messaggio fosse la
+  nostra domanda), Mistral 26 (tRPC `chat.delete`), Gemini 23 (interfaccia). **Errore**: una chat Gemini di Fabio,
+  «Dutch Legal Review», è stata cancellata per sbaglio. Una domanda andata in timeout aveva registrato come suo l'URL di
+  una chat esistente (la domanda non era mai arrivata in pagina) e la cancellazione non controllava il contenuto.
+  Correzioni: l'URL si registra solo se la domanda è nella pagina; la chat si cancella subito dopo la risposta e
+  solo in quel caso; ChatGPT resta in chat temporanea; Gemini escluso (non cerca sul web, cancellazione solo da
+  interfaccia); una LLM la cui chat non si cancella si ferma. Pilota ripreso con ChatGPT, Claude e Mistral.
+
 ## Diagnosi (casi)
 
 | # | ente | nostro esito | trovato dalle LLM | verifica | classe | difetto nostro |

@@ -13,7 +13,7 @@ CDP = "http://127.0.0.1:9223"
 # url di partenza: chat nuova, temporanea dove esiste
 LLMS = {
     "chatgpt": "https://chatgpt.com/?temporary-chat=true",
-    "gemini": "https://gemini.google.com/app",
+    # gemini escluso dal 5/12: non cerca sul web e la cancellazione della chat passa dall'interfaccia (fragile)
     "claude": "https://claude.ai/new",
     "mistral": "https://chat.mistral.ai/chat",
     "grok": "https://grok.com/",
@@ -33,6 +33,34 @@ def _body(page) -> str:
         return page.evaluate("() => document.body.innerText") or ""
     except Exception:  # noqa: BLE001
         return ""
+
+
+def cleanup(page, llm: str) -> str:
+    """Cancella la chat appena fatta dalla cronologia dell'account (5/12, richiesta di Fabio). ChatGPT usa la chat
+    temporanea (non resta nulla). Esito: 'deleted', 'temporary', 'unsupported' o l'errore."""
+    import re
+    url = page.url
+    try:
+        if llm == "chatgpt" and "temporary-chat=true" in url:
+            return "temporary"
+        if llm == "claude":
+            m = re.search(r"/chat/([0-9a-f-]{36})", url)
+            if not m:
+                return "no_id"
+            st = page.evaluate("""async (c) => { const o = await (await fetch('/api/organizations', {credentials:'include'})).json();
+                for (const org of o) { const r = await fetch(`/api/organizations/${org.uuid}/chat_conversations/${c}`,
+                  {method:'DELETE', credentials:'include'}); if (r.ok) return r.status; } return 0; }""", m.group(1))
+            return "deleted" if st else "delete_failed"
+        if llm == "mistral":
+            m = re.search(r"/(?:chat|work)/([0-9a-f-]{36})", url)
+            if not m:
+                return "no_id"
+            st = page.evaluate("""async (i) => (await fetch('/api/trpc/chat.delete?batch=1', {method:'POST', credentials:'include',
+                headers:{'content-type':'application/json'}, body: JSON.stringify({"0": {"json": {"id": i}}})})).status""", m.group(1))
+            return "deleted" if st == 200 else f"delete_failed_{st}"
+        return "unsupported"
+    except Exception as exc:  # noqa: BLE001
+        return f"error: {type(exc).__name__}"[:80]
 
 
 def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) -> dict:
@@ -67,8 +95,14 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) ->
         answer = last[i + len(marker):].strip() if i >= 0 else ""
         low = answer.lower()
         err = next((w for w in STOP_WORDS if w in low[:400]), "") if len(answer) < 600 else ""
-        return {"llm": llm, "ok": bool(answer) and not err, "answer": answer, "error": err, "url": page.url,
-                "seconds": round(time.monotonic() - t0, 1)}
+        # 5/12: la chat resta nella cronologia dell'account di Fabio. Si cancella subito, ma SOLO se la nostra domanda
+        # è davvero nella pagina (altrimenti la scheda può essere finita su una chat sua); senza domanda in pagina
+        # l'URL non si registra
+        ours = i >= 0
+        url = page.url if ours else ""
+        cleaned = cleanup(page, llm) if ours else "not_ours"
+        return {"llm": llm, "ok": bool(answer) and not err, "answer": answer, "error": err, "url": url,
+                "seconds": round(time.monotonic() - t0, 1), "cleanup": cleaned}
     except Exception as exc:  # noqa: BLE001
         return {"llm": llm, "ok": False, "answer": "", "error": f"{type(exc).__name__}: {exc}"[:300], "url": page.url,
                 "seconds": round(time.monotonic() - t0, 1)}
