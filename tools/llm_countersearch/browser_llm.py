@@ -99,12 +99,17 @@ def _qwen_ui_delete(page, url: str) -> str:
     return "not_found_in_sidebar"
 
 
-def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) -> dict:
+# 5/12 (Fabio): la cronologia di Grok e Qwen non importa; per tenerla in ordine una sola conversazione per tipo di
+# domanda (AT, accesso civico), riaperta a ogni domanda e mai cancellata
+KEEP_THREAD = ("grok", "qwen")
+
+
+def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20, start_url: str = "") -> dict:
     """Una domanda in una scheda nuova; {llm, ok, answer, error, url, seconds}. La scheda si chiude sempre."""
     t0 = time.monotonic()
     page = ctx.new_page()
     try:
-        page.goto(LLMS[llm], wait_until="domcontentloaded", timeout=60000)
+        page.goto(start_url or LLMS[llm], wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(6000)
         box = page.locator(INPUT_SEL).first
         box.wait_for(timeout=30000)
@@ -136,7 +141,7 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) ->
         # l'URL non si registra
         ours = i >= 0
         url = page.url if ours else ""
-        cleaned = cleanup(page, llm) if ours else "not_ours"
+        cleaned = ("kept_thread" if llm in KEEP_THREAD else cleanup(page, llm)) if ours else "not_ours"
         return {"llm": llm, "ok": bool(answer) and not err, "answer": answer, "error": err, "url": url,
                 "seconds": round(time.monotonic() - t0, 1), "cleanup": cleaned}
     except Exception as exc:  # noqa: BLE001
@@ -144,7 +149,7 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20) ->
         ours = prompt[-60:] in _body(page)
         return {"llm": llm, "ok": False, "answer": "", "error": f"{type(exc).__name__}: {exc}"[:300],
                 "url": page.url if ours else "", "seconds": round(time.monotonic() - t0, 1),
-                "cleanup": cleanup(page, llm) if ours else "not_ours"}
+                "cleanup": ("kept_thread" if llm in KEEP_THREAD else cleanup(page, llm)) if ours else "not_ours"}
     finally:
         try:
             page.close()

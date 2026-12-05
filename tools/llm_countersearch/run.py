@@ -63,6 +63,7 @@ def connect(run: str) -> sqlite3.Connection:
         our_outcome TEXT, our_run TEXT, category TEXT, region TEXT, prompt TEXT, added TEXT);
     CREATE TABLE IF NOT EXISTS answers(case_id TEXT, llm TEXT, ts TEXT, ok INTEGER, answer TEXT, error TEXT,
         page_url TEXT, seconds REAL, urls TEXT, proposed_url TEXT, method TEXT, PRIMARY KEY(case_id, llm));
+    CREATE TABLE IF NOT EXISTS threads(llm TEXT, pillar TEXT, url TEXT, updated TEXT, PRIMARY KEY(llm, pillar));
     CREATE TABLE IF NOT EXISTS checks(case_id TEXT, url TEXT, ts TEXT, verdict TEXT, detail TEXT,
         PRIMARY KEY(case_id, url));
     """)
@@ -123,7 +124,7 @@ def parse(answer: str, pillar: str) -> tuple[list[str], str]:
 def cmd_ask(a) -> int:
     from playwright.sync_api import sync_playwright
 
-    from browser_llm import CDP, ask
+    from browser_llm import CDP, KEEP_THREAD, ask
     c = connect(a.run)
     llms = a.llms.split(",")
     done = {(cid, llm) for cid, llm in c.execute("SELECT case_id, llm FROM answers WHERE ok=1 OR error NOT LIKE '%Error%'")}
@@ -144,7 +145,15 @@ def cmd_ask(a) -> int:
                     by_llm[llm] = [] if llm in blocked else by_llm[llm]
                     continue
                 cid, pillar, prompt, _ = by_llm[llm].pop(0)
-                r = ask(ctx, llm, prompt)
+                thread = ""
+                if llm in KEEP_THREAD:
+                    row = c.execute("SELECT url FROM threads WHERE llm=? AND pillar=?", (llm, pillar)).fetchone()
+                    thread = row[0] if row else ""
+                    prompt = ("Nuova domanda, indipendente dalle precedenti di questa conversazione (altro ente): "
+                              + prompt) if thread else prompt
+                r = ask(ctx, llm, prompt, start_url=thread)
+                if llm in KEEP_THREAD and r.get("url"):
+                    c.execute("INSERT OR REPLACE INTO threads VALUES (?,?,?,?)", (llm, pillar, r["url"].split("?")[0], now()))
                 urls, proposed = parse(r["answer"], pillar)
                 c.execute("INSERT OR REPLACE INTO answers VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                           (cid, llm, now(), int(r["ok"]), r["answer"], r["error"], r["url"], r["seconds"],
@@ -154,7 +163,7 @@ def cmd_ask(a) -> int:
                 print(f"{now()} {n} {llm} {cid} ok={int(r['ok'])} pulizia={r.get('cleanup')} proposto={proposed or '-'} "
                       f"{r['error'][:80]}",
                       flush=True)
-                if r.get("cleanup") not in ("deleted", "temporary", "not_ours"):
+                if r.get("cleanup") not in ("deleted", "temporary", "not_ours", "kept_thread"):
                     blocked.add(llm)  # una chat che non si riesce a cancellare: quella LLM si ferma
                     print(f"{now()} {llm} fermata: pulizia {r.get('cleanup')}", flush=True)
                 if r["error"] and not r["error"].startswith(("TimeoutError", "Error")):
