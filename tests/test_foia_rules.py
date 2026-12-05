@@ -531,3 +531,17 @@ def test_identifiers_in_english():
     for k in keys:
         assert re.fullmatch(r"[a-z][a-z0-9_]*", k), k
     assert R.METHOD == "foia-0.2.1" and R.PILOT_METHOD == "foia-pilot-0.1"
+
+
+def test_pagina_annidata_profondamente_non_va_in_ricorsione():
+    # 5/12: HTML malformato (tag mai chiusi) annidato oltre mille livelli mandava _text e _blocks in RecursionError
+    # (11 enti di foia-2026-12, mai un esito); ora sono iterativi e il testo esce uguale
+    from visibilita_pa.products.foia import rules as RR
+    html = "<html><body>" + "<div><span>" * 5000 + "Accesso civico: ufficio relazioni con il pubblico" + \
+        '<a href="mailto:urp@ente.it">urp@ente.it</a>' + "</span></div>" * 5000 + "</body></html>"
+    facts = RR.page_facts(html, "https://ente.it/")
+    assert facts is not None
+    tree = RR._parse(html)
+    root, chrome, _ = RR._content(tree)
+    assert "Accesso civico" in RR._text(root)
+    assert any("urp@ente.it" in b["mailto"] for b in RR._blocks(root, chrome))

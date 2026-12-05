@@ -484,19 +484,23 @@ class _Tree(HTMLParser):
 
 
 def _text(n: _Node, skip=None) -> str:
+    """Testo del nodo. Iterativo (5/12): pagine con HTML malformato annidano oltre mille livelli e la versione
+    ricorsiva andava in RecursionError (11 enti di foia-2026-12). Stesso ordine e stessi spazi della ricorsiva."""
     out: list[str] = []
-
-    def walk(x):
-        for c in x.children:
-            if isinstance(c, str):
-                out.append(c)
-            elif skip is None or c not in skip:
-                if c.tag in _BLOCK:
-                    out.append(" ")
-                walk(c)
-                if c.tag in _BLOCK:
-                    out.append(" ")
-    walk(n)
+    _SP = object()  # marcatore: uno spazio dopo un blocco
+    stack: list = list(reversed(n.children))
+    while stack:
+        c = stack.pop()
+        if c is _SP:
+            out.append(" ")
+        elif isinstance(c, str):
+            out.append(c)
+        elif skip is None or c not in skip:
+            block = c.tag in _BLOCK
+            if block:
+                out.append(" ")
+                stack.append(_SP)
+            stack.extend(reversed(c.children))
     return _WS.sub(" ", "".join(out)).strip()
 
 
@@ -582,24 +586,27 @@ def _blocks(root: _Node, chrome: set) -> list[dict]:
         buf.clear()
         mailto.clear()
 
-    def walk(x):
-        for c in x.children:
-            if isinstance(c, str):
-                buf.append(c)
-                continue
-            if c in chrome:
-                continue
-            if c.tag == "a":
-                h = c.attrs.get("href", "")
-                if h.lower().startswith("mailto:"):
-                    mailto.append(unescape(h[7:].split("?")[0]).strip())
-            if c.tag in _BLOCK:
-                flush()
-                walk(c)
-                flush()
-            else:
-                walk(c)
-    walk(root)
+    # iterativo (5/12), come _text: HTML malformato annida oltre mille livelli
+    _FLUSH = object()
+    stack: list = list(reversed(root.children))
+    while stack:
+        c = stack.pop()
+        if c is _FLUSH:
+            flush()
+            continue
+        if isinstance(c, str):
+            buf.append(c)
+            continue
+        if c in chrome:
+            continue
+        if c.tag == "a":
+            h = c.attrs.get("href", "")
+            if h.lower().startswith("mailto:"):
+                mailto.append(unescape(h[7:].split("?")[0]).strip())
+        if c.tag in _BLOCK:
+            flush()
+            stack.append(_FLUSH)
+        stack.extend(reversed(c.children))
     flush()
     pos = 0
     for b in blocks:
