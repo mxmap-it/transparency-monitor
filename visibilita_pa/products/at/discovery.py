@@ -1653,7 +1653,8 @@ def cmd_run(a):
 
 def tunnel_ok() -> tuple[bool, str]:
     """Prova vera del tunnel (non solo la porta aperta): IP di uscita via SOCKS con DNS remoto. Fallisce chiuso."""
-    for target in ("https://api.ipify.org", "https://www.google.com/generate_204"):
+    for target in ("https://api.ipify.org", "https://www.google.com/generate_204", "https://www.wikipedia.org/",
+                   "https://example.com/"):  # 4/12: dal vecchio tunnel Google cade sempre
         r = subprocess.run(["curl", "-s", "-m", "25", "--proxy", "socks5h://127.0.0.1:1080", "-o", "-", "-w",
                             "\n%{http_code}", target], capture_output=True)
         if r.returncode == 0:
