@@ -68,6 +68,10 @@ BATCHES = [
     dict(id="foia-2026-12", title="Accesso civico — giro completo", pillar="FOIA",
          what="Cerca la pagina dell'accesso civico di ogni ente e controlla ufficio, recapiti e registro.",
          log="log/foia-watchdog.log", done="lavoro/foia/runs/foia-2026-12/finished", proc=r"foia_run\.sh|products\.foia"),
+    dict(id="foia-expand-2026-12", title="Accesso civico — enti fuori IndicePA", pillar="FOIA",
+         what="Lo stesso giro dell'accesso civico per gli 876 enti fuori IndicePA entrati nel perimetro il 7/12.",
+         log="lavoro/foia/runs/foia-expand-2026-12/run.log", done="lavoro/foia/runs/foia-expand-2026-12/finished",
+         proc=r"foia_run\.sh foia-expand|--run-id foia-expand"),
     dict(id="residential-countercheck", title="Controprova da una linea di casa", pillar="trasversale",
          what="I link che falliscono dal server si riprovano da una connessione residenziale: blocco del datacenter "
               "o sito davvero irraggiungibile?",
