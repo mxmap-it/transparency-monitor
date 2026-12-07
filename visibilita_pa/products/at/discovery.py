@@ -659,6 +659,9 @@ def db(path: Path | None = None) -> sqlite3.Connection:
         link_kind TEXT, levels_tried TEXT, l5_pending INTEGER, updated TEXT, PRIMARY KEY(run, entity_id));
       CREATE TABLE IF NOT EXISTS queue(run TEXT, entity_id TEXT, level TEXT, reason TEXT, queued TEXT, done TEXT,
         PRIMARY KEY(run, entity_id, level));
+      CREATE TABLE IF NOT EXISTS alt_entries(run TEXT, entity_id TEXT, source_run TEXT, source_outcome TEXT,
+        candidate TEXT, source TEXT, detail TEXT, resolves INTEGER, outcome TEXT, level TEXT, at_url TEXT, ts TEXT,
+        method_version TEXT, PRIMARY KEY(run, entity_id, candidate));
     """)
     return c
 
@@ -1904,6 +1907,103 @@ def cmd_targets(a):
     return 0
 
 
+ALT_FOUND = ("found_from_home", "found_not_linked")
+
+
+def _resolves(host: str, timeout: float = 5.0) -> bool:
+    import socket
+    socket.setdefaulttimeout(timeout)
+    try:
+        return bool(socket.getaddrinfo(host, 443))
+    except OSError:
+        return False
+
+
+def cmd_alt_entries(a):
+    """T-002 (METODO at-entry-0.1): per gli enti negativi di un run, l'imbuto riparte da home alternative ricavate da
+    IndicePA e dalle sezioni note (`entry_points.candidates`). Un candidato alla volta, in ordine di fonte, fino al
+    primo che trova la sezione; ogni prova resta in `alt_entries`. La sezione trovata così passa la stessa
+    validazione dell'imbuto, prova del titolare compresa: l'esito dice che il sito di IndicePA era sbagliato."""
+    import csv
+    from visibilita_pa.products.at import entry_points as ep
+    ipa_rows = list(csv.DictReader(open(a.ipa, encoding="utf-8")))
+    ipa = {r["Codice_fiscale_ente"]: r for r in ipa_rows}
+    mail_counts = ep.mail_domain_counts(ipa_rows)
+    src_ents = _load_entities(a.source_run, None)
+    shared = ep.shared_hosts(src_ents)
+    c = db()
+    status = dict(c.execute("SELECT entity_id, outcome FROM entity_status WHERE run = ?", (a.source_run,)).fetchall())
+    done = {r[0] for r in c.execute("SELECT DISTINCT entity_id FROM alt_entries WHERE run = ?", (a.run,))}
+    c.close()
+    wanted = set(a.outcomes.split(","))
+    only = set(a.only.split(",")) if a.only else set()
+    todo = []
+    for e in src_ents:
+        if (only and e["entity_id"] not in only) or (not only and status.get(e["entity_id"]) not in wanted):
+            continue
+        if e["entity_id"] in done and not a.redo:
+            continue
+        cands = ep.candidates(e, ipa.get(e["entity_id"]), mail_counts, shared)
+        if cands:
+            todo.append((e, cands))
+    if a.limit:
+        todo = todo[:a.limit]
+    levels = parse_levels(a.levels)
+    print(f"{now_utc()} alt-entries run={a.run} source={a.source_run} entities={len(todo)} "
+          f"candidates={sum(len(x[1]) for x in todo)} levels={','.join(levels)}", flush=True)
+    store, pacer = Store(), Pacer()
+    tl = threading.local()
+    lk = threading.Lock()
+    n = [0]
+    c = db()
+    for e, _ in todo:
+        c.execute("INSERT OR IGNORE INTO entities VALUES(?,?,?,?)",
+                  (a.run, e["entity_id"], "alt_entry", json.dumps(e, ensure_ascii=False)))
+    c.commit()
+
+    def record(e, cand, resolves, o):
+        with lk:
+            c.execute("INSERT OR REPLACE INTO alt_entries VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      (a.run, e["entity_id"], a.source_run, status.get(e["entity_id"], ""), cand["url"],
+                       cand["source"], cand["detail"], int(resolves), o.get("outcome", ""), o.get("level", ""),
+                       o.get("at_url", ""), now_utc(), ep.METHOD_VERSION))
+            c.commit()
+
+    def work(item):
+        e, cands = item
+        get = _pw_factory(tl)
+        best = {"outcome": "no_candidate_resolves"}
+        for cand in cands:
+            host = ep.host_of(cand["url"])
+            if not _resolves(host):
+                if host.startswith("www.") or not _resolves(f"www.{host}"):
+                    record(e, cand, False, {"outcome": "dns_error"})
+                    continue
+                cand = dict(cand, url=f"https://www.{host}/")  # molti enti hanno solo il nome con www
+            ctx = Ctx(a.run, dict(e, home_url=cand["url"], entry_source=cand["source"]), pacer, store)
+            try:
+                funnel(ctx, levels, get)
+                o = finish_entity(ctx, levels, residential_planned=False)
+            except Exception as exc:  # noqa: BLE001
+                o = {"outcome": "error", "detail": f"{type(exc).__name__}: {exc}"[:200]}
+            record(e, cand, True, o)
+            best = o
+            if o.get("outcome") in ALT_FOUND:
+                break
+        with lk:
+            n[0] += 1
+            print(f"{now_utc()} {n[0]}/{len(todo)} {e['entity_id']} {best.get('outcome')} {best.get('at_url', '')}",
+                  flush=True)
+        if getattr(tl, "pw", None):
+            tl.pw.stop()
+            tl.__dict__.pop("pw", None)
+
+    with ThreadPoolExecutor(a.parallel) as ex:
+        list(ex.map(work, todo))
+    c.close()
+    return 0
+
+
 def cmd_sample(a):
     """Campione stratificato per categoria: enti senza sezione AT misurata (non misurati o senza sezione viva) e
     controlli con sezione AT viva nota. Home dal perimetro IPA riconciliato (o dal sito sostitutivo .gov.it)."""
@@ -2072,6 +2172,17 @@ def main(argv=None) -> int:
     s.add_argument("--replay", action="store_true", help="rigioca prima la ricetta registrata dell'ente")
     s.add_argument("--only", default="", help="rifà solo questi enti (codici fiscali separati da virgola)")
     s.set_defaults(f=cmd_run)
+    s = sub.add_parser("alt-entries", help="T-002: l'imbuto riparte da home alternative per gli enti negativi")
+    s.add_argument("--run", required=True)
+    s.add_argument("--source-run", required=True)
+    s.add_argument("--outcomes", default="not_found_from_home,home_unreachable,no_home_url")
+    s.add_argument("--ipa", default=str(ROOT / "lavoro" / "ipa" / "enti-2026-11-11.csv"))
+    s.add_argument("--levels", default="L0-L4")
+    s.add_argument("--parallel", type=int, default=4)
+    s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--only", default="")
+    s.add_argument("--redo", action="store_true")
+    s.set_defaults(f=cmd_alt_entries)
     s = sub.add_parser("residential")
     s.add_argument("--run", required=True, help="run, più run separati da virgola, oppure «all»")
     s.add_argument("--parallel", type=int, default=1, help="ignorato dalla ops-pace-0.4: uno slot, un filo (D8 g1)")
