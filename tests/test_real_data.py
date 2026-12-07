@@ -327,7 +327,7 @@ def sources(tmp_path):
             "--at-additions", s / "none-additions.jsonl",
             "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
             "--tls-diagnosis", s / "none-tls.csv", "--level1-reclass", s / "none-reclass.csv",
-            "--exemptions", s / "cig_status.parquet",
+            "--exemptions", s / "cig_status.parquet", "--expand-extension", s / "none-expand.csv",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -708,3 +708,19 @@ def test_tls_incomplete_chain_is_reachable_not_violation(sources):
     assert g["pvl"]["unreachable"] == 0 and g["pvl"]["tls_incomplete_chain"] == 1
     assert build.pvl_viol(g["pvl"]) == build.pvl_viol(g0["pvl"]) - 1
     assert any(n.startswith("Catena TLS incompleta: 1 URL") for n in run1["notes"])
+
+
+def test_expand_entities_enter_perimeter_as_separate_group(tmp_path):
+    """Fabio 7/12/2026: i 967 enti fuori IndicePA inclusi da indicepa-expand entrano nel perimetro, gruppo a parte."""
+    p = tmp_path / "extension.csv"
+    p.write_text("cf,name,region,included,reason,transparency_basis,category_source,confidence,website,"
+                 "website_confidence\n"
+                 "11111111111,ALER X,Lombardia,true,public_economic_entity_category,art. 2-bis,ENTI,candidate,"
+                 "http://aler.x.it,candidate\n"
+                 "22222222222,SRL Y,Lazio,false,not_controlled,,,,,\n"
+                 "33333333333,GIÀ IN IPA,Lazio,true,public_control_mef,,,,,\n", encoding="utf-8")
+    rows = mr.expand_perimeter(p, {"33333333333"})
+    assert [r["cf"] for r in rows] == ["11111111111"]
+    assert rows[0]["ipa_site"] == "http://aler.x.it" and rows[0]["region_name"] == "Lombardia"
+    assert rows[0]["expand"]["reason"] == "public_economic_entity_category"
+    assert mr.expand_perimeter(tmp_path / "missing.csv", set()) == []

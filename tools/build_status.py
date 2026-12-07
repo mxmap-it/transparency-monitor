@@ -44,6 +44,11 @@ BATCHES = [
     dict(id="at-discovery-l5", title="AT — ultimo gradino da una linea di casa", pillar="AT",
          what="Riprova di notte, da una connessione residenziale, gli enti che respingono il server.",
          log="log/at-discovery-l5.log", done="", proc=r"at_discovery_l5\.sh"),
+    dict(id="at-discovery-expand-2026-12", title="AT — imbuto sugli enti fuori IndicePA", pillar="AT",
+         what="Le 702 sezioni non ancora misurate degli enti fuori IndicePA entrati nel perimetro il 7/12 "
+              "(indicepa-expand): stesso imbuto dalla home.",
+         log="lavoro/at-discovery/expand-2026-12.log", done="lavoro/at-discovery/expand-2026-12.finished",
+         proc=r"discovery run --run expand-2026-12"),
     dict(id="at-alt-entries-2026-12", title="AT — ingressi alternativi (T-002)", pillar="AT",
          what="Per gli enti in cui la sezione non è stata trovata, l'imbuto riparte da un sito alternativo: quello "
               "scritto in IndicePA a volte è sbagliato, assente o superato.",

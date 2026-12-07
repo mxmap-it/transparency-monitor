@@ -610,7 +610,8 @@ def home_hero(run: dict) -> tuple[str, str]:
                     f'<h2 class="h5 card-title"><a href="{h}">{e(t)}</a></h2><p class="card-text">{e(q)}</p>'
                     f'<p class="small fw-semibold mb-0">{e(n)}</p></div></div></div>'
                     for cls, t, q, n, h in pillars)
-    return (f'<div class="tm-hero"><div class="container"><h1>Misuriamo la trasparenza di 23.895 enti pubblici</h1>'
+    n_ents = num(len(run.get("entities", [])))
+    return (f'<div class="tm-hero"><div class="container"><h1>Misuriamo la trasparenza di {n_ents} enti pubblici</h1>'
             f'<p>Un software verifica in automatico, ogni mese, quattro obblighi di trasparenza. Ogni misura è '
             f'ripetibile, ogni prova è archiviata, ogni dato è aperto. Prima di contestare, chiediamo all\'ente.</p>'
             f'<a class="btn btn-light" href="enti/index.html">Cerca un ente</a>'

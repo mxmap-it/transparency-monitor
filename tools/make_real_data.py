@@ -97,6 +97,9 @@ DEFAULTS = {
     # domini .gov.it scaduti (tools/legacy_govit.py, decisione 1/12): lato IPA e lato PVL; possono mancare
     "legacy_govit": L / "ipa" / "legacy-govit-2026-12-01.csv",
     "sfe": L / "ipa" / "sfe-2026-12-01" / "unita-organizzative-sfe.csv",  # comune ISTAT degli enti autonomi
+    # enti fuori IndicePA tenuti alla trasparenza (indicepa-expand, `included=true`): nel perimetro come gruppo a
+    # parte (Fabio, 7/12/2026); se manca il file, nessuno
+    "expand_extension": ROOT / "data" / "runs" / "indicepa-expand-extension-2026-12r1" / "extension.csv",
     "tls_diagnosis": L / "tls-diagnosis-2026-12-01.csv",  # tools/tls_recheck.py; può mancare
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-02-r2.csv",  # legacy-govit-0.4.1 (verificato)
     # riclassificazione del livello 1 con le regole pvl-L1-0.4 (link scritti male, D4); può mancare
@@ -790,6 +793,29 @@ def autonomous_perimeter(links: dict, inside: set[str], istat: dict[str, str]) -
     return rows
 
 
+EXPAND_CATEGORY = "Enti fuori IndicePA (indicepa-expand)"
+
+
+def expand_perimeter(path: Path, inside: set[str]) -> list[dict]:
+    """Righe di perimetro per gli enti fuori IndicePA che indicepa-expand ritiene tenuti alla trasparenza
+    (`included=true`: controllo pubblico MEF, categoria PA, ente pubblico economico). Decisione di Fabio del
+    7/12/2026: entrano nel Monitor come gruppo a parte, con il motivo dell'inclusione."""
+    if not path or not Path(path).exists():
+        return []
+    rows = []
+    with open(path, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("included") != "true" or r["cf"] in inside:
+                continue
+            rows.append({"cf": r["cf"], "name": r["name"], "perimeter": "in", "cls": "expand_not_in_ipa",
+                         "ipa_site": r.get("website", ""), "region_name": r.get("region", ""),
+                         "expand": {"reason": r.get("reason", ""), "basis": r.get("transparency_basis", ""),
+                                    "category_source": r.get("category_source", ""),
+                                    "confidence": r.get("confidence", ""), "website": r.get("website", ""),
+                                    "website_confidence": r.get("website_confidence", "")}})
+    return rows
+
+
 def autonomy_info(rows: list[dict], links: dict) -> dict:
     """Dati del riquadro esplicativo (overlay) sugli enti autonomi non in IPA."""
     by_group = Counter(r["autonomous"]["group"] or r["autonomous"]["linked_to"] for r in rows)
@@ -938,10 +964,11 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                             "at_status": at["original_status"], "pvl_violations": None})
         ents.append({
             "entity_id": cf, "name": name,
-            "category": AUTONOMOUS_CATEGORY if auto else
+            "category": AUTONOMOUS_CATEGORY if auto else EXPAND_CATEGORY if row.get("expand") else
             (cat_labels.get(cat) or (f"categoria IPA {cat}" if cat else "categoria ignota")),
-            "region": region_of(rec.get("Codice_comune_ISTAT", "") or row.get("istat", "")) or "regione ignota",
-            "autonomous": auto,
+            "region": (region_of(rec.get("Codice_comune_ISTAT", "") or row.get("istat", "")) or row.get("region_name")
+                       or "regione ignota"),
+            "autonomous": auto, "expand": row.get("expand"),
             "platform": at["platform"], "page": has_page,
             "confidence": {"at": confidence.level(at["signals"]), "at_signals": at["signals"], "pvl": ptally},
             "at": {"outcome": at["outcome"], "status": at["status"], "resources": at["resources"],
@@ -1141,7 +1168,7 @@ def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     a_c1bis, a_c1 = int(tot["C1bis_no_pvl_notice"]), int(tot.get("C1_no_link") or 0)
     diff = a_c1bis + a_c1 - c1bis - c1
     return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 letti qui sono delle stazioni appaltanti "
-            f"del perimetro (enti IPA ed enti autonomi non presenti in IndicePA). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
+            f"del perimetro (enti IPA, enti autonomi non presenti in IndicePA ed enti fuori IndicePA di indicepa-expand). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
             f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
             f"fuori dal perimetro. Le articolazioni sono già contate nel loro ente. Fra le violazioni entrano solo le "
             f"non conformità candidate dell'analisi delle esenzioni (decisione del 2/12/2026).")
@@ -1159,8 +1186,9 @@ def main(argv=None) -> int:
     office_links = ipa_offices.load_map(paths["office_map"])
     # enti autonomi non in IPA: dentro il perimetro del Monitor (decisione 1/12)
     auto_rows = autonomous_perimeter(office_links, inside_ipa, sfe_istat(paths["sfe"], set(office_links)))
-    perimeter = perimeter + auto_rows
-    inside = inside_ipa | {r["cf"] for r in auto_rows}
+    expand_rows = expand_perimeter(paths["expand_extension"], inside_ipa | {r["cf"] for r in auto_rows})
+    perimeter = perimeter + auto_rows + expand_rows
+    inside = inside_ipa | {r["cf"] for r in auto_rows} | {r["cf"] for r in expand_rows}
     ipa = load_ipa(paths["ipa"])
     cats = category_labels(paths["beta"], ipa)
     maps, maps_meta = load_maps(paths["at_map"])
@@ -1204,7 +1232,11 @@ def main(argv=None) -> int:
                                 "path": rel(paths["level1_reclass"]),
                                 "detail": f"regole {rc.get('method_version', '')} sull'export di novembre"})
     out_of_perimeter = len(set(maps) - inside - set(office_parent))
-    meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi."]
+    meta["notes"] = [f"{len(expand_rows)} enti fuori IndicePA che indicepa-expand ritiene tenuti alla trasparenza "
+                     "(controllo pubblico, categoria PA, enti pubblici economici) sono nel perimetro come gruppo a "
+                     f"parte, «{EXPAND_CATEGORY}»."]
+    if out_of_perimeter:
+        meta["notes"].append(f"{out_of_perimeter} enti con mappa AT fuori dal perimetro non sono inclusi.")
     note = office_note(offices, linked)
     if note:
         meta["notes"].insert(0, note)
