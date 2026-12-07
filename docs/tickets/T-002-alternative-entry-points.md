@@ -27,3 +27,37 @@ esiste. Casi del pilota:
 ## Verifica
 
 I 6 enti del pilota devono passare a «trovata». Poi si rimisura la classe sui negativi di `full-2026-12`.
+
+## Implementazione e primo giro (7/12/2026)
+
+- **Codice.** `visibilita_pa/products/at/entry_points.py` (METODO at-entry-0.1), comando
+  `discovery alt-entries`, tabella `alt_entries` in `discovery.sqlite`, test `tests/test_entry_points.py`.
+  Fonti dei candidati: dominio email dell'ente in IndicePA (se usato da al più 3 enti), host di sezioni AT note
+  (non piattaforme condivise), host L.190, nome del sito IndicePA corretto (`.srl` → `.it`, piattaforma tolta). Se il
+  dominio non risolve si prova con `www.`. L'imbuto riparte identico dalla home alternativa; la sezione vale solo
+  se passa la validazione di sempre, prova del titolare compresa.
+- **Giro `alt-2026-12`** sui negativi di `full-2026-12` (not_found_from_home, home_unreachable, no_home_url):
+  857 enti con almeno un candidato (su 3.427 negativi), 917 candidati provati.
+
+| esito originale | enti con candidati | sezione trovata |
+|---|---:|---:|
+| nessun sito in IndicePA | 332 | 176 |
+| home irraggiungibile | 228 | 99 |
+| non trovata dalla home | 297 | 57 |
+| **totale** | **857** | **332** (+2 trovate ma non collegate) |
+
+| fonte del candidato | provati | sezione trovata |
+|---|---:|---:|
+| sezione AT già nota | 240 | 175 |
+| dominio email dell'ente | 512 | 141 |
+| nome del sito corretto | 165 | 16 |
+
+- **Pilota T-001:** Pignataro Patrimonio trovata (`.srl` → `.it`); Unione Valli Astigiane: sito giusto ricavato
+  (`www.unionevalliastigiane.at.it`), irraggiungibile dal server (resta a L5). BIM Sarca, Parco Lilibeo, scuole:
+  nessun candidato (servono ricerca web o T-003).
+- **Esempi:** Torricella in Sabina (`.ti.it` in IndicePA, sito `.ri.it`), Gairo (`.og.it` → `.nu.it`), Ripa
+  Teatina e Palombaro (nessun sito in IndicePA, ricavato dall'email).
+- **Da verificare a mano:** Poiana Maggiore → sezione dell'Unione dei comuni (`unionecomunibassovicentino.it`): la
+  prova del titolare l'ha accettata, ma è la sezione dell'Unione, non del Comune.
+- **Poi:** mappa `at-alt-2026-12` delle 334 sezioni (indicizzabilità), `tools/at/additions.py`, `make_real_data`.
+  Esito pubblico distinto «sito IndicePA errato» con il sito trovato: da fare (dato utile anche per IndicePA).
