@@ -10,6 +10,12 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**7/12, sera (decisioni di Fabio, terza risposta in `decisions/fabio-answers-2026-12-07.md`):**
+- **TLS (at-tls-0.1, `tools/at/tls_sections.py`):** 251 enti non misurati con sezione `tls_invalid` letti oltre il certificato e validati; il difetto si segnala solo se Chrome vero lo mostra (un URL per host, `tls-sections-2026-12.chrome.jsonl`). 247 sezioni in additions (label `at-tls-2026-12`, backup `additions-2026-12.before-at-tls.jsonl`): 210 in regola, 19 non indicizzabili, 18 nuovo stato `at_tls_invalid`. 178 erano Gazzetta Amministrativa (solo DHE corto: curl rifiuta, Chrome apre) = **bug del nostro client**, da correggere nella mappa (fallback SECLEVEL=0). Monitor: non misurate 5.470 → 5.223 (backup `lavoro/run.before-tls-20261207.json`). Norma del nuovo stato provvisoria, chiesta a Fabio.
+- **Enti senza sito (llm-site-0.1):** run `nosite-2026-12` (725 casi) in corso nel Chrome condiviso, `ask --one-per-case` a rotazione chatgpt,qwen,claude,grok,mistral; poi `verify`, `export-sites` e `discovery alt-entries --extra-candidates … --extra-only`.
+- **METODO:** il limite «menu generati via JavaScript» (metodo 1.2.0) segnato come superato dall'imbuto L2-L4.
+- **Prossimi:** 895 sezioni `waf_blocked` della mappa misurate col browser (bug: l'imbuto le trova a L4, la mappa no); poi R14.3 (D7) e R13.6.
+
 **7/12, pomeriggio (decisioni di Fabio: `decisions/fabio-answers-2026-12-07.md`):**
 - **Sito** con Bootstrap Italia (`visibilita_pa/dashboards/portal.py`): logo, documentazione, lavori in corso (`tools/build_status.py`, cron ogni 5 min), roadmap, segnalazioni, comunità, statistiche, gruppo Telegram https://t.me/+h-g4IB1uuZg1MWM0, brand kit. Avviso «dati assolutamente provvisori» su ogni pagina pubblica.
 - **Perimetro 24.771**: entrano 876 enti fuori IndicePA (indicepa-expand, 967 inclusi, 91 già dentro). Imbuto `expand-2026-12` finito (323 trovate dalla home su 702), mappa `at-expand-2026-12` integrata con `additions.py` (backup `additions-2026-12.before-at-expand.jsonl`, `lavoro/run.before-expand-20261207.json`): 472 enti expand misurati. **Da fare:** accesso civico per gli 876.

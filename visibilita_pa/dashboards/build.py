@@ -180,7 +180,7 @@ HOW_MEASURED = {
     "at_datacenter_blocked": "il server è respinto, la controprova residenziale (stesso URL da una connessione di "
                              "casa) passa: la sezione è bloccata ai client dei datacenter, quindi anche a motori e IA",
     "at_tls_invalid": "la sezione trovata dall'imbuto non passa la verifica del certificato TLS (scaduto, di un altro "
-                      "nome, non verificabile, autofirmato o con parametri deboli): un browser mostra un avviso di "
+                      "nome, non verificabile o autofirmato) e Chrome vero mostra un avviso di "
                       "sicurezza prima della pagina. La si legge comunque oltre il certificato, come farebbe chi "
                       "accetta l'avviso, la si valida e se ne misurano robots.txt e noindex (at-tls-0.1)",
     "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
@@ -1347,8 +1347,7 @@ VERIFY_TYPES = [  # (ancora, titolo, che cosa aprire, che cosa guardare, conferm
      "La sezione indicata nella scheda dell'ente, con un browser aggiornato.",
      "Se il browser mostra un avviso di sicurezza («La connessione non è privata» o simili) prima della pagina; "
      "accettando l'avviso, la pagina è la sezione «Amministrazione trasparente» dell'ente.",
-     "L'avviso compare: il certificato è scaduto, di un altro nome, non verificabile, autofirmato, o la connessione "
-     "usa parametri che il browser rifiuta.",
+     "L'avviso compare: il certificato è scaduto, di un altro nome, non verificabile o autofirmato.",
      "La pagina si apre senza avvisi: il certificato è stato sistemato, e il caso esce alla rimisura."),
 ]
 

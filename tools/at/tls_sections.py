@@ -8,6 +8,8 @@ di dicembre:
   `validate_landing` dell'imbuto, prova del titolare compresa;
 - si leggono, sempre oltre il certificato, i robots.txt della home e dell'host della sezione e i marcatori noindex,
   e si calcola l'indicizzabilità come nella mappa (`indexability.indexability`, accesso `ok_reachable`);
+- il difetto si segnala solo se Chrome vero rifiuta la pagina (errore di certificato o TLS): un URL per host nel
+  Chrome condiviso (`chrome_check`); curl può rifiutare ciò che il browser accetta (handshake DHE corti);
 - il sottotipo del difetto viene dalla diagnosi per host (`tools/tls_recheck.py`): scaduto, nome non corrispondente,
   catena non verificabile, autofirmato, handshake fallito, catena incompleta (avviso tecnico, decisione 1/12), ok.
 
@@ -118,15 +120,55 @@ LABEL = "at-tls-2026-12"
 CAUSE = "sezione letta oltre il certificato TLS non valido (at-tls-0.1, decisione di Fabio 7/12/2026)"
 
 
-def tls_defect(rec: dict) -> str:
-    """Difetto TLS che il Monitor segnala per la sezione; '' se è solo un avviso tecnico."""
-    if rec.get("weak_handshake"):
-        return "tls_weak_handshake"
+def tls_defect(rec: dict, chrome: dict[str, dict] | None = None) -> str:
+    """Difetto TLS che il Monitor segnala per la sezione; '' se è solo un avviso tecnico.
+
+    Decide Chrome vero (`chrome_check`): il difetto si segnala solo se il browser rifiuta la pagina con un errore
+    di certificato o di connessione TLS, cioè se chi visita vede l'avviso. Verifica del 7/12: Gazzetta Amministrativa
+    offre solo DHE con chiave corta e curl/OpenSSL rifiutano, ma Chrome apre la pagina (200): non è un difetto per
+    l'utente. Senza la prova di Chrome per l'host il difetto non si segnala."""
+    c = (chrome or {}).get(M._host(rec.get("final_url") or rec["url"])) or (chrome or {}).get(M._host(rec["url"]))
+    if not c or not c.get("error", "").startswith(("net::ERR_CERT", "net::ERR_SSL", "net::ERR_BAD_SSL")):
+        return ""
     sub = rec.get("tls_subtype") or "tls_invalid"
-    return "" if sub in NOTICE_ONLY else sub
+    return sub if sub not in NOTICE_ONLY else "tls_invalid"
 
 
-def addition_records(recs: list[dict]) -> list[dict]:
+def chrome_check(recs: list[dict], out: Path) -> dict[str, dict]:
+    """Un URL per host, aperto nel Chrome condiviso (scheda propria, CDP), ≥5 s fra due host: {host: {url, error,
+    status, ts}}. Riprende dal file `out` (JSONL)."""
+    import time
+    from playwright.sync_api import sync_playwright
+    done = {}
+    if out.exists():
+        done = {d["host"]: d for d in map(json.loads, open(out, encoding="utf-8")) if d.get("host")}
+    todo = {}
+    for r in recs:
+        if r.get("outcome") == "section_present":
+            todo.setdefault(M._host(r.get("final_url") or r["url"]), r.get("final_url") or r["url"])
+    with sync_playwright() as pw, open(out, "a", encoding="utf-8") as f:
+        ctx = pw.chromium.connect_over_cdp("http://127.0.0.1:9223").contexts[0]
+        for host, url in sorted(todo.items()):
+            if host in done:
+                continue
+            p = ctx.new_page()
+            d = {"host": host, "url": url, "ts": now(), "error": "", "status": None}
+            try:
+                resp = p.goto(url, timeout=45000, wait_until="domcontentloaded")
+                d["status"] = resp.status if resp else None
+            except Exception as exc:  # noqa: BLE001
+                d["error"] = str(exc).split("\n")[0].replace("Page.goto: ", "")[:200]
+            finally:
+                p.close()
+            done[host] = d
+            f.write(json.dumps(d, ensure_ascii=False) + "\n")
+            f.flush()
+            print(f"{now()} chrome {host} {d['status']} {d['error'][:80]}", flush=True)
+            time.sleep(5)
+    return done
+
+
+def addition_records(recs: list[dict], chrome: dict[str, dict] | None = None) -> list[dict]:
     """Record per `lavoro/at-map/additions-2026-12.jsonl` (forma di tools/at/additions.py) per le sezioni presenti:
     la risorsa della mappa con l'accesso letto oltre il certificato, l'indicizzabilità misurata così e, nelle prove,
     il difetto TLS (`tls_defect`, o `tls_notice` per gli avvisi tecnici)."""
@@ -140,11 +182,13 @@ def addition_records(recs: list[dict]) -> list[dict]:
         row = con.execute("SELECT data FROM maps WHERE entity_id=?", (rec["entity_id"],)).fetchone()
         con.close()
         base = next((r for r in json.loads(row[0]).get("resources", []) if r.get("url") == rec["url"]), {}) if row else {}
-        defect = tls_defect(rec)
+        defect = tls_defect(rec, chrome)
+        cc = (chrome or {}).get(M._host(rec.get("final_url") or rec["url"])) or {}
         ev = {**(base.get("evidence") or {}), "ts": rec["ts"], "method_version": METHOD, "status": rec.get("status"),
               "engines_blocked": rec.get("engines_blocked") or [],
               **({"tls_defect": defect} if defect else {"tls_notice": rec.get("tls_subtype") or "tls_invalid"}),
-              **({"weak_handshake": rec["weak_handshake"]} if rec.get("weak_handshake") else {})}
+              **({"weak_handshake": rec["weak_handshake"]} if rec.get("weak_handshake") else {}),
+              **({"chrome": {k: cc.get(k) for k in ("status", "error", "ts")}} if cc else {})}
         res = {**base, "accessibility": "ok_reachable", "indexability": rec["indexability"], "robots": rec["robots"],
                "robots_home_sha256": rec["robots"]["home"].get("sha256", ""),
                "robots_section_sha256": rec["robots"]["section"].get("sha256", ""),
@@ -175,7 +219,9 @@ def main(argv=None) -> int:
     if a.additions:
         sys.path.insert(0, str(ROOT / "tools" / "at"))
         import additions as add
-        recs = addition_records([json.loads(x) for x in open(a.out, encoding="utf-8") if x.strip()])
+        all_recs = [json.loads(x) for x in open(a.out, encoding="utf-8") if x.strip()]
+        chrome = chrome_check(all_recs, a.out.with_suffix(".chrome.jsonl"))
+        recs = addition_records(all_recs, chrome)
         n = add.write(a.additions, recs, LABEL)
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
         return 0

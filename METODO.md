@@ -2071,8 +2071,11 @@ la mappa la leggeva con la verifica del certificato e si fermava. Dalla 0.1 (`to
 - **diagnosi per host** (`tools/tls_recheck.py --at-runs …`): scaduto, di un altro nome, catena non verificabile,
   autofirmato, handshake fallito, catena incompleta (avviso tecnico, decisione del 1/12), tornato valido;
 - **lettura oltre il certificato** (curl `-k`, come chi accetta l'avviso del browser); se l'handshake fallisce anche
-  così (es. «dh key too small»), una seconda lettura con `DEFAULT@SECLEVEL=0`, registrata come `weak_handshake`:
-  sono parametri che Chrome rifiuta;
+  così (es. «dh key too small»), una seconda lettura con `DEFAULT@SECLEVEL=0`, registrata come `weak_handshake`;
+- **decide il browser**: il difetto si segnala solo se Chrome vero (Chrome condiviso, un URL per host) rifiuta la
+  pagina con un errore di certificato o di TLS, cioè se chi visita vede l'avviso. Verifica del 7/12: la piattaforma
+  di Gazzetta Amministrativa offre solo DHE con chiave corta, curl rifiuta, Chrome apre la pagina (200): avviso
+  tecnico, non difetto; un certificato di un altro nome dà `ERR_CERT_COMMON_NAME_INVALID`: difetto;
 - la pagina vale come sezione solo se passa `validate_landing` dell'imbuto, prova del titolare compresa; poi
   robots.txt della home e dell'host della sezione (letti allo stesso modo) e noindex, come nella mappa;
 - **stato del Monitor `at_tls_invalid`** («presente, ma con certificato TLS non valido»): sezione presente e
