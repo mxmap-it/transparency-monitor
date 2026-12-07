@@ -1,6 +1,6 @@
 # D11 — Esenzioni pvl-0.2 e dossier per il giurista
 
-- **Stato:** da decidere. Le proposte D1-D9 di `decisions/pvl-0.2.md` sono «nessuna applicata» dal 5/11.
+- **Stato:** deciso il 7/12 (`decisions/fabio-answers-2026-12-07.md`, seconda risposta). Le proposte D1-D9 di `decisions/pvl-0.2.md` sono «nessuna applicata» dal 5/11.
 - **Gap:** PVL-14 (archiviare gli artt. 32 e 59, leggere l'83, dossier per il giurista). **Chi applica:** W3-5.
   L'invio lo fa solo Fabio.
 - **Fatto da W1-16 il 1/12 sera:**

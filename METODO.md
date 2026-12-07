@@ -73,6 +73,21 @@ Solo con prova (host del fornitore, `generator` dichiarato, nome del fornitore n
 Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e non sono attribuzioni. Regole in
 `piattaforme.py`. WordPress, Drupal, Joomla, Liferay sono CMS dichiarati, non fornitori.
 
+## Identità del client dal ciclo di gennaio 2027 (decisione di Fabio, D14, 7/12/2026)
+
+- **Regola.** Le richieste reali si presentano come un **Chrome normalissimo**: User-Agent e intestazioni di una
+  versione stabile corrente di Chrome, **senza** nome del progetto né URL. Motivo: un ente che riconosce Transparency
+  Monitor potrebbe servirgli risposte diverse da quelle che vede un cittadino.
+- **Che cosa cambia.** Spariscono il «bot del progetto» (`visibilita-pa/1.2 (+URL)`) e il suffisso `visibilita-pa (+URL)`
+  dell'UA da browser. Restano curl e python-requests con l'UA di default, per misurare i blocchi per client, e il
+  browser reale. Googlebot, Bingbot e crawler AI restano **solo** nelle regole di robots.txt: non si impersonano.
+- **Quando.** All'inizio del ciclo di gennaio. I ricontrolli e le controprove di dicembre usano lo stesso client e lo
+  stesso UA della prima misura, perché i WAF filtrano anche per UA e un cambio a metà giro renderebbe le misure non
+  confrontabili.
+- **Che cosa non cambia.** Ritmo per IP (≥ 5 s), niente CAPTCHA, niente login. Niente Tor e niente VPNGate (stessa
+  decisione).
+- Le regole «identità oneste» qui sotto valgono per i giri fino a dicembre 2026.
+
 ## Verifica estesa (1.1.0-beta, sugli enti con esito dubbio)
 - **Identità oneste** nelle richieste reali: bot del progetto, python-requests e curl con UA di default, UA da browser
   con l'URL del progetto, browser reale (Chromium di Playwright, UA standard, nessun plugin di occultamento).

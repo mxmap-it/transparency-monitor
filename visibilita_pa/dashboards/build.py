@@ -364,6 +364,11 @@ else if(!ev.shiftKey&&document.activeElement===z){{ev.preventDefault();a.focus()
 </script>"""
 
 
+PROVISIONAL = ('<div class="dummy" id="avviso-provvisorio">⚠ <b>Lavori in corso.</b> Le analisi sono ancora in corso '
+               'e cambiano in modo significativo: <b>tutti i dati di questa pagina sono assolutamente provvisori</b>. '
+               'Un ente segnato qui non è ancora accertato come non conforme.</div>')
+
+
 def page(dest: Path, rel: str, title: str, body: str, run: dict):
     up = "../" * rel.count("/")
     nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV if run.get("rup", True) or h != "rup.html")
@@ -373,6 +378,8 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict):
         dummy = ('<div class="dummy">⚠ <b>VERSIONE DI REVISIONE</b> (ROADMAP R1.4) sui dati veri di novembre '
                  '2026. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
+    if not run.get("dummy"):  # Fabio, D10, 7/12/2026: tutto pubblico, ma con l'avviso ben visibile
+        dummy = PROVISIONAL + dummy
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
@@ -1110,7 +1117,7 @@ ARTICLE_COL = {"cigs_bad": "CIG con link invalidi", "cigs_unreachable": "CIG con
 
 
 def build_articles(run, dest):
-    b = "<h1>Articoli</h1><p>Analisi generate dal software a ogni run; ogni numero linka la misura. Pubblicati solo dopo revisione.</p>"
+    b = "<h1>Articoli</h1><p>Analisi generate dal software a ogni run e pubblicate subito, senza una revisione articolo per articolo (decisione del 7/12/2026): sono <b>provvisorie</b> come tutti i dati del Monitor.</p>"
     for a in run["articles"]:
         if not a["data"]:
             continue

@@ -1,0 +1,146 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esenzioni PVL: domande aperte</title>
+<meta name="description" content="Accordi quadro, convenzioni e avvisi sui contratti: quando un CIG deve avere il suo avviso con il link ai documenti di gara? I dati di Transparency Monitor e le domande a cui serve una risposta giuridica.">
+<style>
+:root {
+  --bg: #faf9f6; --card: #ffffff; --fg: #1f2937; --muted: #6b7280;
+  --accent: #0f6b4f; --accent-soft: #e6f2ec; --warn: #9a5b00; --warn-soft: #fdf3e3;
+  --block: #a02c2c; --block-soft: #fbeaea; --line: #e5e1d8; --code: #f1efe9;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181c; --card: #1d2127; --fg: #e8e6e1; --muted: #9aa3ad;
+  --accent: #4fc396; --accent-soft: #15362a; --warn: #e3a94f; --warn-soft: #3a2d14;
+  --block: #e06c6c; --block-soft: #3a1d1d; --line: #2c313a; --code: #262b33;
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #15181c; --card: #1d2127; --fg: #e8e6e1; --muted: #9aa3ad;
+  --accent: #4fc396; --accent-soft: #15362a; --warn: #e3a94f; --warn-soft: #3a2d14;
+  --block: #e06c6c; --block-soft: #3a1d1d; --line: #2c313a; --code: #262b33;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 Georgia, 'Times New Roman', serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 36px 0 4px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 28px; font-size: .95rem; }
+h2 { font-size: 1.15rem; margin: 34px 0 10px; color: var(--accent); }
+h2::before { content: "§ "; color: var(--muted); }
+p { margin: 10px 0; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.kpi { flex: 1 1 150px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.kpi b { display: block; font-size: 1.5rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+.kpi span { color: var(--muted); font-size: .82rem; font-family: ui-sans-serif, system-ui, sans-serif; letter-spacing: .02em; }
+.kpi.ok b { color: var(--accent); } .kpi.warn b { color: var(--warn); } .kpi.block b { color: var(--block); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+.tbl { overflow-x: auto; margin: 14px 0; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; letter-spacing: .03em; text-transform: uppercase; }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: .85em; }
+.tag { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-family: ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+.tag.ok { background: var(--accent-soft); color: var(--accent); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.block { background: var(--block-soft); color: var(--block); }
+ul { padding-left: 22px; } li { margin: 6px 0; }
+.gate { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.foot { color: var(--muted); font-size: .85rem; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style></head><body>
+<main>
+<h1>Accordi quadro e convenzioni: quale avviso è dovuto per ogni contratto?</h1>
+<p class="sub">Transparency Monitor · 7 dicembre 2026 · articolo di lavoro, dati provvisori · cerchiamo una risposta giuridica</p>
+
+<h2>Il problema in breve</h2>
+<p>Per ogni contratto pubblico (ogni CIG) la Piattaforma per la pubblicità a valore legale (PVL) di ANAC dovrebbe
+contenere un avviso con il link ai documenti di gara. Transparency Monitor misura se l'avviso c'è e se il link
+funziona.</p>
+<p>Una parte molto grande dei CIG, però, non nasce da una gara propria: sono <b>contratti attuativi</b> di un
+accordo quadro o adesioni a una convenzione (per esempio Consip). Per questi contratti la legge prevede regole
+diverse, ma le dice chiaramente <b>solo per una parte</b>. Se li contassimo tutti come «avviso mancante», i numeri
+delle violazioni sarebbero gonfiati da centinaia di migliaia di casi forse in regola. Se li escludessimo tutti,
+potremmo nascondere violazioni vere.</p>
+<p>Per ora li mostriamo come <span class="tag warn">esenti per interpretazione</span>, <b>fuori dai totali</b>, e
+chiediamo a chi conosce la materia di aiutarci a decidere.</p>
+
+<h2>Che cosa dice la legge, con certezza</h2>
+<ul>
+<li><b>Art. 111 c.3 d.lgs. 36/2023</b> (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art111.html">testo archiviato</a>): per gli appalti basati su un
+accordo quadro <b>concluso ai sensi dell'art. 59</b> (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art59.html">art. 59</a>), le stazioni appaltanti
+sono esentate dall'inviare un avviso sui risultati per ciascun appalto e raggruppano gli avvisi <b>per
+trimestre</b>. È il regime sopra soglia (avvisi degli artt. 84-85).</li>
+<li>Non è un'esenzione dalla pubblicità: l'avviso trimestrale raggruppato resta dovuto. Dai dati per CIG non si vede,
+quindi oggi non possiamo verificarlo.</li>
+<li><b>Sistemi dinamici di acquisizione</b> (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art32.html">art. 32</a>): l'appalto specifico passa per
+invito, senza bando, ma l'avviso di aggiudicazione resta dovuto (art. 111 c.4).</li>
+</ul>
+<p>Tutto il resto è <b>interpretazione</b>: le convenzioni, gli accordi quadro sotto soglia
+(<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art48.html">art. 48 c.4</a>), quelli del codice precedente e i casi in cui il contratto «padre» non si
+riesce a determinare.</p>
+
+<h2>I numeri</h2>
+<div class="kpis">
+  <div class="kpi warn"><b>468.980</b><span>CIG da accordo quadro o convenzione (famiglia B1)</span></div>
+  <div class="kpi ok"><b>111.310</b><span>con base certa nell'art. 111 c.3 (23,7%)</span></div>
+  <div class="kpi block"><b>357.670</b><span>con base solo interpretativa</span></div>
+</div>
+<div class="tbl"><table>
+<tr><th>contratto «padre»</th><th>CIG</th><th>base dell'esenzione per CIG</th></tr>
+<tr><td>accordo quadro, nuovo codice, lotto ≥ 140.000 €</td><td>111.310</td><td><span class="tag ok">certa</span> art. 111 c.3</td></tr>
+<tr><td>accordo quadro, nuovo codice, lotto &lt; 140.000 €</td><td>24.433</td><td><span class="tag warn">interpretazione</span> sotto soglia</td></tr>
+<tr><td>accordo quadro, codice precedente</td><td>78.944</td><td><span class="tag warn">interpretazione</span> l'art. 111 c.3 nomina l'art. 59</td></tr>
+<tr><td>convenzione (art. 26 l. 488/1999 o soggetto aggregatore)</td><td>113.878</td><td><span class="tag warn">interpretazione</span></td></tr>
+<tr><td>appalto specifico di un sistema dinamico</td><td>24.652</td><td><span class="tag warn">interpretazione</span></td></tr>
+<tr><td>non determinabile dai dati</td><td>83.316</td><td><span class="tag warn">interpretazione</span></td></tr>
+<tr><td>padre non trovato o assente</td><td>32.447</td><td><span class="tag warn">interpretazione</span></td></tr>
+</table></div>
+<p style="font-size:.9rem;color:var(--muted)">Fonte: open data ANAC dei CIG (mirror del progetto), conteggio del
+1/12/2026. Il tipo di padre viene dalla modalità di realizzazione o, se manca, dall'oggetto della gara: è una stima,
+verificata a mano su un campione. La soglia di 140.000 € approssima il regime sopra soglia.</p>
+
+<h2>Le domande a cui serve una risposta</h2>
+<p>In ordine di peso: le prime due da sole decidono lo stato di oltre 440.000 CIG.</p>
+<div class="gate"><b>1. Accordi quadro.</b> I contratti attuativi di un accordo quadro ex art. 59 sono esenti
+dall'avviso per CIG? L'avviso trimestrale raggruppato dell'art. 111 c.3 deve contenere anche il link ai documenti
+richiesto dall'art. 85 c.4 (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art85.html">testo</a>)? E vale lo stesso per gli accordi quadro sotto soglia
+o del codice precedente?<br><i>Riguarda 214.687 CIG.</i></div>
+<div class="gate"><b>2. Convenzioni.</b> Le adesioni a convenzioni Consip o dei soggetti aggregatori (art. 26 l.
+488/1999) seguono la stessa regola degli accordi quadro, per analogia, oppure nessuna esenzione è scritta e
+l'avviso per CIG è dovuto? (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/anac-delibera-2023-582.pdf">delibera ANAC 582/2023</a>)<br><i>Riguarda 113.878
+CIG, più 115.763 con padre non determinabile.</i></div>
+<div class="gate"><b>3. Fuori dall'elenco ANAC.</b> Se un tipo di procedura non compare nell'Allegato I della
+delibera ANAC 263/2023 (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/anac-delibera-2023-263-allegato1.pdf">allegato</a>), vuol dire che nessun avviso è
+dovuto? Oppure vale il principio che il codice «non prevede deroghe» (comunicato ANAC del 10/1/2024)?<br>
+<i>Riguarda gli affidamenti diretti sotto i 5.000 € (277.934 CIG) e altre famiglie minori.</i></div>
+<div class="gate"><b>4. Procedure senza esito.</b> Se l'aggiudicazione non c'è ancora, l'avviso di esito non è
+ancora dovuto: le procedure negoziate senza bando e quelle con esito vuoto sono «non decidibili», oppure un CIG
+abbandonato va segnalato? (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art50.html">art. 50 c.9</a>)<br><i>Riguarda 72.782 negoziate e 165.097
+CIG con esito vuoto.</i></div>
+<div class="gate"><b>5. Sistemi dinamici.</b> Negli appalti specifici di un sistema dinamico l'avviso di
+aggiudicazione dell'art. 111 c.4 va dato per ogni appalto, o basta il raggruppamento trimestrale?<br><i>Riguarda
+circa 46.600 CIG.</i></div>
+<div class="gate"><b>6. Settori speciali sotto soglia.</b> L'art. 141 c.3 (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art141.html">testo</a>)
+non richiama l'art. 50, ma l'Allegato I ha schede per i settori speciali: l'avviso è dovuto?<br><i>Riguarda 4.227
+CIG.</i></div>
+<div class="gate"><b>7. Contratti esclusi.</b> I contratti esclusi dal codice (art. 56,
+<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/dlgs36-art56.html">testo</a>; artt. 136 e 139) hanno un CIG ma nessuna scheda di pubblicità: sono esenti, o
+vanno verificati caso per caso?<br><i>Al più 38.050 CIG.</i></div>
+<div class="gate"><b>8. Che cosa deve fare il link.</b> Il link ai documenti deve portare ai documenti senza
+registrazione e senza credenziali («accesso gratuito, illimitato e diretto», art. 88 c.1)? Un link generico alla
+home della piattaforma basta?</div>
+<div class="gate"><b>9. Accesso civico.</b> Il titolare del potere sostitutivo (art. 2 c.9-bis l. 241/1990,
+<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/foia/l241-1990-art2.html">testo</a>) va cercato nella pagina dell'accesso civico, come fa la delibera ANAC
+1310/2016 (<a href="https://github.com/mxmap-it/transparency-monitor/blob/main/normativa/prove/foia/anac-del-1310-2016-allegato1.pdf">allegato 1</a>), o basta la tabella dei procedimenti
+collegata dalla home?</div>
+
+<h2>Come rispondere</h2>
+<p>Se conosci la materia, rispondi anche a una sola domanda, citando la norma, la prassi ANAC o la giurisprudenza.
+Puoi aprire una segnalazione pubblica nel repository del progetto:
+<a href="https://github.com/mxmap-it/transparency-monitor/issues">github.com/mxmap-it/transparency-monitor/issues</a>.
+Ogni risposta entra nella documentazione normativa del progetto con la sua fonte e cambia lo stato dei CIG
+coinvolti nella versione successiva del metodo.</p>
+
+<p class="foot">Dati provvisori, analisi in corso. Metodo, conteggi e fonti:
+<a href="https://github.com/mxmap-it/transparency-monitor">repository transparency-monitor</a>
+(<code>decisions/pending-2026-12/d11-pvl-exemptions-dossier.md</code>, <code>normativa/ESENZIONI-PVL.md</code>).
+Dati CC BY 4.0. Pagina delle esenzioni: <a href="exemptions.html">cubo delle esenzioni</a>.</p>
+</main>
+</body></html>

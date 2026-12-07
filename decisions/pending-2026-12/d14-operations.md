@@ -1,6 +1,6 @@
 # D14 — Operatività: token per le release, backup, User-Agent, tunnel vecchio, seconda origine
 
-- **Stato:** da decidere.
+- **Stato:** deciso il 7/12 (`decisions/fabio-answers-2026-12-07.md`, seconda risposta).
 - **Correzione del piano.** Il punto (i) del piano diceva «non blocca»: è falso (correzione C del critico), vedi sotto.
 - **Gap:** PUBLIC-08, OPS-19, OPS-24, OPS-25, OPS-21 (VPNGate), PUBLIC-10. **Chi applica:** W3-6, W2-7, W1-11.
 

@@ -28,4 +28,23 @@
 
 ## Non decise
 
-D3, D10, D11, D12 (tutti i punti salvo la pagina pubblica), D13, D14.
+D3, D12 (tutti i punti salvo la pagina pubblica), D13. D11: le domande escono come articolo pubblico (sotto).
+
+## Seconda risposta, 7/12 mattina: D10, D14, D11
+
+> D10 tutto ok ma pubblica sempre tutto, seppur aggiornando che ci sono ancora work in progress significativi di
+> analisi e che i dati sono assolutamente provvisori d14 spezza il file, scrivi le routine di import e documentale e
+> si a tutti, ma togli Tor, e no user agent deve sembrare un chrome normalissimo altrimenti gli enti potrebbero
+> cercare di dare risultati diversi a transparency monitor. D14 scrivi un arricoletto online spiegando il problema,
+> fornendo qualche dato e le domande espliciti di cui serve una risposta
+
+| voce | decisione | note |
+|---|---|---|
+| D10 | **A, ma tutto resta pubblicato** | (i) riquadro «superata» sulla sintesi del 7/11, che **resta** nell'indice; (ii) PVL L1, Mappa AT e accesso civico diventano sezioni del Monitor; (iii) gli articoli si pubblicano **tutti**, senza attendere un'approvazione per articolo, con link alle misure. Ogni pagina pubblica porta un avviso ben visibile: **analisi in corso, dati assolutamente provvisori** |
+| D14 (i) | **B**: niente token, file divisi | file dei run divisi in parti sotto i 50 MB (anche il parquet), in git; `tools/release/import_run.py` (verify, join, sqlite) e istruzioni in `data/README.md` (commit 1552d89) |
+| D14 (ii) | sì | backup notturno di `lavoro/` e `archivio/` su secondario, 14 slot a rotazione con hard link, utente `vpabackup` limitato a rrsync (`scripts/backup_secondario.sh`) |
+| D14 (iii) | **no al nuovo UA dichiarato** | lo User-Agent deve essere quello di un **Chrome normalissimo**, senza il nome del progetto: un ente non deve poter riconoscere Transparency Monitor e servirgli risposte diverse. Si applica all'inizio del prossimo ciclo (i ricontrolli di dicembre restano con il client della prima misura, per confrontabilità); riga in METODO |
+| D14 (iv) | sì | azione di Fabio sul PC vecchio |
+| D14 (v) | **niente VPNGate e niente Tor**, nemmeno per la diagnosi | origine Tor tolta dal codice (commit 1552d89) |
+| D14 (vi) | sì | serve sbloccare per poco l'archiviazione del repository; le credenziali GitHub di mxmap.it non lo permettono: lo fa Fabio o si rinvia |
+| D11 | **articolo pubblico** | «D14 scrivi un articoletto» si riferisce alle esenzioni PVL (D11): articolo online che spiega il problema, con alcuni dati e le domande esplicite a cui serve una risposta (il dossier per il giurista, in forma pubblica) |

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import sqlite3
 import shutil
@@ -296,6 +297,9 @@ i progetti sanno sugli enti oltre IndicePA, con provenienza per valore: ponte CF
 discrepanze con IndicePA, indicatori; CSV, Parquet, JSON (CC BY-SA 4.0).</div>
 <div class="card"><b><a href="../indicepa-expand/index.html">indicepa-expand — base dati</a></b>La base dati della
 ricostruzione degli enti fuori IndicePA: copertura per campo, fonti e registro delle variazioni.</div>
+<div class="card"><b><a href="esenzioni-pvl-domande.html">Accordi quadro e convenzioni: le domande aperte</a></b>
+Articolo (7/12): quando un contratto attuativo deve avere il suo avviso con link? I numeri, che cosa dice la legge e
+le nove domande a cui serve una risposta giuridica.</div>
 <div class="card"><b><a href="exemptions.html">Esenzioni PVL</a></b>CIG dal 2024 senza avviso o senza link: famiglie e
 stato di esenzione proposto.</div>
 <h2>Metodo e disegno</h2>
@@ -356,6 +360,50 @@ def build_public() -> None:
         (pub / f.name).write_bytes(f.read_bytes())
 
 
+PROVISIONAL_ID = "avviso-provvisorio"
+PROVISIONAL_HTML = (f'<div id="{PROVISIONAL_ID}" style="margin:0;padding:10px 16px;background:#fff4d6;color:#4a3500;'
+                    'border-bottom:2px solid #e0a800;font:14px/1.45 system-ui,sans-serif">⚠ <b>Lavori in corso.</b> '
+                    'Le analisi sono ancora in corso e cambiano in modo significativo: <b>tutti i dati di questa '
+                    'pagina sono assolutamente provvisori</b>. Un ente segnato qui non è ancora accertato come non '
+                    'conforme.</div>')
+# il Monitor (site-real) e il disegno con dati finti (site) hanno l'avviso dal loro generatore; setup e slide no
+PROVISIONAL_SKIP = {"site", "site-real", "setup", "presentazione"}
+SUPERSEDED_HTML = ('<div style="margin:0;padding:10px 16px;background:#fde2e1;color:#5c0b07;border-bottom:2px solid '
+                   '#c62828;font:14px/1.45 system-ui,sans-serif">⛔ <b>Sintesi superata.</b> Questa sintesi del 7/11/2026 '
+                   'resta pubblicata per trasparenza, ma i suoi numeri sono stati superati dai giri di dicembre (per '
+                   'esempio i «confermati» C2/C3 precedono la decisione del 1/12). I dati correnti sono nel '
+                   '<a href="site-real/">Monitor</a>.</div>')
+
+
+def add_provisional_notice(pub: Path) -> int:
+    """Avviso «dati assolutamente provvisori» subito dopo <body> in ogni pagina pubblica che non l'ha già
+    (Fabio, D10, 7/12/2026: tutto resta pubblicato, con l'avviso). Idempotente: si riconosce dall'id."""
+    n = 0
+    for root, dirs, files in os.walk(pub, followlinks=True):  # pvl-level1, foia, residential sono link
+        if Path(root) == pub:
+            dirs[:] = [d for d in dirs if d not in PROVISIONAL_SKIP]
+        for name in files:
+            if name.endswith(".html"):
+                n += _add_notice(Path(root) / name)
+    return n
+
+
+def _add_notice(f: Path) -> int:
+    try:
+        html = f.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return 0
+    if PROVISIONAL_ID in html:
+        return 0
+    notice = PROVISIONAL_HTML
+    if f.name.startswith("monitoraggio-2026-11-07"):
+        notice = SUPERSEDED_HTML + notice
+    m = re.search(r"<body[^>]*>", html, re.I)
+    html = html[:m.end()] + notice + html[m.end():] if m else notice + html
+    f.write_text(html, encoding="utf-8")
+    return 1
+
+
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     (OUT / "index.html").write_text(build_index(), encoding="utf-8")
@@ -387,6 +435,7 @@ def main() -> int:
         foia.build()
     except Exception as exc:  # noqa: BLE001
         print(f"accesso civico (sperimentale) non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
+    add_provisional_notice(OUT / "public")  # per ultimo: dopo ogni pagina rigenerata
     print(f"hub scritto in {OUT}")
     return 0
 

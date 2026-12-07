@@ -1,6 +1,6 @@
 # D10 — Pagine accessorie: sintesi del 7/11, sezioni del Monitor, articoli
 
-- **Stato:** da decidere.
+- **Stato:** deciso il 7/12 (`decisions/fabio-answers-2026-12-07.md`, seconda risposta).
 - **Correzione del piano.** Il punto (i) del piano partiva da un fatto falso: «oggi ha il riquadro "superata"». Non è
   vero (correzione C del critico, verificata qui sotto). Il riquadro è lavoro di W1-15.
 - **Gap:** PVL-M3, PUBLIC-16, PUBLIC-24. **Chi applica:** W1-15 (riquadro), W2-5 (articoli), W3-4 (indice pubblico).

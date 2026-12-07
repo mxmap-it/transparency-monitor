@@ -137,6 +137,19 @@ scambio con l'ente.
 | R13.5 | chat Telegram di collaborazione del progetto | todo | ⛔ Fabio |
 | R13.6 | **pagina pubblica dell'imbuto, comprensibile a un giurista** (Fabio 7/12): flowchart e rappresentazioni visuali dell'intera pipeline, da IndicePA all'esito; per ogni stadio che cosa fa il software, quale prova conserva, perché un ente esce come «trovato», «non decidibile» o «violazione». Comprende l'imbuto di conferma di D7 (menu e link in JavaScript, screenshot e testo visibile), il ciclo di retroazione (ogni sezione trovata dopo è un bug del software, con ticket) e, a fine pipeline, la contro-ricerca con più LLM e la verifica partecipata con l'ente. Numeri per stadio dal run, linguaggio non tecnico, glossario | todo | T-002, D7, `percorsi/` attuale come base |
 
+## R14 — Decisioni di Fabio del 7/12/2026 da applicare (`decisions/fabio-answers-2026-12-07.md`)
+
+| # | compito | stato | dipende da |
+|---|---|---|---|
+| R14.1 | T-002: ingressi alternativi al sito IndicePA come funzionalità del software (test, riga in METODO); ogni caso trovato dopo dalle LLM o a mano è un bug con ticket | in corso | — |
+| R14.2 | D6: via `internal_search` (una GET per ente, solo pagine accettate), popola `search` e `paths_agree` | todo | — |
+| R14.3 | D7: imbuto di conferma sui negativi AT (menu e link in JavaScript, poi screenshot della pagina intera e testo visibile); solo dopo, violazione | todo | R14.1 |
+| R14.4 | D10: avviso «analisi in corso, dati assolutamente provvisori» su ogni pagina pubblica; riquadro «superata» sulla sintesi del 7/11 (resta nell'indice); articoli pubblicati tutti; PVL L1, Mappa AT e accesso civico come sezioni del Monitor | avviso e riquadro: in corso; sezioni: todo | — |
+| R14.5 | D14: client come un Chrome normalissimo dal ciclo di gennaio (METODO, «Identità del client») | todo, a inizio ciclo | — |
+| R14.6 | D14: backup notturno su secondario (`scripts/backup_secondario.sh`) e riga cron | primo giro in corso | — |
+| R14.7 | D11: articolo pubblico sulle esenzioni PVL con dati e domande esplicite | in corso | — |
+| R14.8 | contro-ricerca con più LLM su **tutti** i negativi (AT, accesso civico, poi WB) | todo, solo a fine pipeline | R13.1-R13.2, R14.1-R14.3 |
+
 ## Sequenza e parallelismi
 
 R0 → R1 (⛔ revisione) → R2 (in parallelo a R1 dopo R0) → R3 → R4 → R5 → R6 (⛔) → R7; R8/R9 a valle di R4.
