@@ -31,7 +31,8 @@ def nav_items(run: dict) -> list:
             ("Cambiamenti", "cambiamenti.html"), ("Articoli", "articoli.html"), ("Come verificare", "verifica.html")]
     if run.get("rup", True):
         data.append(("RUP", "rup.html"))
-    return [("Panoramica", "index.html"), ("Dati", data), ("Statistiche", "approfondimento.html"),
+    data.insert(5, ("Approfondimento sulla confidenza", "approfondimento.html"))
+    return [("Panoramica", "index.html"), ("Dati", data), ("Statistiche", "statistiche.html"),
             ("Segnalazioni", "segnalazioni.html"), ("Lavori in corso", "lavori.html"), ("Roadmap", "roadmap.html"),
             ("Documentazione", "documentazione/index.html"), ("Comunità", "comunita.html")]
 
@@ -105,7 +106,7 @@ navigazione</span>{icon("it-close-big", up)}</button></div>
 
 def footer(run: dict, up: str, run_line: str) -> str:
     cols = [("Dati", [("Panoramica", "index.html"), ("Enti", "enti/index.html"), ("Violazioni", "violazioni.html"),
-                      ("Statistiche avanzate", "approfondimento.html"), ("Open data", f"{REPO}/tree/main/data")]),
+                      ("Statistiche avanzate", "statistiche.html"), ("Open data", f"{REPO}/tree/main/data")]),
             ("Metodo", [("Documentazione", "documentazione/index.html"), ("Metodo di misura", "documentazione/metodo.html"),
                         ("Come verificare", "verifica.html"), ("Percorsi probatori", "documentazione/percorsi-probatori.html")]),
             ("Progetto", [("Lavori in corso", "lavori.html"), ("Roadmap", "roadmap.html"),
@@ -169,6 +170,16 @@ background:#0066cc;color:#fff;font-weight:700;display:flex;align-items:center;ju
 .tm-mock::before{content:"Anteprima · non attivo";position:absolute;top:-12px;right:14px;background:#a66300;color:#fff;
 font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px}
 .tm-mail{font-family:"Lora",Georgia,serif;background:#fff;border:1px solid #d9dadb;border-radius:8px;padding:16px 18px}
+.tm-bars{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:.92rem}
+.tm-bars td{border:0!important;padding:3px 8px!important;vertical-align:middle;background:transparent}
+.tm-bars td.lab{width:34%;color:#17324d}.tm-bars td.val{width:15%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm-bars .trk{background:#eef2f6;border-radius:4px;height:14px;position:relative;overflow:hidden}
+.tm-bars .fil{height:100%;border-radius:0 4px 4px 0;background:#0066cc;min-width:2px}
+.tm-bars tr:hover td{background:#f0f6fc}.tm-bars .fil.ok{background:#008758}.tm-bars .fil.warn{background:#a66300}
+.tm-bars .fil.bad{background:#cc334d}.tm-bars .fil.muted{background:#8796a5}
+.tm-chart{background:#fff;border:1px solid #e3e4e6;border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.tm-chart h3{margin-top:0}.tm-chart .src{font-size:.82rem;color:#5d7083;margin:8px 0 0}
+@media (max-width:576px){.tm-bars td.lab{width:42%}}
 .tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
 .tm-tg-cta{background:#08c;padding:48px 0;margin:40px 0 0}.tm-tg-cta h2{font-size:1.8rem}
 .tm-tg-btn{background:#fff;color:#08c}.tm-tg-btn .icon{fill:#08c}.tm-tg-btn:hover{background:#e8f6fd;color:#0077b3}
@@ -177,7 +188,17 @@ background:#08c;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4p
 text-decoration:none;font-weight:600;font-size:.95rem}.tm-tg-fab .icon{fill:#fff}.tm-tg-fab:hover{color:#fff;background:#0077b3}
 .tm-live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#008758;margin-right:6px;
 animation:tmpulse 2s infinite}@keyframes tmpulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
+@media (prefers-reduced-motion:reduce){.tm-bars{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:.92rem}
+.tm-bars td{border:0!important;padding:3px 8px!important;vertical-align:middle;background:transparent}
+.tm-bars td.lab{width:34%;color:#17324d}.tm-bars td.val{width:15%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm-bars .trk{background:#eef2f6;border-radius:4px;height:14px;position:relative;overflow:hidden}
+.tm-bars .fil{height:100%;border-radius:0 4px 4px 0;background:#0066cc;min-width:2px}
+.tm-bars tr:hover td{background:#f0f6fc}.tm-bars .fil.ok{background:#008758}.tm-bars .fil.warn{background:#a66300}
+.tm-bars .fil.bad{background:#cc334d}.tm-bars .fil.muted{background:#8796a5}
+.tm-chart{background:#fff;border:1px solid #e3e4e6;border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.tm-chart h3{margin-top:0}.tm-chart .src{font-size:.82rem;color:#5d7083;margin:8px 0 0}
+@media (max-width:576px){.tm-bars td.lab{width:42%}}
+.tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
 .tm-tg-cta{background:#08c;padding:48px 0;margin:40px 0 0}.tm-tg-cta h2{font-size:1.8rem}
 .tm-tg-btn{background:#fff;color:#08c}.tm-tg-btn .icon{fill:#08c}.tm-tg-btn:hover{background:#e8f6fd;color:#0077b3}
 .tm-tg-fab{position:fixed;right:18px;bottom:18px;z-index:1030;display:inline-flex;align-items:center;gap:8px;
@@ -625,7 +646,129 @@ def home_hero(run: dict) -> tuple[str, str]:
             f'href="{ISSUES}" target="_blank" rel="noopener">GitHub Issues</a></div></div>')
 
 
-PORTAL_BUILDERS = (build_docs, build_jobs, build_roadmap, build_reports, build_community, build_brand)
+def _bars(rows, fmt_val=None, cls_of=None, max_v=None) -> str:
+    """Barre orizzontali in una tabella: etichetta, barra, valore. È insieme grafico e tabella (accessibile, leggibile
+    senza colore); il dettaglio va nel title della riga (tooltip al passaggio)."""
+    if not rows:
+        return '<p class="text-muted">Nessun dato.</p>'
+    m = max_v or max(v for _, v, _ in rows) or 1
+    out = ['<table class="tm-bars">']
+    for lab, v, tip in rows:
+        w = max(0.0, min(100.0, 100 * v / m))
+        cls = cls_of(lab) if cls_of else ""
+        out.append(f'<tr title="{e(tip)}"><td class="lab">{e(lab)}</td><td><div class="trk"><div class="fil {cls}" '
+                   f'style="width:{w:.1f}%"></div></div></td><td class="val">{fmt_val(v) if fmt_val else num(v)}</td></tr>')
+    return "".join(out) + "</table>"
+
+
+def _pct(v: float) -> str:
+    return f"{v:.1f}%".replace(".", ",")
+
+
+def build_stats(run: dict, dest: Path, page) -> None:
+    """Statistiche avanzate: esiti per pilastro, confronti per regione e categoria, imbuto di scoperta, gestori."""
+    from collections import Counter, defaultdict
+    from visibilita_pa.dashboards import build as B
+    ents = run.get("entities", [])
+    if not ents:
+        return
+    measured = [x for x in ents if x["at"]["status"] not in ("at_not_measured",)]
+    st = Counter(x["at"]["status"] for x in ents)
+    status_rows = [(B.lab(k), n, f"{num(n)} enti, {_pct(100 * n / len(ents))} del perimetro") for k, n in st.most_common()]
+    lab2cls = {B.lab(k): B.STATUS_CLS.get(k, "") for k in st}
+
+    def by(key, min_n=1):
+        g = defaultdict(list)
+        for x in ents:
+            g[x[key]].append(x)
+        rows = []
+        for k, xs in g.items():
+            m = [x for x in xs if x["at"]["status"] != "at_not_measured"]
+            if len(m) < min_n:
+                continue
+            bad = sum(1 for x in m if B.at_bad(x))
+            cig = sum(x["pvl"]["cigs"] for x in xs)
+            conf = sum(B.pvl_figs(x)["confirmed"] for x in xs)
+            rows.append({"k": k, "n": len(xs), "m": len(m), "bad": bad, "pct_bad": 100 * bad / len(m),
+                         "cov": 100 * len(m) / len(xs), "cig": cig, "per1000": 1000 * conf / cig if cig else 0.0})
+        return rows
+    reg = [r for r in by("region") if r["k"] != "regione ignota"]
+    cat = by("category", min_n=20)
+
+    def chart(title, body, note=""):
+        return (f'<div class="tm-chart"><h3 class="h5">{e(title)}</h3>{body}'
+                f'{f"<p class=src>{note}</p>" if note else ""}</div>')
+
+    reg_bad = _bars([(r["k"], r["pct_bad"], f'{num(r["bad"])} su {num(r["m"])} enti misurati') for r in
+                     sorted(reg, key=lambda r: -r["pct_bad"])], _pct, max_v=max(r["pct_bad"] for r in reg) or 1)
+    reg_cov = _bars([(r["k"], r["cov"], f'{num(r["m"])} enti misurati su {num(r["n"])}') for r in
+                     sorted(reg, key=lambda r: r["cov"])], _pct, max_v=100)
+    reg_pvl = _bars([(r["k"], r["per1000"], f'{num(r["cig"])} CIG') for r in
+                     sorted(reg, key=lambda r: -r["per1000"])], lambda v: f"{v:.1f}".replace(".", ","))
+    cat_bad = _bars([(r["k"], r["pct_bad"], f'{num(r["bad"])} su {num(r["m"])} enti misurati') for r in
+                     sorted(cat, key=lambda r: -r["pct_bad"])[:20]], _pct, max_v=max(r["pct_bad"] for r in cat) or 1)
+    disc = run.get("at_discovery") or {}
+    lv = disc.get("found_at_level") or {}
+    lv_names = {"L0": "L0 · pagina statica", "L1": "L1 · indirizzi noti", "L2": "L2 · JavaScript",
+                "L3": "L3 · interazione (menu, cookie)", "L4": "L4 · browser completo"}
+    funnel = _bars([(lv_names.get(k, k), v, f"sezioni trovate al livello {k}") for k, v in sorted(lv.items())])
+    outc = disc.get("outcomes") or {}
+    o_names = {"found_from_home": "trovata dalla home", "found_not_linked": "trovata ma non collegata dalla home",
+               "not_found_from_home": "non trovata dalla home", "home_unreachable": "home irraggiungibile",
+               "no_home_url": "nessun sito in IndicePA", "captcha_challenge": "CAPTCHA o challenge"}
+    o_cls = {"trovata dalla home": "ok", "trovata ma non collegata dalla home": "warn", "non trovata dalla home": "bad",
+             "home irraggiungibile": "muted", "nessun sito in IndicePA": "muted", "CAPTCHA o challenge": "muted"}
+    outcomes = _bars([(o_names.get(k, k), v, f"{num(v)} enti") for k, v in sorted(outc.items(), key=lambda kv: -kv[1])],
+                     cls_of=lambda l: o_cls.get(l, ""))
+    foia = _foia_outcomes()
+    f_names = {"foia_compliant": "pagina completa", "foia_office_missing_candidate": "ufficio o recapiti mancanti (candidato)",
+               "foia_not_found": "pagina non trovata", "foia_not_decidable": "non decidibile"}
+    f_cls = {"pagina completa": "ok", "ufficio o recapiti mancanti (candidato)": "warn", "pagina non trovata": "bad",
+             "non decidibile": "muted"}
+    foia_html = _bars([(f_names.get(k, k), v, f"{num(v)} enti") for k, v in sorted(foia.items(), key=lambda kv: -kv[1])],
+                      cls_of=lambda l: f_cls.get(l, ""))
+    plats = sorted(((k, v) for k, v in (run.get("platforms") or {}).items()
+                    if k not in ("own_site", "other_third_party", "not_measured")), key=lambda kv: -kv[1]["blocked"])[:15]
+    plat_html = _bars([(k, v["blocked"], f'{num(v["blocked"])} enti non in regola su {num(v["entities"])} serviti')
+                       for k, v in plats], cls_of=lambda l: "warn")
+    head = run.get("headline", {})
+    tiles = [(num(len(ents)), "enti nel perimetro"), (num(len(measured)), "enti con sezione AT misurata"),
+             (_pct(100 * len(measured) / len(ents)), "copertura della misura AT"),
+             (num((head.get("pvl") or {}).get("confirmed")), "CIG con violazione PVL confermata")]
+    t = "".join(f'<div class="col-6 col-lg-3 mb-3"><div class="card card-bg h-100"><div class="card-body">'
+                f'<div class="tm-kpi">{v}<small>{e(l)}</small></div></div></div></div>' for v, l in tiles)
+    b = (f'<h1>Statistiche avanzate</h1><p class="lead">Gli stessi dati del Monitor letti per pilastro, per territorio, '
+         f'per tipo di ente e per gestore. Passa sopra una riga per il dettaglio. Ogni barra è anche una riga di tabella: '
+         f'si legge senza colori.</p><div class="row">{t}</div>'
+         '<h2>Amministrazione trasparente</h2><div class="row"><div class="col-lg-6">'
+         + chart("Esito per ente", _bars(status_rows, cls_of=lambda l: lab2cls.get(l, "")),
+                 "Tutto il perimetro. «Non ancora misurata» non è una violazione.")
+         + chart("Imbuto di scoperta: dove si trova la sezione", outcomes,
+                 f"Giro {e(', '.join(disc.get('runs', [])))}, {num(disc.get('entities'))} enti, metodo "
+                 f"{e(disc.get('method_version', ''))}.")
+         + '</div><div class="col-lg-6">'
+         + chart("Livello dell'imbuto che ha trovato la sezione", funnel,
+                 "Più alto il livello, più il sito rende difficile trovare la sezione a un programma.")
+         + chart("Gestori con più enti non in regola", plat_html,
+                 "Una correzione del gestore sistema tutti i suoi enti in un colpo solo.")
+         + '</div></div><h2>Per territorio</h2><div class="row"><div class="col-lg-6">'
+         + chart("Enti con sezione AT non in regola, per regione", reg_bad, "Percentuale sugli enti misurati.")
+         + chart("Copertura della misura AT, per regione", reg_cov, "Enti con sezione misurata sul totale.")
+         + '</div><div class="col-lg-6">'
+         + chart("Violazioni PVL confermate ogni 1.000 CIG, per regione", reg_pvl,
+                 "Stati giuridici proposti, non validati (R2.5).")
+         + '</div></div><h2>Per tipo di ente</h2>'
+         + chart("Enti con sezione AT non in regola, per categoria (le 20 più alte)", cat_bad,
+                 "Solo categorie con almeno 20 enti misurati.")
+         + '<h2>Accesso civico</h2>'
+         + chart("Esito del giro completo", foia_html, "Misura sperimentale, esiti non validati e fuori dal Monitor.")
+         + '<p>Il dettaglio della confidenza (confermato, misurato, candidato, ignoto) è nell\'<a href="approfondimento.html">'
+         'approfondimento</a>; i dati grezzi negli <a href="' + REPO + '/tree/main/data">open data</a>.</p>')
+    page(dest, "statistiche.html", "Statistiche avanzate", b, run,
+         description="Statistiche di Transparency Monitor per pilastro, regione, categoria di ente e gestore.")
+
+
+PORTAL_BUILDERS = (build_stats, build_docs, build_jobs, build_roadmap, build_reports, build_community, build_brand)
 
 
 def rebuild(site: Path, run_json: Path) -> int:
