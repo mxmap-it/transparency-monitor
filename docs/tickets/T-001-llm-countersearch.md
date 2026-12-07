@@ -111,6 +111,65 @@ software sull'URL proposto. Una LLM non conferma né smentisce una non conformit
   domanda e cancellazione, cronologie verificate pulite. DeepSeek non è collegato nel Chrome condiviso (rimanda al
   login): escluso finché Fabio non lo collega. Prova su Sabbioneta: Qwen e Grok trovano `sabbioneta.e-pal.it/L190`.
 
+## Risultati del pilota (7/12/2026)
+
+40 casi (20 AT, 20 accesso civico) × 6 LLM. Gemini si è fermata dopo 27 risposte, esclusa il 5/12. DeepSeek non è
+collegata. 224 risposte; 71 coppie ente-URL proposte e verificate dal datacenter (`verify --no-home`). La riprova da
+casa degli URL irraggiungibili si fa di notte, con uno slot del tunnel.
+
+URL proposti per LLM: ChatGPT 26/40, Qwen 29/40, Claude 14/37, Gemini 14/27, Grok 10/40, Mistral 10/40.
+
+| pilastro | verificato | scartato | irraggiungibile | inventato/morto |
+|---|---|---|---|---|
+| AT | 15 (14 + 1 da casa) | 5 | 12 | 0 |
+| accesso civico | 2 | 35 | 1 | 1 |
+
+**AT: 10 enti su 20 negativi hanno una sezione AT vera trovata da almeno una LLM.** Nostro esito per i 10:
+- 5 `not_found_from_home`;
+- 3 `home_unreachable`;
+- 2 `found_not_linked`.
+
+Il campione è piccolo, ma è un forte segnale di falsi negativi nell'imbuto.
+
+| ente | nostro esito | trovato | classe |
+|---|---|---|---|
+| Pignataro Patrimonio (03391710617) | home_unreachable | `pignataropatrimonio.it/amministrazione-trasparente/` | sito IndicePA sbagliato (`.srl` al posto di `.it`) |
+| BIM Sarca (90017140238) | home_unreachable | `bimsarca.tn.it/…/amministrazione_trasparente,21.html` | sito IndicePA assente (`https://---`) |
+| Parco Lilibeo (91039170815) | not_found_from_home | `parchiarcheologici.regione.sicilia.it/lilibeo-marsala/…` | sezione sul sito della Regione, non su quello IndicePA |
+| Unione Valli Astigiane (92065180058) | not_found_from_home | `unionevalliastigiane.at.it/Menu?IDVoceMenu=140071` | sito IndicePA superato (piattaforma comuninrete) |
+| IIS Alberti Rimini (82007810409) | not_found_from_home | `albertirimini.edu.it/amministrazione-trasparente` | il «sito» IndicePA è una pagina di trasparenza-pa.net, non il sito della scuola |
+| Istituto Cesareo (84004440834) | home_unreachable | `trasparenza-pa.net/?codcli=Sc22133` | home irraggiungibile; sezione su piattaforma esterna |
+| IC Cinisi (97163700822) | not_found_from_home | `trasparenza-pa.net/?codcli=SC22284` | home irraggiungibile dal datacenter; piattaforma esterna non collegata o respinta |
+| Poggio Torriana (04110220409) | not_found_from_home | `poggiotorriana.trasparenza-valutazione-merito.it` | piattaforma esterna mai vista tra i candidati |
+| Saint-Christophe (00107730079) | found_not_linked | `trasparenza.partout.it/enti/Saint-Christophe` | piattaforma bloccata ai datacenter (L0 timeout); L5 l'ha poi trovata (D2) |
+| Istituto Tambosi (80016420228) | found_not_linked | `tambosi.tn.it/amministrazione-trasparente/` | stessa sezione già trovata da noi (L1, valida) ma «non collegata dalla home»: non è un negativo, nel campione per scelta degli esiti |
+
+Classi:
+1. **Sito IndicePA sbagliato, assente o superato.** 6 casi su 10, il difetto più grande. Dal sito ufficiale si
+   arriva nel posto sbagliato. Servono ingressi alternativi: URL AT già noti, URL della relazione L.190, link
+   delle gare (PVL), ricerca web. → **T-002**.
+2. **Piattaforma esterna di trasparenza non trovata.** 3 casi: trasparenza-pa.net, trasparenza-valutazione-merito,
+   partout. La home non risponde o non collega, oppure la piattaforma blocca il datacenter. Servono:
+   - un indice delle piattaforme per ente (codice cliente, sottodominio per ente);
+   - la riprova da casa dei candidati su piattaforma. → **T-003**.
+3. **Classificazione** (D1 del 5/12): link AT presente ma destinazione irraggiungibile, oggi «non trovata».
+
+**Accesso civico: le pagine proposte sono quasi sempre quelle che avevamo già (35 scartate).**
+- In 18 casi la regola non vi trova nessun elemento (ufficio, recapiti, modalità, potere sostitutivo).
+- Su 6 di questi la lettura con browser dà lo stesso esito: **non è JavaScript**. Le pagine sono spesso indici o
+  menu (es. Fano, «Accesso civico generalizzato»), e gli elementi possono stare in sottopagine o documenti
+  collegati, oppure mancare davvero.
+- Da decidere con il campione manuale (R13.2) prima di toccare la regola. Un solo caso verificato (IZSLER, pagina
+  URP «modalità di presentazione delle richieste di accesso»): pagina dedicata su un percorso diverso da
+  «Altri contenuti».
+
+Prossimi passi:
+- [ ] riprova da casa, di notte, dei 13 URL irraggiungibili (`verify --redo-unreachable`);
+- [ ] T-002 e T-003;
+- [ ] campione manuale delle 35 pagine di accesso civico scartate;
+- [ ] giro lento su tutti i negativi solo dopo T-002, perché la classe 1 domina e una LLM non serve a scoprire
+  ogni volta un sito IndicePA sbagliato.
+
 ## Diagnosi (casi)
 
 | # | ente | nostro esito | trovato dalle LLM | verifica | classe | difetto nostro |
