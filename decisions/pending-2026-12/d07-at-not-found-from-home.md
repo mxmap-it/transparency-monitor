@@ -1,6 +1,6 @@
 # D7 — «Sezione AT non trovata dalla home»: dato o violazione, e con quale persistenza
 
-- **Stato:** da decidere. Questa scheda prepara AT-14. La classe `at_missing` resta «non misurata» finché Fabio non
+- **Stato:** deciso il 7/12: violazione dopo un imbuto di conferma sui negativi (`decisions/fabio-answers-2026-12-07.md`). Questa scheda prepara AT-14. Prima della decisione la classe `at_missing` restava «non misurata» finché Fabio non
   decide (`decisions/at-discovery-funnel-2026-12-01.md`, «Mai una violazione»).
 - **Gap:** AT-14. **Chi applica:** W2-3 (ricontrollo a 3 giorni), W2-2 (Monitor), W3-5 (regole).
 - **Fonti:**

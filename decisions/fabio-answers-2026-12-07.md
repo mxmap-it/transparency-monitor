@@ -1,0 +1,31 @@
+# Risposte di Fabio del 7/12/2026: T-002, D6, D7, modello linguistico, marca temporale
+
+- **Fonte.** Messaggio di Fabio nella sessione di lavoro del 7/12/2026, mattina (Roma).
+- **Schede.** In `decisions/pending-2026-12/` e `docs/tickets/`.
+
+## Testo di Fabio
+
+> T002: si, ricorda che dobbiamo sempre riportare quel metodo di rilevabilità come funzionalità del software, e solo
+> alla fine della pipeline completa avremo il recheck di tutti i negativi con molteplici LLM, e sempre dovrà esserci
+> un feedback loop di miglioramento del software per quei rilevamenti particolari come bug del software. d6 bella idea
+> si. D7 è una violazione, ma consideriamo che dovremo avere solo sui negativi in violazione, imbuto con ricontrollo di
+> tutti i menu, tutti link, fatto in JavaScript, e ultima istanza uno screenshot della pagina completa con analisi del
+> testo visibile per vedere se abbiamo avuto problemi nel rilevamento, e anche in quel caso dovremo aprire un bug per
+> migliorare il software per rilevare quel caso. D10 non ho capito d11 […] Spiega meglio d14 non ho capito. Modello
+> LLM: oggi usiamo sonnet e opus, ma a regime dovremo usare modelli openweight su regolo.ai e li sceglieremo. marca
+> temporale: non serve
+
+## Come si legge
+
+| voce | decisione | note |
+|---|---|---|
+| T-002 | **sì, si parte** | ogni via di rilevamento trovata (dalle LLM o a mano) diventa una **funzionalità del software**, con test e riga in METODO: non un'eccezione per ente. La contro-ricerca con più LLM su **tutti** i negativi si fa **solo alla fine della pipeline completa**. Ogni caso che le LLM trovano e il software no è un **bug del software** e apre un ticket di miglioramento (ciclo di retroazione permanente) |
+| D6 | **A**: ricerca interna ammessa | alle condizioni della scheda (una GET per ente, niente login né CAPTCHA, solo pagine accettate, via a sé) |
+| D7 | **C, con un imbuto di conferma** | «sezione AT non trovata dalla home» è una **violazione**, ma solo dopo un imbuto sui negativi: (1) ricontrollo in JavaScript di tutti i menu e di tutti i link della home; (2) in ultima istanza screenshot della pagina intera e analisi del testo visibile, per scoprire un difetto di rilevamento. Se l'analisi trova la sezione, il caso è un bug del software e apre un ticket. La soglia di persistenza (b) resta quella della proposta (3 giorni UTC; #85 per «home irraggiungibile») finché Fabio non dice altro |
+| modello linguistico | oggi Sonnet e Opus; **a regime modelli open-weight su regolo.ai**, scelti da Fabio | nessuna chiamata API nuova senza la scelta del modello e del budget |
+| marca temporale RFC 3161 | **non serve** | si chiude la voce; restano sha256 e manifest |
+| D10, D11, D14 | da rispiegare | spiegazione più semplice data in sessione il 7/12 |
+
+## Non decise
+
+D3, D10, D11, D12 (tutti i punti salvo la pagina pubblica), D13, D14.

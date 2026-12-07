@@ -1,6 +1,6 @@
 # D6 — Ricerca interna AT: si può usare il modulo di ricerca del sito?
 
-- **Stato:** da decidere.
+- **Stato:** deciso il 7/12: A (`decisions/fabio-answers-2026-12-07.md`).
 - **Gap:** AT-20. **Chi applica:** W3-5.
 - **Fonti:**
   - SPECIFICA §5.3: tre accessi per ogni sezione (home, ricerca interna, URL diretti); il confronto delle vie è un esito.

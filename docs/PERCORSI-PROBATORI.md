@@ -520,10 +520,11 @@ prima si misura tutto ciò che si può misurare in modo passivo.
 2. **Modello e budget dell'agente AT.** Proposta: Sonnet 5.5, tetto 15 passi per ingresso, 700 $ per giro.
 3. **Ricerca online come ingresso.** Se sì, quale motore o servizio, e con quali limiti (solo domini dell'ente o
    piattaforme note).
-4. **Fornitore della marca temporale RFC 3161.** TSA qualificata eIDAS (a pagamento) o TSA gratuita più
-   OpenTimestamps.
+4. **Fornitore della marca temporale RFC 3161.** Deciso il 7/12: non serve (Fabio). Restano sha256, radice di Merkle e
+   manifest.
 5. **Pubblicazione dei pacchetti perizia** (contengono tracce con l'IP del server, mai quello di casa).
-6. **D7** (negativi AT come dato o violazione, soglia di persistenza) resta il presupposto dell'agente L6.
+6. **D7** deciso il 7/12: violazione dopo l'imbuto di conferma sui negativi (menu e link in JavaScript, poi screenshot
+   della pagina intera e analisi del testo visibile; ogni sezione trovata così è un bug del software).
 7. **Precedenza del ciclo continuo sui giri mensili**: quando passare (F9) e come convivere con la doppia statistica
    del Monitor.
 8. **Whistleblowing**: perimetro dell'accessibilità (d'uso, web o entrambe); se la profondità in clic e il piano

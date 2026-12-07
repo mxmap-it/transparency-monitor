@@ -94,7 +94,7 @@ profilo robots su tutta la PA, poi i paesi UE pilota.
 
 Analisi e fasi in `docs/PERCORSI-PROBATORI.md` (§10, fasi F1-F10), pagina pubblica `public/percorsi/`.
 R10.1 ingressi mancanti dell'imbuto AT (URL AT noto, URL L.190) · R10.2 registro unico di tentativi e rilievi ·
-R10.3 prove con valore peritale (WARC per giorno, marca temporale RFC 3161 ⛔ fornitore, custodia, replay) ·
+R10.3 prove con valore peritale (WARC per giorno, marca temporale RFC 3161 non serve (Fabio 7/12), custodia, replay) ·
 R10.4 PVL L2-JS · R10.5 passaggio con modello linguistico sul residuo PVL ⛔ modello e budget · R10.6 agente per i
 negativi AT ⛔ D7 e ricerca online · R10.7 pacchetto «perizia» · R10.8 pulizia per il ciclo continuo · R10.9 ciclo
 continuo con notifiche preparate e spente · R10.10 serie longitudinali.
