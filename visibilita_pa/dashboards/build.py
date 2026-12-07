@@ -926,8 +926,9 @@ def build_entities(run, dest):
                   f'{" · " + num(a["units"]) + " articolazioni" if a.get("units") else ""}</span></p>'
                   f'<p class=muted>Base dell\'autonomia: {e(a.get("basis", ""))}</p>')
         if x.get("site_note"):
-            b += (f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; decisione del "
-                  "1/12/2026).</p>")
+            why = ("ingressi alternativi, T-002, 7/12/2026" if x.get("ipa_site_fix") and
+                   x["site_note"].startswith("sito in IndicePA errato") else "decisione del 1/12/2026")
+            b += f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; {why}).</p>"
         cfx = x["confidence"]
         if run.get("review"):
             fig = at_fig(x)

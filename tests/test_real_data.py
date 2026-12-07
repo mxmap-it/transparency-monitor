@@ -328,6 +328,7 @@ def sources(tmp_path):
             "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
             "--tls-diagnosis", s / "none-tls.csv", "--level1-reclass", s / "none-reclass.csv",
             "--exemptions", s / "cig_status.parquet", "--expand-extension", s / "none-expand.csv",
+            "--alt-entries-db", s / "none-alt.sqlite",
             "--out", tmp_path / "real" / "run.json"]
     assert mr.main([str(a) for a in args]) == 0
     (tmp_path / "args.json").write_text(json.dumps([str(a) for a in args]))
@@ -724,3 +725,24 @@ def test_expand_entities_enter_perimeter_as_separate_group(tmp_path):
     assert rows[0]["ipa_site"] == "http://aler.x.it" and rows[0]["region_name"] == "Lombardia"
     assert rows[0]["expand"]["reason"] == "public_economic_entity_category"
     assert mr.expand_perimeter(tmp_path / "missing.csv", set()) == []
+
+
+def test_site_fixes_note_on_entity(tmp_path):
+    """T-002: il sito alternativo da cui l'imbuto ha trovato la sezione diventa una nota della scheda (non violazione)."""
+    db = tmp_path / "d.sqlite"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE alt_entries(run TEXT, entity_id TEXT, source_run TEXT, source_outcome TEXT, candidate TEXT,"
+              " source TEXT, detail TEXT, resolves INTEGER, outcome TEXT, level TEXT, at_url TEXT, ts TEXT,"
+              " method_version TEXT)")
+    c.execute("INSERT INTO alt_entries VALUES('alt','1','full','home_unreachable','https://x.it/','mail_domain','',1,"
+              "'found_from_home','L0','https://x.it/at','2026-12-07T10:00:00Z','at-entry-0.1')")
+    c.execute("INSERT INTO alt_entries VALUES('alt','2','full','home_unreachable','https://y.it/','ipa_stem','',1,"
+              "'home_unreachable','','','2026-12-07T10:00:00Z','at-entry-0.1')")
+    c.commit()
+    c.close()
+    fixes = mr.load_site_fixes(db)
+    assert set(fixes) == {"1"}
+    run = {"entities": [{"entity_id": "1", "site_note": ""}, {"entity_id": "2", "site_note": ""}]}
+    assert mr.apply_site_fixes(run, fixes, {"1": "https://x.srl"}) == 1
+    assert "https://x.it/" in run["entities"][0]["site_note"] and "x.srl" in run["entities"][0]["site_note"]
+    assert run["entities"][0]["ipa_site_fix"]["source"] == "mail_domain" and not run["entities"][1]["site_note"]

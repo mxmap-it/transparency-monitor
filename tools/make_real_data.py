@@ -108,6 +108,8 @@ DEFAULTS = {
     "exemptions": ROOT / "esiti" / "pvl-exemptions" / "2026-12-01" / "cig_status.parquet",
     # imbuto di scoperta AT dalla home (products/at/discovery.py export): esiti per ente; la cartella può mancare
     "at_discovery": L / "at-discovery",
+    # T-002: siti trovati dagli ingressi alternativi (tabella alt_entries); se manca, nessuna nota
+    "alt_entries_db": L / "at-discovery" / "discovery.sqlite",
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -754,6 +756,45 @@ def load_link_types(path: Path) -> dict[tuple[str, str], str]:
     return out
 
 
+ALT_SOURCE_LABEL = {"mail_domain": "dominio delle email dell'ente in IndicePA",
+                    "known_at_host": "sezione AT già nota", "l190_host": "relazione L.190 ad ANAC",
+                    "ipa_stem": "nome del sito IndicePA corretto"}
+
+
+def load_site_fixes(db: Path) -> dict[str, dict]:
+    """T-002 (at-entry-0.1): CF -> sito alternativo da cui l'imbuto ha trovato la sezione (il primo, per run più
+    recente). È un dato: il sito scritto in IndicePA è sbagliato, assente o superato."""
+    if not db or not Path(db).exists():
+        return {}
+    try:
+        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = c.execute("SELECT entity_id, candidate, source, at_url, run, ts FROM alt_entries "
+                         "WHERE outcome IN ('found_from_home', 'found_not_linked') ORDER BY ts").fetchall()
+        c.close()
+    except sqlite3.Error:
+        return {}
+    out: dict[str, dict] = {}
+    for cf, cand, src, at_url, run, ts in rows:
+        out[cf] = {"site": cand, "source": src, "at_url": at_url, "run": run, "ts": ts}
+    return out
+
+
+def apply_site_fixes(run: dict, fixes: dict[str, dict], ipa_sites: dict[str, str]) -> int:
+    """Nota «sito IndicePA errato» sulla scheda dell'ente (registro, non violazione) e campo `ipa_site_fix`."""
+    n = 0
+    for x in run["entities"]:
+        f = fixes.get(x["entity_id"])
+        if not f:
+            continue
+        x["ipa_site_fix"] = {"ipa_site": ipa_sites.get(x["entity_id"], ""), **f}
+        if not x.get("site_note"):
+            old = ipa_sites.get(x["entity_id"]) or "nessun sito"
+            x["site_note"] = (f"sito in IndicePA errato, assente o superato ({old}): la sezione si trova partendo da "
+                              f"{f['site']} (ricavato da: {ALT_SOURCE_LABEL.get(f['source'], f['source'])})")
+        n += 1
+    return n
+
+
 AUTONOMOUS_CATEGORY = "Enti autonomi non presenti in IndicePA"
 CASES_NAME = "cases.csv.gz"  # accanto a run.json
 
@@ -1269,6 +1310,12 @@ def main(argv=None) -> int:
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)
+    fixed = apply_site_fixes(run, load_site_fixes(paths["alt_entries_db"]), ipa_sites)
+    if fixed:
+        run["notes"].append(f"Sito IndicePA errato: per {fmt(fixed)} enti il sito scritto in IndicePA è sbagliato, "
+                            "assente o superato e la sezione AT si trova partendo dal sito vero, ricavato dalle email "
+                            "dell'ente, da una sezione già nota o dal nome del sito corretto (T-002). È un dato utile "
+                            "anche per IndicePA; non è una violazione.")
     if coverage.get("tls_incomplete_chain_freed"):
         n_cig = sum(x["pvl"].get("tls_incomplete_chain", 0) for x in run["entities"])
         run["notes"].append(
