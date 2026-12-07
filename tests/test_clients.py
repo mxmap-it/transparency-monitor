@@ -108,8 +108,9 @@ def test_proxy_url():
     from visibilita_pa.core import origins
     assert origins.proxy_url(origins.SERVER) is None
     assert origins.proxy_url(origins.residential("fabio")) == "socks5://127.0.0.1:1080"
-    # Tor: scheme rewritten and slot credentials dropped (Chromium ignores SOCKS auth)
-    assert origins.proxy_url(origins.tor("7")) == "socks5://127.0.0.1:9050"
+    # credentials dropped and scheme rewritten (Chromium ignores SOCKS auth)
+    o = origins.Origin("x/1", "residential", ("--proxy", "socks5h://u:p@127.0.0.1:1081"))
+    assert origins.proxy_url(o) == "socks5://127.0.0.1:1081"
 
 
 def test_tls_kind_escalates_to_browser():

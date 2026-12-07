@@ -287,3 +287,67 @@ def test_reexport_is_stable_and_records_finished(work):
     assert m1["files"]["level1.csv.gz"]["sha256"] == m2["files"]["level1.csv.gz"]["sha256"]
     assert m2["residential_countercheck"]["finished"] is True
     assert sorted(p.name for p in (out / "runs").iterdir()) == ["pvl-level1-2026-11"]
+
+
+spec_imp = importlib.util.spec_from_file_location("import_run", ROOT / "tools/release/import_run.py")
+imp = importlib.util.module_from_spec(spec_imp)
+spec_imp.loader.exec_module(imp)
+
+
+def test_limits_stay_under_github_warning():
+    assert ex.ROLLOVER_BYTES < ex.MAX_FILE_BYTES <= 50_000_000
+
+
+def test_import_run_verifies_and_joins_parts(work):
+    """Parti scritte dall'export → verify ok, join ricompone le righe in ordine, sqlite le carica; un byte cambiato
+    o un file in più fanno fallire verify (D14, 7/12/2026)."""
+    r = ex.Redactor()
+    s = ex.TableSink(work, "big.csv.gz", ["a", "b"], r, table="big", rollover=1)
+    for i in range(4500):
+        s.write([str(i), "y" * 40])
+    files = {f["path"].name: {"rows": f["rows"], "table": "big"} for f in s.close()}
+    j = ex.TableSink(work, "rec.jsonl.gz", None, r, table="rec")
+    j.write({"k": 1})
+    j.write({"k": 2})
+    files.update({f["path"].name: {"rows": f["rows"], "table": "rec"} for f in j.close()})
+    for name, f in files.items():
+        p = work / name
+        f.update(sha256=hashlib.sha256(p.read_bytes()).hexdigest(), bytes=p.stat().st_size)
+    (work / "manifest.json").write_text(json.dumps({"files": files}))
+    assert imp.verify(work) == []
+    assert imp.tables(work)["big"] == ["big-part001.csv.gz", "big-part002.csv.gz", "big-part003.csv.gz"]
+    out = work.parent / f"{work.name}-joined.csv.gz"
+    try:
+        assert imp.join(work, "big", out) == 4500
+        rows = read_csv(out)
+        assert [x["a"] for x in rows] == [str(i) for i in range(4500)]
+    finally:
+        out.unlink(missing_ok=True)
+    db = work.parent / f"{work.name}.sqlite"
+    try:
+        assert imp.to_sqlite(work, db) == {"big": 4500, "rec": 2}
+    finally:
+        db.unlink(missing_ok=True)
+    (work / "stray.txt").write_text("x")
+    p = work / "big-part002.csv.gz"
+    b = p.read_bytes()
+    p.write_bytes(b[:-1] + bytes([b[-1] ^ 1]))
+    errs = imp.verify(work)
+    assert any("big-part002" in e for e in errs) and any("stray.txt" in e for e in errs)
+
+
+def test_split_parquet_keeps_rows_in_order(work):
+    duckdb = pytest.importorskip("duckdb")
+    con = duckdb.connect()
+    con.execute("SET threads TO 1")
+    p = work / "t.parquet"
+    con.execute(f"COPY (SELECT range AS i, md5(range::VARCHAR) AS h FROM range(200000)) TO '{p}' (FORMAT parquet)")
+    old = ex.ROLLOVER_BYTES
+    ex.ROLLOVER_BYTES = 1
+    try:
+        parts = ex.split_parquet(con, p, 200000, target=p.stat().st_size // 3)
+    finally:
+        ex.ROLLOVER_BYTES = old
+    assert len(parts) >= 3 and not p.exists() and sum(n for _, n in parts) == 200000
+    got = [r[0] for r in con.execute(f"SELECT i FROM read_parquet({[str(x) for x, _ in parts]!r})").fetchall()]
+    assert got == list(range(200000))

@@ -38,8 +38,11 @@ from visibilita_pa.core import contracts  # noqa: E402
 CODE_REPO = "mxmap-it/transparency-monitor"
 MANIFEST_SCHEMA = "transparency-monitor.run-manifest/0.1"
 LICENSE = "CC BY 4.0"
-MAX_FILE_BYTES = 95_000_000       # limite di GitHub 100 MB, con margine
-ROLLOVER_BYTES = 90_000_000       # si chiude la parte prima: il compressore tiene dati in buffer
+# Ogni file sta in git, sotto i 50 MB per cui GitHub avverte (limite rigido 100 MB): i file grandi si dividono in
+# parti e `tools/release/import_run.py` li verifica e li ricompone (Fabio, D14, 7/12/2026: niente allegati di release).
+MAX_FILE_BYTES = 49_000_000
+ROLLOVER_BYTES = 45_000_000       # si chiude la parte prima: il compressore tiene dati in buffer
+PARQUET_PART_BYTES = 40_000_000   # obiettivo per parte del parquet (la dimensione per riga è stimata)
 REDACTED_ENTITY = "redacted_natural_person"
 LEGAL_NOTE = ("Gli stati giuridici di questo dataset sono proposti dal progetto e attendono la validazione "
               "giuridica (R2.5): non sono accertamenti di violazione.")
@@ -294,6 +297,27 @@ class Run:
         self.files[name] = {}
 
 
+def split_parquet(con, path: Path, rows: int, target: int = PARQUET_PART_BYTES) -> list[tuple[Path, int]]:
+    """Divide un parquet troppo grande in `<stem>-part001.parquet`, ... nell'ordine delle righe (DuckDB a un thread
+    conserva l'ordine d'inserimento). Restituisce [(percorso, righe)]; se basta un file, resta quello."""
+    size = path.stat().st_size
+    if size < ROLLOVER_BYTES or rows == 0:
+        return [(path, rows)]
+    k = -(-size // target)
+    per = -(-rows // k)
+    src = str(path).replace("'", "''")
+    out = []
+    for i in range(k):
+        part = path.with_name(f"{path.stem}-part{i + 1:03d}{path.suffix}")
+        con.execute(f"COPY (SELECT * FROM read_parquet('{src}') LIMIT {per} OFFSET {i * per}) TO "
+                    f"'{str(part).replace(chr(39), chr(39) * 2)}' (FORMAT parquet, COMPRESSION zstd)")
+        got = con.execute(f"SELECT count(*) FROM read_parquet('{str(part).replace(chr(39), chr(39) * 2)}')").fetchone()[0]
+        out.append((part, got))
+    assert sum(r for _, r in out) == rows, "righe perse nella divisione del parquet"
+    path.unlink()
+    return out
+
+
 # --- run 1: livello 0 PVL -----------------------------------------------------------------------------------
 
 def export_pvl_level0(run: Run):
@@ -356,14 +380,17 @@ def export_pvl_level0(run: Run):
     left = con.execute(f"SELECT count(*) FROM read_parquet('{out}') "
                        f"WHERE regexp_full_match(upper(entity_id), '{pat}')").fetchone()[0]
     assert left == 0, "codici fiscali di persone fisiche rimasti nel parquet"
+    parquet_parts = split_parquet(con, out, n)
     jtypes = {"VARCHAR": "string", "DOUBLE": "number", "BIGINT": "integer", "INTEGER": "integer",
               "BOOLEAN": "boolean", "DATE": "string"}
     run.tables["cig_level0"] = {"type": "object", "required": [c[0] for c in cols], "properties": {
         c[0]: {"type": [jtypes.get(c[1], "string"), "null"], **({"format": "date"} if c[1] == "DATE" else {})}
         for c in cols}}
-    run.files["cig_level0.parquet"] = {"rows": n, "table": "cig_level0"}
+    for part, rows in parquet_parts:
+        run.files[part.name] = {"rows": rows, "table": "cig_level0"}
     run.red.counts["natural_person_cig_rows"] += n_people
-    ents = con.execute(f"SELECT count(DISTINCT entity_id) FROM read_parquet('{out}')").fetchone()[0]
+    glob = str(run.dir / "cig_level0*.parquet").replace("'", "''")
+    ents = con.execute(f"SELECT count(DISTINCT entity_id) FROM read_parquet('{glob}')").fetchone()[0]
     con.close()
     run.meta.update(method_version=summary.get("method_version", ""), generated=summary.get("generated"),
                     entities=ents, legal_status="proposed", legal_note=LEGAL_NOTE,
@@ -671,7 +698,7 @@ DOCS = {
                  "vuoto non vuol dire «non bloccato». Righe provate all'export nel manifest.",
                  "Gli indirizzi email e i codici fiscali di persone fisiche presenti negli URL sono sostituiti da "
                  "`redacted-email` / `redacted-cf`: in quelle righe `url_id` non è più lo sha256 di `url`.",
-                 "File diviso in parti gzip sotto 95 MB se necessario: concatenare le righe saltando l'intestazione."]),
+                 "File diviso in parti sotto i 50 MB se necessario: `tools/release/import_run.py` le verifica e le ricompone."]),
     "at-map-2026-11": dict(
         title="Mappa delle sezioni «Amministrazione trasparente» dai link PVL (novembre 2026)",
         what="Per ogni ente, le risorse AT trovate (sito istituzionale, sezione, sottosezioni) incrociando i link "
@@ -802,6 +829,13 @@ def export_run(run_id: str, src: Path, out: Path, staged: str | None = None) -> 
         entry.update({k: v for k, v in run.files[name].items()})
         files[name] = entry
     manifest["files"] = files
+    parts: dict[str, list[str]] = {}
+    for name in sorted(files):
+        if "-part" in name and files[name].get("table"):
+            parts.setdefault(files[name]["table"], []).append(name)
+    if parts:
+        manifest["parts"] = {"tables": parts, "how": "parti nell'ordine dell'elenco; CSV: ogni parte ha "
+                             "l'intestazione; ricomporre con tools/release/import_run.py"}
     contracts.validate(manifest, "run_manifest", "0.1")
     (run.dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
                                            encoding="utf-8")

@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from visibilita_pa.core import origins  # noqa: E402
@@ -90,9 +92,9 @@ def test_regola_tre_giorni_sui_link():
 
 def test_origini():
     assert origins.by_id("server") is origins.SERVER
-    t = origins.by_id("tor/3")
-    assert t.kind == "tor" and "socks5h://3:x@127.0.0.1:9050" in t.curl_args
-    assert origins.tor("a").curl_args != origins.tor("b").curl_args   # circuiti isolati per slot
+    with pytest.raises(ValueError):          # niente Tor (Fabio, D14, 7/12/2026)
+        origins.by_id("tor/3")
+    assert not hasattr(origins, "tor")
 
 
 def test_casi_della_prova_di_fumo():

@@ -354,10 +354,9 @@ def measure_one(url: str, origin: origins.Origin, pacer: Pacer) -> dict:
     with pacer(host):
         r = fetch(page, origin)
     if r.get("curl_rc") in CURL_ORIGIN:
-        # the origin failed (e.g. the Tor exit could not connect): one retry on a fresh circuit, then origin_error
-        retry = origins.tor(f"{origin.id.replace('/', '-')}-retry") if origin.kind == "tor" else origin
+        # the origin failed (e.g. the tunnel could not connect): one retry, then origin_error
         with pacer(host):
-            r = fetch(page, retry)
+            r = fetch(page, origin)
     hops = []
     while len(hops) < 3 and (target := meta_refresh_target(r, r.get("final_url") or page)):
         hops.append(target)

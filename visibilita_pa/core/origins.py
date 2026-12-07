@@ -2,20 +2,15 @@
 
 Origins available on the server today (5/11/2026):
   server   direct from the server (datacenter IP, ASN recorded by the caller)
-  tor      through the local Tor SOCKS proxy (127.0.0.1:9050, installed by Fabio). Circuit isolation through SOCKS
-           credentials (Tor's default IsolateSOCKSAuth): each `slot` gets its own circuit, so different slots usually
-           leave from different exits. The exit IP is recorded with check.torproject.org. Choosing the exit COUNTRY
-           needs ExitNodes in torrc (root): not available, so the country is recorded, not chosen.
   residential  through the reverse SSH tunnel from Fabio's desktop (SOCKS5 on 127.0.0.1:1080, DNS
            included: socks5h). The desktop only keeps the tunnel (tools/residential/tunnel.ps1);
            everything runs server-side and exits from the home line (decision of Fabio, 6/11 late).
            The native desktop agent stays as the FINAL confirmation tier (real Chrome on Windows).
-Not available yet: VPNGate (needs OpenVPN as root).
+Not used, by decision of Fabio (D14, 7/12/2026): Tor (removed, not even for diagnosis) and VPNGate. Old rows with
+`origin_id` «tor/…» stay readable in the databases; no new measurement can leave from Tor.
 
 Politeness does not depend on the origin: the caller uses ONE Pacer for all origins, so the target IP sees at most
 one request every HOST_INTERVAL seconds whatever the origin (METODO, ritmo per IP).
-Known limit (DIAGNOSI-BETA, 5/11): Halley/Boxxapps silently drops Tor exits; for those hosts Tor is not a
-counter-check and a residential origin is needed.
 """
 from __future__ import annotations
 
@@ -25,14 +20,13 @@ import socket
 import subprocess
 from dataclasses import dataclass, field
 
-TOR_SOCKS = ("127.0.0.1", 9050)
 TOR_CHECK_URL = "https://check.torproject.org/api/ip"
 
 
 @dataclass(frozen=True)
 class Origin:
-    id: str                      # "server" | "tor" | "tor/<slot>"
-    kind: str                    # "server" | "tor"
+    id: str                      # "server" | "residential/<slot>" (old rows may read "tor/<slot>")
+    kind: str                    # "server" | "residential"
     curl_args: tuple[str, ...] = field(default_factory=tuple)
 
     def describe(self) -> dict:
@@ -79,24 +73,8 @@ def first_residential_available() -> Origin | None:
     return None
 
 
-def tor(slot: str = "0") -> Origin:
-    """Tor origin with an isolated circuit per slot (SOCKS user = slot)."""
-    h, p = TOR_SOCKS
-    return Origin(f"tor/{slot}", "tor", ("--proxy", f"socks5h://{slot}:x@{h}:{p}"))
-
-
-def tor_available(timeout: float = 2.0) -> bool:
-    try:
-        with socket.create_connection(TOR_SOCKS, timeout=timeout):
-            return True
-    except OSError:
-        return False
-
-
 def available() -> list[Origin]:
     out = [SERVER]
-    if tor_available():
-        out.append(tor("0"))
     for slot in _tunnels():
         if residential_available(slot):
             out.append(residential(slot))
@@ -137,7 +115,7 @@ def by_id(origin_id: str) -> Origin:
     if origin_id == "server":
         return SERVER
     if origin_id == "tor" or origin_id.startswith("tor/"):
-        return tor(origin_id.split("/", 1)[1] if "/" in origin_id else "0")
+        raise ValueError("Tor is not an origin any more (decision of Fabio, D14, 7/12/2026)")
     if origin_id == "residential" or origin_id.startswith("residential/"):
         return residential(origin_id.split("/", 1)[1] if "/" in origin_id else "fabio")
     raise ValueError(f"unknown origin: {origin_id}")

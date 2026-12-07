@@ -8,8 +8,28 @@ Codice e metodo stanno nello stesso repository, un livello sopra questa cartella
 versionato: ogni run cita la versione del metodo e il commit del codice). Fino al 1/12/2026 i dati stavano in un
 repository separato, ora archiviato come `mxmap-it/transparency-monitor-archivio-pilota`.
 
-I file più grandi di un run (sopra qualche decina di MB) non stanno in git: sono allegati alla release GitHub
-con lo stesso nome del run, e il `manifest.json` nella cartella del run ne riporta lo sha256.
+Tutti i file di un run stanno in git. Un file che supererebbe i 50 MB è **diviso in parti** nell'ordine delle
+righe: `level1-part001.csv.gz`, `level1-part002.csv.gz`, ... (ogni parte CSV ha la sua intestazione) oppure
+`cig_level0-part001.parquet`, ... Il `manifest.json` riporta sha256, byte e righe di ogni parte e, in `parts`,
+l'elenco ordinato delle parti per tabella (decisione del 7/12/2026: niente allegati di release).
+
+## Importare un run
+
+Con il repository clonato (solo libreria standard di Python, DuckDB per il parquet):
+
+```sh
+# 1. integrità: dimensione e sha256 di ogni file contro il manifest, nessun file in più
+python tools/release/import_run.py verify data/runs/pvl-level1-2026-11
+# 2. una tabella divisa in parti → un solo file (CSV con una sola intestazione); controlla le righe col manifest
+python tools/release/import_run.py join data/runs/pvl-level1-2026-11 --table level1 --out level1.csv.gz
+# 3. tutte le tabelle CSV/JSONL del run in SQLite (colonne come testo; tipi nello schema in schemas/)
+python tools/release/import_run.py sqlite data/runs/at-map-2026-11 --out at-map.sqlite
+```
+
+Il parquet diviso si legge direttamente, senza ricomporlo:
+`duckdb -c "SELECT count(*) FROM read_parquet('data/runs/pvl-level0-2026-11/cig_level0-part*.parquet')"`.
+Senza Python, le parti CSV gzip si uniscono a mano tenendo l'intestazione solo della prima:
+`(zcat level1-part001.csv.gz; zcat level1-part002.csv.gz | tail -n +2) > level1.csv`.
 
 ## Struttura
 
