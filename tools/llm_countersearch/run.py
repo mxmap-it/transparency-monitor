@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 METHOD = "llm-countersearch-0.1"
+SITE_METHOD = "llm-site-0.1"  # METODO «Sito istituzionale chiesto alle LLM»
 WORK = ROOT / "lavoro" / "llm-countersearch"
 DISCOVERY_DB = ROOT / "lavoro" / "at-discovery" / "discovery.sqlite"
 FOIA_DB = ROOT / "lavoro" / "foia" / "runs" / "foia-2026-12" / "foia.sqlite"
@@ -47,6 +48,12 @@ PROMPTS = {
              "Rispondi solo con un JSON: {{\"foia_url\": \"...\" oppure null, \"ufficio\": \"...\" oppure null, "
              "\"recapiti\": [\"...\"], \"fonte\": \"come l'hai trovato\"}}. "
              "Se non la trovi con certezza metti null: non inventare indirizzi."),
+    # enti senza sito in IndicePA (Fabio, 7/12/2026: «725 senza sito chiedilo alle LLM nei browser»)
+    "site": ("Cerco il sito web istituzionale ufficiale di questo ente pubblico italiano, che in IndicePA non ha un "
+             "sito indicato: {name} (codice fiscale {cf}, {where}). Mi serve anche, se esiste, l'indirizzo esatto "
+             "della sua sezione «Amministrazione trasparente» (d.lgs. 33/2013). "
+             "Rispondi solo con un JSON: {{\"sito\": \"...\" oppure null, \"at_url\": \"...\" oppure null, "
+             "\"fonte\": \"come l'hai trovato\"}}. Se non lo trovi con certezza metti null: non inventare indirizzi."),
 }
 
 
@@ -106,6 +113,58 @@ def cmd_sample(a) -> int:
     return 0
 
 
+def cmd_sample_nosite(a) -> int:
+    """Enti senza sito in IndicePA ancora senza misura AT (esito `no_home_url` dell'imbuto, Monitor `at_not_measured`):
+    tutti, non un campione. Il sito che le LLM propongono diventa un ingresso alternativo dell'imbuto (`export-sites`,
+    poi `discovery alt-entries --extra-candidates`, fonte `llm_site`)."""
+    import csv
+    run = json.load(open(a.monitor_run, encoding="utf-8"))
+    ipa = {r["Codice_fiscale_ente"]: r for r in csv.DictReader(open(a.ipa, encoding="utf-8"))}
+    c = connect(a.run)
+    n = 0
+    for e in run["entities"]:
+        at = e.get("at") or {}
+        if at.get("status") != "at_not_measured" or e.get("expand") or \
+                (at.get("discovery") or {}).get("outcome") != "no_home_url":
+            continue
+        r = ipa.get(e["entity_id"], {})
+        where = ", ".join(x for x in (
+            e.get("category", ""), " ".join(x for x in (r.get("Indirizzo", ""), r.get("CAP", "")) if x),
+            e.get("region", ""), f"codice meccanografico {r['Codice_MIUR']}" if r.get("Codice_MIUR") else "") if x)
+        c.execute("INSERT OR IGNORE INTO cases VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  (f"site:{e['entity_id']}", "site", e["entity_id"], e.get("name", ""), "", "no_home_url",
+                   at["discovery"].get("run", ""), e.get("category", ""), e.get("region", ""),
+                   PROMPTS["site"].format(name=e.get("name", ""), cf=e["entity_id"], where=where), now()))
+        n += 1
+    c.commit()
+    print(f"{now()} enti senza sito {a.run}: {n} casi")
+    return 0
+
+
+def cmd_export_sites(a) -> int:
+    """Candidati per `discovery alt-entries --extra-candidates`: per ogni ente, i siti (e le sezioni) proposti dalle
+    LLM, nell'ordine delle risposte. Solo una pista: vale la validazione dell'imbuto, prova del titolare compresa."""
+    import csv
+    c = connect(a.run)
+    rows = c.execute("SELECT c.entity_id, a.llm, a.answer FROM answers a JOIN cases c ON c.case_id=a.case_id "
+                     "WHERE c.pillar='site' AND a.ok=1 ORDER BY c.entity_id, a.ts").fetchall()
+    out, seen = [], set()
+    for eid, llm, ans in rows:
+        for key in ("sito", "at_url"):
+            # la home dell'host proposto: l'imbuto parte sempre da una home (la sezione proposta la verifica `verify`)
+            m = re.match(r"https?://([^/?#]+)", json_value(ans, key))
+            u = f"https://{m.group(1).lower()}/" if m else ""
+            if u and (eid, u) not in seen:
+                seen.add((eid, u))
+                out.append({"entity_id": eid, "url": u, "source": "llm_site", "detail": f"{llm}:{key}"})
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["entity_id", "url", "source", "detail"])
+        w.writeheader()
+        w.writerows(out)
+    print(f"{now()} {len(out)} candidati per {len({r['entity_id'] for r in out})} enti -> {a.out}")
+    return 0
+
+
 def parse(answer: str, pillar: str) -> tuple[list[str], str]:
     urls = []
     for u in URL_RX.findall(answer or ""):
@@ -113,17 +172,25 @@ def parse(answer: str, pillar: str) -> tuple[list[str], str]:
         if not any(x in u for x in ("chatgpt.com", "openai.com", "google.com/search", "gemini.google", "claude.ai",
                                     "mistral.ai", "grok.com", "x.ai", "qwen.ai", "kimi.ai", "z.ai")):
             urls.append(u)
-    key = "at_url" if pillar == "at" else "foia_url"
+    keys = {"at": ("at_url",), "foia": ("foia_url",), "site": ("at_url", "sito")}[pillar]
     proposed = ""
-    # le interfacce spezzano il valore con a capo e a volte tolgono lo schema (Grok: "\nsabbioneta.e-pal.it/L190")
-    m = re.search(r'["“”]%s["“”]\s*:\s*["“”]([^"“”]+)["“”]' % key, answer or "")
-    if m:
-        v = re.sub(r"\s+", "", m.group(1)).rstrip(".,;")
-        if v and v.lower() not in ("null", "none") and not v.startswith("http") and re.match(r"[\w.-]+\.[a-z]{2,}(/|$)", v):
-            v = "https://" + v
-        if v.startswith("http"):
-            proposed = v
+    for key in keys:  # «site»: la sezione se c'è, altrimenti il sito
+        proposed = json_value(answer, key)
+        if proposed:
+            break
     return list(dict.fromkeys(urls)), proposed
+
+
+def json_value(answer: str, key: str) -> str:
+    """Valore URL di una chiave del JSON della risposta. Le interfacce spezzano il valore con a capo e a volte
+    tolgono lo schema (Grok: "\nsabbioneta.e-pal.it/L190")."""
+    m = re.search(r'["“”]%s["“”]\s*:\s*["“”]([^"“”]+)["“”]' % key, answer or "")
+    if not m:
+        return ""
+    v = re.sub(r"\s+", "", m.group(1)).rstrip(".,;")
+    if v and v.lower() not in ("null", "none") and not v.startswith("http") and re.match(r"[\w.-]+\.[a-z]{2,}(/|$)", v):
+        v = "https://" + v
+    return v if v.startswith("http") else ""
 
 
 def cmd_reparse(a) -> int:
@@ -149,7 +216,26 @@ def cmd_ask(a) -> int:
     llms = a.llms.split(",")
     done = {(cid, llm) for cid, llm in c.execute("SELECT case_id, llm FROM answers WHERE ok=1 OR error NOT LIKE '%Error%'")}
     cases = c.execute("SELECT case_id, pillar, prompt FROM cases ORDER BY case_id").fetchall()
-    todo = [(cid, p, pr, llm) for cid, p, pr in cases for llm in llms if (cid, llm) not in done]
+    if a.pillar:
+        cases = [x for x in cases if x[1] == a.pillar]
+    if a.one_per_case:
+        # una sola LLM per caso, a rotazione (seconda passata: `--retry-missing` sui casi senza proposta)
+        answered = {cid for cid, in c.execute("SELECT case_id FROM answers WHERE proposed_url != ''")}
+        asked = {}
+        for cid, llm in c.execute("SELECT case_id, llm FROM answers"):
+            asked.setdefault(cid, set()).add(llm)
+        todo = []
+        for i, (cid, p, pr) in enumerate(cases):
+            if a.retry_missing:
+                if cid in answered:
+                    continue
+                free = [x for x in llms if x not in asked.get(cid, set())]
+                if free:
+                    todo.append((cid, p, pr, free[i % len(free)]))
+            elif cid not in asked:
+                todo.append((cid, p, pr, llms[i % len(llms)]))
+    else:
+        todo = [(cid, p, pr, llm) for cid, p, pr in cases for llm in llms if (cid, llm) not in done]
     blocked: set[str] = set()
     print(f"{now()} ask {a.run}: {len(todo)} domande da fare su {llms}, una ogni {a.gap} s", flush=True)
     with sync_playwright() as pw:
@@ -180,7 +266,7 @@ def cmd_ask(a) -> int:
                            json.dumps(urls), proposed, METHOD))
                 c.commit()
                 n += 1
-                print(f"{now()} {n} {llm} {cid} ok={int(r['ok'])} pulizia={r.get('cleanup')} proposto={proposed or '-'} "
+                print(f"{now()} {n}/{len(todo)} {llm} {cid} ok={int(r['ok'])} pulizia={r.get('cleanup')} proposto={proposed or '-'} "
                       f"{r['error'][:80]}",
                       flush=True)
                 if r.get("cleanup") not in ("deleted", "temporary", "not_ours", "kept_thread", "absent"):
@@ -310,6 +396,17 @@ def main(argv=None) -> int:
     s.add_argument("--llms", default="chatgpt,claude,mistral")
     s.add_argument("--gap", type=int, default=90, help="secondi fra due domande (a rotazione fra le LLM)")
     s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--pillar", default="", help="solo i casi di questo tipo (at, foia, site)")
+    s.add_argument("--one-per-case", action="store_true", help="una sola LLM per caso, a rotazione")
+    s.add_argument("--retry-missing", action="store_true",
+                   help="con --one-per-case: i casi senza proposta a una LLM non ancora usata")
+    s = sub.add_parser("sample-nosite")
+    s.add_argument("--run", required=True)
+    s.add_argument("--monitor-run", type=Path, default=ROOT / "build" / "real" / "run.json")
+    s.add_argument("--ipa", type=Path, default=ROOT / "lavoro" / "ipa" / "enti-2026-11-11.csv")
+    s = sub.add_parser("export-sites")
+    s.add_argument("--run", required=True)
+    s.add_argument("--out", type=Path, required=True)
     for name in ("verify", "report", "reparse"):
         s = sub.add_parser(name)
         s.add_argument("--run", required=True)
@@ -318,7 +415,8 @@ def main(argv=None) -> int:
             s.add_argument("--redo-unreachable", action="store_true", help="riprova gli URL rimasti irraggiungibili")
     a = ap.parse_args(argv)
     return {"sample": cmd_sample, "ask": cmd_ask, "verify": cmd_verify, "report": cmd_report,
-            "reparse": cmd_reparse}[a.cmd](a)
+            "reparse": cmd_reparse,
+            "sample-nosite": cmd_sample_nosite, "export-sites": cmd_export_sites}[a.cmd](a)
 
 
 if __name__ == "__main__":

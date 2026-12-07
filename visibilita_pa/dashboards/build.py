@@ -104,10 +104,12 @@ STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma no
               "fonti discordanti": "warn",
               # codici dei run veri (tools/make_real_data.py)
               "at_compliant": "ok", "at_not_indexable": "warn", "at_browser_only": "warn",
-              "at_datacenter_blocked": "warn", "at_not_measured": "muted", "at_not_live": "muted"}
+              "at_datacenter_blocked": "warn", "at_tls_invalid": "warn", "at_not_measured": "muted",
+              "at_not_live": "muted"}
 STATUS_LABEL = {"at_compliant": "sezioni vive indicizzabili", "at_not_indexable": "accessibile ma non indicizzabile",
                 "at_browser_only": "accessibile solo a browser",
                 "at_datacenter_blocked": "raggiungibile da casa, bloccata ai datacenter",
+                "at_tls_invalid": "presente, ma con certificato TLS non valido",
                 "at_not_measured": "non ancora misurata",
                 "at_not_live": "non più sezione viva"}  # solo nei cambiamenti (map.py remeasure)
 STATUS_COLOR = {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)", "muted": "var(--muted)"}
@@ -118,7 +120,12 @@ OUTCOME_LABEL = {"indexable": "indicizzabile", "blocked_robots_home": "bloccata 
                  "blocked_waf_ip": "respinta dal WAF per IP/ASN", "blocked_challenge": "challenge JavaScript",
                  "login_required": "richiede autenticazione", "rate_limited": "limite di traffico",
                  "datacenter_blocked": "bloccata ai datacenter, raggiungibile da casa",
-                 "not_measured": "non ancora misurata", "not_decidable": "non decidibile"}
+                 "not_measured": "non ancora misurata", "not_decidable": "non decidibile",
+                 # difetti TLS della sezione (at-tls-0.1, tools/tls_recheck.py)
+                 "tls_expired": "certificato TLS scaduto", "tls_hostname_mismatch": "certificato TLS di un altro nome",
+                 "tls_unverifiable_chain": "certificato TLS non verificabile", "tls_self_signed": "certificato TLS autofirmato",
+                 "tls_handshake_failed": "connessione TLS non riuscita", "tls_invalid": "certificato TLS non valido",
+                 "tls_weak_handshake": "connessione TLS con parametri deboli, rifiutata dai browser"}
 PLATFORM_LABEL = {"own_site": "sito proprio dell'ente", "other_third_party": "altri hoster terzi (< 10 enti)",
                   "not_measured": "non misurato"}
 # schede PVL della pagina ente: run veri (stati giuridici «proposti», R2.5); C1-bis e C1 solo come non conformità
@@ -154,7 +161,8 @@ VERIFY_PAGE = "verifica.html"
 VERIFY_ANCHOR = {"c1bis_candidate": "c1bis", "c1_candidate": "c1", "unreachable": "c2c3",
                  "unreachable_candidate": "c2c3", "link_internal_host": "link-internal", "link_host_typo": "link-typo",
                  "link_legacy_govit": "link-govit", "link_malformed": "link-malformed",
-                 "at_not_indexable": "at-robots", "at_browser_only": "at-waf", "at_datacenter_blocked": "at-datacenter"}
+                 "at_not_indexable": "at-robots", "at_browser_only": "at-waf", "at_datacenter_blocked": "at-datacenter",
+                 "at_tls_invalid": "at-tls"}
 C1_INFO_LABEL = {"exempt_interpretation": "esenti per interpretazione", "not_decidable": "non decidibili",
                  "system_defect": "difetto di sistema (avvio della PCP)"}
 # la scala di confidenza riguarda il dato misurato, non la qualificazione giuridica (revisione R1.4 §3)
@@ -171,6 +179,10 @@ HOW_MEASURED = {
                        "la sezione è «solo a browser»",
     "at_datacenter_blocked": "il server è respinto, la controprova residenziale (stesso URL da una connessione di "
                              "casa) passa: la sezione è bloccata ai client dei datacenter, quindi anche a motori e IA",
+    "at_tls_invalid": "la sezione trovata dall'imbuto non passa la verifica del certificato TLS (scaduto, di un altro "
+                      "nome, non verificabile, autofirmato o con parametri deboli): un browser mostra un avviso di "
+                      "sicurezza prima della pagina. La si legge comunque oltre il certificato, come farebbe chi "
+                      "accetta l'avviso, la si valida e se ne misurano robots.txt e noindex (at-tls-0.1)",
     "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
     "c1bis_missing": "livello 0: lettura dello snapshot del mirror ANAC, CIG senza avviso nella PVL",
     "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
@@ -1331,6 +1343,13 @@ VERIFY_TYPES = [  # (ancora, titolo, che cosa aprire, che cosa guardare, conferm
      "Se il datacenter riceve la pagina.",
      "Da casa si apre, dal datacenter no: è il caso confermato dalla nostra controprova.",
      "Anche dal datacenter si apre."),
+    ("at-tls", "AT, sezione presente con certificato TLS non valido",
+     "La sezione indicata nella scheda dell'ente, con un browser aggiornato.",
+     "Se il browser mostra un avviso di sicurezza («La connessione non è privata» o simili) prima della pagina; "
+     "accettando l'avviso, la pagina è la sezione «Amministrazione trasparente» dell'ente.",
+     "L'avviso compare: il certificato è scaduto, di un altro nome, non verificabile, autofirmato, o la connessione "
+     "usa parametri che il browser rifiuta.",
+     "La pagina si apre senza avvisi: il certificato è stato sistemato, e il caso esce alla rimisura."),
 ]
 
 

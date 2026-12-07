@@ -34,9 +34,9 @@ COLUMNS = ["host", "sources", "urls", "readable_urls", "verify_code", "subtype",
            "aia_url", "aia_sha256", "verify_code_with_aia", "measured"]
 
 
-def collect() -> dict[str, dict]:
+def collect(at_runs=None, level1=True) -> dict[str, dict]:
     hosts: dict[str, dict] = defaultdict(lambda: {"sources": set(), "urls": 0, "readable_urls": 0})
-    if LEVEL1.exists():
+    if level1 and LEVEL1.exists():
         with open(LEVEL1, encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if r["outcome"] == "tls_invalid" and r["host"]:
@@ -44,7 +44,7 @@ def collect() -> dict[str, dict]:
                     h["sources"].add("pvl-level1")
                     h["urls"] += 1
                     h["readable_urls"] += r.get("tls_content_readable") in ("True", "true", "1")
-    for run in AT_RUNS:
+    for run in at_runs or AT_RUNS:
         db = L / "at-map" / f"{run}.sqlite"
         if not db.exists():
             continue
@@ -63,8 +63,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--at-runs", default="", help="mappe AT da leggere (virgole); default quelle di AT_RUNS")
+    ap.add_argument("--no-level1", action="store_true", help="senza gli URL del PVL livello 1")
     a = ap.parse_args(argv)
-    hosts = collect()
+    hosts = collect(a.at_runs.split(",") if a.at_runs else None, level1=not a.no_level1)
     print(f"{len(hosts)} host da diagnosticare", flush=True)
     done = 0
 

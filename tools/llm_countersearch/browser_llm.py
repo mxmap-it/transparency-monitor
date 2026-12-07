@@ -119,6 +119,10 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20, st
         except Exception:  # noqa: BLE001  (casella coperta da un banner: si mette il fuoco senza clic)
             box.focus()
         page.wait_for_timeout(800)
+        # 7/12: claude.ai conserva le bozze non inviate nella casella; senza svuotarla la domanda si accoda alla bozza
+        page.keyboard.press("Control+A")
+        page.keyboard.press("Backspace")
+        page.wait_for_timeout(400)
         page.keyboard.insert_text(prompt)
         page.wait_for_timeout(1200)
         page.keyboard.press("Enter")

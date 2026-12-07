@@ -2061,9 +2061,45 @@ file separato. Nessuna misura né classificazione del Monitor cambia: il rilasci
   `--check` rigenera e confronta gli sha256 di CSV e JSON. I consumatori dichiarano la versione usata;
   `tools/indicepa_enriched/check_consumers.py` segnala chi è indietro (`consumers.json`).
 
+## Sezioni AT con certificato TLS non valido, versione at-tls-0.1 (7/12/2026, decisione di Fabio)
+
+> «se tls non va dobbiamo segnarlo ma dobbiamo comunque vedere se la sezione AT ci sia» (Fabio, 7/12/2026)
+
+Fino alla 0.1 una sezione trovata dall'imbuto ma servita con un certificato TLS non valido restava «non misurata»:
+la mappa la leggeva con la verifica del certificato e si fermava. Dalla 0.1 (`tools/at/tls_sections.py`):
+
+- **diagnosi per host** (`tools/tls_recheck.py --at-runs …`): scaduto, di un altro nome, catena non verificabile,
+  autofirmato, handshake fallito, catena incompleta (avviso tecnico, decisione del 1/12), tornato valido;
+- **lettura oltre il certificato** (curl `-k`, come chi accetta l'avviso del browser); se l'handshake fallisce anche
+  così (es. «dh key too small»), una seconda lettura con `DEFAULT@SECLEVEL=0`, registrata come `weak_handshake`:
+  sono parametri che Chrome rifiuta;
+- la pagina vale come sezione solo se passa `validate_landing` dell'imbuto, prova del titolare compresa; poi
+  robots.txt della home e dell'host della sezione (letti allo stesso modo) e noindex, come nella mappa;
+- **stato del Monitor `at_tls_invalid`** («presente, ma con certificato TLS non valido»): sezione presente e
+  indicizzabile ma con un difetto TLS vero. Se robots o noindex la bloccano lo stato resta `at_not_indexable`, con il
+  difetto TLS fra i segnali (`tls_defect`). Catena incompleta e certificato tornato valido sono solo un avviso
+  tecnico (`tls_notice`) e lo stato è quello dell'indicizzabilità. Una sola misura: «non conformità candidata»;
+- le sezioni entrano nel Monitor come misure aggiunte (`additions-2026-12.jsonl`, label `at-tls-2026-12`).
+
+Norma indicata in via provvisoria: art. 9 c.1 d.lgs. 33/2013 e Raccomandazioni AgID sul TLS; da confermare.
+
+## Sito istituzionale chiesto alle LLM, versione llm-site-0.1 (7/12/2026, decisione di Fabio)
+
+> «725 senza sito chiedilo alle LLM nei browser» (Fabio, 7/12/2026)
+
+Per gli enti senza sito in IndicePA ancora senza misura AT (`tools/llm_countersearch/run.py sample-nosite`), una LLM
+per ente, a rotazione fra ChatGPT, Qwen, Claude, Grok e Mistral nel Chrome condiviso (`ask --one-per-case`; una
+seconda LLM sui casi senza proposta con `--retry-missing`), cerca il sito istituzionale e la sezione AT. Le regole
+sulla cronologia delle LLM restano quelle del 5/12 (chat temporanea o cancellata, un filo per tipo per Grok e Qwen).
+La risposta è solo una pista: la home dell'host proposto diventa un ingresso alternativo dell'imbuto (`export-sites`,
+poi `discovery alt-entries --extra-candidates … --extra-only`, fonte `llm_site`) e la sezione vale solo se passa la
+validazione di sempre, prova del titolare compresa; la sezione proposta si verifica anche direttamente (`verify`).
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-tls-0.1 | 2026-12-07 | sezioni AT dietro un certificato TLS non valido lette oltre il certificato e validate; nuovo stato `at_tls_invalid` (decisione di Fabio); catena incompleta e certificato tornato valido restano avvisi tecnici |
+| llm-site-0.1 | 2026-12-07 | sito istituzionale degli enti senza sito in IndicePA chiesto alle LLM nel browser; il sito proposto è un ingresso dell'imbuto (`llm_site`), mai una prova (decisione di Fabio) |
 | indicepa-enriched-1.0 | 2026-12-02 | primo rilascio mensile IndicePA arricchito (`data/releases/indicepa-arricchito/2026-12/`, release `indicepa-arricchito-2026-12`): ponte CF ↔ codice IPA, valori con provenienza, conflitti fra progetti, discrepanze con IndicePA, indicatori; nessuna misura del Monitor cambia (decisioni di Fabio del 2/12, issue #4) |
 | confidence-0.2 | 2026-12-02 | doppia statistica (decisione di Fabio su D1 e D2): ogni numero di testa AT e PVL del Monitor con due cifre affiancate e mai sommate, «confermato» e «non conformità candidata»; pagina pubblica «Come verificare» per tipo, collegata da ogni cifra candidata; C1-bis e C1 nelle violazioni solo come `candidate_non_compliance` dello stato per CIG, gli altri stati in una riga informativa; tipo `invalid_link_malformed` nel Monitor con la precedenza di D4; elenco dei CIG con violazione per ente (`cases.csv.gz`, `enti/<cf>-cig.csv`); `method_version` del Monitor calcolato con `run_method_version()`; noindex tolto dalle pagine (D9) |
 | confidence-0.1 | 2026-11-10 | scala di confidenza derivata (`confirmed`, `measured`, `candidate`, `unknown`), funzione pura dei campi misurati (decisions/confidence-0.1.md); proposta del 10/11, approvata da Fabio con D1 il 2/12/2026 |

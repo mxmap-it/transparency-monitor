@@ -176,6 +176,7 @@
     }
    },
    "entity_id": "00008010803",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Comune di Cinquefrondi",
@@ -241,6 +242,7 @@
     }
    },
    "entity_id": "00040060865",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Automobile Club Enna",
@@ -329,6 +331,7 @@
     }
    },
    "entity_id": "00046840864",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Comune di Valguarnera Caropepe",
@@ -413,6 +416,7 @@
     }
    },
    "entity_id": "00050460856",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Istituto Autonomo per Le Case Popolari Provincia di Caltanissetta",
@@ -502,6 +506,7 @@
     }
    },
    "entity_id": "00053930384",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Comune di Copparo",
@@ -567,6 +572,7 @@
     }
    },
    "entity_id": "00179840699",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Comune di Ripa Teatina",
@@ -651,6 +657,7 @@
     }
    },
    "entity_id": "01275660320",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Camera di Commercio Industria Artigianato e Agricoltura Venezia Giulia",
@@ -757,6 +764,7 @@
     }
    },
    "entity_id": "01464570702",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Unione Dei Comuni della Valle del Tammaro",
@@ -845,6 +853,7 @@
     }
    },
    "entity_id": "01486510421",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Agenzia Regionale Sanitaria Marche",
@@ -929,6 +938,7 @@
     }
    },
    "entity_id": "02326130511",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Camera di Commercio Arezzo Siena",
@@ -994,6 +1004,7 @@
     }
    },
    "entity_id": "80000040677",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Convitto Nazionale Delfico - Teramo",
@@ -1128,6 +1139,7 @@
     }
    },
    "entity_id": "80002690487",
+   "expand": null,
    "history": [],
    "linked_autonomous": [
     {
@@ -1231,6 +1243,7 @@
     }
    },
    "entity_id": "00608860581",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Istituto Centrale per il Catalogo Unico delle Biblioteche Italiane e per le Informazioni Bibliografiche",
@@ -1304,6 +1317,7 @@
     }
    },
    "entity_id": "06178350481",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "PromoFirenze Azienda Speciale della CCIAA",
@@ -1396,6 +1410,7 @@
     }
    },
    "entity_id": "92094410807",
+   "expand": null,
    "history": [],
    "linked_autonomous": [],
    "name": "Museo Archeologico Nazionale di Reggio Calabria",
@@ -1449,7 +1464,7 @@
    "unit": "CIG"
   }
  },
- "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.1 · albo-1 · pvl-home-check-0.2",
+ "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.1 · at-tls-0.1 · albo-1 · pvl-home-check-0.2",
  "method_version_problems": [],
  "months": [
   "2026-11"
@@ -1909,6 +1924,19 @@
    ],
    "trend": [
     1
+   ],
+   "unit": "enti"
+  },
+  "sezione AT presente ma servita con un certificato TLS non valido (avviso del browser)": {
+   "candidate": 0,
+   "code": "at_tls_invalid",
+   "confirmed": 0,
+   "count": 0,
+   "norm": "art. 9 c.1 d.lgs. 33/2013; Raccomandazioni AgID sul TLS",
+   "product": "at",
+   "top": [],
+   "trend": [
+    0
    ],
    "unit": "enti"
   },

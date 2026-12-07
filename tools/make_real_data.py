@@ -118,7 +118,8 @@ AT_NOT_MEASURED = "at_not_measured"
 WAF_VERDICTS = {"blocked_waf_ua", "blocked_waf_ip", "blocked_challenge", "login_required", "rate_limited"}
 ROBOTS_VERDICTS = {"blocked_robots_home", "blocked_robots_section", "blocked_noindex"}
 # gravità crescente: lo stato dell'ente è quello della sua sezione viva peggiore (regola di Fabio 6/11)
-AT_RANK = {"at_compliant": 0, "at_not_indexable": 1, "at_datacenter_blocked": 2, "at_browser_only": 3}
+AT_RANK = {"at_compliant": 0, "at_tls_invalid": 1, "at_not_indexable": 2, "at_datacenter_blocked": 3,
+           "at_browser_only": 4}
 
 
 def section_state(r: dict) -> tuple[str, str, dict]:
@@ -134,8 +135,13 @@ def section_state(r: dict) -> tuple[str, str, dict]:
     waf = next((verdicts[i] for i in blocked if verdicts[i] in WAF_VERDICTS), "")
     if waf:
         return "at_browser_only", waf, {"active_block": waf}
+    tls = {"tls_defect": ev["tls_defect"]} if ev.get("tls_defect") else {}
     if blocked:
-        return "at_not_indexable", worst, {"outcome": "accessible"}
+        return "at_not_indexable", worst, {"outcome": "accessible", **tls}
+    if tls:
+        # sezione presente, letta oltre un certificato TLS non valido (at-tls-0.1, decisione di Fabio 7/12/2026):
+        # il difetto si segnala come stato a sé; robots e noindex sono comunque misurati
+        return "at_tls_invalid", ev["tls_defect"], {"outcome": "accessible", **tls}
     return "at_compliant", "indexable", {"outcome": "accessible"}
 
 
@@ -924,7 +930,8 @@ AT_CLASSES = [  # (status, classe, norma); come si misura: dashboards/build.py H
     ("at_not_indexable", "sezione AT non indicizzabile (robots/noindex)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_browser_only", "sezione AT respinta ai client automatici (WAF/challenge)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_datacenter_blocked", "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)",
-     "art. 9 c.1 d.lgs. 33/2013"),
+     "art. 9 c.1 d.lgs. 33/2013"),    ("at_tls_invalid", "sezione AT presente ma servita con un certificato TLS non valido (avviso del browser)",
+     "art. 9 c.1 d.lgs. 33/2013; Raccomandazioni AgID sul TLS"),
 ]
 AT_MISSING = "at_missing"  # sezione irraggiungibile, assente o introvabile: non misurata
 PVL_CLASSES = [  # (chiave pvl, classe, norma)

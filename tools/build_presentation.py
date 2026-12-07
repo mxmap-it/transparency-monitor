@@ -319,7 +319,8 @@ conformità resta legata a una regola scritta e a prove verificabili.</p>
              ("c1", at_s.get("at_compliant", 0), "in regola"),
              ("c2", at_s.get("at_not_indexable", 0), "non indicizzabile"),
              ("c3", at_s.get("at_datacenter_blocked", 0), "bloccata ai programmi"),
-             ("c4", at_s.get("at_browser_only", 0), "solo per browser")]
+             ("c4", at_s.get("at_browser_only", 0), "solo per browser"),
+             ("c4", at_s.get("at_tls_invalid", 0), "certificato TLS non valido")]
     add("Primi risultati", f"""
 <div class="cols2 res">
 <div>

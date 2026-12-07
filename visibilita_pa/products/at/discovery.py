@@ -1919,6 +1919,21 @@ def _resolves(host: str, timeout: float = 5.0) -> bool:
         return False
 
 
+EXTRA_SOURCES = ("llm_site",)
+
+
+def _extra_candidates(path) -> dict[str, list[dict]]:
+    """Candidati esterni (CSV entity_id,url,source,detail), es. i siti proposti dalle LLM per gli enti senza sito in
+    IndicePA (`tools/llm_countersearch/run.py export-sites`, Fabio 7/12/2026). Solo fonti note."""
+    import csv
+    out: dict[str, list[dict]] = {}
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        if r.get("source") in EXTRA_SOURCES and r.get("url", "").startswith("https://"):
+            out.setdefault(r["entity_id"], []).append({"url": r["url"], "source": r["source"],
+                                                       "detail": r.get("detail", "")})
+    return out
+
+
 def cmd_alt_entries(a):
     """T-002 (METODO at-entry-0.1): per gli enti negativi di un run, l'imbuto riparte da home alternative ricavate da
     IndicePA e dalle sezioni note (`entry_points.candidates`). Un candidato alla volta, in ordine di fonte, fino al
@@ -1936,14 +1951,22 @@ def cmd_alt_entries(a):
     done = {r[0] for r in c.execute("SELECT DISTINCT entity_id FROM alt_entries WHERE run = ?", (a.run,))}
     c.close()
     wanted = set(a.outcomes.split(","))
+    extra = _extra_candidates(a.extra_candidates) if a.extra_candidates else {}
     only = set(a.only.split(",")) if a.only else set()
+    if a.extra_only:
+        only = (only & set(extra)) if only else set(extra)
     todo = []
     for e in src_ents:
         if (only and e["entity_id"] not in only) or (not only and status.get(e["entity_id"]) not in wanted):
             continue
         if e["entity_id"] in done and not a.redo:
             continue
-        cands = ep.candidates(e, ipa.get(e["entity_id"]), mail_counts, shared)
+        cands = [] if a.extra_only else ep.candidates(e, ipa.get(e["entity_id"]), mail_counts, shared)
+        known = {ep.site_key(ep.host_of(x["url"])) for x in cands}
+        for x in extra.get(e["entity_id"], []):  # prima le piste esterne (LLM), poi quelle ricavate da IndicePA
+            if ep.site_key(ep.host_of(x["url"])) not in known:
+                known.add(ep.site_key(ep.host_of(x["url"])))
+                cands.insert(sum(1 for y in cands if y["source"] in EXTRA_SOURCES), x)
         if cands:
             todo.append((e, cands))
     if a.limit:
@@ -2182,6 +2205,9 @@ def main(argv=None) -> int:
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--only", default="")
     s.add_argument("--redo", action="store_true")
+    s.add_argument("--extra-candidates", default="",
+                   help="CSV entity_id,url,source,detail di piste esterne (es. siti proposti dalle LLM, fonte llm_site)")
+    s.add_argument("--extra-only", action="store_true", help="solo gli enti e i candidati del CSV esterno")
     s.set_defaults(f=cmd_alt_entries)
     s = sub.add_parser("residential")
     s.add_argument("--run", required=True, help="run, più run separati da virgola, oppure «all»")

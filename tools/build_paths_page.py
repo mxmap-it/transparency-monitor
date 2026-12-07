@@ -693,7 +693,8 @@ al 1/12 con 0 errori d'integrità. Il contenuto dell'archivio non è pubblicato:
 
 
 STATE_LABEL = {"at_compliant": "in regola", "at_not_indexable": "non indicizzabile", "at_datacenter_blocked":
-               "bloccata ai datacenter", "at_not_live": "non viva", "at_browser_only": "solo browser"}
+               "bloccata ai datacenter", "at_not_live": "non viva", "at_browser_only": "solo browser",
+               "at_tls_invalid": "TLS non valido"}
 
 
 def section_longitudinal(s: dict, days: int) -> str:

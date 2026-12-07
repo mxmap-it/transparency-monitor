@@ -1,0 +1,49 @@
+"""Contro-ricerca con le LLM: estrazione delle risposte e candidati esterni dell'imbuto (enti senza sito, 7/12/2026)."""
+import csv
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "llm_countersearch"))
+
+import run as cs  # noqa: E402
+
+from visibilita_pa.products.at import discovery as D  # noqa: E402
+
+
+def test_parse_site_prefers_section_then_site():
+    a = '{"sito": "www.comune.x.it", "at_url": null, "fonte": "web"}'
+    assert cs.parse(a, "site")[1] == "https://www.comune.x.it"
+    b = '{"sito": "https://www.x.it", "at_url": "https://x.it/amministrazione-trasparente", "fonte": "y"}'
+    assert cs.parse(b, "site")[1] == "https://x.it/amministrazione-trasparente"
+    assert cs.parse('{"sito": null, "at_url": null}', "site")[1] == ""
+
+
+def test_parse_at_unchanged():
+    assert cs.parse('{"at_url": "\nsabbioneta.e-pal.it/L190"}', "at")[1] == "https://sabbioneta.e-pal.it/L190"
+
+
+def test_export_sites_roots_and_dedup(tmp_path, monkeypatch):
+    monkeypatch.setattr(cs, "WORK", tmp_path)
+    c = cs.connect("t")
+    c.execute("INSERT INTO cases VALUES ('site:1','site','1','Ente','','no_home_url','r','','','p','')")
+    for llm, ans in (("chatgpt", '{"sito": "https://www.ente.it/home", "at_url": "https://www.ente.it/at"}'),
+                     ("qwen", '{"sito": "ente.it", "at_url": null}')):
+        c.execute("INSERT INTO answers VALUES ('site:1',?,?,1,?,'','',0,'[]','',?)", (llm, llm, ans, cs.METHOD))
+    c.commit()
+    out = tmp_path / "c.csv"
+    cs.main(["export-sites", "--run", "t", "--out", str(out)])
+    rows = list(csv.DictReader(open(out)))
+    assert [r["url"] for r in rows] == ["https://www.ente.it/", "https://ente.it/"]
+    assert {r["source"] for r in rows} == {"llm_site"}
+    extra = D._extra_candidates(out)
+    assert [x["url"] for x in extra["1"]] == ["https://www.ente.it/", "https://ente.it/"]
+
+
+def test_extra_candidates_only_known_sources(tmp_path):
+    p = tmp_path / "x.csv"
+    p.write_text("entity_id,url,source,detail\n1,https://a.it/,llm_site,chatgpt:sito\n"
+                 "1,https://b.it/,whatever,\n2,http://c.it/,llm_site,\n")
+    assert json.dumps(D._extra_candidates(p)) == json.dumps(
+        {"1": [{"url": "https://a.it/", "source": "llm_site", "detail": "chatgpt:sito"}]})

@@ -81,6 +81,12 @@ BATCHES = [
          what="Sui negativi, più assistenti AI cercano la sezione che il software non ha trovato; ogni caso trovato "
               "diventa un bug da correggere nel software.",
          log="lavoro/llm-countersearch/pilot-2026-12/run.log", done="", proc=r"llm_countersearch"),
+    dict(id="llm-nosite-2026-12", title="Enti senza sito in IndicePA: sito chiesto alle LLM", pillar="AT",
+         what="Per i 725 enti senza sito in IndicePA e senza misura AT, una LLM per ente (a rotazione) cerca il sito "
+              "istituzionale; il sito proposto diventa un ingresso dell'imbuto e vale solo se la sezione passa la "
+              "validazione (Fabio, 7/12/2026).",
+         log="lavoro/llm-countersearch/nosite-2026-12/ask.log", done="lavoro/llm-countersearch/nosite-2026-12/ask.finished",
+         proc=r"llm_countersearch/run.py ask --run nosite"),
 ]
 PROGRESS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[\d:]+(?:Z|[+-]\d{2}:\d{2})\s+(\d+)/(\d+)\b")  # «<ts> 737750/790710 …»
 TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})")

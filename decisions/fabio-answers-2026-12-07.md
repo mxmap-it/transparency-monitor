@@ -48,3 +48,13 @@ D3, D12 (tutti i punti salvo la pagina pubblica), D13. D11: le domande escono co
 | D14 (v) | **niente VPNGate e niente Tor**, nemmeno per la diagnosi | origine Tor tolta dal codice (commit 1552d89) |
 | D14 (vi) | sì | serve sbloccare per poco l'archiviazione del repository; le credenziali GitHub di mxmap.it non lo permettono: lo fa Fabio o si rinvia |
 | D11 | **articolo pubblico** | «D14 scrivi un articoletto» si riferisce alle esenzioni PVL (D11): articolo online che spiega il problema, con alcuni dati e le domande esplicite a cui serve una risposta (il dossier per il giurista, in forma pubblica) |
+
+## Terza risposta, 7/12 sera: enti senza sito e TLS
+
+> 725 senza sito chiedilo alle LLM nei browser . Si, se tls non va dobbiamo segnarlo ma dobbiamo comunque vedere se
+> la sezione AT ci sia
+
+| voce | decisione | applicazione |
+|---|---|---|
+| enti senza sito in IndicePA (725 non misurati) | **chiedere il sito alle LLM nel browser** | METODO llm-site-0.1: una LLM per ente a rotazione nel Chrome condiviso (regole della cronologia del 5/12); il sito proposto è solo un ingresso dell'imbuto (`llm_site`), la sezione vale se passa la validazione |
+| sezioni AT con certificato TLS non valido (218 + 7 non misurate) | **si segnala il difetto e si guarda comunque se la sezione c'è** | METODO at-tls-0.1: lettura oltre il certificato, validazione, robots e noindex; stato `at_tls_invalid` («presente, ma con certificato TLS non valido»); catena incompleta resta avviso tecnico (decisione del 1/12). Norma indicata in via provvisoria, da confermare |
