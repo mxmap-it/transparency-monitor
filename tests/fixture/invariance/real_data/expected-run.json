@@ -1465,7 +1465,9 @@
   }
  },
  "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.1 · at-tls-0.1 · albo-1 · pvl-home-check-0.2",
- "method_version_problems": [],
+ "method_version_problems": [
+  "at-browser: nessuna versione registrata entro 2026-12-07"
+ ],
  "months": [
   "2026-11"
  ],

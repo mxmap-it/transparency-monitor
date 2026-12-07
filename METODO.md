@@ -2098,9 +2098,25 @@ La risposta è solo una pista: la home dell'host proposto diventa un ingresso al
 poi `discovery alt-entries --extra-candidates … --extra-only`, fonte `llm_site`) e la sezione vale solo se passa la
 validazione di sempre, prova del titolare compresa; la sezione proposta si verifica anche direttamente (`verify`).
 
+## Sezioni respinte a ogni client automatico ma aperte da Chrome, versione at-browser-0.1 (8/12/2026, T-004)
+
+La mappa misura con la scala dei client del server (bot dichiarato, UA da browser, Chromium headless) e, per una
+parte, da casa. Per 901 enti non misurati la sezione trovata dall'imbuto risponde 403 con firma WAF a tutti i gradini
+(da casa compresa, dove provata): restava `waf_blocked`, cioè «non misurata». L'imbuto però l'ha aperta e validata con
+Chrome vero (L2-L4; DOM e screenshot archiviati, sha256 in `attempts`). `tools/at/browser_sections.py` usa quel
+tentativo come prova che un browser la apre (stesso ente, stesso URL normalizzato): la sezione è viva, il client che
+passa è `chrome_real`, i verdetti di indicizzabilità restano quelli misurati e lo stato è quello della scala dei
+client (A3): **«accessibile solo a browser»** (`at_browser_only`), o «non indicizzabile» se a decidere è il robots.
+`blocked_waf_ip` senza seconda origine resta una non conformità **candidata** (confidence-0.2). Senza tentativo del
+browser corrispondente la sezione resta non misurata. Misure aggiunte con label `at-browser-2026-12`.
+
+Primo giro (8/12): 717 sezioni con la prova del browser, quasi tutte scuole su due piattaforme:
+`www.trasparenzascuole.it` (521; il robots.txt della sezione blocca anche Googlebot) e `web.spaggiari.eu` (188).
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-browser-0.1 | 2026-12-08 | sezioni respinte a ogni client automatico ma aperte da Chrome vero nell'imbuto: prova del browser dal tentativo L2-L4, stato «accessibile solo a browser» (T-004) |
 | at-tls-0.1 | 2026-12-07 | sezioni AT dietro un certificato TLS non valido lette oltre il certificato e validate; nuovo stato `at_tls_invalid` (decisione di Fabio); catena incompleta e certificato tornato valido restano avvisi tecnici |
 | llm-site-0.1 | 2026-12-07 | sito istituzionale degli enti senza sito in IndicePA chiesto alle LLM nel browser; il sito proposto è un ingresso dell'imbuto (`llm_site`), mai una prova (decisione di Fabio) |
 | indicepa-enriched-1.0 | 2026-12-02 | primo rilascio mensile IndicePA arricchito (`data/releases/indicepa-arricchito/2026-12/`, release `indicepa-arricchito-2026-12`): ponte CF ↔ codice IPA, valori con provenienza, conflitti fra progetti, discrepanze con IndicePA, indicatori; nessuna misura del Monitor cambia (decisioni di Fabio del 2/12, issue #4) |

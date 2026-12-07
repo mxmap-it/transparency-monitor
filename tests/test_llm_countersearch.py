@@ -47,3 +47,12 @@ def test_extra_candidates_only_known_sources(tmp_path):
                  "1,https://b.it/,whatever,\n2,http://c.it/,llm_site,\n")
     assert json.dumps(D._extra_candidates(p)) == json.dumps(
         {"1": [{"url": "https://a.it/", "source": "llm_site", "detail": "chatgpt:sito"}]})
+
+
+def test_browser_sections_matching_proof():
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import browser_sections as B
+    proofs = [{"at_url": "https://x.it/at", "final_url": "https://x.it/at/", "ts": "1"},
+              {"at_url": "https://y.it/z", "final_url": "", "ts": "2"}]
+    assert B.matching_proof("https://x.it/at", proofs)["ts"] == "1"
+    assert B.matching_proof("https://other.it/", proofs) is None
