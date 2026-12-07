@@ -115,10 +115,30 @@ def parse(answer: str, pillar: str) -> tuple[list[str], str]:
             urls.append(u)
     key = "at_url" if pillar == "at" else "foia_url"
     proposed = ""
-    m = re.search(r'"%s"\s*:\s*"([^"]+)"' % key, answer or "")
-    if m and m.group(1).startswith("http"):
-        proposed = m.group(1)
+    # le interfacce spezzano il valore con a capo e a volte tolgono lo schema (Grok: "\nsabbioneta.e-pal.it/L190")
+    m = re.search(r'["“”]%s["“”]\s*:\s*["“”]([^"“”]+)["“”]' % key, answer or "")
+    if m:
+        v = re.sub(r"\s+", "", m.group(1)).rstrip(".,;")
+        if v and v.lower() not in ("null", "none") and not v.startswith("http") and re.match(r"[\w.-]+\.[a-z]{2,}(/|$)", v):
+            v = "https://" + v
+        if v.startswith("http"):
+            proposed = v
     return list(dict.fromkeys(urls)), proposed
+
+
+def cmd_reparse(a) -> int:
+    """Rifà l'estrazione degli URL dalle risposte salvate (dopo una correzione di `parse`)."""
+    c = connect(a.run)
+    n = 0
+    for cid, llm, ans, pillar in c.execute("SELECT a.case_id, a.llm, a.answer, c.pillar FROM answers a JOIN cases c "
+                                           "ON c.case_id=a.case_id").fetchall():
+        urls, proposed = parse(ans, pillar)
+        c.execute("UPDATE answers SET urls=?, proposed_url=? WHERE case_id=? AND llm=?",
+                  (json.dumps(urls), proposed, cid, llm))
+        n += 1
+    c.commit()
+    print(f"{now()} riletti {n} risposte")
+    return 0
 
 
 def cmd_ask(a) -> int:
@@ -199,9 +219,14 @@ def _verify_at(url: str, home: str) -> tuple[str, dict]:
     return "rejected", {"reasons": v.get("reasons", [])[:5]}
 
 
+HOME_ALLOWED = True  # --no-home: niente riprova da casa (fuori dalla finestra della linea di casa)
+
+
 def _home_fetch(url: str) -> tuple[str, str, int]:
-    """Pagina via il tunnel residenziale (socks5h, DNS da casa): (html, url finale, rc di curl)."""
+    """Pagina via il tunnel residenziale (socks5h, DNS da casa): (html, url finale, rc di curl). rc 99 = non provata."""
     import subprocess
+    if not HOME_ALLOWED:
+        return "", url, 99
     p = subprocess.run(["curl", "-s", "-L", "-m", "45", "--socks5-hostname", "127.0.0.1:1080", "-A",
                         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
                         "-w", "\n%{url_effective}", url], capture_output=True)
@@ -234,12 +259,15 @@ def _verify_foia(url: str) -> tuple[str, dict]:
 
 
 def cmd_verify(a) -> int:
+    global HOME_ALLOWED
+    HOME_ALLOWED = not a.no_home
     c = connect(a.run)
     rows = c.execute("SELECT a.case_id, a.proposed_url, c.pillar, c.home_url FROM answers a JOIN cases c "
                      "ON c.case_id=a.case_id WHERE a.proposed_url != ''").fetchall()
     seen = {(cid, u) for cid, u in c.execute("SELECT case_id, url FROM checks")}
+    redo = {cid for cid, in c.execute("SELECT case_id FROM checks WHERE verdict='unreachable'")}
     for cid, url, pillar, home in rows:
-        if (cid, url) in seen:
+        if (cid, url) in seen and not (a.redo_unreachable and cid in redo):
             continue
         try:
             verdict, detail = _verify_at(url, home) if pillar == "at" else _verify_foia(url)
@@ -282,11 +310,15 @@ def main(argv=None) -> int:
     s.add_argument("--llms", default="chatgpt,claude,mistral")
     s.add_argument("--gap", type=int, default=90, help="secondi fra due domande (a rotazione fra le LLM)")
     s.add_argument("--limit", type=int, default=0)
-    for name in ("verify", "report"):
+    for name in ("verify", "report", "reparse"):
         s = sub.add_parser(name)
         s.add_argument("--run", required=True)
+        if name == "verify":
+            s.add_argument("--no-home", action="store_true", help="niente riprova da casa (fuori finestra)")
+            s.add_argument("--redo-unreachable", action="store_true", help="riprova gli URL rimasti irraggiungibili")
     a = ap.parse_args(argv)
-    return {"sample": cmd_sample, "ask": cmd_ask, "verify": cmd_verify, "report": cmd_report}[a.cmd](a)
+    return {"sample": cmd_sample, "ask": cmd_ask, "verify": cmd_verify, "report": cmd_report,
+            "reparse": cmd_reparse}[a.cmd](a)
 
 
 if __name__ == "__main__":
