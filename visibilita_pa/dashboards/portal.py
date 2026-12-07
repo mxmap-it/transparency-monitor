@@ -497,12 +497,20 @@ def build_roadmap(run: dict, dest: Path, page) -> None:
 
 # --- segnalazioni (verifica partecipata) ----------------------------------------------------------------------------
 
+FOIA_RUNS = ("foia-2026-12", "foia-expand-2026-12")  # giro completo IndicePA + enti fuori IndicePA (7/12)
+
+
 def _foia_outcomes() -> dict:
-    p = ROOT / "lavoro/foia/runs/foia-2026-12/export/export-manifest.json"
-    try:
-        return json.loads(p.read_text(encoding="utf-8")).get("obligation_outcomes", {})
-    except (OSError, ValueError):
-        return {}
+    """Esiti dell'accesso civico sommati sui giri del perimetro (ogni ente sta in un solo giro)."""
+    from collections import Counter
+    tot: Counter = Counter()
+    for run in FOIA_RUNS:
+        p = ROOT / "lavoro/foia/runs" / run / "export/export-manifest.json"
+        try:
+            tot.update(json.loads(p.read_text(encoding="utf-8")).get("obligation_outcomes", {}))
+        except (OSError, ValueError):
+            continue
+    return dict(tot)
 
 
 def num(v) -> str:
