@@ -22,7 +22,8 @@ BI_DIST = ROOT / "lavoro" / "vendor" / f"bi-{BI_VERSION}" / "package" / "dist"
 ASSETS = Path(__file__).resolve().parent / "assets"
 REPO = "https://github.com/mxmap-it/transparency-monitor"
 STATUS_JSON = ROOT / "build" / "public" / "status" / "status.json"
-TELEGRAM = ""  # canale della comunità: da creare (Fabio); finché è vuoto la pagina lo dice
+TELEGRAM = "https://t.me/+h-g4IB1uuZg1MWM0"  # gruppo Telegram della comunità (Fabio, 7/12/2026)
+ISSUES = f"{REPO}/issues"
 
 # menu principale: (voce, link) oppure (voce, [(voce, link), ...]) per un menu a tendina
 def nav_items(run: dict) -> list:
@@ -68,7 +69,12 @@ def header(run: dict, rel: str, up: str) -> str:
 <div class="it-header-slim-wrapper"><div class="container"><div class="row"><div class="col-12">
 <div class="it-header-slim-wrapper-content">
 <span class="navbar-brand tm-slim">Progetto civico indipendente<span class="d-none d-md-inline"> · non è un sito della pubblica amministrazione</span></span>
-<div class="it-header-slim-right-zone d-none d-md-flex"><a class="text-white" href="{REPO}" rel="noopener">Codice e dati aperti</a></div>
+<div class="it-header-slim-right-zone"><div class="d-flex align-items-center" style="gap:1rem">
+<a class="text-white text-decoration-none d-inline-flex align-items-center" href="{TELEGRAM}" target="_blank" rel="noopener"
+ title="Gruppo Telegram">{icon("it-telegram", up, "icon icon-sm icon-white me-1")}<span class="d-none d-sm-inline">Telegram</span></a>
+<a class="text-white text-decoration-none d-inline-flex align-items-center" href="{REPO}" target="_blank" rel="noopener"
+ title="Repository GitHub">{icon("it-github", up, "icon icon-sm icon-white me-1")}<span class="d-none d-sm-inline">GitHub</span></a>
+</div></div>
 </div></div></div></div></div>
 <div class="it-nav-wrapper">
 <div class="it-header-center-wrapper"><div class="container"><div class="row"><div class="col-12">
@@ -78,8 +84,8 @@ def header(run: dict, rel: str, up: str) -> str:
 <div class="it-brand-text"><div class="it-brand-title">Transparency Monitor</div>
 <div class="it-brand-tagline d-none d-md-block">Osservatorio civico su trasparenza e pubblicità degli enti pubblici</div>
 </div></a></div>
-<div class="it-right-zone"><a class="btn btn-outline-light btn-sm d-none d-md-inline-block" href="{up}comunita.html">
-Partecipa</a></div>
+<div class="it-right-zone"><a class="btn btn-outline-light btn-sm d-none d-md-inline-block" href="{TELEGRAM}"
+ target="_blank" rel="noopener">Partecipa su Telegram</a></div>
 </div></div></div></div></div>
 <div class="it-header-navbar-wrapper" id="header-nav-wrapper"><div class="container"><div class="row"><div class="col-12">
 <nav class="navbar navbar-expand-lg has-megamenu" aria-label="Navigazione principale">
@@ -115,11 +121,15 @@ def footer(run: dict, up: str, run_line: str) -> str:
 <div class="it-brand-text"><h2 class="no_toc">Transparency Monitor</h2>
 <h3 class="no_toc d-none d-md-block">Misure ripetibili, prove archiviate, dati aperti</h3></div></a></div></div></div></section>
 <section class="py-4 border-white border-top"><div class="row">{html_cols}</div></section>
+<section class="pb-2"><h4>Seguici su</h4><ul class="list-inline text-left social">
+<li class="list-inline-item"><a class="p-2 text-white" href="{TELEGRAM}" target="_blank" rel="noopener">{icon("it-telegram", up, "icon icon-sm icon-white align-top")}<span class="visually-hidden">Telegram</span></a></li>
+<li class="list-inline-item"><a class="p-2 text-white" href="{REPO}" target="_blank" rel="noopener">{icon("it-github", up, "icon icon-sm icon-white align-top")}<span class="visually-hidden">GitHub</span></a></li></ul></section>
 <section class="pb-4"><p class="tm-run-white">{run_line}</p></section>
 </div></div>
 <div class="it-footer-small-prints clearfix"><div class="container"><h3 class="visually-hidden">Note</h3>
 <ul class="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
 <li class="list-inline-item">Dati CC BY 4.0</li>
+<li class="list-inline-item"><a href="{up}brand.html">Logo e brand kit</a></li>
 <li class="list-inline-item"><a href="{REPO}" rel="noopener">Codice sorgente</a></li>
 <li class="list-inline-item">Grafica: <a href="https://italia.github.io/bootstrap-italia/" rel="noopener">Bootstrap
 Italia</a> di Developers Italia</li>
@@ -159,10 +169,79 @@ background:#0066cc;color:#fff;font-weight:700;display:flex;align-items:center;ju
 .tm-mock::before{content:"Anteprima · non attivo";position:absolute;top:-12px;right:14px;background:#a66300;color:#fff;
 font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px}
 .tm-mail{font-family:"Lora",Georgia,serif;background:#fff;border:1px solid #d9dadb;border-radius:8px;padding:16px 18px}
+.tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
+.tm-tg-cta{background:#08c;padding:48px 0;margin:40px 0 0}.tm-tg-cta h2{font-size:1.8rem}
+.tm-tg-btn{background:#fff;color:#08c}.tm-tg-btn .icon{fill:#08c}.tm-tg-btn:hover{background:#e8f6fd;color:#0077b3}
+.tm-tg-fab{position:fixed;right:18px;bottom:18px;z-index:1030;display:inline-flex;align-items:center;gap:8px;
+background:#08c;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28);
+text-decoration:none;font-weight:600;font-size:.95rem}.tm-tg-fab .icon{fill:#fff}.tm-tg-fab:hover{color:#fff;background:#0077b3}
 .tm-live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#008758;margin-right:6px;
 animation:tmpulse 2s infinite}@keyframes tmpulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tm-live-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
+.tm-tg-cta{background:#08c;padding:48px 0;margin:40px 0 0}.tm-tg-cta h2{font-size:1.8rem}
+.tm-tg-btn{background:#fff;color:#08c}.tm-tg-btn .icon{fill:#08c}.tm-tg-btn:hover{background:#e8f6fd;color:#0077b3}
+.tm-tg-fab{position:fixed;right:18px;bottom:18px;z-index:1030;display:inline-flex;align-items:center;gap:8px;
+background:#08c;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28);
+text-decoration:none;font-weight:600;font-size:.95rem}.tm-tg-fab .icon{fill:#fff}.tm-tg-fab:hover{color:#fff;background:#0077b3}
+.tm-live-dot{animation:none}}
 """
+
+
+def telegram_cta(up: str) -> str:
+    """Invito in evidenza a unirsi al gruppo Telegram (stesso modello di osservatorio.mxmap.it)."""
+    return (f'<section class="tm-tg-cta"><div class="container"><div class="row justify-content-center text-center">'
+            f'<div class="col-lg-8 text-white">{icon("it-telegram", up, "icon icon-xl icon-white mb-2")}'
+            f'<h2 class="text-white mb-2">Partecipa e contribuisci: unisciti su Telegram</h2>'
+            f'<p class="mb-4 fs-5">Il gruppo Telegram è prima di tutto un invito a <strong>partecipare e contribuire</strong>:'
+            f' segnala un ente misurato male, proponi un miglioramento del metodo, discuti i risultati con la comunità. '
+            f'Riceverai anche gli aggiornamenti su misure, dati e articoli.</p>'
+            f'<a href="{TELEGRAM}" target="_blank" rel="noopener" class="btn btn-lg fw-bold tm-tg-btn">'
+            f'{icon("it-telegram", up, "icon icon-sm me-1")} Unisciti e contribuisci</a>'
+            f'<p class="mt-3 mb-0"><a class="text-white" href="{ISSUES}" target="_blank" rel="noopener">oppure apri una '
+            f'segnalazione su GitHub</a></p></div></div></div></section>')
+
+
+def telegram_fab(up: str) -> str:
+    return (f'<a class="tm-tg-fab" href="{TELEGRAM}" target="_blank" rel="noopener" aria-label="Unisciti al gruppo '
+            f'Telegram di Transparency Monitor">{icon("it-telegram", up, "icon icon-sm")}'
+            f'<span class="d-none d-sm-inline">Unisciti su Telegram</span></a>')
+
+
+def beta_note(up: str) -> str:
+    return (f' Aiutaci a completare la <a href="{up}roadmap.html">roadmap</a>: <a href="{ISSUES}" target="_blank" '
+            f'rel="noopener">collabora su GitHub Issues</a> e <a href="{TELEGRAM}" target="_blank" rel="noopener">'
+            f'unisciti al gruppo Telegram</a>.')
+
+
+TG_DESCRIPTION = (
+    "Transparency Monitor misura in automatico la trasparenza di oltre 23.000 enti pubblici italiani: "
+    "Amministrazione trasparente, pubblicità dei contratti (PVL), accesso civico e whistleblowing. Qui si "
+    "segnalano errori, si propongono miglioramenti e si discutono i dati. Progetto civico, codice e dati aperti.")
+
+
+def json_ld(up: str) -> str:
+    d = {"@context": "https://schema.org", "@type": "Organization", "name": "Transparency Monitor",
+         "description": "Osservatorio civico su trasparenza e pubblicità degli enti pubblici italiani",
+         "logo": "logo-512.png", "sameAs": [REPO, TELEGRAM]}
+    return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
+
+
+def build_brand(run: dict, dest: Path, page) -> None:
+    files = [("logo-mark.svg", "Marchio, SVG (sfondo trasparente)"), ("logo-mark-white.svg", "Marchio chiaro per fondi "
+             "scuri, SVG"), ("logo-512.png", "Marchio, PNG 512×512"), ("logo-192.png", "Marchio, PNG 192×192"),
+             ("logo-telegram-640.png", "Avatar quadrato a tutto campo, PNG 640×640 (Telegram, social)"),
+             ("logo-avatar.svg", "Avatar quadrato, SVG")]
+    cards = "".join(f'<div class="col-6 col-md-4 mb-3"><div class="card card-bg h-100"><div class="card-body text-center">'
+                    f'<img src="{f}" alt="" width="120" height="120" style="background:{"#0066cc" if "white" in f else "#f5f6f7"};'
+                    f'border-radius:12px;padding:8px"><p class="small mt-2 mb-1">{e(d)}</p>'
+                    f'<a href="{f}" download>Scarica</a></div></div></div>' for f, d in files)
+    b = ('<h1>Logo e brand kit</h1><p class="lead">Il marchio di Transparency Monitor: una lente che osserva un grafico, '
+         'con la spunta della verifica. Blu <code>#0066CC</code> (Bootstrap Italia), verde <code>#00CF86</code>, '
+         'caratteri Titillium Web.</p>' + f'<div class="row">{cards}</div>' +
+         '<h2>Uso</h2><ul><li>Il marchio si usa per parlare del progetto e dei suoi dati, citando «Transparency '
+         'Monitor».</li><li>Non va usato in modo da far credere che un ente pubblico o ANAC siano autori o promotori '
+         'del progetto.</li></ul>')
+    page(dest, "brand.html", "Logo e brand kit", b, run, description="Logo e brand kit di Transparency Monitor.")
 
 
 def head_assets(up: str) -> str:
@@ -178,7 +257,7 @@ def foot_assets(up: str) -> str:
 
 def copy_assets(dest: Path) -> None:
     """Bootstrap Italia (css, js, font, icone) e logo nel sito."""
-    for f in ASSETS.glob("*.svg"):
+    for f in [*ASSETS.glob("*.svg"), *ASSETS.glob("*.png")]:
         shutil.copyfile(f, dest / f.name)
     if not BI_DIST.exists():  # nei test e in CI: pagine senza stile, nessun errore
         print(f"attenzione: manca {BI_DIST} (tools/vendor_bootstrap_italia.sh): sito senza Bootstrap Italia")
@@ -478,10 +557,10 @@ Nessun dato personale è richiesto.</p></form></div>
 # --- comunità -------------------------------------------------------------------------------------------------------
 
 def build_community(run: dict, dest: Path, page) -> None:
-    tg = (f'<a class="btn btn-primary" href="{e(TELEGRAM)}" rel="noopener">Entra nel canale Telegram</a>' if TELEGRAM
+    tg = (f'<a class="btn btn-primary" href="{e(TELEGRAM)}" target="_blank" rel="noopener">Entra nel gruppo Telegram</a>' if TELEGRAM
           else '<span class="badge bg-warning text-dark">in apertura</span> <span class="text-muted">il canale '
                'Telegram del progetto sta per essere creato: il link comparirà qui.</span>')
-    cards = [("Canale Telegram", "Aggiornamenti, discussioni sui risultati, domande sul metodo. Aperto a cittadini, "
+    cards = [("Gruppo Telegram", "Aggiornamenti, discussioni sui risultati, domande sul metodo. Aperto a cittadini, "
               "giornalisti, RPCT ed enti.", tg),
              ("Segnala un errore", "Un ente risulta senza sezione ma la sezione c'è? È un nostro bug: segnalacelo "
               "con l'indirizzo giusto.", f'<a class="btn btn-outline-primary" href="{REPO}/issues/new" '
@@ -537,10 +616,15 @@ def home_hero(run: dict) -> tuple[str, str]:
             f'<a class="btn btn-light" href="enti/index.html">Cerca un ente</a>'
             f'<a class="btn btn-outline-light" href="documentazione/index.html">Come misuriamo</a>'
             f'<a class="btn btn-outline-light" href="lavori.html">Lavori in corso</a></div></div>',
-            f'<h2 class="visually-hidden">I quattro pilastri</h2><div class="row tm-pillars">{cards}</div>')
+            f'<h2 class="visually-hidden">I quattro pilastri</h2><div class="row tm-pillars">{cards}</div>'
+            f'<div class="tm-tg-strip d-flex flex-wrap align-items-center justify-content-between gap-3 my-3">'
+            f'<div><b>Vuoi collaborare?</b> Segnala un errore, proponi un miglioramento, discuti i dati con la comunità.'
+            f'</div><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm fw-bold tm-tg-btn" href="{TELEGRAM}" '
+            f'target="_blank" rel="noopener">Unisciti su Telegram</a><a class="btn btn-sm btn-outline-light" '
+            f'href="{ISSUES}" target="_blank" rel="noopener">GitHub Issues</a></div></div>')
 
 
-PORTAL_BUILDERS = (build_docs, build_jobs, build_roadmap, build_reports, build_community)
+PORTAL_BUILDERS = (build_docs, build_jobs, build_roadmap, build_reports, build_community, build_brand)
 
 
 def rebuild(site: Path, run_json: Path) -> int:

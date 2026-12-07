@@ -368,7 +368,7 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
                  '2026. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
     if not run.get("dummy"):  # Fabio, D10, 7/12/2026: tutto pubblico, ma con l'avviso ben visibile
-        dummy = PROVISIONAL + dummy
+        dummy = PROVISIONAL[:-len("</div>")] + portal.beta_note(up) + "</div>" + dummy
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
     desc = description or (f"{title}: Transparency Monitor, osservatorio civico su trasparenza e pubblicità "
@@ -386,7 +386,8 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
 {portal.header(run, rel, up)}
 {hero}<main id="tm-main" class="container tm-main my-4">{dummy}{body}
 <div class="tm-run small">{run_line}{sources_html(run)}</div>
-</main>{portal.footer(run, up, run_line)}{autonomy_dialog(run) if 'data-autonomy-info' in body else ''}
+</main>{portal.telegram_cta(up) if rel in ("index.html", "comunita.html") else ""}{portal.footer(run, up, run_line)}
+{portal.telegram_fab(up)}{portal.json_ld(up) if rel == "index.html" else ""}{autonomy_dialog(run) if 'data-autonomy-info' in body else ''}
 {portal.foot_assets(up)}</body></html>"""
     p = dest / rel
     p.parent.mkdir(parents=True, exist_ok=True)
