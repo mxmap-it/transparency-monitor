@@ -700,13 +700,13 @@ def build_stats(run: dict, dest: Path, page) -> None:
                 f'{f"<p class=src>{note}</p>" if note else ""}</div>')
 
     reg_bad = _bars([(r["k"], r["pct_bad"], f'{num(r["bad"])} su {num(r["m"])} enti misurati') for r in
-                     sorted(reg, key=lambda r: -r["pct_bad"])], _pct, max_v=max(r["pct_bad"] for r in reg) or 1)
+                     sorted(reg, key=lambda r: -r["pct_bad"])], _pct, max_v=max([r["pct_bad"] for r in reg], default=0) or 1)
     reg_cov = _bars([(r["k"], r["cov"], f'{num(r["m"])} enti misurati su {num(r["n"])}') for r in
                      sorted(reg, key=lambda r: r["cov"])], _pct, max_v=100)
     reg_pvl = _bars([(r["k"], r["per1000"], f'{num(r["cig"])} CIG') for r in
                      sorted(reg, key=lambda r: -r["per1000"])], lambda v: f"{v:.1f}".replace(".", ","))
     cat_bad = _bars([(r["k"], r["pct_bad"], f'{num(r["bad"])} su {num(r["m"])} enti misurati') for r in
-                     sorted(cat, key=lambda r: -r["pct_bad"])[:20]], _pct, max_v=max(r["pct_bad"] for r in cat) or 1)
+                     sorted(cat, key=lambda r: -r["pct_bad"])[:20]], _pct, max_v=max([r["pct_bad"] for r in cat], default=0) or 1)
     disc = run.get("at_discovery") or {}
     lv = disc.get("found_at_level") or {}
     lv_names = {"L0": "L0 · pagina statica", "L1": "L1 · indirizzi noti", "L2": "L2 · JavaScript",
