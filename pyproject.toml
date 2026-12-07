@@ -16,6 +16,7 @@ dependencies = [
   "selenium==4.52.0",
   "undetected-chromedriver==3.5.5",
   "setuptools==84.2.1",
+  "markdown-it-py==4.3.0",  # documentazione del sito (Bootstrap Italia, 7/12/2026)
 ]
 
 [project.optional-dependencies]

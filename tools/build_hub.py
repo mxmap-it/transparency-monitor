@@ -435,6 +435,12 @@ def main() -> int:
         foia.build()
     except Exception as exc:  # noqa: BLE001
         print(f"accesso civico (sperimentale) non rigenerata: {type(exc).__name__}: {exc}", file=sys.stderr)
+    try:  # pagine del portale del Monitor (documentazione, roadmap…): seguono i commit, ogni ora
+        from visibilita_pa.dashboards import portal
+        if (OUT / "site-real" / "bi").exists():
+            portal.rebuild(OUT / "site-real", OUT / "real" / "run.json")
+    except Exception as exc:  # noqa: BLE001
+        print(f"pagine del portale non rigenerate: {type(exc).__name__}: {exc}", file=sys.stderr)
     add_provisional_notice(OUT / "public")  # per ultimo: dopo ogni pagina rigenerata
     print(f"hub scritto in {OUT}")
     return 0

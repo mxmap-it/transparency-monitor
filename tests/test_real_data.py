@@ -425,10 +425,12 @@ def test_real_site(sources):
     assert "rup.html" not in pages and (out / "style.css").exists() and (out / "enti" / "index.json").exists()
     assert {"enti/00000000001.html", "enti/00000000002.html", "enti/00000000003.html"} <= set(pages)
     for name, h in pages.items():
-        assert "DATI FINTI" not in h and "VERSIONE DI REVISIONE" in h, name
+        assert "DATI FINTI" not in h and "<b>Stati proposti.</b>" in h and "avviso-provvisorio" in h, name
         # pubblico dal 1/12/2026 sera (decisions/publication-2026-12-01.md): nessuna dicitura da pagina interna
+        # la documentazione e la roadmap riportano i file del repository così come sono: il controllo vale per le
+        # pagine dei dati
         for word in ("non pubblicare", "INTERNA", "vista interna", "non pubblica"):
-            assert word not in h, (name, word)
+            assert word not in h or name.startswith("documentazione/") or name == "roadmap.html", (name, word)
         assert "countercheck-2026-11" in h and "cross-pvl-2026-11" in h, name  # fonti e run in ogni pagina
         assert 'href="rup.html"' not in h and 'href="../rup.html"' not in h, name
         for person in ("Mariolino", "Rossignoli", "Ginevra", "Bianchetti", "Verdolini"):

@@ -23,38 +23,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence, privacy  # noqa: E402
+from visibilita_pa.dashboards import portal  # noqa: E402
 
 CSS = """
-:root{--bg:#fafaf8;--fg:#1a1a1a;--muted:#5b5b56;--card:#fff;--line:#e3e2dd;--accent:#1a5fb4;
---ok:#1a7a3c;--warn:#b26a00;--bad:#b3261e;--chip:#eef1f6}
-@media (prefers-color-scheme: dark){:root{--bg:#161614;--fg:#ececea;--muted:#a6a69e;--card:#201f1d;
---line:#3a3934;--accent:#7cb2ec;--ok:#59c27c;--warn:#e2a14a;--bad:#ef7b74;--chip:#2a2e36}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
-font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1060px;margin:0 auto;padding:0 16px 48px}
-header{border-bottom:1px solid var(--line);margin-bottom:20px}
-header .in{max-width:1060px;margin:0 auto;padding:14px 16px}
-header b{font-size:18px}nav a{margin-right:14px;color:var(--accent);text-decoration:none;white-space:nowrap}
-nav{margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 0}
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#5d7083;--card:#fff;--line:#d9dadb;--accent:#0066cc;
+--ok:#008758;--warn:#a66300;--bad:#cc334d;--chip:#f0f6fc}
+.tm-main{max-width:1180px;overflow-wrap:break-word}
 .dummy{background:#8a2be21a;border:1px dashed #8a2be2;color:inherit;padding:8px 12px;border-radius:8px;margin:14px 0;font-size:14px}
-h1{font-size:26px;margin:18px 0 6px}h2{font-size:20px;margin:26px 0 8px}h3{font-size:16px;margin:18px 0 6px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card .n{font-size:26px;font-weight:700}.card .l{color:var(--muted);font-size:13px}
+.tm-main h1{font-size:2rem;margin:8px 0 10px}.tm-main h2{font-size:1.5rem;margin:30px 0 10px}
+.tm-main h3{font-size:1.15rem;margin:20px 0 8px}
+.tm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tm-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tm-card .n{font-size:26px;font-weight:700}.tm-card .l{color:var(--muted);font-size:13px}
 .figs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:4px}.figs .n{font-size:24px}
-.card.wide{grid-column:span 2}@media (max-width:520px){.card.wide{grid-column:auto}}
+.tm-card.wide{grid-column:span 2}@media (max-width:520px){.tm-card.wide{grid-column:auto}}
 .verify h3{margin-top:14px}.verify dt{font-weight:600;margin-top:6px}.verify dd{margin:2px 0 6px 0}
-table{border-collapse:collapse;width:100%;margin:10px 0;background:var(--card);font-size:14.5px}
-th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
-th{background:var(--chip)}td.num,th.num{text-align:right}
-.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;background:var(--chip)}
+.tm-main table{border-collapse:collapse;width:100%;margin:10px 0;background:var(--card);font-size:15px}
+.tm-main th,.tm-main td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.tm-main th{background:var(--chip);font-weight:600}.tm-main td.num,.tm-main th.num{text-align:right}
+.tm-chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;background:var(--chip)}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.muted{color:var(--muted)}a{color:var(--accent)}
+.muted{color:var(--muted)}
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
 .bar div{height:100%}
 .spark{display:flex;gap:2px;align-items:flex-end;height:34px}.spark i{width:9px;background:var(--accent);opacity:.75;border-radius:2px 2px 0 0}
 blockquote{border-left:3px solid var(--accent);margin:10px 0;padding:4px 12px;color:var(--muted);background:var(--card)}
-footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+.tm-run{margin-top:40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 .cf{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line)}
 .cf-confirmed{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .cf-measured{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
@@ -66,10 +60,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid va
 .note{font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);
 border-radius:8px;padding:8px 12px;margin:10px 0}
 .tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}.tw>table{margin:0}
-main{overflow-wrap:break-word}code{overflow-wrap:anywhere;word-break:break-word}
+.tm-main code{overflow-wrap:anywhere;word-break:break-word}
 .tw code{overflow-wrap:normal;word-break:normal}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.chip,.cf,.badge{white-space:nowrap}td .chip{display:inline-block;margin:1px 0}
+.tm-chip,.cf,.tm-badge{white-space:nowrap}td .tm-chip{display:inline-block;margin:1px 0}
 button.autonomy{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--accent);color:var(--accent);
 background:transparent;border-radius:999px;padding:2px 10px;white-space:normal;text-align:left}
 button.autonomy:focus-visible,.ai-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -85,7 +79,7 @@ box-shadow:0 10px 40px rgba(0,0,0,.35)}
 border-radius:8px;min-width:40px;min-height:40px;cursor:pointer}
 .ai-note{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card);padding:10px 12px;
 border-radius:8px;margin:12px 0}
-.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px dashed var(--muted);
+.tm-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px dashed var(--muted);
 color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted)}
 """
@@ -103,11 +97,6 @@ CF_DESC = {"confirmed": "riprodotto secondo la regola del suo tipo, prove archiv
 CF_UPGRADE = {"measured": "rimisura nei giorni successivi (già in coda automatica)",
               "candidate": "controprova da seconda origine (tunnel residenziale) o verifica umana del singolo caso",
               "unknown": "decisione di metodo o approfondimento manuale"}
-
-NAV = [("index.html", "Panoramica"), ("enti/index.html", "Enti"), ("piattaforme.html", "Piattaforme"),
-       ("violazioni.html", "Violazioni"), ("cambiamenti.html", "Cambiamenti"), ("articoli.html", "Articoli"),
-       ("approfondimento.html", "Approfondimento"), ("verifica.html", "Come verificare"), ("metodo.html", "Metodo"),
-       ("rup.html", "RUP")]
 
 STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma non indicizzabile": "warn",
               "accessibile solo a browser": "warn", "bloccato dal datacenter": "warn",
@@ -264,7 +253,7 @@ def fig_pair(f: dict, up: str = "", anchor: str = "") -> str:
 
 
 def fig_card(label: str, f: dict, up: str = "", anchor: str = "") -> str:
-    return f'<div class="card wide"><div class="l"><b>{e(label)}</b></div>{fig_pair(f, up, anchor)}</div>'
+    return f'<div class="tm-card wide"><div class="l"><b>{e(label)}</b></div>{fig_pair(f, up, anchor)}</div>'
 
 
 def num(v) -> str:
@@ -364,34 +353,41 @@ else if(!ev.shiftKey&&document.activeElement===z){{ev.preventDefault();a.focus()
 </script>"""
 
 
-PROVISIONAL = ('<div class="dummy" id="avviso-provvisorio">⚠ <b>Lavori in corso.</b> Le analisi sono ancora in corso '
-               'e cambiano in modo significativo: <b>tutti i dati di questa pagina sono assolutamente provvisori</b>. '
-               'Un ente segnato qui non è ancora accertato come non conforme.</div>')
+PROVISIONAL = ('<div class="alert alert-warning" role="note" id="avviso-provvisorio"><b>Lavori in corso.</b> Le analisi '
+               'sono ancora in corso e cambiano in modo significativo: <b>tutti i dati di questa pagina sono '
+               'assolutamente provvisori</b>. Un ente segnato qui non è ancora accertato come non conforme.</div>')
 
 
-def page(dest: Path, rel: str, title: str, body: str, run: dict):
+def page(dest: Path, rel: str, title: str, body: str, run: dict, description: str = "", hero: str = ""):
+    """Pagina con la cornice di Bootstrap Italia (portal.py): header, menu, avvisi, corpo, footer."""
     up = "../" * rel.count("/")
-    nav = "".join(f'<a href="{up}{h}">{t}</a>' for h, t in NAV if run.get("rup", True) or h != "rup.html")
     dummy = ('<div class="dummy">⚠ <b>DATI FINTI (dummy)</b> generati per la revisione del disegno con Fabio '
              '(ROADMAP R1.4): distribuzioni prese dal pilota, nomi e numeri inventati.</div>') if run.get("dummy") else ""
     if run.get("review"):
-        dummy = ('<div class="dummy">⚠ <b>VERSIONE DI REVISIONE</b> (ROADMAP R1.4) sui dati veri di novembre '
+        dummy = ('<div class="alert alert-info" role="note"><b>Stati proposti.</b> Dati veri dei giri di novembre e dicembre '
                  '2026. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
     if not run.get("dummy"):  # Fabio, D10, 7/12/2026: tutto pubblico, ma con l'avviso ben visibile
         dummy = PROVISIONAL + dummy
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
+    desc = description or (f"{title}: Transparency Monitor, osservatorio civico su trasparenza e pubblicità "
+                           "degli enti pubblici italiani.")
+    run_line = (f"Run <b>{e(run['run_id'])}</b> · metodo <b>{e(run['method_version'])}</b> · dati CC BY 4.0 · "
+                f'feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor/tree/main/data">'
+                f"transparency-monitor/data</a> · ogni numero è rigenerabile dal run e dal metodo versionato "
+                f'(<a href="{up}documentazione/metodo.html">Metodo</a>).')
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
-<title>{e(title)} — Transparency Monitor</title>{style}</head><body>
-<header><div class="in"><b>Transparency Monitor</b> <span class="muted">· osservatorio PVL e Amministrazione trasparente</span>
-<nav>{nav}</nav></div></header><main>{dummy}{body}
-<footer>Run <b>{e(run['run_id'])}</b> · metodo <b>{e(run['method_version'])}</b> · dati CC BY 4.0 ·
-feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor/tree/main/data">transparency-monitor/data</a> ·
-ogni numero è rigenerabile dal run e dal metodo versionato (<a href="{up}metodo.html">Metodo</a>).{sources_html(run)}</footer>
-</main>{autonomy_dialog(run) if 'data-autonomy-info' in body else ''}</body></html>"""
+<title>{e(title)} — Transparency Monitor</title><meta name="description" content="{e(desc)}">
+<meta property="og:title" content="{e(title)} — Transparency Monitor"><meta property="og:description" content="{e(desc)}">
+{portal.head_assets(up)}{style}<style>{portal.PORTAL_CSS}</style></head><body>
+<a class="visually-hidden-focusable" href="#tm-main">Vai al contenuto</a>
+{portal.header(run, rel, up)}
+{hero}<main id="tm-main" class="container tm-main my-4">{dummy}{body}
+<div class="tm-run small">{run_line}{sources_html(run)}</div>
+</main>{portal.footer(run, up, run_line)}{autonomy_dialog(run) if 'data-autonomy-info' in body else ''}
+{portal.foot_assets(up)}</body></html>"""
     p = dest / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc, encoding="utf-8")
@@ -404,7 +400,7 @@ def wrap_tables(body: str) -> str:
 
 
 def chip(status: str) -> str:
-    return f'<span class="chip {STATUS_CLS.get(status, "")}">{e(lab(status))}</span>'
+    return f'<span class="tm-chip {STATUS_CLS.get(status, "")}">{e(lab(status))}</span>'
 
 
 def trend_html(vals, months: int) -> str:
@@ -492,7 +488,7 @@ def build_index(run, dest):
                  (nbad, "enti con sezione AT non in regola"),
                  (sum(len(x["notices"]) for x in ents), "PEC preparate nel ciclo")]
     body = "<h1>Panoramica nazionale</h1>"
-    body += '<div class="cards">' + "".join(f'<div class="card"><div class="n">{num(n)}</div><div class="l">{e(l)}</div></div>'
+    body += '<div class="tm-cards">' + "".join(f'<div class="tm-card"><div class="n">{num(n)}</div><div class="l">{e(l)}</div></div>'
                                             for n, l in cards)
     if run.get("review"):
         body += fig_card("enti con sezione AT non in regola (tra i misurati)", at_figs(ents))
@@ -518,10 +514,10 @@ def build_index(run, dest):
                  f'campi misurati, mai assegnato a mano.</div>')
     if not run.get("review"):
         body += '<div class="duo">'
-        body += ('<div class="card"><h3 style="margin-top:0">Sezioni AT per livello</h3>' + donut(at_t, "AT") +
+        body += ('<div class="tm-card"><h3 style="margin-top:0">Sezioni AT per livello</h3>' + donut(at_t, "AT") +
                  cfbar(at_t) + "".join(f'<div>{cfchip(lv)} <b>{num(at_t[lv])}</b> enti</div>' for lv in CF_LEVELS) +
                  "</div>")
-        body += ('<div class="card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
+        body += ('<div class="tm-card"><h3 style="margin-top:0">Violazioni PVL per livello</h3>' + donut(pvl_t, "PVL") +
                  cfbar(pvl_t) + "".join(f'<div>{cfchip(lv)} <b>{num(pvl_t[lv])}</b> CIG</div>' for lv in CF_LEVELS) +
                  "</div>")
         body += "</div>" + cflegend()
@@ -556,7 +552,8 @@ def build_index(run, dest):
         body += "</table>"
     if run.get("review"):
         body += regions_categories_review(ents)
-        page(dest, "index.html", "Panoramica", body, run)
+        hero, pillars = portal.home_hero(run)
+        page(dest, "index.html", "Panoramica", pillars + body, run, hero=hero)
         return
     body += "<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>non in regola (AT)</th><th>confidenza (AT)</th></tr>"
     reg = Counter(x["region"] for x in ents)
@@ -579,7 +576,8 @@ def build_index(run, dest):
         body += (f"<tr><td>{e(cat)}</td><td class=num>{num(len(grp))}</td><td class=num>{num(gbad)}</td>"
                  f"<td class=num>{num(gviol)}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
     body += "</table>" + cflegend()
-    page(dest, "index.html", "Panoramica", body, run)
+    hero, pillars = portal.home_hero(run)
+    page(dest, "index.html", "Panoramica", pillars + body, run, hero=hero)
 
 
 def double_note(run: dict) -> str:
@@ -779,9 +777,9 @@ def resources_html(x: dict, run: dict) -> str:
     return ("<table><tr><th>sezione</th><th>gestore</th><th>scoperta via</th><th>esito</th><th>motori bloccati</th>"
             "<th>misurata</th><th>prove (sha256)</th></tr>" +
             "".join(f'<tr><td><a href="{e(r.get("url", ""))}" rel="nofollow noopener"><code>{e(r["host"])}</code></a>'
-                    f'{" <span class=badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}'
+                    f'{" <span class=tm-badge>" + e(RULE_BADGE[r["rule"]]) + "</span>" if r.get("rule") in RULE_BADGE else ""}'
                     f'{office_badge(r)}'
-                    f'{" <span class=badge>avviso tecnico: catena TLS incompleta</span>" if r.get("tls_incomplete_chain") else ""}</td>'
+                    f'{" <span class=tm-badge>avviso tecnico: catena TLS incompleta</span>" if r.get("tls_incomplete_chain") else ""}</td>'
                     f'<td>{e(PLATFORM_LABEL.get(r.get("relation", ""), r.get("relation", "")))}</td>'
                     f'<td>{e(VIA_LABEL.get(r.get("discovered_via", ""), r.get("discovered_via", "")))}'
                     f'{" · trovata al livello " + e((r.get("discovery") or {}).get("level", "")) if r.get("discovery") else ""}'
@@ -838,7 +836,7 @@ def office_badge(r: dict) -> str:
     if not r.get("office_cf"):
         return ""
     scope = "" if r.get("office_scope") == "parent_site" else ", non conta"
-    return f' <span class=badge>articolazione {e(r["office_cf"])}{scope}</span>'
+    return f' <span class=tm-badge>articolazione {e(r["office_cf"])}{scope}</span>'
 
 
 def offices_html(x: dict) -> str:
@@ -873,16 +871,16 @@ def pvl_html(x: dict, run: dict) -> str:
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
     if run.get("review"):
         f = pvl_figs(x)
-        b += ('<div class="cards">' + fig_card("CIG con violazione PVL", f, "../") + "</div>")
+        b += ('<div class="tm-cards">' + fig_card("CIG con violazione PVL", f, "../") + "</div>")
         if x.get("cases_csv"):
             b += (f'<p>Elenco dei CIG con violazione, uno per riga, con la cifra, il tipo e il link: '
                   f'<a href="{e(x["entity_id"])}-cig.csv">{e(x["entity_id"])}-cig.csv</a> (CSV). Serve per '
                   f'{verify_link("", "../", "verificare ogni caso")}.</p>')
-    b += "<div class=cards>"
+    b += "<div class=tm-cards>"
     for k, l in cards:
         if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo", "link_malformed",
                                  "tls_incomplete_chain") and not p[k]):
-            b += f'<div class="card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
+            b += f'<div class="tm-card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
     b += "</div>"
     if run.get("review"):
         b += ('<p class=muted>C1-bis e C1 sono letture dello snapshot del mirror ANAC (misurati, non ancora '
@@ -1193,10 +1191,10 @@ def build_insight(run, dest):
          "<blockquote>Tutto ciò che ha confidenza più bassa di «confermato», con il costo stimato per salire "
          "di livello. Scala " + e(run.get("confidence_version", "confidence-0.1")) +
          ": il livello è derivato dai campi misurati, ricalcolabile su ogni run senza rimisurare.</blockquote>")
-    b += '<div class="cards">'
+    b += '<div class="tm-cards">'
     for lv in CF_LEVELS:
-        b += (f'<div class="card"><div class="n">{num(at_t[lv])}</div><div class="l">enti AT {e(CF_LABEL[lv])}</div></div>')
-    b += (f'<div class="card"><div class="n">{num(pvl_t["candidate"] + pvl_t["unknown"])}</div>'
+        b += (f'<div class="tm-card"><div class="n">{num(at_t[lv])}</div><div class="l">enti AT {e(CF_LABEL[lv])}</div></div>')
+    b += (f'<div class="tm-card"><div class="n">{num(pvl_t["candidate"] + pvl_t["unknown"])}</div>'
           '<div class="l">CIG PVL da approfondire</div></div></div>')
     b += "<h2>La scala</h2><table><tr><th>livello</th><th>definizione</th><th>per salire di livello</th></tr>"
     for lv in CF_LEVELS:
@@ -1418,12 +1416,15 @@ def main(argv=None):
     split_cases(run, src, dest)
     if run.get("css_file"):
         (dest / "style.css").write_text(CSS, encoding="utf-8")
+    portal.copy_assets(dest)
     steps = [build_index, build_entities, build_platforms, build_violations,
              build_changes, build_articles, build_insight, build_verify, build_method]
     if run.get("rup", True):  # i run veri non portano dati personali: nessuna pagina RUP
         steps.append(build_rup)
     for f in steps:
         f(run, dest)
+    for f in portal.PORTAL_BUILDERS:
+        f(run, dest, page)
     n = len(list(dest.rglob("*.html")))
     print(f"sito in {dest}: {n} pagine")
     return 0

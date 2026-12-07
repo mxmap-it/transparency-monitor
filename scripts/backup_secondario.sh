@@ -67,8 +67,11 @@ for part in lavoro archivio; do
   [ $rc -ne 0 ] && [ $rc -ne 23 ] && [ $rc -ne 24 ] && rc_all=$rc
 done
 rsync "${RSYNC_OPTS[@]}" --link-dest="/slot-$PREV/sqlite/" "$STAGE/" "$DEST:slot-$SLOT/sqlite/" >> "$LOG" 2>&1 || rc_all=$?
-date -u +%FT%TZ > lavoro/.backup-secondario.last
-rsync -a -e "$SSH" lavoro/.backup-secondario.last "$DEST:slot-$SLOT/COMPLETED" >> "$LOG" 2>&1 || rc_all=$?
+if [ $rc_all -eq 0 ]; then
+  date -u +%FT%TZ > lavoro/.backup-secondario.tmp
+  rsync -a -e "$SSH" lavoro/.backup-secondario.tmp "$DEST:slot-$SLOT/COMPLETED" >> "$LOG" 2>&1 || rc_all=$?
+  [ $rc_all -eq 0 ] && mv lavoro/.backup-secondario.tmp lavoro/.backup-secondario.last
+fi
 rm -rf "$STAGE"
 say "fine slot-$SLOT rc=$rc_all"
 exit $rc_all
