@@ -1167,8 +1167,10 @@ def perimeter_note(ents: list[dict], level0_summary: dict) -> str:
     c1bis, c1 = (sum(x["pvl"][k] for x in ents) for k in ("c1bis_missing", "c1_missing"))
     a_c1bis, a_c1 = int(tot["C1bis_no_pvl_notice"]), int(tot.get("C1_no_link") or 0)
     diff = a_c1bis + a_c1 - c1bis - c1
+    who = ("enti IPA, enti autonomi non presenti in IndicePA ed enti fuori IndicePA di indicepa-expand"
+           if any(x.get("expand") for x in ents) else "enti IPA ed enti autonomi non presenti in IndicePA")
     return (f"Perimetro: i {fmt(c1bis)} CIG C1-bis e i {fmt(c1)} CIG C1 letti qui sono delle stazioni appaltanti "
-            f"del perimetro (enti IPA, enti autonomi non presenti in IndicePA ed enti fuori IndicePA di indicepa-expand). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
+            f"del perimetro ({who}). La pagina pubblica delle Esenzioni PVL conta tutto il mirror ANAC "
             f"({fmt(a_c1bis)} C1-bis e {fmt(a_c1)} C1): la differenza di {fmt(diff)} CIG è di stazioni appaltanti "
             f"fuori dal perimetro. Le articolazioni sono già contate nel loro ente. Fra le violazioni entrano solo le "
             f"non conformità candidate dell'analisi delle esenzioni (decisione del 2/12/2026).")
@@ -1232,11 +1234,14 @@ def main(argv=None) -> int:
                                 "path": rel(paths["level1_reclass"]),
                                 "detail": f"regole {rc.get('method_version', '')} sull'export di novembre"})
     out_of_perimeter = len(set(maps) - inside - set(office_parent))
-    meta["notes"] = [f"{len(expand_rows)} enti fuori IndicePA che indicepa-expand ritiene tenuti alla trasparenza "
-                     "(controllo pubblico, categoria PA, enti pubblici economici) sono nel perimetro come gruppo a "
-                     f"parte, «{EXPAND_CATEGORY}»."]
-    if out_of_perimeter:
-        meta["notes"].append(f"{out_of_perimeter} enti con mappa AT fuori dal perimetro non sono inclusi.")
+    if expand_rows:
+        meta["notes"] = [f"{len(expand_rows)} enti fuori IndicePA che indicepa-expand ritiene tenuti alla trasparenza "
+                         "(controllo pubblico, categoria PA, enti pubblici economici) sono nel perimetro come gruppo a "
+                         f"parte, «{EXPAND_CATEGORY}»."]
+        if out_of_perimeter:
+            meta["notes"].append(f"{out_of_perimeter} enti con mappa AT fuori dal perimetro non sono inclusi.")
+    else:
+        meta["notes"] = [f"{out_of_perimeter} enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi."]
     note = office_note(offices, linked)
     if note:
         meta["notes"].insert(0, note)

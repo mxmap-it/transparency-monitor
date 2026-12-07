@@ -588,6 +588,7 @@ def materialize_real_data(work: Path) -> list[str]:
             "--legacy-govit", s("legacy-govit.csv"), "--sfe", s("sfe.csv"), "--tls-diagnosis", s("tls-diagnosis.csv"),
             "--pvl-link-defects", s("link-defects.csv"), "--at-discovery", work / "discovery",
             "--level1-reclass", s("level1-reclass.csv"), "--exemptions", work / "exemptions" / "cig_status.parquet",
+            "--expand-extension", work / "none-expand.csv",
             "--out", work / "run.json"]
     return [str(a) for a in args]
 
