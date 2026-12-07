@@ -44,6 +44,10 @@ BATCHES = [
     dict(id="at-discovery-l5", title="AT — ultimo gradino da una linea di casa", pillar="AT",
          what="Riprova di notte, da una connessione residenziale, gli enti che respingono il server.",
          log="log/at-discovery-l5.log", done="", proc=r"at_discovery_l5\.sh"),
+    dict(id="at-alt-entries-2026-12", title="AT — ingressi alternativi (T-002)", pillar="AT",
+         what="Per gli enti in cui la sezione non è stata trovata, l'imbuto riparte da un sito alternativo: quello "
+              "scritto in IndicePA a volte è sbagliato, assente o superato.",
+         log="lavoro/at-discovery/alt-2026-12.log", done="", proc=r"discovery alt-entries"),
     dict(id="at-map-recheck-2026-12", title="AT — ricontrollo delle sezioni (novembre)", pillar="AT",
          what="Rimisura ogni sezione trovata in giorni diversi, per confermare gli esiti.",
          log="lavoro/at-map/recheck-2026-12.log", done="lavoro/at-map/recheck-2026-12.finished",
