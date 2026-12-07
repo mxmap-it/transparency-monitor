@@ -108,7 +108,7 @@ Gli indizi (es. percorso `/L190/`, tema Bootstrap Italia) stanno in `indizi` e n
 
 ## Limiti noti
 - L'URL ANAC è quello comunicato per i dati 2022 o precedenti: può essere superato.
-- La scoperta dalla home non vede menu generati via JavaScript.
+- ~~La scoperta dalla home non vede menu generati via JavaScript.~~ **Superato** dall'imbuto di scoperta AT (at-discovery-0.2, dal 1/12/2026): L2 legge il DOM dopo JavaScript in un browser headless, L3 apre i menu e accetta i banner come un utente, L4 usa Chrome vero. Nel giro di dicembre 2.565 sezioni sono state trovate solo a L2-L4 (1.132 a L2, 37 a L3, 1.396 a L4). Resta da fare il ricontrollo finale dei negativi (D7: tutti i menu e i link in JavaScript, poi screenshot della pagina intera; ROADMAP R14.3).
 - «Bloccato» con 403 a entrambi i client senza firma può essere un sito rotto: si conferma con `browser`.
 - `bloccato da robots.txt` su un host di servizio (es. host che ospita solo i file XML) è comunque un filtro che
   impedisce l'indicizzazione di contenuti della sezione.
