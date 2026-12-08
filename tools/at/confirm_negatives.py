@@ -20,6 +20,8 @@ Esiti per ente:
 - `text_hit`: la parola c'è nel testo visibile o nell'OCR ma nessun link valido → revisione a mano, possibile bug;
 - (0.1.1, 8/12) la pagina di un candidato si rilegge fino a 3 volte a 4 s di distanza (elenchi caricati dopo, es.
   «Caricamento...»); `--redo-outcomes text_hit --redo-out F` rifà i casi già fatti con la versione corrente;
+- (0.1.2) per ogni pagina provata si registrano intestazione AT, numero di sottosezioni, prova del titolare e titolo:
+  servono allo stato «sezione presente senza struttura» (decisione di Fabio, 8/12);
 - `confirmed_negative`: nulla → il negativo è confermato (resta la soglia di persistenza di D7);
 - `home_unreachable`, `captcha`, `error`.
 
@@ -45,7 +47,7 @@ from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.products.at import discovery as D  # noqa: E402
 
-METHOD = "at-confirm-0.1.1"
+METHOD = "at-confirm-0.1.2"
 L = ROOT / "lavoro"
 # più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
 # anticorruzione, il decreto
@@ -220,7 +222,10 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
                         break
                     b.page.wait_for_timeout(4000)
                 tried.append({"url": c["abs"], "final": b.page.url, "status": r.status if r else None,
-                              "valid": bool(v.get("valid")), "reasons": v.get("reasons", [])[:4]})
+                              "valid": bool(v.get("valid")), "reasons": v.get("reasons", [])[:4],
+                              "heading": bool(v.get("heading")), "n_subsections": v.get("n_subsections"),
+                              "owner": v.get("owner", ""), "title": (v.get("title") or "")[:120],
+                              "link_text": (c.get("text") or "")[:80]})
                 if v.get("valid"):
                     rec.update(tried=tried, outcome="found_section", at_url=b.page.url,
                                link={k: c.get(k, "") for k in ("abs", "text", "attr", "img_src", "tag", "shadow")})
