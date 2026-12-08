@@ -2140,7 +2140,7 @@ di rete) lo stato della sezione è quello confermato e il livello di confidenza 
 `ko_provisional` non cambiano la misura. Primo uso: run `2026-12` (finito il 7/12) e `2026-12h` (in corso): enti AT
 non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difetto AT-18) tornano in regola.
 
-## Imbuto di conferma dei negativi AT, versione at-confirm-0.1 (8/12/2026, D7, ROADMAP R14.3)
+## Imbuto di conferma dei negativi AT, versione at-confirm-0.1.1 (8/12/2026, D7, ROADMAP R14.3)
 
 > D7 è una violazione, ma [...] imbuto con ricontrollo di tutti i menu, tutti link, fatto in JavaScript, e ultima
 > istanza uno screenshot della pagina completa con analisi del testo visibile (Fabio, 7/12/2026)
@@ -2154,10 +2154,13 @@ più 8) si apre e si valida con `validate_landing`, prova del titolare compresa;
 (archiviato, sha256), testo visibile e OCR dello screenshot (tesseract ita+eng) alla ricerca di «trasparen…».
 Esiti: `found_section` (bug dell'imbuto, ticket), `text_hit` (la parola c'è ma nessun link valido: revisione a mano),
 `confirmed_negative` (il negativo regge; resta la soglia di persistenza di D7), `home_unreachable`, `captcha`, `error`.
+0.1.1: la pagina di un candidato si rilegge fino a 3 volte a 4 s di distanza (elenchi caricati dopo, es. «Caricamento...»);
+i casi `text_hit` della 0.1 si rifanno con la 0.1.1.
 
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-confirm-0.1.1 | 2026-12-08 | il candidato si rilegge fino a 3 volte (elenchi caricati dopo); rifacimento dei `text_hit` |
 | at-discovery-0.2 (L0-static-0.3, L1-knowledge-0.3) | 2026-12-08 | dall'imbuto di conferma D7: i candidati con certificato TLS non valido si leggono comunque oltre il certificato (registrato in `tls_bypass`), non solo quando lo è la home; l'handshake con chiave DH corta si riprende come nella mappa (`weak_handshake`, T-004) |
 | at-confirm-0.1 | 2026-12-08 | imbuto di conferma dei negativi AT «non trovata dalla home» (D7): tutti i menu, tutti i link in JavaScript, screenshot con testo visibile e OCR |
 | at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |

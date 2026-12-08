@@ -18,6 +18,8 @@ Per ogni ente con esito `not_found_from_home` e ancora senza misura AT, dalla st
 Esiti per ente:
 - `found_section`: la sezione c'era → **bug del software** (l'imbuto non l'ha vista): ticket;
 - `text_hit`: la parola c'è nel testo visibile o nell'OCR ma nessun link valido → revisione a mano, possibile bug;
+- (0.1.1, 8/12) la pagina di un candidato si rilegge fino a 3 volte a 4 s di distanza (elenchi caricati dopo, es.
+  «Caricamento...»); `--redo-outcomes text_hit --redo-out F` rifà i casi già fatti con la versione corrente;
 - `confirmed_negative`: nulla → il negativo è confermato (resta la soglia di persistenza di D7);
 - `home_unreachable`, `captcha`, `error`.
 
@@ -43,7 +45,7 @@ from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.products.at import discovery as D  # noqa: E402
 
-METHOD = "at-confirm-0.1"
+METHOD = "at-confirm-0.1.1"
 L = ROOT / "lavoro"
 # più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
 # anticorruzione, il decreto
@@ -52,6 +54,7 @@ RX_TEXT = re.compile(r"trasparen|transparen", re.I)
 MAX_FOLLOW = 8
 MAX_TOGGLES = 20
 MAX_HOVER = 40
+SETTLE_READS = 3
 
 JS_ALL_LINKS = r"""
 () => {
@@ -208,9 +211,14 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
         for c in cands:
             try:
                 r = b.goto(c["abs"], pacer)
-                html = b.safe_content()
-                v = D.validate_landing(html, b.page.url, t["home_url"], {"entity_id": t["entity_id"],
-                                                                        "name": t["name"]})
+                # pagine che caricano l'elenco dopo (es. «Caricamento...»): fino a 3 letture a 4 s di distanza
+                for k in range(SETTLE_READS):
+                    html = b.safe_content()
+                    v = D.validate_landing(html, b.page.url, t["home_url"], {"entity_id": t["entity_id"],
+                                                                            "name": t["name"]})
+                    if v.get("valid") or k == SETTLE_READS - 1:
+                        break
+                    b.page.wait_for_timeout(4000)
                 tried.append({"url": c["abs"], "final": b.page.url, "status": r.status if r else None,
                               "valid": bool(v.get("valid")), "reasons": v.get("reasons", [])[:4]})
                 if v.get("valid"):
@@ -238,9 +246,19 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--parallel", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--redo-outcomes", default="", help="rifà gli enti con questi esiti (virgole), nel file --redo-out")
+    ap.add_argument("--redo-out", type=Path, default=None)
     a = ap.parse_args(argv)
+    if a.redo_outcomes:
+        want = set(a.redo_outcomes.split(","))
+        redo = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if json.loads(x)["outcome"] in want}
+        a.out = a.redo_out
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        ts_all = [t for t in targets(a.run_json, a.discovery_db) if t["entity_id"] in redo]
+    else:
+        ts_all = None
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    ts = targets(a.run_json, a.discovery_db)
+    ts = ts_all if ts_all is not None else targets(a.run_json, a.discovery_db)
     done = set()
     if a.out.exists():
         done = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if x.strip()}
