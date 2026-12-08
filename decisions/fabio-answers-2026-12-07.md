@@ -58,3 +58,9 @@ D3, D12 (tutti i punti salvo la pagina pubblica), D13. D11: le domande escono co
 |---|---|---|
 | enti senza sito in IndicePA (725 non misurati) | **chiedere il sito alle LLM nel browser** | METODO llm-site-0.1: una LLM per ente a rotazione nel Chrome condiviso (regole della cronologia del 5/12); il sito proposto è solo un ingresso dell'imbuto (`llm_site`), la sezione vale se passa la validazione |
 | sezioni AT con certificato TLS non valido (218 + 7 non misurate) | **si segnala il difetto e si guarda comunque se la sezione c'è** | METODO at-tls-0.1: lettura oltre il certificato, validazione, robots e noindex; stato `at_tls_invalid` («presente, ma con certificato TLS non valido»); catena incompleta resta avviso tecnico (decisione del 1/12). Norma indicata in via provvisoria, da confermare |
+
+## 8/12 mattina: pagina AT senza struttura
+
+| voce | decisione | applicazione |
+|---|---|---|
+| pagina intitolata «Amministrazione/Società trasparente», collegata dalla home, senza le sottosezioni obbligatorie (solo un elenco di documenti) | **stato a sé** | nuovo esito «sezione presente ma senza la struttura obbligatoria» (d.lgs. 33/2013, all. A): non è «non trovata» (D7); se ne misura comunque l'indicizzabilità; non conformità distinta. Casi dall'imbuto di conferma (at-confirm), es. Trieste Airport, Ordine dei Veterinari di Messina |
