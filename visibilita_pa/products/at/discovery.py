@@ -62,7 +62,7 @@ from visibilita_pa.core.probes import locate  # noqa: E402
 METHOD = "at-discovery-0.2"
 LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
 LEVEL_METHOD = {  # versione del metodo di ogni livello: viaggia in ogni tentativo (0.2: revisione dopo il pilota)
-    "L0": "L0-static-0.2", "L1": "L1-knowledge-0.2", "L2": "L2-headless-0.2",
+    "L0": "L0-static-0.3", "L1": "L1-knowledge-0.3", "L2": "L2-headless-0.2",
     "L3": "L3-interaction-0.2", "L4": "L4-stealth-chrome-0.2", "L5": "L5-residential-0.2",
 }
 STEALTH_VERSION = "playwright-stealth==2.0.3"
@@ -784,9 +784,19 @@ def save_evidence(run: str, entity_id: str, level: str, html: str, png: bytes | 
 # --- L0 / L1: statico ----------------------------------------------------------------------------
 
 def _curl(url: str, pacer: Pacer, verify: bool = True) -> dict:
+    """curl della pagina; handshake con chiave DH corta (Chrome lo accetta, OpenSSL 3 no) ripreso con SECLEVEL=0 e
+    registrato (`weak_handshake`): T-004 e imbuto di conferma D7 (8/12/2026), come `map.fetch_page`."""
     from visibilita_pa.core.probes import checks
+    from visibilita_pa.products.at.map import WEAK_TLS_ARGS, WEAK_TLS_ERRORS
     with pacer(_host(url)):
-        return checks.curl(url, UA_BOT, verifica=verify)
+        r = checks.curl(url, UA_BOT, verifica=verify)
+        err = (r.get("errore") or "").lower()
+        if r.get("codice_curl") == 35 and any(e in err for e in WEAK_TLS_ERRORS):
+            r2 = checks.curl(url, UA_BOT, verifica=verify, extra_args=WEAK_TLS_ARGS)
+            if r2.get("status"):
+                r2["weak_handshake"] = (r.get("errore") or "")[:160]
+                return r2
+        return r
 
 
 def _static_ok(r: dict) -> bool:
@@ -806,10 +816,14 @@ def _validate_static(url: str, pacer: Pacer, home_url: str, hop: bool = True, ve
     sezione in un iframe (piattaforma esterna) si valida l'iframe e la sezione resta la pagina che lo contiene
     (v["iframe_src"], 0.2)."""
     r = _curl(url, pacer)
+    tls_bypass = ""
     if not verify and _static_access(r) == "tls_invalid":
+        tls_bypass = r.get("tls_subtype") or "tls_invalid"
         r = _curl(url, pacer, verify=False)
     if not _static_ok(r):
         return r, {"valid": False, "reasons": [], "access": _static_access(r)}
+    if tls_bypass:
+        r["tls_bypass"] = tls_bypass
     final = r.get("finale") or url
     html = r.get("_html") or ""
     v = validate_landing(html, final, home_url, entity, home_orig)
@@ -924,7 +938,7 @@ def level0(ctx: Ctx) -> dict:
             tried.append({"url": l["abs"], "reason": reason, "score": pts, "valid": False, "subsections": None,
                           "access": "skipped_host_refused"})
             continue
-        rr, v = _validate_static(l["abs"], ctx.pacer, base, verify=not ctx.tls_bypass, entity=ctx.e,
+        rr, v = _validate_static(l["abs"], ctx.pacer, base, verify=False, entity=ctx.e,
                                  home_orig=ctx.home_url)
         ctx.static_tried[locate.norm_url(l["abs"])] = v.get("access", "")
         if v.get("access") in ("waf_blocked", "captcha", "rate_limited"):
@@ -932,7 +946,9 @@ def level0(ctx: Ctx) -> dict:
         tried.append({"url": l["abs"], "reason": reason, "score": pts, "valid": v["valid"],
                       "subsections": v.get("n_subsections"), "access": v.get("access", ""),
                       **({"owner": "missing"} if v.get("reasons") and not v.get("owner") else {}),
-                      **({"iframe_src": v["iframe_src"]} if v.get("iframe_src") else {})})
+                      **({"iframe_src": v["iframe_src"]} if v.get("iframe_src") else {}),
+                      **({"tls_bypass": rr["tls_bypass"]} if rr.get("tls_bypass") else {}),
+                      **({"weak_handshake": True} if rr.get("weak_handshake") else {})})
         if v["valid"]:
             ev = save_evidence(ctx.run, ctx.e["entity_id"], "L0", rr.get("_html") or "", None)
             return _attempt(ctx, "L0", t0, "found", at_url=rr.get("finale") or l["abs"],
@@ -967,11 +983,13 @@ def level1(ctx: Ctx) -> dict:
             tried.append({"url": url, "kind": kind, "valid": False, "subsections": None,
                           "access": "already_tried_L0" if prev is not None else "skipped_host_refused"})
             return None
-        rr, v = _validate_static(url, ctx.pacer, base, verify=not ctx.tls_bypass, entity=ctx.e,
+        rr, v = _validate_static(url, ctx.pacer, base, verify=False, entity=ctx.e,
                                  home_orig=ctx.home_url)
         tried.append({"url": url, "kind": kind, "valid": v["valid"], "subsections": v.get("n_subsections"),
                       "access": v.get("access", ""),
-                      **({"owner": "missing"} if v.get("reasons") and not v.get("owner") else {})})
+                      **({"owner": "missing"} if v.get("reasons") and not v.get("owner") else {}),
+                      **({"tls_bypass": rr["tls_bypass"]} if rr.get("tls_bypass") else {}),
+                      **({"weak_handshake": True} if rr.get("weak_handshake") else {})})
         if not v["valid"]:
             return None
         final = rr.get("finale") or url

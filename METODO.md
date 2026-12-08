@@ -2158,6 +2158,7 @@ Esiti: `found_section` (bug dell'imbuto, ticket), `text_hit` (la parola c'è ma 
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-discovery-0.2 (L0-static-0.3, L1-knowledge-0.3) | 2026-12-08 | dall'imbuto di conferma D7: i candidati con certificato TLS non valido si leggono comunque oltre il certificato (registrato in `tls_bypass`), non solo quando lo è la home; l'handshake con chiave DH corta si riprende come nella mappa (`weak_handshake`, T-004) |
 | at-confirm-0.1 | 2026-12-08 | imbuto di conferma dei negativi AT «non trovata dalla home» (D7): tutti i menu, tutti i link in JavaScript, screenshot con testo visibile e OCR |
 | at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |
 | tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
