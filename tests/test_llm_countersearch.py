@@ -83,3 +83,12 @@ def test_confirm_names_entity_acronyms():
     assert not C.names_entity("<p>Demo della piattaforma</p>", "U.C.I.T. S.R.L.")
     assert C.names_entity("<p>UCIT - Amministrazione trasparente</p>", "U.C.I.T. S.R.L.")
     assert not C.names_entity("<p>Demo</p>", "MTF SRL")
+
+
+def test_rank_links_broad_rule():
+    links = [{"href": "/amm-trasp/", "abs": "https://x.it/amm-trasp/", "text": "", "attr": "", "img_src": ""},
+             {"href": "/news", "abs": "https://x.it/news", "text": "Notizie", "attr": "", "img_src": ""},
+             {"href": "/at", "abs": "https://x.it/at", "text": "Amministrazione trasparente", "attr": "", "img_src": ""}]
+    r = D.rank_links(links)
+    assert [t[2]["abs"] for t in r] == ["https://x.it/at", "https://x.it/amm-trasp/"]
+    assert r[1][1] == "regola larga (T-005)"

@@ -62,8 +62,8 @@ from visibilita_pa.core.probes import locate  # noqa: E402
 METHOD = "at-discovery-0.2"
 LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
 LEVEL_METHOD = {  # versione del metodo di ogni livello: viaggia in ogni tentativo (0.2: revisione dopo il pilota)
-    "L0": "L0-static-0.3", "L1": "L1-knowledge-0.3", "L2": "L2-headless-0.2",
-    "L3": "L3-interaction-0.2", "L4": "L4-stealth-chrome-0.2", "L5": "L5-residential-0.2",
+    "L0": "L0-static-0.3", "L1": "L1-knowledge-0.3", "L2": "L2-headless-0.3",
+    "L3": "L3-interaction-0.3", "L4": "L4-stealth-chrome-0.3", "L5": "L5-residential-0.3",
 }
 STEALTH_VERSION = "playwright-stealth==2.0.3"
 WORK = Path(os.environ.get("AT_DISCOVERY_WORK", ROOT / "lavoro" / "at-discovery"))
@@ -129,6 +129,10 @@ RX_SITEMAP_LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
 # perché lo usano anche at-map e measure: il tedesco vale solo nell'imbuto (at-discovery-0.2)
 RX_LINK_DE_STRONG = re.compile(r"transparente\s+(verwaltung|gesellschaft)", re.I)
 RX_LINK_DE = re.compile(r"^\s*transparenz\s*$", re.I)
+# regola larga (T-005, 8/12/2026, dall'imbuto di conferma D7): abbreviazioni negli indirizzi e nei nomi delle immagini
+# («amm-trasp», «banner_trasp.png»), anticorruzione, il decreto. Punteggio basso: si prova dopo i link chiari, e vale
+# solo se la pagina passa la validazione
+RX_LINK_BROAD = re.compile(r"trasp|transp|anticorr|33[_/\-. ]?2013|d\.?\s*lgs\.?\s*33\b", re.I)
 
 # --- validazione della pagina d'arrivo ------------------------------------------------------------
 # sotto-sezioni di primo livello (d.lgs. 33/2013 all. A; del. ANAC 1310/2016): il loro elenco è la firma della sezione.
@@ -288,7 +292,7 @@ JS_EXTRACT = r"""
     const onclick = (el.getAttribute('onclick') || '').slice(0, 300);
     const blob = text + ' ' + attr + ' ' + href + ' ' + isrc + ' ' + onclick;
     const knownHit = abs && known.some(k => abs.indexOf(k) >= 0);
-    if (!/trasparen|transparen/i.test(blob) && !knownHit) return;
+    if (!/trasp|transp|anticorr|33[_\/\-. ]?2013/i.test(blob) && !knownHit) return;
     const idx = args.prefix + (n++);
     el.setAttribute('data-vpa-idx', idx);
     out.push({idx, tag, href, abs, text, attr, img_src: isrc, has_img: hasImg, onclick, js_only: jsOnly,
@@ -509,6 +513,9 @@ def rank_links(links: list[dict], known: tuple = ()) -> list[tuple[int, str, dic
             sc = link_score_de(l.get("text", ""), l.get("attr", ""), l.get("abs") or href)
         if sc is None and l.get("known_hit"):
             sc = (75, "indirizzo già noto (L1)")
+        if sc is None and RX_LINK_BROAD.search(" ".join(str(l.get(k) or "") for k in ("text", "attr", "img_src",
+                                                                                      "abs", "onclick")) + " " + href):
+            sc = (40, "regola larga (T-005)")
         if sc is None:
             continue
         pts = sc[0] + (5 if l.get("visible") else 0) + (3 if l.get("in_footer") or l.get("in_nav") else 0)
