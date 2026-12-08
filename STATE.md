@@ -10,6 +10,12 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**Controllo mattutino 8/12 (notte residenziale 00-07):**
+- **Via casa:** la 1080 la tiene il servizio `residenziale` (sshd, dal 7/12 17:57). Il vecchio tunnel mxmap.it dal PC di casa riprova a collegarsi ogni ~16 s e chiude subito (non può prendere la 1080): è `tunnel.ps1` sul PC vecchio (D14 iv, azione di Fabio).
+- **Lavori della notte:** controprova di novembre già finita (3/12); coda L5 vuota (l'imbuto non ha casi). Via casa stanotte solo la scala della mappa `at-l5-2026-12` (1-2 connessioni): 33 controprove, 22 `datacenter_blocked`, 11 `blocked_everywhere`. Alle 03 e 04 UTC 100% `blocked_everywhere` (7/7), ma sono 403 veri con firma WAF (Cloudflare su trasparenzascuole.it, Akamai su web.spaggiari.eu), non errori del proxy: nessun allarme.
+- **Difetti corretti:** (1) export `at-map-2026-11` con 6 campi non dichiarati → schema `at_map/0.4` (method_version, accepted_by, clients, residential, history, remeasured), rilievi 0; (2) il ricontrollo `2026-12` a periodo chiuso usciva senza `.finished` e il watchdog lo riavviava ogni 30 min → ora scrive il marcatore (scritto anche a mano per il run del 7/12).
+- **Export rifatti** (pvl-level1, at-map, residential-countercheck di novembre), make_real_data e site-real: AT confermati 2.945, candidati 880; PVL C2/C3 confermate 92.476 CIG.
+
 **7/12, sera (decisioni di Fabio, terza risposta in `decisions/fabio-answers-2026-12-07.md`):**
 - **TLS (at-tls-0.1, `tools/at/tls_sections.py`):** 251 enti non misurati con sezione `tls_invalid` letti oltre il certificato e validati; il difetto si segnala solo se Chrome vero lo mostra (un URL per host, `tls-sections-2026-12.chrome.jsonl`). 247 sezioni in additions (label `at-tls-2026-12`, backup `additions-2026-12.before-at-tls.jsonl`): 210 in regola, 19 non indicizzabili, 18 nuovo stato `at_tls_invalid`. 178 erano Gazzetta Amministrativa (solo DHE corto: curl rifiuta, Chrome apre) = **bug del nostro client**, da correggere nella mappa (fallback SECLEVEL=0). Monitor: non misurate 5.470 → 5.223 (backup `lavoro/run.before-tls-20261207.json`). Norma del nuovo stato provvisoria, chiesta a Fabio.
 - **Enti senza sito (llm-site-0.1):** run `nosite-2026-12` (725 casi) in corso nel Chrome condiviso, `ask --one-per-case` a rotazione chatgpt,qwen,claude,grok,mistral; poi `verify`, `export-sites` e `discovery alt-entries --extra-candidates … --extra-only`.

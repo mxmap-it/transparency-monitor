@@ -1,0 +1,236 @@
+{
+ "$id": "at_map/0.4",
+ "title": "Mappa delle risorse AT di un ente con indicizzabilità, ruolo e verdetto aggregato (METODO at-map-0.2; estende 0.2 con minor: campi aggiunti, nessuno tolto)",
+ "type": "object",
+ "required": [
+  "entity_id",
+  "resources"
+ ],
+ "properties": {
+  "entity_id": {
+   "type": "string"
+  },
+  "updated": {
+   "type": "string"
+  },
+  "anomalies": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "enum": [
+     "anac_l190_stale",
+     "section_not_linked_from_home",
+     "multiple_sections",
+     "sources_disagree"
+    ]
+   }
+  },
+  "entity_summary": {
+   "type": "object",
+   "description": "aggregato descrittivo: sections, live, indexable_live, engines_blocked_live, worst_googlebot, any_indexable"
+  },
+  "entity_verdict": {
+   "type": "object",
+   "description": "regola di Fabio (6/11/2026): una sezione viva non indicizzabile = violazione",
+   "properties": {
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "compliant_art9",
+      "violation_art9",
+      "no_live_section",
+      "no_section_found"
+     ]
+    },
+    "label": {
+     "type": "string"
+    },
+    "blocked_sections": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "resource_id": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "primary",
+         "secondary",
+         ""
+        ]
+       },
+       "discovered_via": {
+        "type": "string"
+       },
+       "engines_blocked": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "googlebot": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "resources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "resource_id",
+     "kind",
+     "host"
+    ],
+    "properties": {
+     "resource_id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "institutional_site",
+       "at_section",
+       "at_subsection",
+       "doc_host",
+       "procurement_platform",
+       "regional_portal",
+       "albo"
+      ]
+     },
+     "host": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "relation": {
+      "type": "string",
+      "enum": [
+       "same_domain",
+       "subdomain",
+       "third_party",
+       ""
+      ]
+     },
+     "discovered_via": {
+      "type": "string",
+      "enum": [
+       "home_link",
+       "internal_search",
+       "anac_l190",
+       "pvl_link",
+       "redirect",
+       "manual"
+      ]
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "primary",
+       "secondary",
+       ""
+      ],
+      "description": "primary = raggiungibile dal sito istituzionale (home_link o suo redirect); secondary = ogni altra via; tipizzata insieme a discovered_via"
+     },
+     "platform": {
+      "type": "string"
+     },
+     "subsection": {
+      "type": "string"
+     },
+     "first_seen": {
+      "type": "string"
+     },
+     "last_seen": {
+      "type": "string"
+     },
+     "home_rendered": {
+      "type": "object",
+      "description": "solo su institutional_site: prova della home resa col browser (found, via, final_url, title, bytes, trasparen_occurrences, block_title, error, ignore_https) — documenta anche il NON trovato"
+     },
+     "accessibility": {
+      "type": "string",
+      "description": "outcome of the reachability scan (level1-style), OONI for the low level"
+     },
+     "indexability": {
+      "type": "object",
+      "description": "per identity (taxonomy ROBOTS_IDENTITA): verdict per METODO at-map-0.2",
+      "additionalProperties": {
+       "type": "string",
+       "enum": [
+        "indexable",
+        "blocked_robots_home",
+        "blocked_robots_section",
+        "blocked_noindex",
+        "blocked_waf_ua",
+        "blocked_waf_ip",
+        "blocked_challenge",
+        "login_required",
+        "rate_limited",
+        "unreachable",
+        "tls_invalid",
+        "not_decidable"
+       ]
+      }
+     },
+     "robots_home_sha256": {
+      "type": "string"
+     },
+     "robots_section_sha256": {
+      "type": "string"
+     },
+     "page_sha256": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "object",
+      "description": "origin_id, client, ts, method_version, clients (scala A3), ooni_measurement_sha256"
+     },
+     "accepted_by": {
+      "type": "string",
+      "description": "primo client della scala accettato dal server ('' se nessuno)"
+     },
+     "clients": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "tentativi della scala dei client dal server (client, status, kind, accepted, firme, titolo)"
+     },
+     "residential": {
+      "type": "object",
+      "description": "controprova dalla linea di casa: clients, accepted_by, active_block, access_scope, ts (slot di casa redatto)"
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      },
+      "description": "misure precedenti della risorsa (rimisura): accessibility, indexability, ts"
+     },
+     "remeasured": {
+      "type": [
+       "boolean",
+       "object"
+      ],
+      "description": "rimisura della risorsa: true, oppure {label, ts} del passaggio di rimisura"
+     }
+    }
+   }
+  },
+  "method_version": {
+   "type": "string",
+   "description": "versione del metodo della mappa che ha scritto il record (es. at-map-0.2)"
+  }
+ },
+ "description": "0.4 (8/12/2026): dichiarati method_version e, per risorsa, accepted_by, clients, residential, history, remeasured (già presenti nei dati)."
+}

@@ -248,14 +248,15 @@ def test_export_all_runs_on_synthetic_inputs(work):
     assert recs[0]["resources"][0]["residential"]["origin_id"] == "residential"
     assert recs[1]["resources"][0]["kind"] == "nonsense"
     assert any("nonsense" in e for e in m["schema_check"]["errors"])
-    assert "$.resources[*].residential" in m["schema_check"]["undeclared_fields"]
+    # dichiarato dallo schema at_map/0.4 (8/12/2026): non è più un campo non dichiarato
+    assert "$.resources[*].residential" not in m["schema_check"]["undeclared_fields"]
     res = read_csv(d / "resources.csv.gz")
     assert res[0]["indexability_all"] == "indexable" and res[0]["indexability_googlebot"] == "blocked_waf_ip"
     assert res[0]["residential_access_scope"] == "datacenter_blocked"
     pairs = read_csv(d / "pvl_pairs.csv.gz")
     assert pairs[0]["residential_verdict"] == "recovered"
     assert m["residential_countercheck"]["rows_tested"] == 1
-    assert (out / "schemas" / "at_map-0.3.json").exists() and "perimeter.csv" in m["files"]
+    assert (out / "schemas" / "at_map-0.4.json").exists() and "perimeter.csv" in m["files"]
 
     # indicepa-expand: fonte e confidenza conservate, email ripulite
     d = runs / "indicepa-expand-2026-11"

@@ -682,6 +682,9 @@ def cmd_run(a) -> int:
         day = utc_day(now)
         if day > last_day:
             print(f"{now_utc()} oltre l'ultimo giorno utile {last_day}: chiudo", flush=True)
+            # periodo chiuso: il ricontrollo è finito anche con conferme aperte (restano tali); senza il marcatore il
+            # watchdog lo riavviava ogni 30 minuti (8/12/2026)
+            (work() / f"recheck-{a.run}.finished").write_text(f"{now_utc()} periodo chiuso ({last_day})\n")
             break
         with wl:
             todo = [u for u in due_urls(c, urls, day, a.days, now) if failed[(u, day)] < MAX_FAILURES]

@@ -511,7 +511,7 @@ def undeclared(instance, schema: dict, path: str = "$") -> set[str]:
     return out
 
 
-AT_SCHEMA_VERSION = "0.3"
+AT_SCHEMA_VERSION = "0.4"
 RESOURCE_COLUMNS = ["entity_id", "resource_id", "kind", "host", "url", "relation", "discovered_via", "role",
                     "platform", "subsection", "first_seen", "last_seen", "accessibility", "accepted_by",
                     "robots_home_sha256", "robots_section_sha256", "page_sha256", "evidence_origin_id",
