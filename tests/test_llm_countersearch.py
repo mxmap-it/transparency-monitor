@@ -68,3 +68,10 @@ def test_confirm_candidates_broad_rule():
              {"abs": "javascript:void(0)", "text": "Trasparenza", "attr": "", "img_src": ""}]
     got = [c["abs"] for c in C.candidates(links)]
     assert got[0] == "https://x.it/b" and set(got) == {"https://x.it/b", "https://x.it/amm-trasp/", "https://x.it/a"}
+
+
+def test_confirm_names_entity():
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import confirm_negatives as C
+    assert C.names_entity("<p>Amministrazione trasparente - Multiservizi Pagani</p>", "PAGANI SERVIZI S.R.L.")
+    assert not C.names_entity("<p>Demo della piattaforma PA Trasparente</p>", "UNIDRA UNIONE AZIENDE IDRICHE")

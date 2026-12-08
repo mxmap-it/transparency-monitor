@@ -47,7 +47,7 @@ from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.products.at import discovery as D  # noqa: E402
 
-METHOD = "at-confirm-0.1.2"
+METHOD = "at-confirm-0.1.3"
 L = ROOT / "lavoro"
 # più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
 # anticorruzione, il decreto
@@ -124,6 +124,22 @@ def candidates(links: list[dict]) -> list[dict]:
             seen.add(k)
             uniq.append(l)
     return uniq[:MAX_FOLLOW]
+
+
+NAME_STOP = {"comune", "di", "del", "della", "dei", "delle", "e", "per", "la", "il", "lo", "gli", "le", "societa",
+             "società", "spa", "s.p.a.", "srl", "s.r.l.", "azienda", "consorzio", "ente", "istituto", "provincia",
+             "regione", "unione", "comuni", "servizi", "pubblici", "pubblico", "in", "con", "a", "al"}
+
+
+def names_entity(html: str, name: str) -> bool:
+    """La pagina nomina l'ente? Almeno metà delle parole distintive del nome (≥ 4 lettere, non generiche) nel testo.
+    Serve sulle piattaforme AT note, dove `validate_landing` non chiede la prova del titolare: 8/12, sette enti con il
+    sito del fornitore come home finivano sulla pagina dimostrativa della piattaforma (`patrasparente.it/demo.php`)."""
+    words = {w for w in re.findall(r"[a-zàèéìòù]{4,}", (name or "").lower()) if w not in NAME_STOP}
+    if not words:
+        return True
+    txt = D.page_text(html or "").lower()
+    return sum(1 for w in words if w in txt) * 2 >= len(words)
 
 
 def ocr_hits(png: bytes) -> list[str]:
@@ -226,6 +242,9 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
                               "heading": bool(v.get("heading")), "n_subsections": v.get("n_subsections"),
                               "owner": v.get("owner", ""), "title": (v.get("title") or "")[:120],
                               "link_text": (c.get("text") or "")[:80]})
+                if v.get("valid") and v.get("platform_host") and not names_entity(html, t["name"]):
+                    tried[-1].update(valid=False, platform_without_entity=True)
+                    continue
                 if v.get("valid"):
                     rec.update(tried=tried, outcome="found_section", at_url=b.page.url,
                                link={k: c.get(k, "") for k in ("abs", "text", "attr", "img_src", "tag", "shadow")})
