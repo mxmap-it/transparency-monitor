@@ -81,6 +81,11 @@ BATCHES = [
          what="Sui negativi, più assistenti AI cercano la sezione che il software non ha trovato; ogni caso trovato "
               "diventa un bug da correggere nel software.",
          log="lavoro/llm-countersearch/pilot-2026-12/run.log", done="", proc=r"llm_countersearch"),
+    dict(id="at-confirm-2026-12", title="AT — imbuto di conferma dei negativi (D7)", pillar="AT",
+         what="Per ogni sezione «non trovata dalla home»: tutti i menu aperti, tutti i link letti in JavaScript, poi "
+              "screenshot della pagina intera con testo visibile e OCR. Ogni sezione trovata così è un bug del "
+              "software con ticket.",
+         log="lavoro/at-confirm/confirm-2026-12.log", done="", proc=r"confirm_negatives.py"),
     dict(id="llm-nosite-2026-12", title="Enti senza sito in IndicePA: sito chiesto alle LLM", pillar="AT",
          what="Per i 725 enti senza sito in IndicePA e senza misura AT, una LLM per ente (a rotazione) cerca il sito "
               "istituzionale; il sito proposto diventa un ingresso dell'imbuto e vale solo se la sezione passa la "

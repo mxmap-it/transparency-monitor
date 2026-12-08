@@ -1,0 +1,271 @@
+"""Imbuto di conferma dei negativi AT «non trovata dalla home» (D7, decisione di Fabio del 7/12/2026; ROADMAP R14.3;
+METODO at-confirm-0.1).
+
+> D7 è una violazione, ma [...] imbuto con ricontrollo di tutti i menu, tutti link, fatto in JavaScript, e ultima
+> istanza uno screenshot della pagina completa con analisi del testo visibile per vedere se abbiamo avuto problemi nel
+> rilevamento, e anche in quel caso dovremo aprire un bug per migliorare il software.
+
+Per ogni ente con esito `not_found_from_home` e ancora senza misura AT, dalla stessa home da cui l'imbuto è partito:
+1. **tutti i menu**: browser (Chromium di Playwright, come L3), consenso dei cookie, clic su **ogni** interruttore di
+   menu visibile (non solo i primi), passaggio del mouse su **ogni** voce di primo livello, scorrimento fino in fondo;
+2. **tutti i link**: si estraggono tutti gli elementi cliccabili (anche quelli creati da JavaScript, nascosti, nello
+   shadow DOM e negli iframe dello stesso sito) e si tengono quelli il cui testo, attributo, indirizzo o nome di
+   immagine richiama la trasparenza con una regola **più larga** di quella dell'imbuto (`RX_BROAD`); ognuno (al più
+   `MAX_FOLLOW`) si apre e si valida con `validate_landing`, prova del titolare compresa;
+3. **ultima istanza**: screenshot della pagina intera (archiviato), testo visibile (`innerText`) e OCR dello
+   screenshot (tesseract, italiano) alla ricerca di «trasparen…».
+
+Esiti per ente:
+- `found_section`: la sezione c'era → **bug del software** (l'imbuto non l'ha vista): ticket;
+- `text_hit`: la parola c'è nel testo visibile o nell'OCR ma nessun link valido → revisione a mano, possibile bug;
+- `confirmed_negative`: nulla → il negativo è confermato (resta la soglia di persistenza di D7);
+- `home_unreachable`, `captcha`, `error`.
+
+    .venv/bin/python tools/at/confirm_negatives.py --out lavoro/at-confirm/confirm-2026-12.jsonl [--parallel 3]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import sqlite3
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
+from visibilita_pa.core.pacing import Pacer  # noqa: E402
+from visibilita_pa.products.at import discovery as D  # noqa: E402
+
+METHOD = "at-confirm-0.1"
+L = ROOT / "lavoro"
+# più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
+# anticorruzione, il decreto
+RX_BROAD = re.compile(r"trasp|transp|anticorr|33[_/\-. ]?2013|d\.?\s*lgs\.?\s*33\b", re.I)
+RX_TEXT = re.compile(r"trasparen|transparen", re.I)
+MAX_FOLLOW = 8
+MAX_TOGGLES = 20
+MAX_HOVER = 40
+
+JS_ALL_LINKS = r"""
+() => {
+  const out = [];
+  const seen = new Set();
+  const push = (el, shadow) => {
+    const href = el.getAttribute('href') || el.getAttribute('data-href') || el.getAttribute('data-url') || '';
+    let abs = ''; try { abs = href ? new URL(href, document.baseURI).href : ''; } catch (e) {}
+    const img = el.querySelector ? el.querySelector('img') : null;
+    const rec = {tag: el.tagName.toLowerCase(), href, abs, text: (el.innerText || '').trim().slice(0, 200),
+      attr: [el.getAttribute('title'), el.getAttribute('aria-label'), img && img.getAttribute('alt'),
+             img && img.getAttribute('title')].filter(Boolean).join(' | ').slice(0, 200),
+      img_src: img ? (img.getAttribute('src') || '') : '', onclick: (el.getAttribute('onclick') || '').slice(0, 200),
+      shadow};
+    const k = rec.abs + '|' + rec.text + '|' + rec.img_src;
+    if (!seen.has(k)) { seen.add(k); out.push(rec); }
+  };
+  const walk = (root, shadow) => {
+    root.querySelectorAll('a, area, [onclick], [role=link], [role=menuitem], [data-href], [data-url], button, option')
+      .forEach(el => push(el, shadow));
+    root.querySelectorAll('*').forEach(el => { if (el.shadowRoot) walk(el.shadowRoot, true); });
+  };
+  walk(document, false);
+  return out;
+}
+"""
+
+
+def targets(run_json: Path, disc_db: Path) -> list[dict]:
+    run = json.load(open(run_json, encoding="utf-8"))
+    c = sqlite3.connect(f"file:{disc_db}?mode=ro", uri=True)
+    out = []
+    for e in run["entities"]:
+        d = (e.get("at") or {}).get("discovery") or {}
+        if e["at"]["status"] != "at_not_measured" or d.get("outcome") != "not_found_from_home":
+            continue
+        home = ""
+        if d.get("run") == "alt-2026-12":
+            row = c.execute("SELECT candidate FROM alt_entries WHERE run='alt-2026-12' AND entity_id=? AND "
+                            "outcome='not_found_from_home' ORDER BY ts DESC LIMIT 1", (e["entity_id"],)).fetchone()
+            home = row[0] if row else ""
+        else:
+            row = c.execute("SELECT data FROM entities WHERE run=? AND entity_id=?",
+                            (d.get("run"), e["entity_id"])).fetchone()
+            home = json.loads(row[0]).get("home_url", "") if row else ""
+        if home:
+            out.append({"entity_id": e["entity_id"], "name": e.get("name", ""), "home_url": home,
+                        "source_run": d.get("run", "")})
+    c.close()
+    return out
+
+
+def candidates(links: list[dict]) -> list[dict]:
+    """Link che richiamano la trasparenza con la regola larga; prima quelli con «trasparen» nel testo."""
+    hits = []
+    for l in links:
+        blob = " ".join(str(l.get(k) or "") for k in ("text", "attr", "abs", "img_src", "onclick"))
+        if RX_BROAD.search(blob) and (l.get("abs") or "").startswith("http"):
+            hits.append(l)
+    hits.sort(key=lambda l: (not RX_TEXT.search((l.get("text") or "") + (l.get("attr") or "")), len(l.get("abs"))))
+    uniq, seen = [], set()
+    for l in hits:
+        k = l["abs"].split("#")[0]
+        if k not in seen:
+            seen.add(k)
+            uniq.append(l)
+    return uniq[:MAX_FOLLOW]
+
+
+def ocr_hits(png: bytes) -> list[str]:
+    try:
+        p = subprocess.run(["tesseract", "stdin", "stdout", "-l", "ita+eng"], input=png, capture_output=True,
+                           timeout=120)
+    except Exception:  # noqa: BLE001
+        return []
+    txt = p.stdout.decode("utf-8", "replace")
+    return sorted({m.group(0).lower() for m in re.finditer(r"\w*trasparen\w*|\w*transparen\w*", txt, re.I)})[:10]
+
+
+def exhaustive_menus(b) -> list[dict]:
+    steps = []
+    for sel in D.MENU_SELECTORS:
+        try:
+            loc = b.page.locator(sel)
+            for i in range(min(loc.count(), 6)):
+                el = loc.nth(i)
+                if el.is_visible():
+                    el.click(timeout=2500)
+                    b.page.wait_for_timeout(500)
+                    steps.append({"action": "open_menu", "selector": sel, "nth": i})
+                if len(steps) >= MAX_TOGGLES:
+                    return steps
+        except Exception:  # noqa: BLE001
+            continue
+    try:
+        items = b.page.locator("nav li > a, nav li > button, header li > a, [role=menubar] > li > a, "
+                               "[role=menubar] [role=menuitem]")
+        n = 0
+        for i in range(min(items.count(), MAX_HOVER)):
+            el = items.nth(i)
+            if el.is_visible():
+                el.hover(timeout=1500)
+                b.page.wait_for_timeout(200)
+                n += 1
+        steps.append({"action": "hover_all", "n": n})
+    except Exception:  # noqa: BLE001
+        pass
+    return steps
+
+
+def confirm(t: dict, pw, pacer: Pacer) -> dict:
+    rec = {**t, "ts": now_utc(), "method_version": METHOD}
+    rng = random.Random(f"{t['entity_id']}|confirm")
+    try:
+        b = D.Browser(pw, "L3", rng, ignore_https=True)
+    except Exception as exc:  # noqa: BLE001
+        return rec | {"outcome": "error", "error": f"launch: {exc}"[:200]}
+    try:
+        try:
+            resp = b.goto(t["home_url"], pacer)
+        except Exception as exc:  # noqa: BLE001
+            return rec | {"outcome": "home_unreachable", "error": str(exc).split("\n")[0][:200]}
+        rec["home_status"] = resp.status if resp else None
+        kind = b.settle_challenge()
+        if kind == "captcha":
+            return rec | {"outcome": "captcha"}
+        b.accept_consent()
+        steps = exhaustive_menus(b)
+        b.scroll_to_bottom()
+        links = []
+        for fr in b.page.frames:
+            try:
+                if fr is b.page.main_frame or D._host(fr.url or "") == D._host(b.page.url):
+                    links += D.eval_bounded(fr, JS_ALL_LINKS, None) if "eval_bounded" in dir(D) else fr.evaluate(JS_ALL_LINKS)
+            except Exception:  # noqa: BLE001
+                continue
+        rec.update(steps=steps, n_links=len(links), home_final=b.page.url)
+        visible = ""
+        try:
+            visible = b.page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+        except Exception:  # noqa: BLE001
+            pass
+        png = b""
+        try:
+            png = b.page.screenshot(full_page=True, timeout=30000)
+        except Exception:  # noqa: BLE001
+            pass
+        rec["screenshot_sha256"] = store_blob(png) if png else ""
+        rec["visible_hits"] = sorted({m.group(0).lower() for m in re.finditer(r"\w*trasparen\w*", visible, re.I)})[:10]
+        rec["ocr_hits"] = ocr_hits(png) if png else []
+        cands = candidates(links)
+        rec["candidates"] = [{k: c.get(k, "") for k in ("abs", "text", "attr", "img_src")} for c in cands]
+        tried = []
+        for c in cands:
+            try:
+                r = b.goto(c["abs"], pacer)
+                html = b.safe_content()
+                v = D.validate_landing(html, b.page.url, t["home_url"], {"entity_id": t["entity_id"],
+                                                                        "name": t["name"]})
+                tried.append({"url": c["abs"], "final": b.page.url, "status": r.status if r else None,
+                              "valid": bool(v.get("valid")), "reasons": v.get("reasons", [])[:4]})
+                if v.get("valid"):
+                    rec.update(tried=tried, outcome="found_section", at_url=b.page.url,
+                               link={k: c.get(k, "") for k in ("abs", "text", "attr", "img_src", "tag", "shadow")})
+                    return rec
+            except Exception as exc:  # noqa: BLE001
+                tried.append({"url": c["abs"], "error": str(exc).split("\n")[0][:160]})
+        rec["tried"] = tried
+        hit = rec["visible_hits"] or rec["ocr_hits"]
+        return rec | {"outcome": "text_hit" if hit else "confirmed_negative"}
+    except Exception as exc:  # noqa: BLE001
+        return rec | {"outcome": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    finally:
+        try:
+            b.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--run-json", type=Path, default=ROOT / "build" / "real" / "run.json")
+    ap.add_argument("--discovery-db", type=Path, default=L / "at-discovery" / "discovery.sqlite")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--parallel", type=int, default=3)
+    ap.add_argument("--limit", type=int, default=0)
+    a = ap.parse_args(argv)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    ts = targets(a.run_json, a.discovery_db)
+    done = set()
+    if a.out.exists():
+        done = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if x.strip()}
+    ts = [t for t in ts if t["entity_id"] not in done][: a.limit or None]
+    print(f"{now_utc()} confirm-negatives: {len(ts)} enti (già fatti {len(done)})", flush=True)
+    pacer = Pacer(job="at-confirm-negatives")
+    tl = threading.local()
+    lk = threading.Lock()
+    n = [0]
+
+    def work(t):
+        from playwright.sync_api import sync_playwright
+        if not hasattr(tl, "pw"):
+            tl.pw = sync_playwright().start()
+        rec = confirm(t, tl.pw, pacer)
+        with lk, open(a.out, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            n[0] += 1
+            print(f"{now_utc()} {n[0]}/{len(ts)} {t['entity_id']} {rec['outcome']} {rec.get('at_url', '')} "
+                  f"links={rec.get('n_links', '')} cand={len(rec.get('candidates') or [])}", flush=True)
+
+    with ThreadPoolExecutor(a.parallel) as ex:
+        list(ex.map(work, ts))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

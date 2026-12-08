@@ -2140,9 +2140,25 @@ di rete) lo stato della sezione è quello confermato e il livello di confidenza 
 `ko_provisional` non cambiano la misura. Primo uso: run `2026-12` (finito il 7/12) e `2026-12h` (in corso): enti AT
 non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difetto AT-18) tornano in regola.
 
+## Imbuto di conferma dei negativi AT, versione at-confirm-0.1 (8/12/2026, D7, ROADMAP R14.3)
+
+> D7 è una violazione, ma [...] imbuto con ricontrollo di tutti i menu, tutti link, fatto in JavaScript, e ultima
+> istanza uno screenshot della pagina completa con analisi del testo visibile (Fabio, 7/12/2026)
+
+`tools/at/confirm_negatives.py`, sugli enti «non trovata dalla home» ancora senza misura, dalla stessa home
+dell'imbuto: (1) Chromium come L3, consenso dei cookie, clic su **ogni** interruttore di menu visibile (al più 20) e
+passaggio del mouse su **ogni** voce di navigazione (al più 40), scorrimento fino in fondo; (2) estrazione di **tutti**
+gli elementi cliccabili (anche shadow DOM e iframe dello stesso sito) e, fra questi, quelli che richiamano la
+trasparenza con una regola più larga di quella dell'imbuto (`trasp|transp|anticorr|33/2013|d.lgs. 33`): ognuno (al
+più 8) si apre e si valida con `validate_landing`, prova del titolare compresa; (3) screenshot della pagina intera
+(archiviato, sha256), testo visibile e OCR dello screenshot (tesseract ita+eng) alla ricerca di «trasparen…».
+Esiti: `found_section` (bug dell'imbuto, ticket), `text_hit` (la parola c'è ma nessun link valido: revisione a mano),
+`confirmed_negative` (il negativo regge; resta la soglia di persistenza di D7), `home_unreachable`, `captcha`, `error`.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-confirm-0.1 | 2026-12-08 | imbuto di conferma dei negativi AT «non trovata dalla home» (D7): tutti i menu, tutti i link in JavaScript, screenshot con testo visibile e OCR |
 | at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |
 | tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
 | at-map-0.4 (conferme nel Monitor, 8/12) | 2026-12-08 | le sezioni `confirmed` del ricontrollo danno stato e confidenza `confirmed` nel Monitor (W2-2, AT-03); le altre conferme non cambiano la misura |

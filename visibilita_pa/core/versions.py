@@ -95,6 +95,8 @@ COMPONENTS: tuple[Component, ...] = (
     Component("at-browser", "Sezioni respinte ai client automatici ma aperte da Chrome (prova dell'imbuto)",
               ("tools/at/browser_sections.py::METHOD",), section="Sezioni respinte a ogni client automatico",
               monitor=True),
+    Component("at-confirm", "Imbuto di conferma dei negativi AT (D7)", ("tools/at/confirm_negatives.py::METHOD",),
+              section="Imbuto di conferma dei negativi AT"),
     Component("llm-site", "Sito istituzionale chiesto alle LLM per gli enti senza sito in IndicePA",
               ("tools/llm_countersearch/run.py::SITE_METHOD",), section="Sito istituzionale chiesto alle LLM"),
     Component("albo", "Albo pretorio (perimetro del verdetto AT)",

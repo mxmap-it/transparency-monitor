@@ -56,3 +56,15 @@ def test_browser_sections_matching_proof():
               {"at_url": "https://y.it/z", "final_url": "", "ts": "2"}]
     assert B.matching_proof("https://x.it/at", proofs)["ts"] == "1"
     assert B.matching_proof("https://other.it/", proofs) is None
+
+
+def test_confirm_candidates_broad_rule():
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import confirm_negatives as C
+    links = [{"abs": "https://x.it/amm-trasp/", "text": "", "attr": "", "img_src": ""},
+             {"abs": "https://x.it/news", "text": "Notizie", "attr": "", "img_src": ""},
+             {"abs": "https://x.it/a", "text": "", "attr": "", "img_src": "/img/banner_trasp.png"},
+             {"abs": "https://x.it/b", "text": "Amministrazione Trasparente", "attr": "", "img_src": ""},
+             {"abs": "javascript:void(0)", "text": "Trasparenza", "attr": "", "img_src": ""}]
+    got = [c["abs"] for c in C.candidates(links)]
+    assert got[0] == "https://x.it/b" and set(got) == {"https://x.it/b", "https://x.it/amm-trasp/", "https://x.it/a"}
