@@ -110,6 +110,8 @@ DEFAULTS = {
     "at_discovery": L / "at-discovery",
     # T-002: siti trovati dagli ingressi alternativi (tabella alt_entries); se manca, nessuna nota
     "alt_entries_db": L / "at-discovery" / "discovery.sqlite",
+    # ricontrollo confermabile della mappa (at-map-0.4): conferme per sezione (W2-2, AT-03); possono mancare
+    "at_recheck": [L / "at-map" / "recheck-2026-12.sqlite", L / "at-map" / "recheck-2026-12h.sqlite"],
 }
 
 # --- AT: stato per ente ----------------------------------------------------------------------------
@@ -325,7 +327,44 @@ def merge_office_changes(changes: dict[str, dict], office_parent: dict[str, str]
     return out
 
 
-def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> dict:
+def recheck_state(conf: dict | None) -> tuple[str, str, dict] | None:
+    """(status, outcome, signals) di una sezione dal ricontrollo confermabile (at-map-0.4, W2-2/AT-03), solo se la
+    sezione è **confermata** (`confirmed`: ≥ 60 min per robots, noindex e WAF; 3 giorni UTC per la rete). Gli stati
+    `server_confirmed` (serve la controprova da casa), `measured` e `ko_provisional` non cambiano la misura."""
+    if not conf or conf.get("section_confirmation") != "confirmed":
+        return None
+    st, out = conf.get("section_status") or "", conf.get("section_outcome") or ""
+    if st not in AT_RANK and st != "at_not_live":
+        return None
+    sig = {"outcome": "accessible", "confirmation": "confirmed", "ko_days": int(conf.get("ko_days") or 0),
+           "recheck_measures": int(conf.get("measures") or 0), "recheck_since": (conf.get("since") or "")[:10]}
+    if st == "at_datacenter_blocked":
+        sig.update(active_block="blocked_waf_ip", access_scope="datacenter_blocked")
+    elif st == "at_browser_only":
+        sig.update(active_block=out)
+    return st, out or ("indexable" if st == "at_compliant" else ""), sig
+
+
+def load_recheck(paths) -> dict[str, dict]:
+    """{entity_id: {url: conferma}} dai DB del ricontrollo (`lavoro/at-map/recheck-<run>.sqlite`, tabella
+    `confirmations`); a parità di URL vale l'aggiornamento più recente. I DB possono mancare."""
+    out: dict[str, dict] = defaultdict(dict)
+    for p in paths or []:
+        if not p or not Path(p).exists():
+            continue
+        c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        cols = ("entity_id", "url", "updated", "confirmation", "section_confirmation", "section_status",
+                "section_outcome", "since", "ko_days", "measures")
+        for row in c.execute(f"SELECT {', '.join(cols)} FROM confirmations"):
+            d = dict(zip(cols, row))
+            prev = out[d["entity_id"]].get(d["url"])
+            if not prev or (d["updated"] or "") >= (prev["updated"] or ""):
+                out[d["entity_id"]][d["url"]] = d
+        c.close()
+    return out
+
+
+def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None, recheck: dict | None = None) -> dict:
     """Blocco `at` + segnali di confidenza + piattaforma di un ente, dalla sua mappa (o None se non misurato).
 
     changes: {url: record} della rimisura (map.py remeasure). Lo stato `after` è quello corrente (la rimisura
@@ -334,6 +373,7 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
     Le risorse di un'articolazione fuori dal dominio dell'ente (`office_scope = elsewhere`, merge_office_maps)
     restano nella scheda ma non decidono lo stato."""
     changes = changes or {}
+    recheck = recheck or {}
     aside = {r.get("url", "") for r in (doc or {}).get("resources", []) if r.get("office_scope") == OFFICE_ELSEWHERE}
     # regola per URL con i titoli registrati della risorsa (rules.rule_of: albo riconosciuto anche dal titolo)
     rule_at = {r.get("url", ""): rules.rule_of(r) for r in (doc or {}).get("resources", [])
@@ -350,7 +390,10 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
     rows = []  # (stato corrente, risorsa, record di rimisura)
     for r in live:
         rec = changes.get(r.get("url", ""))
-        rows.append((change_state((rec or {}).get("after")) or section_state(r), r, rec))
+        rc = recheck_state(recheck.get(r.get("url", "")))
+        if rc and rc[0] == "at_not_live":
+            continue  # confermata non più viva dal ricontrollo (3 giorni): non decide lo stato
+        rows.append((rc or change_state((rec or {}).get("after")) or section_state(r), r, rec))
     resources = []
     for (st, out, _), r, rec in rows:
         after = (rec or {}).get("after") or {}
@@ -366,6 +409,7 @@ def at_entity(doc: dict | None, ipa_site: str, changes: dict | None = None) -> d
                           "measured_on": (after.get("measured_on") or r.get("last_seen") or
                                           (r.get("evidence") or {}).get("ts") or "")[:10],
                           "remeasured": bool(rec or r.get("remeasured")),
+                          **({"confirmation": "confirmed"} if recheck_state(recheck.get(r.get("url", ""))) else {}),
                           "office_cf": r.get("office_cf", ""), "office_scope": r.get("office_scope", ""),
                           "tls_incomplete_chain": bool((r.get("evidence") or {}).get("tls_incomplete_chain")),
                           **({"discovery": {k: (r.get("discovery") or {}).get(k, "") for k in
@@ -985,7 +1029,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
               level0: dict, link_counts: dict, link_hosts: dict, meta: dict,
               changes: dict | None = None, offices: dict | None = None, linked: dict | None = None,
               legacy_sites: dict | None = None, discovery: dict | None = None,
-              exemptions: dict | None = None) -> dict:
+              exemptions: dict | None = None, recheck: dict | None = None) -> dict:
     """offices: {CF ente: [articolazioni]} (office_breakdown); maps, level0, link_counts, changes ed exemptions
     (load_exemptions) arrivano già aggregati all'ente."""
     ents, all_changes = [], []
@@ -997,7 +1041,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
         rec = ipa.get(cf) or {}
         old = legacy_sites.get(cf)
         site = (old or {}).get("successor") or ("" if old else row.get("ipa_site") or rec.get("Sito_istituzionale", ""))
-        at = at_entity(maps.get(cf), site, changes.get(cf))
+        at = at_entity(maps.get(cf), site, changes.get(cf), (recheck or {}).get(cf))
         p, ptally = pvl_block(level0.get(cf), link_counts.get(cf, Counter()), exemptions.get(cf))
         has_page = at["status"] != AT_NOT_MEASURED or p["cigs"] > 0
         cat = rec.get("Codice_Categoria", "")
@@ -1228,7 +1272,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "real" / "run.json")
     for k, v in DEFAULTS.items():
-        ap.add_argument("--" + k.replace("_", "-"), type=Path, default=v, dest=k)
+        ap.add_argument("--" + k.replace("_", "-"), type=Path, default=v, dest=k,
+                        **({"nargs": "*"} if isinstance(v, list) else {}))
     a = ap.parse_args(argv)
     paths = {k: getattr(a, k) for k in DEFAULTS}
     perimeter = load_perimeter(paths["perimeter"])
@@ -1313,7 +1358,8 @@ def main(argv=None) -> int:
     run = build_run(paths, perimeter, ipa, cats, merge_office_maps(maps, office_parent, ipa_sites),
                     aggregate_level0(level0, office_parent), aggregate_links(link_counts, office_parent),
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
-                    linked, legacy_sites, load_discovery(paths["at_discovery"]), exemptions)
+                    linked, legacy_sites, load_discovery(paths["at_discovery"]), exemptions,
+                    load_recheck(paths["at_recheck"]))
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)

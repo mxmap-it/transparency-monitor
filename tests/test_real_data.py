@@ -746,3 +746,15 @@ def test_site_fixes_note_on_entity(tmp_path):
     assert mr.apply_site_fixes(run, fixes, {"1": "https://x.srl"}) == 1
     assert "https://x.it/" in run["entities"][0]["site_note"] and "x.srl" in run["entities"][0]["site_note"]
     assert run["entities"][0]["ipa_site_fix"]["source"] == "mail_domain" and not run["entities"][1]["site_note"]
+
+
+def test_recheck_state_only_confirmed():
+    assert mr.recheck_state(None) is None
+    assert mr.recheck_state({"section_confirmation": "server_confirmed", "section_status": "at_not_live"}) is None
+    assert mr.recheck_state({"section_confirmation": "measured", "section_status": "at_compliant"}) is None
+    st, out, sig = mr.recheck_state({"section_confirmation": "confirmed", "section_status": "at_not_indexable",
+                                     "section_outcome": "blocked_robots_section", "ko_days": "0", "measures": "3"})
+    assert (st, out, sig["confirmation"]) == ("at_not_indexable", "blocked_robots_section", "confirmed")
+    from visibilita_pa.core import confidence
+    assert confidence.level(sig) == "confirmed"
+    assert mr.recheck_state({"section_confirmation": "confirmed", "section_status": "at_not_live"})[0] == "at_not_live"

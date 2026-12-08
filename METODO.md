@@ -2113,9 +2113,20 @@ browser corrispondente la sezione resta non misurata. Misure aggiunte con label 
 Primo giro (8/12): 717 sezioni con la prova del browser, quasi tutte scuole su due piattaforme:
 `www.trasparenzascuole.it` (521; il robots.txt della sezione blocca anche Googlebot) e `web.spaggiari.eu` (188).
 
+## Conferme del ricontrollo nel Monitor (8/12/2026, W2-2, gap AT-03)
+
+Le conferme del ricontrollo confermabile della mappa (at-map-0.4, `lavoro/at-map/recheck-<run>.sqlite`, tabella
+`confirmations`) entrano nel Monitor (`make_real_data.load_recheck`, `recheck_state`): per ogni sezione con
+`section_confirmation = confirmed` (≥ 60 minuti fra due misure per robots, noindex e WAF; 3 giorni UTC per gli esiti
+di rete) lo stato della sezione è quello confermato e il livello di confidenza è `confirmed`. Una sezione confermata
+«non più viva» esce dal calcolo dello stato. `server_confirmed` (serve la controprova da casa), `measured` e
+`ko_provisional` non cambiano la misura. Primo uso: run `2026-12` (finito il 7/12) e `2026-12h` (in corso): enti AT
+non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difetto AT-18) tornano in regola.
+
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-map-0.4 (conferme nel Monitor, 8/12) | 2026-12-08 | le sezioni `confirmed` del ricontrollo danno stato e confidenza `confirmed` nel Monitor (W2-2, AT-03); le altre conferme non cambiano la misura |
 | at-browser-0.1 | 2026-12-08 | sezioni respinte a ogni client automatico ma aperte da Chrome vero nell'imbuto: prova del browser dal tentativo L2-L4, stato «accessibile solo a browser» (T-004) |
 | at-tls-0.1 | 2026-12-07 | sezioni AT dietro un certificato TLS non valido lette oltre il certificato e validate; nuovo stato `at_tls_invalid` (decisione di Fabio); catena incompleta e certificato tornato valido restano avvisi tecnici |
 | llm-site-0.1 | 2026-12-07 | sito istituzionale degli enti senza sito in IndicePA chiesto alle LLM nel browser; il sito proposto è un ingresso dell'imbuto (`llm_site`), mai una prova (decisione di Fabio) |
