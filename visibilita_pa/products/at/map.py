@@ -44,7 +44,7 @@ from visibilita_pa.products.at import rules  # noqa: E402
 # 0.4 (2/12/2026, W1-2): firme WAF lette solo sulle risposte respinte (AT-18), stato del robots.txt registrato
 # (AT-M3), tracce archiviate di pagina, robots e gradini (AT-08), via casa solo con uno slot di core/tunnel.py
 # (AT-M1), ricontrollo confermabile con robots.txt dell'host istituzionale (products/at/recheck.py, AT-03, AT-02).
-METHOD = "at-map-0.4"
+METHOD = "at-map-0.4.1"  # 0.4.1: ripresa con handshake debole (T-004)
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
@@ -57,6 +57,26 @@ RX_LABEL_CANONICAL = _re.compile(r"(amministrazione|societ[aà])\s+trasparente",
 
 def _host(u: str) -> str:
     return (urlsplit(u or "").hostname or "").lower()
+
+
+# T-004 (8/12/2026): server che offrono solo DHE con chiave corta. OpenSSL 3 rifiuta l'handshake («dh key too
+# small», rc 35), Chrome apre la pagina: si ripete la lettura con il livello di sicurezza 0, con la verifica del
+# certificato ancora attiva, e la risorsa porta `weak_handshake`. Solo questo errore: altri rifiuti dell'handshake
+# (es. protocollo vecchio) li rifiuta anche il browser.
+WEAK_TLS_ERRORS = ("dh key too small",)
+WEAK_TLS_ARGS = ("--ciphers", "DEFAULT@SECLEVEL=0")
+
+
+def fetch_page(url: str) -> dict:
+    """`checks.curl(url, UA_BOT)` con la ripresa dell'handshake debole (T-004). Da chiamare dentro il Pacer."""
+    r = checks.curl(url, UA_BOT)
+    err = (r.get("errore") or "").lower()
+    if r.get("codice_curl") == 35 and any(e in err for e in WEAK_TLS_ERRORS):
+        r2 = checks.curl(url, UA_BOT, extra_args=WEAK_TLS_ARGS)
+        if r2.get("status"):
+            r2["weak_handshake"] = (r.get("errore") or "")[:160]
+            return r2
+    return r
 
 
 def access_outcome(r: dict) -> str:
@@ -320,7 +340,7 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
     seen_final: set[str] = set()
     for url, via in candidates:
         with pacer(_host(url)):
-            r = checks.curl(url, UA_BOT)
+            r = fetch_page(url)
         final = r.get("finale") or url
         if locate.norm_url(final) in seen_final:
             continue
@@ -371,6 +391,7 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                             "ts": now_utc(), "method_version": METHOD, "title": r.get("titolo") or "",
                                             "status": r.get("status"), "engines_blocked": ix.engines_blocked(verdicts),
                                             **({"tls_incomplete_chain": True} if r.get("tls_incomplete_chain") else {}),
+                                            **({"weak_handshake": r["weak_handshake"]} if r.get("weak_handshake") else {}),
                                             **({"tls_subtype": r["tls_subtype"]} if acc == "tls_invalid" and r.get("tls_subtype") else {}),
                                             **({"at_label": at_link.get("etichetta", ""),
                                                 "link_reason": at_link.get("motivo", ""),
@@ -499,7 +520,7 @@ def cmd_cross_pvl(a):
                 continue
             try:
                 with pacer(_host(url)):
-                    r = checks.curl(url, UA_BOT)
+                    r = fetch_page(url)
             except Exception as exc:  # noqa: BLE001 - one bad pair must not stop the run
                 done(f"tool_error: {type(exc).__name__}")
                 continue
@@ -738,7 +759,7 @@ def remeasure_url(url: str, pacer: Pacer, robots_cache: dict) -> dict:
     """One fetch of a stored pvl_link section, classified like cmd_cross_pvl (robots of the section host,
     no home in the chain). A page that now lands on an error page or search URL (rules.py) is not live."""
     with pacer(_host(url)):
-        r = checks.curl(url, UA_BOT)
+        r = fetch_page(url)
     final = r.get("finale") or url
     acc, act = access_outcome(r), active_block(r)
     if acc == "ok_reachable" and rules.resource_rule(final) in rules.NOT_A_SECTION:

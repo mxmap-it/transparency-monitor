@@ -355,7 +355,14 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
     giorni vale come sempre.
   - Primo uso: `difesa-2026-12-01`, Ministero della Difesa e Forze armate.
 
-### Ricontrollo confermabile della mappa AT, versione at-map-0.4 (2/12/2026, pacchetto W1-2)
+### Ricontrollo confermabile della mappa AT, versione at-map-0.4.1 (8/12/2026, T-004; 0.4 del 2/12/2026, pacchetto W1-2)
+
+**0.4.1 (8/12/2026, ticket T-004).** `map.fetch_page`: se l'handshake TLS fallisce solo per «dh key too small» (server
+che offrono solo DHE con chiave corta, es. Gazzetta Amministrativa: OpenSSL 3 rifiuta, Chrome apre), la lettura si
+ripete con `DEFAULT@SECLEVEL=0`, **con la verifica del certificato attiva**, e la risorsa porta `weak_handshake` fra
+le prove. Vale per le nuove misure della mappa (`build`, `cross-pvl`, `remeasure`); il ricontrollo in corso
+(`recheck-2026-12h`) resta con il client della prima misura per confrontabilità (D14).
+
 
 **Correzioni della misura.** Valgono per `map.py build`, `cross-pvl`, `remeasure` e per il ricontrollo.
 - **Firme WAF solo sulle risposte respinte (AT-18).**
@@ -2136,6 +2143,7 @@ non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difett
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |
 | tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
 | at-map-0.4 (conferme nel Monitor, 8/12) | 2026-12-08 | le sezioni `confirmed` del ricontrollo danno stato e confidenza `confirmed` nel Monitor (W2-2, AT-03); le altre conferme non cambiano la misura |
 | at-browser-0.1 | 2026-12-08 | sezioni respinte a ogni client automatico ma aperte da Chrome vero nell'imbuto: prova del browser dal tentativo L2-L4, stato «accessibile solo a browser» (T-004) |

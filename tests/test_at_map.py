@@ -362,3 +362,21 @@ def test_remeasure_resumable(monkeypatch, tmp_path):
     fetched.clear()
     assert atmap.main(args) == 0
     assert fetched == [] and len((tmp_path / "changes-2026-12.jsonl").read_text().splitlines()) == 2
+
+
+def test_fetch_page_weak_handshake_retry(monkeypatch):
+    from visibilita_pa.products.at import map as M
+    calls = []
+
+    def fake(url, ua, **kw):
+        calls.append(kw.get("extra_args"))
+        if not kw.get("extra_args"):
+            return {"codice_curl": 35, "errore": "OpenSSL/3.0.13: error:0A00018A:SSL routines::dh key too small"}
+        return {"status": 200, "codice_curl": 0}
+    monkeypatch.setattr(M.checks, "curl", fake)
+    r = M.fetch_page("https://x.it/")
+    assert r["status"] == 200 and "dh key too small" in r["weak_handshake"] and calls[1] == M.WEAK_TLS_ARGS
+    calls.clear()
+    monkeypatch.setattr(M.checks, "curl", lambda url, ua, **kw: calls.append(1) or
+                        {"codice_curl": 35, "errore": "unsupported protocol"})
+    assert "weak_handshake" not in M.fetch_page("https://x.it/") and len(calls) == 1

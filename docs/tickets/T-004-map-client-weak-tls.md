@@ -24,3 +24,11 @@ restavano «non misurate» anche se un browser le apre:
 
 Al ricontrollo di gennaio le sezioni di Gazzetta Amministrativa restano misurate senza passare da at-tls; le 895
 sezioni WAF hanno una misura.
+
+## Stato (8/12/2026)
+
+- (1) fatto: `map.fetch_page` (at-map-0.4.1), test `test_fetch_page_weak_handshake_retry`; il ricontrollo in corso
+  resta col client della prima misura (D14). Le 178 sezioni di dicembre sono già nel Monitor via at-tls-0.1.
+- (2) fatto per i dati di dicembre: `tools/at/browser_sections.py` (at-browser-0.1), 717 sezioni con la prova di Chrome
+  dell'imbuto. Resta da portare un gradino «Chrome vero» nella scala della mappa per le misure future.
+- Collegato: tls-aia-0.2 (PVL), 68 host che curl non verifica e Chrome apre.
