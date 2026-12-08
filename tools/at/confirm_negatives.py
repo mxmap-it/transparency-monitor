@@ -47,7 +47,7 @@ from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.products.at import discovery as D  # noqa: E402
 
-METHOD = "at-confirm-0.1.3"
+METHOD = "at-confirm-0.1.4"
 L = ROOT / "lavoro"
 # più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
 # anticorruzione, il decreto
@@ -242,7 +242,7 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
                               "heading": bool(v.get("heading")), "n_subsections": v.get("n_subsections"),
                               "owner": v.get("owner", ""), "title": (v.get("title") or "")[:120],
                               "link_text": (c.get("text") or "")[:80]})
-                if v.get("valid") and v.get("platform_host") and not names_entity(html, t["name"]):
+                if v.get("valid") and not names_entity(html, t["name"]):
                     tried[-1].update(valid=False, platform_without_entity=True)
                     continue
                 if v.get("valid"):

@@ -2140,7 +2140,7 @@ di rete) lo stato della sezione è quello confermato e il livello di confidenza 
 `ko_provisional` non cambiano la misura. Primo uso: run `2026-12` (finito il 7/12) e `2026-12h` (in corso): enti AT
 non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difetto AT-18) tornano in regola.
 
-## Imbuto di conferma dei negativi AT, versione at-confirm-0.1.3 (8/12/2026, D7, ROADMAP R14.3)
+## Imbuto di conferma dei negativi AT, versione at-confirm-0.1.4 (8/12/2026, D7, ROADMAP R14.3)
 
 > D7 è una violazione, ma [...] imbuto con ricontrollo di tutti i menu, tutti link, fatto in JavaScript, e ultima
 > istanza uno screenshot della pagina completa con analisi del testo visibile (Fabio, 7/12/2026)
@@ -2158,10 +2158,12 @@ Esiti: `found_section` (bug dell'imbuto, ticket), `text_hit` (la parola c'è ma 
 i casi `text_hit` della 0.1 si rifanno con la 0.1.1.
 0.1.2: per ogni pagina provata si registrano intestazione AT, sottosezioni, prova del titolare e titolo (stato «senza struttura», decisione dell'8/12).
 0.1.3: su una piattaforma AT nota la pagina vale solo se nomina l'ente (metà delle parole distintive del nome): sette enti fuori IndicePA con il sito del fornitore come home finivano sulla pagina dimostrativa `patrasparente.it/demo.php`.
+0.1.4: la regola del nome vale per ogni pagina, non solo sulle piattaforme note (la «home» di quei sette enti è il sito del fornitore, quindi la prova del titolare passava).
 
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-confirm-0.1.4 | 2026-12-08 | la pagina trovata deve nominare l'ente su ogni sito |
 | at-confirm-0.1.3 | 2026-12-08 | sulle piattaforme AT note la pagina deve nominare l'ente (falsi positivi `patrasparente.it/demo.php`) |
 | at-confirm-0.1.2 | 2026-12-08 | registrati intestazione, sottosezioni, titolare e titolo delle pagine provate (stato «senza struttura») |
 | at-confirm-0.1.1 | 2026-12-08 | il candidato si rilegge fino a 3 volte (elenchi caricati dopo); rifacimento dei `text_hit` |
