@@ -19,7 +19,7 @@
 
 | causa | enti | correzione |
 |---|---:|---|
-| il link non è mai diventato candidato dell'imbuto | 24 | 7 sono la stessa pagina `patrasparente.it/amministrazione_trasparente.php` per 7 enti diversi: **da verificare** (pagina di piattaforma che dipende dalla sessione?), esclusi finché non si chiarisce. Gli altri: link senza testo (immagine), etichette diverse («Bilanci», «Portale Anticorruzione», «Consiglio trasparente»), piattaforme `at.serviziperlapa.it`, `amm-trasparente.<dominio>` → regola di estrazione più larga dell'imbuto (`RX_BROAD` di at-confirm), da portare in L0-L3 |
+| il link non è mai diventato candidato dell'imbuto | 24 | 7 sono **falsi positivi del controllo**: enti fuori IndicePA il cui «sito» in indicepa-expand è quello del fornitore (`www.patrasparente.it`) e la pagina è la sua demo (`demo.php`); corretto in at-confirm-0.1.3 (sulle piattaforme la pagina deve nominare l'ente) e **difetto di dati di indicepa-expand** da segnalare (sito del fornitore al posto di quello dell'ente). Gli altri: link senza testo (immagine), etichette diverse («Bilanci», «Portale Anticorruzione», «Consiglio trasparente»), piattaforme `at.serviziperlapa.it`, `amm-trasparente.<dominio>` → regola di estrazione più larga dell'imbuto (`RX_BROAD` di at-confirm), da portare in L0-L3 |
 | prova del titolare fallita | 12 | soprattutto scuole `.edu.it` e `trasparenza-pa.net`: da capire caso per caso (dominio della scuola diverso da quello in IndicePA?) |
 | certificato TLS non valido sul candidato | 5 | **fatto** (L0-static-0.3, 8/12) |
 | timeout (piattaforme Halley Sardegna) | 3 | rete: si rifà |
