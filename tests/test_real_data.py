@@ -775,3 +775,19 @@ def test_section_state_unstructured():
     assert mr.section_state(r)[0] == "at_unstructured"
     r2 = {"discovered_via": "home_link", "indexability": {"Googlebot": "indexable"}, "evidence": {}}
     assert mr.section_state(r2)[0] == "at_compliant"
+
+
+def test_section_state_l5_proof_is_candidate():
+    from visibilita_pa.core import confidence
+    r = {"indexability": {}, "evidence": {}, "residential": {"access_scope": "datacenter_blocked", "proof": "l5_discovery"}}
+    st, _, sig = mr.section_state(r)
+    assert st == "at_datacenter_blocked" and confidence.level(sig) == "candidate"
+    r["residential"].pop("proof")
+    assert confidence.level(mr.section_state(r)[2]) == "confirmed"
+
+
+def test_change_state_keeps_inferred():
+    from visibilita_pa.core import confidence
+    st = mr.change_state({"status": "at_datacenter_blocked", "outcome": "datacenter_blocked", "inferred": True})
+    assert confidence.level(st[2]) == "candidate"
+    assert confidence.level(mr.change_state({"status": "at_datacenter_blocked"})[2]) == "confirmed"

@@ -2115,7 +2115,7 @@ La risposta è solo una pista: la home dell'host proposto diventa un ingresso al
 poi `discovery alt-entries --extra-candidates … --extra-only`, fonte `llm_site`) e la sezione vale solo se passa la
 validazione di sempre, prova del titolare compresa; la sezione proposta si verifica anche direttamente (`verify`).
 
-## Sezioni respinte a ogni client automatico ma aperte da Chrome, versione at-browser-0.1 (8/12/2026, T-004)
+## Sezioni respinte a ogni client automatico ma aperte da Chrome, versione at-browser-0.2 (8/12/2026, T-004)
 
 La mappa misura con la scala dei client del server (bot dichiarato, UA da browser, Chromium headless) e, per una
 parte, da casa. Per 901 enti non misurati la sezione trovata dall'imbuto risponde 403 con firma WAF a tutti i gradini
@@ -2129,6 +2129,13 @@ browser corrispondente la sezione resta non misurata. Misure aggiunte con label 
 
 Primo giro (8/12): 717 sezioni con la prova del browser, quasi tutte scuole su due piattaforme:
 `www.trasparenzascuole.it` (521; il robots.txt della sezione blocca anche Googlebot) e `web.spaggiari.eu` (188).
+
+**0.2 (8/12/2026): prova da casa dell'imbuto.** Le sezioni che l'imbuto ha trovato solo dalla linea di casa (L5,
+Chrome via tunnel residenziale) e che la mappa dal server non raggiunge (timeout, WAF, errori di rete:
+`--l5-map at-l5-2026-12`) sono **bloccate ai datacenter** (`at_datacenter_blocked`) con la prova L5 (DOM e screenshot,
+sha256) al posto della controprova completa; per questo restano una non conformità **candidata** (`inferred`), finché
+la controprova (`residential-countercheck`) non le rilegge. Primo giro: 861 sezioni (label `at-l5home-2026-12`); le
+408 raggiungibili dal server entrano come misure normali (label `at-l5-2026-12`).
 
 ## Conferme del ricontrollo nel Monitor (8/12/2026, W2-2, gap AT-03)
 
@@ -2170,6 +2177,7 @@ Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complet
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-browser-0.2 | 2026-12-08 | sezioni trovate da casa (L5) e KO dal server: bloccate ai datacenter con la prova L5, non conformità candidata |
 | at-discovery-0.2 (L0-0.3, L2-L5 0.3, regola larga) | 2026-12-08 | T-005: i link si raccolgono e si provano anche con la regola larga dell'imbuto di conferma (`trasp|transp|anticorr|33/2013|d.lgs. 33` in testo, attributi, indirizzo e nome dell'immagine), con punteggio basso (40): dopo i link chiari, e valgono solo se la pagina passa la validazione |
 | at-discovery-0.2 (piattaforme, 8/12) | 2026-12-08 | T-005: nuove piattaforme AT note per la validazione (urbi.it, pa33.it, enti33.it, onlinepa.info, harnekinfo.it, tisviluppo.net, comuneweb.it, aprilascuola.provincia.tn.it) |
 | at-confirm-0.1.4 (stato at_unstructured) | 2026-12-08 | nuovo stato del Monitor «presente, ma senza la struttura obbligatoria» per le pagine AT con meno di 3 sotto-sezioni dell'all. A (decisione di Fabio) |

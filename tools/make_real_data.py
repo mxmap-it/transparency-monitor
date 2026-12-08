@@ -137,8 +137,11 @@ def section_state(r: dict) -> tuple[str, str, dict]:
     res = r.get("residential") or {}
     ev = r.get("evidence") or {}
     if res.get("access_scope") == "datacenter_blocked":
+        # prova da casa dell'imbuto (L5, Chrome) senza la controprova completa: candidata (at-browser-0.2)
+        inferred = {"inferred": True} if res.get("proof") == "l5_discovery" else {}
         return ("at_datacenter_blocked", "datacenter_blocked",
-                {"active_block": ev.get("active_block") or "blocked_waf_ip", "access_scope": "datacenter_blocked"})
+                {"active_block": ev.get("active_block") or "blocked_waf_ip", "access_scope": "datacenter_blocked",
+                 **inferred})
     worst = next((verdicts[i] for i in blocked), "indexable")
     waf = next((verdicts[i] for i in blocked if verdicts[i] in WAF_VERDICTS), "")
     if waf:
@@ -189,7 +192,8 @@ def change_state(state: dict | None) -> tuple[str, str, dict] | None:
     if not st:
         return None
     if st == "at_datacenter_blocked":
-        return st, out or "datacenter_blocked", {"active_block": "blocked_waf_ip", "access_scope": "datacenter_blocked"}
+        return st, out or "datacenter_blocked", {"active_block": "blocked_waf_ip", "access_scope": "datacenter_blocked",
+                                                 **({"inferred": True} if state.get("inferred") else {})}
     if st == "at_browser_only":
         return st, out, {"active_block": out}
     return st, out or ("indexable" if st == "at_compliant" else ""), {"outcome": "accessible"}

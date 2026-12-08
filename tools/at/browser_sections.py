@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "tools" / "at"))
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.core.common import now_utc  # noqa: E402
 
-METHOD = "at-browser-0.1"
+METHOD = "at-browser-0.2"
 LABEL = "at-browser-2026-12"
 CAUSE = "sezione respinta a ogni client automatico ma aperta da Chrome vero nell'imbuto (at-browser-0.1, T-004)"
 L = ROOT / "lavoro"
@@ -113,13 +113,79 @@ def addition_records(cands: list[dict]) -> list[dict]:
     return out
 
 
+L5_LABEL = "at-l5home-2026-12"
+L5_CAUSE = ("sezione che il server non raggiunge (timeout, WAF, rete) ma che l'imbuto ha aperto e validato con Chrome "
+            "dalla linea di casa (L5): bloccata ai datacenter, non conformità candidata (at-browser-0.2, 8/12/2026)")
+SERVER_FAIL = ("timeout", "waf_blocked", "connect_error", "connection_closed", "http_5xx", "rate_limited", "captcha")
+
+
+def l5_candidates(map_run: str, disc_db: Path) -> list[dict]:
+    """Sezioni della mappa `map_run` che dal server falliscono, con un tentativo `found` a L5 (via casa) per lo stesso
+    ente e URL nell'imbuto."""
+    con = sqlite3.connect(f"file:{disc_db}?mode=ro", uri=True)
+    proofs: dict[str, list[dict]] = {}
+    k = ("entity_id", "run", "level", "at_url", "final_url", "egress", "ts", "dom_sha256", "screenshot_sha256",
+         "method_version")
+    for row in con.execute(f"SELECT {', '.join(k)} FROM attempts WHERE outcome='found' AND level='L5'"):
+        d = dict(zip(k, row))
+        proofs.setdefault(d["entity_id"], []).append(d)
+    con.close()
+    out = []
+    m = sqlite3.connect(f"file:{L / 'at-map' / (map_run + '.sqlite')}?mode=ro", uri=True)
+    for eid, data in m.execute("SELECT entity_id, data FROM maps ORDER BY entity_id"):
+        for r in json.loads(data).get("resources", []):
+            if r.get("kind") != "at_section" or r.get("accessibility") not in SERVER_FAIL:
+                continue
+            p = matching_proof(r["url"], proofs.get(eid, []))
+            if p:
+                out.append({"entity_id": eid, "map": map_run, "url": r["url"], "proof": p, "resource": r})
+            break
+    m.close()
+    return out
+
+
+def l5_addition_records(cands: list[dict]) -> list[dict]:
+    import make_real_data as mr
+    out = []
+    for c in cands:
+        p, base = c["proof"], c["resource"]
+        res_ev = {"origin_id": "residential", "accepted_by": "chrome_l5", "access_scope": "datacenter_blocked",
+                  "proof": "l5_discovery", "ts": p["ts"],
+                  "browser_proof": {k: p[k] for k in ("run", "level", "egress", "ts", "dom_sha256",
+                                                      "screenshot_sha256", "final_url", "method_version")}}
+        ev = {**(base.get("evidence") or {}), "method_version": "at-browser-0.2", "residential": res_ev,
+              "server_access": base.get("accessibility", "")}
+        res = {**base, "accessibility": "ok_reachable", "evidence": ev, "residential": res_ev, "added_by": L5_LABEL,
+               "discovered_via": base.get("discovered_via") or "home_link"}
+        st, outcome, _ = mr.section_state(res)
+        out.append({"entity_id": c["entity_id"], "measure_id": c["entity_id"], "url": base["url"],
+                    "host": base.get("host", ""), "resource_id": base.get("resource_id", ""), "label": L5_LABEL,
+                    "cause": L5_CAUSE, "detected": p["ts"], "run": c["map"],
+                    "before": {"status": mr.AT_NOT_MEASURED},
+                    "after": {"status": st, "outcome": outcome, "measured_on": base.get("last_seen") or p["ts"],
+                              "robots_sha256": base.get("robots_section_sha256", ""), "inferred": True},
+                    "resource": res})
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run-json", type=Path, default=ROOT / "build" / "real" / "run.json")
     ap.add_argument("--discovery-db", type=Path, default=L / "at-discovery" / "discovery.sqlite")
     ap.add_argument("--out", type=Path, required=True, help="resoconto JSONL dei candidati (con o senza prova)")
     ap.add_argument("--additions", type=Path, default=None)
+    ap.add_argument("--l5-map", default="", help="mappa delle sezioni trovate da casa (es. at-l5-2026-12): prova L5")
     a = ap.parse_args(argv)
+    if a.l5_map:
+        cands = l5_candidates(a.l5_map, a.discovery_db)
+        recs = l5_addition_records(cands)
+        print(f"{now_utc()} {len(recs)} sezioni dal server KO con prova L5; stati "
+              f"{dict(Counter(r['after']['status'] for r in recs))}")
+        if a.additions:
+            import additions as add
+            n = add.write(a.additions, recs, L5_LABEL)
+            print(f"{a.additions}: {len(recs)} sezioni con label {L5_LABEL} ({n} righe nel file)")
+        return 0
     cands = candidates(a.run_json, a.discovery_db)
     with open(a.out, "w", encoding="utf-8") as f:
         for c in cands:
