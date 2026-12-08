@@ -173,7 +173,11 @@ RX_PLATFORM_HOST = re.compile(r"(^|\.)(trasparenza-pa\.net|portaletrasparenza\.n
                               r"etrasparenza\.it|gazzettaamministrativa\.it|amministrazionetrasparente\.[a-z]+|"
                               r"trasparenza-valutazione-merito\.it|spaggiari\.eu|portaleargo\.it|axioscloud\.it|madisoft\.it|"
                               r"trasparenzascuole\.it|soluzionipa\.it|maggiolicloud\.it|sogiscuola\.com|gvcc\.net|"
-                              r"asmenet\.it|robyone\.net|registroarchimede\.it)$", re.I)
+                              r"asmenet\.it|robyone\.net|registroarchimede\.it|"
+                              # T-005 (8/12/2026): piattaforme che ospitano le sezioni di più enti, trovate dall'imbuto di
+                              # conferma con la sezione completa ma scartata dalla prova del titolare
+                              r"urbi\.it|pa33\.it|enti33\.it|onlinepa\.info|harnekinfo\.it|tisviluppo\.net|comuneweb\.it|"
+                              r"aprilascuola\.provincia\.tn\.it)$", re.I)
 # parole dei nomi degli enti che non distinguono un ente da un altro (controllo del titolare, owner_evidence)
 NAME_STOPWORDS = set("""
 comune comuni provincia regione unione consorzio consorzi azienda aziende agenzia istituto istituti ordine ordini

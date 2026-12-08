@@ -2170,6 +2170,7 @@ Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complet
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-discovery-0.2 (piattaforme, 8/12) | 2026-12-08 | T-005: nuove piattaforme AT note per la validazione (urbi.it, pa33.it, enti33.it, onlinepa.info, harnekinfo.it, tisviluppo.net, comuneweb.it, aprilascuola.provincia.tn.it) |
 | at-confirm-0.1.4 (stato at_unstructured) | 2026-12-08 | nuovo stato del Monitor «presente, ma senza la struttura obbligatoria» per le pagine AT con meno di 3 sotto-sezioni dell'all. A (decisione di Fabio) |
 | at-confirm-0.1.4 | 2026-12-08 | la pagina trovata deve nominare l'ente su ogni sito |
 | at-confirm-0.1.3 | 2026-12-08 | sulle piattaforme AT note la pagina deve nominare l'ente (falsi positivi `patrasparente.it/demo.php`) |
