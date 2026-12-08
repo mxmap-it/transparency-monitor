@@ -135,7 +135,11 @@ def names_entity(html: str, name: str) -> bool:
     """La pagina nomina l'ente? Almeno metà delle parole distintive del nome (≥ 4 lettere, non generiche) nel testo.
     Serve sulle piattaforme AT note, dove `validate_landing` non chiede la prova del titolare: 8/12, sette enti con il
     sito del fornitore come home finivano sulla pagina dimostrativa della piattaforma (`patrasparente.it/demo.php`)."""
-    words = {w for w in re.findall(r"[a-zàèéìòù]{4,}", (name or "").lower()) if w not in NAME_STOP}
+    low = (name or "").lower()
+    words = {w for w in re.findall(r"[a-zàèéìòù]{4,}", low) if w not in NAME_STOP}
+    if not words:  # nomi brevi o sigle («MTF SRL», «U.C.I.T. S.R.L.»): la sigla senza punti, se di almeno 3 lettere
+        words = {w for w in (re.sub(r"[.\s]", "", x) for x in re.findall(r"(?:[a-z]\.){2,}|[a-z]{3,}", low))
+                 if len(w) >= 3 and w not in NAME_STOP and w not in ("srl", "spa", "scrl", "sas", "snc")}
     if not words:
         return True
     txt = D.page_text(html or "").lower()

@@ -1880,6 +1880,19 @@
    "unit": "CIG",
    "violation_type": "invalid_link_malformed"
   },
+  "pagina «Amministrazione trasparente» senza la struttura obbligatoria delle sotto-sezioni": {
+   "candidate": 0,
+   "code": "at_unstructured",
+   "confirmed": 0,
+   "count": 0,
+   "norm": "art. 9 c.1 e all. A d.lgs. 33/2013",
+   "product": "at",
+   "top": [],
+   "trend": [
+    0
+   ],
+   "unit": "enti"
+  },
   "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)": {
    "candidate": 0,
    "code": "at_datacenter_blocked",

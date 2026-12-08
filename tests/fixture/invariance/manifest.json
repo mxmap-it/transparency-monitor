@@ -965,6 +965,108 @@
    },
    "reason": "tls-aia-0.2: host TLS aperti da Chrome = avviso tecnico (8/12/2026)",
    "ts": "2026-12-08T01:17:10Z"
+  },
+  {
+   "changed": {
+    "real_data": 1
+   },
+   "code": {
+    "commit": "34c7d9c760b8",
+    "dirty": [
+     "tools/at/confirm_negatives.py",
+     "tools/build_paths_page.py",
+     "tools/build_presentation.py",
+     "tools/check_coherence.py",
+     "tools/make_real_data.py",
+     "visibilita_pa/dashboards/build.py"
+    ]
+   },
+   "code_versions": {
+    "albo": [
+     "albo-1"
+    ],
+    "at-browser": [
+     "at-browser-0.1"
+    ],
+    "at-confirm": [
+     "at-confirm-0.1.4"
+    ],
+    "at-discovery": [
+     "at-discovery-0.2"
+    ],
+    "at-map": [
+     "at-map-0.4.1",
+     "at-map-0.2"
+    ],
+    "at-tls": [
+     "at-tls-0.1"
+    ],
+    "confidence": [
+     "confidence-0.2"
+    ],
+    "core": [
+     "1.3.0",
+     "1.2.1"
+    ],
+    "evidence-index": [
+     "evidence-index-0.2"
+    ],
+    "exemptions": [
+     "<dynamic>",
+     "exemptions-0.2.1"
+    ],
+    "foia": [
+     "foia-0.2.1"
+    ],
+    "foia-pipeline": [
+     "foia-pipeline-0.3"
+    ],
+    "indicepa-enriched": [
+     "indicepa-enriched-1.0"
+    ],
+    "indicepa-expand-extension": [
+     "indicepa-expand-extension-0.5.2"
+    ],
+    "invariance": [
+     "invariance-0.2"
+    ],
+    "legacy-govit": [
+     "<dynamic>"
+    ],
+    "llm-site": [
+     "llm-site-0.1"
+    ],
+    "office-aggregation": [],
+    "ops-pace": [
+     "ops-pace-0.4",
+     "ops-pace-0.4",
+     "ops-pace-0.4"
+    ],
+    "pvl": [
+     "pvl-0.1.2"
+    ],
+    "pvl-L1": [
+     "pvl-L1-0.4"
+    ],
+    "pvl-L2": [
+     "pvl-L2-0.3"
+    ],
+    "pvl-L3": [
+     "pvl-L3-0.1"
+    ],
+    "pvl-home-check": [
+     "pvl-home-check-0.2"
+    ],
+    "residential-countercheck": [
+     "residential-countercheck-0.3"
+    ],
+    "rup-regex": [
+     "rup-regex-0.1"
+    ],
+    "tls-aia": []
+   },
+   "reason": "stato at_unstructured (decisione di Fabio 8/12/2026)",
+   "ts": "2026-12-08T13:00:56Z"
   }
  ],
  "history_note": "Le voci senza `code` (fino al 1/12 23:38Z) registrano in `code_versions` le versioni lette dall'albero di lavoro, non dal commit: nelle quattro voci di invariance-0.1 pvl-0.1.1 ed exemptions-0.2 erano ancora da committare (lo sono in b14e48c; a 9b37301 e 32a1e15 level0.py dichiarava pvl-0.1), nelle due di pvl-L1-0.4 pvl-0.1.2 ed exemptions-0.2.1. Gli esiti attesi non dipendono da quei moduli (un clone pulito li riproduce). Dalla invariance-0.2 ogni voce dice commit e file non committati (`code`) e freeze rifiuta un albero sporco senza --allow-dirty.",
@@ -1107,7 +1209,7 @@
   },
   "real_data": {
    "extracted": "2026-12-01T22:05:12Z",
-   "frozen": "2026-12-08T01:17:10Z",
+   "frozen": "2026-12-08T13:00:56Z",
    "info": {
     "cigs": 1503,
     "closure": [

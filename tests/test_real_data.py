@@ -768,3 +768,10 @@ def test_tls_browser_ok_hosts(tmp_path):
                   '{"host": "c.it", "error": "net::ERR_CERT_AUTHORITY_INVALID", "status": null}\n')
     assert mr.load_tls_browser_ok(diag, ch) == {"a.it"}
     assert mr.load_tls_browser_ok(diag, tmp_path / "missing.jsonl") == set()
+
+
+def test_section_state_unstructured():
+    r = {"discovered_via": "unstructured_page", "indexability": {"Googlebot": "indexable"}, "evidence": {}}
+    assert mr.section_state(r)[0] == "at_unstructured"
+    r2 = {"discovered_via": "home_link", "indexability": {"Googlebot": "indexable"}, "evidence": {}}
+    assert mr.section_state(r2)[0] == "at_compliant"

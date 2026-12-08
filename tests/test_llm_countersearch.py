@@ -75,3 +75,11 @@ def test_confirm_names_entity():
     import confirm_negatives as C
     assert C.names_entity("<p>Amministrazione trasparente - Multiservizi Pagani</p>", "PAGANI SERVIZI S.R.L.")
     assert not C.names_entity("<p>Demo della piattaforma PA Trasparente</p>", "UNIDRA UNIONE AZIENDE IDRICHE")
+
+
+def test_confirm_names_entity_acronyms():
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import confirm_negatives as C
+    assert not C.names_entity("<p>Demo della piattaforma</p>", "U.C.I.T. S.R.L.")
+    assert C.names_entity("<p>UCIT - Amministrazione trasparente</p>", "U.C.I.T. S.R.L.")
+    assert not C.names_entity("<p>Demo</p>", "MTF SRL")

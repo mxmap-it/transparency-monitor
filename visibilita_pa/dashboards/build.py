@@ -104,12 +104,13 @@ STATUS_CLS = {"pienamente accessibile e indicizzabile": "ok", "accessibile ma no
               "fonti discordanti": "warn",
               # codici dei run veri (tools/make_real_data.py)
               "at_compliant": "ok", "at_not_indexable": "warn", "at_browser_only": "warn",
-              "at_datacenter_blocked": "warn", "at_tls_invalid": "warn", "at_not_measured": "muted",
+              "at_datacenter_blocked": "warn", "at_tls_invalid": "warn", "at_unstructured": "warn", "at_not_measured": "muted",
               "at_not_live": "muted"}
 STATUS_LABEL = {"at_compliant": "sezioni vive indicizzabili", "at_not_indexable": "accessibile ma non indicizzabile",
                 "at_browser_only": "accessibile solo a browser",
                 "at_datacenter_blocked": "raggiungibile da casa, bloccata ai datacenter",
                 "at_tls_invalid": "presente, ma con certificato TLS non valido",
+                "at_unstructured": "presente, ma senza la struttura obbligatoria",
                 "at_not_measured": "non ancora misurata",
                 "at_not_live": "non più sezione viva"}  # solo nei cambiamenti (map.py remeasure)
 STATUS_COLOR = {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)", "muted": "var(--muted)"}
@@ -162,7 +163,7 @@ VERIFY_ANCHOR = {"c1bis_candidate": "c1bis", "c1_candidate": "c1", "unreachable"
                  "unreachable_candidate": "c2c3", "link_internal_host": "link-internal", "link_host_typo": "link-typo",
                  "link_legacy_govit": "link-govit", "link_malformed": "link-malformed",
                  "at_not_indexable": "at-robots", "at_browser_only": "at-waf", "at_datacenter_blocked": "at-datacenter",
-                 "at_tls_invalid": "at-tls"}
+                 "at_tls_invalid": "at-tls", "at_unstructured": "at-struttura"}
 C1_INFO_LABEL = {"exempt_interpretation": "esenti per interpretazione", "not_decidable": "non decidibili",
                  "system_defect": "difetto di sistema (avvio della PCP)"}
 # la scala di confidenza riguarda il dato misurato, non la qualificazione giuridica (revisione R1.4 §3)
@@ -183,6 +184,10 @@ HOW_MEASURED = {
                       "nome, non verificabile o autofirmato) e Chrome vero mostra un avviso di "
                       "sicurezza prima della pagina. La si legge comunque oltre il certificato, come farebbe chi "
                       "accetta l'avviso, la si valida e se ne misurano robots.txt e noindex (at-tls-0.1)",
+    "at_unstructured": "la home collega una pagina intitolata «Amministrazione trasparente» (o «Società "
+                       "trasparente») che non ha le sotto-sezioni di primo livello dell'allegato A del d.lgs. 33/2013 "
+                       "(per esempio solo un elenco di documenti): trovata dall'imbuto di conferma dei negativi, che apre "
+                       "tutti i menu e legge tutti i link; se ne misura comunque l'indicizzabilità (at-confirm)",
     "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
     "c1bis_missing": "livello 0: lettura dello snapshot del mirror ANAC, CIG senza avviso nella PVL",
     "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
@@ -1343,6 +1348,12 @@ VERIFY_TYPES = [  # (ancora, titolo, che cosa aprire, che cosa guardare, conferm
      "Se il datacenter riceve la pagina.",
      "Da casa si apre, dal datacenter no: è il caso confermato dalla nostra controprova.",
      "Anche dal datacenter si apre."),
+    ("at-struttura", "AT, pagina senza la struttura obbligatoria",
+     "La pagina «Amministrazione trasparente» indicata nella scheda dell'ente, raggiunta dal link nella home.",
+     "Se la pagina elenca le sotto-sezioni di primo livello dell'allegato A del d.lgs. 33/2013 (Disposizioni generali, "
+     "Organizzazione, Consulenti e collaboratori, Personale, Bandi di gara e contratti, Bilanci…).",
+     "Le sotto-sezioni mancano o sono meno di tre: c'è solo un testo o un elenco di documenti.",
+     "Le sotto-sezioni ci sono (anche se caricate dopo qualche secondo): il caso esce alla rimisura."),
     ("at-tls", "AT, sezione presente con certificato TLS non valido",
      "La sezione indicata nella scheda dell'ente, con un browser aggiornato.",
      "Se il browser mostra un avviso di sicurezza («La connessione non è privata» o simili) prima della pagina; "

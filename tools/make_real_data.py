@@ -123,8 +123,11 @@ AT_NOT_MEASURED = "at_not_measured"
 WAF_VERDICTS = {"blocked_waf_ua", "blocked_waf_ip", "blocked_challenge", "login_required", "rate_limited"}
 ROBOTS_VERDICTS = {"blocked_robots_home", "blocked_robots_section", "blocked_noindex"}
 # gravità crescente: lo stato dell'ente è quello della sua sezione viva peggiore (regola di Fabio 6/11)
-AT_RANK = {"at_compliant": 0, "at_tls_invalid": 1, "at_not_indexable": 2, "at_datacenter_blocked": 3,
-           "at_browser_only": 4}
+AT_RANK = {"at_compliant": 0, "at_tls_invalid": 1, "at_unstructured": 2, "at_not_indexable": 3,
+           "at_datacenter_blocked": 4, "at_browser_only": 5}
+# pagina «Amministrazione/Società trasparente» collegata dalla home ma senza le sotto-sezioni obbligatorie (all. A
+# d.lgs. 33/2013): stato a sé (decisione di Fabio, 8/12/2026); viene dall'imbuto di conferma (at-confirm)
+UNSTRUCTURED_VIA = "unstructured_page"
 
 
 def section_state(r: dict) -> tuple[str, str, dict]:
@@ -141,6 +144,10 @@ def section_state(r: dict) -> tuple[str, str, dict]:
     if waf:
         return "at_browser_only", waf, {"active_block": waf}
     tls = {"tls_defect": ev["tls_defect"]} if ev.get("tls_defect") else {}
+    if r.get("discovered_via") == UNSTRUCTURED_VIA:
+        # la struttura manca: lo stato è questo anche se robots o noindex bloccano (i motori bloccati restano segnali)
+        return "at_unstructured", "unstructured", {"outcome": "accessible", **tls,
+                                                   **({"engines_blocked": blocked} if blocked else {})}
     if blocked:
         return "at_not_indexable", worst, {"outcome": "accessible", **tls}
     if tls:
@@ -998,7 +1005,9 @@ AT_CLASSES = [  # (status, classe, norma); come si misura: dashboards/build.py H
     ("at_not_indexable", "sezione AT non indicizzabile (robots/noindex)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_browser_only", "sezione AT respinta ai client automatici (WAF/challenge)", "art. 9 c.1 d.lgs. 33/2013"),
     ("at_datacenter_blocked", "sezione AT bloccata solo ai client dei datacenter (controprova residenziale)",
-     "art. 9 c.1 d.lgs. 33/2013"),    ("at_tls_invalid", "sezione AT presente ma servita con un certificato TLS non valido (avviso del browser)",
+     "art. 9 c.1 d.lgs. 33/2013"),    ("at_unstructured", "pagina «Amministrazione trasparente» senza la struttura obbligatoria delle sotto-sezioni",
+     "art. 9 c.1 e all. A d.lgs. 33/2013"),
+    ("at_tls_invalid", "sezione AT presente ma servita con un certificato TLS non valido (avviso del browser)",
      "art. 9 c.1 d.lgs. 33/2013; Raccomandazioni AgID sul TLS"),
 ]
 AT_MISSING = "at_missing"  # sezione irraggiungibile, assente o introvabile: non misurata

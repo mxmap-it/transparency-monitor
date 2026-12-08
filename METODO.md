@@ -2159,10 +2159,18 @@ i casi `text_hit` della 0.1 si rifanno con la 0.1.1.
 0.1.2: per ogni pagina provata si registrano intestazione AT, sottosezioni, prova del titolare e titolo (stato «senza struttura», decisione dell'8/12).
 0.1.3: su una piattaforma AT nota la pagina vale solo se nomina l'ente (metà delle parole distintive del nome): sette enti fuori IndicePA con il sito del fornitore come home finivano sulla pagina dimostrativa `patrasparente.it/demo.php`.
 0.1.4: la regola del nome vale per ogni pagina, non solo sulle piattaforme note (la «home» di quei sette enti è il sito del fornitore, quindi la prova del titolare passava).
+**Stato «presente, ma senza la struttura obbligatoria»** (`at_unstructured`, decisione di Fabio dell'8/12): per gli
+enti `text_hit` la pagina provata con intestazione AT, titolo o testo del link «Amministrazione/Società/Ente
+trasparente», risposta < 400, che nomina l'ente e ha **meno di 3** sotto-sezioni dell'all. A (pagine TARI escluse) è
+una pagina AT senza struttura: si misura con la mappa (`discovered_via = unstructured_page`) e lo stato è
+`at_unstructured` anche se robots o noindex la bloccano (i motori bloccati restano fra i segnali). Con 3 o più
+sotto-sezioni ma prova del titolare fallita è invece una sezione vera su una piattaforma non nota (bug, T-005).
+Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complete scartate dalla prova del titolare.
 
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| at-confirm-0.1.4 (stato at_unstructured) | 2026-12-08 | nuovo stato del Monitor «presente, ma senza la struttura obbligatoria» per le pagine AT con meno di 3 sotto-sezioni dell'all. A (decisione di Fabio) |
 | at-confirm-0.1.4 | 2026-12-08 | la pagina trovata deve nominare l'ente su ogni sito |
 | at-confirm-0.1.3 | 2026-12-08 | sulle piattaforme AT note la pagina deve nominare l'ente (falsi positivi `patrasparente.it/demo.php`) |
 | at-confirm-0.1.2 | 2026-12-08 | registrati intestazione, sottosezioni, titolare e titolo delle pagine provate (stato «senza struttura») |

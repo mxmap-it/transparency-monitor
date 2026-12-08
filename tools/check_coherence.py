@@ -349,7 +349,8 @@ def skip_area(present_id: str, area: str, source: str, prefixes: tuple[str, ...]
 
 # --- run.json -------------------------------------------------------------------------------------
 
-AT_BAD = ("at_not_indexable", "at_browser_only", "at_datacenter_blocked", "at_tls_invalid")
+AT_BAD = ("at_not_indexable", "at_browser_only", "at_datacenter_blocked", "at_tls_invalid",
+          "at_unstructured")
 AT_MEASURED = ("at_compliant",) + AT_BAD
 
 
