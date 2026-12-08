@@ -86,6 +86,12 @@ BATCHES = [
               "vedeva: misura di accessibilità e indicizzabilità con la scala dei client e la controprova da casa.",
          log="lavoro/at-map/at-l5-2026-12.build.log", done="lavoro/at-map/at-l5-2026-12.finished",
          proc=r"map build --run at-l5-2026-12"),
+    dict(id="at-l5home-countercheck-2026-12", title="AT — controprova da casa delle sezioni trovate solo da casa",
+         pillar="AT",
+         what="861 sezioni che il server non raggiunge e che l'imbuto ha aperto da casa: la scala dei client si rifà "
+              "dalla linea di casa (finestra 00-07, tetto della notte) per confermarle come bloccate ai datacenter.",
+         log="lavoro/at-map/l5home-countercheck-2026-12.log", done="lavoro/at-map/l5home-countercheck-2026-12.finished",
+         proc=r"l5_countercheck.py"),
     dict(id="at-confirm-2026-12", title="AT — imbuto di conferma dei negativi (D7)", pillar="AT",
          what="Per ogni sezione «non trovata dalla home»: tutti i menu aperti, tutti i link letti in JavaScript, poi "
               "screenshot della pagina intera con testo visibile e OCR. Ogni sezione trovata così è un bug del "

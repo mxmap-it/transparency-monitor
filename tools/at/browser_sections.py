@@ -144,11 +144,39 @@ def l5_candidates(map_run: str, disc_db: Path) -> list[dict]:
     return out
 
 
-def l5_addition_records(cands: list[dict]) -> list[dict]:
+def load_countercheck(path: Path | None) -> dict[str, dict]:
+    """{url: risultato} di tools/at/l5_countercheck.py (l'ultimo per URL)."""
+    out = {}
+    if path and Path(path).exists():
+        for ln in open(path, encoding="utf-8"):
+            d = json.loads(ln)
+            out[d["url"]] = d.get("result") or {}
+    return out
+
+
+def l5_addition_records(cands: list[dict], cc: dict[str, dict] | None = None) -> list[dict]:
+    """Con la controprova da casa (`cc`) che dà `datacenter_blocked` la sezione è confermata; senza resta candidata."""
     import make_real_data as mr
     out = []
     for c in cands:
         p, base = c["proof"], c["resource"]
+        conf = (cc or {}).get(base["url"]) or {}
+        if conf.get("access_scope") == "datacenter_blocked":
+            res_ev = {**conf, "browser_proof": {k: p[k] for k in ("run", "level", "egress", "ts", "dom_sha256",
+                                                                  "screenshot_sha256", "final_url", "method_version")}}
+            ev = {**(base.get("evidence") or {}), "method_version": "at-browser-0.2", "residential": res_ev,
+                  "server_access": base.get("accessibility", "")}
+            res = {**base, "accessibility": "ok_reachable", "evidence": ev, "residential": res_ev,
+                   "added_by": L5_LABEL, "discovered_via": base.get("discovered_via") or "home_link"}
+            st, outcome, _ = mr.section_state(res)
+            out.append({"entity_id": c["entity_id"], "measure_id": c["entity_id"], "url": base["url"],
+                        "host": base.get("host", ""), "resource_id": base.get("resource_id", ""), "label": L5_LABEL,
+                        "cause": L5_CAUSE + "; confermata dalla controprova da casa", "detected": conf.get("ts") or p["ts"],
+                        "run": c["map"], "before": {"status": mr.AT_NOT_MEASURED},
+                        "after": {"status": st, "outcome": outcome, "measured_on": conf.get("ts") or p["ts"],
+                                  "robots_sha256": base.get("robots_section_sha256", "")},
+                        "resource": res})
+            continue
         res_ev = {"origin_id": "residential", "accepted_by": "chrome_l5", "access_scope": "datacenter_blocked",
                   "proof": "l5_discovery", "ts": p["ts"],
                   "browser_proof": {k: p[k] for k in ("run", "level", "egress", "ts", "dom_sha256",
@@ -175,10 +203,12 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="resoconto JSONL dei candidati (con o senza prova)")
     ap.add_argument("--additions", type=Path, default=None)
     ap.add_argument("--l5-map", default="", help="mappa delle sezioni trovate da casa (es. at-l5-2026-12): prova L5")
+    ap.add_argument("--countercheck", type=Path, default=L / "at-map" / "l5home-countercheck-2026-12.jsonl",
+                    help="risultati di tools/at/l5_countercheck.py (conferme da casa)")
     a = ap.parse_args(argv)
     if a.l5_map:
         cands = l5_candidates(a.l5_map, a.discovery_db)
-        recs = l5_addition_records(cands)
+        recs = l5_addition_records(cands, load_countercheck(a.countercheck))
         print(f"{now_utc()} {len(recs)} sezioni dal server KO con prova L5; stati "
               f"{dict(Counter(r['after']['status'] for r in recs))}")
         if a.additions:
