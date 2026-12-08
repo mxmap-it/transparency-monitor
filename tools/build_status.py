@@ -81,6 +81,11 @@ BATCHES = [
          what="Sui negativi, più assistenti AI cercano la sezione che il software non ha trovato; ogni caso trovato "
               "diventa un bug da correggere nel software.",
          log="lavoro/llm-countersearch/pilot-2026-12/run.log", done="", proc=r"llm_countersearch"),
+    dict(id="at-map-l5-2026-12", title="AT — misura delle sezioni trovate da casa (L5)", pillar="AT",
+         what="1.221 sezioni che l'imbuto ha trovato solo dalla linea di casa (L5, notti dal 4/12) e che il Monitor non "
+              "vedeva: misura di accessibilità e indicizzabilità con la scala dei client e la controprova da casa.",
+         log="lavoro/at-map/at-l5-2026-12.build.log", done="lavoro/at-map/at-l5-2026-12.finished",
+         proc=r"map build --run at-l5-2026-12"),
     dict(id="at-confirm-2026-12", title="AT — imbuto di conferma dei negativi (D7)", pillar="AT",
          what="Per ogni sezione «non trovata dalla home»: tutti i menu aperti, tutti i link letti in JavaScript, poi "
               "screenshot della pagina intera con testo visibile e OCR. Ogni sezione trovata così è un bug del "
