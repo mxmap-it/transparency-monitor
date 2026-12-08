@@ -831,7 +831,8 @@ def load_link_types(path: Path) -> dict[tuple[str, str], str]:
 
 ALT_SOURCE_LABEL = {"mail_domain": "dominio delle email dell'ente in IndicePA",
                     "known_at_host": "sezione AT già nota", "l190_host": "relazione L.190 ad ANAC",
-                    "ipa_stem": "nome del sito IndicePA corretto"}
+                    "ipa_stem": "nome del sito IndicePA corretto",
+                    "llm_site": "sito proposto da un assistente AI e verificato dall'imbuto (llm-site-0.1)"}
 
 
 def load_site_fixes(db: Path) -> dict[str, dict]:

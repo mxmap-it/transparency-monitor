@@ -1,0 +1,32 @@
+# T-005 · Sezioni AT che l'imbuto non ha visto, trovate dall'imbuto di conferma (D7)
+
+- **Aperto:** 8/12/2026, dal primo passaggio di `tools/at/confirm_negatives.py` (at-confirm-0.1/0.1.1) su 1.203 enti
+  «non trovata dalla home» (decisione di Fabio del 7/12: ogni caso così è un bug del software).
+- **Dati:** `lavoro/at-confirm/confirm-2026-12.jsonl`, cause in `lavoro/at-confirm/found-causes-2026-12.txt`.
+
+## Esito del primo passaggio
+
+| esito | enti |
+|---|---:|
+| negativo confermato | 517 |
+| parola «trasparen…» presente, nessun link valido (rifatto con 0.1.2) | 496 |
+| home irraggiungibile | 129 |
+| **sezione trovata** | **46** |
+| CAPTCHA | 13 |
+| errore | 2 |
+
+## Cause dei 46 casi trovati
+
+| causa | enti | correzione |
+|---|---:|---|
+| il link non è mai diventato candidato dell'imbuto | 24 | 7 sono la stessa pagina `patrasparente.it/amministrazione_trasparente.php` per 7 enti diversi: **da verificare** (pagina di piattaforma che dipende dalla sessione?), esclusi finché non si chiarisce. Gli altri: link senza testo (immagine), etichette diverse («Bilanci», «Portale Anticorruzione», «Consiglio trasparente»), piattaforme `at.serviziperlapa.it`, `amm-trasparente.<dominio>` → regola di estrazione più larga dell'imbuto (`RX_BROAD` di at-confirm), da portare in L0-L3 |
+| prova del titolare fallita | 12 | soprattutto scuole `.edu.it` e `trasparenza-pa.net`: da capire caso per caso (dominio della scuola diverso da quello in IndicePA?) |
+| certificato TLS non valido sul candidato | 5 | **fatto** (L0-static-0.3, 8/12) |
+| timeout (piattaforme Halley Sardegna) | 3 | rete: si rifà |
+| WAF | 2 | scala/browser |
+
+## Poi
+
+- misura delle sezioni trovate (mappa) e ingresso nel Monitor;
+- regola larga nell'imbuto e nuova misura dei 1.203 per verificare che i casi passino;
+- stato «sezione presente senza struttura» (decisione dell'8/12) dai casi `text_hit` rifatti con 0.1.2.
