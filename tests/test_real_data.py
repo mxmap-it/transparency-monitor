@@ -758,3 +758,13 @@ def test_recheck_state_only_confirmed():
     from visibilita_pa.core import confidence
     assert confidence.level(sig) == "confirmed"
     assert mr.recheck_state({"section_confirmation": "confirmed", "section_status": "at_not_live"})[0] == "at_not_live"
+
+
+def test_tls_browser_ok_hosts(tmp_path):
+    diag = tmp_path / "d.csv"
+    diag.write_text("host,subtype\na.it,tls_unverifiable_chain\nb.it,tls_hostname_mismatch\nc.it,tls_unverifiable_chain\n")
+    ch = tmp_path / "c.jsonl"
+    ch.write_text('{"host": "a.it", "error": "", "status": 200}\n{"host": "b.it", "error": "", "status": 200}\n'
+                  '{"host": "c.it", "error": "net::ERR_CERT_AUTHORITY_INVALID", "status": null}\n')
+    assert mr.load_tls_browser_ok(diag, ch) == {"a.it"}
+    assert mr.load_tls_browser_ok(diag, tmp_path / "missing.jsonl") == set()

@@ -1464,7 +1464,7 @@
    "unit": "CIG"
   }
  },
- "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.1 · at-tls-0.1 · at-browser-0.1 · albo-1 · pvl-home-check-0.2",
+ "method_version": "at-map-0.2 · pvl-0.1 · pvl-L1-0.2 · residential-countercheck-0.1 · office-aggregation-0.4 · legacy-govit-0.4.1 · tls-aia-0.2 · at-tls-0.1 · at-browser-0.1 · albo-1 · pvl-home-check-0.2",
  "method_version_problems": [],
  "months": [
   "2026-11"
@@ -1474,7 +1474,7 @@
   "Articolazioni: 1 codici fiscali di uffici di enti IPA (reparti, comandi, questure, prefetture, uffici giudiziari…) sono contati nell'ente di appartenenza (1 enti, 24 CIG), non come enti a sé; il dettaglio è nella scheda dell'ente. Fonte: dataset SFE di IndicePA ed eccezioni riviste a mano (pagina Metodo). 1 uffici con sito e sezione AT propri o autonomi per legge (musei autonomi, Guardia costiera, Vigili del fuoco…) restano enti a sé e sono solo collegati all'ente.",
   "0 enti con mappa AT fuori dal perimetro (indicepa-expand) non sono inclusi.",
   "Domini .gov.it scaduti: 2 enti dichiarano in IPA un sito .gov.it che non esiste più (1 con il sito nuovo trovato e confermato, 1 senza: «sito non trovato», mai una violazione). Link PVL scritti male (violazioni con tipo proprio): 1 CIG con un refuso dell'host, 2 verso un dominio .gov.it scaduto, 5 verso un host interno o di collaudo, 1 con un link che il browser non può aprire così come è scritto.",
-  "Catena TLS incompleta: 2 URL del campione PVL livello 1 (2 CIG) stanno su host che non inviano il certificato intermedio; browser e motori di ricerca completano la catena (AIA) e il contenuto si legge: sono raggiungibili, con un avviso tecnico, non violazioni."
+  "Catena TLS incompleta: 2 URL del campione PVL livello 1 (2 CIG) stanno su host che non inviano il certificato intermedio; browser e motori di ricerca completano la catena (AIA) e il contenuto si legge, oppure (dall'8/12) su host che il nostro client non verifica ma che Chrome vero apre senza avvisi: sono raggiungibili, con un avviso tecnico, non violazioni."
  ],
  "platforms": {
   "other_third_party": {

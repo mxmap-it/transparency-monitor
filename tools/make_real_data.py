@@ -101,6 +101,9 @@ DEFAULTS = {
     # parte (Fabio, 7/12/2026); se manca il file, nessuno
     "expand_extension": ROOT / "data" / "runs" / "indicepa-expand-extension-2026-12r1" / "extension.csv",
     "tls_diagnosis": L / "tls-diagnosis-2026-12-01.csv",  # tools/tls_recheck.py; può mancare
+    # host TLS «non verificabili» per curl che Chrome vero apre senza avvisi (tls-aia-0.2, 8/12): come la catena
+    # incompleta, avviso tecnico e non violazione; può mancare
+    "tls_chrome": L / "tls-chrome" / "pvl-2026-12-08.jsonl",
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-02-r2.csv",  # legacy-govit-0.4.1 (verificato)
     # riclassificazione del livello 1 con le regole pvl-L1-0.4 (link scritti male, D4); può mancare
     "level1_reclass": L / "pvl-level1" / "2026-11-pvl" / "level1-reclass.csv",
@@ -449,6 +452,26 @@ HOME_PASSED, RESIDENTIAL_ELIGIBLE = home_check.HOME_PASSED, home_check.RESIDENTI
 url_state = home_check.url_state
 load_residential = home_check.load_residential
 load_tls_incomplete = home_check.load_tls_incomplete
+TLS_CHROME_SUBTYPES = ("tls_unverifiable_chain", "tls_untrusted_root", "tls_handshake_failed")
+
+
+def load_tls_browser_ok(diagnosis: Path, chrome: Path) -> set[str]:
+    """tls-aia-0.2: host che curl non verifica (catena non verificabile, radice non attendibile, handshake) ma che
+    Chrome vero apre senza errori (un URL per host, `tools/at/tls_sections.chrome_check`). Inferenza per host,
+    come per la catena incompleta (decisione del 1/12; «decide il browser», 7/12)."""
+    if not diagnosis or not chrome or not Path(diagnosis).exists() or not Path(chrome).exists():
+        return set()
+    sub = {r["host"]: r["subtype"] for r in csv.DictReader(open(diagnosis, encoding="utf-8"))}
+    ok = set()
+    for ln in open(chrome, encoding="utf-8"):
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        if d.get("host") and not d.get("error") and (d.get("status") or 0) < 400 and \
+                sub.get(d["host"]) in TLS_CHROME_SUBTYPES:
+            ok.add(d["host"])
+    return ok
 
 
 def load_level1(path: Path, residential: dict, tls_incomplete: set | None = None,
@@ -1295,7 +1318,9 @@ def main(argv=None) -> int:
     office_parent = ipa_offices.parents_in(office_links, inside)
     res = load_residential(paths["residential"])
     l1_outcomes: dict[str, str] = {}
-    states, hosts, coverage = load_level1(paths["level1"], res, load_tls_incomplete(paths["tls_diagnosis"]),
+    tls_ok_hosts = load_tls_incomplete(paths["tls_diagnosis"]) | load_tls_browser_ok(paths["tls_diagnosis"],
+                                                                                   paths["tls_chrome"])
+    states, hosts, coverage = load_level1(paths["level1"], res, tls_ok_hosts,
                                           l1_outcomes)
     cases: list[dict] = []
     rows = cig_links(paths["link_cig"], paths["level0_parquet"])
@@ -1374,12 +1399,19 @@ def main(argv=None) -> int:
         run["notes"].append(
             f"Catena TLS incompleta: {fmt(coverage['tls_incomplete_chain_freed'])} URL del campione PVL livello 1 "
             f"({fmt(n_cig)} CIG) stanno su host che non inviano il certificato intermedio; browser e motori di "
-            f"ricerca completano la catena (AIA) e il contenuto si legge: sono raggiungibili, con un avviso tecnico, "
+            f"ricerca completano la catena (AIA) e il contenuto si legge, oppure (dall'8/12) su host che il nostro "
+            f"client non verifica ma che Chrome vero apre senza avvisi: sono raggiungibili, con un avviso tecnico, "
             f"non violazioni.")
         meta_src = {"name": "Diagnosi TLS per host (catena incompleta via AIA)", "run_id": paths["tls_diagnosis"].stem,
                     "date": "2026-12-01", "path": str(paths["tls_diagnosis"]).replace(str(ROOT) + "/", ""),
                     "detail": f"{len(load_tls_incomplete(paths['tls_diagnosis']))} host con catena incompleta"}
         run["sources"].append(meta_src)
+        n_chrome = len(load_tls_browser_ok(paths["tls_diagnosis"], paths["tls_chrome"]))
+        if n_chrome:
+            run["sources"].append({"name": "Host TLS aperti da Chrome vero (un URL per host)",
+                                   "run_id": Path(paths["tls_chrome"]).stem, "date": "2026-12-08",
+                                   "path": str(paths["tls_chrome"]).replace(str(ROOT) + "/", ""),
+                                   "detail": f"{n_chrome} host che curl non verifica e Chrome apre (tls-aia-0.2)"})
     if auto_rows:
         run["autonomy_info"] = autonomy_info(auto_rows, office_links)
         run["autonomy_info"]["cigs"] = sum(x["pvl"]["cigs"] for x in run["entities"] if x.get("autonomous"))

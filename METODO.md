@@ -1294,7 +1294,7 @@ domini (le scuole a `.edu.it`), ma IPA e i link della PVL conservano spesso il v
   - **Mappa AT.** Un host interno non è mai una sezione AT (`products/at/rules.py`, regola `internal_host`).
 - **Comunicazioni sospese:** decisione dopo i risultati aggregati (Fabio, 1/12/2026 sera).
 
-## Catena TLS incompleta, versione tls-aia-0.1 (1/12/2026, decisione di Fabio)
+## Catena TLS incompleta, versione tls-aia-0.2 (8/12/2026; 0.1 del 1/12/2026, decisione di Fabio)
 
 Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visibilita_pa/core/tls_aia.py`.
 
@@ -1321,6 +1321,16 @@ Decisione e prove: `decisions/tls-incomplete-chain-2026-12-01.md`. Codice: `visi
     rileggono.
   - Esito: 191 host, 13.873 URL, 19.252 CIG liberati. Gli host `tls_ok` (60) oggi verificano senza aiuto e restano
     con l'esito di novembre fino alla prossima misura.
+
+### Revisione 0.2: TLS che il browser accetta (8/12/2026; estende la decisione del 1/12)
+
+La regola della catena incompleta (tls-aia-0.1: il browser completa la catena, il contenuto si legge = avviso tecnico,
+non violazione) si estende agli host che curl non verifica per altri motivi (catena non verificabile, radice non
+attendibile, handshake) ma che **Chrome vero apre senza errori**: un URL per host nel Chrome condiviso
+(`lavoro/tls-chrome/pvl-2026-12-08.jsonl`, stessa funzione `chrome_check` di at-tls-0.1), inferenza per host come per
+la catena incompleta, e solo per gli URL il cui contenuto si leggeva (`tls_content_readable`). Primo uso: 68 host
+(65 «catena non verificabile») su 168 provati; violazioni PVL C2/C3 confermate da 96.054 a 92.476 CIG. Gli host che
+Chrome rifiuta (errore di certificato) restano com'erano. È lo stesso principio di at-tls-0.1: «decide il browser».
 
 ## Accesso civico, versione foia-pilot-0.1 (1/12/2026, sperimentale)
 
@@ -2126,6 +2136,7 @@ non conformi confermati da 732 a 2.944; 78 dei vecchi «solo a browser» (difett
 ## Registro delle revisioni
 | versione | data | cambiamento |
 |---|---|---|
+| tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
 | at-map-0.4 (conferme nel Monitor, 8/12) | 2026-12-08 | le sezioni `confirmed` del ricontrollo danno stato e confidenza `confirmed` nel Monitor (W2-2, AT-03); le altre conferme non cambiano la misura |
 | at-browser-0.1 | 2026-12-08 | sezioni respinte a ogni client automatico ma aperte da Chrome vero nell'imbuto: prova del browser dal tentativo L2-L4, stato «accessibile solo a browser» (T-004) |
 | at-tls-0.1 | 2026-12-07 | sezioni AT dietro un certificato TLS non valido lette oltre il certificato e validate; nuovo stato `at_tls_invalid` (decisione di Fabio); catena incompleta e certificato tornato valido restano avvisi tecnici |
