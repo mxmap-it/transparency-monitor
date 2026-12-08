@@ -35,7 +35,7 @@ AT_DIR = ROOT / "lavoro" / "at-map"
 CAUSE = "sezione misurata in un run separato (non presente nella mappa di novembre)"
 
 
-def records(run_db: Path, label: str, attach: dict | None = None) -> tuple[list[dict], list[dict]]:
+def records(run_db: Path, label: str, attach: dict | None = None, structure: str = "") -> tuple[list[dict], list[dict]]:
     """(record da aggiungere, sezioni non vive) dal DB di un run di `map.py build`."""
     attach = attach or {}
     con = sqlite3.connect(f"file:{run_db}?mode=ro", uri=True)
@@ -49,6 +49,8 @@ def records(run_db: Path, label: str, attach: dict | None = None) -> tuple[list[
                 not_live.append({"entity_id": cf, "measure_id": eid, "url": r.get("url", ""),
                                  "accessibility": r.get("accessibility", "")})
                 continue
+            if structure:  # es. «unstructured»: pagine AT senza la struttura obbligatoria (at-confirm, 8/12)
+                r = {**r, "structure": structure}
             st, outcome, _ = mr.section_state(r)
             when = (r.get("last_seen") or (r.get("evidence") or {}).get("ts") or ts or "")
             out.append({"entity_id": cf, "measure_id": eid, "url": r["url"], "host": r.get("host", ""),
@@ -85,12 +87,14 @@ def main(argv=None) -> int:
     ap.add_argument("--label", required=True)
     ap.add_argument("--out", type=Path, default=AT_DIR / "additions-2026-12.jsonl")
     ap.add_argument("--attach", action="append", default=[], help="ID_di_misura=CF a cui attaccare le sezioni")
+    ap.add_argument("--structure", default="", choices=["", "unstructured"],
+                    help="marca le sezioni del run (unstructured: pagina AT senza struttura, stato at_unstructured)")
     a = ap.parse_args(argv)
     attach = dict(x.split("=", 1) for x in a.attach)
     recs, not_live = [], []
     for run in a.run:
         db = Path(run) if run.endswith(".sqlite") else AT_DIR / f"{run}.sqlite"
-        r, n = records(db, a.label, attach)
+        r, n = records(db, a.label, attach, a.structure)
         recs += r
         not_live += n
     n = write(a.out, recs, a.label)

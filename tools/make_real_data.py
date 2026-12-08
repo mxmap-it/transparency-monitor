@@ -144,7 +144,7 @@ def section_state(r: dict) -> tuple[str, str, dict]:
     if waf:
         return "at_browser_only", waf, {"active_block": waf}
     tls = {"tls_defect": ev["tls_defect"]} if ev.get("tls_defect") else {}
-    if r.get("discovered_via") == UNSTRUCTURED_VIA:
+    if r.get("discovered_via") == UNSTRUCTURED_VIA or r.get("structure") == "unstructured":
         # la struttura manca: lo stato è questo anche se robots o noindex bloccano (i motori bloccati restano segnali)
         return "at_unstructured", "unstructured", {"outcome": "accessible", **tls,
                                                    **({"engines_blocked": blocked} if blocked else {})}
