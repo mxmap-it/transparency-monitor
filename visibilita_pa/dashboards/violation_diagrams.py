@@ -248,7 +248,7 @@ SPECS: dict[str, dict] = {
                    "non entra mai fra le violazioni.",
     },
     "wb_info_missing": {
-        "title": "Whistleblowing: informazioni sul canale non pubblicate",
+        "title": "Whistleblowing: informazioni sul canale assenti dal sito",
         "rows": [
             {"label": "segnalante", "nodes": [("Sito dell'ente", "home e sezione AT"),
                                               ("Sezione dedicata", "canale, procedure, presupposti"),

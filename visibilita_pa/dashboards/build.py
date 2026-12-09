@@ -1049,7 +1049,7 @@ EXTRA_CLASSES = (
      "dalla sezione AT viva si apre la sottosezione «Accesso civico» (per testo o indirizzo, poi da «Altri contenuti») e "
      "si cercano l'ufficio a cui presentare l'istanza e almeno un recapito funzionale (PEC o email); modulo e titolare "
      "del potere sostitutivo si registrano come elementi mancanti; il registro degli accessi si conta a parte"),
-    ("wb", "wb_info_missing", "informazioni sul canale di whistleblowing non pubblicate",
+    ("wb", "wb_info_missing", "informazioni sul canale di whistleblowing assenti dal sito",
      "art. 5 c.1 lett. e) d.lgs. 24/2023",
      "dalla home e dalla sezione AT si cerca la sezione dedicata al whistleblowing e se ne legge il contenuto con una "
      "rubrica (canale, procedure, presupposti, RPCT); il percorso in clic è registrato come indicatore"),
