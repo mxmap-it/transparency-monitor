@@ -30,3 +30,21 @@
 - misura delle sezioni trovate (mappa) e ingresso nel Monitor;
 - regola larga nell'imbuto e nuova misura dei 1.203 per verificare che i casi passino;
 - stato «sezione presente senza struttura» (decisione dell'8/12) dai casi `text_hit` rifatti con 0.1.2.
+
+## Verifica della regola larga (9/12, imbuto 0.3.1)
+
+Nuovo giro dell'imbuto (`t005-regress-2026-12`, L0-L4 dal datacenter) sui 38 dei 46 casi presenti nel run completo:
+31 trovati con le regole 0.3. Dei 7 mancati, 4 avevano come home IndicePA la pagina dell'ente su `trasparenza-pa.net`
+(scartata come «la home stessa») e 1 la sezione su una rotta `#!` di una pagina a una via (`ingegneri.fr.it`, stessa
+causa): corretti nella 0.3.1, ora 35 su 38. Restano 3:
+
+- `06977030722`: la pagina accettata dal D7 è una notizia con parole delle sottosezioni, non la sezione: probabile falso
+  positivo della conferma, da ricontrollare a mano;
+- `92017760692`: il D7 è partito da una home diversa (alternativa), l'imbuto dalla home IndicePA non la vede;
+- `84003190166`: la sezione su `trasparenza-pa.net` non è collegata dalla home in modo che l'imbuto la segua.
+
+Stessa correzione applicata ai 12 enti del run completo con home su una piattaforma AT e sezione non trovata.
+
+Nel misurarle è emerso un difetto della mappa: sulle pagine di piattaforma il link «Amministrazione Trasparente Dlgs
+33/2013» al testo della legge (normattiva.it) era preso come sezione e misurato conforme (8 righe in additions, 5 enti).
+Corretto in at-map-0.4.2 (link della home e ricerca col browser), enti rimisurati, righe tolte dalle additions.

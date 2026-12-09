@@ -355,7 +355,7 @@ l'indice delle prove (sezione «Indice delle prove», evidence-index-0.1).
     giorni vale come sempre.
   - Primo uso: `difesa-2026-12-01`, Ministero della Difesa e Forze armate.
 
-### Ricontrollo confermabile della mappa AT, versione at-map-0.4.1 (8/12/2026, T-004; 0.4 del 2/12/2026, pacchetto W1-2)
+### Ricontrollo confermabile della mappa AT, versione at-map-0.4.2 (9/12/2026, T-005; 0.4.1 dell'8/12/2026, T-004; 0.4 del 2/12/2026, pacchetto W1-2)
 
 **0.4.1 (8/12/2026, ticket T-004).** `map.fetch_page`: se l'handshake TLS fallisce solo per «dh key too small» (server
 che offrono solo DHE con chiave corta, es. Gazzetta Amministrativa: OpenSSL 3 rifiuta, Chrome apre), la lettura si
@@ -2188,6 +2188,7 @@ Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complet
 | at-confirm-0.1.1 | 2026-12-08 | il candidato si rilegge fino a 3 volte (elenchi caricati dopo); rifacimento dei `text_hit` |
 | at-discovery-0.2 (L0-static-0.3, L1-knowledge-0.3) | 2026-12-08 | dall'imbuto di conferma D7: i candidati con certificato TLS non valido si leggono comunque oltre il certificato (registrato in `tls_bypass`), non solo quando lo è la home; l'handshake con chiave DH corta si riprende come nella mappa (`weak_handshake`, T-004) |
 | at-confirm-0.1 | 2026-12-08 | imbuto di conferma dei negativi AT «non trovata dalla home» (D7): tutti i menu, tutti i link in JavaScript, screenshot con testo visibile e OCR |
+| at-map-0.4.2 | 2026-12-09 | T-005: il link della home al testo della legge (normattiva.it, gazzettaufficiale.it, eur-lex) con etichetta «Amministrazione trasparente d.lgs. 33/2013» non è più preso come sezione AT (era misurato come sezione conforme su alcune pagine di piattaforma) |
 | at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |
 | tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
 | at-map-0.4 (conferme nel Monitor, 8/12) | 2026-12-08 | le sezioni `confirmed` del ricontrollo danno stato e confidenza `confirmed` nel Monitor (W2-2, AT-03); le altre conferme non cambiano la misura |

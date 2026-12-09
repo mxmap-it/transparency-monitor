@@ -380,3 +380,10 @@ def test_fetch_page_weak_handshake_retry(monkeypatch):
     monkeypatch.setattr(M.checks, "curl", lambda url, ua, **kw: calls.append(1) or
                         {"codice_curl": 35, "errore": "unsupported protocol"})
     assert "weak_handshake" not in M.fetch_page("https://x.it/") and len(calls) == 1
+
+
+def test_legal_text_link_is_not_a_section():
+    assert atmap.RX_LEGAL_TEXT_HOST.search("www.normattiva.it")
+    assert atmap.RX_LEGAL_TEXT_HOST.search("gazzettaufficiale.it")
+    assert not atmap.RX_LEGAL_TEXT_HOST.search("trasparenza-pa.net")
+    assert not atmap.RX_LEGAL_TEXT_HOST.search("comune.normattivax.it")

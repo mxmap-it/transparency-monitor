@@ -21,6 +21,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import os
 import sys
 import threading
@@ -44,7 +45,9 @@ from visibilita_pa.products.at import rules  # noqa: E402
 # 0.4 (2/12/2026, W1-2): firme WAF lette solo sulle risposte respinte (AT-18), stato del robots.txt registrato
 # (AT-M3), tracce archiviate di pagina, robots e gradini (AT-08), via casa solo con uno slot di core/tunnel.py
 # (AT-M1), ricontrollo confermabile con robots.txt dell'host istituzionale (products/at/recheck.py, AT-03, AT-02).
-METHOD = "at-map-0.4.1"  # 0.4.1: ripresa con handshake debole (T-004)
+METHOD = "at-map-0.4.2"  # 0.4.1: ripresa con handshake debole (T-004); 0.4.2: link normativi non sono sezioni
+# 0.4.2 (T-005, 9/12): il link «Amministrazione trasparente d.lgs. 33/2013» verso il testo della legge non è la sezione
+RX_LEGAL_TEXT_HOST = re.compile(r"(^|\.)(normattiva\.it|gazzettaufficiale\.it|eur-lex\.europa\.eu)$", re.I)
 WORK = Path(os.environ.get("AT_MAP_WORK", ROOT / "lavoro" / "at-map"))
 CURL_DNS, CURL_CONNECT, CURL_TIMEOUT = {6}, {7}, {28}
 CURL_TLS = {35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91}
@@ -303,6 +306,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         resources.append(resource("institutional_site", home_url, "manual", home_host,
                                   accessibility=access_outcome(home_r)))
         at_link = locate.link_at(home_r.get("_html") or "", home_r.get("finale") or home_url)
+        if at_link and RX_LEGAL_TEXT_HOST.search(_host(at_link["url"])):
+            at_link = {}
         if at_link:
             # il COME è fatto il link è esso stesso oggetto di misura (decisione di Fabio, 6/11 sera):
             # un nostro problema di rilevamento è spesso una difformità dell'ente da notificare
@@ -335,7 +340,8 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
             resources[0]["home_rendered"] = {k: f[k] for k in ("found", "via", "final_url", "title", "bytes",
                                                                "trasparen_occurrences", "block_title", "error",
                                                                "ignore_https")}
-        if f["found"] and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
+        if (f["found"] and not RX_LEGAL_TEXT_HOST.search(_host(f["url"]))
+                and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}):
             candidates.append((f["url"], f["via"]))
     seen_final: set[str] = set()
     for url, via in candidates:
