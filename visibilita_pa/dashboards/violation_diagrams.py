@@ -230,6 +230,49 @@ SPECS: dict[str, dict] = {
         "finding": "Con un indirizzo sintatticamente sbagliato nessun browser può nemmeno fare la richiesta: il "
                    "collegamento non porta ai documenti per costruzione.",
     },
+    "foia_office_missing": {
+        "title": "Accesso civico: ufficio o recapiti non indicati",
+        "rows": [
+            {"label": "cittadino", "nodes": [("Sezione AT", "«Altri contenuti – Accesso civico»"),
+                                             ("Pagina dell'accesso civico", "trovata"),
+                                             ("Ufficio e recapiti", "non indicati")],
+             "steps": [("ok", "si apre la sottosezione"), ("ko", "a chi scrivere? manca")]},
+            {"label": "istanza", "nodes": [("Richiesta di documenti", "accesso semplice o generalizzato"),
+                                           ("Destinatario", "da indovinare")],
+             "steps": [("warn", "senza un indirizzo pubblicato")]},
+        ],
+        "obligation": "Art. 5 c.3 d.lgs. 33/2013 e del. ANAC 1310/2016 all. 1: nella sezione AT si pubblicano gli "
+                      "uffici a cui presentare l'istanza di accesso civico, con recapiti e modalità (sintesi)",
+        "finding": "La pagina c'è ma non dice a quale ufficio rivolgersi né con quale recapito: il cittadino non ha "
+                   "il canale che la norma vuole pubblicato. Il registro degli accessi è una raccomandazione ANAC e "
+                   "non entra mai fra le violazioni.",
+    },
+    "wb_info_missing": {
+        "title": "Whistleblowing: informazioni sul canale non pubblicate",
+        "rows": [
+            {"label": "segnalante", "nodes": [("Sito dell'ente", "home e sezione AT"),
+                                              ("Sezione dedicata", "canale, procedure, presupposti"),
+                                              ("Come segnalare", "non si trova")],
+             "steps": [("ok", "si cerca la sezione"), ("ko", "informazioni assenti")]},
+        ],
+        "obligation": "Art. 5 c.1 lett. e) d.lgs. 24/2023: informazioni chiare su canale, procedure e presupposti "
+                      "per le segnalazioni, pubblicate anche in una sezione dedicata del sito (sintesi)",
+        "finding": "Chi vuole segnalare un illecito non trova sul sito come farlo: le informazioni che la norma "
+                   "impone di rendere facilmente accessibili non sono pubblicate.",
+    },
+    "wb_channel_unreachable": {
+        "title": "Whistleblowing: canale interno non raggiungibile",
+        "rows": [
+            {"label": "segnalante esterno", "nodes": [("Pagina del whistleblowing", "link al canale"),
+                                                      ("Piattaforma di segnalazione", "canale interno"),
+                                                      ("Segnalazione", "non si può inviare")],
+             "steps": [("ok", "si segue il link"), ("ko", "irraggiungibile o solo rete interna")]},
+        ],
+        "obligation": "Art. 4 d.lgs. 24/2023: i soggetti del settore pubblico attivano canali interni di "
+                      "segnalazione che garantiscono la riservatezza del segnalante (sintesi)",
+        "finding": "Il canale indicato non risponde da Internet, anche da una connessione di casa e in giorni "
+                   "diversi, o è riservato alla rete interna: chi segnala dall'esterno non può usarlo.",
+    },
 }
 
 

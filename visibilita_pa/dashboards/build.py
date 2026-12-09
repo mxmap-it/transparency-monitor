@@ -1041,6 +1041,37 @@ def build_platforms(run, dest):
     page(dest, "piattaforme.html", "Piattaforme", b, run)
 
 
+# classi di accesso civico e whistleblowing (Fabio, 9/12/2026): stesso formato delle altre; le cifre vengono dai
+# giri del loro prodotto quando ci sono (accesso civico: export dei giri FOIA), altrimenti la classe si descrive senza
+EXTRA_CLASSES = (
+    ("foia", "foia_office_missing", "pagina dell'accesso civico senza ufficio o recapiti",
+     "art. 5 c.3 d.lgs. 33/2013; del. ANAC 1310/2016 all. 1",
+     "dalla sezione AT viva si apre la sottosezione «Accesso civico» (per testo o indirizzo, poi da «Altri contenuti») e "
+     "si cercano l'ufficio a cui presentare l'istanza e almeno un recapito funzionale (PEC o email); modulo e titolare "
+     "del potere sostitutivo si registrano come elementi mancanti; il registro degli accessi si conta a parte"),
+    ("wb", "wb_info_missing", "informazioni sul canale di whistleblowing non pubblicate",
+     "art. 5 c.1 lett. e) d.lgs. 24/2023",
+     "dalla home e dalla sezione AT si cerca la sezione dedicata al whistleblowing e se ne legge il contenuto con una "
+     "rubrica (canale, procedure, presupposti, RPCT); il percorso in clic è registrato come indicatore"),
+    ("wb", "wb_channel_unreachable", "canale interno di whistleblowing non raggiungibile",
+     "art. 4 d.lgs. 24/2023",
+     "si segue il link al canale (piattaforma, email o PEC dedicata) e si verifica che risponda da Internet, con la "
+     "regola dei 3 giorni e la controprova da casa; il software della piattaforma è censito; nessuna segnalazione "
+     "viene mai inviata"),
+)
+
+
+def extra_violations() -> dict:
+    """{classe: v} per accesso civico e whistleblowing, nel formato di run["violations"]."""
+    foia = portal._foia_outcomes()
+    out = {}
+    for prod, code, cls, norm, how in EXTRA_CLASSES:
+        n = foia.get("foia_office_missing_candidate") if code == "foia_office_missing" else None
+        out[cls] = {"code": code, "product": prod, "norm": norm, "unit": "enti", "count": n,
+                    "confirmed": 0 if n is not None else None, "candidate": n, "how": how}
+    return out
+
+
 VIOLATION_GROUPS = (
     ("at", "Amministrazione trasparente", "d.lgs. 33/2013",
      "Ogni ente pubblica i dati obbligatori in una sezione «Amministrazione trasparente» collegata dalla home, "
@@ -1052,14 +1083,24 @@ VIOLATION_GROUPS = (
      "collegamento ai documenti di gara. Da quella pubblicazione decorrono gli effetti legali e i documenti devono "
      "restare «costantemente accessibili attraverso il collegamento» (art. 27 c.3). Qui si misura, per ogni CIG, se "
      "l'avviso c'è, se ha il link e se il link porta davvero ai documenti."),
+    ("foia", "Accesso civico", "d.lgs. 33/2013, art. 5",
+     "Chiunque può chiedere i documenti, i dati e le informazioni dell'ente (accesso civico semplice e generalizzato). "
+     "Perché il diritto funzioni l'ente pubblica nella sezione «Amministrazione trasparente» a quale ufficio "
+     "rivolgersi, con quali recapiti e con quali modalità. Qui si misura se la pagina dell'accesso civico c'è e se dice "
+     "a chi scrivere."),
+    ("wb", "Whistleblowing", "d.lgs. 24/2023",
+     "Chi viene a conoscenza di un illecito nell'ente deve poterlo segnalare in modo riservato. L'ente attiva un "
+     "canale interno e pubblica sul sito informazioni chiare su come usarlo. Qui si misura se le informazioni sono "
+     "pubblicate e se il canale è raggiungibile da Internet."),
 )
 
 
 def violation_preface(run: dict) -> str:
     """Prefazione della pagina Violazioni: che cosa è una violazione qui, le due cifre, come leggere i diagrammi."""
     return ("<p class=lead>Questa pagina elenca le classi di violazione che il Monitor misura, divise fra le due "
-            "norme: la sezione <b>Amministrazione trasparente</b> dei siti degli enti (d.lgs. 33/2013) e la "
-            "<b>pubblicità legale dei contratti</b> nella PVL di ANAC (d.lgs. 36/2023).</p>"
+            "norme: la sezione <b>Amministrazione trasparente</b> dei siti degli enti (d.lgs. 33/2013), la "
+            "<b>pubblicità legale dei contratti</b> nella PVL di ANAC (d.lgs. 36/2023), l'<b>accesso civico</b> "
+            "(art. 5 d.lgs. 33/2013) e il <b>whistleblowing</b> (d.lgs. 24/2023).</p>"
             "<p>Per ogni classe un diagramma mostra <b>dove si rompe la catena tecnica</b> (chi chiede la pagina, "
             "che cosa risponde il sito, che cosa resta fuori) e, nella fascia in basso, <b>perché quel guasto "
             "tecnico realizza il presupposto della violazione</b>: a sinistra l'obbligo, a destra che cosa accade "
@@ -1069,14 +1110,16 @@ def violation_preface(run: dict) -> str:
 
 def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
     unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
-    if run.get("review") and v["count"] is not None:
+    if v.get("count") is None and v.get("how"):
+        cases = ""
+    elif run.get("review") and v["count"] is not None:
         cases = (f'<b>{FIG_LABEL["confirmed"]}:</b> {num(v.get("confirmed"))}{unit} · '
                  f'<b>{FIG_LABEL["candidate"]}:</b> {num(v.get("candidate"))}{unit}'
                  + (f' ({verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))})' if v.get("candidate") else ""))
     else:
         cases = f'<b>casi:</b> {num(v["count"])}{unit}'
-    b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])} · '
-         f'{cases}</p>')
+    b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])}'
+         f'{" · " + cases if cases else ""}</p>')
     code = v.get("code", "")
     d = VD.svg(code)
     if d:
@@ -1087,7 +1130,7 @@ def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
     if v.get("note"):
         b += f'<p class=muted>{e(v["note"])}</p>'
     if run.get("review"):
-        how = HOW_MEASURED.get(code, "v. la pagina Metodo")
+        how = v.get("how") or HOW_MEASURED.get(code, "v. la pagina Metodo")
         b += (f'<p class=muted>Come si misura: {e(how)}. Dettagli nella pagina <a href="metodo.html">Metodo</a> '
               f'({e(run["method_version"])}).</p>')
     else:
@@ -1113,11 +1156,12 @@ def build_violations(run, dest):
               " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
               ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
     months = len(run.get("months") or []) or 5
-    groups = [(g, [(c, v) for c, v in run["violations"].items() if v["product"] == g[0]]) for g in VIOLATION_GROUPS]
-    other = [(c, v) for c, v in run["violations"].items() if v["product"] not in {g[0] for g in VIOLATION_GROUPS}]
+    allv = {**run["violations"], **(extra_violations() if run.get("review") else {})}
+    groups = [(g, [(c, v) for c, v in allv.items() if v["product"] == g[0]]) for g in VIOLATION_GROUPS]
+    other = [(c, v) for c, v in allv.items() if v["product"] not in {g[0] for g in VIOLATION_GROUPS}]
     b += '<nav class="tm-vtoc" aria-label="Classi di violazione"><div class="row">'
     for (prod, title, law, _), items in groups:
-        b += (f'<div class="col-md-6"><p class="mb-1"><a href="#gruppo-{prod}"><b>{e(title)}</b></a> '
+        b += (f'<div class="col-md-6 col-xl-3"><p class="mb-1"><a href="#gruppo-{prod}"><b>{e(title)}</b></a> '
               f'<span class=muted>({e(law)})</span></p><ul class="small">' +
               "".join(f'<li><a href="#{e(slug(c))}">{e(c)}</a></li>' for c, _v in items) + "</ul></div>")
     b += "</div></nav>"
