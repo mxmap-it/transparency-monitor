@@ -92,3 +92,20 @@ def test_rank_links_broad_rule():
     r = D.rank_links(links)
     assert [t[2]["abs"] for t in r] == ["https://x.it/at", "https://x.it/amm-trasp/"]
     assert r[1][1] == "regola larga (T-005)"
+
+
+def test_validate_landing_hash_route_is_not_home():
+    html = ("<title>Amministrazione trasparente</title><h1>Amministrazione trasparente</h1>"
+            "<p>Disposizioni generali Organizzazione Consulenti e collaboratori Personale Bandi di concorso "
+            "Performance Enti controllati</p>")
+    v = D.validate_landing(html, "https://x.it/web/site#!amministrazione-trasparente", "https://x.it/web/site#!home")
+    assert v["valid"] and not v["is_home"]
+    assert not D.validate_landing(html, "https://x.it/web/site#!home", "https://x.it/web/site")["valid"]
+
+
+def test_validate_landing_platform_home_is_section():
+    html = ("<title>Amministrazione Trasparente - Istituto X</title><h1>Amministrazione Trasparente</h1>"
+            "<p>Disposizioni generali Organizzazione Personale Bandi di gara e contratti</p>")
+    u = "https://trasparenza-pa.net/?codcli=SC1"
+    assert D.validate_landing(html, u, u)["valid"]
+    assert not D.validate_landing(html, "https://trasparenza-pa.net/", "https://trasparenza-pa.net/")["valid"]

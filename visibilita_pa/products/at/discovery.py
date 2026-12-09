@@ -62,8 +62,8 @@ from visibilita_pa.core.probes import locate  # noqa: E402
 METHOD = "at-discovery-0.2"
 LEVELS = ("L0", "L1", "L2", "L3", "L4", "L5")
 LEVEL_METHOD = {  # versione del metodo di ogni livello: viaggia in ogni tentativo (0.2: revisione dopo il pilota)
-    "L0": "L0-static-0.3", "L1": "L1-knowledge-0.3", "L2": "L2-headless-0.3",
-    "L3": "L3-interaction-0.3", "L4": "L4-stealth-chrome-0.3", "L5": "L5-residential-0.3",
+    "L0": "L0-static-0.3.1", "L1": "L1-knowledge-0.3.1", "L2": "L2-headless-0.3.1",
+    "L3": "L3-interaction-0.3.1", "L4": "L4-stealth-chrome-0.3.1", "L5": "L5-residential-0.3.1",
 }
 STEALTH_VERSION = "playwright-stealth==2.0.3"
 WORK = Path(os.environ.get("AT_DISCOVERY_WORK", ROOT / "lavoro" / "at-discovery"))
@@ -343,13 +343,29 @@ def page_text(html: str) -> str:
     return re.sub(r"\s+", " ", unescape(t))
 
 
+def _page_key(u: str) -> str:
+    """URL normalizzato per «è la home?»: come `locate.norm_url`, ma tiene le rotte delle pagine a una via
+    (`#!amministrazione-trasparente`, `#/trasparenza`), che sono pagine diverse dalla home (T-005). Pura."""
+    frag = urlsplit((u or "").strip()).fragment
+    route = frag if frag[:1] in ("!", "/") and frag.strip("!/").lower() not in ("", "home", "index") else ""
+    return locate.norm_url(u) + ("#" + route.lower() if route else "")
+
+
+def _platform_entity_page(u: str) -> bool:
+    """La pagina della piattaforma è quella di un ente (ha un percorso o una query), non la radice del fornitore."""
+    p = urlsplit((u or "").strip())
+    return bool(p.path.strip("/") or p.query)
+
+
 def validate_landing(html: str, url: str, home_url: str = "", entity: dict | None = None,
                      home_final: str = "") -> dict:
     """La pagina d'arrivo è l'indice di una sezione AT? Firma: titolo o intestazione con «Amministrazione
     trasparente» (o simili, anche in tedesco) più le sotto-sezioni di primo livello dell'all. A del d.lgs. 33/2013. Pura.
 
     Valida se: (a) intestazione AT e ≥ 3 sotto-sezioni; oppure (b) ≥ 5 sotto-sezioni non generiche; oppure
-    (c) host di una piattaforma AT nota e ≥ 2 sotto-sezioni. Mai la home stessa (stesso URL normalizzato).
+    (c) host di una piattaforma AT nota e ≥ 2 sotto-sezioni. Mai la home stessa (stesso URL normalizzato; dalla
+    0.3.1 le rotte «#!…» e «#/…» delle pagine a una via sono pagine distinte, e la home che è già la pagina dell'ente
+    su una piattaforma AT nota, con intestazione AT, vale come sezione: T-005).
     Con `entity` (0.2): se la pagina sta su un altro sito che non è una piattaforma AT nota serve la prova che è
     dell'ente (owner_evidence), altrimenti è la sezione di un altro ente (pilota: una federazione che rimanda al CONI)."""
     title = (re.search(r"<title[^>]*>(.*?)</title>", html or "", re.I | re.S) or [None, ""])[1]
@@ -361,7 +377,9 @@ def validate_landing(html: str, url: str, home_url: str = "", entity: dict | Non
     found = [k for k, rx in SUBSECTIONS if re.search(rx, body, re.I)]
     specific = [k for k in found if k not in GENERIC_SUBSECTIONS]
     platform = bool(RX_PLATFORM_HOST.search(_host(url)))
-    is_home = bool(home_url) and locate.norm_url(url) == locate.norm_url(home_url)
+    is_home = bool(home_url) and _page_key(url) == _page_key(home_url)
+    if is_home and platform and heading and _platform_entity_page(url):
+        is_home = False  # T-005 (0.3.1): la «home» di IndicePA è già la sezione dell'ente sulla piattaforma AT
     reasons = []
     if heading and len(found) >= 3:
         reasons.append("heading_and_subsections")
