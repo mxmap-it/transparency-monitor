@@ -1212,6 +1212,43 @@ def c1_info(ents: list[dict], exemptions: dict | None) -> dict:
             **{s: sum(x["pvl"][f"c1_{s}"] for x in ents) for s in C1_INFO}}
 
 
+def perimeter_funnel(paths: dict, ents: list[dict]) -> dict | None:
+    """Da dove vengono gli enti del Monitor (pagina Enti, richiesta di Fabio del 9/12/2026): IndicePA, registro ANAC
+    delle stazioni appaltanti, imbuto di indicepa-expand per chi non è in IndicePA, tipologie IndicePA degli enti
+    misurati. Solo conteggi letti dagli ingressi; None se manca un ingresso (prove di invarianza)."""
+    per = _read_json(paths["perimeter_summary"])
+    exp_manifest = Path(paths["expand_extension"]).with_name("manifest.json")
+    dump = Path(per.get("ipa_dump") or "")
+    if not per or not exp_manifest.exists() or not dump.is_file():
+        return None
+    exp = json.loads(exp_manifest.read_text(encoding="utf-8"))
+    ipa_ids = {x["entity_id"] for x in ents if not x.get("expand") and not x.get("autonomous")}
+    types, liq = Counter(), 0
+    with open(dump, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("Codice_fiscale_ente") in ipa_ids:
+                types[r.get("Tipologia") or "non indicata"] += 1
+                liq += r.get("Ente_in_liquidazione") == "S"
+    included = set()
+    with open(paths["expand_extension"], encoding="utf-8", newline="") as f:
+        included = {r["cf"] for r in csv.DictReader(f) if r.get("included") == "true"}
+    c = per.get("counts", {})
+    sm = exp.get("summary", {})
+    return {"ipa": {"date": per.get("generated", "")[:10], "entities": per.get("ipa_entities"),
+                    "in_perimeter": per.get("perimeter_in"), "without_site": c.get("ipa_site_missing", 0),
+                    "in_liquidation": liq, "by_type": dict(types.most_common())},
+            "anac": {"cfs": per.get("input_entities"), "in_ipa": per.get("perimeter_in"),
+                     "not_in_ipa": c.get("not_in_ipa_known", 0) + c.get("not_in_ipa_new", 0)},
+            "expand": {"run_id": exp.get("run_id", ""), "method": exp.get("method_version", ""),
+                       "organisations": sm.get("organisations"), "included": sm.get("included"),
+                       "included_by_reason": sm.get("included_by_reason", {}),
+                       "not_included_by_reason": sm.get("not_included_by_reason", {})},
+            "monitor": {"entities": len(ents), "ipa": len(ipa_ids), "expand": sum(1 for x in ents if x.get("expand")),
+                        "autonomous": sum(1 for x in ents if x.get("autonomous")),
+                        "autonomous_from_expand": sum(1 for x in ents if x.get("autonomous")
+                                                      and x["entity_id"] in included)}}
+
+
 def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter) -> dict:
     per = _read_json(paths["perimeter_summary"])
     l0 = _read_json(paths["level0_summary"])
@@ -1429,6 +1466,9 @@ def main(argv=None) -> int:
     if auto_rows:
         run["autonomy_info"] = autonomy_info(auto_rows, office_links)
         run["autonomy_info"]["cigs"] = sum(x["pvl"]["cigs"] for x in run["entities"] if x.get("autonomous"))
+    funnel = perimeter_funnel(paths, run["entities"])
+    if funnel:
+        run["perimeter_funnel"] = funnel
     note = perimeter_note(run["entities"], _read_json(paths["level0_summary"]))
     if note:
         run["notes"].insert(0, note)

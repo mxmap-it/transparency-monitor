@@ -27,7 +27,8 @@ ISSUES = f"{REPO}/issues"
 
 # menu principale: (voce, link) oppure (voce, [(voce, link), ...]) per un menu a tendina
 def nav_items(run: dict) -> list:
-    data = [("Enti", "enti/index.html"), ("Violazioni", "violazioni.html"), ("Piattaforme", "piattaforme.html"),
+    data = [("Enti", "enti/index.html"), ("Violazioni", "violazioni.html"), ("Pubblicità a valore legale", "pvl.html"),
+            ("Piattaforme", "piattaforme.html"),
             ("Cambiamenti", "cambiamenti.html"), ("Articoli", "articoli.html"), ("Come verificare", "verifica.html")]
     if run.get("rup", True):
         data.append(("RUP", "rup.html"))
@@ -142,7 +143,10 @@ PORTAL_CSS = """
 .tm-violation{border-top:1px solid #d9dadb;padding-top:14px;margin-top:22px}
 .tm-diagram{margin:12px 0 16px;max-width:760px}.tm-diagram svg{display:block;width:100%;height:auto;
 border:1px solid #e6e9f2;border-radius:8px}.tm-diagram figcaption{margin-top:6px}
-.tm-toc{background:#f5f7fa;border-radius:8px;padding:14px 18px;margin:18px 0}
+.tm-vtoc{background:#f5f7fa;border-radius:8px;padding:14px 18px;margin:18px 0}
+.tm-yes,.tm-no{border-radius:8px;padding:14px 18px;margin:10px 0;height:calc(100% - 20px)}
+.tm-yes{background:#eef8f3;border-left:5px solid #008055}.tm-no{background:#fdf0f2;border-left:5px solid #cc334d}
+.tm-steps li{margin-bottom:8px}
 @media (max-width:640px){.tm-diagram{overflow-x:auto}.tm-diagram svg{min-width:620px}}
 @media (min-width:992px){.logo-hamburger{display:none!important}
 .it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link{padding:13px 14px;white-space:nowrap}}
@@ -634,7 +638,7 @@ def home_hero(run: dict) -> tuple[str, str]:
                 if at_found else "", "enti/index.html"),
                ("pvl", "Pubblicità a valore legale", "Ogni contratto ha il suo avviso nella piattaforma ANAC, con un link "
                 "ai documenti che funziona davvero?", f'{num((head.get("pvl") or {}).get("confirmed"))} CIG con violazione '
-                "confermata" if head.get("pvl") else "", "violazioni.html"),
+                "confermata" if head.get("pvl") else "", "pvl.html"),
                ("foia", "Accesso civico", "L'ente dice a chi chiedere i documenti, con quali recapiti, e tiene il "
                 "registro degli accessi?", f'{num(foia.get("foia_compliant"))} enti con pagina completa'
                 if foia else "", "../foia/index.html"),

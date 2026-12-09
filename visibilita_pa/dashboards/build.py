@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence, privacy  # noqa: E402
 from visibilita_pa.dashboards import portal  # noqa: E402
+from visibilita_pa.dashboards import perimeter_diagram as PD  # noqa: E402
 from visibilita_pa.dashboards import violation_diagrams as VD  # noqa: E402
 
 CSS = """
@@ -738,7 +739,7 @@ def build_entity_index_by_region(run, dest):
     b = ("<h1>Enti</h1>"
          f'<p>{num(len(ents))} enti nel perimetro; pagina di dettaglio per i <b>{num(npage)}</b> con almeno una misura '
          '(sezione AT mappata o CIG nel mirror ANAC). Gli altri compaiono negli elenchi senza link: nessuna misura, '
-         'stato ignoto.</p>'
+         'stato ignoto. <a href="#perimetro">Da dove vengono gli enti</a>.</p>'
          '<p><label>Cerca per nome o codice fiscale: <input id="q" type="search" autocomplete="off" '
          'style="width:100%;max-width:420px;padding:6px;font-size:16px"></label></p><ul id="res"></ul>' + SEARCH_JS +
          "<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>con pagina</th>"
@@ -753,7 +754,13 @@ def build_entity_index_by_region(run, dest):
              f'<h1>Enti — {e(r0)}</h1><p><a href="index.html">← tutte le regioni</a></p>' +
              (ENT_HEAD_REVIEW if run.get("review") else ENT_HEAD) + entity_rows(grp, run.get("review")) + "</table>",
              run)
-    page(dest, "enti/index.html", "Enti", b + "</table>", run)
+    b += "</table>"
+    if run.get("perimeter_funnel"):
+        b += PD.html(run["perimeter_funnel"], e)
+        (dest / "diagrammi").mkdir(parents=True, exist_ok=True)
+        (dest / "diagrammi" / "perimetro.svg").write_text('<?xml version="1.0" encoding="UTF-8"?>\n' +
+                                                         PD.svg(run["perimeter_funnel"]), encoding="utf-8")
+    page(dest, "enti/index.html", "Enti", b, run)
 
 
 def discovery_html(x: dict) -> str:
@@ -1108,7 +1115,7 @@ def build_violations(run, dest):
     months = len(run.get("months") or []) or 5
     groups = [(g, [(c, v) for c, v in run["violations"].items() if v["product"] == g[0]]) for g in VIOLATION_GROUPS]
     other = [(c, v) for c, v in run["violations"].items() if v["product"] not in {g[0] for g in VIOLATION_GROUPS}]
-    b += '<nav class="tm-toc" aria-label="Classi di violazione"><div class="row">'
+    b += '<nav class="tm-vtoc" aria-label="Classi di violazione"><div class="row">'
     for (prod, title, law, _), items in groups:
         b += (f'<div class="col-md-6"><p class="mb-1"><a href="#gruppo-{prod}"><b>{e(title)}</b></a> '
               f'<span class=muted>({e(law)})</span></p><ul class="small">' +
@@ -1123,6 +1130,55 @@ def build_violations(run, dest):
         b += c1_info_html(run)
     VD.write_files(Path(dest) / "diagrammi")
     page(dest, "violazioni.html", "Violazioni", b, run)
+
+
+PVL_STEPS = (  # (codice, passo della catena, domanda) — pagina del pilastro PVL
+    ("c1bis_candidate", "Avviso pubblicato", "la procedura ha il suo avviso nella PVL di ANAC?"),
+    ("c1_candidate", "Link ai documenti", "l'avviso contiene il collegamento ai documenti di gara?"),
+    ("link_malformed", "Link scritto bene", "l'indirizzo si può aprire così come è scritto?"),
+    ("unreachable", "Link raggiungibile", "il collegamento porta davvero ai documenti, anche da casa e in giorni diversi?"),
+    ("generic", "Link all'atto", "porta ai documenti di quella procedura, non a una pagina generica?"),
+)
+
+
+def build_pvl(run, dest):
+    """Pagina del pilastro PVL (prima la scheda della panoramica portava a Violazioni: Fabio, 9/12/2026)."""
+    vio = {v.get("code"): (cls, v) for cls, v in run["violations"].items()}
+    ents = run["entities"]
+    b = ("<h1>Pubblicità a valore legale (PVL)</h1>"
+         '<p class=lead>Ogni procedura di gara ha un avviso nella piattaforma per la pubblicità legale di ANAC, con il '
+         "collegamento ai documenti di gara. Da quella pubblicazione decorrono gli effetti legali e i documenti devono "
+         "restare «costantemente accessibili attraverso il collegamento» (art. 27 c.3 d.lgs. 36/2023) fino "
+         "all'esecuzione del contratto (art. 85 c.4).</p>"
+         "<p>Il Monitor legge tutti gli avvisi del mirror ANAC (livello 0: l'avviso c'è, ha il link?) e segue i link "
+         "(livello 1: il link si apre, porta ai documenti?), dal server e, per i KO, anche da una connessione di casa "
+         "e in giorni diversi. Le cifre sono in CIG, cioè procedure, attribuite all'ente che le ha bandite.</p>")
+    if run.get("review"):
+        b += '<div class="tm-cards">' + fig_card("CIG con violazione PVL (stati proposti)",
+                                                 confidence.split(cf_pvl_tally(ents))) + "</div>" + double_note(run)
+    b += '<h2>La catena, passo per passo</h2><ol class="tm-flow">'
+    for code, step, q in PVL_STEPS:
+        if code not in vio:
+            continue
+        cls, v = vio[code]
+        u = v.get("unit") or ""
+        fig = ("misura in preparazione" if v["count"] is None else
+               f'{num(v.get("confirmed"))} {u} confermati · {num(v.get("candidate"))} {u} candidati')
+        b += (f'<li><b>{e(step)}</b><br><span class="small">{e(q)}</span><br>'
+              f'<a class="small" href="violazioni.html#{e(slug(cls))}">{e(fig)}</a></li>')
+    b += "</ol>"
+    others = [(cls, v) for cls, v in run["violations"].items() if v["product"] == "pvl"
+              and v.get("code") not in {c for c, *_ in PVL_STEPS}]
+    if others:
+        b += ("<p>Altri difetti del link, ciascuno con il suo tipo: " +
+              ", ".join(f'<a href="violazioni.html#{e(slug(c))}">{e(c)}</a>' for c, _ in others) + ".</p>")
+    b += ('<h2>Approfondire</h2><ul>'
+          '<li><a href="violazioni.html#gruppo-pvl">Le violazioni PVL</a>, con il diagramma che spiega ciascuna</li>'
+          '<li><a href="../exemptions.html">Esenzioni PVL</a>: i CIG esenti o non decidibili e perché</li>'
+          '<li><a href="../pvl-level1/index.html">PVL livello 1</a>: esiti dei link, KO su 3 giorni e controprova da casa</li>'
+          '<li><a href="verifica.html">Come verificare</a> un caso da soli</li>'
+          '<li><a href="documentazione/metodo.html">Metodo</a></li></ul>')
+    page(dest, "pvl.html", "Pubblicità a valore legale", b, run)
 
 
 def change_what(c: dict) -> str:
@@ -1497,7 +1553,7 @@ def main(argv=None):
     if run.get("css_file"):
         (dest / "style.css").write_text(CSS, encoding="utf-8")
     portal.copy_assets(dest)
-    steps = [build_index, build_entities, build_platforms, build_violations,
+    steps = [build_index, build_entities, build_platforms, build_violations, build_pvl,
              build_changes, build_articles, build_insight, build_verify, build_method]
     if run.get("rup", True):  # i run veri non portano dati personali: nessuna pagina RUP
         steps.append(build_rup)
