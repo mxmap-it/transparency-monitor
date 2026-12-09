@@ -139,6 +139,11 @@ Italia</a> di Developers Italia</li>
 
 
 PORTAL_CSS = """
+.tm-violation{border-top:1px solid #d9dadb;padding-top:14px;margin-top:22px}
+.tm-diagram{margin:12px 0 16px;max-width:760px}.tm-diagram svg{display:block;width:100%;height:auto;
+border:1px solid #e6e9f2;border-radius:8px}.tm-diagram figcaption{margin-top:6px}
+.tm-toc{background:#f5f7fa;border-radius:8px;padding:14px 18px;margin:18px 0}
+@media (max-width:640px){.tm-diagram{overflow-x:auto}.tm-diagram svg{min-width:620px}}
 @media (min-width:992px){.logo-hamburger{display:none!important}
 .it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link{padding:13px 14px;white-space:nowrap}}
 .tm-slim{white-space:normal;font-size:.85rem}

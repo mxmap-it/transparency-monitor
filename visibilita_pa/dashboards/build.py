@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence, privacy  # noqa: E402
 from visibilita_pa.dashboards import portal  # noqa: E402
+from visibilita_pa.dashboards import violation_diagrams as VD  # noqa: E402
 
 CSS = """
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#5d7083;--card:#fff;--line:#d9dadb;--accent:#0066cc;
@@ -1033,8 +1034,70 @@ def build_platforms(run, dest):
     page(dest, "piattaforme.html", "Piattaforme", b, run)
 
 
+VIOLATION_GROUPS = (
+    ("at", "Amministrazione trasparente", "d.lgs. 33/2013",
+     "Ogni ente pubblica i dati obbligatori in una sezione «Amministrazione trasparente» collegata dalla home, "
+     "organizzata secondo l'allegato A e leggibile dai motori di ricerca: l'art. 9 c.1 vieta «filtri e altre "
+     "soluzioni tecniche» che impediscano di indicizzarla. Qui si misura la sezione di ogni ente: se c'è, se è "
+     "raggiungibile e da chi (persona, crawler, server di un datacenter), se i motori possono indicizzarla."),
+    ("pvl", "Pubblicità legale dei contratti (PVL)", "d.lgs. 36/2023",
+     "Ogni procedura di gara ha un avviso nella piattaforma per la pubblicità legale (PVL) di ANAC, con il "
+     "collegamento ai documenti di gara. Da quella pubblicazione decorrono gli effetti legali e i documenti devono "
+     "restare «costantemente accessibili attraverso il collegamento» (art. 27 c.3). Qui si misura, per ogni CIG, se "
+     "l'avviso c'è, se ha il link e se il link porta davvero ai documenti."),
+)
+
+
+def violation_preface(run: dict) -> str:
+    """Prefazione della pagina Violazioni: che cosa è una violazione qui, le due cifre, come leggere i diagrammi."""
+    return ("<p class=lead>Questa pagina elenca le classi di violazione che il Monitor misura, divise fra le due "
+            "norme: la sezione <b>Amministrazione trasparente</b> dei siti degli enti (d.lgs. 33/2013) e la "
+            "<b>pubblicità legale dei contratti</b> nella PVL di ANAC (d.lgs. 36/2023).</p>"
+            "<p>Per ogni classe un diagramma mostra <b>dove si rompe la catena tecnica</b> (chi chiede la pagina, "
+            "che cosa risponde il sito, che cosa resta fuori) e, nella fascia in basso, <b>perché quel guasto "
+            "tecnico realizza il presupposto della violazione</b>: a sinistra l'obbligo, a destra che cosa accade "
+            "nel caso misurato. Frecce verdi: passaggio riuscito; rosse tratteggiate: passaggio respinto; "
+            "arancioni: passaggio con avviso o non ancora misurato. Ogni diagramma si scarica in SVG.</p>")
+
+
+def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
+    unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
+    if run.get("review") and v["count"] is not None:
+        cases = (f'<b>{FIG_LABEL["confirmed"]}:</b> {num(v.get("confirmed"))}{unit} · '
+                 f'<b>{FIG_LABEL["candidate"]}:</b> {num(v.get("candidate"))}{unit}'
+                 + (f' ({verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))})' if v.get("candidate") else ""))
+    else:
+        cases = f'<b>casi:</b> {num(v["count"])}{unit}'
+    b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])} · '
+         f'{cases}</p>')
+    code = v.get("code", "")
+    d = VD.svg(code)
+    if d:
+        b += (f'<figure class="tm-diagram">{d}<figcaption class="small muted"><a href="diagrammi/{e(code)}.svg" download>'
+              f'Scarica il diagramma (SVG, per slide e documenti)</a></figcaption></figure>')
+    if v.get("trend"):
+        b += f'<p>Trend: {trend_html(v["trend"], months)}</p>' if months == 1 else spark(v["trend"])
+    if v.get("note"):
+        b += f'<p class=muted>{e(v["note"])}</p>'
+    if run.get("review"):
+        how = HOW_MEASURED.get(code, "v. la pagina Metodo")
+        b += (f'<p class=muted>Come si misura: {e(how)}. Dettagli nella pagina <a href="metodo.html">Metodo</a> '
+              f'({e(run["method_version"])}).</p>')
+    else:
+        b += ('<p class=muted>Come si misura: v. la pagina <a href="metodo.html">Metodo</a> (versione '
+              f'{e(run["method_version"])}); ogni caso elenca le prove (sha256, tracce, origine, client, date) '
+              "e la persistenza (≥ 3 misure in giorni diversi). [Elenco degli enti coinvolti nel run vero]</p>")
+    if v.get("top"):
+        known = {x["entity_id"]: x for x in run["entities"]}
+        b += ("<details><summary>Enti con più casi (primi 20)</summary><table><tr><th>ente</th>"
+              f"<th class=num>{'CIG del caso' if v['product'] == 'pvl' else 'CIG dal 2024'}</th></tr>" +
+              "".join(f'<tr><td>{ent_link(known.get(t["entity_id"], t), "enti/")}</td><td class=num>{num(t["n"])}</td></tr>'
+                      for t in v["top"]) + "</table></details>")
+    return b + "</section>"
+
+
 def build_violations(run, dest):
-    b = "<h1>Violazioni</h1><p>Una pagina per classe: definizione, norma, come si misura, enti coinvolti, trend.</p>"
+    b = "<h1>Violazioni</h1>" + violation_preface(run)
     t = cf_pvl_tally(run["entities"])
     if run.get("review"):
         b += double_note(run)
@@ -1043,36 +1106,22 @@ def build_violations(run, dest):
               " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
               ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
     months = len(run.get("months") or []) or 5
-    for cls, v in run["violations"].items():
-        unit = f' {e(v["unit"])}' if v.get("unit") and v["count"] is not None else ""
-        if run.get("review") and v["count"] is not None:
-            cases = (f'<b>{FIG_LABEL["confirmed"]}:</b> {num(v.get("confirmed"))}{unit} · '
-                     f'<b>{FIG_LABEL["candidate"]}:</b> {num(v.get("candidate"))}{unit}'
-                     + (f' ({verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))})' if v.get("candidate") else ""))
-        else:
-            cases = f'<b>casi:</b> {num(v["count"])}{unit}'
-        b += (f'<h2 id="{e(slug(cls))}">{e(cls)}</h2><p><b>Norma:</b> {e(v["norm"])} · <b>prodotto:</b> '
-              f'{e(v["product"].upper())} · {cases}</p>')
-        if v.get("trend"):
-            b += f'<p>Trend: {trend_html(v["trend"], months)}</p>' if months == 1 else spark(v["trend"])
-        if v.get("note"):
-            b += f'<p class=muted>{e(v["note"])}</p>'
-        if run.get("review"):
-            how = HOW_MEASURED.get(v.get("code", ""), "v. la pagina Metodo")
-            b += (f'<p class=muted>Come si misura: {e(how)}. Dettagli nella pagina <a href="metodo.html">Metodo</a> '
-                  f'({e(run["method_version"])}).</p>')
-        else:
-            b += ('<p class=muted>Come si misura: v. la pagina <a href="metodo.html">Metodo</a> (versione '
-                  f'{e(run["method_version"])}); ogni caso elenca le prove (sha256, tracce, origine, client, date) '
-                  "e la persistenza (≥ 3 misure in giorni diversi). [Elenco degli enti coinvolti nel run vero]</p>")
-        if v.get("top"):
-            known = {x["entity_id"]: x for x in run["entities"]}
-            b += ("<details><summary>Enti con più casi (primi 20)</summary><table><tr><th>ente</th>"
-                  f"<th class=num>{'CIG del caso' if v['product'] == 'pvl' else 'CIG dal 2024'}</th></tr>" +
-                  "".join(f'<tr><td>{ent_link(known.get(t["entity_id"], t), "enti/")}</td><td class=num>{num(t["n"])}</td></tr>'
-                          for t in v["top"]) + "</table></details>")
+    groups = [(g, [(c, v) for c, v in run["violations"].items() if v["product"] == g[0]]) for g in VIOLATION_GROUPS]
+    other = [(c, v) for c, v in run["violations"].items() if v["product"] not in {g[0] for g in VIOLATION_GROUPS}]
+    b += '<nav class="tm-toc" aria-label="Classi di violazione"><div class="row">'
+    for (prod, title, law, _), items in groups:
+        b += (f'<div class="col-md-6"><p class="mb-1"><a href="#gruppo-{prod}"><b>{e(title)}</b></a> '
+              f'<span class=muted>({e(law)})</span></p><ul class="small">' +
+              "".join(f'<li><a href="#{e(slug(c))}">{e(c)}</a></li>' for c, _v in items) + "</ul></div>")
+    b += "</div></nav>"
+    for (prod, title, law, intro), items in groups:
+        b += f'<h2 id="gruppo-{prod}">{e(title)} <small class=muted>({e(law)})</small></h2><p>{e(intro)}</p>'
+        b += "".join(violation_block(c, v, run, months) for c, v in items)
+    if other:
+        b += "<h2>Altre</h2>" + "".join(violation_block(c, v, run, months) for c, v in other)
     if run.get("review"):
         b += c1_info_html(run)
+    VD.write_files(Path(dest) / "diagrammi")
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 

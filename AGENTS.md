@@ -24,6 +24,10 @@ Valgono per ogni agente o sessione che lavora su questo repository. Valgono anch
   delle revisioni (regola in testa a METODO.md).
 - Le decisioni di perimetro, metodo e comunicazione sono di Fabio: si propongono **prima** in `decisions/`, con il
   perché, e si applicano solo dopo la sua decisione.
+- **Ogni classe di violazione ha la sua spiegazione grafica** (Fabio, 9/12/2026): un diagramma che mostra
+  tecnicamente dove si rompe la catena e perché si realizza il presupposto della violazione normativa (obbligo →
+  che cosa accade qui), in `visibilita_pa/dashboards/violation_diagrams.py`, esportato anche in SVG per le slide.
+  Una classe nuova o cambiata arriva con il suo diagramma (test `test_violation_diagrams`).
 - Un esito di rete è KO solo dopo **3 giorni diversi** (METODO, 1.3.0). Il campionamento prende almeno 1 URL per
   mese di copertura.
 
