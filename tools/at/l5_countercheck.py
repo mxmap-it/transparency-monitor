@@ -9,6 +9,9 @@ Uscita: una riga JSON per URL in `--out` (risultato della controprova). `browser
 <out>` la usa: `access_scope = datacenter_blocked` dalla controprova → sezione confermata; altrimenti resta candidata.
 
     .venv/bin/python tools/at/l5_countercheck.py --out lavoro/at-map/l5home-countercheck-2026-12.jsonl
+
+Con `--targets` (JSONL con `url`) la stessa controprova vale per altre liste: 9/12, linea di casa H24 (Fabio), le
+sezioni degli enti AT non misurati che dal server danno KO (WAF, timeout, connessione chiusa) nella mappa.
 """
 from __future__ import annotations
 
@@ -43,8 +46,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--additions", type=Path, default=ADDITIONS)
+    ap.add_argument("--targets", type=Path, help="JSONL con `url` al posto delle additions L5")
     a = ap.parse_args(argv)
-    todo = urls(a.additions)
+    if a.targets:
+        todo = list(dict.fromkeys(json.loads(x)["url"] for x in open(a.targets, encoding="utf-8") if x.strip()))
+    else:
+        todo = urls(a.additions)
     done = set()
     if a.out.exists():
         done = {json.loads(x)["url"] for x in open(a.out, encoding="utf-8") if x.strip()}

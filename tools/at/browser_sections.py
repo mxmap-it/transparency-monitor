@@ -33,7 +33,10 @@ sys.path.insert(0, str(ROOT / "tools" / "at"))
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.core.common import now_utc  # noqa: E402
 
-METHOD = "at-browser-0.2"
+METHOD = "at-browser-0.3"  # 0.3 (9/12): controprova da casa delle sezioni KO dal server degli enti non misurati
+HOMECC_LABEL = "at-homecc-2026-12"
+HOMECC_CAUSE = ("sezione KO dal server (WAF, timeout, connessione chiusa) letta dalla linea di casa: bloccata ai datacenter, "
+                "confermata dalla controprova residenziale (at-browser-0.3, 9/12/2026)")
 LABEL = "at-browser-2026-12"
 CAUSE = "sezione respinta a ogni client automatico ma aperta da Chrome vero nell'imbuto (at-browser-0.1, T-004)"
 L = ROOT / "lavoro"
@@ -196,6 +199,38 @@ def l5_addition_records(cands: list[dict], cc: dict[str, dict] | None = None) ->
     return out
 
 
+def homecc_addition_records(targets: Path, cc: dict[str, dict], maps_dir: Path = L / "at-map") -> list[dict]:
+    """at-browser-0.3: per ogni sezione di `targets` (JSONL `entity_id`, `url`, `map`) la controprova da casa che dà
+    `datacenter_blocked` (accettata da casa, respinta dal server) la rende viva e bloccata ai datacenter, confermata.
+    Gli altri esiti (bloccata anche da casa, irraggiungibile) lasciano la sezione non misurata. Nessuna candidata."""
+    import make_real_data as mr
+    out, conns = [], {}
+    for ln in open(targets, encoding="utf-8"):
+        t = json.loads(ln)
+        conf = cc.get(t["url"]) or {}
+        if conf.get("access_scope") != "datacenter_blocked" or not conf.get("accepted_by"):
+            continue
+        if t["map"] not in conns:
+            conns[t["map"]] = sqlite3.connect(f"file:{maps_dir / (t['map'] + '.sqlite')}?mode=ro", uri=True)
+        row = conns[t["map"]].execute("SELECT data FROM maps WHERE entity_id = ?", (t["entity_id"],)).fetchone()
+        base = next((r for r in json.loads(row[0])["resources"] if r.get("kind") == "at_section"
+                     and r.get("url") == t["url"]), None) if row else None
+        if base is None:
+            continue
+        ev = {**(base.get("evidence") or {}), "method_version": METHOD, "residential": conf,
+              "server_access": base.get("accessibility", "")}
+        res = {**base, "accessibility": "ok_reachable", "evidence": ev, "residential": conf, "added_by": HOMECC_LABEL}
+        st, outcome, _ = mr.section_state(res)
+        out.append({"entity_id": t["entity_id"], "measure_id": t["entity_id"], "url": base["url"],
+                    "host": base.get("host", ""), "resource_id": base.get("resource_id", ""), "label": HOMECC_LABEL,
+                    "cause": HOMECC_CAUSE, "detected": conf.get("ts") or now_utc(), "run": t["map"],
+                    "before": {"status": mr.AT_NOT_MEASURED},
+                    "after": {"status": st, "outcome": outcome, "measured_on": conf.get("ts") or now_utc(),
+                              "robots_sha256": base.get("robots_section_sha256", "")},
+                    "resource": res})
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run-json", type=Path, default=ROOT / "build" / "real" / "run.json")
@@ -205,7 +240,18 @@ def main(argv=None) -> int:
     ap.add_argument("--l5-map", default="", help="mappa delle sezioni trovate da casa (es. at-l5-2026-12): prova L5")
     ap.add_argument("--countercheck", type=Path, default=L / "at-map" / "l5home-countercheck-2026-12.jsonl",
                     help="risultati di tools/at/l5_countercheck.py (conferme da casa)")
+    ap.add_argument("--homecc-targets", type=Path, default=None,
+                    help="at-browser-0.3: sezioni KO dal server rilette da casa (JSONL di l5_countercheck --targets)")
     a = ap.parse_args(argv)
+    if a.homecc_targets:
+        recs = homecc_addition_records(a.homecc_targets, load_countercheck(a.countercheck))
+        print(f"{now_utc()} {len(recs)} sezioni KO dal server confermate da casa; stati "
+              f"{dict(Counter(r['after']['status'] for r in recs))}")
+        if a.additions:
+            import additions as add
+            n = add.write(a.additions, recs, HOMECC_LABEL)
+            print(f"{a.additions}: {len(recs)} sezioni con label {HOMECC_LABEL} ({n} righe nel file)")
+        return 0
     if a.l5_map:
         cands = l5_candidates(a.l5_map, a.discovery_db)
         recs = l5_addition_records(cands, load_countercheck(a.countercheck))

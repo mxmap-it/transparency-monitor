@@ -109,3 +109,24 @@ def test_validate_landing_platform_home_is_section():
     u = "https://trasparenza-pa.net/?codcli=SC1"
     assert D.validate_landing(html, u, u)["valid"]
     assert not D.validate_landing(html, "https://trasparenza-pa.net/", "https://trasparenza-pa.net/")["valid"]
+
+
+def test_homecc_records_only_confirmed(tmp_path):
+    import sqlite3
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import browser_sections as B
+    db = sqlite3.connect(tmp_path / "m.sqlite")
+    db.execute("CREATE TABLE maps (entity_id, ts, data)")
+    res = {"kind": "at_section", "url": "https://x.it/at", "accessibility": "timeout", "host": "x.it",
+           "indexability": {}, "evidence": {}}
+    db.execute("INSERT INTO maps VALUES ('1','t',?)", (json.dumps({"resources": [res]}),))
+    db.execute("INSERT INTO maps VALUES ('2','t',?)", (json.dumps({"resources": [{**res, "url": "https://y.it/at"}]}),))
+    db.commit()
+    t = tmp_path / "t.jsonl"
+    t.write_text('{"entity_id": "1", "url": "https://x.it/at", "map": "m"}\n'
+                 '{"entity_id": "2", "url": "https://y.it/at", "map": "m"}\n')
+    cc = {"https://x.it/at": {"access_scope": "datacenter_blocked", "accepted_by": "bot", "ts": "z"},
+          "https://y.it/at": {"access_scope": "blocked_everywhere", "accepted_by": ""}}
+    recs = B.homecc_addition_records(t, cc, tmp_path)
+    assert [r["entity_id"] for r in recs] == ["1"]
+    assert recs[0]["after"]["status"] == "at_datacenter_blocked" and "inferred" not in recs[0]["after"]

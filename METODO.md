@@ -2115,7 +2115,7 @@ La risposta è solo una pista: la home dell'host proposto diventa un ingresso al
 poi `discovery alt-entries --extra-candidates … --extra-only`, fonte `llm_site`) e la sezione vale solo se passa la
 validazione di sempre, prova del titolare compresa; la sezione proposta si verifica anche direttamente (`verify`).
 
-## Sezioni respinte a ogni client automatico ma aperte da Chrome, versione at-browser-0.2 (8/12/2026, T-004)
+## Sezioni respinte a ogni client automatico ma aperte da Chrome, versione at-browser-0.3 (9/12/2026, T-004)
 
 La mappa misura con la scala dei client del server (bot dichiarato, UA da browser, Chromium headless) e, per una
 parte, da casa. Per 901 enti non misurati la sezione trovata dall'imbuto risponde 403 con firma WAF a tutti i gradini
@@ -2136,6 +2136,13 @@ Chrome via tunnel residenziale) e che la mappa dal server non raggiunge (timeout
 sha256) al posto della controprova completa; per questo restano una non conformità **candidata** (`inferred`), finché
 la controprova (`residential-countercheck`) non le rilegge. Primo giro: 861 sezioni (label `at-l5home-2026-12`); le
 408 raggiungibili dal server entrano come misure normali (label `at-l5-2026-12`).
+
+**0.3 (9/12/2026): controprova da casa delle sezioni KO dal server.** Con la linea di casa aperta tutto il giorno
+(Fabio, 9/12: «usa la linea di casa H24») le sezioni degli enti AT non misurati che nella mappa dal server danno WAF,
+timeout, connessione chiusa, 5xx o rate limit si rileggono da casa con la stessa scala dei client
+(`tools/at/l5_countercheck.py --targets`, `map.residential_countercheck`, slot del tunnel). Accettata da casa e
+respinta dal server: **bloccata ai datacenter** confermata (`browser_sections.py --homecc-targets`, label
+`at-homecc-2026-12`). Bloccata anche da casa o irraggiungibile: resta non misurata. Primo giro: 792 sezioni di 593 enti.
 
 ## Conferme del ricontrollo nel Monitor (8/12/2026, W2-2, gap AT-03)
 
@@ -2188,6 +2195,7 @@ Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complet
 | at-confirm-0.1.1 | 2026-12-08 | il candidato si rilegge fino a 3 volte (elenchi caricati dopo); rifacimento dei `text_hit` |
 | at-discovery-0.2 (L0-static-0.3, L1-knowledge-0.3) | 2026-12-08 | dall'imbuto di conferma D7: i candidati con certificato TLS non valido si leggono comunque oltre il certificato (registrato in `tls_bypass`), non solo quando lo è la home; l'handshake con chiave DH corta si riprende come nella mappa (`weak_handshake`, T-004) |
 | at-confirm-0.1 | 2026-12-08 | imbuto di conferma dei negativi AT «non trovata dalla home» (D7): tutti i menu, tutti i link in JavaScript, screenshot con testo visibile e OCR |
+| at-browser-0.3 | 2026-12-09 | controprova da casa (linea H24) delle sezioni KO dal server degli enti AT non misurati: accettate da casa → bloccate ai datacenter confermate (label `at-homecc-2026-12`) |
 | at-map-0.4.2 | 2026-12-09 | T-005: il link della home al testo della legge (normattiva.it, gazzettaufficiale.it, eur-lex) con etichetta «Amministrazione trasparente d.lgs. 33/2013» non è più preso come sezione AT (era misurato come sezione conforme su alcune pagine di piattaforma) |
 | at-map-0.4.1 | 2026-12-08 | ripresa dell'handshake TLS con chiave DH corta (SECLEVEL=0, certificato verificato) nelle nuove misure della mappa (T-004) |
 | tls-aia-0.2 | 2026-12-08 | host TLS che curl non verifica ma Chrome vero apre senza errori: avviso tecnico come la catena incompleta, non violazione (PVL L1) |
