@@ -158,7 +158,9 @@ NIGHT = datetime(2026, 12, 2, 3, 0, tzinfo=tunnel.TZ)
 
 
 @pytest.fixture(autouse=True)
-def _defaults():
+def _defaults(monkeypatch, tmp_path):
+    # the live window extension of the server (H24, raised max_connections) never reaches the tests
+    monkeypatch.setattr(tunnel, "WINDOW_EXTENSION", tmp_path / "no-window-extension.json")
     yield
     cc.configure()  # module state back to the November run
 

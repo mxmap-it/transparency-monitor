@@ -112,10 +112,25 @@ LEGACY_JOBS = ((re.escape("countercheck.py run"), "countercheck", 3),
 
 def slot_paths(base: Path | None = None) -> list[Path]:
     base = base or SLOT_DIR
-    return [base / f"tunnel-slot-{i}.lock" for i in range(1, MAX_CONNECTIONS + 1)]
+    return [base / f"tunnel-slot-{i}.lock" for i in range(1, max_connections() + 1)]
 
 
 WINDOW_EXTENSION = _ROOT / "lavoro" / "residential" / "window-extension.json"
+MAX_CONNECTIONS_CEILING = 64  # anche con una decisione di Fabio: decine sì, mai centinaia
+
+
+def max_connections(now: datetime | None = None) -> int:
+    """Tetto delle connessioni via casa: `MAX_CONNECTIONS`, oppure `max_connections` del recupero in corso
+    (window-extension.json, solo ora reale). Fabio 12/12: «per host differenti puoi anche parallelizzare fino a 50-60
+    richieste in parallelo»; il ritmo di 5 s per IP (core.pacing) resta, quindi più fili = più host insieme."""
+    if now is not None:
+        return MAX_CONNECTIONS
+    ext = window_extension(datetime.now(TZ))
+    try:
+        n = int((ext or {}).get("max_connections") or MAX_CONNECTIONS)
+    except (TypeError, ValueError):
+        return MAX_CONNECTIONS
+    return max(1, min(n, MAX_CONNECTIONS_CEILING))
 
 
 def window_extension(now: datetime) -> dict | None:
@@ -342,6 +357,8 @@ def gated(job: str) -> bool:
 
 
 def job_slots(job: str) -> int:
+    if job == "countercheck":  # la controprova può prendere tutto il tetto, anche quello alzato da Fabio
+        return max_connections()
     return JOB_SLOTS.get(job, DEFAULT_JOB_SLOTS)
 
 
@@ -458,7 +475,7 @@ class Slot:
             return True  # tetto della notte raggiunto (g1)
         if not higher_priority_waiting(self.job, self._base):
             return False
-        return connections_in_use(self._base) >= MAX_CONNECTIONS
+        return connections_in_use(self._base) >= max_connections()
 
     def consume(self, n: int = 1, now: datetime | None = None) -> bool:
         """Chiede `n` URL via casa al tetto della notte (g1) prima di mandarli. False: tetto raggiunto o finestra
@@ -512,7 +529,7 @@ class Slot:
 
 def _try_take(job: str, base: Path | None) -> Slot | None:
     """Sotto il lock di ammissione: tetto, priorità, poi il primo file di slot libero."""
-    if connections_in_use(base) >= MAX_CONNECTIONS or higher_priority_waiting(job, base):
+    if connections_in_use(base) >= max_connections() or higher_priority_waiting(job, base):
         return None
     if sum(1 for h in held_slots(base) if h.get("job") == job) >= job_slots(job):
         return None  # g1: uno slot per lavoro (la controprova: i suoi 3)
@@ -582,8 +599,8 @@ def acquire_slot(job: str, wait: float = 0.0, poll: float = 5.0, now: datetime |
 def status(base: Path | None = None) -> dict:
     held, legacy = held_slots(base), legacy_jobs(base=base)
     used = len(held) + sum(j["connections"] for j in legacy)
-    return {"version": TUNNEL_VERSION, "night_window": in_night_window(), "max_connections": MAX_CONNECTIONS,
-            "connections_in_use": used, "free": max(0, MAX_CONNECTIONS - used), "slots": held,
+    return {"version": TUNNEL_VERSION, "night_window": in_night_window(), "max_connections": max_connections(),
+            "connections_in_use": used, "free": max(0, max_connections() - used), "slots": held,
             "legacy_jobs": legacy, "waiters": waiters(base), "priority": list(PRIORITY),
             "countercheck_finished": countercheck_finished(base), "night_budget": night_budget(base=base)}
 

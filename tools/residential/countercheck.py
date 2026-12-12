@@ -150,6 +150,7 @@ ORDER = {o: i for i, o in enumerate(("waf_blocked", "captcha", "http_4xx", "empt
                                      "connect_error", "network_other", "network_disagreement", "dns_error",
                                      "timeout"))}
 PARALLEL_CAP = 3  # TUNNEL-REPORT 6/11: one SSH session degrades above 3 in parallel
+# 12/12 (Fabio): up to 50-60 in parallel on different hosts while the H24 window is open: tunnel.max_connections()
 CLOSING_VERDICTS = ("datacenter_blocked", "blocked_everywhere")  # PROBING-METHOD §4: confirmed cases only
 SHOT_MAX_BYTES = 80_000
 SHOT_QUALITIES = (60, 45, 30, 20)
@@ -849,7 +850,7 @@ def cmd_run(a) -> int:
     if not origins.residential_available(a.slot):
         print(f"{now()} tunnel residential/{a.slot} down: nothing done")
         return 2
-    slots = take_slots(max(1, min(a.parallel, PARALLEL_CAP)), a.slot_wait)
+    slots = take_slots(max(1, min(a.parallel, max(PARALLEL_CAP, tunnel.max_connections()))), a.slot_wait)
     if not slots:
         st = tunnel.status()
         print(f"{now()} nessuno slot del tunnel (finestra {'aperta' if st['night_window'] else 'chiusa'}, "
@@ -1098,7 +1099,7 @@ def cmd_screenshots(a) -> int:
     if not origins.residential_available(a.slot):
         print(f"{now()} tunnel residential/{a.slot} down: nothing done")
         return 2
-    slots = take_slots(max(1, min(a.parallel, PARALLEL_CAP)), a.slot_wait)
+    slots = take_slots(max(1, min(a.parallel, max(PARALLEL_CAP, tunnel.max_connections()))), a.slot_wait)
     if not slots:
         print(f"{now()} nessuno slot del tunnel: nothing done", flush=True)
         return 2

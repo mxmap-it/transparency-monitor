@@ -8,7 +8,7 @@ import sys
 import threading
 import time
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -730,3 +730,25 @@ def test_cross_pvl_residential_takes_slot_and_counts(tmp_path, monkeypatch, caps
     assert atmap.cmd_cross_pvl_residential(a) == 0  # riprende dalla coppia lasciata
     assert outcomes()[("E2", "https://b.example/trasparenza")] == "at_section_added_residential"
     assert tunnel.night_budget()["jobs"] == {"cross-pvl-residential": 4}
+
+
+def test_max_connections_from_window_extension(tmp_path, monkeypatch):
+    """Fabio 12/12: con la finestra H24 aperta il tetto si alza (max_connections del file), mai oltre il soffitto;
+    a finestra chiusa, senza campo o con `now` dei test resta MAX_CONNECTIONS."""
+    ext = tmp_path / "ext.json"
+    monkeypatch.setattr(tunnel, "WINDOW_EXTENSION", ext)
+    assert tunnel.max_connections() == tunnel.MAX_CONNECTIONS  # nessun file
+    now = datetime.now(tunnel.TZ)
+    span = {"from": (now - timedelta(hours=1)).isoformat(), "until": (now + timedelta(hours=1)).isoformat()}
+    ext.write_text(json.dumps(span))
+    assert tunnel.max_connections() == tunnel.MAX_CONNECTIONS  # finestra senza campo
+    ext.write_text(json.dumps({**span, "max_connections": 24}))
+    assert tunnel.max_connections() == 24
+    assert len(tunnel.slot_paths()) == 24
+    assert tunnel.job_slots("countercheck") == 24 and tunnel.job_slots("foia-l5") == tunnel.DEFAULT_JOB_SLOTS
+    assert tunnel.max_connections(NIGHT) == tunnel.MAX_CONNECTIONS  # ora dei test: mai il file
+    ext.write_text(json.dumps({**span, "max_connections": 500}))
+    assert tunnel.max_connections() == tunnel.MAX_CONNECTIONS_CEILING
+    ext.write_text(json.dumps({"from": (now - timedelta(hours=2)).isoformat(),
+                               "until": (now - timedelta(hours=1)).isoformat(), "max_connections": 24}))
+    assert tunnel.max_connections() == tunnel.MAX_CONNECTIONS  # finestra scaduta
