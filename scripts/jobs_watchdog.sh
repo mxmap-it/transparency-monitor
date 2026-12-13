@@ -67,6 +67,14 @@ night && tunnel_up && job residential-countercheck-2026-11 lavoro/residential/co
     lavoro/residential/countercheck-2026-11.finished log/residential-countercheck.log \
     .venv/bin/python tools/residential/countercheck.py run --until 07:00 --screenshots none
 
+# home counter-check of the December PVL run 2026-12-pvl (Fabio 12/12, option 1): own job lock (the run takes
+# countercheck-2026-12.lock itself), marker written by job() only on rc 0 (= finished); tunnel cap from
+# window-extension.json (max_connections, T-007: 6). After it: integrate 2026-12-pvl in make_real_data (STATE.md).
+night && tunnel_up && job residential-countercheck-2026-12 lavoro/residential/countercheck-2026-12.job.lock \
+    lavoro/residential/countercheck-2026-12.finished log/residential-countercheck-2026-12.log \
+    .venv/bin/python tools/residential/countercheck.py run --run 2026-12 --level1-run 2026-12-pvl \
+    --cross-run cross-pvl-2026-12 --sources-dir lavoro/residential/sources-2026-12 --screenshots none --parallel 60
+
 # then: cross-pvl pairs accepted from home join the AT map (one connection; after the counter-check,
 # so the project never holds more than 3 tunnel connections — /opt/residenziale/LEGGIMI.md)
 [ -f lavoro/residential/countercheck-2026-11.finished ] && night && tunnel_up && \
