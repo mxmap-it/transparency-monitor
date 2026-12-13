@@ -48,3 +48,16 @@ Sono CSV, JSONL e sqlite: compressi con zstd valgono probabilmente 1-1,5 GB. È 
 - **S-2.** Comprese le prove (corpi delle pagine, tracce curl)? Sono la parte grossa ma permettono di riverificare ogni
   verdetto senza rifare le richieste.
 - **S-3.** Ok ai due cron (mensile e settimanale) quando lo strumento è pronto?
+
+## Decisioni di Fabio (13/12, seconda risposta)
+
+- Snapshot **settimanale** e **completo, prove comprese**; sul nostro server (lo spazio non è un problema), con il
+  link della settimana e i comandi di replica pubblicati su GitHub (`SNAPSHOTS.md`).
+- Lo stesso snapshot deve esistere per tutti i progetti su sovranità digitale, accesso civico, dati pubblici, PVL,
+  open source. Si parte pezzo per pezzo, per provarlo e replicarlo; poi si valuta un meta progetto che scarica e
+  replica tutto.
+- Ok ai cron (S-3).
+
+Fatto: `tools/release/snapshot.py` (build, verify con controllo dell'IP di casa, gc, index), `pipeline/snapshot.json`,
+`pipeline/replica.sh`, `scripts/weekly_snapshot.sh` (domenica 03:30, si ferma sotto 25 GB liberi, tiene 3 settimane),
+store `/home/mxmap.it/snapshots/visibilita-pa` servito da `/snapshots/`.

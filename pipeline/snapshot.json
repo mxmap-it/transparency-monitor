@@ -1,0 +1,14 @@
+{
+  "project": "visibilita-pa",
+  "code_repo": "mxmap-it/transparency-monitor",
+  "store": "/home/mxmap.it/snapshots/visibilita-pa",
+  "public_url": "https://visibilita.51-158-36-151.sslip.io/snapshots",
+  "include": ["lavoro", "archivio", "esiti", "data", "log", "pubblica", "diagnosi"],
+  "append_only": ["archivio/blobs"],
+  "exclude": ["lavoro/chromedriver/*", "lavoro/.pytest/*", "*.lock", "*.pid", "*.part", "*.pyc", "*/__pycache__/*"],
+  "external": [
+    {"src": "/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+     "dest": "analisi-spesa-ict/lavoro/pvl/link_cig.csv",
+     "note": "ingresso di make_real_data prodotto da analisi-spesa-ict, finché quel progetto non pubblica il suo snapshot"}
+  ]
+}

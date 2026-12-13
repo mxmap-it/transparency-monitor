@@ -2,105 +2,261 @@
   "schema": "visibilita-pa.pipeline-stages/0.1",
   "note": "Stadi della pipeline del Transparency Monitor. Il predefinito è offline: `python pipeline/run.py run demo` rifà da zero gli stadi senza rete su dati finti. Gli stadi `network: true` chiedono --network e rispettano AGENTS.md (5 s per host, niente CAPTCHA né login). Gli stadi `inputs_public: false` leggono `lavoro/` del server: oggi si rifanno solo lì.",
   "groups": {
-    "demo": ["demo-data", "demo-site", "tests"],
-    "real-offline": ["real-data", "real-site", "release-export"]
+    "demo": [
+      "demo-data",
+      "demo-site",
+      "tests"
+    ],
+    "real-offline": [
+      "real-data",
+      "real-site",
+      "release-export"
+    ]
   },
   "stages": [
     {
       "id": "demo-data",
       "title": "Dati finti realistici (deterministici) per le dashboard",
-      "cmd": ["{python}", "tools/make_dummy_data.py"],
+      "cmd": [
+        "{python}",
+        "tools/make_dummy_data.py"
+      ],
       "inputs": [],
-      "outputs": ["build/dummy/run.json"],
-      "network": false, "inputs_public": true, "resumable": true
+      "outputs": [
+        "build/dummy/run.json"
+      ],
+      "network": false,
+      "inputs_public": true,
+      "resumable": true
     },
     {
       "id": "demo-site",
       "title": "Sito del Monitor sui dati finti",
-      "cmd": ["{python}", "-m", "visibilita_pa.dashboards.build", "--data", "build/dummy/run.json", "--out", "build/site-dummy"],
-      "inputs": ["build/dummy/run.json"],
-      "outputs": ["build/site-dummy/index.html"],
-      "network": false, "inputs_public": true, "resumable": true
+      "cmd": [
+        "{python}",
+        "-m",
+        "visibilita_pa.dashboards.build",
+        "--data",
+        "build/dummy/run.json",
+        "--out",
+        "build/site-dummy"
+      ],
+      "inputs": [
+        "build/dummy/run.json"
+      ],
+      "outputs": [
+        "build/site-dummy/index.html"
+      ],
+      "network": false,
+      "inputs_public": true,
+      "resumable": true
     },
     {
       "id": "tests",
       "title": "Test completi (devono passare prima di ogni PR)",
-      "cmd": ["{python}", "-m", "pytest", "-q"],
+      "cmd": [
+        "{python}",
+        "-m",
+        "pytest",
+        "-q"
+      ],
       "inputs": [],
       "outputs": [],
-      "network": false, "inputs_public": true, "resumable": true
+      "network": false,
+      "inputs_public": true,
+      "resumable": true
     },
     {
       "id": "perimeter",
       "title": "Perimetro: IndicePA, registro ANAC delle stazioni appaltanti, imbuto di indicepa-expand",
-      "cmd": ["{python}", "tools/indicepa_expand/export_extension.py"],
-      "inputs": ["lavoro/ipa/", "data/runs/"],
-      "outputs": ["data/runs/indicepa-expand-extension-*/extension.csv"],
-      "network": true, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "tools/indicepa_expand/export_extension.py"
+      ],
+      "inputs": [
+        "lavoro/ipa/",
+        "data/runs/"
+      ],
+      "outputs": [
+        "data/runs/indicepa-expand-extension-*/extension.csv"
+      ],
+      "network": true,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "at-discovery",
       "title": "Scoperta della sezione Amministrazione trasparente dalla home (imbuto L0-L5)",
-      "cmd": ["{python}", "-m", "visibilita_pa.products.at.discovery", "run", "--run", "{run}", "--entities", "{entities}"],
-      "inputs": ["{entities}"],
-      "outputs": ["lavoro/at-discovery/"],
-      "network": true, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "-m",
+        "visibilita_pa.products.at.discovery",
+        "run",
+        "--run",
+        "{run}",
+        "--entities",
+        "{entities}"
+      ],
+      "inputs": [
+        "{entities}"
+      ],
+      "outputs": [
+        "lavoro/at-discovery/"
+      ],
+      "network": true,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "at-map",
       "title": "Mappa delle sezioni AT: raggiungibilità, indicizzabilità, struttura",
-      "cmd": ["{python}", "-m", "visibilita_pa.products.at.map", "build", "--run", "{run}", "--entities", "{entities}"],
-      "inputs": ["{entities}"],
-      "outputs": ["lavoro/at-map/"],
-      "network": true, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "-m",
+        "visibilita_pa.products.at.map",
+        "build",
+        "--run",
+        "{run}",
+        "--entities",
+        "{entities}"
+      ],
+      "inputs": [
+        "{entities}"
+      ],
+      "outputs": [
+        "lavoro/at-map/"
+      ],
+      "network": true,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "pvl-level1",
       "title": "PVL livello 1: i link dei CIG, KO solo dopo 3 giorni diversi",
-      "cmd": ["bash", "scripts/pvl_level1.sh"],
-      "inputs": ["lavoro/pvl-level1/"],
-      "outputs": ["lavoro/pvl-level1/<run>/level1.csv"],
-      "network": true, "inputs_public": false, "resumable": true
+      "cmd": [
+        "bash",
+        "scripts/pvl_level1.sh"
+      ],
+      "inputs": [
+        "lavoro/pvl-level1/"
+      ],
+      "outputs": [
+        "lavoro/pvl-level1/<run>/level1.csv"
+      ],
+      "network": true,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "residential-countercheck",
       "title": "Controprova da una linea di casa dei KO del server (solo sul server, con il tunnel)",
-      "cmd": ["{python}", "tools/residential/countercheck.py", "run"],
-      "inputs": ["lavoro/pvl-level1/<run>/level1.csv"],
-      "outputs": ["lavoro/residential/countercheck-<run>.sqlite"],
-      "network": true, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "tools/residential/countercheck.py",
+        "run"
+      ],
+      "inputs": [
+        "lavoro/pvl-level1/<run>/level1.csv"
+      ],
+      "outputs": [
+        "lavoro/residential/countercheck-<run>.sqlite"
+      ],
+      "network": true,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "real-data",
       "title": "Dati del Monitor dai run reali (build/real/run.json)",
-      "cmd": ["{python}", "tools/make_real_data.py"],
-      "inputs": ["lavoro/"],
-      "outputs": ["build/real/run.json"],
-      "network": false, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "tools/make_real_data.py"
+      ],
+      "inputs": [
+        "lavoro/"
+      ],
+      "outputs": [
+        "build/real/run.json"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "real-site",
       "title": "Sito pubblico del Monitor",
-      "cmd": ["{python}", "-m", "visibilita_pa.dashboards.build", "--data", "build/real/run.json", "--out", "build/site-real"],
-      "inputs": ["build/real/run.json"],
-      "outputs": ["build/site-real/index.html"],
-      "network": false, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "-m",
+        "visibilita_pa.dashboards.build",
+        "--data",
+        "build/real/run.json",
+        "--out",
+        "build/site-real"
+      ],
+      "inputs": [
+        "build/real/run.json"
+      ],
+      "outputs": [
+        "build/site-real/index.html"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "release-export",
       "title": "Export dei run per il rilascio dei dati (staging, nessuna pubblicazione)",
-      "cmd": ["{python}", "tools/release/export_runs.py"],
-      "inputs": ["lavoro/"],
-      "outputs": ["lavoro/release/"],
-      "network": false, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "tools/release/export_runs.py"
+      ],
+      "inputs": [
+        "lavoro/"
+      ],
+      "outputs": [
+        "lavoro/release/"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
     },
     {
       "id": "research-queue",
       "title": "Coda di lavoro per i contributori, generata dai buchi nei dati",
-      "cmd": ["{python}", "pipeline/queue.py", "--data", "build/real/run.json"],
-      "inputs": ["build/real/run.json"],
-      "outputs": ["research/queue/"],
-      "network": false, "inputs_public": false, "resumable": true
+      "cmd": [
+        "{python}",
+        "pipeline/queue.py",
+        "--data",
+        "build/real/run.json"
+      ],
+      "inputs": [
+        "build/real/run.json"
+      ],
+      "outputs": [
+        "research/queue/"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
+    },
+    {
+      "id": "snapshot",
+      "title": "Snapshot settimanale pubblico di tutti i dati, prove comprese (replica altrove)",
+      "cmd": [
+        "{python}",
+        "tools/release/snapshot.py",
+        "build"
+      ],
+      "inputs": [
+        "pipeline/snapshot.json"
+      ],
+      "outputs": [
+        "/home/mxmap.it/snapshots/visibilita-pa/"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
     }
   ]
 }

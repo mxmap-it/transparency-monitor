@@ -28,9 +28,11 @@ python pipeline/run.py run at-map --network --set run=mio-run --set entities=ent
 | `real-site` | il sito pubblico | no | no |
 | `release-export` | l'export dei run per il rilascio dei dati | no | no |
 | `research-queue` | la coda di lavoro per i contributori ([`research/`](../research/)) | no | no |
+| `snapshot` | snapshot settimanale pubblico di tutti i dati, prove comprese | no | no |
 
-«Ingressi pubblici: no» vuol dire che lo stadio legge `lavoro/` del server, che oggi non è pubblicato: chi contribuisce
-da fuori rifà gli stadi `demo` e i test, e per il resto lavora sui compiti della coda.
+«Ingressi pubblici: no» vuol dire che lo stadio legge `lavoro/` del server. Ogni domenica tutti i dati, prove
+comprese, escono in uno snapshot pubblico ([SNAPSHOTS.md](../SNAPSHOTS.md)): `replica.sh` li scarica e li verifica, e
+da lì si rifanno anche gli stadi reali.
 
 ## Il contratto di ogni stadio
 
