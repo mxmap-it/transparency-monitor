@@ -23,7 +23,9 @@
   cron domenica 03:30 `scripts/weekly_snapshot.sh` (build, verify sha256 + IP di casa, gc 3 settimane, SNAPSHOTS.md con
   test prima del commit). Store `/home/mxmap.it/snapshots/visibilita-pa` = `/snapshots/` del sito. Primo build avviato
   a mano il 13/12 08:13Z (log/snapshot.log): se è finito, `snapshot.py verify`, poi `snapshot.py index` e commit di
-  SNAPSHOTS.md. Da estendere agli altri progetti (analisi-spesa-ict, accesso civico, osservatorio, opensource-1st,
+  SNAPSHOTS.md. Il primo build ha letto il vecchio public_url: rigenerare il suo REPLICA.md (`replica_md`) con
+  `/snapshots/visibilita-pa`. `build/snapshots` punta a tutto `/home/mxmap.it/snapshots` (un percorso per progetto, es.
+  osservatorio). Da estendere agli altri progetti (analisi-spesa-ict, accesso civico, osservatorio, opensource-1st,
   valutazione comparativa, MXMap), poi un meta progetto che replica tutto.
 - **Collaborazione agentica** (Fabio 13/12, `decisions/agentic-collaboration-2026-12-13.md`): fatti AGENT-QUICKSTART.md,
   pipeline/ (stages.json, run.py, queue.py), research/queue (136 compiti), CODEOWNERS @fpietrosanti. Aperti: token

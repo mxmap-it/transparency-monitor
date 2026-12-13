@@ -2,7 +2,7 @@
   "project": "visibilita-pa",
   "code_repo": "mxmap-it/transparency-monitor",
   "store": "/home/mxmap.it/snapshots/visibilita-pa",
-  "public_url": "https://visibilita.51-158-36-151.sslip.io/snapshots",
+  "public_url": "https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa",
   "include": ["lavoro", "archivio", "esiti", "data", "log", "pubblica", "diagnosi"],
   "append_only": ["archivio/blobs"],
   "exclude": ["lavoro/chromedriver/*", "lavoro/.pytest/*", "*.lock", "*.pid", "*.part", "*.pyc", "*/__pycache__/*"],
