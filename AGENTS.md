@@ -33,6 +33,11 @@ Valgono per ogni agente o sessione che lavora su questo repository. Valgono anch
 
 ## Operatività
 - STATE.md aggiornato, commit e push a ogni passo chiuso.
+- **Un ticket GitHub per ogni lavoro** (regola di Fabio del 13/12/2026, valida per tutti i progetti): ogni
+  funzionalità da fare, base dati da creare o analisi ha un ticket aperto prima di iniziare, ben documentato (che cosa,
+  perché, piano a caselle, quando è fatto), tenuto aggiornato (caselle, commenti con commit e numeri) e chiuso alla
+  fine con l'esito. Se lo stesso tema riprende più avanti si apre un ticket nuovo che rimanda al vecchio («Seguito
+  di #n»), senza riaprirlo. Ogni commit cita il suo ticket (`#n`).
 - Server: nessun uso di `/tmp`; vietati `git stash -u` e `git clean`; i lavori lunghi girano con `nice`, sono
   ripartibili e hanno un watchdog in cron; il giro completo parte solo con il via di Fabio.
 - Nessuna PEC e nessuna comunicazione a terzi.
