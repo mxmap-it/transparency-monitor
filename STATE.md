@@ -23,7 +23,8 @@
   cron domenica 03:30 `scripts/weekly_snapshot.sh` (build, verify sha256 + IP di casa, gc 3 settimane, SNAPSHOTS.md con
   test prima del commit). Store `/home/mxmap.it/snapshots/visibilita-pa` = `/snapshots/` del sito. Primo build avviato
   a mano il 13/12 08:13Z (log/snapshot.log): se è finito, `snapshot.py verify`, poi `snapshot.py index` e commit di
-  SNAPSHOTS.md. Il primo build ha letto il vecchio public_url: rigenerare il suo REPLICA.md (`replica_md`) con
+  SNAPSHOTS.md. Primo snapshot 2026-W50 fatto e verificato (24,3 GB, 64 pacchetti, 0 IP di casa; 3.632 blob esclusi
+  perché contengono l IP di casa), SNAPSHOTS.md pubblicato; REPLICA.md rigenerato con
   `/snapshots/visibilita-pa`. `build/snapshots` punta a tutto `/home/mxmap.it/snapshots` (un percorso per progetto, es.
   osservatorio). Da estendere agli altri progetti (analisi-spesa-ict, accesso civico, osservatorio, opensource-1st,
   valutazione comparativa, MXMap), poi un meta progetto che replica tutto.
