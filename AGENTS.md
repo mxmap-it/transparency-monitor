@@ -59,3 +59,17 @@ Valgono per ogni agente o sessione che lavora su questo repository. Valgono anch
   mano; i file grandi vanno nella release GitHub `indicepa-arricchito-AAAA-MM` (con `inputs.tar.gz` da `--pack-inputs`).
   Un cambio di schema che rompe la compatibilità alza la versione principale e si annuncia un mese prima. I conflitti
   del rilascio diventano issue nel progetto che li ha generati.
+
+## Contributori esterni e loro agenti (decisione di Fabio, 13/12/2026)
+- Si parte da [AGENT-QUICKSTART.md](AGENT-QUICKSTART.md): un prompt da dare al proprio agente. La pipeline è in
+  [pipeline/PIPELINE.md](pipeline/PIPELINE.md) (`python pipeline/run.py`), la coda di lavoro in
+  [research/](research/README.md).
+- I contributori esterni lavorano su un branch e aprono una pull request; entra solo con l'approvazione di Fabio, che
+  viene notificato. Le sessioni di Fabio (agenti compresi) restano autorevoli e lavorano su `main` come sempre.
+- Valgono per tutti le regole di Operatività sopra (5 s per host, niente CAPTCHA né login, nessuna comunicazione agli
+  enti) e il contratto degli stadi di PIPELINE.md. I nomi dei RUP sono dati pubblici e restano.
+- Le misure dei contributori non diventano verdetti da sole: sono segnalazioni o seconde prove che la pipeline
+  riverifica.
+- **Chi migliora il metodo lo documenta nella stessa pull request:** METODO.md con il registro delle revisioni, un
+  test e, se cambia come lavorano gli agenti, questo file. Uno stadio nuovo o cambiato aggiorna `pipeline/stages.json`.
+- Solo italiano per prompt e documentazione; terminologia tecnica in inglese (sezione Lingua).

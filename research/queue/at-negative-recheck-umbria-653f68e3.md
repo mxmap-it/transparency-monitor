@@ -1,0 +1,35 @@
+# at-negative-recheck-umbria-653f68e3
+
+- **Famiglia:** ricontrollo dei negativi AT (`at-negative-recheck`)
+- **Run di origine:** `2026-11-review`
+- **Enti:** 8
+
+## Compito
+
+Per ogni ente sotto il Monitor non ha trovato la sezione «Amministrazione trasparente» (o «Società trasparente»).
+Il sito istituzionale si trova in IndicePA (https://indicepa.gov.it) cercando il codice fiscale. Cercala come farebbe
+una persona: dalla home del sito istituzionale, dal footer, dalla mappa del sito, da un motore di
+ricerca. Regole (AGENTS.md): almeno 5 s tra due richieste allo stesso host, niente CAPTCHA, niente login, nessuna
+comunicazione all'ente.
+
+## Come consegnare
+
+1. Prima di iniziare, crea `research/claims/at-negative-recheck-umbria-653f68e3.md` con il tuo nome o quello del tuo agente e la data.
+2. Scrivi i risultati in `research/results/at-negative-recheck-umbria-653f68e3.csv` con le colonne `entity_id,found,at_url,home_url,how_found,body_sha256,checked_at,agent,notes`:
+   `found` è `yes`, `no` o `site_down`; `how_found` dice il percorso (es. «footer della home»); `body_sha256` è lo
+   sha256 della pagina trovata; `agent` è il modello o lo strumento usato.
+3. Apri una pull request. Se hai trovato un caso che il software non riconosce, descrivilo nella PR: diventa un ticket
+   e una regola del metodo (METODO.md).
+
+## Enti
+
+| entity_id (codice fiscale) | ente | tipologia | esito della ricerca del Monitor |
+|---|---|---|---|
+| 93023310548 | ISTITUTO COMPRENSIVO - 'DELLA GENGA-ALIGHIERI' | Istituti di Istruzione Statale di Ogni Ordine e Grado | `no_home_url` |
+| 94068960544 | ISTITUTO COMPRENSIVO - MASSA MARTANA | Istituti di Istruzione Statale di Ogni Ordine e Grado | `home_unreachable` |
+| 94091400542 | ISTITUTO SECONDARIO DI I GRADO - 'COCCHI - AOSTA' | Istituti di Istruzione Statale di Ogni Ordine e Grado | `home_unreachable` |
+| 94152360544 | Istituto Comprensivo Torgiano - Bettona | Istituti di Istruzione Statale di Ogni Ordine e Grado | `found_from_home` |
+| 02416170542 | SCUOLA DI ALTA SPECIALIZZAZIONE E CENTRO STUDI PER LA MANUTENZIONE E CONSERVAZIONE DEI CENTRI STORICI IN TERRITORI INSTABILI | Stazioni Appaltanti | `home_unreachable` |
+| 03855710541 | V-reti Gas S.r.l. | Stazioni Appaltanti | `no_home_url` |
+| 90009370546 | Ambito Territoriale di Caccia A.T.C. Perugia 1 | Stazioni Appaltanti | `not_found_from_home` |
+| 02740610544 | Consorzio Interuniversitario Macchine Impianti e Sistemi per L Energia L Industria e L Ambiente | Stazioni Appaltanti Gestori di Pubblici Servizi | `home_unreachable` |
