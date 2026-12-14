@@ -8,9 +8,20 @@
   "domain": "",
   "repo": "https://github.com/mxmap-it/transparency-monitor",
   "telegram_bot": "TransparencyMonitorItaliaBot",
-  "telegram_group_url": "https://t.me/+h-g4IB1uuZg1MWM0",
-  "telegram_pinned": 0,
-  "colors": {"blue": "#0066CC", "blue_dark": "#004C99", "navy": "#17324D", "green": "#00CF86", "paper": "#FFFFFF", "mist": "#F0F6FC"},
-  "languages": ["it"],
-  "future": ["versione tedesca dei testi del bot e del gruppo (enhancement)"]
+  "telegram_group_url": "https://t.me/+hJftN8CXHF9lNzE0",
+  "telegram_pinned": 5,
+  "colors": {
+    "blue": "#0066CC",
+    "blue_dark": "#004C99",
+    "navy": "#17324D",
+    "green": "#00CF86",
+    "paper": "#FFFFFF",
+    "mist": "#F0F6FC"
+  },
+  "languages": [
+    "it"
+  ],
+  "future": [
+    "versione tedesca dei testi del bot e del gruppo (enhancement)"
+  ]
 }

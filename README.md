@@ -8,7 +8,7 @@ i link della **pubblicità a valore legale (PVL)** dei contratti; accesso civico
 Misure ripetibili, prove archiviate, dati aperti.
 
 🌐 [Sito](https://visibilita.51-158-36-151.sslip.io/public/site-real/) (indirizzo provvisorio) ·
-💬 [Gruppo Telegram](https://t.me/+h-g4IB1uuZg1MWM0) · 🤖 [@TransparencyMonitorItaliaBot](https://t.me/TransparencyMonitorItaliaBot) ·
+💬 [Gruppo Telegram](https://t.me/+hJftN8CXHF9lNzE0) · 🤖 [@TransparencyMonitorItaliaBot](https://t.me/TransparencyMonitorItaliaBot) ·
 📦 [Snapshot settimanali](SNAPSHOTS.md) · 🤝 [Contribuire con un agente AI](AGENT-QUICKSTART.md)
 
 Il gruppo è aperto a chi segue il progetto e agli **enti pubblici** che vogliono capire un esito, mettersi in

@@ -34,7 +34,11 @@ def command(text: str) -> str:
 def main(argv=None) -> int:
     dry = "--dry-run" in (argv or sys.argv[1:])
     st = json.loads(STATE.read_text()) if STATE.exists() else {}
-    r = P.tg("getUpdates", offset=st.get("offset", 0), timeout=0, allowed_updates=["message", "my_chat_member"]) if not dry else {"result": []}
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):  # niente riga di log a ogni minuto senza messaggi
+        r = P.tg("getUpdates", offset=st.get("offset", 0), timeout=0, allowed_updates=["message", "my_chat_member"]) \
+            if not dry else {"result": []}
     for u in r.get("result", []):
         st["offset"] = u["update_id"] + 1
         m = u.get("message") or (u.get("my_chat_member") or {})

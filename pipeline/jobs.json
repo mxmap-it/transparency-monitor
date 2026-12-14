@@ -698,6 +698,24 @@
       "lock": "",
       "stop": [],
       "proc": "ooni_watchdog\\.sh"
+    },
+    {
+      "id": "telegram-bot",
+      "title": "Bot Telegram del progetto",
+      "pillar": "trasversale",
+      "kind": "pubblicazione",
+      "what": "Ogni minuto il bot @TransparencyMonitorItaliaBot legge i messaggi e risponde ai comandi (/start, /sito, /ente, /lavori, /enti, /contribuisci, /gruppo), in privato e nel gruppo della comunità.",
+      "trigger": {
+        "cron": "* * * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "release",
+      "log": "log/telegram-bot.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "tools/telegram/bot\\.py"
     }
   ]
 }

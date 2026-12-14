@@ -12,11 +12,12 @@
       anteprime GitHub e Open Graph, copertine), PNG in `brand/png/`.
 - [x] Bot @TransparencyMonitorItaliaBot: nome, descrizioni, comandi, foto (`tools/telegram/publish_identity.py`).
 - [x] Risposte ai comandi: `tools/telegram/bot.py` (un passaggio per chiamata).
-- [ ] Cron del bot (ogni minuto): serve l'ok di Fabio.
-- [ ] Gruppo: Fabio aggiunge il bot come amministratore (cambiare info, fissare messaggi); poi `chats`,
-      `TELEGRAM_CHAT_ID` nell'env, `publish_identity.py --photos --pin`.
+- [x] Cron del bot ogni minuto (Fabio 14/12: «il bot non opera»), riga in pipeline/jobs.json.
+- [x] Gruppo «Transparency Monitor Italia» (-5329473028, bot amministratore): descrizione, foto, benvenuto fissato
+      (messaggio 5). Link di invito nuovo `t.me/+hJftN8CXHF9lNzE0` al posto di quello del 7/12, nel sito e nel README.
 - [x] Sito: link del gruppo e del bot da identity.json, og:image, pagina Comunità con l'invito agli enti, brand kit
       scaricabile; README con logo e link.
-- [ ] GitHub: descrizione, homepage, argomenti (comando stampato dallo strumento) e anteprima social, a mano.
+- [x] GitHub: descrizione, homepage, 10 argomenti (gh di fpietrosanti, autorizzato da Fabio il 14/12).
+- [ ] GitHub, anteprima social: solo da interfaccia web; il Chrome condiviso non ha GitHub collegato.
 - [ ] Indirizzo definitivo: checklist in `brand/README.md`.
 - [ ] Tedesco (miglioramento futuro).
