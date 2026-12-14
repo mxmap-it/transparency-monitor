@@ -10,6 +10,14 @@
 
 # STATE — punto di ripresa (visibilita-pa)
 
+**PUNTO DI RIPRESA 14/12 (T-008, impacchettamento):** fasi 1-2 fatte (registro `pipeline/jobs.json`, «Lavori in
+corso» live, «Come funziona» con 5 flussi SVG) e fase 3 lato pagine (commit 3118588, a85e071). Restano i rilievi
+R5-R8, R10-R17, R19-R20 e il rendiconto di esito per giro: elenco a caselle in
+`docs/tickets/T-008-packaging-workflows-live-jobs.md`. Quelli dentro make_real_data (R5, R6, R7, R15) vanno con
+l'integrazione PVL di dicembre qui sotto (freeze degli attesi di invarianza + riga in METODO). Un lavoro nuovo va in
+`pipeline/jobs.json` insieme alla sua riga nel watchdog o nel crontab. Ticket GitHub #5 (indicepa-expand
+riproducibile, chiesto da MXMap) preso in carico, non avviato.
+
 **PUNTO DI RIPRESA 13/12 ~09:30 (se la sessione si interrompe, si riparte da qui):**
 - **Controprova da casa del giro PVL 2026-12-pvl** (scelta 1 di Fabio, 12/12): DB `lavoro/residential/countercheck-2026-12.sqlite`,
   log `log/residential-countercheck-2026-12.log`, 48.720 URL / 8.307 host (pvl-level1 28.646, access 20.059, tls-waf 15);
