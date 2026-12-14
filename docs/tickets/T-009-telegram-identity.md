@@ -18,6 +18,7 @@
 - [x] Sito: link del gruppo e del bot da identity.json, og:image, pagina Comunità con l'invito agli enti, brand kit
       scaricabile; README con logo e link.
 - [x] GitHub: descrizione, homepage, 10 argomenti (gh di fpietrosanti, autorizzato da Fabio il 14/12).
-- [ ] GitHub, anteprima social: solo da interfaccia web; il Chrome condiviso non ha GitHub collegato.
+- [x] GitHub, anteprima social caricata il 14/12 con `/home/ubuntu/bin/gh-social-preview` (Chrome condiviso); all'indirizzo
+      definitivo si ricarica con lo stesso comando dopo `brand/generate.py`.
 - [ ] Indirizzo definitivo: checklist in `brand/README.md`.
 - [ ] Tedesco (miglioramento futuro).

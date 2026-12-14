@@ -12,7 +12,8 @@ Una sola grafica per sito, bot e gruppo Telegram, GitHub e social (Fabio, 14/12/
 - **Rigenerare:** `.venv/bin/python brand/generate.py` (come mxmap.it). Copia anche `og-image.png` e gli avatar nel sito.
 - **Pubblicare:** `.venv/bin/python tools/telegram/publish_identity.py --photos [--pin]`: bot (nome, descrizioni,
   comandi, foto), gruppo (descrizione, foto, benvenuto fissato) e il comando `gh` per GitHub, da lanciare a mano.
-  L'anteprima social di GitHub si carica a mano: Settings → Social preview → `png/preview-github.png`.
+  L'anteprima social di GitHub: `/home/ubuntu/bin/gh-social-preview mxmap-it/transparency-monitor brand/png/preview-github.png`
+  (come ubuntu, dal Chrome condiviso; GitHub non ha API per questa immagine).
 
 ## Quando arriva l'indirizzo definitivo
 
