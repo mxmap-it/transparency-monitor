@@ -11,253 +11,693 @@
   },
   "jobs": [
     {
-      "id": "pvl-level1-2026-12-pvl", "title": "PVL livello 1 — giro di dicembre", "pillar": "PVL", "kind": "misura",
+      "id": "pvl-level1-2026-12-pvl",
+      "title": "PVL livello 1 — giro di dicembre",
+      "pillar": "PVL",
+      "kind": "misura",
       "what": "Apre ogni link ai documenti di gara pubblicato nella PVL (790.710 URL) e registra se funziona.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "pvl-level1", "workflow": "pvl",
-      "log": "log/pvl-level1-2026-12-pvl.log", "marker": "lavoro/pvl-level1/2026-12-pvl.finished",
-      "lock": "lavoro/pvl-level1/2026-12-pvl.lock", "stop": ["lavoro/pvl-level1/2026-12-pvl.alarm"],
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "pvl-level1",
+      "workflow": "pvl",
+      "log": "log/pvl-level1-2026-12-pvl.log",
+      "marker": "lavoro/pvl-level1/2026-12-pvl.finished",
+      "lock": "lavoro/pvl-level1/2026-12-pvl.lock",
+      "stop": [
+        "lavoro/pvl-level1/2026-12-pvl.alarm"
+      ],
       "proc": "pvl\\.level1 measure --run 2026-12-pvl"
     },
     {
-      "id": "pvl-level1-2026-12-recheck", "title": "PVL livello 1 — seconde misure", "pillar": "PVL", "kind": "ricontrollo",
+      "id": "pvl-level1-2026-12-recheck",
+      "title": "PVL livello 1 — seconde misure",
+      "pillar": "PVL",
+      "kind": "ricontrollo",
       "what": "Rimisura i link falliti in giorni diversi: un KO conta solo se si ripete (regola dei 3 giorni).",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "pvl-level1", "workflow": "pvl",
-      "log": "log/pvl-level1-2026-12-recheck.log", "marker": "lavoro/pvl-level1/2026-12-recheck.finished",
-      "lock": "lavoro/pvl-level1/2026-12-recheck.lock", "stop": ["lavoro/pvl-level1/2026-12-recheck.alarm"],
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "pvl-level1",
+      "workflow": "pvl",
+      "log": "log/pvl-level1-2026-12-recheck.log",
+      "marker": "lavoro/pvl-level1/2026-12-recheck.finished",
+      "lock": "lavoro/pvl-level1/2026-12-recheck.lock",
+      "stop": [
+        "lavoro/pvl-level1/2026-12-recheck.alarm"
+      ],
       "proc": "pvl_level1\\.sh 2026-12-recheck"
     },
     {
-      "id": "residential-countercheck-2026-12", "title": "PVL — controprova da casa dei KO di dicembre", "pillar": "PVL",
+      "id": "residential-countercheck-2026-12",
+      "title": "PVL — controprova da casa dei KO di dicembre",
+      "pillar": "PVL",
       "kind": "controprova",
       "what": "I link del giro di dicembre che falliscono dal server si riprovano da una linea di casa: blocco dei datacenter o sito davvero irraggiungibile? Sei connessioni al massimo (T-007).",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel"], "stage": "residential-countercheck", "workflow": "pvl",
-      "log": "log/residential-countercheck-2026-12.log", "marker": "lavoro/residential/countercheck-2026-12.finished",
-      "lock": "lavoro/residential/countercheck-2026-12.job.lock", "stop": [],
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel"
+      ],
+      "stage": "residential-countercheck",
+      "workflow": "pvl",
+      "log": "log/residential-countercheck-2026-12.log",
+      "marker": "lavoro/residential/countercheck-2026-12.finished",
+      "lock": "lavoro/residential/countercheck-2026-12.job.lock",
+      "stop": [],
       "proc": "countercheck\\.py run --run 2026-12",
-      "progress": {"sqlite": "lavoro/residential/countercheck-2026-12.sqlite", "sql": "SELECT count(*) FROM results", "total": 48720},
+      "progress": {
+        "sqlite": "lavoro/residential/countercheck-2026-12.sqlite",
+        "sql": "SELECT count(*) FROM results",
+        "total": 48720
+      },
       "then": "Integrazione del giro PVL di dicembre nei dati del Monitor (STATE.md)."
     },
     {
-      "id": "pvl-level3-2026-12-sample", "title": "PVL livello 3 — campione", "pillar": "PVL", "kind": "misura",
+      "id": "pvl-level3-2026-12-sample",
+      "title": "PVL livello 3 — campione",
+      "pillar": "PVL",
+      "kind": "misura",
       "what": "Sul campione: i documenti di gara sono indicizzabili dai motori di ricerca?",
-      "trigger": {"watchdog": true}, "needs": ["after:at-discovery-full-2026-12"], "stage": "pvl-level1", "workflow": "pvl",
-      "log": "lavoro/pvl-level3/2026-12-sample.watchdog.log", "marker": "lavoro/pvl-level3/2026-12-sample.finished",
-      "lock": "lavoro/pvl-level3/2026-12-sample.lock", "stop": [], "proc": "pvl\\.level3"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "after:at-discovery-full-2026-12"
+      ],
+      "stage": "pvl-level1",
+      "workflow": "pvl",
+      "log": "lavoro/pvl-level3/2026-12-sample.watchdog.log",
+      "marker": "lavoro/pvl-level3/2026-12-sample.finished",
+      "lock": "lavoro/pvl-level3/2026-12-sample.lock",
+      "stop": [],
+      "proc": "pvl\\.level3"
     },
     {
-      "id": "at-discovery-full-2026-12", "title": "AT — imbuto di scoperta dalla home", "pillar": "AT", "kind": "scoperta",
+      "id": "at-discovery-full-2026-12",
+      "title": "AT — imbuto di scoperta dalla home",
+      "pillar": "AT",
+      "kind": "scoperta",
       "what": "Per ogni ente cerca la sezione «Amministrazione trasparente» partendo dalla home: statico, JavaScript, interazione, browser reale.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-discovery", "workflow": "at",
-      "log": "lavoro/at-discovery/full-2026-12.log", "marker": "lavoro/at-discovery/full-2026-12.finished",
-      "lock": "lavoro/at-discovery/full-2026-12.lock", "stop": [], "proc": "products\\.at\\.discovery run --run full-2026-12"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-discovery",
+      "workflow": "at",
+      "log": "lavoro/at-discovery/full-2026-12.log",
+      "marker": "lavoro/at-discovery/full-2026-12.finished",
+      "lock": "lavoro/at-discovery/full-2026-12.lock",
+      "stop": [],
+      "proc": "products\\.at\\.discovery run --run full-2026-12"
     },
     {
-      "id": "at-discovery-l5", "title": "AT — ultimo gradino da una linea di casa", "pillar": "AT", "kind": "controprova",
+      "id": "at-discovery-l5",
+      "title": "AT — ultimo gradino da una linea di casa",
+      "pillar": "AT",
+      "kind": "controprova",
       "what": "Riprova di notte, da una connessione residenziale, gli enti che respingono il server. Senza fine: la coda cresce con l'imbuto.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:residential-countercheck-2026-11"],
-      "stage": "at-discovery", "workflow": "at",
-      "log": "log/at-discovery-l5.log", "marker": "", "lock": "lavoro/at-discovery/l5.lock",
-      "stop": ["lavoro/at-discovery/l5.stop"], "proc": "at_discovery_l5\\.sh"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:residential-countercheck-2026-11"
+      ],
+      "stage": "at-discovery",
+      "workflow": "at",
+      "log": "log/at-discovery-l5.log",
+      "marker": "",
+      "lock": "lavoro/at-discovery/l5.lock",
+      "stop": [
+        "lavoro/at-discovery/l5.stop"
+      ],
+      "proc": "at_discovery_l5\\.sh"
     },
     {
-      "id": "at-discovery-expand-2026-12", "title": "AT — imbuto sugli enti fuori IndicePA", "pillar": "AT", "kind": "scoperta",
+      "id": "at-discovery-expand-2026-12",
+      "title": "AT — imbuto sugli enti fuori IndicePA",
+      "pillar": "AT",
+      "kind": "scoperta",
       "what": "Le 702 sezioni non ancora misurate degli enti fuori IndicePA entrati nel perimetro il 7/12: stesso imbuto dalla home.",
-      "trigger": {"manual": true}, "needs": [], "stage": "at-discovery", "workflow": "at",
-      "log": "lavoro/at-discovery/expand-2026-12.log", "marker": "lavoro/at-discovery/expand-2026-12.finished",
-      "lock": "", "stop": [], "proc": "discovery run --run expand-2026-12"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "at-discovery",
+      "workflow": "at",
+      "log": "lavoro/at-discovery/expand-2026-12.log",
+      "marker": "lavoro/at-discovery/expand-2026-12.finished",
+      "lock": "",
+      "stop": [],
+      "proc": "discovery run --run expand-2026-12"
     },
     {
-      "id": "at-alt-entries-2026-12", "title": "AT — ingressi alternativi (T-002)", "pillar": "AT", "kind": "scoperta",
+      "id": "at-alt-entries-2026-12",
+      "title": "AT — ingressi alternativi (T-002)",
+      "pillar": "AT",
+      "kind": "scoperta",
       "what": "Per gli enti in cui la sezione non è stata trovata, l'imbuto riparte da un sito alternativo: quello scritto in IndicePA a volte è sbagliato, assente o superato.",
-      "trigger": {"manual": true}, "needs": [], "stage": "at-discovery", "workflow": "at",
-      "log": "lavoro/at-discovery/alt-2026-12.log", "marker": "", "lock": "", "stop": [], "proc": "discovery alt-entries"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "at-discovery",
+      "workflow": "at",
+      "log": "lavoro/at-discovery/alt-2026-12.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "discovery alt-entries"
     },
     {
-      "id": "at-map-recheck-2026-12", "title": "AT — ricontrollo delle sezioni (novembre)", "pillar": "AT", "kind": "ricontrollo",
+      "id": "at-map-recheck-2026-12",
+      "title": "AT — ricontrollo delle sezioni (novembre)",
+      "pillar": "AT",
+      "kind": "ricontrollo",
       "what": "Rimisura ogni sezione trovata in giorni diversi, per confermare gli esiti.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "lavoro/at-map/recheck-2026-12.log", "marker": "lavoro/at-map/recheck-2026-12.finished",
-      "lock": "lavoro/at-map/recheck-2026-12.lock", "stop": ["lavoro/at-map/recheck-2026-12.stop"],
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "lavoro/at-map/recheck-2026-12.log",
+      "marker": "lavoro/at-map/recheck-2026-12.finished",
+      "lock": "lavoro/at-map/recheck-2026-12.lock",
+      "stop": [
+        "lavoro/at-map/recheck-2026-12.stop"
+      ],
       "proc": "recheck run --run 2026-12 "
     },
     {
-      "id": "at-map-recheck-2026-12h", "title": "AT — ricontrollo delle sezioni nuove", "pillar": "AT", "kind": "ricontrollo",
+      "id": "at-map-recheck-2026-12h",
+      "title": "AT — ricontrollo delle sezioni nuove",
+      "pillar": "AT",
+      "kind": "ricontrollo",
       "what": "Stesso ricontrollo per le 13.928 sezioni trovate dall'imbuto di dicembre.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "lavoro/at-map/recheck-2026-12h.log", "marker": "lavoro/at-map/recheck-2026-12h.finished",
-      "lock": "lavoro/at-map/recheck-2026-12h.lock", "stop": ["lavoro/at-map/recheck-2026-12h.stop"],
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "lavoro/at-map/recheck-2026-12h.log",
+      "marker": "lavoro/at-map/recheck-2026-12h.finished",
+      "lock": "lavoro/at-map/recheck-2026-12h.lock",
+      "stop": [
+        "lavoro/at-map/recheck-2026-12h.stop"
+      ],
       "proc": "recheck run --run 2026-12h"
     },
     {
-      "id": "at-map-ladder-2026-12", "title": "AT — scala dei client", "pillar": "AT", "kind": "controprova",
+      "id": "at-map-ladder-2026-12",
+      "title": "AT — scala dei client",
+      "pillar": "AT",
+      "kind": "controprova",
       "what": "Per le sezioni che respingono il bot: quale client passa (browser, Chrome reale)?",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "lavoro/at-map/ladder-2026-12.log", "marker": "lavoro/at-map/ladder-2026-12.finished",
-      "lock": "lavoro/at-map/ladder-2026-12.lock", "stop": ["lavoro/at-map/recheck-2026-12.stop"], "proc": "ladder-recheck"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "lavoro/at-map/ladder-2026-12.log",
+      "marker": "lavoro/at-map/ladder-2026-12.finished",
+      "lock": "lavoro/at-map/ladder-2026-12.lock",
+      "stop": [
+        "lavoro/at-map/recheck-2026-12.stop"
+      ],
+      "proc": "ladder-recheck"
     },
     {
-      "id": "at-map-l5-2026-12", "title": "AT — misura delle sezioni trovate da casa (L5)", "pillar": "AT", "kind": "misura",
+      "id": "at-map-l5-2026-12",
+      "title": "AT — misura delle sezioni trovate da casa (L5)",
+      "pillar": "AT",
+      "kind": "misura",
       "what": "1.221 sezioni che l'imbuto ha trovato solo dalla linea di casa: misura di accessibilità e indicizzabilità con la scala dei client e la controprova da casa.",
-      "trigger": {"manual": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "lavoro/at-map/at-l5-2026-12.build.log", "marker": "lavoro/at-map/at-l5-2026-12.finished",
-      "lock": "", "stop": [], "proc": "map build --run at-l5-2026-12"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "lavoro/at-map/at-l5-2026-12.build.log",
+      "marker": "lavoro/at-map/at-l5-2026-12.finished",
+      "lock": "",
+      "stop": [],
+      "proc": "map build --run at-l5-2026-12"
     },
     {
-      "id": "at-l5home-countercheck-2026-12", "title": "AT — controprova da casa delle sezioni trovate solo da casa",
-      "pillar": "AT", "kind": "controprova",
+      "id": "at-l5home-countercheck-2026-12",
+      "title": "AT — controprova da casa delle sezioni trovate solo da casa",
+      "pillar": "AT",
+      "kind": "controprova",
       "what": "861 sezioni che il server non raggiunge e che l'imbuto ha aperto da casa: la scala dei client si rifà dalla linea di casa per confermarle come bloccate ai datacenter.",
-      "trigger": {"manual": true}, "needs": ["night", "tunnel"], "stage": "at-map", "workflow": "at",
-      "log": "lavoro/at-map/l5home-countercheck-2026-12.log", "marker": "lavoro/at-map/l5home-countercheck-2026-12.finished",
-      "lock": "", "stop": [], "proc": "l5_countercheck.py"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [
+        "night",
+        "tunnel"
+      ],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "lavoro/at-map/l5home-countercheck-2026-12.log",
+      "marker": "lavoro/at-map/l5home-countercheck-2026-12.finished",
+      "lock": "",
+      "stop": [],
+      "proc": "l5_countercheck.py"
     },
     {
-      "id": "at-confirm-2026-12", "title": "AT — imbuto di conferma dei negativi (D7)", "pillar": "AT", "kind": "controprova",
+      "id": "at-confirm-2026-12",
+      "title": "AT — imbuto di conferma dei negativi (D7)",
+      "pillar": "AT",
+      "kind": "controprova",
       "what": "Per ogni sezione «non trovata dalla home»: tutti i menu aperti, tutti i link letti in JavaScript, poi screenshot della pagina intera con OCR. Ogni sezione trovata così è un bug del software con ticket.",
-      "trigger": {"manual": true}, "needs": [], "stage": "at-discovery", "workflow": "at",
-      "log": "lavoro/at-confirm/confirm-2026-12-redo.log", "marker": "", "lock": "", "stop": [], "proc": "confirm_negatives.py"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "at-discovery",
+      "workflow": "at",
+      "log": "lavoro/at-confirm/confirm-2026-12-redo.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "confirm_negatives.py"
     },
     {
-      "id": "cross-pvl-2026-11", "title": "AT — sezioni dai link della PVL (novembre)", "pillar": "AT", "kind": "scoperta",
+      "id": "cross-pvl-2026-11",
+      "title": "AT — sezioni dai link della PVL (novembre)",
+      "pillar": "AT",
+      "kind": "scoperta",
       "what": "Le coppie ente-sito ricavate dai link della PVL entrano nella mappa AT.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "log/at-map-cross-pvl.log", "marker": "lavoro/at-map/cross-pvl-2026-11.finished",
-      "lock": "lavoro/at-map/cross-pvl.lock", "stop": [], "proc": "map cross-pvl --run"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "log/at-map-cross-pvl.log",
+      "marker": "lavoro/at-map/cross-pvl-2026-11.finished",
+      "lock": "lavoro/at-map/cross-pvl.lock",
+      "stop": [],
+      "proc": "map cross-pvl --run"
     },
     {
-      "id": "cross-pvl-residential-2026-11", "title": "AT — sezioni dai link della PVL, da casa", "pillar": "AT", "kind": "controprova",
+      "id": "cross-pvl-residential-2026-11",
+      "title": "AT — sezioni dai link della PVL, da casa",
+      "pillar": "AT",
+      "kind": "controprova",
       "what": "Le coppie accettate solo da casa nella controprova entrano nella mappa AT (una connessione).",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:residential-countercheck-2026-11"],
-      "stage": "at-map", "workflow": "at",
-      "log": "log/at-map-cross-pvl.log", "marker": "lavoro/at-map/cross-pvl-residential-2026-11.finished",
-      "lock": "lavoro/at-map/cross-pvl.lock", "stop": [], "proc": "map cross-pvl-residential"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:residential-countercheck-2026-11"
+      ],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "log/at-map-cross-pvl.log",
+      "marker": "lavoro/at-map/cross-pvl-residential-2026-11.finished",
+      "lock": "lavoro/at-map/cross-pvl.lock",
+      "stop": [],
+      "proc": "map cross-pvl-residential"
     },
     {
-      "id": "at-map-remeasure-tpn", "title": "AT — rimisura delle sezioni su trasparenza-pa.net", "pillar": "AT", "kind": "ricontrollo",
+      "id": "at-map-remeasure-tpn",
+      "title": "AT — rimisura delle sezioni su trasparenza-pa.net",
+      "pillar": "AT",
+      "kind": "ricontrollo",
       "what": "Rimisura delle sezioni ospitate da trasparenza-pa.net dopo il cambio del loro robots.txt del 29/11.",
-      "trigger": {"watchdog": true}, "needs": [], "stage": "at-map", "workflow": "at",
-      "log": "log/at-map-remeasure.log", "marker": "lavoro/at-map/remeasure-tpn-robots-2026-11-29.finished",
-      "lock": "lavoro/at-map/remeasure.lock", "stop": [], "proc": "map remeasure"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [],
+      "stage": "at-map",
+      "workflow": "at",
+      "log": "log/at-map-remeasure.log",
+      "marker": "lavoro/at-map/remeasure-tpn-robots-2026-11-29.finished",
+      "lock": "lavoro/at-map/remeasure.lock",
+      "stop": [],
+      "proc": "map remeasure"
     },
     {
-      "id": "residential-countercheck-2026-11", "title": "Controprova da casa dei KO di novembre", "pillar": "trasversale",
+      "id": "residential-countercheck-2026-11",
+      "title": "Controprova da casa dei KO di novembre",
+      "pillar": "trasversale",
       "kind": "controprova",
       "what": "I link che falliscono dal server (PVL e coppie della PVL) si riprovano da una linea di casa.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel"], "stage": "residential-countercheck", "workflow": "pvl",
-      "log": "log/residential-countercheck.log", "marker": "lavoro/residential/countercheck-2026-11.finished",
-      "lock": "lavoro/residential/countercheck.lock", "stop": [], "proc": "countercheck\\.py run --until"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel"
+      ],
+      "stage": "residential-countercheck",
+      "workflow": "pvl",
+      "log": "log/residential-countercheck.log",
+      "marker": "lavoro/residential/countercheck-2026-11.finished",
+      "lock": "lavoro/residential/countercheck.lock",
+      "stop": [],
+      "proc": "countercheck\\.py run --until"
     },
     {
-      "id": "indicepa-expand-retry-errors", "title": "Perimetro — siti degli enti fuori IndicePA, errori riprovati da casa",
-      "pillar": "trasversale", "kind": "controprova",
+      "id": "indicepa-expand-retry-errors",
+      "title": "Perimetro — siti degli enti fuori IndicePA, errori riprovati da casa",
+      "pillar": "trasversale",
+      "kind": "controprova",
       "what": "I siti degli enti fuori IndicePA che dal server davano errore si riprovano dalla linea di casa.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel"], "stage": "perimeter", "workflow": "overview",
-      "log": "log/indicepa-expand-confirm.log", "marker": "lavoro/indicepa-expand/retry-errors-2026-11.finished",
-      "lock": "lavoro/indicepa-expand/confirm.lock", "stop": [], "proc": "confirm_sites.py --retry-errors"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel"
+      ],
+      "stage": "perimeter",
+      "workflow": "overview",
+      "log": "log/indicepa-expand-confirm.log",
+      "marker": "lavoro/indicepa-expand/retry-errors-2026-11.finished",
+      "lock": "lavoro/indicepa-expand/confirm.lock",
+      "stop": [],
+      "proc": "confirm_sites.py --retry-errors"
     },
     {
-      "id": "indicepa-recheck-home-errors", "title": "Perimetro — ripasso degli errori da casa", "pillar": "trasversale",
+      "id": "indicepa-recheck-home-errors",
+      "title": "Perimetro — ripasso degli errori da casa",
+      "pillar": "trasversale",
       "kind": "ricontrollo",
       "what": "Gli errori del primo tentativo da casa si rifanno una volta, con il tunnel verificato.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:residential-countercheck-2026-11"],
-      "stage": "perimeter", "workflow": "overview",
-      "log": "log/indicepa-expand-confirm.log", "marker": "lavoro/indicepa-expand/recheck-home-errors-2026-11.finished",
-      "lock": "lavoro/indicepa-expand/confirm.lock", "stop": [], "proc": "confirm_sites.py --recheck-home-errors"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:residential-countercheck-2026-11"
+      ],
+      "stage": "perimeter",
+      "workflow": "overview",
+      "log": "log/indicepa-expand-confirm.log",
+      "marker": "lavoro/indicepa-expand/recheck-home-errors-2026-11.finished",
+      "lock": "lavoro/indicepa-expand/confirm.lock",
+      "stop": [],
+      "proc": "confirm_sites.py --recheck-home-errors"
     },
     {
-      "id": "indicepa-control-recheck-home-errors", "title": "Perimetro — controllo del ripasso", "pillar": "trasversale",
+      "id": "indicepa-control-recheck-home-errors",
+      "title": "Perimetro — controllo del ripasso",
+      "pillar": "trasversale",
       "kind": "ricontrollo",
       "what": "Validazione del ripasso degli errori da casa su un campione di controllo.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:indicepa-recheck-home-errors"],
-      "stage": "perimeter", "workflow": "overview",
-      "log": "log/indicepa-expand-confirm.log", "marker": "lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished",
-      "lock": "lavoro/indicepa-expand/confirm.lock", "stop": [], "proc": "validate_control.py --recheck-home-errors"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:indicepa-recheck-home-errors"
+      ],
+      "stage": "perimeter",
+      "workflow": "overview",
+      "log": "log/indicepa-expand-confirm.log",
+      "marker": "lavoro/indicepa-expand/control-recheck-home-errors-2026-11.finished",
+      "lock": "lavoro/indicepa-expand/confirm.lock",
+      "stop": [],
+      "proc": "validate_control.py --recheck-home-errors"
     },
     {
-      "id": "indicepa-recheck-rc97", "title": "Perimetro — ripasso dei siti con errore di proxy", "pillar": "trasversale",
+      "id": "indicepa-recheck-rc97",
+      "title": "Perimetro — ripasso dei siti con errore di proxy",
+      "pillar": "trasversale",
       "kind": "ricontrollo",
       "what": "Ripasso unico da casa delle 1.061 righe con errore di proxy del 26/11.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:indicepa-control-recheck-home-errors"],
-      "stage": "perimeter", "workflow": "overview",
-      "log": "log/indicepa-expand-confirm.log", "marker": "lavoro/indicepa-expand/recheck-rc97-2026-11.finished",
-      "lock": "lavoro/indicepa-expand/confirm.lock", "stop": [], "proc": "confirm_sites.py --recheck-rc97"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:indicepa-control-recheck-home-errors"
+      ],
+      "stage": "perimeter",
+      "workflow": "overview",
+      "log": "log/indicepa-expand-confirm.log",
+      "marker": "lavoro/indicepa-expand/recheck-rc97-2026-11.finished",
+      "lock": "lavoro/indicepa-expand/confirm.lock",
+      "stop": [],
+      "proc": "confirm_sites.py --recheck-rc97"
     },
     {
-      "id": "indicepa-control-recheck-rc97", "title": "Perimetro — controllo del ripasso dei siti con errore di proxy",
-      "pillar": "trasversale", "kind": "ricontrollo",
+      "id": "indicepa-control-recheck-rc97",
+      "title": "Perimetro — controllo del ripasso dei siti con errore di proxy",
+      "pillar": "trasversale",
+      "kind": "ricontrollo",
       "what": "Validazione del ripasso rc97 su un campione di controllo.",
-      "trigger": {"watchdog": true}, "needs": ["night", "tunnel", "after:indicepa-recheck-rc97"],
-      "stage": "perimeter", "workflow": "overview",
-      "log": "log/indicepa-expand-confirm.log", "marker": "lavoro/indicepa-expand/control-recheck-rc97-2026-11.finished",
-      "lock": "lavoro/indicepa-expand/confirm.lock", "stop": [], "proc": "validate_control.py --recheck-rc97"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "night",
+        "tunnel",
+        "after:indicepa-recheck-rc97"
+      ],
+      "stage": "perimeter",
+      "workflow": "overview",
+      "log": "log/indicepa-expand-confirm.log",
+      "marker": "lavoro/indicepa-expand/control-recheck-rc97-2026-11.finished",
+      "lock": "lavoro/indicepa-expand/confirm.lock",
+      "stop": [],
+      "proc": "validate_control.py --recheck-rc97"
     },
     {
-      "id": "foia-2026-12", "title": "Accesso civico — giro completo", "pillar": "FOIA", "kind": "misura",
+      "id": "foia-2026-12",
+      "title": "Accesso civico — giro completo",
+      "pillar": "FOIA",
+      "kind": "misura",
       "what": "Cerca la pagina dell'accesso civico di ogni ente e controlla ufficio, recapiti e registro.",
-      "trigger": {"watchdog": true}, "needs": ["after:at-discovery-full-2026-12"], "stage": "", "workflow": "foia",
-      "log": "log/foia-watchdog.log", "marker": "lavoro/foia/runs/foia-2026-12/finished",
-      "lock": "lavoro/foia/runs/foia-2026-12/script.lock", "stop": [], "proc": "foia_run\\.sh foia-2026-12|--run-id foia-2026-12"
+      "trigger": {
+        "watchdog": true
+      },
+      "needs": [
+        "after:at-discovery-full-2026-12"
+      ],
+      "stage": "",
+      "workflow": "foia",
+      "log": "log/foia-watchdog.log",
+      "marker": "lavoro/foia/runs/foia-2026-12/finished",
+      "lock": "lavoro/foia/runs/foia-2026-12/script.lock",
+      "stop": [],
+      "proc": "foia_run\\.sh foia-2026-12|--run-id foia-2026-12"
     },
     {
-      "id": "foia-expand-2026-12", "title": "Accesso civico — enti fuori IndicePA", "pillar": "FOIA", "kind": "misura",
+      "id": "foia-expand-2026-12",
+      "title": "Accesso civico — enti fuori IndicePA",
+      "pillar": "FOIA",
+      "kind": "misura",
       "what": "Lo stesso giro dell'accesso civico per gli 876 enti fuori IndicePA entrati nel perimetro il 7/12.",
-      "trigger": {"manual": true}, "needs": [], "stage": "", "workflow": "foia",
-      "log": "lavoro/foia/runs/foia-expand-2026-12/run.log", "marker": "lavoro/foia/runs/foia-expand-2026-12/finished",
-      "lock": "", "stop": [], "proc": "foia_run\\.sh foia-expand|--run-id foia-expand"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "foia",
+      "log": "lavoro/foia/runs/foia-expand-2026-12/run.log",
+      "marker": "lavoro/foia/runs/foia-expand-2026-12/finished",
+      "lock": "",
+      "stop": [],
+      "proc": "foia_run\\.sh foia-expand|--run-id foia-expand"
     },
     {
-      "id": "llm-countersearch", "title": "Contro-ricerca con più LLM (pilota T-001)", "pillar": "trasversale", "kind": "controprova",
+      "id": "llm-countersearch",
+      "title": "Contro-ricerca con più LLM (pilota T-001)",
+      "pillar": "trasversale",
+      "kind": "controprova",
       "what": "Sui negativi, più assistenti AI cercano la sezione che il software non ha trovato; ogni caso trovato diventa un bug da correggere nel software.",
-      "trigger": {"manual": true}, "needs": [], "stage": "", "workflow": "at",
-      "log": "lavoro/llm-countersearch/pilot-2026-12/run.log", "marker": "", "lock": "", "stop": [], "proc": "llm_countersearch"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "at",
+      "log": "lavoro/llm-countersearch/pilot-2026-12/run.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "llm_countersearch"
     },
     {
-      "id": "llm-nosite-2026-12", "title": "Enti senza sito in IndicePA: sito chiesto alle LLM", "pillar": "AT", "kind": "scoperta",
+      "id": "llm-negatives-2026-12",
+      "title": "AT — contro-ricerca con più LLM su tutti i negativi",
+      "pillar": "AT",
+      "kind": "controprova",
+      "what": "Per ognuno dei 2.892 enti la cui sezione non è stata trovata da nessun gradino dell'imbuto, una LLM a rotazione (ChatGPT, DeepSeek, Claude, Mistral, Qwen, Grok) cerca la sezione; l'URL proposto vale solo se passa la verifica del software, e ogni sezione trovata così è un bug con ticket.",
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "at",
+      "log": "lavoro/llm-countersearch/negatives-2026-12/ask.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "run.py ask --run negatives-2026-12",
+      "then": "verify degli URL proposti (dal server, poi da casa per gli irraggiungibili) e ticket per classe di mancata rilevazione."
+    },
+    {
+      "id": "llm-nosite-2026-12",
+      "title": "Enti senza sito in IndicePA: sito chiesto alle LLM",
+      "pillar": "AT",
+      "kind": "scoperta",
       "what": "Per i 725 enti senza sito in IndicePA e senza misura AT, una LLM per ente cerca il sito istituzionale; il sito proposto vale solo se la sezione passa la validazione.",
-      "trigger": {"manual": true}, "needs": [], "stage": "", "workflow": "at",
-      "log": "lavoro/llm-countersearch/nosite-2026-12/ask.log", "marker": "lavoro/llm-countersearch/nosite-2026-12/ask.finished",
-      "lock": "", "stop": [], "proc": "llm_countersearch/run.py ask --run nosite"
+      "trigger": {
+        "manual": true
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "at",
+      "log": "lavoro/llm-countersearch/nosite-2026-12/ask.log",
+      "marker": "lavoro/llm-countersearch/nosite-2026-12/ask.finished",
+      "lock": "",
+      "stop": [],
+      "proc": "llm_countersearch/run.py ask --run nosite"
     },
     {
-      "id": "jobs-watchdog", "title": "Sorveglianza dei lavori lunghi", "pillar": "trasversale", "kind": "manutenzione",
+      "id": "jobs-watchdog",
+      "title": "Sorveglianza dei lavori lunghi",
+      "pillar": "trasversale",
+      "kind": "manutenzione",
       "what": "Ogni 30 minuti riavvia i lavori interrotti, rispettando lock, marcatori, finestra notturna e tunnel.",
-      "trigger": {"cron": "*/30 * * * *"}, "needs": [], "stage": "", "workflow": "overview",
-      "log": "log/jobs-watchdog.log", "marker": "", "lock": "", "stop": [], "proc": "jobs_watchdog\\.sh"
+      "trigger": {
+        "cron": "*/30 * * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "overview",
+      "log": "log/jobs-watchdog.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "jobs_watchdog\\.sh"
     },
     {
-      "id": "build-status", "title": "Stato dei lavori sul sito", "pillar": "trasversale", "kind": "pubblicazione",
+      "id": "build-status",
+      "title": "Stato dei lavori sul sito",
+      "pillar": "trasversale",
+      "kind": "pubblicazione",
       "what": "Ogni 5 minuti rigenera lo stato che questa pagina legge.",
-      "trigger": {"cron": "*/5 * * * *"}, "needs": [], "stage": "", "workflow": "overview",
-      "log": "log/build-status.log", "marker": "", "lock": "", "stop": [], "proc": "build_status\\.py"
+      "trigger": {
+        "cron": "*/5 * * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "overview",
+      "log": "log/build-status.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "build_status\\.py"
     },
     {
-      "id": "build-hub", "title": "Sito del Monitor", "pillar": "trasversale", "kind": "pubblicazione",
+      "id": "build-hub",
+      "title": "Sito del Monitor",
+      "pillar": "trasversale",
+      "kind": "pubblicazione",
       "what": "Ogni ora rigenera le pagine del portale (documentazione, roadmap, lavori) e il cruscotto web.",
-      "trigger": {"cron": "17 * * * *"}, "needs": [], "stage": "real-site", "workflow": "overview",
-      "log": "log/build-hub.log", "marker": "", "lock": "", "stop": [], "proc": "build_hub\\.py"
+      "trigger": {
+        "cron": "17 * * * *"
+      },
+      "needs": [],
+      "stage": "real-site",
+      "workflow": "overview",
+      "log": "log/build-hub.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "build_hub\\.py"
     },
     {
-      "id": "residential-night-stop", "title": "Chiusura della finestra di casa", "pillar": "trasversale", "kind": "manutenzione",
+      "id": "residential-night-stop",
+      "title": "Chiusura della finestra di casa",
+      "pillar": "trasversale",
+      "kind": "manutenzione",
       "what": "Alle 07:00 ferma i lavori via casa, salvo estensione della finestra decisa da Fabio; riprendono la notte dopo.",
-      "trigger": {"cron": "0 7 * * *"}, "needs": [], "stage": "", "workflow": "overview",
-      "log": "log/jobs-watchdog.log", "marker": "", "lock": "", "stop": [], "proc": "residential_night_stop\\.sh"
+      "trigger": {
+        "cron": "0 7 * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "overview",
+      "log": "log/jobs-watchdog.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "residential_night_stop\\.sh"
     },
     {
-      "id": "backup-secondario", "title": "Backup su un secondo server", "pillar": "trasversale", "kind": "manutenzione",
+      "id": "backup-secondario",
+      "title": "Backup su un secondo server",
+      "pillar": "trasversale",
+      "kind": "manutenzione",
       "what": "Ogni notte una copia completa dei dati su un secondo server, 14 copie a rotazione.",
-      "trigger": {"cron": "30 2 * * *"}, "needs": [], "stage": "", "workflow": "overview",
-      "log": "log/backup-secondario.log", "marker": "", "lock": "", "stop": [], "proc": "backup_secondario\\.sh"
+      "trigger": {
+        "cron": "30 2 * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "overview",
+      "log": "log/backup-secondario.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "backup_secondario\\.sh"
     },
     {
-      "id": "weekly-snapshot", "title": "Snapshot settimanale pubblico", "pillar": "trasversale", "kind": "pubblicazione",
+      "id": "weekly-snapshot",
+      "title": "Snapshot settimanale pubblico",
+      "pillar": "trasversale",
+      "kind": "pubblicazione",
       "what": "Ogni domenica tutti i dati, prove comprese, in un archivio pubblico verificato per rifare tutto altrove (SNAPSHOTS.md).",
-      "trigger": {"cron": "30 3 * * 0"}, "needs": [], "stage": "snapshot", "workflow": "overview",
-      "log": "log/snapshot.log", "marker": "", "lock": "", "stop": [], "proc": "weekly_snapshot\\.sh|snapshot\\.py build"
+      "trigger": {
+        "cron": "30 3 * * 0"
+      },
+      "needs": [],
+      "stage": "snapshot",
+      "workflow": "overview",
+      "log": "log/snapshot.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "weekly_snapshot\\.sh|snapshot\\.py build"
     },
     {
-      "id": "ooni-watchdog", "title": "Servizi OONI", "pillar": "trasversale", "kind": "manutenzione",
+      "id": "ooni-watchdog",
+      "title": "Servizi OONI",
+      "pillar": "trasversale",
+      "kind": "manutenzione",
       "what": "Ogni 10 minuti controlla i servizi OONI locali usati dalle misure e riavvia quelli bloccati.",
-      "trigger": {"cron": "*/10 * * * *"}, "needs": [], "stage": "", "workflow": "overview",
-      "log": "log/ooni-watchdog.log", "marker": "", "lock": "", "stop": [], "proc": "ooni_watchdog\\.sh"
+      "trigger": {
+        "cron": "*/10 * * * *"
+      },
+      "needs": [],
+      "stage": "",
+      "workflow": "overview",
+      "log": "log/ooni-watchdog.log",
+      "marker": "",
+      "lock": "",
+      "stop": [],
+      "proc": "ooni_watchdog\\.sh"
     }
   ]
 }

@@ -111,6 +111,12 @@ software sull'URL proposto. Una LLM non conferma né smentisce una non conformit
   domanda e cancellazione, cronologie verificate pulite. DeepSeek non è collegato nel Chrome condiviso (rimanda al
   login): escluso finché Fabio non lo collega. Prova su Sabbioneta: Qwen e Grok trovano `sabbioneta.e-pal.it/L190`.
 
+- 14/12/2026: Fabio ha collegato ChatGPT e DeepSeek nel Chrome condiviso. DeepSeek: ricerca web attiva, chat
+  cancellata subito dopo la risposta via API (`/api/v0/chat_session/delete`); provato su Sabbioneta, cronologia
+  verificata pulita. Partito il giro completo `negatives-2026-12` (`sample-negatives`): 2.892 enti con un esito
+  negativo dell'imbuto in un run qualsiasi e mai trovati (esclusi 159 trovati dopo, da alt-entries o L5, e i 18 del
+  pilota), una LLM per caso a rotazione fra 6, una domanda ogni 60 s (2-3 giorni). Poi `verify` e ticket per classe.
+
 ## Risultati del pilota (7/12/2026)
 
 40 casi (20 AT, 20 accesso civico) × 6 LLM. Gemini si è fermata dopo 27 risposte, esclusa il 5/12. DeepSeek non è

@@ -141,6 +141,44 @@ def cmd_sample_nosite(a) -> int:
     return 0
 
 
+def cmd_sample_negatives(a) -> int:
+    """Tutti i negativi AT ancora aperti (14/12, giro completo di T-001 dopo T-002): enti con un esito negativo
+    dell'imbuto in un run qualsiasi e mai `found_from_home` in nessun run; escluse le prove e i casi già chiesti nei
+    run indicati (`--skip-runs`). Dati dell'ente dall'ultimo run che lo ha misurato (sito alternativo compreso)."""
+    d = sqlite3.connect(f"file:{DISCOVERY_DB}?mode=ro", uri=True)
+    q = ("SELECT s.entity_id, s.outcome, s.run, e.data FROM entity_status s JOIN entities e ON e.run=s.run AND "
+         "e.entity_id=s.entity_id WHERE s.run NOT LIKE '%test%' AND s.run NOT LIKE '%regress%' "
+         "ORDER BY s.entity_id, s.rowid")
+    last: dict[str, tuple] = {}
+    found: set[str] = set()
+    for eid, outc, run, data in d.execute(q):
+        if outc == "found_from_home":
+            found.add(eid)
+        elif outc in AT_NEG:
+            last[eid] = (outc, run, json.loads(data))
+    skip: set[str] = set()
+    for r in filter(None, a.skip_runs.split(",")):
+        p = WORK / r / "countersearch.sqlite"
+        if p.exists():
+            skip |= {x for (x,) in sqlite3.connect(f"file:{p}?mode=ro", uri=True).execute(
+                "SELECT entity_id FROM cases WHERE pillar='at'")}
+    c = connect(a.run)
+    n = 0
+    for eid, (outc, run, e) in sorted(last.items()):
+        if eid in found or eid in skip:
+            continue
+        home = e.get("home_url") or ""
+        c.execute("INSERT OR IGNORE INTO cases VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  (f"at:{eid}", "at", eid, e.get("name", ""), home, outc, run, e.get("category", ""),
+                   e.get("region", ""), PROMPTS["at"].format(name=e.get("name", ""), cf=eid, home=home or "non noto"),
+                   now()))
+        n += 1
+    c.commit()
+    print(f"{now()} negativi AT aperti {a.run}: {n} casi ({len(found & set(last))} poi trovati esclusi, "
+          f"{len(skip & set(last))} già chiesti esclusi)")
+    return 0
+
+
 def cmd_export_sites(a) -> int:
     """Candidati per `discovery alt-entries --extra-candidates`: per ogni ente, i siti (e le sezioni) proposti dalle
     LLM, nell'ordine delle risposte. Solo una pista: vale la validazione dell'imbuto, prova del titolare compresa."""
@@ -404,6 +442,9 @@ def main(argv=None) -> int:
     s.add_argument("--run", required=True)
     s.add_argument("--monitor-run", type=Path, default=ROOT / "build" / "real" / "run.json")
     s.add_argument("--ipa", type=Path, default=ROOT / "lavoro" / "ipa" / "enti-2026-11-11.csv")
+    s = sub.add_parser("sample-negatives")
+    s.add_argument("--run", required=True)
+    s.add_argument("--skip-runs", default="pilot-2026-12", help="run della contro-ricerca i cui casi AT si saltano")
     s = sub.add_parser("export-sites")
     s.add_argument("--run", required=True)
     s.add_argument("--out", type=Path, required=True)
@@ -416,7 +457,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     return {"sample": cmd_sample, "ask": cmd_ask, "verify": cmd_verify, "report": cmd_report,
             "reparse": cmd_reparse,
-            "sample-nosite": cmd_sample_nosite, "export-sites": cmd_export_sites}[a.cmd](a)
+            "sample-nosite": cmd_sample_nosite, "sample-negatives": cmd_sample_negatives, "export-sites": cmd_export_sites}[a.cmd](a)
 
 
 if __name__ == "__main__":

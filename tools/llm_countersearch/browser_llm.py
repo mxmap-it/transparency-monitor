@@ -69,6 +69,16 @@ def cleanup(page, llm: str) -> str:
             return "deleted" if st == 200 else f"delete_failed_{st}"
         if llm == "qwen":
             return _qwen_ui_delete(page, url)
+        if llm == "deepseek":  # 14/12: collegata da Fabio; ricerca web attiva (searchEnabled), cancellazione da API
+            m = re.search(r"/chat/s/([0-9a-f-]{36})", url)
+            if not m:
+                return "no_id"
+            st = page.evaluate("""async (c) => { const t = JSON.parse(localStorage.getItem('userToken') || 'null')?.value;
+                if (!t) return -1; const r = await fetch('/api/v0/chat_session/delete', {method:'POST', credentials:'include',
+                headers:{'content-type':'application/json', authorization:'Bearer ' + t},
+                body: JSON.stringify({chat_session_id: c})}); const j = await r.json().catch(() => ({}));
+                return r.status === 200 && j.code === 0 ? 200 : (r.status * 1000 + (j.code || 0)); }""", m.group(1))
+            return "deleted" if st == 200 else f"delete_failed_{st}"
         return "unsupported"
     except Exception as exc:  # noqa: BLE001
         return f"error: {type(exc).__name__}"[:80]
