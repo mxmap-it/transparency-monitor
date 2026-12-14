@@ -20,9 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 BI_VERSION = "2.18.3"
 BI_DIST = ROOT / "lavoro" / "vendor" / f"bi-{BI_VERSION}" / "package" / "dist"
 ASSETS = Path(__file__).resolve().parent / "assets"
-REPO = "https://github.com/mxmap-it/transparency-monitor"
+IDENTITY = json.loads((ROOT / "brand" / "identity.json").read_text(encoding="utf-8"))  # fonte unica (Fabio 14/12)
+REPO = IDENTITY["repo"]
+SITE_URL = ("https://" + IDENTITY["domain"].strip("/") + "/") if IDENTITY.get("domain") else IDENTITY["base_url"]
+BOT_URL = f"https://t.me/{IDENTITY['telegram_bot']}"
 STATUS_JSON = ROOT / "build" / "public" / "status" / "status.json"
-TELEGRAM = "https://t.me/+h-g4IB1uuZg1MWM0"  # gruppo Telegram della comunità (Fabio, 7/12/2026)
+TELEGRAM = IDENTITY["telegram_group_url"]  # gruppo Telegram della comunità (Fabio, 7/12 e 14/12/2026)
 ISSUES = f"{REPO}/issues"
 
 # menu principale: (voce, link) oppure (voce, [(voce, link), ...]) per un menu a tendina
@@ -263,12 +266,23 @@ def build_brand(run: dict, dest: Path, page) -> None:
                     f'<img src="{f}" alt="" width="120" height="120" style="background:{"#0066cc" if "white" in f else "#f5f6f7"};'
                     f'border-radius:12px;padding:8px"><p class="small mt-2 mb-1">{e(d)}</p>'
                     f'<a href="{f}" download>Scarica</a></div></div></div>' for f, d in files)
+    kit = [("avatar-bot.png", "Avatar del bot Telegram, 640×640"), ("avatar-group.png", "Avatar del gruppo, 640×640"),
+           ("telegram-bot-description.png", "Immagine della descrizione del bot, 640×360"),
+           ("preview-github.png", "Anteprima social di GitHub, 1280×640"), ("preview-social.png", "Anteprima Open Graph, 1200×630"),
+           ("cover-x-mastodon.png", "Copertina X e Mastodon, 1500×500"), ("cover-linkedin.png", "Copertina LinkedIn, 1584×396"),
+           ("cover-telegram-post.png", "Immagine per i post, 1280×720")]
+    kit_html = "".join(f'<div class="col-12 col-md-6 col-lg-4 mb-3"><div class="card card-bg h-100"><div class="card-body">'
+                       f'<img src="brand/{f}" alt="{e(d)}" style="width:100%;height:auto;border-radius:8px">'
+                       f'<p class="small mt-2 mb-1">{e(d)}</p><a href="brand/{f}" download>Scarica PNG</a> · '
+                       f'<a href="brand/{f.replace(".png", ".svg")}" download>SVG</a></div></div></div>' for f, d in kit)
     b = ('<h1>Logo e brand kit</h1><p class="lead">Il marchio di Transparency Monitor: una lente che osserva un grafico, '
          'con la spunta della verifica. Blu <code>#0066CC</code> (Bootstrap Italia), verde <code>#00CF86</code>, '
          'caratteri Titillium Web.</p>' + f'<div class="row">{cards}</div>' +
          '<h2>Uso</h2><ul><li>Il marchio si usa per parlare del progetto e dei suoi dati, citando «Transparency '
          'Monitor».</li><li>Non va usato in modo da far credere che un ente pubblico o ANAC siano autori o promotori '
-         'del progetto.</li></ul>')
+         'del progetto.</li></ul>'
+         '<h2>Kit per i social e Telegram</h2><p>Stessa grafica per sito, bot, gruppo, GitHub e social; si rigenera da '
+         '<code>brand/generate.py</code> (fonte: <code>brand/identity.json</code>).</p>' + f'<div class="row">{kit_html}</div>')
     page(dest, "brand.html", "Logo e brand kit", b, run, description="Logo e brand kit di Transparency Monitor.")
 
 
@@ -287,6 +301,10 @@ def copy_assets(dest: Path) -> None:
     """Bootstrap Italia (css, js, font, icone) e logo nel sito."""
     for f in [*ASSETS.glob("*.svg"), *ASSETS.glob("*.png")]:
         shutil.copyfile(f, dest / f.name)
+    kit = ROOT / "brand"  # kit di identità (brand/generate.py): scaricabile dalla pagina Logo e brand kit
+    (dest / "brand").mkdir(exist_ok=True)
+    for f in [*kit.glob("*.svg"), *(kit / "png").glob("*.png")]:
+        shutil.copyfile(f, dest / "brand" / f.name)
     if not BI_DIST.exists():  # nei test e in CI: pagine senza stile, nessun errore
         print(f"attenzione: manca {BI_DIST} (tools/vendor_bootstrap_italia.sh): sito senza Bootstrap Italia")
         return
@@ -636,8 +654,8 @@ def build_community(run: dict, dest: Path, page) -> None:
     tg = (f'<a class="btn btn-primary" href="{e(TELEGRAM)}" target="_blank" rel="noopener">Entra nel gruppo Telegram</a>' if TELEGRAM
           else '<span class="badge bg-warning text-dark">in apertura</span> <span class="text-muted">il canale '
                'Telegram del progetto sta per essere creato: il link comparirà qui.</span>')
-    cards = [("Gruppo Telegram", "Aggiornamenti, discussioni sui risultati, domande sul metodo. Aperto a cittadini, "
-              "giornalisti, RPCT ed enti.", tg),
+    cards = [("Gruppo Telegram", "Gli sviluppi del progetto, discussioni sui risultati, domande sul metodo. Aperto a "
+              "cittadini, giornalisti, RPCT ed enti pubblici.", tg),
              ("Segnala un errore", "Un ente risulta senza sezione ma la sezione c'è? È un nostro bug: segnalacelo "
               "con l'indirizzo giusto.", f'<a class="btn btn-outline-primary" href="{REPO}/issues/new" '
               'rel="noopener">Apri una segnalazione</a>'),
@@ -648,8 +666,16 @@ def build_community(run: dict, dest: Path, page) -> None:
              ("Sei un giurista?", "Ci servono risposte su alcuni punti di diritto: accordi quadro, convenzioni, "
               "potere sostitutivo.", '<a class="btn btn-outline-primary" href="../esenzioni-pvl-domande.html">Le '
               'domande aperte</a>'),
-             ("Sei un ente?", "Se la tua sezione non risulta trovata, indicaci dove sta: il software la verificherà.",
-              '<a class="btn btn-outline-primary" href="segnalazioni.html">Come funziona</a>')]
+             ("Sei un ente pubblico?", "Vuoi capire un esito, metterti in regola o chiedere un chiarimento? Scrivici nel "
+              "gruppo: rispondiamo noi e gli enti che hanno già risolto. Se la tua sezione non risulta trovata, indicaci "
+              "dove sta: il software la verificherà.",
+              (f'<a class="btn btn-outline-primary" href="{e(TELEGRAM)}" target="_blank" rel="noopener">Chiedi nel gruppo</a> '
+               '<a class="btn btn-link" href="segnalazioni.html">Come funziona</a>')),
+             ("Aiuta altri enti", "Hai già messo in regola la tua sezione o i link della PVL? Racconta come: è la via più "
+              "rapida per gli enti che hanno lo stesso gestore o lo stesso problema.",
+              f'<a class="btn btn-outline-primary" href="{e(TELEGRAM)}" target="_blank" rel="noopener">Entra nel gruppo</a>'),
+             ("Il bot del progetto", "Novità, lavori in corso, il sito e la scheda del tuo ente con un comando: /start.",
+              f'<a class="btn btn-outline-primary" href="{e(BOT_URL)}" target="_blank" rel="noopener">@{e(IDENTITY["telegram_bot"])}</a>')]
     c = "".join(f'<div class="col-12 col-md-6 col-lg-4 mb-3"><div class="card card-bg h-100 shadow-sm"><div class="card-body">'
                 f'<h2 class="h5 card-title">{e(t)}</h2><p class="card-text">{e(d)}</p>{a}</div></div></div>'
                 for t, d, a in cards)

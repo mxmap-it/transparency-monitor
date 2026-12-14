@@ -1,0 +1,16 @@
+{
+  "schema": "transparency-monitor.identity/0.1",
+  "note": "Fonte unica dell'identità pubblica (Fabio, 14/12/2026). Indirizzo, nomi e testi del sito, del bot, del gruppo Telegram e di GitHub si leggono da qui. Quando arriva l'indirizzo definitivo: si imposta `domain`, poi `python brand/generate.py` e `python tools/telegram/publish_identity.py --photos`, e si ripubblica il sito (vedi brand/README.md).",
+  "name": "Transparency Monitor",
+  "tagline": "Osservatorio civico su trasparenza e pubblicità degli enti pubblici",
+  "claim": "Misure ripetibili, prove archiviate, dati aperti",
+  "base_url": "https://visibilita.51-158-36-151.sslip.io/public/site-real/",
+  "domain": "",
+  "repo": "https://github.com/mxmap-it/transparency-monitor",
+  "telegram_bot": "TransparencyMonitorItaliaBot",
+  "telegram_group_url": "https://t.me/+h-g4IB1uuZg1MWM0",
+  "telegram_pinned": 0,
+  "colors": {"blue": "#0066CC", "blue_dark": "#004C99", "navy": "#17324D", "green": "#00CF86", "paper": "#FFFFFF", "mist": "#F0F6FC"},
+  "languages": ["it"],
+  "future": ["versione tedesca dei testi del bot e del gruppo (enhancement)"]
+}

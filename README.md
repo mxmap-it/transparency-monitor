@@ -1,14 +1,22 @@
-# Monitoraggio PVL e Amministrazione trasparente
+<p align="center"><img src="visibilita_pa/dashboards/assets/logo-512.png" alt="Transparency Monitor" width="120"></p>
 
-Osservatorio nazionale della **Pubblicità a valore legale (PVL)** dei contratti pubblici e dell'**accessibilità e
-indicizzabilità delle sezioni «Amministrazione trasparente»** di tutte le pubbliche amministrazioni italiane.
-Comprende un servizio di **re-indicizzazione** di ciò che risulta bloccato e, come progetto figlio, un osservatorio
-dei **robots.txt / llms.txt** delle PA italiane ed europee.
+# Transparency Monitor
 
-Repository **privato** finché Fabio Pietrosanti non decide altrimenti. Nato come modulo `tools/trasparenza/` di
-[analisi-spesa-ict](https://github.com/mxmap-it/analisi-spesa-ict) (ticket #57, #61, #63, #64), già chiamato
-`visibilita-pa` (il pacchetto Python si chiama ancora `visibilita_pa`). Codice EUPL-1.2 ([`LICENSE`](LICENSE)),
-dati CC BY 4.0 ([`LICENSE-DATI`](LICENSE-DATI)).
+**Osservatorio civico su trasparenza e pubblicità degli enti pubblici.** Ogni mese misura, per tutti gli enti
+pubblici italiani, la sezione **«Amministrazione trasparente»** (trovabile dalla home, indicizzabile dai motori) e
+i link della **pubblicità a valore legale (PVL)** dei contratti; accesso civico e whistleblowing in preparazione.
+Misure ripetibili, prove archiviate, dati aperti.
+
+🌐 [Sito](https://visibilita.51-158-36-151.sslip.io/public/site-real/) (indirizzo provvisorio) ·
+💬 [Gruppo Telegram](https://t.me/+h-g4IB1uuZg1MWM0) · 🤖 [@TransparencyMonitorItaliaBot](https://t.me/TransparencyMonitorItaliaBot) ·
+📦 [Snapshot settimanali](SNAPSHOTS.md) · 🤝 [Contribuire con un agente AI](AGENT-QUICKSTART.md)
+
+Il gruppo è aperto a chi segue il progetto e agli **enti pubblici** che vogliono capire un esito, mettersi in
+regola, chiedere chiarimenti o aiutare altri enti. Identità e indirizzi: [`brand/`](brand/README.md).
+
+Nato come modulo `tools/trasparenza/` di [analisi-spesa-ict](https://github.com/mxmap-it/analisi-spesa-ict) (ticket
+#57, #61, #63, #64), già chiamato `visibilita-pa` (il pacchetto Python si chiama ancora `visibilita_pa`). Codice
+EUPL-1.2 ([`LICENSE`](LICENSE)), dati CC BY 4.0 ([`LICENSE-DATI`](LICENSE-DATI)).
 
 **Per chi riprende il lavoro (persona o agente):** leggi in quest'ordine [`STATE.md`](STATE.md) (punto di
 ripresa), [`PIANO.md`](PIANO.md) (piano di lavoro), [`ANALISI-ARCHITETTURA.md`](ANALISI-ARCHITETTURA.md)

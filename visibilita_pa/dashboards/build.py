@@ -401,6 +401,8 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} — Transparency Monitor</title><meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)} — Transparency Monitor"><meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{portal.SITE_URL}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 {portal.head_assets(up)}{style}<style>{portal.PORTAL_CSS}</style></head><body>
 <a class="visually-hidden-focusable" href="#tm-main">Vai al contenuto</a>
 {portal.header(run, rel, up)}
