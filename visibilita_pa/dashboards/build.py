@@ -118,7 +118,7 @@ STATUS_LABEL = {"at_compliant": "sezioni vive indicizzabili", "at_not_indexable"
                 "at_not_live": "non più sezione viva"}  # solo nei cambiamenti (map.py remeasure)
 STATUS_COLOR = {"ok": "var(--ok)", "warn": "var(--warn)", "bad": "var(--bad)", "muted": "var(--muted)"}
 # esiti AT dei run veri (verdetti at-map-0.2, products/at/indexability.VERDICTS) e nomi dei gestori
-OUTCOME_LABEL = {"indexable": "indicizzabile", "blocked_robots_home": "bloccata dal robots.txt del sito istituzionale",
+OUTCOME_LABEL = {"indexable": "indicizzabile", "unstructured": "non strutturata secondo l'allegato A", "blocked_robots_home": "bloccata dal robots.txt del sito istituzionale",
                  "blocked_robots_section": "bloccata dal robots.txt dell'host della sezione",
                  "blocked_noindex": "esclusa con noindex", "blocked_waf_ua": "respinta dal WAF per User-Agent",
                  "blocked_waf_ip": "respinta dal WAF per IP/ASN", "blocked_challenge": "challenge JavaScript",
@@ -191,7 +191,7 @@ HOW_MEASURED = {
                        "trasparente») che non ha le sotto-sezioni di primo livello dell'allegato A del d.lgs. 33/2013 "
                        "(per esempio solo un elenco di documenti): trovata dall'imbuto di conferma dei negativi, che apre "
                        "tutti i menu e legge tutti i link; se ne misura comunque l'indicizzabilità (at-confirm)",
-    "at_missing": "non misurata: il giro AT completo dalla home (R4.5) non è ancora stato fatto",
+    "at_missing": "sezione non trovata dalla home dopo tutti i gradini dell'imbuto (L0-L5)",
     "c1bis_missing": "livello 0: lettura dello snapshot del mirror ANAC, CIG senza avviso nella PVL",
     "c1_missing": "livello 0: lettura dello snapshot del mirror ANAC, avviso senza link ai documenti di gara",
     "c1bis_candidate": "livello 0: CIG senza avviso nella PVL nello snapshot del mirror ANAC, che l'analisi delle "
@@ -502,7 +502,11 @@ def build_index(run, dest):
     nbad = sum(1 for x in ents if at_bad(x))
     if run.get("review"):
         unm = st.get("at_not_measured", 0)
-        cards = [(len(ents), "enti nel perimetro IPA"), (len(ents) - unm, "enti con sezione AT misurata"),
+        pm = (run.get("perimeter_funnel") or {}).get("monitor") or {}
+        per = ("enti nel perimetro: " + ", ".join(f"{num(pm[k])} {t}" for k, t in (
+            ("ipa", "in IndicePA"), ("expand", "fuori IndicePA"), ("autonomous", "articolazioni autonome"))
+            if pm.get(k)) if pm else "enti nel perimetro")
+        cards = [(len(ents), per), (len(ents) - unm, f"enti con sezione AT misurata, su {num(len(ents))}"),
                  (cig, "CIG dal 2024 (mirror ANAC)")]
     else:
         cards = [(len(ents), "enti monitorati"), (cig, "CIG con avviso PVL"), (bad, "CIG con violazione PVL"),
@@ -804,8 +808,8 @@ def resources_html(x: dict, run: dict) -> str:
                         f"<td>{e(r.get('outcome', ''))}</td></tr>"
                         for r in res) + "</table>")
     if not res:
-        return ('<p class=muted>Sezione non ancora misurata: la mappa AT di novembre parte dai link PVL e non ha '
-                'trovato sezioni vive per questo ente; il giro AT completo (R4.5) non è ancora stato fatto. '
+        return ('<p class=muted>Sezione non ancora misurata: la mappa AT parte dai link PVL e non ha '
+                'trovato sezioni vive per questo ente e l\'imbuto dalla home non ha ancora un esito misurabile. '
                 'Stato <b>ignoto</b>, non una violazione.</p>')
     return ("<table><tr><th>sezione</th><th>gestore</th><th>scoperta via</th><th>esito</th><th>motori bloccati</th>"
             "<th>misurata</th><th>prove (sha256)</th></tr>" +
@@ -1186,12 +1190,14 @@ def build_violations(run, dest):
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 
-PVL_STEPS = (  # (codice, passo della catena, domanda) — pagina del pilastro PVL
-    ("c1bis_candidate", "Avviso pubblicato", "la procedura ha il suo avviso nella PVL di ANAC?"),
-    ("c1_candidate", "Link ai documenti", "l'avviso contiene il collegamento ai documenti di gara?"),
-    ("link_malformed", "Link scritto bene", "l'indirizzo si può aprire così come è scritto?"),
-    ("unreachable", "Link raggiungibile", "il collegamento porta davvero ai documenti, anche da casa e in giorni diversi?"),
-    ("generic", "Link all'atto", "porta ai documenti di quella procedura, non a una pagina generica?"),
+PVL_STEPS = (  # (codici sommati nel passo, passo della catena, domanda) — pagina del pilastro PVL (T-008 R1-R2)
+    (("c1bis_candidate",), "Avviso pubblicato", "la procedura ha il suo avviso nella PVL di ANAC?"),
+    (("c1_candidate",), "Link ai documenti", "l'avviso contiene il collegamento ai documenti di gara?"),
+    (("link_malformed", "link_host_typo", "link_legacy_govit", "link_internal_host"), "Link scritto bene",
+     "l'indirizzo si può aprire così come è scritto, verso un host pubblico e vivo?"),
+    (("unreachable", "unreachable_candidate"), "Link raggiungibile",
+     "il collegamento porta davvero ai documenti, anche da casa e in giorni diversi?"),
+    (("generic",), "Link all'atto", "porta ai documenti di quella procedura, non a una pagina generica?"),
 )
 
 
@@ -1211,19 +1217,27 @@ def build_pvl(run, dest):
         b += '<div class="tm-cards">' + fig_card("CIG con violazione PVL (stati proposti)",
                                                  confidence.split(cf_pvl_tally(ents))) + "</div>" + double_note(run)
     b += '<h2>La catena, passo per passo</h2><ol class="tm-flow">'
-    for code, step, q in PVL_STEPS:
-        if code not in vio:
+    for codes, step, q in PVL_STEPS:
+        have = [vio[c] for c in codes if c in vio]
+        if not have:
             continue
-        cls, v = vio[code]
-        u = v.get("unit") or ""
-        fig = ("misura in preparazione" if v["count"] is None else
-               f'{num(v.get("confirmed"))} {u} confermati · {num(v.get("candidate"))} {u} candidati')
+        measured = [v for _c, v in have if v["count"] is not None]
+        u = (have[0][1].get("unit") or "")
+        if measured:
+            conf = sum(v.get("confirmed") or 0 for v in measured)
+            cand = sum(v.get("candidate") or 0 for v in measured)
+            fig = f'{num(conf)} {u} confermati · {num(cand)} {u} candidati'
+        else:
+            fig = "misura in preparazione"
+        links = " · ".join(f'<a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a>' for cls, _v in have) \
+            if len(have) > 1 else ""
         b += (f'<li><b>{e(step)}</b><br><span class="small">{e(q)}</span><br>'
-              f'<a class="small" href="violazioni.html#{e(slug(cls))}">{e(fig)}</a></li>')
+              f'<a class="small" href="violazioni.html#{e(slug(have[0][0]))}">{e(fig)}</a>'
+              + (f'<br><span class="small muted">{links}</span>' if links else "") + '</li>')
     b += "</ol>"
     b += '<h2>Come si misura</h2>' + WD.figure("pvl")
     others = [(cls, v) for cls, v in run["violations"].items() if v["product"] == "pvl"
-              and v.get("code") not in {c for c, *_ in PVL_STEPS}]
+              and v.get("code") not in {c for cs, *_ in PVL_STEPS for c in cs}]
     if others:
         b += ("<p>Altri difetti del link, ciascuno con il suo tipo: " +
               ", ".join(f'<a href="violazioni.html#{e(slug(c))}">{e(c)}</a>' for c, _ in others) + ".</p>")
@@ -1370,11 +1384,20 @@ def build_insight(run, dest):
          "<blockquote>Tutto ciò che ha confidenza più bassa di «confermato», con il costo stimato per salire "
          "di livello. Scala " + e(run.get("confidence_version", "confidence-0.1")) +
          ": il livello è derivato dai campi misurati, ricalcolabile su ogni run senza rimisurare.</blockquote>")
+    hd = run.get("headline") or {}
+    hat, hpvl = hd.get("at") or {}, hd.get("pvl") or {}
+    pvl_s = confidence.split(pvl_t)
+    # T-008 R3-R4: le due cifre pubbliche come in Panoramica (candidato = misurato + candidato), poi la scala
+    b += ('<p>Le cifre pubbliche, le stesse della Panoramica: violazioni AT <b>' + num(hat.get("confirmed")) +
+          '</b> enti confermati e <b>' + num(hat.get("candidate")) + '</b> candidati; violazioni PVL <b>' +
+          num(pvl_s["confirmed"]) + '</b> CIG confermati e <b>' + num(pvl_s["candidate"]) + '</b> candidati. '
+          '«Candidato» qui somma i livelli «misurato» e «candidato» della scala.</p>')
     b += '<div class="tm-cards">'
     for lv in CF_LEVELS:
-        b += (f'<div class="tm-card"><div class="n">{num(at_t[lv])}</div><div class="l">enti AT {e(CF_LABEL[lv])}</div></div>')
-    b += (f'<div class="tm-card"><div class="n">{num(pvl_t["candidate"] + pvl_t["unknown"])}</div>'
-          '<div class="l">CIG PVL da approfondire</div></div></div>')
+        b += (f'<div class="tm-card"><div class="n">{num(at_t[lv])}</div><div class="l">enti con esito AT di livello '
+              f'«{e(CF_LABEL[lv])}» (conformi e non)</div></div>')
+    b += (f'<div class="tm-card"><div class="n">{num(pvl_s["candidate"] + pvl_t["unknown"])}</div>'
+          '<div class="l">CIG PVL sotto «confermato» (candidati e ignoti)</div></div></div>')
     b += "<h2>La scala</h2><table><tr><th>livello</th><th>definizione</th><th>per salire di livello</th></tr>"
     for lv in CF_LEVELS:
         b += (f"<tr><td>{cfchip(lv)}</td><td>{e(CF_DESC[lv])}</td>"
@@ -1399,7 +1422,7 @@ def build_insight(run, dest):
         grp = by_plat[pname]
         nc = sum(1 for x in grp if x["confidence"]["at"] == "candidate")
         b += (f"<tr><td>{e(PLATFORM_LABEL.get(pname, pname))}</td><td class=num>{num(nc)}</td><td class=num>{num(len(grp) - nc)}</td>"
-              f"<td class=muted>{'giro AT completo (R4.5)' if pname == 'not_measured' else 'una controprova sul gestore può chiudere tutti i suoi enti'}</td></tr>")
+              f"<td class=muted>{'misura della sezione AT (imbuto dalla home)' if pname == 'not_measured' else 'una controprova sul gestore può chiudere tutti i suoi enti'}</td></tr>")
     b += "</table>"
     b += ("<h2>Coda degli enti</h2><p class=muted>Ordinata per peso (violazioni PVL) dentro ogni livello: "
           "da dove conviene partire.</p>"
@@ -1407,9 +1430,10 @@ def build_insight(run, dest):
           f"<th class=num>{'CIG PVL, non conformità candidata' if run.get('review') else 'violazioni PVL'}</th>"
           "<th>prossimo passo</th></tr>")
     order = {"unknown": 0, "candidate": 1}
-    for x in sorted(queue, key=lambda x: (order[x["confidence"]["at"]], -pvl_viol(x["pvl"])))[:30]:
+    shown = (lambda x: pvl_figs(x)["candidate"]) if run.get("review") else (lambda x: pvl_viol(x["pvl"]))
+    for x in sorted(queue, key=lambda x: (order[x["confidence"]["at"]], -shown(x), x["name"]))[:30]:
         lv = x["confidence"]["at"]
-        nxt = ("giro AT completo (R4.5)" if x["at"]["status"] == "at_not_measured" else CF_UPGRADE.get(lv, "—"))
+        nxt = ("misura della sezione AT (imbuto dalla home)" if x["at"]["status"] == "at_not_measured" else CF_UPGRADE.get(lv, "—"))
         b += (f'<tr><td>{ent_link(x, "enti/")}</td>'
               f'<td class=muted>{e(PLATFORM_LABEL.get(x["platform"], x["platform"]))}</td>'
               f'<td>{e(OUTCOME_LABEL.get(x["at"]["outcome"], x["at"]["outcome"]))}</td><td>{cfchip(lv)}</td>'

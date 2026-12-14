@@ -45,6 +45,45 @@
 - [ ] Un «rendiconto di esito» per ogni giro: universo, misurati, esiti per classe, confermati, in attesa.
 - [ ] Integrare il giro PVL di dicembre quando la controprova da casa finisce (STATE.md, punto di ripresa).
 
+### Fase 3 — rilievi della revisione del 14/12 (run.json del 12/12, da verificare uno per uno prima di correggere)
+
+- [x] R1 · pvl.html, passo «Link raggiungibile»: 0 candidati perché `unreachable_candidate` (103.391 CIG) non è letto
+      (`PVL_STEPS`, un codice per passo). Ogni passo deve sommare più codici.
+- [x] R2 · pvl.html, passo «Link scritto bene»: solo `link_malformed`; anche refuso dell'host, .gov.it scaduto, host
+      interno (25.163 in tutto).
+- [x] R3 · candidati PVL diversi tra le pagine: 237.487 (home, pvl: `confidence.split`, «misurato» conta come
+      candidato) e 103.391 (approfondimento: solo candidato + ignoto).
+- [x] R4 · candidati AT diversi: 1.290 in home e 940 + 1.490 in approfondimento; «19.222 confermati» mescola i
+      conformi confermati (15.511) con le violazioni confermate (3.711).
+- [ ] R5 · `at_missing` «non misurato» (testo fisso in make_real_data e build) mentre l'imbuto ha 1.331
+      `not_found_from_home`.
+- [ ] R6 · run etichettato novembre (`run_id` 2026-11-review, `months` fissi) con misure di dicembre.
+- [ ] R7 · FOIA fuori da run.json (letto dai manifest di lavoro/), senza run né data; stato contraddittorio
+      (sperimentale in statistiche, classe di violazione in Violazioni).
+- [ ] R8 · AT: 21.080 sezioni trovate contro 21.652 misurate; universi diversi (24.514 contro 24.771) mai spiegati.
+- [x] R9 · home «24.771 enti nel perimetro IPA»: comprende 876 enti fuori IndicePA e 125 autonomi.
+- [ ] R10 · «senza sito»: tre cifre (842, 488, 487) con definizioni diverse.
+- [ ] R11 · 7 enti `at_compliant` con verdetto `violation_art9`; 128 `not_decidable` dentro `at_not_measured`.
+- [ ] R12 · schede della home senza denominatore («su N misurati»; PVL: CIG con link, URL campionati).
+- [ ] R13 · statistiche PVL per regione: denominatore = tutti i CIG anche non campionati; nota R2.5 fuori luogo.
+- [ ] R14 · statistiche AT per regione e categoria: confermati + candidati sommati senza dirlo.
+- [ ] R15 · difetti del link PVL (lettura deterministica) mostrati come «candidati»: decidere il livello.
+- [ ] R16 · quantità PVL mai mostrate: in attesa 25.948, bloccati ai datacenter 93.022, non campionati 254.412, non
+      decidibili 390.231; manca l'imbuto PVL dall'universo all'esito.
+- [ ] R17 · tabelle «Enti con più casi» delle classi AT ordinate per CIG dell'ente: titolo da chiarire.
+- [x] R18 · hero: «quattro obblighi» verificati ogni mese, ma WB è in preparazione e FOIA è sperimentale.
+- [ ] R19 · testi vecchi: «giro AT completo (R4.5) non ancora fatto», «controprova IN CORSO → 03/12».
+- [ ] R20 · note sugli uffici con CF proprio: tre sottoinsiemi (1.942 CF/73 enti, 2.976 CF/113 enti, 2.349+627) non
+      spiegati.
+- [x] R21 · approfondimento: coda non ordinata per il valore mostrato; esito `unstructured` senza etichetta.
+- [x] R22 · statistiche, imbuto: «L5» senza etichetta, etichette diverse dalla home (usare `discovery.LABELS`).
+- Nota: R5, R6, R7, R15 e i testi di R19 dentro `tools/make_real_data.py` cambiano run.json, quindi anche gli
+  attesi di invarianza (`tests/test_invariance.py`, freeze con riga nel Registro di METODO). Si fanno insieme
+  all'integrazione del giro PVL di dicembre, che rigenera comunque run.json.
+- [ ] Rendiconto di esito per giro, un solo renderer usato in home, PVL, statistiche e approfondimento: intestazione
+      (run, date min-max delle misure, versioni), universo, una riga per pilastro (universo → misurati → esiti per
+      classe → confermati → in attesa), WB «non misurato».
+
 ## Fatto quando
 
 La pagina «Lavori in corso» mostra ogni lavoro reale con lo stato vero, i diagrammi dei flussi sono nelle pagine,
@@ -56,3 +95,9 @@ le cifre delle statistiche tornano tra le pagine, i test passano e la CI è verd
   e prossima esecuzione, pagina «Lavori in corso» rifatta (contatori per stato cliccabili, filtri per pilastro e tipo,
   prossime 24 ore, «parte dopo»), 5 flussi SVG e pagina «Come funziona». Corretto: la controprova da casa di dicembre
   risultava «conclusa» (la scheda guardava il marcatore di novembre).
+- 14/12: fase 3, prima parte (lato pagine). PVL: i passi della catena sommano più classi (scritto bene: 25.163
+  candidati; raggiungibile: 92.476 confermati e 103.391 candidati, prima 0). Approfondimento con le stesse due cifre
+  della Panoramica; schede per livello etichettate «conformi e non». Home: perimetro scomposto (23.770 IndicePA,
+  876 fuori, 125 articolazioni autonome), denominatore delle sezioni misurate. Hero senza «quattro obblighi».
+  Etichette dell'imbuto uguali in home e statistiche. Diagramma AT corretto: L1 indirizzi noti, L2-L3 headless e
+  interazione, L4 Chrome desktop (prima L1-L2 e L3-L4 erano sbagliati).

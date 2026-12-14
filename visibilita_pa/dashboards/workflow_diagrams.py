@@ -51,9 +51,12 @@ FLOWS: dict[str, dict] = {
         "steps": [
             ("L0 · pagina statica", "la home senza JavaScript: link e testo «Amministrazione trasparente»",
              "server", [("ok", "trovata: alla mappa")]),
-            ("L1-L2 · JavaScript e interazione", "la home con JavaScript, menu aperti e pulsanti premuti",
+            ("L1 · indirizzi noti", "ancora senza JavaScript, con i percorsi tipici delle piattaforme dei gestori",
              "server", [("ok", "trovata: alla mappa")]),
-            ("L3-L4 · browser reale", "Chrome vero, per i siti che respingono i client automatici", "browser",
+            ("L2-L3 · browser headless e interazione", "la home con JavaScript, poi menu aperti e banner dei "
+                                                        "cookie chiusi come farebbe una persona", "server",
+             [("ok", "trovata: alla mappa"), ("warn", "esiste ma la home non la collega")]),
+            ("L4 · Chrome desktop", "Chrome vero, per i siti che respingono i client automatici", "browser",
              [("warn", "solo il browser passa: respinta ai client automatici")]),
             ("L5 · linea di casa", "di notte, per gli enti che respingono il server", "casa",
              [("warn", "solo da casa: bloccata ai datacenter")]),

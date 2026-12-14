@@ -688,7 +688,7 @@ def home_hero(run: dict) -> tuple[str, str]:
                     for cls, t, q, n, h in pillars)
     n_ents = num(len(run.get("entities", [])))
     return (f'<div class="tm-hero"><div class="container"><h1>Misuriamo la trasparenza di {n_ents} enti pubblici</h1>'
-            f'<p>Un software verifica in automatico, ogni mese, quattro obblighi di trasparenza. Ogni misura è '
+            f'<p>Un software verifica in automatico, ogni mese, gli obblighi di trasparenza: Amministrazione trasparente e pubblicità legale dei contratti, accesso civico in sperimentazione, whistleblowing in preparazione. Ogni misura è '
             f'ripetibile, ogni prova è archiviata, ogni dato è aperto. Prima di contestare, chiediamo all\'ente.</p>'
             f'<a class="btn btn-light" href="enti/index.html">Cerca un ente</a>'
             f'<a class="btn btn-outline-light" href="documentazione/index.html">Come misuriamo</a>'
@@ -764,8 +764,7 @@ def build_stats(run: dict, dest: Path, page) -> None:
                      sorted(cat, key=lambda r: -r["pct_bad"])[:20]], _pct, max_v=max([r["pct_bad"] for r in cat], default=0) or 1)
     disc = run.get("at_discovery") or {}
     lv = disc.get("found_at_level") or {}
-    lv_names = {"L0": "L0 · pagina statica", "L1": "L1 · indirizzi noti", "L2": "L2 · JavaScript",
-                "L3": "L3 · interazione (menu, cookie)", "L4": "L4 · browser completo"}
+    from visibilita_pa.products.at.discovery import LABELS as lv_names  # stesse etichette della home (T-008 R22)
     funnel = _bars([(lv_names.get(k, k), v, f"sezioni trovate al livello {k}") for k, v in sorted(lv.items())])
     outc = disc.get("outcomes") or {}
     o_names = {"found_from_home": "trovata dalla home", "found_not_linked": "trovata ma non collegata dalla home",
