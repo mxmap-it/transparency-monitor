@@ -26,6 +26,7 @@ from visibilita_pa.core import confidence, privacy  # noqa: E402
 from visibilita_pa.dashboards import portal  # noqa: E402
 from visibilita_pa.dashboards import perimeter_diagram as PD  # noqa: E402
 from visibilita_pa.dashboards import violation_diagrams as VD  # noqa: E402
+from visibilita_pa.dashboards import workflow_diagrams as WD  # noqa: E402
 
 CSS = """
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#5d7083;--card:#fff;--line:#d9dadb;--accent:#0066cc;
@@ -572,6 +573,9 @@ def build_index(run, dest):
         body += "</table>"
     if run.get("review"):
         body += regions_categories_review(ents)
+        body += ('<h2>Come funziona</h2>' + WD.figure("overview")
+                 + '<p>Ogni flusso nel dettaglio (AT, PVL, accesso civico, pubblicazione): <a href="come-funziona.html">come '
+                 'funziona il Monitor</a>; che cosa gira adesso: <a href="lavori.html">lavori in corso</a>.</p>')
         hero, pillars = portal.home_hero(run)
         page(dest, "index.html", "Panoramica", pillars + body, run, hero=hero)
         return
@@ -596,6 +600,9 @@ def build_index(run, dest):
         body += (f"<tr><td>{e(cat)}</td><td class=num>{num(len(grp))}</td><td class=num>{num(gbad)}</td>"
                  f"<td class=num>{num(gviol)}</td><td>{cfbar(cf_at_tally(grp))}</td></tr>")
     body += "</table>" + cflegend()
+    body += ('<h2>Come funziona</h2>' + WD.figure("overview")
+             + '<p>Ogni flusso nel dettaglio (AT, PVL, accesso civico, pubblicazione): <a href="come-funziona.html">come '
+             'funziona il Monitor</a>; che cosa gira adesso: <a href="lavori.html">lavori in corso</a>.</p>')
     hero, pillars = portal.home_hero(run)
     page(dest, "index.html", "Panoramica", pillars + body, run, hero=hero)
 
@@ -1167,12 +1174,15 @@ def build_violations(run, dest):
     b += "</div></nav>"
     for (prod, title, law, intro), items in groups:
         b += f'<h2 id="gruppo-{prod}">{e(title)} <small class=muted>({e(law)})</small></h2><p>{e(intro)}</p>'
+        if prod in WD.FLOWS:  # il flusso di misura del gruppo prima delle sue classi (T-008)
+            b += f'<details class="mb-3"><summary>Come si arriva a questi esiti</summary>{WD.figure(prod)}</details>'
         b += "".join(violation_block(c, v, run, months) for c, v in items)
     if other:
         b += "<h2>Altre</h2>" + "".join(violation_block(c, v, run, months) for c, v in other)
     if run.get("review"):
         b += c1_info_html(run)
     VD.write_files(Path(dest) / "diagrammi")
+    WD.write_files(Path(dest) / "diagrammi")
     page(dest, "violazioni.html", "Violazioni", b, run)
 
 
@@ -1211,6 +1221,7 @@ def build_pvl(run, dest):
         b += (f'<li><b>{e(step)}</b><br><span class="small">{e(q)}</span><br>'
               f'<a class="small" href="violazioni.html#{e(slug(cls))}">{e(fig)}</a></li>')
     b += "</ol>"
+    b += '<h2>Come si misura</h2>' + WD.figure("pvl")
     others = [(cls, v) for cls, v in run["violations"].items() if v["product"] == "pvl"
               and v.get("code") not in {c for c, *_ in PVL_STEPS}]
     if others:
@@ -1564,6 +1575,8 @@ def build_method(run, dest):
     paths = ('<div class="note"><b>Percorsi probatori.</b> Imbuti AT e PVL con i numeri dei lavori in corso, matrice '
              'degli stati (quale percorso, quanti tentativi, quali prove, quando un esito è «confermato»), KPI e valore '
              'peritale delle prove: <a href="/public/percorsi/">pagina dei percorsi probatori</a>.</div>')
+    paths += ('<details class="mb-3"><summary>Il Monitor in un diagramma</summary>' + WD.figure("overview") +
+              '<p>Tutti i flussi: <a href="come-funziona.html">come funziona</a>.</p></details>')
     page(dest, "metodo.html", "Metodo", autonomy_note(run) + paths + md_min(privacy.mask_ipv4(md)), run)
 
 

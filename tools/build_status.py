@@ -1,6 +1,8 @@
 """Stato quasi in tempo reale dei lavori, per la pagina «Lavori in corso» del sito (Fabio, 7/12/2026).
 
-Scrive `build/public/status/status.json`: lotti di lavorazione (stato, avanzamento, ultima riga di log), tunnel
+Scrive `build/public/status/status.json`: i lavori del registro `pipeline/jobs.json` (T-008, 14/12) con stato
+(in corso, pronto, in attesa con il motivo, pianificato con la prossima esecuzione, fermo, concluso), avanzamento e
+ultima riga di log; le prossime 24 ore; tunnel
 residenziale (solo acceso/spento), backup, attività da avviare e decisioni attese dalla ROADMAP, ultimi commit.
 Gira ogni 5 minuti (cron di mxmap.it). Solo letture; nessun IP pubblico nel file: il sito è pubblico.
 
@@ -13,106 +15,42 @@ import json
 import os
 import re
 import subprocess
+import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core.privacy import mask_ipv4  # noqa: E402
 
-# Lotti noti: id, titolo, pilastro, che cosa fa, file di log, marcatore di fine, processo (regex su `ps`), lock.
-# Un lotto nuovo si aggiunge qui (e nel watchdog, che lo tiene in vita).
-BATCHES = [
-    dict(id="pvl-level1-2026-12-pvl", title="PVL livello 1 — giro di dicembre", pillar="PVL",
-         what="Apre ogni link ai documenti di gara pubblicato nella PVL (790.710 URL) e registra se funziona.",
-         log="log/pvl-level1-2026-12-pvl.log", done="lavoro/pvl-level1/2026-12-pvl.finished",
-         proc=r"pvl\.level1 measure --run 2026-12-pvl"),
-    dict(id="pvl-level1-2026-12-recheck", title="PVL livello 1 — seconde misure", pillar="PVL",
-         what="Rimisura i link falliti in giorni diversi: un KO conta solo se si ripete (regola dei 3 giorni).",
-         log="log/pvl-level1-2026-12-recheck.log", done="lavoro/pvl-level1/2026-12-recheck.finished",
-         proc=r"pvl_level1\.sh 2026-12-recheck"),
-    dict(id="pvl-level3-2026-12-sample", title="PVL livello 3 — campione", pillar="PVL",
-         what="Sul campione: i documenti di gara sono indicizzabili dai motori di ricerca?",
-         log="lavoro/pvl-level3/2026-12-sample.watchdog.log", done="lavoro/pvl-level3/2026-12-sample.finished",
-         proc=r"pvl\.level3"),
-    dict(id="at-discovery-full-2026-12", title="AT — imbuto di scoperta dalla home", pillar="AT",
-         what="Per ogni ente cerca la sezione «Amministrazione trasparente» partendo dalla home: statico, JavaScript, "
-              "interazione, browser reale.",
-         log="lavoro/at-discovery/full-2026-12.log", done="lavoro/at-discovery/full-2026-12.finished",
-         proc=r"products\.at\.discovery"),
-    dict(id="at-discovery-l5", title="AT — ultimo gradino da una linea di casa", pillar="AT",
-         what="Riprova di notte, da una connessione residenziale, gli enti che respingono il server.",
-         log="log/at-discovery-l5.log", done="", proc=r"at_discovery_l5\.sh"),
-    dict(id="at-discovery-expand-2026-12", title="AT — imbuto sugli enti fuori IndicePA", pillar="AT",
-         what="Le 702 sezioni non ancora misurate degli enti fuori IndicePA entrati nel perimetro il 7/12 "
-              "(indicepa-expand): stesso imbuto dalla home.",
-         log="lavoro/at-discovery/expand-2026-12.log", done="lavoro/at-discovery/expand-2026-12.finished",
-         proc=r"discovery run --run expand-2026-12"),
-    dict(id="at-alt-entries-2026-12", title="AT — ingressi alternativi (T-002)", pillar="AT",
-         what="Per gli enti in cui la sezione non è stata trovata, l'imbuto riparte da un sito alternativo: quello "
-              "scritto in IndicePA a volte è sbagliato, assente o superato.",
-         log="lavoro/at-discovery/alt-2026-12.log", done="", proc=r"discovery alt-entries"),
-    dict(id="at-map-recheck-2026-12", title="AT — ricontrollo delle sezioni (novembre)", pillar="AT",
-         what="Rimisura ogni sezione trovata in giorni diversi, per confermare gli esiti.",
-         log="lavoro/at-map/recheck-2026-12.log", done="lavoro/at-map/recheck-2026-12.finished",
-         proc=r"recheck run --run 2026-12 "),
-    dict(id="at-map-recheck-2026-12h", title="AT — ricontrollo delle sezioni nuove", pillar="AT",
-         what="Stesso ricontrollo per le 13.928 sezioni trovate dall'imbuto di dicembre.",
-         log="lavoro/at-map/recheck-2026-12h.log", done="lavoro/at-map/recheck-2026-12h.finished",
-         proc=r"recheck run --run 2026-12h"),
-    dict(id="at-map-ladder-2026-12", title="AT — scala dei client", pillar="AT",
-         what="Per le sezioni che respingono il bot: quale client passa (browser, Chrome reale)?",
-         log="lavoro/at-map/ladder-2026-12.log", done="lavoro/at-map/ladder-2026-12.finished",
-         proc=r"ladder-recheck"),
-    dict(id="foia-2026-12", title="Accesso civico — giro completo", pillar="FOIA",
-         what="Cerca la pagina dell'accesso civico di ogni ente e controlla ufficio, recapiti e registro.",
-         log="log/foia-watchdog.log", done="lavoro/foia/runs/foia-2026-12/finished", proc=r"foia_run\.sh|products\.foia"),
-    dict(id="foia-expand-2026-12", title="Accesso civico — enti fuori IndicePA", pillar="FOIA",
-         what="Lo stesso giro dell'accesso civico per gli 876 enti fuori IndicePA entrati nel perimetro il 7/12.",
-         log="lavoro/foia/runs/foia-expand-2026-12/run.log", done="lavoro/foia/runs/foia-expand-2026-12/finished",
-         proc=r"foia_run\.sh foia-expand|--run-id foia-expand"),
-    dict(id="residential-countercheck", title="Controprova da una linea di casa", pillar="trasversale",
-         what="I link che falliscono dal server si riprovano da una connessione residenziale: blocco del datacenter "
-              "o sito davvero irraggiungibile?",
-         log="log/residential-countercheck.log", done="lavoro/residential/countercheck-2026-11.finished",
-         proc=r"countercheck\.py run"),
-    dict(id="llm-countersearch", title="Contro-ricerca con più LLM (pilota T-001)", pillar="trasversale",
-         what="Sui negativi, più assistenti AI cercano la sezione che il software non ha trovato; ogni caso trovato "
-              "diventa un bug da correggere nel software.",
-         log="lavoro/llm-countersearch/pilot-2026-12/run.log", done="", proc=r"llm_countersearch"),
-    dict(id="at-map-l5-2026-12", title="AT — misura delle sezioni trovate da casa (L5)", pillar="AT",
-         what="1.221 sezioni che l'imbuto ha trovato solo dalla linea di casa (L5, notti dal 4/12) e che il Monitor non "
-              "vedeva: misura di accessibilità e indicizzabilità con la scala dei client e la controprova da casa.",
-         log="lavoro/at-map/at-l5-2026-12.build.log", done="lavoro/at-map/at-l5-2026-12.finished",
-         proc=r"map build --run at-l5-2026-12"),
-    dict(id="at-l5home-countercheck-2026-12", title="AT — controprova da casa delle sezioni trovate solo da casa",
-         pillar="AT",
-         what="861 sezioni che il server non raggiunge e che l'imbuto ha aperto da casa: la scala dei client si rifà "
-              "dalla linea di casa (finestra 00-07, tetto della notte) per confermarle come bloccate ai datacenter.",
-         log="lavoro/at-map/l5home-countercheck-2026-12.log", done="lavoro/at-map/l5home-countercheck-2026-12.finished",
-         proc=r"l5_countercheck.py"),
-    dict(id="at-confirm-2026-12", title="AT — imbuto di conferma dei negativi (D7)", pillar="AT",
-         what="Per ogni sezione «non trovata dalla home»: tutti i menu aperti, tutti i link letti in JavaScript, poi "
-              "screenshot della pagina intera con testo visibile e OCR. Ogni sezione trovata così è un bug del "
-              "software con ticket.",
-         log="lavoro/at-confirm/confirm-2026-12-redo.log", done="", proc=r"confirm_negatives.py"),
-    dict(id="llm-nosite-2026-12", title="Enti senza sito in IndicePA: sito chiesto alle LLM", pillar="AT",
-         what="Per i 725 enti senza sito in IndicePA e senza misura AT, una LLM per ente (a rotazione) cerca il sito "
-              "istituzionale; il sito proposto diventa un ingresso dell'imbuto e vale solo se la sezione passa la "
-              "validazione (Fabio, 7/12/2026).",
-         log="lavoro/llm-countersearch/nosite-2026-12/ask.log", done="lavoro/llm-countersearch/nosite-2026-12/ask.finished",
-         proc=r"llm_countersearch/run.py ask --run nosite"),
-]
+JOBS_FILE = ROOT / "pipeline" / "jobs.json"  # registro unico dei lavori (T-008)
+TZ = ZoneInfo("Europe/Rome")  # gli orari dei cron del server sono in ora italiana
+WATCHDOG_CRON = "*/30 * * * *"
+
+
+def load_jobs(path: Path = JOBS_FILE) -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))["jobs"]
+
+
 PROGRESS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[\d:]+(?:Z|[+-]\d{2}:\d{2})\s+(\d+)/(\d+)\b")  # «<ts> 737750/790710 …»
 TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})")
 
 
 def ps_lines() -> list[str]:
+    """Righe di comando dei processi vivi, senza questo processo (che altrimenti si vedrebbe «in corso» da sé)."""
     try:
-        return subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, timeout=10).stdout.splitlines()
+        out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
+    me = {os.getpid(), os.getppid()}
+    rows = []
+    for ln in out.splitlines():
+        pid, _, args = ln.strip().partition(" ")
+        if pid.isdigit() and int(pid) not in me and "build_status.py" not in args:
+            rows.append(args)
+    return rows
 
 
 def last_lines(p: Path, n: int = 40) -> list[str]:
@@ -130,25 +68,143 @@ def clean(line: str) -> str:
     return line if len(line) <= 220 else line[:217] + "…"
 
 
-def batch_state(b: dict, procs: list[str]) -> dict:
-    log = ROOT / b["log"]
-    lines = last_lines(log)
-    alive = any(re.search(b["proc"], p) for p in procs)
-    done = bool(b["done"]) and (ROOT / b["done"]).exists()
-    state = "running" if alive else "done" if done else "waiting"
-    progress = None
+def _field(spec: str, lo: int, hi: int) -> set[int]:
+    out: set[int] = set()
+    for part in spec.split(","):
+        step = 1
+        if "/" in part:
+            part, st = part.split("/")
+            step = int(st)
+        if part == "*":
+            a, b = lo, hi
+        elif "-" in part:
+            a, b = map(int, part.split("-"))
+        else:
+            a = b = int(part)
+        out.update(range(a, b + 1, step))
+    return out
+
+
+def cron_next(expr: str, after: datetime) -> datetime | None:
+    """Prossima esecuzione di un'espressione cron a 5 campi (numeri, *, */n, a-b, liste) dopo `after`, in ora
+    italiana come il cron del server. Giorno del mese e della settimana: basta uno dei due se entrambi sono vincolati."""
+    mi, ho, dom, mon, dow = expr.split()
+    M, H = _field(mi, 0, 59), _field(ho, 0, 23)
+    D, MO = _field(dom, 1, 31), _field(mon, 1, 12)
+    W = {d % 7 for d in _field(dow, 0, 7)}
+    t = after.astimezone(TZ).replace(second=0, microsecond=0) + timedelta(minutes=1)
+    for _ in range(60 * 24 * 32):
+        cw = (t.weekday() + 1) % 7  # cron: 0 = domenica
+        day_ok = (t.day in D or cw in W) if (dom != "*" and dow != "*") else (t.day in D and cw in W)
+        if t.minute in M and t.hour in H and t.month in MO and day_ok:
+            return t
+        t += timedelta(minutes=1)
+    return None
+
+
+DAYS = ("domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato")
+
+
+def cron_human(expr: str | None) -> str:
+    """Le forme di cron del progetto in italiano; le altre restano come sono."""
+    if not expr:
+        return ""
+    mi, ho, dom, mon, dow = expr.split()
+    if mi.startswith("*/") and ho == dom == mon == dow == "*":
+        return f"ogni {mi[2:]} minuti"
+    if mi.isdigit() and ho == dom == mon == dow == "*":
+        return f"ogni ora al minuto {mi}"
+    if mi.isdigit() and ho.isdigit() and dom == mon == "*":
+        at = f"{int(ho):02d}:{int(mi):02d}"
+        return f"ogni giorno alle {at}" if dow == "*" else (
+            f"ogni {DAYS[int(dow) % 7]} alle {at}" if dow.isdigit() else f"cron {expr}")
+    return f"cron {expr}"
+
+
+def _iso(ts: float | datetime | None) -> str | None:
+    if ts is None:
+        return None
+    d = ts if isinstance(ts, datetime) else datetime.fromtimestamp(ts, timezone.utc)
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _progress(j: dict, lines: list[str]) -> dict | None:
+    sp = j.get("progress")
+    if sp and sp.get("sqlite"):
+        db = ROOT / sp["sqlite"]
+        if db.exists():
+            try:
+                c = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+                done = int(c.execute(sp["sql"]).fetchone()[0])
+                c.close()
+                t = sp.get("total")
+                return {"done": done, "total": t, "pct": round(100 * min(done, t) / t, 1) if t else None}
+            except sqlite3.Error:
+                pass
     for ln in reversed(lines):
         m = PROGRESS_RE.search(ln)
         if m:
             a, t = int(m[1]), int(m[2])
             if 0 < t and a <= t:
-                progress = {"done": a, "total": t, "pct": round(100 * a / t, 1)}
-                break
+                return {"done": a, "total": t, "pct": round(100 * a / t, 1)}
+    return None
+
+
+def job_state(j: dict, procs: list[str], ctx: dict, by_id: dict[str, dict]) -> dict:
+    """Stato di un lavoro: running, done, stopped, scheduled (cron), ready (il watchdog lo riavvia al prossimo
+    giro), waiting (con i motivi: tunnel, finestra, lavoro da cui dipende, lancio a mano)."""
+    now: datetime = ctx["now"]
+    log = ROOT / j["log"] if j.get("log") else None
+    lines = last_lines(log) if log else []
+    alive = bool(j.get("proc")) and any(re.search(j["proc"], p) for p in procs)
+    marker = ROOT / j["marker"] if j.get("marker") else None
+    done = bool(marker) and marker.exists()
+    stopped = [s for s in j.get("stop", []) if (ROOT / s).exists()]
+    trig = j.get("trigger", {})
+    reasons: list[str] = []
+    next_run = None
+    if alive:
+        state = "running"
+    elif done:
+        state = "done"
+    elif stopped:
+        state = "stopped"
+        reasons.append("fermato a mano per un controllo")
+    elif trig.get("cron"):
+        state = "scheduled"
+        next_run = cron_next(trig["cron"], now)
+    else:
+        for n in j.get("needs", []):
+            if n.startswith("after:"):
+                dep = by_id.get(n[6:])
+                dm = ROOT / dep["marker"] if dep and dep.get("marker") else None
+                if not (dm and dm.exists()):
+                    reasons.append("aspetta: " + (dep["title"] if dep else n[6:]))
+            elif n == "night" and not ctx["night"]:
+                reasons.append("fuori dalla finestra della linea di casa (00-07)")
+            elif n == "tunnel" and not ctx["tunnel"]:
+                reasons.append("linea di casa spenta")
+        prog = _progress(j, lines)
+        if trig.get("manual") and not reasons and prog and prog["total"] and prog["done"] >= prog["total"]:
+            done = True  # lancio a mano senza marcatore, coda esaurita: concluso all'ultima riga di log
+        elif trig.get("manual") and not reasons:
+            reasons.append("da lanciare a mano")
+        if done:
+            state = "done"
+        elif reasons:
+            state = "waiting"
+        else:
+            state = "ready"
+            next_run = cron_next(WATCHDOG_CRON, now)
     last = next((clean(x) for x in reversed(lines) if TS_RE.match(x)), clean(lines[-1]) if lines else "")
-    mtime = datetime.fromtimestamp(log.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") \
-        if log.exists() else None
-    return {k: b[k] for k in ("id", "title", "pillar", "what")} | {
-        "state": state, "progress": progress, "last_line": last, "log_updated": mtime}
+    return {k: j.get(k, "") for k in ("id", "title", "pillar", "kind", "what", "workflow", "stage", "then")} | {
+        "trigger": "cron" if trig.get("cron") else "watchdog" if trig.get("watchdog") else "manuale",
+        "cron": trig.get("cron"), "when": cron_human(trig.get("cron")), "needs": j.get("needs", []),
+        "state": state, "reasons": reasons, "next_run": _iso(next_run),
+        "finished": (_iso(marker.stat().st_mtime) if marker and marker.exists() else
+                     _iso(log.stat().st_mtime) if log and log.exists() else None) if state == "done" else None,
+        "progress": _progress(j, lines) if state != "scheduled" else None,
+        "last_line": last, "log_updated": _iso(log.stat().st_mtime) if log and log.exists() else None}
 
 
 def tunnel_state() -> dict:
@@ -211,13 +267,35 @@ def backup_state() -> dict:
             "where": "secondo server del progetto"}
 
 
-def build() -> dict:
+def night_now() -> bool:
+    try:
+        from visibilita_pa.core import tunnel
+        return tunnel.in_night_window()
+    except Exception:  # noqa: BLE001 — lo stato si pubblica comunque
+        return datetime.now(TZ).hour < 7
+
+
+STATE_ORDER = ("running", "ready", "waiting", "scheduled", "stopped", "done")
+
+
+def build(jobs: list[dict] | None = None, now: datetime | None = None) -> dict:
     procs = ps_lines()
     todo, gates = roadmap_items()
-    return {"generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "refresh_s": 300,
-            "batches": [batch_state(b, procs) for b in BATCHES],
-            "tunnel": tunnel_state(), "backup": backup_state(),
+    now = now or datetime.now(timezone.utc)
+    tun = tunnel_state()
+    ctx = {"now": now, "night": night_now(), "tunnel": tun["up"]}
+    jobs = load_jobs() if jobs is None else jobs
+    by_id = {j["id"]: j for j in jobs}
+    states = [job_state(j, procs, ctx, by_id) for j in jobs]
+    states.sort(key=lambda x: (STATE_ORDER.index(x["state"]), x["next_run"] or "", x["finished"] and
+                               -datetime.fromisoformat(x["finished"].replace("Z", "+00:00")).timestamp() or 0))
+    summary = {s: sum(1 for x in states if x["state"] == s) for s in STATE_ORDER}
+    horizon = _iso(now + timedelta(hours=24))
+    upcoming = sorted(({"id": x["id"], "title": x["title"], "at": x["next_run"]} for x in states
+                       if x["next_run"] and x["next_run"] <= horizon and x["cron"] not in ("*/5 * * * *", "*/10 * * * *")),
+                      key=lambda u: u["at"])
+    return {"generated": _iso(now), "refresh_s": 300, "jobs": states, "summary": summary, "upcoming": upcoming,
+            "night": ctx["night"], "tunnel": tun, "backup": backup_state(),
             "todo": todo, "gates": gates, "commits": git_log()}
 
 

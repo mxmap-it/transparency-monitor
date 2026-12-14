@@ -45,3 +45,12 @@ da lì si rifanno anche gli stadi reali.
    impersonazione di Googlebot, Bingbot o crawler AI.
 6. **Nessun dato non pubblico:** niente IP di casa, chiavi o password. I nomi dei RUP sono dati pubblici.
 7. **Si documenta mentre si fa:** un cambio di misura arriva con METODO.md e una riga nel registro delle revisioni.
+
+## I lavori e il loro stato
+
+Gli stadi dicono *che cosa* si fa; il registro [`jobs.json`](jobs.json) dice *quali lavori* lo fanno adesso: ogni riga
+del watchdog, ogni cron e ogni lancio a mano, con le condizioni (notte, linea di casa, «dopo un altro lavoro»), il log,
+il marcatore di fine e il flusso visuale a cui appartiene. `tools/build_status.py` ne ricava ogni 5 minuti lo stato
+pubblicato nella pagina «Lavori in corso» (in corso, pronto, in attesa con il motivo, pianificato, fermo, concluso);
+i flussi sono disegnati nella pagina «Come funziona» (`visibilita_pa/dashboards/workflow_diagrams.py`). Un lavoro
+nuovo entra nel registro nello stesso commit della sua riga nel watchdog o nel crontab (test `test_jobs_registry`).

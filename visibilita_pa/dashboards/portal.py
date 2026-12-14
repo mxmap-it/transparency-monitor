@@ -34,8 +34,8 @@ def nav_items(run: dict) -> list:
         data.append(("RUP", "rup.html"))
     data.insert(5, ("Approfondimento sulla confidenza", "approfondimento.html"))
     return [("Panoramica", "index.html"), ("Dati", data), ("Statistiche", "statistiche.html"),
-            ("Segnalazioni", "segnalazioni.html"), ("Lavori in corso", "lavori.html"), ("Roadmap", "roadmap.html"),
-            ("Documentazione", "documentazione/index.html"), ("Comunità", "comunita.html")]
+            ("Segnalazioni", "segnalazioni.html"), ("Lavori in corso", "lavori.html"), ("Come funziona", "come-funziona.html"),
+            ("Roadmap", "roadmap.html"), ("Documentazione", "documentazione/index.html"), ("Comunità", "comunita.html")]
 
 
 def e(x) -> str:
@@ -108,7 +108,7 @@ navigazione</span>{icon("it-close-big", up)}</button></div>
 def footer(run: dict, up: str, run_line: str) -> str:
     cols = [("Dati", [("Panoramica", "index.html"), ("Enti", "enti/index.html"), ("Violazioni", "violazioni.html"),
                       ("Statistiche avanzate", "statistiche.html"), ("Open data", f"{REPO}/tree/main/data")]),
-            ("Metodo", [("Documentazione", "documentazione/index.html"), ("Metodo di misura", "documentazione/metodo.html"),
+            ("Metodo", [("Come funziona", "come-funziona.html"), ("Documentazione", "documentazione/index.html"), ("Metodo di misura", "documentazione/metodo.html"),
                         ("Come verificare", "verifica.html"), ("Percorsi probatori", "documentazione/percorsi-probatori.html")]),
             ("Progetto", [("Lavori in corso", "lavori.html"), ("Roadmap", "roadmap.html"),
                           ("Segnalazioni agli enti", "segnalazioni.html"), ("Comunità", "comunita.html")])]
@@ -169,8 +169,22 @@ padding-top:.4rem;border-top:1px solid #e3e4e6}.tm-doc h3{font-size:1.2rem;margi
 .tm-toc{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;font-size:.9rem}
 .tm-toc a{display:block;padding:3px 0;color:#0066cc;text-decoration:none}.tm-toc a.l3{padding-left:14px;font-size:.85rem}
 .tm-job{border-left:5px solid #5d7083}.tm-job.running{border-left-color:#0066cc}.tm-job.done{border-left-color:#008758}
-.tm-job.waiting{border-left-color:#a66300}.tm-job .last{font-family:"Roboto Mono",monospace;font-size:.8rem;color:#5d7083;
-overflow-wrap:anywhere}
+.tm-job.waiting{border-left-color:#a66300}.tm-job.ready{border-left-color:#5c6f82}.tm-job.scheduled{border-left-color:#6f42c1}
+.tm-job.stopped{border-left-color:#cc334d}.tm-job .last{font-family:"Roboto Mono",monospace;font-size:.8rem;color:#5d7083;
+overflow-wrap:anywhere}.tm-job .why{font-size:.9rem;color:#7a4a00;margin:.25rem 0}.tm-job .meta{font-size:.82rem;color:#5d7083}
+.tm-job .tags .badge{font-weight:500;margin-right:4px}
+.tm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}
+.tm-states button{all:unset;cursor:pointer;background:#fff;border:1px solid #e3e4e6;border-top:4px solid #5d7083;
+border-radius:8px;padding:10px 12px;text-align:left}.tm-states button[aria-pressed=true]{background:#f0f6fc;
+outline:2px solid #0066cc}.tm-states b{display:block;font-size:1.7rem;color:#17324d;line-height:1.1}
+.tm-states span{font-size:.85rem;color:#5d7083}.tm-states .running{border-top-color:#0066cc}
+.tm-states .ready{border-top-color:#5c6f82}.tm-states .waiting{border-top-color:#a66300}
+.tm-states .scheduled{border-top-color:#6f42c1}.tm-states .stopped{border-top-color:#cc334d}.tm-states .done{border-top-color:#008758}
+.tm-cond{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.95rem;margin-bottom:10px}.tm-cond .on{color:#008758;font-weight:600}
+.tm-cond .off{color:#a66300;font-weight:600}
+.tm-next{list-style:none;padding:0;margin:0;border-left:3px solid #6f42c1}.tm-next li{padding:4px 0 4px 14px;position:relative}
+.tm-next li::before{content:"";position:absolute;left:-7px;top:11px;width:11px;height:11px;border-radius:50%;background:#6f42c1}
+.tm-next time{font-variant-numeric:tabular-nums;font-weight:600;margin-right:8px}
 .tm-flow{counter-reset:s;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
 gap:14px}.tm-flow li{counter-increment:s;background:#f0f6fc;border-radius:10px;padding:14px 14px 14px 52px;position:relative}
 .tm-flow li::before{content:counter(s);position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;
@@ -197,23 +211,7 @@ background:#08c;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4p
 text-decoration:none;font-weight:600;font-size:.95rem}.tm-tg-fab .icon{fill:#fff}.tm-tg-fab:hover{color:#fff;background:#0077b3}
 .tm-live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#008758;margin-right:6px;
 animation:tmpulse 2s infinite}@keyframes tmpulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tm-bars{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:.92rem}
-.tm-bars td{border:0!important;padding:3px 8px!important;vertical-align:middle;background:transparent}
-.tm-bars td.lab{width:34%;color:#17324d}.tm-bars td.val{width:15%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tm-bars .trk{background:#eef2f6;border-radius:4px;height:14px;position:relative;overflow:hidden}
-.tm-bars .fil{height:100%;border-radius:0 4px 4px 0;background:#0066cc;min-width:2px}
-.tm-bars tr:hover td{background:#f0f6fc}.tm-bars .fil.ok{background:#008758}.tm-bars .fil.warn{background:#a66300}
-.tm-bars .fil.bad{background:#cc334d}.tm-bars .fil.muted{background:#8796a5}
-.tm-chart{background:#fff;border:1px solid #e3e4e6;border-radius:10px;padding:16px 18px;margin-bottom:20px}
-.tm-chart h3{margin-top:0}.tm-chart .src{font-size:.82rem;color:#5d7083;margin:8px 0 0}
-@media (max-width:576px){.tm-bars td.lab{width:42%}}
-.tm-tg-strip{background:#08c;color:#fff;border-radius:10px;padding:14px 18px}
-.tm-tg-cta{background:#08c;padding:48px 0;margin:40px 0 0}.tm-tg-cta h2{font-size:1.8rem}
-.tm-tg-btn{background:#fff;color:#08c}.tm-tg-btn .icon{fill:#08c}.tm-tg-btn:hover{background:#e8f6fd;color:#0077b3}
-.tm-tg-fab{position:fixed;right:18px;bottom:18px;z-index:1030;display:inline-flex;align-items:center;gap:8px;
-background:#08c;color:#fff;padding:10px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28);
-text-decoration:none;font-weight:600;font-size:.95rem}.tm-tg-fab .icon{fill:#fff}.tm-tg-fab:hover{color:#fff;background:#0077b3}
-.tm-live-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.tm-live-dot{animation:none}}
 """
 
 
@@ -409,7 +407,8 @@ def build_docs(run: dict, dest: Path, page) -> None:
 
 # --- lavori in corso ------------------------------------------------------------------------------------------------
 
-STATE_LABEL = {"running": ("in corso", "primary"), "done": ("concluso", "success"), "waiting": ("in attesa", "warning")}
+STATE_LABEL = {"running": ("in corso", "primary"), "ready": ("pronto", "secondary"), "waiting": ("in attesa", "warning"),
+               "scheduled": ("pianificato", "info"), "stopped": ("fermo", "danger"), "done": ("concluso", "success")}
 PILLAR_LABEL = {"AT": "Amministrazione trasparente", "PVL": "Pubblicità a valore legale", "FOIA": "Accesso civico",
                 "WB": "Whistleblowing", "trasversale": "trasversale"}
 
@@ -417,29 +416,54 @@ JOBS_JS = r"""
 <script>
 (function(){
 var URL_STATUS="../status/status.json", box=document.getElementById("tm-jobs"), stamp=document.getElementById("tm-stamp");
-var LBL={running:["in corso","primary"],done:["concluso","success"],waiting:["in attesa","warning"]};
+var ST={running:["in corso","primary","Girano adesso."],ready:["pronti","secondary","Condizioni soddisfatte: il watchdog li riavvia entro 30 minuti."],
+waiting:["in attesa","warning","Aspettano qualcosa: la linea di casa, la finestra notturna, un altro lavoro o un lancio a mano."],
+scheduled:["pianificati","info","Cron ricorrenti: sito, stato, backup, snapshot, sorveglianza."],
+stopped:["fermi","danger","Fermati a mano per un controllo."],done:["conclusi","success","Finiti, con la data di fine."]};
+var ORDER=["running","ready","waiting","scheduled","stopped","done"];
 var PIL={AT:"Amministrazione trasparente",PVL:"Pubblicità a valore legale",FOIA:"Accesso civico",WB:"Whistleblowing",trasversale:"trasversale"};
+var KIND={scoperta:"scoperta",misura:"misura",ricontrollo:"ricontrollo",controprova:"controprova",pubblicazione:"pubblicazione",manutenzione:"manutenzione"};
+var filt={state:null,pillar:"",kind:""},data=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(n){return Number(n).toLocaleString("it-IT")}
-function ago(ts){if(!ts)return"";var s=(Date.now()-Date.parse(ts))/1000;if(s<90)return"ora";if(s<3600)return Math.round(s/60)+" min fa";
-if(s<86400)return Math.round(s/3600)+" h fa";return Math.round(s/86400)+" giorni fa"}
-function card(b){var l=LBL[b.state]||["?","secondary"],p=b.progress;
-return '<div class="col-12 col-lg-6 mb-3"><div class="card shadow-sm h-100 tm-job '+b.state+'"><div class="card-body">'+
+function dt(ts){return ts?new Date(ts).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}
+function ago(ts){if(!ts)return"";var s=(Date.now()-Date.parse(ts))/1000;var f=s<0;s=Math.abs(s);var t;
+if(s<90)t="1 min";else if(s<3600)t=Math.round(s/60)+" min";else if(s<86400)t=Math.round(s/3600)+" h";else t=Math.round(s/86400)+" giorni";
+return f?"tra "+t:t+" fa"}
+function titleOf(id){var j=(data.jobs||[]).filter(function(x){return x.id===id})[0];return j?j.title:id}
+function card(b){var l=ST[b.state]||["?","secondary"],p=b.progress,deps=(b.needs||[]).filter(function(n){return n.indexOf("after:")===0});
+return '<div class="col-12 col-lg-6 mb-3"><div class="card shadow-sm h-100 tm-job '+b.state+'" id="job-'+esc(b.id)+'"><div class="card-body">'+
 '<div class="d-flex justify-content-between align-items-start gap-2"><h3 class="h5 card-title mb-1">'+esc(b.title)+'</h3>'+
-'<span class="badge bg-'+l[1]+'">'+l[0]+'</span></div><p class="small text-muted mb-2">'+esc(PIL[b.pillar]||b.pillar)+'</p>'+
+'<span class="badge bg-'+l[1]+'">'+l[0].replace(/i$/,"o")+'</span></div>'+
+'<p class="tags mb-2"><span class="badge bg-light text-dark">'+esc(PIL[b.pillar]||b.pillar)+'</span><span class="badge bg-light text-dark">'+
+esc(KIND[b.kind]||b.kind)+'</span><span class="badge bg-light text-dark">'+(b.cron?esc(b.when||("cron "+b.cron)):esc(b.trigger))+'</span></p>'+
 '<p class="card-text">'+esc(b.what)+'</p>'+
+(b.reasons&&b.reasons.length?'<p class="why"><b>Perché aspetta:</b> '+b.reasons.map(esc).join("; ")+'</p>':'')+
+(deps.length?'<p class="meta mb-1">Parte dopo: '+deps.map(function(d){var id=d.slice(6);return '<a href="#job-'+esc(id)+'">'+esc(titleOf(id))+'</a>'}).join(", ")+'</p>':'')+
 (p?'<div class="progress-bar-wrapper mb-2"><div class="progress-bar-label"><span class="visually-hidden">Avanzamento </span>'+
-fmt(p.done)+' su '+fmt(p.total)+' ('+String(p.pct).replace(".",",")+'%)</div><div class="progress"><div class="progress-bar" role="progressbar" style="width:'+p.pct+'%" aria-valuenow="'+p.pct+'" aria-valuemin="0" aria-valuemax="100"></div></div></div>':'')+
-(b.last_line?'<p class="last mb-0">'+esc(b.last_line)+'</p>':'')+
-'<p class="small text-muted mb-0 mt-1">log aggiornato '+esc(ago(b.log_updated))+'</p></div></div></div>'}
-function render(d){var order={running:0,waiting:1,done:2};var bs=d.batches.slice().sort(function(a,b){return order[a.state]-order[b.state]});
-box.innerHTML=bs.map(card).join("");
+fmt(p.done)+(p.total?' su '+fmt(p.total)+' ('+String(p.pct).replace(".",",")+'%)':'')+'</div>'+(p.total?'<div class="progress"><div class="progress-bar" role="progressbar" style="width:'+p.pct+'%" aria-valuenow="'+p.pct+'" aria-valuemin="0" aria-valuemax="100"></div></div>':'')+'</div>':'')+
+(b.next_run?'<p class="meta mb-1">Prossima esecuzione: <b>'+esc(dt(b.next_run))+'</b> ('+esc(ago(b.next_run))+')</p>':'')+
+(b.finished?'<p class="meta mb-1">Concluso: <b>'+esc(dt(b.finished))+'</b> ('+esc(ago(b.finished))+')</p>':'')+
+(b.then&&b.state!=="done"?'<p class="meta mb-1">Poi: '+esc(b.then)+'</p>':'')+
+(b.last_line&&b.state!=="scheduled"?'<p class="last mb-0">'+esc(b.last_line)+'</p>':'')+
+'<p class="meta mb-0 mt-1">'+(b.log_updated?'log aggiornato '+esc(ago(b.log_updated)):'nessun log')+
+(b.workflow?' · <a href="come-funziona.html#'+esc(b.workflow)+'">come funziona</a>':'')+'</p></div></div></div>'}
+function render(){var d=data,jobs=d.jobs.filter(function(j){return(!filt.pillar||j.pillar===filt.pillar)&&(!filt.kind||j.kind===filt.kind)});
+var cnt={};ORDER.forEach(function(s){cnt[s]=0});jobs.forEach(function(j){cnt[j.state]++});
+document.getElementById("tm-states").innerHTML=ORDER.map(function(s){return '<button type="button" class="'+s+'" data-s="'+s+'" aria-pressed="'+(filt.state===s)+'"><b>'+cnt[s]+'</b><span>'+ST[s][0]+'</span></button>'}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#tm-states button"),function(bt){bt.onclick=function(){filt.state=filt.state===bt.dataset.s?null:bt.dataset.s;render()}});
+box.innerHTML=ORDER.filter(function(s){return(!filt.state||filt.state===s)&&cnt[s]}).map(function(s){
+return '<div class="col-12"><h2 class="h4 mt-3 mb-1">'+ST[s][0].charAt(0).toUpperCase()+ST[s][0].slice(1)+' ('+cnt[s]+')</h2><p class="small text-muted">'+ST[s][2]+'</p></div>'+
+jobs.filter(function(j){return j.state===s}).map(card).join("")}).join("")||'<div class="col-12"><p>Nessun lavoro con questi filtri.</p></div>';
 stamp.textContent="aggiornato "+ago(d.generated)+" ("+new Date(d.generated).toLocaleString("it-IT")+")";
-var t=document.getElementById("tm-tunnel");if(t)t.textContent=d.tunnel.up?"attiva":"spenta";
-var k=document.getElementById("tm-backup");if(k)k.textContent=d.backup.last?new Date(d.backup.last).toLocaleString("it-IT"):"non ancora";
+document.getElementById("tm-cond").innerHTML='<span>Linea di casa: <span class="'+(d.tunnel.up?"on":"off")+'">'+(d.tunnel.up?"accesa":"spenta")+'</span></span>'+
+'<span>Finestra della linea di casa: <span class="'+(d.night?"on":"off")+'">'+(d.night?"aperta":"chiusa")+'</span></span>'+
+'<span>Ultimo backup: <b>'+(d.backup.last?esc(dt(d.backup.last)):"non ancora")+'</b></span>';
+document.getElementById("tm-next").innerHTML=(d.upcoming||[]).map(function(u){return '<li><time datetime="'+esc(u.at)+'">'+esc(dt(u.at))+'</time><a href="#job-'+esc(u.id)+'">'+esc(u.title)+'</a></li>'}).join("")||"<li>Nulla di pianificato nelle prossime 24 ore.</li>";
 var c=document.getElementById("tm-commits");if(c)c.innerHTML=d.commits.map(function(x){return '<li><code>'+esc(x.commit)+'</code> '+
 esc(new Date(x.ts).toLocaleString("it-IT"))+' — '+esc(x.subject)+'</li>'}).join("")}
-function load(){fetch(URL_STATUS+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(render)
+["pillar","kind"].forEach(function(k){var el=document.getElementById("tm-f-"+k);el.onchange=function(){filt[k]=el.value;if(data)render()}});
+function load(){fetch(URL_STATUS+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){data=d;render()})
 .catch(function(){stamp.textContent="stato non raggiungibile: riprovo tra un minuto"})}
 load();setInterval(load,60000);
 })();
@@ -454,20 +478,34 @@ def _status() -> dict:
 
 
 def build_jobs(run: dict, dest: Path, page) -> None:
-    b = ('<h1>Lavori in corso</h1><p class="lead">Le lavorazioni del Monitor girano senza sosta: misure, ricontrolli, '
-         'controprove. Questa pagina legge lo stato dal server ogni minuto; il server lo aggiorna ogni 5 minuti.</p>'
+    pil = "".join(f'<option value="{k}">{e(v)}</option>' for k, v in PILLAR_LABEL.items())
+    kinds = ("scoperta", "misura", "ricontrollo", "controprova", "pubblicazione", "manutenzione")
+    kin = "".join(f'<option value="{k}">{k}</option>' for k in kinds)
+    b = ('<h1>Lavori in corso</h1><p class="lead">Ogni lavoro del Monitor, dalla prima misura ai ricontrolli, alle '
+         'controprove e alla pubblicazione: che cosa gira adesso, che cosa aspetta e perché, che cosa parte e quando, '
+         'che cosa è finito. La pagina rilegge lo stato ogni minuto; il server lo aggiorna ogni 5 minuti dal registro '
+         '<code>pipeline/jobs.json</code>.</p>'
          '<p><span class="tm-live-dot" aria-hidden="true"></span><span id="tm-stamp">caricamento…</span></p>'
-         '<div class="row" id="tm-jobs"><div class="col-12"><p>Caricamento dello stato…</p></div></div>'
-         '<div class="row mt-2"><div class="col-md-6 mb-3"><div class="card card-bg"><div class="card-body">'
-         '<h2 class="h5">Linea residenziale</h2><p class="mb-0">Controprova da una connessione di casa (di notte): '
-         '<b id="tm-tunnel">—</b>. L\'indirizzo IP non viene mai pubblicato.</p></div></div></div>'
-         '<div class="col-md-6 mb-3"><div class="card card-bg"><div class="card-body"><h2 class="h5">Backup</h2>'
-         '<p class="mb-0">Ultima copia completa su un secondo server: <b id="tm-backup">—</b> (14 copie a rotazione).'
-         '</p></div></div></div></div>'
+         '<div class="tm-cond" id="tm-cond"></div>'
+         '<div class="tm-states" id="tm-states" aria-label="Filtra per stato"></div>'
+         '<div class="row g-2 mb-2"><div class="col-sm-6 col-lg-4"><label class="small" for="tm-f-pillar">Pilastro</label>'
+         f'<select class="form-select form-select-sm" id="tm-f-pillar"><option value="">tutti</option>{pil}</select></div>'
+         '<div class="col-sm-6 col-lg-4"><label class="small" for="tm-f-kind">Tipo di lavoro</label>'
+         f'<select class="form-select form-select-sm" id="tm-f-kind"><option value="">tutti</option>{kin}</select></div></div>'
+         '<div class="row"><div class="col-lg-8"><div class="row" id="tm-jobs"><div class="col-12"><p>Caricamento dello '
+         'stato…</p></div></div></div><div class="col-lg-4"><div class="card card-bg mb-3"><div class="card-body">'
+         '<h2 class="h5">Prossime 24 ore</h2><ul class="tm-next" id="tm-next"></ul></div></div>'
+         '<div class="card card-bg mb-3"><div class="card-body"><h2 class="h5">Come leggere gli stati</h2><p class="small mb-1">'
+         '<b>In corso</b>: il processo gira. <b>Pronto</b>: nulla lo blocca, il watchdog (ogni 30 minuti) lo riavvia. '
+         '<b>In attesa</b>: aspetta la linea di casa (l\'indirizzo IP non si pubblica mai), la finestra notturna, la fine '
+         'di un altro lavoro o un lancio a mano. <b>Pianificato</b>: cron ricorrente. <b>Fermo</b>: bloccato a mano per un '
+         'controllo. <b>Concluso</b>: finito, con la data.</p><p class="small mb-0">Come si incastrano i lavori: '
+         '<a href="come-funziona.html">come funziona il Monitor</a>.</p></div></div></div></div>'
          '<h2>Ultime modifiche al codice</h2><ul id="tm-commits" class="small"></ul>'
          '<p>Che cosa viene dopo: <a href="roadmap.html">roadmap e attività da avviare</a>.</p>' + JOBS_JS)
     page(dest, "lavori.html", "Lavori in corso", b, run,
-         description="Stato quasi in tempo reale delle lavorazioni di Transparency Monitor: misure, ricontrolli, controprove.")
+         description="Stato live dei lavori di Transparency Monitor: in corso, pronti, in attesa (e perché), "
+                     "pianificati, conclusi.")
 
 
 # --- roadmap --------------------------------------------------------------------------------------------------------
@@ -785,7 +823,36 @@ def build_stats(run: dict, dest: Path, page) -> None:
          description="Statistiche di Transparency Monitor per pilastro, regione, categoria di ente e gestore.")
 
 
-PORTAL_BUILDERS = (build_stats, build_docs, build_jobs, build_roadmap, build_reports, build_community, build_brand)
+# --- come funziona -------------------------------------------------------------------------------------------------
+
+def build_howto(run: dict, dest: Path, page) -> None:
+    """I workflow visuali (T-008): un diagramma per flusso e, sotto, i lavori del registro che lo eseguono."""
+    from visibilita_pa.dashboards import workflow_diagrams as WD
+    WD.write_files(Path(dest) / "diagrammi")
+    try:
+        jobs = json.loads((ROOT / "pipeline" / "jobs.json").read_text(encoding="utf-8"))["jobs"]
+    except (OSError, ValueError):
+        jobs = []
+    toc = "".join(f'<li><a href="#{fid}">{e(f["title"])}</a></li>' for fid, f in WD.FLOWS.items())
+    b = ('<h1>Come funziona il Monitor</h1><p class="lead">I flussi di misura disegnati passo per passo: da dove parte '
+         'ogni richiesta (server, linea di casa, browser reale, LLM) e quali esiti escono a ogni passo. Ogni lavoro '
+         'della pagina <a href="lavori.html">Lavori in corso</a> rimanda al suo flusso.</p>'
+         f'<nav aria-label="Flussi"><ul>{toc}</ul></nav>')
+    for fid, f in WD.FLOWS.items():
+        js = [j for j in jobs if j.get("workflow") == fid]
+        li = "".join(f'<li><a href="lavori.html#job-{e(j["id"])}">{e(j["title"])}</a> <span class="small muted">'
+                     f'({e(j["kind"])})</span></li>' for j in js)
+        b += (f'<h2 class="mt-4">{e(f["title"])}</h2>' + WD.figure(fid)
+              + (f'<details><summary>I lavori di questo flusso ({len(js)})</summary><ul class="small">{li}</ul></details>'
+                 if js else ""))
+    b += ('<p class="mt-4">Il metodo completo, con le soglie e le versioni: <a href="documentazione/metodo.html">'
+          'metodo di misura</a>. Le classi di violazione hanno ciascuna il proprio diagramma nella pagina '
+          '<a href="violazioni.html">Violazioni</a>.</p>')
+    page(dest, "come-funziona.html", "Come funziona", b, run,
+         description="I flussi di misura di Transparency Monitor in diagrammi: AT, PVL, accesso civico, pubblicazione.")
+
+
+PORTAL_BUILDERS = (build_stats, build_docs, build_jobs, build_howto, build_roadmap, build_reports, build_community, build_brand)
 
 
 def rebuild(site: Path, run_json: Path) -> int:
