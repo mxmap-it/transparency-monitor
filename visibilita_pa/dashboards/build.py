@@ -1150,7 +1150,9 @@ def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
               "e la persistenza (≥ 3 misure in giorni diversi). [Elenco degli enti coinvolti nel run vero]</p>")
     if v.get("top"):
         known = {x["entity_id"]: x for x in run["entities"]}
-        b += ("<details><summary>Enti con più casi (primi 20)</summary><table><tr><th>ente</th>"
+        summ = ("Enti con più casi (primi 20)" if v["product"] == "pvl" else
+                "Enti coinvolti, i 20 con più CIG dal 2024 (peso dell'ente, non numero di casi AT)")  # T-008 R17
+        b += (f"<details><summary>{e(summ)}</summary><table><tr><th>ente</th>"
               f"<th class=num>{'CIG del caso' if v['product'] == 'pvl' else 'CIG dal 2024'}</th></tr>" +
               "".join(f'<tr><td>{ent_link(known.get(t["entity_id"], t), "enti/")}</td><td class=num>{num(t["n"])}</td></tr>'
                       for t in v["top"]) + "</table></details>")

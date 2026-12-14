@@ -742,7 +742,8 @@ def build_stats(run: dict, dest: Path, page) -> None:
             if len(m) < min_n:
                 continue
             bad = sum(1 for x in m if B.at_bad(x))
-            cig = sum(x["pvl"]["cigs"] for x in xs)
+            # T-008 R13: denominatore = CIG con un link campionato (seguito al livello 1), non tutti i CIG
+            cig = sum(max(0, (x["pvl"].get("has_link") or 0) - (x["pvl"].get("link_not_sampled") or 0)) for x in xs)
             conf = sum(B.pvl_figs(x)["confirmed"] for x in xs)
             rows.append({"k": k, "n": len(xs), "m": len(m), "bad": bad, "pct_bad": 100 * bad / len(m),
                          "cov": 100 * len(m) / len(xs), "cig": cig, "per1000": 1000 * conf / cig if cig else 0.0})
@@ -758,7 +759,7 @@ def build_stats(run: dict, dest: Path, page) -> None:
                      sorted(reg, key=lambda r: -r["pct_bad"])], _pct, max_v=max([r["pct_bad"] for r in reg], default=0) or 1)
     reg_cov = _bars([(r["k"], r["cov"], f'{num(r["m"])} enti misurati su {num(r["n"])}') for r in
                      sorted(reg, key=lambda r: r["cov"])], _pct, max_v=100)
-    reg_pvl = _bars([(r["k"], r["per1000"], f'{num(r["cig"])} CIG') for r in
+    reg_pvl = _bars([(r["k"], r["per1000"], f'{num(r["cig"])} CIG con link campionato') for r in
                      sorted(reg, key=lambda r: -r["per1000"])], lambda v: f"{v:.1f}".replace(".", ","))
     cat_bad = _bars([(r["k"], r["pct_bad"], f'{num(r["bad"])} su {num(r["m"])} enti misurati') for r in
                      sorted(cat, key=lambda r: -r["pct_bad"])[:20]], _pct, max_v=max([r["pct_bad"] for r in cat], default=0) or 1)
@@ -806,14 +807,16 @@ def build_stats(run: dict, dest: Path, page) -> None:
          + chart("Gestori con più enti non in regola", plat_html,
                  "Una correzione del gestore sistema tutti i suoi enti in un colpo solo.")
          + '</div></div><h2>Per territorio</h2><div class="row"><div class="col-lg-6">'
-         + chart("Enti con sezione AT non in regola, per regione", reg_bad, "Percentuale sugli enti misurati.")
+         + chart("Enti con sezione AT non in regola, per regione", reg_bad, "Percentuale sugli enti misurati; «non in regola» somma le violazioni confermate e le "
+                 "candidate (le due cifre separate sono in Panoramica).")
          + chart("Copertura della misura AT, per regione", reg_cov, "Enti con sezione misurata sul totale.")
          + '</div><div class="col-lg-6">'
-         + chart("Violazioni PVL confermate ogni 1.000 CIG, per regione", reg_pvl,
-                 "Stati giuridici proposti, non validati (R2.5).")
+         + chart("Violazioni PVL confermate ogni 1.000 CIG con link campionato, per regione", reg_pvl,
+                 "Solo violazioni confermate (link irraggiungibile su 3 giorni e da casa), divise per i CIG il cui "
+                 "link è stato seguito al livello 1.")
          + '</div></div><h2>Per tipo di ente</h2>'
          + chart("Enti con sezione AT non in regola, per categoria (le 20 più alte)", cat_bad,
-                 "Solo categorie con almeno 20 enti misurati.")
+                 "Solo categorie con almeno 20 enti misurati; violazioni confermate e candidate insieme.")
          + '<h2>Accesso civico</h2>'
          + chart("Esito del giro completo", foia_html, "Misura sperimentale, esiti non validati e fuori dal Monitor.")
          + '<p>Il dettaglio della confidenza (confermato, misurato, candidato, ignoto) è nell\'<a href="approfondimento.html">'

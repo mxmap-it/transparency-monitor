@@ -65,12 +65,12 @@
 - [ ] R10 · «senza sito»: tre cifre (842, 488, 487) con definizioni diverse.
 - [ ] R11 · 7 enti `at_compliant` con verdetto `violation_art9`; 128 `not_decidable` dentro `at_not_measured`.
 - [ ] R12 · schede della home senza denominatore («su N misurati»; PVL: CIG con link, URL campionati).
-- [ ] R13 · statistiche PVL per regione: denominatore = tutti i CIG anche non campionati; nota R2.5 fuori luogo.
-- [ ] R14 · statistiche AT per regione e categoria: confermati + candidati sommati senza dirlo.
+- [x] R13 · statistiche PVL per regione: denominatore = tutti i CIG anche non campionati; nota R2.5 fuori luogo.
+- [x] R14 · statistiche AT per regione e categoria: confermati + candidati sommati senza dirlo.
 - [ ] R15 · difetti del link PVL (lettura deterministica) mostrati come «candidati»: decidere il livello.
 - [ ] R16 · quantità PVL mai mostrate: in attesa 25.948, bloccati ai datacenter 93.022, non campionati 254.412, non
       decidibili 390.231; manca l'imbuto PVL dall'universo all'esito.
-- [ ] R17 · tabelle «Enti con più casi» delle classi AT ordinate per CIG dell'ente: titolo da chiarire.
+- [x] R17 · tabelle «Enti con più casi» delle classi AT ordinate per CIG dell'ente: titolo da chiarire.
 - [x] R18 · hero: «quattro obblighi» verificati ogni mese, ma WB è in preparazione e FOIA è sperimentale.
 - [ ] R19 · testi vecchi: «giro AT completo (R4.5) non ancora fatto», «controprova IN CORSO → 03/12».
 - [ ] R20 · note sugli uffici con CF proprio: tre sottoinsiemi (1.942 CF/73 enti, 2.976 CF/113 enti, 2.349+627) non
@@ -101,3 +101,5 @@ le cifre delle statistiche tornano tra le pagine, i test passano e la CI è verd
   876 fuori, 125 articolazioni autonome), denominatore delle sezioni misurate. Hero senza «quattro obblighi».
   Etichette dell'imbuto uguali in home e statistiche. Diagramma AT corretto: L1 indirizzi noti, L2-L3 headless e
   interazione, L4 Chrome desktop (prima L1-L2 e L3-L4 erano sbagliati).
+- 14/12: R13 (denominatore PVL per regione = CIG con link campionato, nota corretta), R14 (note «confermate e
+  candidate insieme»), R17 (titolo della tabella degli enti nelle classi AT).
