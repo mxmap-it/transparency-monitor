@@ -617,7 +617,9 @@ def double_note(run: dict) -> str:
     """Nota sotto i riquadri: che cosa sono le due cifre (confidence-0.2)."""
     return ('<div class="note"><b>Due cifre, mai sommate.</b> «Confermato»: la violazione è stata riprodotta secondo '
             'la regola del suo tipo (per i link irraggiungibili: KO dal server e anche dalla controprova da una '
-            'connessione di casa; per le sezioni AT bloccate ai datacenter: controprova da casa). «Non conformità '
+            'connessione di casa; per le sezioni AT bloccate ai datacenter: controprova da casa; per i link PVL '
+            'che non possono portare a un host accessibile, cioè scritti male, a un host interno, con un refuso o a '
+            'un .gov.it scaduto: il testo del link pubblicato, che rende impossibile il controllo). «Non conformità '
             'candidata»: misurata ma non ancora confermata; chiunque può verificarla seguendo '
             f'{verify_link("", "", "le istruzioni per tipo")}. Gli stati giuridici di C1-bis e C1 restano proposti '
             f'fino alla validazione legale. Scala <code>{e(run.get("confidence_version", ""))}</code>.</div>')
