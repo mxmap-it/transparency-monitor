@@ -504,6 +504,19 @@ def cf_pvl_tally(ents) -> dict:
     return {lv: sum(x["confidence"]["pvl"].get(lv, 0) for x in ents) for lv in CF_LEVELS}
 
 
+def violation_rows(run: dict, prod: str) -> list[dict]:
+    """Righe delle barre accoppiate per un pilastro: classi con almeno un caso, dalla più frequente (T-011)."""
+    out = []
+    for cls, v in run["violations"].items():
+        if v.get("product") != prod or v.get("count") is None or not (v.get("confirmed") or v.get("candidate")):
+            continue
+        anchor = VERIFY_ANCHOR.get(v.get("code", ""), "")
+        out.append({"label": cls, "sub": v.get("norm", ""), "href": f"violazioni.html#{slug(cls)}",
+                    "confirmed": v.get("confirmed") or 0, "candidate": v.get("candidate") or 0,
+                    "verify": f"{VERIFY_PAGE}#{anchor}" if anchor else VERIFY_PAGE})
+    return sorted(out, key=lambda r: -(r["confirmed"] + r["candidate"]))
+
+
 def home_review(run: dict) -> str:
     """Home del Monitor (T-011): dal risultato più importante al dettaglio. 1) i quattro pilastri con le due cifre e
     il denominatore; 2) lo stato delle sezioni AT; 3) le violazioni per tipo, AT e PVL; 4) dove si concentrano;
@@ -555,16 +568,7 @@ def home_review(run: dict) -> str:
                        f"{num(measured)} enti con sezione AT misurata su {num(tot)}. «Non ancora misurata» non è "
                        "una violazione: è un dato che manca.", split)
     # 3) violazioni per tipo
-    def rows(prod):
-        out = []
-        for cls, v in run["violations"].items():
-            if v.get("product") != prod or v.get("count") is None or not (v.get("confirmed") or v.get("candidate")):
-                continue
-            anchor = VERIFY_ANCHOR.get(v.get("code", ""), "")
-            out.append({"label": cls, "sub": v.get("norm", ""), "href": f"violazioni.html#{slug(cls)}",
-                        "confirmed": v.get("confirmed") or 0, "candidate": v.get("candidate") or 0,
-                        "verify": f"{VERIFY_PAGE}#{anchor}" if anchor else VERIFY_PAGE})
-        return sorted(out, key=lambda r: -(r["confirmed"] + r["candidate"]))
+    rows = lambda prod: violation_rows(run, prod)  # noqa: E731
     body += CH.section("violazioni-at", "Violazioni AT per tipo", "Enti per tipo di violazione della sezione "
                        "«Amministrazione trasparente», dal più frequente.",
                        CH.pair_bars(rows("at"), "Enti con la violazione: confermati e candidati, stessa scala",

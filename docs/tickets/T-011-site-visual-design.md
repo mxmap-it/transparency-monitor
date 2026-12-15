@@ -20,7 +20,7 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
 - [x] Componenti: schede KPI, due cifre, barra al 100%, barre accoppiate, classifica, sezioni, pannelli richiudibili.
 - [x] Home: sintesi dei 4 pilastri → stato AT → violazioni AT e PVL per tipo → dove → come funziona → approfondire.
 - [x] Avvisi «lavori in corso» e «stati proposti» in un solo riquadro; contrasto del piè di pagina.
-- [ ] Statistiche: stessa struttura e stessi componenti (sintesi, pilastri, territorio, categorie, gestori).
+- [x] Statistiche: indice in pillole, sintesi, AT, PVL per tipo, regioni e categorie con le due cifre separate, gestori, accesso civico.
 - [ ] Violazioni e PVL: intestazione con le cifre, indice delle classi, diagrammi nei pannelli.
 - [ ] Scheda ente: riepilogo in alto con i due pilastri, dettagli sotto.
 - [ ] Revisione finale con screenshot desktop e telefono di ogni pagina; controllo dell'accessibilità.

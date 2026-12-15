@@ -771,10 +771,14 @@ def build_stats(run: dict, dest: Path, page) -> None:
             if len(m) < min_n:
                 continue
             bad = sum(1 for x in m if B.at_bad(x))
+            afig = Counter(B.at_fig(x) for x in m)
             # T-008 R13: denominatore = CIG con un link campionato (seguito al livello 1), non tutti i CIG
             cig = sum(max(0, (x["pvl"].get("has_link") or 0) - (x["pvl"].get("link_not_sampled") or 0)) for x in xs)
             conf = sum(B.pvl_figs(x)["confirmed"] for x in xs)
             rows.append({"k": k, "n": len(xs), "m": len(m), "bad": bad, "pct_bad": 100 * bad / len(m),
+                         "pct_conf": 100 * afig.get("confirmed", 0) / len(m),
+                         "pct_cand": 100 * afig.get("candidate", 0) / len(m),
+                         "conf": afig.get("confirmed", 0), "cand": afig.get("candidate", 0),
                          "cov": 100 * len(m) / len(xs), "cig": cig, "per1000": 1000 * conf / cig if cig else 0.0})
         return rows
     reg = [r for r in by("region") if r["k"] != "regione ignota"]
@@ -815,41 +819,81 @@ def build_stats(run: dict, dest: Path, page) -> None:
                     if k not in ("own_site", "other_third_party", "not_measured")), key=lambda kv: -kv[1]["blocked"])[:15]
     plat_html = _bars([(k, v["blocked"], f'{num(v["blocked"])} enti non in regola su {num(v["entities"])} serviti')
                        for k, v in plats], cls_of=lambda l: "warn")
-    head = run.get("headline", {})
-    tiles = [(num(len(ents)), "enti nel perimetro"), (num(len(measured)), "enti con sezione AT misurata"),
-             (_pct(100 * len(measured) / len(ents)), "copertura della misura AT"),
-             (num((head.get("pvl") or {}).get("confirmed")), "CIG con violazione PVL confermata")]
-    t = "".join(f'<div class="col-6 col-lg-3 mb-3"><div class="card card-bg h-100"><div class="card-body">'
-                f'<div class="tm-kpi">{v}<small>{e(l)}</small></div></div></div></div>' for v, l in tiles)
-    b = (f'<h1>Statistiche avanzate</h1><p class="lead">Gli stessi dati del Monitor letti per pilastro, per territorio, '
-         f'per tipo di ente e per gestore. Passa sopra una riga per il dettaglio. Ogni barra è anche una riga di tabella: '
-         f'si legge senza colori.</p><div class="row">{t}</div>'
-         '<h2>Amministrazione trasparente</h2><div class="row"><div class="col-lg-6">'
-         + chart("Esito per ente", _bars(status_rows, cls_of=lambda l: lab2cls.get(l, "")),
-                 "Tutto il perimetro. «Non ancora misurata» non è una violazione.")
-         + chart("Imbuto di scoperta: dove si trova la sezione", outcomes,
-                 f"Giro {e(', '.join(disc.get('runs', [])))}, {num(disc.get('entities'))} enti, metodo "
-                 f"{e(disc.get('method_version', ''))}.")
-         + '</div><div class="col-lg-6">'
-         + chart("Livello dell'imbuto che ha trovato la sezione", funnel,
-                 "Più alto il livello, più il sito rende difficile trovare la sezione a un programma.")
-         + chart("Gestori con più enti non in regola", plat_html,
-                 "Una correzione del gestore sistema tutti i suoi enti in un colpo solo.")
-         + '</div></div><h2>Per territorio</h2><div class="row"><div class="col-lg-6">'
-         + chart("Enti con sezione AT non in regola, per regione", reg_bad, "Percentuale sugli enti misurati; «non in regola» somma le violazioni confermate e le "
-                 "candidate (le due cifre separate sono in Panoramica).")
-         + chart("Copertura della misura AT, per regione", reg_cov, "Enti con sezione misurata sul totale.")
-         + '</div><div class="col-lg-6">'
-         + chart("Violazioni PVL confermate ogni 1.000 CIG con link campionato, per regione", reg_pvl,
-                 "Solo violazioni confermate (link irraggiungibile su 3 giorni e da casa), divise per i CIG il cui "
-                 "link è stato seguito al livello 1.")
-         + '</div></div><h2>Per tipo di ente</h2>'
-         + chart("Enti con sezione AT non in regola, per categoria (le 20 più alte)", cat_bad,
-                 "Solo categorie con almeno 20 enti misurati; violazioni confermate e candidate insieme.")
-         + '<h2>Accesso civico</h2>'
-         + chart("Esito del giro completo", foia_html, "Misura sperimentale, esiti non validati e fuori dal Monitor.")
-         + '<p>Il dettaglio della confidenza (confermato, misurato, candidato, ignoto) è nell\'<a href="approfondimento.html">'
-         'approfondimento</a>; i dati grezzi negli <a href="' + REPO + '/tree/main/data">open data</a>.</p>')
+    from visibilita_pa.dashboards import charts as CH
+    atf, pvf = B.at_figs(ents), B.confidence.split(B.cf_pvl_tally(ents))
+    cig_all = sum(x["pvl"]["cigs"] for x in ents)
+    cards = [
+        CH.kpi_card("", "Perimetro e copertura", "Quanti enti misuriamo, e di quanti abbiamo misurato la sezione AT?",
+                    f'<div class="tm-figs"><div class="f"><b>{num(len(ents))}</b><span>enti nel perimetro</span></div>'
+                    f'<div class="f"><b>{_pct(100 * len(measured) / len(ents))}</b><span>con sezione AT '
+                    f'misurata</span></div></div>', f"{num(len(measured))} enti con sezione AT misurata",
+                    "#territorio", "Copertura per regione"),
+        CH.kpi_card("", "Amministrazione trasparente", "Enti con la sezione non in regola.",
+                    CH.figs(atf["confirmed"], atf["candidate"], "verifica.html"),
+                    f"su {num(len(measured))} enti con sezione AT misurata", "#at", "Esiti e imbuto"),
+        CH.kpi_card("pvl", "Pubblicità legale dei contratti", "CIG con una violazione PVL (stati proposti).",
+                    CH.figs(pvf["confirmed"], pvf["candidate"], "verifica.html"),
+                    f"su {num(cig_all)} CIG dal 2024", "#pvl", "Violazioni per tipo"),
+    ]
+    reg_pairs = CH.pair_bars(
+        [{"label": r["k"], "sub": f'{num(r["m"])} enti misurati su {num(r["n"])}', "confirmed": r["pct_conf"],
+          "candidate": r["pct_cand"], "confirmed_tip": f'{r["k"]}: {num(r["conf"])} confermati su {num(r["m"])} misurati',
+          "candidate_tip": f'{r["k"]}: {num(r["cand"])} candidati su {num(r["m"])} misurati'}
+         for r in sorted(reg, key=lambda r: -r["pct_bad"])],
+        "Quota di enti misurati con la sezione AT non in regola", "% degli enti misurati", fmt=_pct,
+        head="regione")
+    cat_pairs = CH.pair_bars(
+        [{"label": r["k"], "sub": f'{num(r["m"])} enti misurati', "confirmed": r["pct_conf"],
+          "candidate": r["pct_cand"]} for r in sorted(cat, key=lambda r: -r["pct_bad"])[:20]],
+        "Quota di enti misurati con la sezione AT non in regola, le 20 categorie più alte", "% degli enti misurati",
+        fmt=_pct, head="categoria")
+    b = ('<h1>Statistiche</h1><p class="lead">Gli stessi dati del Monitor letti per pilastro, per territorio, per tipo '
+         'di ente e per gestore. Ogni grafico è anche una tabella con i numeri scritti: si legge senza colori; '
+         'passando sopra una riga compare il dettaglio.</p>'
+         + CH.toc([("sintesi", "Sintesi"), ("at", "Amministrazione trasparente"), ("pvl", "PVL"),
+                   ("territorio", "Per regione"), ("categorie", "Per tipo di ente"), ("gestori", "Gestori"),
+                   ("accesso-civico", "Accesso civico")])
+         + CH.section("sintesi", "Sintesi", "", f'<div class="tm-kpis">{"".join(cards)}</div>')
+         + CH.section("at", "Amministrazione trasparente", "Come stanno le sezioni e dove l'imbuto di scoperta le "
+                      "trova.", '<div class="tm-grid2">'
+                      + CH.panel("Esito per ente", "In che stato è la sezione AT di ogni ente del perimetro?",
+                                 _bars(status_rows, cls_of=lambda l: lab2cls.get(l, "")),
+                                 "Tutto il perimetro. «Non ancora misurata» non è una violazione.")
+                      + CH.panel("Dove si trova la sezione", "L'imbuto di scoperta parte dalla home: che cosa trova?",
+                                 outcomes, f"Giro {e(', '.join(disc.get('runs', [])))}, {num(disc.get('entities'))} "
+                                 f"enti, metodo {e(disc.get('method_version', ''))}.")
+                      + CH.panel("A quale livello dell'imbuto", "Quanto è difficile, per un programma, trovare la "
+                                 "sezione?", funnel, "Più alto il livello, più il sito rende difficile trovarla.")
+                      + "</div>" + '<div class="mt-3">'
+                      + CH.panel("Violazioni AT per tipo", "Quali problemi hanno le sezioni non in regola?",
+                                 CH.pair_bars(B.violation_rows(run, "at"), "Enti per tipo", "enti"))
+                      + "</div>")
+         + CH.section("pvl", "Pubblicità legale dei contratti (PVL)", "CIG per tipo di violazione, stati proposti.",
+                      CH.panel("Violazioni PVL per tipo", "Che cosa non va negli avvisi e nei link?",
+                               CH.pair_bars(B.violation_rows(run, "pvl"), "CIG per tipo", "CIG"))
+                      + '<div class="tm-grid2 mt-3">'
+                      + CH.panel("Violazioni PVL confermate ogni 1.000 CIG, per regione", "Dove sono più frequenti, "
+                                 "a parità di contratti?", reg_pvl,
+                                 "Violazioni confermate divise per i CIG il cui link è stato seguito al livello 1.")
+                      + "</div>", ("pvl.html", "Come funziona la catena PVL"))
+         + CH.section("territorio", "Per regione", "La quota di enti non in regola e quanto è completa la misura.",
+                      '<div class="tm-grid2">'
+                      + CH.panel("Sezione AT non in regola, per regione", "Su cento enti misurati, quanti non sono in "
+                                 "regola? Confermati e candidati in due barre.", reg_pairs)
+                      + CH.panel("Copertura della misura AT, per regione", "Su cento enti, di quanti abbiamo misurato "
+                                 "la sezione?", reg_cov, "Enti con sezione misurata sul totale.")
+                      + "</div>")
+         + CH.section("categorie", "Per tipo di ente", "Solo categorie con almeno 20 enti misurati.",
+                      CH.panel("Sezione AT non in regola, per categoria", "", cat_pairs))
+         + CH.section("gestori", "Gestori delle piattaforme AT", "Una correzione del gestore sistema tutti i suoi "
+                      "enti in un colpo solo.", CH.panel("Gestori con più enti non in regola", "", plat_html),
+                      ("piattaforme.html", "Tutti i gestori"))
+         + CH.section("accesso-civico", "Accesso civico", "Misura sperimentale: esiti candidati, non validati.",
+                      CH.panel("Esito del giro completo", "La pagina dell'accesso civico c'è, e dice a chi chiedere?",
+                               foia_html))
+         + CH.deep([("Il dettaglio della confidenza", '<p>Il dettaglio della confidenza (confermato, misurato, '
+                     'candidato, ignoto) è nell\'<a href="approfondimento.html">approfondimento</a>; i dati grezzi '
+                     f'negli <a href="{REPO}/tree/main/data">open data</a>.</p>')]))
     page(dest, "statistiche.html", "Statistiche avanzate", b, run,
          description="Statistiche di Transparency Monitor per pilastro, regione, categoria di ente e gestore.")
 

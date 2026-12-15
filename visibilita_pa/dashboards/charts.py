@@ -63,7 +63,11 @@ CSS = """
 .tm-rank .v{text-align:right;font-variant-numeric:tabular-nums}
 .tm-panel{background:#fff;border:1px solid #d9dadb;border-radius:8px;padding:1.1rem 1.2rem;height:100%}
 .tm-panel h3{font-size:1.05rem;margin:0 0 .25rem}.tm-panel .q{font-size:.85rem;color:#5d7083;margin:0 0 .75rem}
-.tm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}
+.tm-toc{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none}
+.tm-toc a{display:inline-block;padding:.35rem .8rem;border:1px solid #0066cc;border-radius:999px;font-size:.9rem;font-weight:600;text-decoration:none}
+.tm-toc a:hover,.tm-toc a:focus{background:#0066cc;color:#fff}
+.tm-panel .src{font-size:.82rem;color:#5d7083;margin:.75rem 0 0}
+.tm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:1rem}
 .tm-deep{margin:2.5rem 0 1rem}.tm-deep details{border:1px solid #d9dadb;border-radius:8px;margin:.5rem 0;background:#fff}
 .tm-deep summary{cursor:pointer;padding:.85rem 1.1rem;font-weight:600;color:#0066cc;list-style:none;display:flex;justify-content:space-between}
 .tm-deep summary::after{content:"+";font-weight:700}.tm-deep details[open] summary::after{content:"−"}
@@ -119,25 +123,28 @@ def split_bar(parts: list[tuple[str, str, int]], label: str) -> str:
             f'<ul class="tm-legend">{legend}</ul>')
 
 
-def pair_bars(rows: list[dict], caption: str, unit: str) -> str:
+def pair_bars(rows: list[dict], caption: str, unit: str, fmt=None, max_v: float | None = None,
+              head: str = "tipo") -> str:
     """Una riga per classe: barra del confermato e barra del candidato, stessa scala per tutta la tabella.
     rows: {label, sub, href, confirmed, candidate, verify}."""
     if not rows:
         return ""
-    m = max(max(r.get("confirmed") or 0, r.get("candidate") or 0) for r in rows) or 1
+    m = max_v or max(max(r.get("confirmed") or 0, r.get("candidate") or 0) for r in rows) or 1
+    fmt = fmt or num
     out = [f'<table class="tm-pairs"><caption>{e(caption)}<span class="tm-legend mt-1"><span><i class="tm-sw-conf">'
            f'</i>confermato</span><span><i class="tm-sw-cand"></i>non conformità candidata</span></span></caption>'
-           f'<thead><tr><th scope="col">tipo</th><th scope="col">{e(unit)}: confermati e candidati</th></tr></thead>'
+           f'<thead><tr><th scope="col">{e(head)}</th><th scope="col">{e(unit)}: confermati e candidati</th></tr></thead>'
            '<tbody>']
     for r in rows:
         bars = []
         for key, cls, word in (("confirmed", "conf", "confermato"), ("candidate", "cand", "candidata")):
             v = r.get(key) or 0
             w = 100 * v / m
-            vtxt = f'{num(v)} <span class="visually-hidden">{e(unit)} {word}</span>'
+            vtxt = f'{fmt(v)} <span class="visually-hidden">{e(unit)} {word}</span>'
             if key == "candidate" and v and r.get("verify"):
                 vtxt = f'<a href="{e(r["verify"])}" title="come verificarla">{vtxt}</a>'
-            bars.append(f'<div class="r" title="{e(word)}: {num(v)} {e(unit)}"><div class="trk">'
+            tip = r.get(f"{key}_tip") or f"{word}: {fmt(v)} {unit}"
+            bars.append(f'<div class="r" title="{e(tip)}"><div class="trk">'
                         f'<div class="fil {cls}" style="width:{w:.1f}%"></div></div>'
                         f'<span class="v{" zero" if not v else ""}">{vtxt}</span></div>')
         lab = f'<a href="{e(r["href"])}">{e(r["label"])}</a>' if r.get("href") else e(r["label"])
@@ -168,3 +175,15 @@ def deep(items: list[tuple[str, str]], title: str = "Approfondire") -> str:
     body = "".join(f'<details><summary>{e(t)}</summary><div class="body">{b}</div></details>' for t, b in items if b)
     return (f'<section class="tm-deep" aria-labelledby="tm-deep-h"><h2 id="tm-deep-h">{e(title)}</h2>{body}</section>'
             if body else "")
+
+
+def panel(title: str, question: str, inner: str, note: str = "") -> str:
+    """Riquadro di un grafico: titolo, la domanda a cui risponde, il grafico, la fonte o la regola di lettura."""
+    return (f'<div class="tm-panel"><h3>{e(title)}</h3>' + (f'<p class="q">{e(question)}</p>' if question else "")
+            + inner + (f'<p class="src">{note}</p>' if note else "") + "</div>")
+
+
+def toc(items: list[tuple[str, str]]) -> str:
+    """Indice della pagina in pillole (salti alle sezioni)."""
+    return ('<nav aria-label="In questa pagina"><ul class="tm-toc">'
+            + "".join(f'<li><a href="#{e(a)}">{e(t)}</a></li>' for a, t in items) + "</ul></nav>")
