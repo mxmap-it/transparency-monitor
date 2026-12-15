@@ -1272,8 +1272,23 @@ def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
                  + (f' ({verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))})' if v.get("candidate") else ""))
     else:
         cases = f'<b>casi:</b> {num(v["count"])}{unit}'
-    b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])}'
-         f'{" · " + cases if cases else ""}</p>')
+    if run.get("review"):  # T-011: intestazione a scheda con le due cifre in evidenza
+        anchor = VERIFY_ANCHOR.get(v.get("code", ""), "")
+        if v.get("count") is None:
+            figs_html = ('<p class="mb-0"><span class="badge bg-secondary">non misurata</span></p>'
+                         if not v.get("how") else "")
+        elif v.get("status") == "experimental":
+            figs_html = CH.figs(None, v.get("candidate"), "")
+        else:
+            figs_html = CH.figs(v.get("confirmed"), v.get("candidate"),
+                                f"{VERIFY_PAGE}#{anchor}" if anchor else VERIFY_PAGE)
+        b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3>'
+             f'<p class="mb-1"><span class="badge bg-light text-dark border">Norma: {e(v["norm"])}</span>'
+             + (f' <span class="text-muted small">{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None
+                else "") + f'</p>{figs_html}')
+    else:
+        b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])}'
+             f'{" · " + cases if cases else ""}</p>')
     if v.get("status") == "experimental":
         b += ('<p class=muted><b>Sperimentale:</b> misura in prova, esiti solo candidati; nessuna violazione è '
               'validata finché il metodo non è confermato.</p>')
@@ -1309,7 +1324,9 @@ def build_violations(run, dest):
     b = "<h1>Violazioni</h1>" + violation_preface(run)
     t = cf_pvl_tally(run["entities"])
     if run.get("review"):
-        b += double_note(run)
+        b += CH.deep([("Come leggere le due cifre", double_note(run))], "Le due cifre")
+        b += ('<p class="small text-muted mt-3">Accanto a ogni classe: <b>confermati · candidati</b>, nell\'unità '
+              'della classe (enti o CIG).</p>')
     else:
         b += ('<div class="note">Confidenza complessiva delle violazioni PVL: ' + cfbar(t) +
               " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
@@ -1322,7 +1339,10 @@ def build_violations(run, dest):
     for (prod, title, law, _), items in groups:
         b += (f'<div class="col-md-6 col-xl-3"><p class="mb-1"><a href="#gruppo-{prod}"><b>{e(title)}</b></a> '
               f'<span class=muted>({e(law)})</span></p><ul class="small">' +
-              "".join(f'<li><a href="#{e(slug(c))}">{e(c)}</a></li>' for c, _v in items) + "</ul></div>")
+              "".join(f'<li><a href="#{e(slug(c))}">{e(c)}</a>' + (
+                  f' <span class="text-muted text-nowrap">{num(_v.get("confirmed"))} · {num(_v.get("candidate"))}</span>'
+                  if run.get("review") and _v.get("count") is not None else "") + "</li>" for c, _v in items)
+              + "</ul></div>")
     b += "</div></nav>"
     for (prod, title, law, intro), items in groups:
         b += f'<h2 id="gruppo-{prod}">{e(title)} <small class=muted>({e(law)})</small></h2><p>{e(intro)}</p>'
@@ -1362,9 +1382,14 @@ def build_pvl(run, dest):
          "(livello 1: il link si apre, porta ai documenti?), dal server e, per i KO, anche da una connessione di casa "
          "e in giorni diversi. Le cifre sono in CIG, cioè procedure, attribuite all'ente che le ha bandite.</p>")
     if run.get("review"):
-        b += '<div class="tm-cards">' + fig_card("CIG con violazione PVL (stati proposti)",
-                                                 confidence.split(cf_pvl_tally(ents))) + "</div>" + double_note(run)
-    b += '<h2>La catena, passo per passo</h2><ol class="tm-flow">'
+        pv = confidence.split(cf_pvl_tally(ents))
+        b += ('<div class="tm-kpis">' + CH.kpi_card("pvl", "CIG con violazione PVL", "Stati proposti, fino alla "
+                                                    "validazione legale.",
+                                                    CH.figs(pv["confirmed"], pv["candidate"], VERIFY_PAGE),
+                                                    f"su {num(sum(x['pvl']['cigs'] for x in ents))} CIG dal 2024 "
+                                                    "(mirror ANAC)", "#catena", "Dove si rompe la catena")
+              + "</div>" + CH.deep([("Come leggere le due cifre", double_note(run))], "Le due cifre"))
+    b += '<h2 id="catena">La catena, passo per passo</h2><ol class="tm-flow">'
     for codes, step, q in PVL_STEPS:
         have = [vio[c] for c in codes if c in vio]
         if not have:
@@ -1374,14 +1399,14 @@ def build_pvl(run, dest):
         if measured:
             conf = sum(v.get("confirmed") or 0 for v in measured)
             cand = sum(v.get("candidate") or 0 for v in measured)
-            fig = f'{num(conf)} {u} confermati · {num(cand)} {u} candidati'
+            fig = (CH.figs(conf, cand, VERIFY_PAGE) + f'<p class="tm-denom">{e(u)}</p>') if run.get("review") else \
+                f'<a class="small" href="violazioni.html#{e(slug(have[0][0]))}">{num(conf)} {u} confermati · {num(cand)} {u} candidati</a>'
         else:
-            fig = "misura in preparazione"
-        links = " · ".join(f'<a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a>' for cls, _v in have) \
-            if len(have) > 1 else ""
-        b += (f'<li><b>{e(step)}</b><br><span class="small">{e(q)}</span><br>'
-              f'<a class="small" href="violazioni.html#{e(slug(have[0][0]))}">{e(fig)}</a>'
-              + (f'<br><span class="small muted">{links}</span>' if links else "") + '</li>')
+            fig = '<p class="mb-0"><span class="badge bg-secondary">misura in preparazione</span></p>'
+        links = "".join(f'<a class="d-block mt-1" href="violazioni.html#{e(slug(cls))}">{e(cls)}</a>'
+                        for cls, _v in have)
+        b += (f'<li><b>{e(step)}</b><br><span class="small">{e(q)}</span>{fig}'
+              f'<div class="small mt-2">{links}</div></li>')
     b += "</ol>"
     b += '<h2>Come si misura</h2>' + WD.figure("pvl")
     others = [(cls, v) for cls, v in run["violations"].items() if v["product"] == "pvl"
