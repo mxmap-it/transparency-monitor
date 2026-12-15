@@ -550,6 +550,8 @@ def build_roadmap(run: dict, dest: Path, page) -> None:
                 f'</thead><tbody>{rows}</tbody></table>')
     body, toc = render_md(privacy.mask_ipv4((ROOT / "ROADMAP.md").read_text(encoding="utf-8")))
     body = _rewrite_links(body, "ROADMAP.md")
+    # T-011: la pagina ha già il suo h1, i titoli di ROADMAP.md scendono di un livello
+    body = re.sub(r"<(/?)h([1-5])\b", lambda m: f"<{m.group(1)}h{int(m.group(2)) + 1}", body)
     b = ('<h1>Roadmap</h1><p class="lead">Dove sta andando il progetto: le attività ancora da avviare, le decisioni '
          'che le sbloccano e la roadmap completa. La pagina si rigenera ogni ora dal file versionato.</p>'
          '<h2>Da avviare</h2>' + table(todo, f"{len(todo)} attività non ancora avviate")

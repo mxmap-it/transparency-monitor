@@ -27,7 +27,7 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
 - [x] Controllo di accessibilità automatico (`lavoro/ux/a11y.py`: id duplicati, ordine dei titoli, link vuoti,
       immagini senza alt, campi senza etichetta) su home, statistiche, violazioni, PVL, piattaforme, scheda ente,
       come funziona: 0 rilievi. Corretti gli id duplicati dei marcatori SVG e i livelli dei titoli delle schede.
-- [ ] Metodo (da METODO.md): 6 titoli di primo livello e salti h1→h3, da abbassare di un livello nel renderer.
+- [x] Metodo e Roadmap: un solo h1 e nessun salto di livello (renderer del Markdown); controllo su 17 pagine: 0 rilievi.
 - [ ] Pagine ancora nello stile vecchio: Approfondimento, Cambiamenti, Articoli, pagine per regione.
 
 **Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.

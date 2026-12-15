@@ -1549,6 +1549,7 @@ def build_articles(run, dest):
 def md_min(text: str) -> str:
     """Conversione minima del Markdown di METODO.md (titoli, citazioni, liste, tabelle, codice inline)."""
     out, intab, inlist = [], False, False
+    seen_h1, prev = False, 1
     for ln in text.splitlines():
         s = ln.rstrip()
         if s.startswith("|"):
@@ -1573,12 +1574,13 @@ def md_min(text: str) -> str:
         if inlist and not s.startswith(("- ", "  ")):
             out.append("</ul>")
             inlist = False
-        if s.startswith("### "):
-            out.append(f"<h3>{inline(s[4:])}</h3>")
-        elif s.startswith("## "):
-            out.append(f"<h2>{inline(s[3:])}</h2>")
-        elif s.startswith("# "):
-            out.append(f"<h1>{inline(s[2:])}</h1>")
+        m = re.match(r"(#{1,3}) ", s)
+        if m:  # T-011: un solo h1 per pagina e nessun salto di livello (accessibilità)
+            want = len(m.group(1))
+            lvl = 1 if want == 1 and not seen_h1 else max(2, min(want, prev + 1))
+            seen_h1 = seen_h1 or lvl == 1
+            prev = lvl
+            out.append(f"<h{lvl}>{inline(s[len(m.group(0)):])}</h{lvl}>")
         elif s.startswith("> "):
             out.append(f"<blockquote>{inline(s[2:])}</blockquote>")
         elif s:
