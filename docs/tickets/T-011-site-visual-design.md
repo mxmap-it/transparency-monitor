@@ -23,6 +23,7 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
 - [x] Statistiche: indice in pillole, sintesi, AT, PVL per tipo, regioni e categorie con le due cifre separate, gestori, accesso civico.
 - [x] Violazioni e PVL: ogni classe con le due cifre in evidenza e la norma, indice con i conteggi; catena PVL con le cifre per passo.
 - [x] Scheda ente: riepilogo in alto con i due pilastri; esiti dei CIG come barre col tono dello stato; note in un pannello.
+- [x] Piattaforme: classifica dei 15 gestori da cui partire, tabella completa nel pannello; ricerca degli enti con il campo del kit (verificata sul sito).
 - [ ] Revisione finale con screenshot desktop e telefono di ogni pagina; controllo dell'accessibilità.
 
 **Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.

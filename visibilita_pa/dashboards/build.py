@@ -898,8 +898,11 @@ def build_entity_index_by_region(run, dest):
          f'<p>{num(len(ents))} enti nel perimetro; pagina di dettaglio per i <b>{num(npage)}</b> con almeno una misura '
          '(sezione AT mappata o CIG nel mirror ANAC). Gli altri compaiono negli elenchi senza link: nessuna misura, '
          'stato ignoto. <a href="#perimetro">Da dove vengono gli enti</a>.</p>'
-         '<p><label>Cerca per nome o codice fiscale: <input id="q" type="search" autocomplete="off" '
-         'style="width:100%;max-width:420px;padding:6px;font-size:16px"></label></p><ul id="res"></ul>' + SEARCH_JS +
+         '<div class="tm-search my-4"><label for="q" class="form-label fw-semibold d-block mb-2">Cerca un ente per '
+         'nome o codice fiscale</label><input id="q" class="form-control form-control-lg" type="search" '
+         'autocomplete="off" placeholder="es. Comune di Bologna, 01232710374" aria-describedby="q-help" '
+         'style="max-width:36rem"><small id="q-help" class="form-text text-muted">I risultati compaiono mentre '
+         'scrivi.</small></div><ul id="res" class="list-unstyled" aria-live="polite"></ul>' + SEARCH_JS +
          "<h2>Per regione</h2><table><tr><th>regione</th><th class=num>enti</th><th class=num>con pagina</th>"
          "<th class=num>AT misurata</th><th class=num>AT non in regola</th></tr>")
     for r0 in sorted(groups):
@@ -1220,6 +1223,19 @@ def build_platforms(run, dest):
               f"<td class=\"num bad\">{num(p['blocked'])}</td>{mid}"
               f"<td class=muted>{e(p['fixable_note'])}</td></tr>")
     b += "</table>"
+    if run.get("review"):  # T-011: prima la classifica dei gestori da sistemare, poi la tabella completa
+        intro, rest = b.split("<table>", 1)
+        top = [(PLATFORM_LABEL.get(n, n), p["blocked"], f'{num(p["blocked"])} su {num(p["entities"])}',
+                f'{PLATFORM_LABEL.get(n, n)}: {num(p["blocked"])} enti non in regola su {num(p["entities"])} serviti')
+               for n, p in sorted(run["platforms"].items(), key=lambda kv: -kv[1]["blocked"])
+               if p["blocked"] and n not in ("own_site", "other_third_party", "not_measured")][:15]
+        b = (intro + CH.section("gestori", "I gestori da cui partire", "Enti con la sezione AT non in regola per "
+                                "gestore: una correzione del gestore li sistema tutti insieme.",
+                                CH.panel("I 15 gestori con più enti non in regola", "", CH.rank_bars(
+                                    top, "Gestori per enti non in regola"))
+                                + '<p class="small text-muted mt-2">I siti propri degli enti e gli hoster con meno di '
+                                '10 enti sono nella tabella completa.</p>')
+             + CH.deep([("Tutti i gestori e gli hoster (tabella completa)", "<table>" + rest)]))
     if not run.get("review"):
         b += cflegend() + ('<p class=muted>«Da approfondire» = enti con esito candidato o ignoto sulla piattaforma: '
                            'dove il gestore è lo stesso, spesso anche la controprova è una sola per tutti.</p>')
