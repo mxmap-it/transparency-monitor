@@ -124,7 +124,7 @@
    "url": "http://unionevalledeltammaro.it/zf/index.php/trasparenza/index/index"
   }
  ],
- "confidence_version": "confidence-0.2",
+ "confidence_version": "confidence-0.3",
  "css_file": true,
  "dummy": false,
  "entities": [
@@ -410,8 +410,8 @@
     },
     "pvl": {
      "candidate": 1,
-     "confirmed": 1,
-     "measured": 1,
+     "confirmed": 2,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -651,8 +651,8 @@
     },
     "pvl": {
      "candidate": 2,
-     "confirmed": 58,
-     "measured": 7,
+     "confirmed": 60,
+     "measured": 5,
      "unknown": 0
     }
    },
@@ -932,8 +932,8 @@
     },
     "pvl": {
      "candidate": 0,
-     "confirmed": 9,
-     "measured": 5,
+     "confirmed": 14,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -1404,8 +1404,8 @@
     },
     "pvl": {
      "candidate": 2,
-     "confirmed": 4,
-     "measured": 1,
+     "confirmed": 5,
+     "measured": 0,
      "unknown": 0
     }
    },
@@ -1459,8 +1459,8 @@
    "unit": "enti"
   },
   "pvl": {
-   "candidate": 80,
-   "confirmed": 119,
+   "candidate": 71,
+   "confirmed": 128,
    "unit": "CIG"
   }
  },
@@ -1692,9 +1692,9 @@
    "violation_type": "link_unreachable"
   },
   "link PVL a un dominio .gov.it scaduto": {
-   "candidate": 2,
+   "candidate": 0,
    "code": "link_legacy_govit",
-   "confirmed": 0,
+   "confirmed": 2,
    "count": 2,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1712,9 +1712,9 @@
    "violation_type": "invalid_link_legacy_govit"
   },
   "link PVL a un host interno o di collaudo": {
-   "candidate": 5,
+   "candidate": 0,
    "code": "link_internal_host",
-   "confirmed": 0,
+   "confirmed": 5,
    "count": 5,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1732,9 +1732,9 @@
    "violation_type": "invalid_link_internal_host"
   },
   "link PVL con l'indirizzo scritto male (refuso dell'host)": {
-   "candidate": 1,
+   "candidate": 0,
    "code": "link_host_typo",
-   "confirmed": 0,
+   "confirmed": 1,
    "count": 1,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",
@@ -1861,9 +1861,9 @@
    "violation_type": "pvl_link_missing"
   },
   "link PVL scritto male (schema, host o indirizzi incollati)": {
-   "candidate": 1,
+   "candidate": 0,
    "code": "link_malformed",
-   "confirmed": 0,
+   "confirmed": 1,
    "count": 1,
    "norm": "art. 85 c.4; art. 27 c.3",
    "product": "pvl",

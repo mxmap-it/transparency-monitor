@@ -1971,7 +1971,7 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
     sono nell'archivio.
   - Le tracce senza connessione hanno solo l'host, non l'URL.
 
-## Scala di confidenza e doppia statistica, versione confidence-0.2 (2/12/2026, decisione di Fabio su D1 e D2; confidence-0.1 del 10/11, approvata con D1)
+## Scala di confidenza e doppia statistica, versione confidence-0.3 (15/12/2026, link PVL senza host accessibile confermati; confidence-0.2 del 2/12, decisione di Fabio su D1 e D2; confidence-0.1 del 10/11, approvata con D1)
 
 - **Decisione.** Fabio, 2/12/2026 (`decisions/fabio-answers-2026-12-02.md`, schede D1 e D2): «doppia statistica sia
   con confermato che non conformità candidata, però anche la spiegazione di come verificare la non conformità
@@ -1987,6 +1987,11 @@ Nessuna misura né classificazione cambia; `store_blob` resta com'è.
   - **«non conformità candidata»**: violazione di livello `measured` o `candidate`, non ancora confermata. Ogni cifra
     candidata porta alla pagina pubblica «Come verificare» (`verifica.html`), che per ogni tipo dice che cosa aprire,
     che cosa guardare, quale esito conferma e quale smentisce.
+- **Link PVL senza host accessibile (confidence-0.3).** Fabio, 15/12/2026 (`decisions/fabio-answers-2026-12-15.md`):
+  «se l'host non è accessibile, significa che non è possibile fare un controllo automatizzato della trasparenza e
+  quindi è una violazione». I difetti letti dal testo del link pubblicato (scritto male, host interno, refuso
+  dell'host, dominio .gov.it scaduto; esiti `invalid_link_syntax` e `invalid_link_host`) sono di livello
+  `confirmed`; il tipo del difetto ne dice la motivazione.
 
   In `run.json`: blocco `headline` (`at` e `pvl`, `confirmed` e `candidate`), campi `confirmed` e `candidate` per
   classe in `violations`; `confidence.split()` e `confidence.public_figure()` le calcolano.
@@ -2205,6 +2210,7 @@ Primo giro: 115 enti «senza struttura», 38 sezioni trovate, 23 sezioni complet
 | at-tls-0.1 | 2026-12-07 | sezioni AT dietro un certificato TLS non valido lette oltre il certificato e validate; nuovo stato `at_tls_invalid` (decisione di Fabio); catena incompleta e certificato tornato valido restano avvisi tecnici |
 | llm-site-0.1 | 2026-12-07 | sito istituzionale degli enti senza sito in IndicePA chiesto alle LLM nel browser; il sito proposto è un ingresso dell'imbuto (`llm_site`), mai una prova (decisione di Fabio) |
 | indicepa-enriched-1.0 | 2026-12-02 | primo rilascio mensile IndicePA arricchito (`data/releases/indicepa-arricchito/2026-12/`, release `indicepa-arricchito-2026-12`): ponte CF ↔ codice IPA, valori con provenienza, conflitti fra progetti, discrepanze con IndicePA, indicatori; nessuna misura del Monitor cambia (decisioni di Fabio del 2/12, issue #4) |
+| confidence-0.3 | 2026-12-15 | decisione di Fabio (T-008 R15): un link PVL che non può portare a un host accessibile, letto dal testo del link pubblicato (scritto male, host interno, refuso dell'host, dominio .gov.it scaduto), rende impossibile il controllo automatico della trasparenza ed è una violazione **confermata**; il tipo del difetto ne dice la motivazione. Prima erano di livello «misurato», mostrati come candidati |
 | confidence-0.2 | 2026-12-02 | doppia statistica (decisione di Fabio su D1 e D2): ogni numero di testa AT e PVL del Monitor con due cifre affiancate e mai sommate, «confermato» e «non conformità candidata»; pagina pubblica «Come verificare» per tipo, collegata da ogni cifra candidata; C1-bis e C1 nelle violazioni solo come `candidate_non_compliance` dello stato per CIG, gli altri stati in una riga informativa; tipo `invalid_link_malformed` nel Monitor con la precedenza di D4; elenco dei CIG con violazione per ente (`cases.csv.gz`, `enti/<cf>-cig.csv`); `method_version` del Monitor calcolato con `run_method_version()`; noindex tolto dalle pagine (D9) |
 | confidence-0.1 | 2026-11-10 | scala di confidenza derivata (`confirmed`, `measured`, `candidate`, `unknown`), funzione pura dei campi misurati (decisions/confidence-0.1.md); proposta del 10/11, approvata da Fabio con D1 il 2/12/2026 |
 | pvl-L1-0.4 (D4 decisa, 2/12) | 2026-12-02 | Fabio ratifica D4, proposta A: nome `invalid_link_malformed`, sottotipi `malformed_kind`, perimetro della 0.4 (spazi nel percorso fuori, rimisurati nella forma del browser) e precedenza fra i tipi; nessun esito del livello 1 cambia |

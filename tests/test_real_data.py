@@ -123,7 +123,7 @@ def test_malformed_link_type_and_precedence():
     assert got == {"M1": ("link_malformed", "scheme_invalid"), "M2": ("link_internal_host", "host_missing"),
                    "M3": ("link_legacy_govit", "host_invalid_chars"), "M4": ("link_malformed", "concatenated")}
     p, t = mr.pvl_block({"cigs": "5", "ok_has_link": "5"}, by_ent["E1"])
-    assert p["link_malformed"] == 2 and t["measured"] == 4
+    assert p["link_malformed"] == 2 and t["confirmed"] == 4  # confidence-0.3: confermati
 
 
 def test_pvl_candidate_and_one_day_ko_are_not_confirmed_violations():
@@ -361,7 +361,7 @@ def test_run_shape_and_counts(sources):
     assert run["headline"]["pvl"] == {"confirmed": 1, "candidate": 2, "unit": "CIG"}
     assert run["c1_info"] == {"available": True, "raw": 2, "candidate": 1, "exempt_interpretation": 1,
                               "not_decidable": 0, "system_defect": 0}
-    assert run["confidence_version"] == "confidence-0.2" and "pvl-home-check-0.2" in run["method_version"]
+    assert run["confidence_version"] == "confidence-0.3" and "pvl-home-check-0.2" in run["method_version"]
 
 
 def tmp_path_of(run):
@@ -663,7 +663,7 @@ def test_legacy_govit_site_note_and_link_defects(sources):
     v = {x["violation_type"]: x["count"] for x in run2["violations"].values() if x.get("violation_type")}
     assert v["invalid_link_legacy_govit"] == 1 and v["invalid_link_internal_host"] == 1
     assert v["invalid_link_host_typo"] == 0
-    assert a["confidence"]["pvl"]["measured"] >= 2
+    assert a["confidence"]["pvl"]["confirmed"] >= 2  # confidence-0.3
     assert ents["00000000003"]["site_note"].endswith("sostituito da www.gamma.edu.it")
     assert ents["00000000002"]["site_note"].endswith("sito non trovato")
     assert any(n.startswith("Domini .gov.it scaduti: 2 enti") for n in run2["notes"])

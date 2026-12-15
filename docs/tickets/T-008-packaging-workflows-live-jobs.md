@@ -67,7 +67,13 @@
 - [ ] R12 · schede della home senza denominatore («su N misurati»; PVL: CIG con link, URL campionati).
 - [x] R13 · statistiche PVL per regione: denominatore = tutti i CIG anche non campionati; nota R2.5 fuori luogo.
 - [x] R14 · statistiche AT per regione e categoria: confermati + candidati sommati senza dirlo.
-- [ ] R15 · difetti del link PVL (lettura deterministica) mostrati come «candidati»: decidere il livello.
+- [x] R15 · (15/12, decisione di Fabio: confermati, confidence-0.3; PVL confermati 89.581 → 114.598 CIG) difetti del link PVL (lettura deterministica) mostrati come «candidati»: decidere il livello.
+      Proposta del 15/12 (Fabio ha deciso: confermati, il tipo è la motivazione). Oggi sono di livello «misurato», che la scala pubblica mostra come
+      «candidato»: link scritto male 18.753 CIG, refuso dell'host 3.614, host interno 2.437, .gov.it scaduto 213.
+      **A.** Confermati: il difetto si legge dal testo del link pubblicato nella PVL, senza rete, e non può
+      cambiare finché ANAC non corregge l'avviso. **B.** Restano candidati fino alla verifica partecipata.
+      **C.** (proposta) Confermati link scritto male e host interno (deterministici); refuso e .gov.it scaduto
+      confermati solo con la prova DNS dell'host sbagliato (NXDOMAIN) registrata, altrimenti candidati.
 - [ ] R16 · quantità PVL mai mostrate: in attesa 25.948, bloccati ai datacenter 93.022, non campionati 254.412, non
       decidibili 390.231; manca l'imbuto PVL dall'universo all'esito.
 - [x] R17 · tabelle «Enti con più casi» delle classi AT ordinate per CIG dell'ente: titolo da chiarire.

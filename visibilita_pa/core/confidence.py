@@ -1,5 +1,6 @@
 """Derived confidence level (decisions/confidence-0.1.md, approved by Fabio with D1 on 2/12/2026) and the double
-statistic of the public numbers (confidence-0.2, decision of Fabio on D1 and D2, 2/12/2026).
+statistic of the public numbers (confidence-0.2, decision of Fabio on D1 and D2, 2/12/2026); confidence-0.3 (Fabio,
+15/12/2026): PVL links that cannot lead to an accessible host are confirmed violations.
 
 The level is NEVER measured: it is a pure function of fields the runs already record
 (outcome, ko_days, confirmation, active_block, access_scope, inferred/non_probative flags),
@@ -20,7 +21,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-VERSION = "confidence-0.2"
+VERSION = "confidence-0.3"
 LEVELS = ("confirmed", "measured", "candidate", "unknown")
 # the two public figures (confidence-0.2): {figure: levels it sums}
 PUBLIC_FIGURES = {"confirmed": ("confirmed",), "candidate": ("measured", "candidate")}
@@ -29,6 +30,11 @@ PUBLIC_FIGURES = {"confirmed": ("confirmed",), "candidate": ("measured", "candid
 UNKNOWN_OUTCOMES = frozenset({
     "not_decidable", "network_disagreement", "not_decidable_too_recent", "not_found", "nag",
 })
+# PVL links that cannot lead to an accessible host, read from the text of the published link (legacy-govit, D4):
+# the automated transparency check is impossible, so the violation is confirmed; the type says why (Fabio, 15/12/2026,
+# confidence-0.3: «se l'host non è accessibile non è possibile fare un controllo automatizzato della trasparenza e
+# quindi è una violazione»)
+LINK_TEXT_OUTCOMES = frozenset({"invalid_link_host", "invalid_link_syntax"})
 # network-dependent outcomes: the 3-day rule decides confirmation (METODO 1.3.0)
 NETWORK_OUTCOMES = frozenset({
     "unreachable", "tls_error", "silent_ip_block", "ko_provisional",
@@ -47,6 +53,8 @@ def level(r: dict) -> str:
     # blocked_waf_ip is a candidate by definition until seen from a second origin (at-map-0.2)
     if r.get("active_block") == "blocked_waf_ip" and not r.get("access_scope"):
         return "candidate"
+    if (r.get("outcome") or "") in LINK_TEXT_OUTCOMES:
+        return "confirmed"
     if (r.get("outcome") or "") in NETWORK_OUTCOMES:
         return "confirmed" if (r.get("ko_days") or 0) >= 3 else "measured"
     # confirmed: second pass agreed ("confirmed"/"not_reproduced", METODO 1.2.0) or the
