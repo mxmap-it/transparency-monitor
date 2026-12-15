@@ -1509,7 +1509,17 @@ def build_changes(run, dest):
     ch = run["changes"]
     if ch and any("before_status" in c for c in ch):
         agg = Counter((c.get("host", ""), c.get("cause", ""), c["direction"]) for c in ch)
-        b += ("<h2>In sintesi</h2><table><tr><th>host</th><th>causa</th><th>direzione</th><th class=num>sezioni</th>"
+        # T-011: prima la direzione e le cause, poi la tabella per host
+        dirs = Counter(c["direction"] for c in ch)
+        tone = {"improved": "ok", "worsened": "warn"}
+        causes = Counter(c.get("cause", "") for c in ch)
+        b += CH.section("direzione", "Che cosa è cambiato", f"{num(len(ch))} sezioni rimisurate con un esito diverso.",
+                        CH.split_bar([(DIRECTION_LABEL.get(d, d), tone.get(d, "muted"), n) for d, n in dirs.most_common()],
+                                     "Cambiamenti per direzione")
+                        + '<div class="mt-3">' + CH.panel("Perché è cambiato", "Le cause più frequenti.", CH.rank_bars(
+                            [(CAUSE_LABEL.get(k, k) or "—", n, num(n), f"{num(n)} sezioni") for k, n in
+                             causes.most_common(8)], "Cause dei cambiamenti")) + "</div>")
+        b += ("<h2>Per host</h2><table><tr><th>host</th><th>causa</th><th>direzione</th><th class=num>sezioni</th>"
               "<th class=num>enti</th></tr>")
         for (h, cause, d), n in agg.most_common(30):
             ents = len({c["entity_id"] for c in ch if (c.get("host", ""), c.get("cause", ""), c["direction"]) == (h, cause, d)})

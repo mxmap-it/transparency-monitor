@@ -28,6 +28,7 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
       immagini senza alt, campi senza etichetta) su home, statistiche, violazioni, PVL, piattaforme, scheda ente,
       come funziona: 0 rilievi. Corretti gli id duplicati dei marcatori SVG e i livelli dei titoli delle schede.
 - [x] Metodo e Roadmap: un solo h1 e nessun salto di livello (renderer del Markdown); controllo su 17 pagine: 0 rilievi.
-- [ ] Pagine ancora nello stile vecchio: Approfondimento, Cambiamenti, Articoli, pagine per regione.
+- [x] Cambiamenti: direzione in barra al 100% e cause più frequenti prima della tabella per host.
+- [ ] Approfondimento, Articoli e pagine per regione restano tabelle (livello di dettaglio): da rivedere dopo il parere di Fabio sulle pagine nuove.
 
 **Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.
