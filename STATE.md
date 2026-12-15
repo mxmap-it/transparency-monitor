@@ -24,7 +24,8 @@ riproducibile, chiesto da MXMap) preso in carico, non avviato.
   ~12.500 fatti al 13/12 mattina. Gira sotto `scripts/jobs_watchdog.sh` (riga residential-countercheck-2026-12, ogni 30 min,
   marcatore `countercheck-2026-12.finished`). Tetto del tunnel: `max_connections: 6` in `window-extension.json` (T-007:
   oltre si producono falsi KO). Finestra H24 fino al 20/12 07:00, poi solo 00-07.
-  **Quando c'è il marcatore:** (1) DEFAULTS di `tools/make_real_data.py` su `2026-12-pvl` (level1, level1_summary,
+  **FATTO 15/12 ~07:30:** controprova finita il 15/12 03:31Z (sessione finale: 490 recuperati, 5.752 bloccati ai datacenter, 1.043 bloccati ovunque, 31 rinviati, 28 URL non validi). make_real_data su 2026-12-pvl + countercheck-2026-12 (backup `lavoro/run.before-pvl202612-20261215.json`): PVL confermati 92.476 → 89.581 CIG, candidati 237.487 → 251.422; AT invariato (3.711 / 1.290). Sito ricostruito. Restano R5, R6, R7, R15 (freeze + riga METODO) e la chiusura della finestra H24.
+  **Era:** quando c'è il marcatore: (1) DEFAULTS di `tools/make_real_data.py` su `2026-12-pvl` (level1, level1_summary,
   level1_reclass se serve) e `residential` su `countercheck-2026-12.sqlite`; (2) test, make_real_data, build del sito;
   (3) STATE, commit, CI; (4) chiudere la finestra H24 (window-extension.json) se nient'altro serve via casa.
 - **Snapshot settimanale pubblico** (Fabio 13/12, `decisions/public-snapshots-2026-12-13.md`): `tools/release/snapshot.py`,

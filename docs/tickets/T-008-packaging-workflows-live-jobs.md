@@ -72,7 +72,7 @@
       decidibili 390.231; manca l'imbuto PVL dall'universo all'esito.
 - [x] R17 · tabelle «Enti con più casi» delle classi AT ordinate per CIG dell'ente: titolo da chiarire.
 - [x] R18 · hero: «quattro obblighi» verificati ogni mese, ma WB è in preparazione e FOIA è sperimentale.
-- [ ] R19 · testi vecchi: «giro AT completo (R4.5) non ancora fatto», «controprova IN CORSO → 03/12».
+- [ ] R19 · (controprova fatta il 15/12: run_id e «finita/IN CORSO» ora dai dati; resta «R4.5») testi vecchi: «giro AT completo (R4.5) non ancora fatto», «controprova IN CORSO → 03/12».
 - [ ] R20 · note sugli uffici con CF proprio: tre sottoinsiemi (1.942 CF/73 enti, 2.976 CF/113 enti, 2.349+627) non
       spiegati.
 - [x] R21 · approfondimento: coda non ordinata per il valore mostrato; esito `unstructured` senza etichetta.

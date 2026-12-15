@@ -87,10 +87,10 @@ DEFAULTS = {
     "level0_entities": L / "pvl-level0" / "by_entity.csv",
     "level0_summary": L / "pvl-level0" / "summary.json",
     "level0_parquet": L / "pvl-level0" / "cig_level0.parquet",
-    "level1": L / "pvl-level1" / "2026-11-pvl" / "level1.csv",
-    "level1_summary": L / "pvl-level1" / "2026-11-pvl" / "summary.json",
+    "level1": L / "pvl-level1" / "2026-12-pvl" / "level1.csv",
+    "level1_summary": L / "pvl-level1" / "2026-12-pvl" / "summary.json",
     "link_cig": Path("/home/mxmap.it/analisi-spesa-ict/lavoro/pvl/link_cig.csv"),
-    "residential": L / "residential" / "countercheck-2026-11.sqlite",
+    "residential": L / "residential" / "countercheck-2026-12.sqlite",
     "at_changes": L / "at-map" / "changes-2026-12.jsonl",
     "office_map": L / "ipa" / "office-map-2026-12-01.csv",  # tools/build_office_map.py; se manca, nessuna aggregazione
     "at_additions": L / "at-map" / "additions-2026-12.jsonl",  # tools/at/additions.py; può mancare
@@ -105,8 +105,9 @@ DEFAULTS = {
     # incompleta, avviso tecnico e non violazione; può mancare
     "tls_chrome": L / "tls-chrome" / "pvl-2026-12-08.jsonl",
     "pvl_link_defects": L / "pvl-govit" / "link-defects-2026-12-02-r2.csv",  # legacy-govit-0.4.1 (verificato)
-    # riclassificazione del livello 1 con le regole pvl-L1-0.4 (link scritti male, D4); può mancare
-    "level1_reclass": L / "pvl-level1" / "2026-11-pvl" / "level1-reclass.csv",
+    # riclassificazione del livello 1 con le regole pvl-L1-0.4 (link scritti male, D4); può mancare: il giro
+    # 2026-12-pvl è già misurato con pvl-L1-0.4 e non ne ha bisogno
+    "level1_reclass": L / "pvl-level1" / "2026-12-pvl" / "level1-reclass.csv",
     # stato per CIG delle esenzioni (W1-4, D2): solo le `candidate_non_compliance` sono violazioni; può mancare
     "exemptions": ROOT / "esiti" / "pvl-exemptions" / "2026-12-01" / "cig_status.parquet",
     # imbuto di scoperta AT dalla home (products/at/discovery.py export): esiti per ente; la cartella può mancare
@@ -1267,11 +1268,21 @@ def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter
         {"name": "PVL livello 1 (raggiungibilità dei link)", "run_id": l1.get("run", ""), "method": l1.get("method_version", ""),
          "date": l1.get("generated", "")[:10], "path": rel(paths["level1"]),
          "detail": f"{l1.get('urls', '')} URL campionati; KO solo se confermato su 3 giorni"},
-        {"name": "Controprova residenziale", "run_id": "countercheck-2026-11", "method": res_meta.get("method", ""),
+        {"name": "Controprova residenziale", "run_id": countercheck_run_id(paths["residential"], res_meta), "method": res_meta.get("method", ""),
          "date": f"{res_meta.get('first_ts', '')[:10]} → {res_meta.get('last_ts', '')[:10]}", "path": rel(paths["residential"]),
-         "detail": f"IN CORSO: {res_meta.get('rows', 0)} verdetti; {coverage.get('pending', 0)} URL KO ancora in coda"},
+         "detail": (f"finita: {res_meta.get('rows', 0)} verdetti"
+                    if Path(paths["residential"]).with_suffix(".finished").exists() else
+                    f"IN CORSO: {res_meta.get('rows', 0)} verdetti")
+                   + f"; {coverage.get('pending', 0)} URL KO ancora in coda"},
     ]
     return {"sources": src}
+
+
+def countercheck_run_id(path: Path, res_meta: dict) -> str:
+    """Nome del giro della controprova: dal file (`countercheck-AAAA-MM.sqlite`), altrimenti dal mese del primo
+    verdetto."""
+    stem = Path(path).stem
+    return stem if stem.startswith("countercheck-") else f"countercheck-{(res_meta.get('first_ts') or '')[:7]}"
 
 
 def input_versions(meta: dict, paths: dict) -> list[str]:
