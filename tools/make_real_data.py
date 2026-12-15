@@ -1143,9 +1143,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "confirmed": figs.get("confirmed", 0), "candidate": figs.get("candidate", 0),
                      "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"]["cigs"]}
                              for x in sorted(grp, key=lambda x: (-x["pvl"]["cigs"], x["name"]))[:20]]}
-    viol["sezione AT irraggiungibile, assente o introvabile dalla home"] = {
-        "code": AT_MISSING, "norm": "artt. 6-9 d.lgs. 33/2013", "product": "at", "count": None, "unit": "enti", "trend": [],
-        "note": "non misurata: la mappa di novembre parte dai link PVL e registra solo sezioni vive (giro AT completo R4.5 da fare)"}
+    viol["sezione AT irraggiungibile, assente o introvabile dalla home"] = missing_class(ents)
     for key, cls, norm in PVL_CLASSES:
         if key == "generic":
             viol[cls] = {"code": key, "norm": norm, "product": "pvl", "count": None, "unit": "CIG", "trend": [],
@@ -1196,6 +1194,23 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             "changes": sorted(all_changes, key=lambda c: (c["date"], c["name"])), "articles": arts,
             "at_discovery": discovery_block(discovery, ents),
             "months": [month], "sources": meta["sources"], "notes": meta.get("notes", [])}
+
+
+def missing_class(ents: list[dict]) -> dict:
+    """R5: sezione AT non trovata dalla home (D7). Enti che l'imbuto di scoperta non ha trovato a nessun gradino e
+    senza una sezione nota da altre vie (link PVL, aggiunte): candidati; diventano violazione confermata solo dopo
+    l'imbuto di conferma sui negativi (ricontrollo JS di menu e link, screenshot e testo visibile; D7)."""
+    grp = [x for x in ents if (x["at"].get("discovery") or {}).get("outcome") == "not_found_from_home"
+           and x["at"]["status"] == "at_not_measured"]
+    pending = sum(1 for x in grp if x["at"]["discovery"].get("l5_pending"))
+    note = ("candidati: sezione non trovata dalla home a nessun gradino dell'imbuto e da nessun'altra via; diventa "
+            "violazione solo dopo l'imbuto di conferma sui negativi (D7)")
+    if pending:
+        note += (f"; {fmt(pending)} enti aspettano" if pending > 1 else "; 1 ente aspetta") + " ancora il gradino L5 da casa"
+    return {"code": AT_MISSING, "norm": "artt. 6-9 d.lgs. 33/2013", "product": "at", "count": len(grp), "unit": "enti",
+            "trend": [len(grp)], "confirmed": 0, "candidate": len(grp), "note": note,
+            "top": [{"entity_id": x["entity_id"], "name": x["name"], "n": x["pvl"]["cigs"]}
+                    for x in sorted(grp, key=lambda x: (-x["pvl"]["cigs"], x["name"]))[:20]]}
 
 
 def headline(ents: list[dict]) -> dict:

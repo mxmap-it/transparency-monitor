@@ -1913,12 +1913,17 @@
    "unit": "enti"
   },
   "sezione AT irraggiungibile, assente o introvabile dalla home": {
+   "candidate": 0,
    "code": "at_missing",
-   "count": null,
+   "confirmed": 0,
+   "count": 0,
    "norm": "artt. 6-9 d.lgs. 33/2013",
-   "note": "non misurata: la mappa di novembre parte dai link PVL e registra solo sezioni vive (giro AT completo R4.5 da fare)",
+   "note": "candidati: sezione non trovata dalla home a nessun gradino dell'imbuto e da nessun'altra via; diventa violazione solo dopo l'imbuto di conferma sui negativi (D7)",
    "product": "at",
-   "trend": [],
+   "top": [],
+   "trend": [
+    0
+   ],
    "unit": "enti"
   },
   "sezione AT non indicizzabile (robots/noindex)": {

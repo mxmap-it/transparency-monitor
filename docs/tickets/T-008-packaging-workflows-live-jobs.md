@@ -55,7 +55,7 @@
       candidato) e 103.391 (approfondimento: solo candidato + ignoto).
 - [x] R4 · candidati AT diversi: 1.290 in home e 940 + 1.490 in approfondimento; «19.222 confermati» mescola i
       conformi confermati (15.511) con le violazioni confermate (3.711).
-- [ ] R5 · `at_missing` «non misurato» (testo fisso in make_real_data e build) mentre l'imbuto ha 1.331
+- [x] R5 · (15/12: classe con i suoi numeri, 1.034 candidati = `not_found_from_home` senza sezione da altre vie; confermati solo dopo D7; riga at-confirm-0.1.4 in METODO, attesi rigenerati) `at_missing` «non misurato» (testo fisso in make_real_data e build) mentre l'imbuto ha 1.331
       `not_found_from_home`.
 - [x] R6 · (15/12: run_id `<mese>-review` e `months` dal giro del livello 1 PVL, ora 2026-12-review) run etichettato novembre (`run_id` 2026-11-review, `months` fissi) con misure di dicembre.
 - [x] R7 · (15/12: blocco `foia` in run.json con giri, date, esiti e stato `experimental`; anche la classe in Violazioni dice «Sperimentale») FOIA fuori da run.json (letto dai manifest di lavoro/), senza run né data; stato contraddittorio
