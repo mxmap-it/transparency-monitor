@@ -22,7 +22,7 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
 - [x] Avvisi «lavori in corso» e «stati proposti» in un solo riquadro; contrasto del piè di pagina.
 - [x] Statistiche: indice in pillole, sintesi, AT, PVL per tipo, regioni e categorie con le due cifre separate, gestori, accesso civico.
 - [x] Violazioni e PVL: ogni classe con le due cifre in evidenza e la norma, indice con i conteggi; catena PVL con le cifre per passo.
-- [ ] Scheda ente: riepilogo in alto con i due pilastri, dettagli sotto.
+- [x] Scheda ente: riepilogo in alto con i due pilastri; esiti dei CIG come barre col tono dello stato; note in un pannello.
 - [ ] Revisione finale con screenshot desktop e telefono di ogni pagina; controllo dell'accessibilità.
 
 **Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.

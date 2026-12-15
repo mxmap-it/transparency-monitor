@@ -153,6 +153,13 @@ PVL_CARDS_REAL = [("cigs", "CIG dal 2024"),
                   ("not_decidable", "non decidibili (recenti, adesioni, serie A)")]
 
 
+# tono di ogni esito PVL nella scheda ente (T-011): bad = violazione confermata, warn = candidata o da verificare,
+# ok = in regola, muted = fuori misura o non decidibile
+PVL_TONE = {"unreachable": "bad", "link_host_typo": "bad", "link_legacy_govit": "bad", "link_internal_host": "bad",
+            "link_malformed": "bad", "c1bis_candidate": "warn", "c1_candidate": "warn", "unreachable_candidate": "warn",
+            "datacenter_blocked": "muted", "unreachable_pending": "warn", "to_verify_under_5k": "warn",
+            "ok": "ok", "tls_incomplete_chain": "ok", "generic": "muted", "link_not_sampled": "muted",
+            "not_decidable": "muted"}
 # chiavi PVL che sono violazioni (confermate e candidate): la loro somma è il riquadro e la tabella per classe; un KO
 # di un solo giorno (`unreachable_pending`) non è una violazione (regola dei 3 giorni). C1-bis e C1 contano solo come
 # non conformità candidate dello stato per CIG (D2); i run senza stato per CIG (dummy) usano le chiavi grezze.
@@ -1043,36 +1050,50 @@ def pvl_html(x: dict, run: dict) -> str:
     cards = PVL_CARDS_REAL if run.get("review") else [
         ("cigs", "CIG dal 2024"), ("c1_missing", "senza link (C1)"), ("unreachable", "link irraggiungibile (C3)"),
         ("generic", "link generico (C5)"), ("ok", "in regola")]
-    b = "<h2>PVL</h2>"
+    b = '<h2 id="pvl">PVL</h2>'
     if run.get("review") and not p.get("measured"):
         return b + '<p class=muted>Nessun CIG dal 2024 nel mirror ANAC per questo codice fiscale.</p>'
     if run.get("review"):
         f = pvl_figs(x)
-        b += ('<div class="tm-cards">' + fig_card("CIG con violazione PVL", f, "../") + "</div>")
+        b += CH.figs(f["confirmed"], f["candidate"], "../" + VERIFY_PAGE) + \
+            f'<p class="tm-denom">CIG con violazione PVL, su {num(p.get("cigs"))} CIG dal 2024</p>'
+
         if x.get("cases_csv"):
             b += (f'<p>Elenco dei CIG con violazione, uno per riga, con la cifra, il tipo e il link: '
                   f'<a href="{e(x["entity_id"])}-cig.csv">{e(x["entity_id"])}-cig.csv</a> (CSV). Serve per '
                   f'{verify_link("", "../", "verificare ogni caso")}.</p>')
-    b += "<div class=tm-cards>"
-    for k, l in cards:
-        if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo", "link_malformed",
-                                 "tls_incomplete_chain") and not p[k]):
-            b += f'<div class="tm-card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
-    b += "</div>"
+    if run.get("review"):  # T-011: esiti dei CIG come barre con il tono dello stato, non riquadri sparsi
+        rows = [(l, p[k], f"{num(p[k])} CIG") for k, l in cards
+                if k != "cigs" and isinstance(p.get(k), int) and p.get(k)]
+        rows.sort(key=lambda r: -r[1])
+        tone = {l: PVL_TONE.get(k, "") for k, l in cards}
+        b += CH.panel(f"Che cosa succede ai {num(p.get('cigs'))} CIG dal 2024",
+                      "Ogni CIG ha un solo esito; le barre sono sulla stessa scala.",
+                      portal._bars(rows, cls_of=lambda l: tone.get(l, "")),
+                      "Rosso: violazione confermata · arancione: candidata o da verificare · verde: link in regola · "
+                      "grigio: fuori misura o non decidibile.")
+    else:
+        b += "<div class=tm-cards>"
+        for k, l in cards:
+            if k in p and not (k in ("link_legacy_govit", "link_internal_host", "link_host_typo", "link_malformed",
+                                     "tls_incomplete_chain") and not p[k]):
+                b += f'<div class="tm-card"><div class="n">{num(p[k])}</div><div class="l">{e(l)}</div></div>'
+        b += "</div>"
     if run.get("review"):
-        b += ('<p class=muted>C1-bis e C1 sono letture dello snapshot del mirror ANAC (misurati, non ancora '
+        notes = ('<p class=muted>C1-bis e C1 sono letture dello snapshot del mirror ANAC (misurati, non ancora '
               'confermati sulla PVL); gli stati giuridici sono <b>proposti</b> fino alla validazione R2.5. '
               'Link irraggiungibili confermati: KO in 3 giorni diversi dal server e KO anche dalla controprova da '
               'casa; quelli non ancora riprovati da casa sono contati a parte come candidati. Un KO di un solo '
               'giorno non è una violazione. '
               '«Bloccato solo ai datacenter»: la controprova da una connessione domestica lo apre, quindi non è '
               'contato come irraggiungibile. Il campione L1 non copre ogni link: «non nel campione» = non misurato.</p>')
-        b += f'<p class=muted>{e(CF_SCOPE)}</p>'
+        notes += f'<p class=muted>{e(CF_SCOPE)}</p>'
         if p.get("c1bis_missing") or p.get("c1_missing"):
             rest = ", ".join(f"{num(p.get('c1_' + s, 0))} {C1_INFO_LABEL[s]}" for s in C1_INFO_LABEL)
-            b += (f'<p class=muted>C1-bis e C1 nello snapshot: {num(p["c1bis_missing"])} CIG senza avviso e '
-                  f'{num(p["c1_missing"])} avvisi senza link; non conformità candidate '
-                  f'{num(p.get("c1bis_candidate", 0) + p.get("c1_candidate", 0))}; non sono violazioni: {rest}.</p>')
+            notes += (f'<p class=muted>C1-bis e C1 nello snapshot: {num(p["c1bis_missing"])} CIG senza avviso e '
+                      f'{num(p["c1_missing"])} avvisi senza link; non conformità candidate '
+                      f'{num(p.get("c1bis_candidate", 0) + p.get("c1_candidate", 0))}; non sono violazioni: {rest}.</p>')
+        b += f'<details class="mt-3"><summary>Come leggere questi numeri</summary>{notes}</details>'
         return b
     cfx = x["confidence"]
     if any(cfx["pvl"].values()):
@@ -1106,11 +1127,24 @@ def build_entities(run, dest):
                    x["site_note"].startswith("sito in IndicePA errato") else "decisione del 1/12/2026")
             b += f"<p class=muted>Sito IPA: {e(x['site_note'])} (registro, non una violazione; {why}).</p>"
         cfx = x["confidence"]
-        if run.get("review"):
+        if run.get("review"):  # T-011: in alto il riepilogo dei due pilastri, il dettaglio sotto
             fig = at_fig(x)
+            at_word = {"confirmed": "non in regola, confermato", "candidate": "non in regola, non conformità "
+                       "candidata"}.get(fig, "")
+            pf = pvl_figs(x)
+            b += ('<div class="tm-kpis">'
+                  + CH.kpi_card("", "Amministrazione trasparente", "Stato della sezione AT dell'ente.",
+                                f'<p class="mb-1">{chip(x["at"]["status"])}</p>'
+                                + (f'<p class="mb-0 fw-semibold">{e(at_word)}</p>' if at_word else ""),
+                                "", "#at", "La sezione nel dettaglio")
+                  + (CH.kpi_card("pvl", "Pubblicità legale dei contratti", "CIG con una violazione PVL.",
+                                 CH.figs(pf["confirmed"], pf["candidate"], "../" + VERIFY_PAGE),
+                                 f"su {num(p.get('cigs'))} CIG dal 2024", "#pvl", "I CIG nel dettaglio")
+                     if p.get("measured") else "")
+                  + "</div>")
             tag = ("" if not fig else f'<span class="cf cf-confirmed">{FIG_LABEL["confirmed"]}</span>' if fig ==
                    "confirmed" else f'<span class="cf cf-candidate">{FIG_LABEL["candidate"]}</span>')
-            b += f"<h2>Amministrazione trasparente {chip(x['at']['status'])} {tag}</h2>"
+            b += f"<h2 id=\"at\">Amministrazione trasparente {chip(x['at']['status'])} {tag}</h2>"
             if fig == "candidate":
                 b += (f'<p class=muted>Non conformità candidata: misurata con un passaggio dal server, non ancora '
                       f'confermata. {verify_link(VERIFY_ANCHOR.get(x["at"]["status"], ""), "../", "Come verificarla")} '
