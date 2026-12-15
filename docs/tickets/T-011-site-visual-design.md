@@ -24,6 +24,10 @@ sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzat
 - [x] Violazioni e PVL: ogni classe con le due cifre in evidenza e la norma, indice con i conteggi; catena PVL con le cifre per passo.
 - [x] Scheda ente: riepilogo in alto con i due pilastri; esiti dei CIG come barre col tono dello stato; note in un pannello.
 - [x] Piattaforme: classifica dei 15 gestori da cui partire, tabella completa nel pannello; ricerca degli enti con il campo del kit (verificata sul sito).
-- [ ] Revisione finale con screenshot desktop e telefono di ogni pagina; controllo dell'accessibilità.
+- [x] Controllo di accessibilità automatico (`lavoro/ux/a11y.py`: id duplicati, ordine dei titoli, link vuoti,
+      immagini senza alt, campi senza etichetta) su home, statistiche, violazioni, PVL, piattaforme, scheda ente,
+      come funziona: 0 rilievi. Corretti gli id duplicati dei marcatori SVG e i livelli dei titoli delle schede.
+- [ ] Metodo (da METODO.md): 6 titoli di primo livello e salti h1→h3, da abbassare di un livello nel renderer.
+- [ ] Pagine ancora nello stile vecchio: Approfondimento, Cambiamenti, Articoli, pagine per regione.
 
 **Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.

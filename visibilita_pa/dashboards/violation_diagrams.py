@@ -337,7 +337,7 @@ def svg(code: str) -> str:
             dash = ' stroke-dasharray="6 4"' if kind != "ok" else ""
             cy = ny + nh / 2
             parts.append(f'<line x1="{x1:.0f}" y1="{cy:.0f}" x2="{x2:.0f}" y2="{cy:.0f}" stroke="{col}" '
-                         f'stroke-width="2.2"{dash} marker-end="url(#a-{kind})"/>')
+                         f'stroke-width="2.2"{dash} marker-end="url(#a-{code}-{kind})"/>')
             mx = (x1 + x2) / 2
             parts.append(_mark(mx, cy, kind))
             ll = _wrap(label, 22)[:2]
@@ -352,14 +352,14 @@ def svg(code: str) -> str:
     parts.append(_text(32, y + 38, ob, 12.5, INK, "400", "start", 1.2))
     x2 = 20 + bw + 30
     parts.append(f'<line x1="{20 + bw + 4:.0f}" y1="{y + bh / 2:.0f}" x2="{x2 - 6:.0f}" y2="{y + bh / 2:.0f}" '
-                 f'stroke="{MUTED}" stroke-width="2" marker-end="url(#a-n)"/>')
+                 f'stroke="{MUTED}" stroke-width="2" marker-end="url(#a-{code}-n)"/>')
     parts.append(f'<rect x="{x2:.0f}" y="{y}" width="{bw:.0f}" height="{bh}" rx="8" fill="{FIND_BG}" '
                  f'stroke="{FIND_LINE}"/>')
     parts.append(_text(x2 + 12, y + 20, [s.get("finding_label", "PERCHÉ QUI NON È RISPETTATO")], 11, FIND_LINE, "700", "start"))
     parts.append(_text(x2 + 12, y + 38, fi, 12.5, INK, "400", "start", 1.2))
     h = y + bh + 12
     markers = "".join(
-        f'<marker id="a-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        f'<marker id="a-{code}-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
         f'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{c}"/></marker>'
         for k, c in (("ok", OK), ("ko", KO), ("warn", WARN), ("n", MUTED)))
     desc = f'{s["title"]}. {s["finding"]} {s["obligation"]}'

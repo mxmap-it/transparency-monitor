@@ -161,7 +161,7 @@ def svg(fid: str) -> str:
             c = TONE[tone]
             eh = 10 + 15 * len(ls)
             parts.append(f'<path d="M{nx + nw} {ey + eh / 2:.0f} H{bx - 4}" stroke="{c}" stroke-width="2" '
-                         f'marker-end="url(#ah-{tone})"/>')
+                         f'marker-end="url(#ah-{fid}-{tone})"/>')
             parts.append(f'<rect x="{bx}" y="{ey}" width="{bw}" height="{eh}" rx="8" fill="#fff" stroke="{c}" '
                          f'stroke-width="1.5"/>')
             for k, ln in enumerate(ls):
@@ -171,12 +171,12 @@ def svg(fid: str) -> str:
         y += h
         if i < n:
             parts.append(f'<path d="M{nx + 28} {y} V{y + 22}" stroke="{MUTED}" stroke-width="2" '
-                         f'marker-end="url(#ah-muted)"/>')
+                         f'marker-end="url(#ah-{fid}-muted)"/>')
             y += 28
     y += 26
     parts.append(f'<text x="{nx}" y="{y}" font-size="11.5" fill="{MUTED}">Il colore del passo è l\'origine della '
                  f'richiesta; a destra gli esiti che escono dal flusso. Transparency Monitor.</text>')
-    markers = "".join(f'<marker id="ah-{t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+    markers = "".join(f'<marker id="ah-{fid}-{t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
                       f'orient="auto"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for t, c in TONE.items())
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {y + 14}" role="img" '
             f'aria-label="{escape(f["title"])}" font-family="{FONT}" style="max-width:100%;height:auto;'

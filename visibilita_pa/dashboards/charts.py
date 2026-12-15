@@ -28,7 +28,7 @@ CSS = """
 .tm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin:1rem 0}
 .tm-kpi-card{background:#fff;border:1px solid #d9dadb;border-radius:8px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.35rem;border-top:4px solid #0066cc}
 .tm-kpi-card.pvl{border-top-color:#004d99}.tm-kpi-card.foia{border-top-color:#a66300}.tm-kpi-card.wb{border-top-color:#5d7083}
-.tm-kpi-card h3{font-size:1rem;margin:0;color:#17324d}.tm-kpi-card .q{font-size:.9rem;color:#5d7083;margin:0}
+.tm-kpi-card h2,.tm-kpi-card h3{font-size:1rem;margin:0;color:#17324d}.tm-kpi-card .q{font-size:.9rem;color:#5d7083;margin:0}
 .tm-kpi-card .tm-more{margin-top:auto;font-size:.9rem}
 .tm-figs{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:baseline;margin:.25rem 0}
 .tm-figs .f b{display:block;font-size:1.75rem;line-height:1.1;color:#17324d;font-variant-numeric:tabular-nums}
@@ -105,8 +105,9 @@ def figs(conf, cand, verify_href: str = "") -> str:
             '</div>')
 
 
-def kpi_card(cls: str, title: str, question: str, inner: str, denom: str, href: str, more: str) -> str:
-    return (f'<article class="tm-kpi-card {e(cls)}"><h3>{e(title)}</h3><p class="q">{e(question)}</p>{inner}'
+def kpi_card(cls: str, title: str, question: str, inner: str, denom: str, href: str, more: str, level: int = 3) -> str:
+    return (f'<article class="tm-kpi-card {e(cls)}"><h{level} class="h6">{e(title)}</h{level}>'
+            f'<p class="q">{e(question)}</p>{inner}'
             + (f'<p class="tm-denom">{denom}</p>' if denom else "")
             + f'<a class="tm-more" href="{e(href)}">{e(more)}</a></article>')
 

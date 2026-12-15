@@ -1139,10 +1139,10 @@ def build_entities(run, dest):
                   + CH.kpi_card("", "Amministrazione trasparente", "Stato della sezione AT dell'ente.",
                                 f'<p class="mb-1">{chip(x["at"]["status"])}</p>'
                                 + (f'<p class="mb-0 fw-semibold">{e(at_word)}</p>' if at_word else ""),
-                                "", "#at", "La sezione nel dettaglio")
+                                "", "#at", "La sezione nel dettaglio", level=2)
                   + (CH.kpi_card("pvl", "Pubblicità legale dei contratti", "CIG con una violazione PVL.",
                                  CH.figs(pf["confirmed"], pf["candidate"], "../" + VERIFY_PAGE),
-                                 f"su {num(p.get('cigs'))} CIG dal 2024", "#pvl", "I CIG nel dettaglio")
+                                 f"su {num(p.get('cigs'))} CIG dal 2024", "#pvl", "I CIG nel dettaglio", level=2)
                      if p.get("measured") else "")
                   + "</div>")
             tag = ("" if not fig else f'<span class="cf cf-confirmed">{FIG_LABEL["confirmed"]}</span>' if fig ==
@@ -1437,7 +1437,7 @@ def build_pvl(run, dest):
                                                     "validazione legale.",
                                                     CH.figs(pv["confirmed"], pv["candidate"], VERIFY_PAGE),
                                                     f"su {num(sum(x['pvl']['cigs'] for x in ents))} CIG dal 2024 "
-                                                    "(mirror ANAC)", "#catena", "Dove si rompe la catena")
+                                                    "(mirror ANAC)", "#catena", "Dove si rompe la catena", level=2)
               + "</div>" + CH.deep([("Come leggere le due cifre", double_note(run))], "Le due cifre"))
     b += '<h2 id="catena">La catena, passo per passo</h2><ol class="tm-flow">'
     for codes, step, q in PVL_STEPS:
