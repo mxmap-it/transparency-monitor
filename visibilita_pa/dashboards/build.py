@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from visibilita_pa.core import confidence, privacy  # noqa: E402
+from visibilita_pa.dashboards import charts as CH  # noqa: E402
 from visibilita_pa.dashboards import portal  # noqa: E402
 from visibilita_pa.dashboards import perimeter_diagram as PD  # noqa: E402
 from visibilita_pa.dashboards import violation_diagrams as VD  # noqa: E402
@@ -388,7 +389,14 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
                  '2026. Gli stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla '
                  'validazione legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</div>')
     if not run.get("dummy"):  # Fabio, D10, 7/12/2026: tutto pubblico, ma con l'avviso ben visibile
-        dummy = PROVISIONAL[:-len("</div>")] + portal.beta_note(up) + "</div>" + dummy
+        # T-011: un solo riquadro (lavori in corso + stati proposti), non due avvisi impilati
+        extra = ""
+        if run.get("review"):
+            extra = ('<p class="mb-0 mt-2"><b>Stati proposti.</b> Dati veri dei giri di novembre e dicembre 2026. Gli '
+                     'stati giuridici (C1-bis, C1, esenzioni) sono <b>proposti, non validati</b> fino alla validazione '
+                     'legale (R2.5); ciò che non è misurato è mostrato come ignoto, mai come violazione.</p>')
+            dummy = ""
+        dummy = PROVISIONAL[:-len("</div>")] + portal.beta_note(up) + extra + "</div>" + dummy
     style = f'<link rel="stylesheet" href="{up}style.css">' if run.get("css_file") else f"<style>{CSS}</style>"
     body = wrap_tables(body)
     desc = description or (f"{title}: Transparency Monitor, osservatorio civico su trasparenza e pubblicità "
@@ -403,7 +411,7 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
 <meta property="og:title" content="{e(title)} — Transparency Monitor"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{portal.SITE_URL}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-{portal.head_assets(up)}{style}<style>{portal.PORTAL_CSS}</style></head><body>
+{portal.head_assets(up)}{style}<style>{portal.PORTAL_CSS}{CH.CSS}</style></head><body>
 <a class="visually-hidden-focusable" href="#tm-main">Vai al contenuto</a>
 {portal.header(run, rel, up)}
 {hero}<main id="tm-main" class="container tm-main my-4">{dummy}{body}
@@ -496,8 +504,132 @@ def cf_pvl_tally(ents) -> dict:
     return {lv: sum(x["confidence"]["pvl"].get(lv, 0) for x in ents) for lv in CF_LEVELS}
 
 
+def home_review(run: dict) -> str:
+    """Home del Monitor (T-011): dal risultato più importante al dettaglio. 1) i quattro pilastri con le due cifre e
+    il denominatore; 2) lo stato delle sezioni AT; 3) le violazioni per tipo, AT e PVL; 4) dove si concentrano;
+    5) come funziona; 6) approfondire: note, tabelle complete, imbuto, C1-bis e C1."""
+    ents = run["entities"]
+    st = Counter(x["at"]["status"] for x in ents)
+    tot, unm = len(ents), st.get("at_not_measured", 0)
+    measured = tot - unm
+    cig = sum(x["pvl"]["cigs"] for x in ents)
+    atf, pvf = at_figs(ents), confidence.split(cf_pvl_tally(ents))
+    foia = portal._foia_outcomes(run)
+    pm = (run.get("perimeter_funnel") or {}).get("monitor") or {}
+    per = " · ".join(f"{num(pm[k])} {t}" for k, t in (("ipa", "in IndicePA"), ("expand", "fuori IndicePA"),
+                                                          ("autonomous", "articolazioni autonome")) if pm.get(k))
+    # 1) pilastri
+    foia_tot = sum(foia.values()) if foia else 0
+    cards = [
+        CH.kpi_card("", "Amministrazione trasparente", "La sezione c'è, si raggiunge dalla home ed è leggibile da "
+                    "cittadini, motori di ricerca e assistenti AI?", CH.figs(atf["confirmed"], atf["candidate"],
+                                                                            VERIFY_PAGE),
+                    f"enti con la sezione non in regola, su {num(measured)} enti con sezione AT misurata",
+                    "violazioni.html#at", "Le violazioni AT"),
+        CH.kpi_card("pvl", "Pubblicità legale dei contratti", "Ogni contratto ha il suo avviso nella piattaforma "
+                    "ANAC, con un link ai documenti che funziona davvero?",
+                    CH.figs(pvf["confirmed"], pvf["candidate"], VERIFY_PAGE),
+                    f"CIG con una violazione PVL, su {num(cig)} CIG dal 2024 (mirror ANAC); stati proposti",
+                    "pvl.html", "Il pilastro PVL"),
+        CH.kpi_card("foia", "Accesso civico", "L'ente dice a chi chiedere i documenti, con quali recapiti?",
+                    CH.figs(None, foia.get("foia_office_missing_candidate"), "") if foia else "",
+                    (f"enti con la pagina ma senza ufficio o recapiti; {num(foia.get('foia_compliant'))} con la "
+                     f"pagina completa, su {num(foia_tot)} enti; misura sperimentale") if foia else "",
+                    "../foia/index.html", "L'accesso civico"),
+        CH.kpi_card("wb", "Whistleblowing", "Il canale per segnalare illeciti è raggiungibile e protegge chi "
+                    "segnala?", '<p class="mb-0"><span class="badge bg-secondary">in preparazione</span></p>', "",
+                    "documentazione/whistleblowing.html", "Il metodo"),
+    ]
+    body = CH.section("sintesi", "I risultati in sintesi",
+                      f"<b>{num(tot)} enti nel perimetro</b>" + (f" ({per})" if per else "") + ". Per ogni "
+                      "obbligo due cifre, mai sommate: <b>confermato</b> (riprodotto secondo la regola del suo tipo) "
+                      "e <b>non conformità candidata</b> (misurata, non ancora confermata, "
+                      f'<a href="{VERIFY_PAGE}">verificabile da chiunque</a>).',
+                      f'<div class="tm-kpis">{"".join(cards)}</div>')
+    # 2) stato delle sezioni AT
+    bad = sum(n for s0, n in st.items() if STATUS_CLS.get(s0) in ("warn", "bad"))
+    split = CH.split_bar([("in regola", "ok", st.get("at_compliant", 0)), ("non in regola, confermati e candidati", "warn", bad),
+                          ("non ancora misurata", "muted", unm)],
+                         f"Stato delle sezioni AT di {num(tot)} enti")
+    body += CH.section("at", "Amministrazione trasparente: come stanno le sezioni",
+                       f"{num(measured)} enti con sezione AT misurata su {num(tot)}. «Non ancora misurata» non è "
+                       "una violazione: è un dato che manca.", split)
+    # 3) violazioni per tipo
+    def rows(prod):
+        out = []
+        for cls, v in run["violations"].items():
+            if v.get("product") != prod or v.get("count") is None or not (v.get("confirmed") or v.get("candidate")):
+                continue
+            anchor = VERIFY_ANCHOR.get(v.get("code", ""), "")
+            out.append({"label": cls, "sub": v.get("norm", ""), "href": f"violazioni.html#{slug(cls)}",
+                        "confirmed": v.get("confirmed") or 0, "candidate": v.get("candidate") or 0,
+                        "verify": f"{VERIFY_PAGE}#{anchor}" if anchor else VERIFY_PAGE})
+        return sorted(out, key=lambda r: -(r["confirmed"] + r["candidate"]))
+    body += CH.section("violazioni-at", "Violazioni AT per tipo", "Enti per tipo di violazione della sezione "
+                       "«Amministrazione trasparente», dal più frequente.",
+                       CH.pair_bars(rows("at"), "Enti con la violazione: confermati e candidati, stessa scala",
+                                    "enti"), ("violazioni.html", "Tutte le classi, con norma e diagramma"))
+    body += CH.section("violazioni-pvl", "Violazioni PVL per tipo", "CIG per tipo di violazione della pubblicità "
+                       "legale dei contratti (stati proposti), dal più frequente.",
+                       CH.pair_bars(rows("pvl"), "CIG con la violazione: confermati e candidati, stessa scala",
+                                    "CIG"), ("pvl.html", "Come funziona la catena PVL"))
+    # 4) dove
+    groups = defaultdict(list)
+    for x in ents:
+        groups[x["region"]].append(x)
+    reg = []
+    for r0, grp in groups.items():
+        m = sum(1 for x in grp if x["at"]["status"] != "at_not_measured")
+        if m >= 50 and r0 and r0 != "regione ignota":
+            b0 = sum(1 for x in grp if at_bad(x))
+            reg.append((r0, 100 * b0 / m, f"{100 * b0 / m:.1f}%".replace(".", ","),
+                        f"{r0}: {b0} enti non in regola su {m} misurati"))
+    reg.sort(key=lambda t: -t[1])
+    body += CH.section("dove", "Dove si concentrano", "Quota di enti con la sezione AT non in regola sugli enti "
+                       "misurati, per regione (confermati e candidati insieme; le due cifre separate sono nelle "
+                       "tabelle qui sotto). Le dieci regioni più alte.",
+                       CH.rank_bars(reg[:10], "Regioni con la quota più alta di sezioni AT non in regola"),
+                       ("statistiche.html", "Tutte le regioni, le categorie di ente e i gestori"))
+    # 5) come funziona
+    body += CH.section("come-funziona", "Come funziona", "", WD.figure("overview"),
+                       ("come-funziona.html", "Ogni flusso nel dettaglio"))
+    # 6) approfondire
+    status_tbl = "<table><tr><th>stato</th><th class=num>enti</th><th class=num>%</th></tr>" + "".join(
+        f"<tr><td>{chip(s0)}</td><td class=num>{num(n)}</td><td class=num>{100 * n / tot:.0f}%</td></tr>"
+        for s0, n in st.most_common()) + "</table>"
+    months = len(run.get("months") or []) or 5
+    vt = ("<table><tr><th>classe</th><th>norma</th>"
+          f"<th class=num>{FIG_LABEL['confirmed']}</th><th class=num>{FIG_LABEL['candidate']}</th>"
+          f"<th>{'trend' if months == 1 else f'trend {months} mesi'}</th></tr>")
+    for cls, v in run["violations"].items():
+        unit = f' <span class=muted>{e(v["unit"])}</span>' if v.get("unit") and v["count"] is not None else ""
+        cand = (f'{num(v.get("candidate"))}{unit} · {verify_link(VERIFY_ANCHOR.get(v.get("code", ""), ""))}'
+                if v.get("candidate") else (num(v.get("candidate")) if v["count"] is not None else "—"))
+        conf = f'{num(v.get("confirmed"))}{unit}' if v["count"] is not None else num(None)
+        vt += (f'<tr><td><a href="violazioni.html#{e(slug(cls))}">{e(cls)}</a></td>'
+               f'<td class=muted>{e(v["norm"])}</td><td class=num>{conf}</td><td class=num>{cand}</td>'
+               f"<td>{trend_html(v['trend'], months)}</td></tr>")
+    vt += "</table>"
+    notes = autonomy_note(run) + "".join(f'<div class="note">{e(nt)}</div>' for nt in run.get("notes") or [])
+    body += CH.deep([
+        ("Come leggere le due cifre", double_note(run)),
+        ("Stato delle sezioni AT, stato per stato", status_tbl),
+        ("Tutte le classi di violazione (tabella)", vt + c1_info_html(run)),
+        ("Scoperta della sezione AT dalla home (imbuto L0–L5)", discovery_overview(run).replace("<h2>", "<h3>")
+         .replace("</h2>", "</h3>")),
+        ("Per regione e per categoria (tabelle complete)", regions_categories_review(ents).replace("<h2>", "<h3>")
+         .replace("</h2>", "</h3>")),
+        ("Note sui dati: perimetro, articolazioni, domini e certificati", notes),
+    ])
+    return body
+
+
 def build_index(run, dest):
     ents = run["entities"]
+    if run.get("review"):
+        hero, _ = portal.home_hero(run)
+        page(dest, "index.html", "Panoramica", home_review(run), run, hero=hero)
+        return
     st = Counter(x["at"]["status"] for x in ents)
     cig = sum(x["pvl"]["cigs"] for x in ents)
     bad = sum(pvl_viol(x["pvl"]) for x in ents)

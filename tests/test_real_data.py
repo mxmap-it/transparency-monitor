@@ -442,9 +442,11 @@ def test_real_site(sources):
     for name, h in pages.items():
         assert '<meta name="robots"' not in h, name
     # doppia statistica: 1 solo ente non in regola (la scuola non misurata non conta), misurato e non confermato
-    assert ('<div class="l"><b>enti con sezione AT non in regola (tra i misurati)</b></div><div class="figs"><div>'
-            '<div class="n">0</div><div class="l">confermato</div></div><div><div class="n">1</div><div class="l">'
-            '<a href="verifica.html">non conformità candidata</a>') in idx
+    at_card = idx.split('<article class="tm-kpi-card ">', 1)[1].split("</article>", 1)[0]  # T-011: scheda AT
+    assert ('<div class="f"><b>0</b><span><i class="tm-sw-conf" aria-hidden="true"></i>confermato</span></div>'
+            '<div class="f cand"><b>1</b><span><i class="tm-sw-cand" aria-hidden="true"></i>'
+            '<a href="verifica.html">non conformità candidata</a>') in at_card
+    assert "su 2 enti con sezione AT misurata" in at_card
     assert "Due cifre, mai sommate" in idx and "verifica.html#c2c3" in idx
     ver = pages["verifica.html"]
     for anchor in ("c1bis", "c1", "c2c3", "link-malformed", "link-internal", "link-typo", "link-govit", "at-robots",

@@ -1,0 +1,28 @@
+# T-011 — Grafica del sito e delle statistiche coerente con il design kit
+
+**Richiesta di Fabio (15/12/2026, testuale).** «voglio che rendi le grafiche del sito web e delle statistiche che
+presentiamo molto belle e molto ben coerenti con il design kit che utilizziamo, come farebbe uno UX designer
+professionista usando il design kit. I risultati devono essere belli e devono essere ben organizzati e accessibili,
+con i risultati più importanti prima e che permettono di fare degli approfondimenti man mano che si scende di
+livello di approfondimento.»
+
+**Che cosa.** Un solo vocabolario visivo (`visibilita_pa/dashboards/charts.py`) sui token di Bootstrap Italia, usato
+da home, statistiche e pagine di pilastro; ogni pagina in tre livelli: sintesi (le cifre chiave con il loro
+denominatore), lettura (grafici per tipo, territorio, categoria), approfondimento (tabelle complete, note, metodo in
+pannelli richiudibili).
+
+**Regole (metodo dataviz).** Grafici in HTML semantico con i numeri scritti (leggibili senza colore e da lettore di
+schermo); confermato e candidato in due barre separate sulla stessa scala, mai sommate (blu pieno e azzurro
+tratteggiato, coppia verificata con validate_palette: ΔE CVD 20,3); colori di stato del kit solo per gli stati e
+sempre con etichetta; tooltip al passaggio e al fuoco; stampa e contrasto forzato; prova a 390 px di larghezza.
+
+**Piano.**
+- [x] Componenti: schede KPI, due cifre, barra al 100%, barre accoppiate, classifica, sezioni, pannelli richiudibili.
+- [x] Home: sintesi dei 4 pilastri → stato AT → violazioni AT e PVL per tipo → dove → come funziona → approfondire.
+- [x] Avvisi «lavori in corso» e «stati proposti» in un solo riquadro; contrasto del piè di pagina.
+- [ ] Statistiche: stessa struttura e stessi componenti (sintesi, pilastri, territorio, categorie, gestori).
+- [ ] Violazioni e PVL: intestazione con le cifre, indice delle classi, diagrammi nei pannelli.
+- [ ] Scheda ente: riepilogo in alto con i due pilastri, dettagli sotto.
+- [ ] Revisione finale con screenshot desktop e telefono di ogni pagina; controllo dell'accessibilità.
+
+**Fatto quando.** Ogni pagina dei dati segue i tre livelli con gli stessi componenti e passa la revisione visiva.
