@@ -19,5 +19,8 @@ La radice del web hub (`/`) non ha meta: è l'indice di servizio, non la pagina 
 - [x] Meta complete in ogni pagina; immagine con `?v=<data del giro>` perché i social la rileggano.
 - [x] Passo `real-site-og` in `pipeline/stages.json` dopo `real-site`.
 - [x] Test (`tests/test_og_card.py`).
+- [x] Fabio 15/12, «Si pubblica»: anteprima pubblicata nel gruppo Telegram del progetto con la richiesta di
+      commenti (messaggio 8); le risposte al bot vanno in `lavoro/telegram/feedback.jsonl` (solo testo, senza autore).
+- [ ] Rivedere l'anteprima con i commenti raccolti.
 - [ ] Versione tedesca quando il sito avrà il tedesco (enhancement già in identity.json).
 - [ ] Indirizzo definitivo al posto di sslip.io (checklist di brand/README.md).

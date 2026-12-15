@@ -1080,6 +1080,10 @@ def ensure_display() -> str:
     if os.environ.get("DISPLAY"):
         return os.environ["DISPLAY"]
     with _XVFB_LK:
+        # un Xvfb morto (ucciso, crash) lascia in cache un DISPLAY senza server: Chrome con finestra fallisce
+        # con «launched a headed browser without having a XServer running» (test intermittente, 15/12/2026)
+        if "proc" in _XVFB and _XVFB["proc"].poll() is not None:
+            _XVFB.clear()
         if "display" not in _XVFB:
             r, w = os.pipe()
             p = subprocess.Popen(["Xvfb", "-displayfd", str(w), "-screen", "0", "1920x1080x24", "-nolisten", "tcp"],
@@ -1087,6 +1091,11 @@ def ensure_display() -> str:
             os.close(w)
             num = os.read(r, 16).decode().strip()
             os.close(r)
+            sock = Path(f"/tmp/.X11-unix/X{num}")
+            for _ in range(50):  # il socket del server prima di passarlo a Chrome (al più 5 s)
+                if sock.exists() or p.poll() is not None:
+                    break
+                time.sleep(0.1)
             _XVFB.update(display=f":{num}", proc=p)
             import atexit
             atexit.register(p.terminate)

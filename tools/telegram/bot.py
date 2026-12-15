@@ -5,6 +5,7 @@
 
 Un passaggio a ogni chiamata (getUpdates senza attesa, offset salvato in `~/.config/transparency-monitor-bot/state.json`):
 si lancia da cron ogni minuto, nessun processo sempre acceso. Non scrive mai per primo: solo risposte ai comandi.
+Le risposte ai messaggi del bot (commenti richiesti) vanno in `lavoro/telegram/feedback.jsonl`, senza l'autore.
 
 Uso: .venv/bin/python tools/telegram/bot.py [--dry-run]
 """
@@ -18,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import publish_identity as P  # noqa: E402
 
 STATE = P.ENV.parent / "state.json"
+FEEDBACK = Path(__file__).resolve().parents[2] / "lavoro" / "telegram" / "feedback.jsonl"  # fuori da git
 
 
 def command(text: str) -> str:
@@ -45,6 +47,15 @@ def main(argv=None) -> int:
         c = m.get("chat") or {}
         if c.get("type") in ("group", "supergroup", "channel"):  # per `publish_identity.py chats`
             st.setdefault("chats", {})[str(c["id"])] = c.get("title", "")
+        rt = m.get("reply_to_message") or {}
+        if rt.get("from", {}).get("is_bot") and (m.get("text") or m.get("caption")):
+            # risposte ai messaggi del bot (es. la richiesta di commenti sull'anteprima, 15/12/2026): si tiene solo il
+            # testo, la data e i due id, mai chi ha scritto (T-012)
+            FEEDBACK.parent.mkdir(parents=True, exist_ok=True)
+            with FEEDBACK.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"date": m.get("date"), "chat_id": c.get("id"), "message_id": m.get("message_id"),
+                                    "reply_to": rt.get("message_id"), "text": m.get("text") or m.get("caption")},
+                                   ensure_ascii=False) + "\n")
         cmd = command(m.get("text") or "")
         if cmd == "help":
             cmd = "start"
