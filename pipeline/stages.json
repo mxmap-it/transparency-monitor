@@ -205,6 +205,28 @@
       "resumable": true
     },
     {
+      "id": "real-site-og",
+      "title": "Anteprima social del Monitor con i dati del giro (T-012)",
+      "cmd": [
+        "{python}",
+        "tools/og_card.py",
+        "--data",
+        "build/real/run.json",
+        "--out",
+        "build/site-real/og-image.png"
+      ],
+      "inputs": [
+        "build/real/run.json",
+        "build/site-real/index.html"
+      ],
+      "outputs": [
+        "build/site-real/og-image.png"
+      ],
+      "network": false,
+      "inputs_public": false,
+      "resumable": true
+    },
+    {
       "id": "release-export",
       "title": "Export dei run per il rilascio dei dati (staging, nessuna pubblicazione)",
       "cmd": [

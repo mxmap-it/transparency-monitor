@@ -412,12 +412,28 @@ def page(dest: Path, rel: str, title: str, body: str, run: dict, description: st
                 f'feed di riferimento: <a href="https://github.com/mxmap-it/transparency-monitor/tree/main/data">'
                 f"transparency-monitor/data</a> · ogni numero è rigenerabile dal run e dal metodo versionato "
                 f'(<a href="{up}documentazione/metodo.html">Metodo</a>).')
+    # anteprima social (T-012): scheda con i dati del giro (tools/og_card.py); la data nell'indirizzo fa
+    # rileggere l'immagine ai social quando il giro cambia
+    hl = run.get("headline") or {}
+    og_img = f'{portal.SITE_URL}og-image.png?v={e((run.get("generated") or "")[:10])}'
+    og_alt = ("Transparency Monitor: " + (
+        f'sezione AT non in regola in {num((hl.get("at") or {}).get("confirmed"))} enti confermati e '
+        f'{num((hl.get("at") or {}).get("candidate"))} candidati; violazioni PVL in '
+        f'{num((hl.get("pvl") or {}).get("confirmed"))} CIG confermati e {num((hl.get("pvl") or {}).get("candidate"))} '
+        f'candidati, su {num(len(run.get("entities") or []))} enti pubblici' if hl.get("at") else
+        "osservatorio civico sulla trasparenza degli enti pubblici"))
     doc = f"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} — Transparency Monitor</title><meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)} — Transparency Monitor"><meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{portal.SITE_URL}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Transparency Monitor">
+<meta property="og:locale" content="it_IT"><meta property="og:url" content="{portal.SITE_URL}{rel}">
+<meta property="og:image" content="{og_img}"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(og_alt)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)} — Transparency Monitor">
+<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{og_img}">
+<meta name="twitter:image:alt" content="{e(og_alt)}">
 {portal.head_assets(up)}{style}<style>{portal.PORTAL_CSS}{CH.CSS}</style></head><body>
 <a class="visually-hidden-focusable" href="#tm-main">Vai al contenuto</a>
 {portal.header(run, rel, up)}
