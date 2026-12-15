@@ -591,6 +591,7 @@ def materialize_real_data(work: Path) -> list[str]:
             "--expand-extension", work / "none-expand.csv", "--alt-entries-db", work / "none-alt.sqlite",
             "--at-recheck", work / "none-recheck.sqlite",
             "--tls-chrome", work / "none-tls-chrome.jsonl",
+            "--foia-manifests", work / "none-foia.json",
             "--out", work / "run.json"]
     return [str(a) for a in args]
 

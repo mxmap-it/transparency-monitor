@@ -60,6 +60,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -110,6 +111,10 @@ DEFAULTS = {
     "level1_reclass": L / "pvl-level1" / "2026-12-pvl" / "level1-reclass.csv",
     # stato per CIG delle esenzioni (W1-4, D2): solo le `candidate_non_compliance` sono violazioni; può mancare
     "exemptions": ROOT / "esiti" / "pvl-exemptions" / "2026-12-01" / "cig_status.parquet",
+    # accesso civico (R7): manifest degli export dei giri FOIA del perimetro (giro IndicePA + enti fuori IndicePA);
+    # i mancanti si saltano, senza nessuno run.json non ha il blocco `foia`
+    "foia_manifests": [L / "foia" / "runs" / r / "export" / "export-manifest.json"
+                       for r in ("foia-2026-12", "foia-expand-2026-12")],
     # imbuto di scoperta AT dalla home (products/at/discovery.py export): esiti per ente; la cartella può mancare
     "at_discovery": L / "at-discovery",
     # T-002: siti trovati dagli ingressi alternativi (tabella alt_entries); se manca, nessuna nota
@@ -1180,7 +1185,8 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
                      "data": [{"host": k, "entities_blocked": n} for k, n in at_bad[:15] if n]})
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     method_version, problems = versions.run_method_version(meta.get("input_versions") or [], as_of=generated[:10])
-    return {"run_id": "2026-11-review", "dummy": False, "review": True, "css_file": True,
+    month = meta.get("month") or generated[:7]
+    return {"run_id": f"{month}-review", "dummy": False, "review": True, "css_file": True,
             "entity_index": "by_region", "rup": False,
             "method_version": method_version, "method_version_problems": problems,
             "confidence_version": confidence.VERSION,
@@ -1189,7 +1195,7 @@ def build_run(paths: dict, perimeter: list[dict], ipa: dict, cat_labels: dict, m
             "entities": ents, "platforms": plats, "violations": viol,
             "changes": sorted(all_changes, key=lambda c: (c["date"], c["name"])), "articles": arts,
             "at_discovery": discovery_block(discovery, ents),
-            "months": ["2026-11"], "sources": meta["sources"], "notes": meta.get("notes", [])}
+            "months": [month], "sources": meta["sources"], "notes": meta.get("notes", [])}
 
 
 def headline(ents: list[dict]) -> dict:
@@ -1275,7 +1281,31 @@ def sources_meta(paths: dict, maps_meta: dict, res_meta: dict, coverage: Counter
                     f"IN CORSO: {res_meta.get('rows', 0)} verdetti")
                    + f"; {coverage.get('pending', 0)} URL KO ancora in coda"},
     ]
-    return {"sources": src}
+    # mese del giro (R6): quello del livello 1 PVL (`2026-12-pvl` → 2026-12), altrimenti quello della generazione
+    month = (l1.get("run") or "")[:7]
+    if not re.fullmatch(r"\d{4}-\d\d", month):
+        month = (l1.get("generated") or datetime.now(timezone.utc).isoformat())[:7]
+    return {"sources": src, "month": month}
+
+
+FOIA_STATUS = "experimental"  # una sola etichetta per statistiche e violazioni (R7): esiti candidati, non validati
+
+
+def foia_block(manifests: list) -> dict | None:
+    """Esiti dell'accesso civico sommati sui giri (ogni ente sta in un solo giro), con giro, data e stato."""
+    runs, tot = [], Counter()
+    for p in manifests or []:
+        try:
+            m = json.loads(Path(p).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        tot.update(m.get("obligation_outcomes") or {})
+        runs.append({"run_id": m.get("run_id", ""), "created": m.get("created", ""), "schema": m.get("schema", ""),
+                     "entities": m.get("entities"), "violation_validated": bool(m.get("violation_validated"))})
+    if not runs:
+        return None
+    return {"status": FOIA_STATUS, "violation_validated": all(r["violation_validated"] for r in runs),
+            "runs": runs, "outcomes": dict(tot)}
 
 
 def countercheck_run_id(path: Path, res_meta: dict) -> str:
@@ -1447,6 +1477,16 @@ def main(argv=None) -> int:
                     link_hosts, meta, merge_office_changes(changes_by_entity(change_recs), office_parent), offices,
                     linked, legacy_sites, load_discovery(paths["at_discovery"]), exemptions,
                     load_recheck(paths["at_recheck"]))
+    foia = foia_block(paths["foia_manifests"])
+    if foia:
+        run["foia"] = foia
+        run["sources"].append({"name": "Accesso civico (pagina, ufficio e recapiti)",
+                               "run_id": " + ".join(r["run_id"] for r in foia["runs"]),
+                               "method": ", ".join(sorted({r["schema"] for r in foia["runs"]})),
+                               "date": " · ".join(r["created"][:10] for r in foia["runs"]),
+                               "path": "lavoro/foia/runs",
+                               "detail": f"{sum(r['entities'] or 0 for r in foia['runs'])} enti; sperimentale: "
+                                         "esiti candidati, nessuna violazione validata"})
     note = legacy_note(run["entities"])
     if note:
         run["notes"].append(note)

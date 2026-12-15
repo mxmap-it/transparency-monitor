@@ -1074,14 +1074,17 @@ EXTRA_CLASSES = (
 )
 
 
-def extra_violations() -> dict:
-    """{classe: v} per accesso civico e whistleblowing, nel formato di run["violations"]."""
-    foia = portal._foia_outcomes()
+def extra_violations(run: dict | None = None) -> dict:
+    """{classe: v} per accesso civico e whistleblowing, nel formato di run["violations"]. L'accesso civico porta lo
+    stato del suo blocco in run.json (R7: «sperimentale», come nelle statistiche): solo candidati, mai confermati."""
+    foia = portal._foia_outcomes(run)
+    status = ((run or {}).get("foia") or {}).get("status") or "experimental"
     out = {}
     for prod, code, cls, norm, how in EXTRA_CLASSES:
         n = foia.get("foia_office_missing_candidate") if code == "foia_office_missing" else None
         out[cls] = {"code": code, "product": prod, "norm": norm, "unit": "enti", "count": n,
-                    "confirmed": 0 if n is not None else None, "candidate": n, "how": how}
+                    "confirmed": 0 if n is not None else None, "candidate": n, "how": how,
+                    **({"status": status} if prod == "foia" else {})}
     return out
 
 
@@ -1133,6 +1136,9 @@ def violation_block(cls: str, v: dict, run: dict, months: int) -> str:
         cases = f'<b>casi:</b> {num(v["count"])}{unit}'
     b = (f'<section class="tm-violation"><h3 id="{e(slug(cls))}">{e(cls)}</h3><p><b>Norma:</b> {e(v["norm"])}'
          f'{" · " + cases if cases else ""}</p>')
+    if v.get("status") == "experimental":
+        b += ('<p class=muted><b>Sperimentale:</b> misura in prova, esiti solo candidati; nessuna violazione è '
+              'validata finché il metodo non è confermato.</p>')
     code = v.get("code", "")
     d = VD.svg(code)
     if d:
@@ -1171,7 +1177,7 @@ def build_violations(run, dest):
               " ".join(f'{cfchip(lv)} <b>{num(t[lv])}</b>' for lv in CF_LEVELS) +
               ' — i conteggi qui sotto includono tutti i livelli; verso gli enti contano solo i confermati.</div>')
     months = len(run.get("months") or []) or 5
-    allv = {**run["violations"], **(extra_violations() if run.get("review") else {})}
+    allv = {**run["violations"], **(extra_violations(run) if run.get("review") else {})}
     groups = [(g, [(c, v) for c, v in allv.items() if v["product"] == g[0]]) for g in VIOLATION_GROUPS]
     other = [(c, v) for c, v in allv.items() if v["product"] not in {g[0] for g in VIOLATION_GROUPS}]
     b += '<nav class="tm-vtoc" aria-label="Classi di violazione"><div class="row">'

@@ -57,8 +57,8 @@
       conformi confermati (15.511) con le violazioni confermate (3.711).
 - [ ] R5 · `at_missing` «non misurato» (testo fisso in make_real_data e build) mentre l'imbuto ha 1.331
       `not_found_from_home`.
-- [ ] R6 · run etichettato novembre (`run_id` 2026-11-review, `months` fissi) con misure di dicembre.
-- [ ] R7 · FOIA fuori da run.json (letto dai manifest di lavoro/), senza run né data; stato contraddittorio
+- [x] R6 · (15/12: run_id `<mese>-review` e `months` dal giro del livello 1 PVL, ora 2026-12-review) run etichettato novembre (`run_id` 2026-11-review, `months` fissi) con misure di dicembre.
+- [x] R7 · (15/12: blocco `foia` in run.json con giri, date, esiti e stato `experimental`; anche la classe in Violazioni dice «Sperimentale») FOIA fuori da run.json (letto dai manifest di lavoro/), senza run né data; stato contraddittorio
       (sperimentale in statistiche, classe di violazione in Violazioni).
 - [ ] R8 · AT: 21.080 sezioni trovate contro 21.652 misurate; universi diversi (24.514 contro 24.771) mai spiegati.
 - [x] R9 · home «24.771 enti nel perimetro IPA»: comprende 876 enti fuori IndicePA e 125 autonomi.

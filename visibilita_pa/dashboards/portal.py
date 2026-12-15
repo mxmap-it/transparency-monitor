@@ -565,8 +565,11 @@ def build_roadmap(run: dict, dest: Path, page) -> None:
 FOIA_RUNS = ("foia-2026-12", "foia-expand-2026-12")  # giro completo IndicePA + enti fuori IndicePA (7/12)
 
 
-def _foia_outcomes() -> dict:
-    """Esiti dell'accesso civico sommati sui giri del perimetro (ogni ente sta in un solo giro)."""
+def _foia_outcomes(run: dict | None = None) -> dict:
+    """Esiti dell'accesso civico sommati sui giri del perimetro (ogni ente sta in un solo giro): dal blocco `foia` di
+    run.json (R7), altrimenti, per i run senza blocco, dai manifest dei giri in lavoro/."""
+    if run and (run.get("foia") or {}).get("outcomes") is not None:
+        return dict(run["foia"]["outcomes"])
     from collections import Counter
     tot: Counter = Counter()
     for run in FOIA_RUNS:
@@ -585,7 +588,7 @@ def num(v) -> str:
 def build_reports(run: dict, dest: Path, page) -> None:
     disc = run.get("at_discovery", {}).get("outcomes", {})
     head = run.get("headline", {})
-    foia = _foia_outcomes()
+    foia = _foia_outcomes(run)
     tiles = [("Amministrazione trasparente", disc.get("not_found_from_home"), "enti in cui il software non ha trovato "
               "la sezione dalla home", "AT"),
              ("Accesso civico", foia.get("foia_not_found"), "enti in cui non è stata trovata la pagina dell'accesso "
@@ -695,7 +698,7 @@ def home_hero(run: dict) -> tuple[str, str]:
     """(fascia a tutta larghezza, schede dei quattro pilastri)."""
     head = run.get("headline", {})
     disc = run.get("at_discovery", {})
-    foia = _foia_outcomes()
+    foia = _foia_outcomes(run)
     at_found = (disc.get("outcomes") or {}).get("found_from_home")
     pillars = [("", "Amministrazione trasparente", "La sezione c'è, si raggiunge dalla home, è leggibile da cittadini, "
                 "motori di ricerca e assistenti AI?", f'{num(at_found)} enti con la sezione trovata dalla home'
@@ -801,7 +804,7 @@ def build_stats(run: dict, dest: Path, page) -> None:
              "home irraggiungibile": "muted", "nessun sito in IndicePA": "muted", "CAPTCHA o challenge": "muted"}
     outcomes = _bars([(o_names.get(k, k), v, f"{num(v)} enti") for k, v in sorted(outc.items(), key=lambda kv: -kv[1])],
                      cls_of=lambda l: o_cls.get(l, ""))
-    foia = _foia_outcomes()
+    foia = _foia_outcomes(run)
     f_names = {"foia_compliant": "pagina completa", "foia_office_missing_candidate": "ufficio o recapiti mancanti (candidato)",
                "foia_not_found": "pagina non trovata", "foia_not_decidable": "non decidibile"}
     f_cls = {"pagina completa": "ok", "ufficio o recapiti mancanti (candidato)": "warn", "pagina non trovata": "bad",

@@ -324,7 +324,7 @@ def sources(tmp_path):
             "--level0-summary", s / "level0.json", "--level0-parquet", s / "level0.parquet",
             "--level1", s / "level1.csv", "--level1-summary", s / "none.json", "--link-cig", s / "link_cig.csv",
             "--residential", s / "res.sqlite", "--at-changes", s / "none.jsonl", "--office-map", s / "none.csv",
-            "--at-additions", s / "none-additions.jsonl",
+            "--at-additions", s / "none-additions.jsonl", "--foia-manifests", s / "none-foia.json",
             "--legacy-govit", s / "none-legacy.csv", "--pvl-link-defects", s / "none-defects.csv",
             "--tls-diagnosis", s / "none-tls.csv", "--level1-reclass", s / "none-reclass.csv",
             "--exemptions", s / "cig_status.parquet", "--expand-extension", s / "none-expand.csv",
@@ -791,3 +791,19 @@ def test_change_state_keeps_inferred():
     st = mr.change_state({"status": "at_datacenter_blocked", "outcome": "datacenter_blocked", "inferred": True})
     assert confidence.level(st[2]) == "candidate"
     assert confidence.level(mr.change_state({"status": "at_datacenter_blocked"})[2]) == "confirmed"
+
+
+def test_foia_block_sums_runs_and_keeps_one_status(tmp_path):
+    """R7: l'accesso civico entra in run.json con giri, date e un solo stato («sperimentale»)."""
+    import json as _json
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text(_json.dumps({"run_id": "foia-x", "created": "2026-12-05T06:51:27Z", "schema": "civic_access/1.0",
+                              "entities": 3, "violation_validated": False,
+                              "obligation_outcomes": {"foia_not_found": 1, "foia_compliant": 2}}))
+    b.write_text(_json.dumps({"run_id": "foia-y", "created": "2026-12-07T14:29:15Z", "schema": "civic_access/1.0",
+                              "entities": 1, "obligation_outcomes": {"foia_not_found": 1}}))
+    blk = mr.foia_block([a, b, tmp_path / "missing.json"])
+    assert blk["status"] == "experimental" and blk["violation_validated"] is False
+    assert [r["run_id"] for r in blk["runs"]] == ["foia-x", "foia-y"]
+    assert blk["outcomes"] == {"foia_not_found": 2, "foia_compliant": 2}
+    assert mr.foia_block([tmp_path / "missing.json"]) is None
