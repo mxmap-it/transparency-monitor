@@ -130,3 +130,16 @@ def test_homecc_records_only_confirmed(tmp_path):
     recs = B.homecc_addition_records(t, cc, tmp_path)
     assert [r["entity_id"] for r in recs] == ["1"]
     assert recs[0]["after"]["status"] == "at_datacenter_blocked" and "inferred" not in recs[0]["after"]
+
+
+def test_cleanup_retry_once_on_transient_error(monkeypatch):
+    from tools.llm_countersearch import browser_llm as B
+    calls = iter(["error: Error", "deleted"])
+    monkeypatch.setattr(B, "cleanup", lambda page, llm: next(calls))
+
+    class P:
+        def wait_for_timeout(self, ms):
+            pass
+    assert B.cleanup_retry(P(), "claude") == "deleted"
+    monkeypatch.setattr(B, "cleanup", lambda page, llm: "not_ours_x")
+    assert B.cleanup_retry(P(), "claude") == "not_ours_x"

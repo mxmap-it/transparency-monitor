@@ -186,3 +186,12 @@ Prossimi passi:
 Classi aperte (da confermare sul pilota completo): «link AT irraggiungibile» come esito distinto; validazione che
 scarta pagine AT di singoli servizi; piattaforme esterne bloccate al datacenter da mandare in coda L5 anche quando un
 altro candidato è stato accettato come `found_not_linked`.
+
+## 16/12/2026: giro sui negativi con il solo Claude
+
+- Tunnel di casa tornato il 15/12 alle 21:15Z; ChatGPT, Grok, Qwen e Mistral risultano disconnesse nel Chrome
+  condiviso (pagine di login): serve il login di Fabio. Intanto il giro va con `--llms claude`; dopo il login si
+  rimettono le altre e si fa `--retry-missing`.
+- Due fermate (00:29Z e 07:01Z) per una cancellazione non riuscita su claude.ai (errore di rete passeggero): le due chat,
+  verificate nostre dal codice ente in pagina, sono state cancellate a mano. Correzione: `cleanup_retry` riprova una
+  volta dopo 5 s prima di fermare la LLM (test `test_cleanup_retry_once_on_transient_error`).

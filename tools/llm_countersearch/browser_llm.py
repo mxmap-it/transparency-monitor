@@ -84,6 +84,15 @@ def cleanup(page, llm: str) -> str:
         return f"error: {type(exc).__name__}"[:80]
 
 
+def cleanup_retry(page, llm: str) -> str:
+    """16/12 (T-001): la cancellazione su claude.ai a volte fallisce per un errore di rete passeggero (1 volta su
+    ~100) e la LLM si ferma; si riprova una volta dopo 5 s prima di arrendersi."""
+    st = cleanup(page, llm)
+    if st.startswith(("error", "delete_failed")):
+        page.wait_for_timeout(5000)
+        st = cleanup(page, llm)
+    return st
+
 def _qwen_ui_delete(page, url: str) -> str:
     """Qwen: l'API di cancellazione rifiuta le chiamate fuori dall'app (401), si usa il menu della barra laterale.
     Si cancella solo la voce che, aperta, porta proprio alla nostra chat (stesso id nell'URL)."""
@@ -156,7 +165,7 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20, st
         # l'URL non si registra
         ours = i >= 0
         url = page.url if ours else ""
-        cleaned = ("kept_thread" if llm in KEEP_THREAD else cleanup(page, llm)) if ours else "not_ours"
+        cleaned = ("kept_thread" if llm in KEEP_THREAD else cleanup_retry(page, llm)) if ours else "not_ours"
         return {"llm": llm, "ok": bool(answer) and not err, "answer": answer, "error": err, "url": url,
                 "seconds": round(time.monotonic() - t0, 1), "cleanup": cleaned}
     except Exception as exc:  # noqa: BLE001
@@ -164,7 +173,7 @@ def ask(ctx, llm: str, prompt: str, timeout_s: int = 300, settle_s: int = 20, st
         ours = prompt[-60:] in _body(page)
         return {"llm": llm, "ok": False, "answer": "", "error": f"{type(exc).__name__}: {exc}"[:300],
                 "url": page.url if ours else "", "seconds": round(time.monotonic() - t0, 1),
-                "cleanup": ("kept_thread" if llm in KEEP_THREAD else cleanup(page, llm)) if ours else "not_ours"}
+                "cleanup": ("kept_thread" if llm in KEEP_THREAD else cleanup_retry(page, llm)) if ours else "not_ours"}
     finally:
         try:
             page.close()
