@@ -9,7 +9,7 @@ usata per le controprove. Lo snapshot si fa con `tools/release/snapshot.py`, la 
 
 ```
 curl -fsSLO https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa/replica.sh
-bash replica.sh https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa 2026-W50 ./visibilita-pa
+bash replica.sh https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa 2026-W51 ./visibilita-pa
 ```
 
 Lo script scarica il manifest e i pacchetti, verifica lo sha256 di ognuno ed estrae i file al loro posto; si può
@@ -19,6 +19,7 @@ interrompere e riprendere. Servono curl, sha256sum, zstd, tar e python3.
 
 | settimana | creato | dimensione | pacchetti | commit del codice | file |
 |---|---|---:|---:|---|---|
+| 2026-W51 | 2026-12-20 | 24.54 GB | 66 | `e3835bf794` | [manifest](https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa/2026-W51/manifest.json) · [replica](https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa/2026-W51/REPLICA.md) |
 | 2026-W50 | 2026-12-13 | 24.34 GB | 64 | `40ccaa2e4e` | [manifest](https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa/2026-W50/manifest.json) · [replica](https://visibilita.51-158-36-151.sslip.io/snapshots/visibilita-pa/2026-W50/REPLICA.md) |
 
 Si tengono le ultime settimane; i pacchetti che non cambiano sono condivisi, quindi una settimana nuova occupa solo
