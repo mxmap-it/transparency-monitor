@@ -26,7 +26,13 @@ while read -r sha bytes unit; do
   if [ ! -f "$f.ok" ]; then
     echo "[$i/$n] $unit ($((bytes/1000000)) MB)"
     curl -fsSL --retry 5 -C - "$URL/packs/$sha.tar.zst" -o "$f"
-    echo "$sha  $f" | sha256sum -c --quiet - && touch "$f.ok"
+    # con `if`, non con `&&`: in una lista `&&` `set -e` non si ferma e il pacchetto alterato verrebbe estratto
+    if ! echo "$sha  $f" | sha256sum -c --quiet -; then
+      rm -f "$f"   # al rilancio si riscarica da zero, non dalla fine del file sbagliato
+      echo "sha256 diverso: $unit ($sha): mi fermo, niente estratto da questo pacchetto; rilanciare per riscaricarlo" >&2
+      exit 1
+    fi
+    touch "$f.ok"
   fi
   zstd -dc "$f" | tar -x -C "$DEST"
 done < "$DEST/.packs/list"

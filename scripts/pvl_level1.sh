@@ -81,6 +81,10 @@ print(c.execute(q[sys.argv[2]]).fetchone()[0])
 P
 }
 
+is_number() {  # count fallito (sqlite occupato, Python ucciso) = risposta vuota: non si può decidere il passo
+    case "$1" in ''|*[!0-9]*) log "conteggio degli URL fallito ('$1'): non proseguo"; return 1;; esac
+}
+
 alarm() { echo "$(ts) $*" >> "$W/$RUN.alarm"; log "ALLARME: $*"; }
 
 code_mark() {  # provenienza del codice che misura (verifica di W1-3: il job importa i moduli a ogni passo)
@@ -104,7 +108,8 @@ one_pass() {  # 0 = giro fatto, 1 = in attesa di WAIT_FOR, 2 = attesa scaduta, 3
         log "attendo $WAIT_FOR (${waited}s)"
         return 1
     fi
-    if [ "$(count urls)" -eq 0 ]; then
+    urls=$(count urls); is_number "$urls" || return 4
+    if [ "$urls" -eq 0 ]; then
         if [ -n "$INPUT" ]; then
             log "lista d'ingresso $INPUT"
         else
@@ -112,8 +117,9 @@ one_pass() {  # 0 = giro fatto, 1 = in attesa di WAIT_FOR, 2 = attesa scaduta, 3
             run $L1 sample --run "$RUN" --seed "$SEED" --host-threshold "$HOST_THRESHOLD" 9>&- || return 4
         fi
     fi
-    todo=$(count todo)
-    if [ "$todo" -gt 0 ] || [ "$(count urls)" -eq 0 ]; then
+    todo=$(count todo); is_number "$todo" || return 4
+    urls=$(count urls); is_number "$urls" || return 4
+    if [ "$todo" -gt 0 ] || [ "$urls" -eq 0 ]; then
         if [ "$BLACKLIST" = "1" ] && [ ! -f "$W/$RUN.blacklist.done" ]; then
             $PY tools/ops/blacklist_check.py run --home skip 9>&-
             brc=$?
@@ -125,7 +131,8 @@ one_pass() {  # 0 = giro fatto, 1 = in attesa di WAIT_FOR, 2 = attesa scaduta, 3
         code_mark measure
         run $L1 measure --run "$RUN" --origin server --parallel "$PARALLEL" ${INPUT:+--input "$INPUT"} 9>&-
         run $L1 export --run "$RUN" "${prev_args[@]}" 9>&- > /dev/null
-        [ "$(count todo)" -eq 0 ] && review
+        todo=$(count todo); is_number "$todo" || return 4
+        [ "$todo" -eq 0 ] && review
         return 0
     fi
     code_mark recheck

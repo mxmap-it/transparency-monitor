@@ -8,8 +8,9 @@ cerca e riporta che cosa ha trovato, con le prove. Il risultato non diventa un v
 segnalazione che la pipeline riverifica.
 
 Un file per compito, `research/queue/<task_id>.md`, con `--batch` enti per compito raggruppati per regione
-(ordine stabile: stesso run, stessi compiti). La coda si rigenera da zero a ogni esecuzione; i compiti presi
-stanno in `research/claims/` e non vengono toccati.
+(ordine stabile: stesso run, stessi compiti). La coda si rigenera a ogni esecuzione, tranne i compiti presi: finché il
+claim in `research/claims/` vale (14 giorni dalla data scritta nel file, oppure risultati già consegnati in
+`research/results/`) il file del compito resta com'è e i suoi enti non finiscono in altri compiti.
 """
 from __future__ import annotations
 
@@ -18,12 +19,14 @@ import hashlib
 import json
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = "at-negative-recheck"
 RESULT_COLUMNS = ("entity_id", "found", "at_url", "home_url", "how_found", "body_sha256", "checked_at", "agent",
                   "notes")
+CLAIM_DAYS = 14  # research/README.md: un claim senza risultati dopo 14 giorni è libero
 
 
 def slug(s: str) -> str:
@@ -53,6 +56,35 @@ def batches(rows: list[dict], size: int) -> list[tuple[str, list[dict]]]:
             h = hashlib.sha256("|".join(m["entity_id"] for m in chunk).encode()).hexdigest()[:8]
             out.append((f"{FAMILY}-{slug(region)}-{h}", chunk))
     return out
+
+
+def claim_date(text: str) -> date | None:
+    """La data più recente scritta nel claim (AAAA-MM-GG o GG/MM/AAAA)."""
+    found = [(y, m, d) for y, m, d in re.findall(r"\b(\d{4})-(\d{1,2})-(\d{1,2})", text)]
+    found += [(y, m, d) for d, m, y in re.findall(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", text)]
+    dates = []
+    for y, m, d in found:
+        try:
+            dates.append(date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    return max(dates, default=None)
+
+
+def active_claims(claims: Path, results: Path, today: date) -> set[str]:
+    """Compiti presi e non scaduti. Un claim senza data leggibile vale: lo si toglie a mano."""
+    out = set()
+    for p in sorted(claims.glob(f"{FAMILY}-*.md")):
+        when = claim_date(p.read_text(encoding="utf-8", errors="replace"))
+        if (results / f"{p.stem}.csv").exists() or when is None or today - when <= timedelta(days=CLAIM_DAYS):
+            out.add(p.stem)
+    return out
+
+
+def task_entities(path: Path) -> set[str]:
+    """Gli entity_id della tabella «Enti» di un compito già scritto."""
+    table = path.read_text(encoding="utf-8").partition("\n## Enti\n")[2]
+    return set(re.findall(r"^\| ([^|\s]+) \|", table, re.M))
 
 
 def render(task_id: str, chunk: list[dict], run_id: str) -> str:
@@ -97,12 +129,19 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     run = json.loads(a.data.read_text(encoding="utf-8"))
     a.out.mkdir(parents=True, exist_ok=True)
+    claimed = active_claims(a.out.parent / "claims", a.out.parent / "results", date.today())
+    kept, taken = 0, set()
     for old in a.out.glob(f"{FAMILY}-*.md"):
-        old.unlink()
-    tasks = batches(negatives(run), max(1, a.batch))
+        if old.stem in claimed:
+            kept += 1
+            taken |= task_entities(old)
+        else:
+            old.unlink()
+    tasks = batches([r for r in negatives(run) if r["entity_id"] not in taken], max(1, a.batch))
     for task_id, chunk in tasks:
         (a.out / f"{task_id}.md").write_text(render(task_id, chunk, run.get("run_id", "")), encoding="utf-8")
-    print(f"{len(tasks)} compiti in {a.out} ({sum(len(c) for _, c in tasks)} enti)")
+    print(f"{len(tasks)} compiti in {a.out} ({sum(len(c) for _, c in tasks)} enti)"
+          + (f"; {kept} compiti presi lasciati com'erano ({len(taken)} enti)" if kept else ""))
     return 0
 
 
