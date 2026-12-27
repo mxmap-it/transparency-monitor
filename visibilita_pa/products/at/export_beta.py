@@ -44,9 +44,16 @@ DASH = ["cf", "denominazione", "categoria", "regione", "esito", "dettaglio_esito
         "lettura_origini", "vendor_blocco", "ricercabilita", "vie_coincidono", "pvl_link_n", "pvl_sistemi"]
 
 
+def _write_atomic(path: Path, data: bytes):
+    """File temporaneo accanto e os.replace: chi legge (e chi riparte dopo un'interruzione) non trova mai un file a
+    metà; un `prove/<sha256>.gz` troncato resterebbe per sempre, perché esiste già."""
+    part = path.with_name(f"{path.name}.{os.getpid()}.part")
+    part.write_bytes(data)
+    os.replace(part, path)
+
+
 def _gz(path: Path, testo: str):
-    with path.open("wb") as fh, gzip.GzipFile(fileobj=fh, mode="wb", mtime=0, filename="") as g:
-        g.write(testo.encode("utf-8"))
+    _gzb(path, testo.encode("utf-8"))
 
 
 def riga(e: dict, ts: str, d: dict) -> dict:
@@ -318,8 +325,10 @@ def _prova_pubblicabile(dati: bytes, tipo: str | None) -> bytes:
 
 
 def _gzb(path: Path, dati: bytes):
-    with path.open("wb") as fh, gzip.GzipFile(fileobj=fh, mode="wb", mtime=0, filename="") as g:
+    buf = io.BytesIO()
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0, filename="") as g:
         g.write(dati)
+    _write_atomic(path, buf.getvalue())
 
 
 def _piatto(t: dict) -> dict:
@@ -331,13 +340,25 @@ def _piatto(t: dict) -> dict:
         "tls_emittente": t["tls"].get("emittente", ""), "tls_scadenza": t["tls"].get("scadenza", ""), "tls_errore": t["tls"].get("errore", "")}
 
 
+def _dashboard(giro: str, righe: list[dict]) -> str:
+    """File leggero della dashboard: i campi DASH di ogni ente, tutti presenti anche in enti.json.gz."""
+    return json.dumps(
+        {"campi": DASH, "giro": giro, "enti": [[(str(r.get(k))[:140] if k == "dettaglio_esito" else r.get(k)) or "" for k in DASH] for r in righe]},
+        ensure_ascii=False, separators=(",", ":"))
+
+
+def _complete(pub: Path) -> bool:
+    return (pub / "enti.json.gz").exists() and (pub / "riepilogo.json").exists()
+
+
 def esporta(run: str, data: str = "", forza: bool = False) -> Path:
     c = connect_db()
     if not data:
         data = (c.execute("SELECT min(ts) FROM esiti WHERE run=?", (run,)).fetchone()[0] or now_utc())[:10]
     pilota = not (run[:2] == "20" and len(run) == 7)
     pub = (WORK_DIR / "pilota" / run) if pilota else PUBLIC_DIR / "giri" / data
-    if (pub / "enti.csv.gz").exists() and not forza and not pilota:
+    # riepilogo.json è l'ultimo file del giro: senza, l'esportazione si è interrotta e si può rifare
+    if _complete(pub) and not forza and not pilota:
         raise SystemExit(f"giro {data} già pubblicato in {pub}: non si sovrascrive (--forza solo per correzioni documentate)")
     pub.mkdir(parents=True, exist_ok=True)
     righe = sorted(righe_run(c, run), key=lambda r: r["cf"])
@@ -352,9 +373,7 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
                                           "licenza": "CC BY 4.0", "enti": [{k: r.get(k) for k in CAMPI + CAMPI_DIAG} for r in righe]},
                                          ensure_ascii=False, separators=(",", ":")))
     # file leggero per la dashboard: una lista per ente
-    (pub / "dashboard.json").write_text(json.dumps(
-        {"campi": DASH, "giro": data, "enti": [[(str(r.get(k))[:140] if k == "dettaglio_esito" else r.get(k)) or "" for k in DASH] for r in righe]},
-        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (pub / "dashboard.json").write_text(_dashboard(data, righe), encoding="utf-8")
     for k in ("esito", "categoria", "regione", "piattaforma"):
         _tabella(pub / f"per-{k}.csv", k, righe)
     seg = Counter(s for r in righe for s in (r["segnali"].split(";") if r["segnali"] else []))
@@ -377,7 +396,7 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
     camb = cambiamenti(righe, pub, data)
     riep["cambiamenti"] = {"totale": len(camb), "per_campo": dict(Counter(x["campo"] for x in camb))}
     riep["stato"] = "beta"
-    (pub / "riepilogo.json").write_text(json.dumps(riep, ensure_ascii=False, indent=1), encoding="utf-8")
+    _write_atomic(pub / "riepilogo.json", json.dumps(riep, ensure_ascii=False, indent=1).encode("utf-8"))
     if not pilota:
         agg = ROOT / "esiti" / data / "trasparenza"
         agg.mkdir(parents=True, exist_ok=True)
@@ -389,24 +408,35 @@ def esporta(run: str, data: str = "", forza: bool = False) -> Path:
 
 
 def aggiorna_indici():
-    """indice.json, storico.json, ultimo/ e invii.json nella cartella pubblica."""
-    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if (p / "enti.json.gz").exists())
+    """indice.json, storico.json, ultimo/ e invii.json nella cartella pubblica. Ripetibile: ogni esecuzione dà gli
+    stessi file. I giri interrotti (senza riepilogo.json) non si contano."""
+    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if _complete(p))
+    if not giri:
+        raise SystemExit(f"nessun giro completo in {PUBLIC_DIR / 'giri'}")
     indice, storico = [], defaultdict(list)
     for g in giri:
         rp = json.loads((PUBLIC_DIR / "giri" / g / "riepilogo.json").read_text(encoding="utf-8"))
         indice.append({"giro": g, "enti": rp["enti"], "esiti": rp["esiti"], "metodo": rp.get("metodo"),
                        "violazioni_art9": rp["violazioni_art9"]})
-        for e in json.loads(gzip.decompress((PUBLIC_DIR / "giri" / g / "enti.json.gz").read_bytes()))["enti"]:
+        enti = json.loads(gzip.decompress((PUBLIC_DIR / "giri" / g / "enti.json.gz").read_bytes()))["enti"]
+        for e in enti:
             storico[e["cf"]].append([g, e["esito"]])
-    (PUBLIC_DIR / "indice.json").write_text(json.dumps({"giri": indice}, ensure_ascii=False, indent=1), encoding="utf-8")
-    (PUBLIC_DIR / "storico.json").write_text(json.dumps(storico, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    ult = PUBLIC_DIR / "ultimo"
-    shutil.rmtree(ult, ignore_errors=True)
-    # «ultimo» = copia dei file dell'ultimo giro senza le schede (la dashboard le legge da giri/<giro>/schede/)
-    shutil.copytree(PUBLIC_DIR / "giri" / giri[-1], ult, ignore=shutil.ignore_patterns("schede", "dashboard.json"))
-    if (PUBLIC_DIR / "giri" / giri[-1] / "dashboard.json").exists():
-        shutil.move(PUBLIC_DIR / "giri" / giri[-1] / "dashboard.json", ult / "dashboard.json")
-    (ult / "GIRO").write_text(giri[-1] + "\n", encoding="utf-8")
+    _write_atomic(PUBLIC_DIR / "indice.json", json.dumps({"giri": indice}, ensure_ascii=False, indent=1).encode("utf-8"))
+    _write_atomic(PUBLIC_DIR / "storico.json", json.dumps(storico, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    ult, new, old = PUBLIC_DIR / "ultimo", PUBLIC_DIR / "ultimo.new", PUBLIC_DIR / "ultimo.old"
+    shutil.rmtree(new, ignore_errors=True)
+    # «ultimo» = copia dei file dell'ultimo giro senza le schede (la dashboard le legge da giri/<giro>/schede/):
+    # si prepara a parte e si scambia intera
+    last = PUBLIC_DIR / "giri" / giri[-1]
+    shutil.copytree(last, new, ignore=shutil.ignore_patterns("schede", "*.part"))
+    if not (new / "dashboard.json").exists():  # già spostata in «ultimo» da un'esecuzione precedente: si rifà dagli enti
+        (new / "dashboard.json").write_text(_dashboard(giri[-1], enti), encoding="utf-8")
+    (new / "GIRO").write_text(giri[-1] + "\n", encoding="utf-8")
+    shutil.rmtree(old, ignore_errors=True)
+    if ult.exists():
+        ult.rename(old)
+    new.rename(ult)
+    shutil.rmtree(old, ignore_errors=True)
     for g in giri:  # il file della dashboard sta solo in «ultimo»
         (PUBLIC_DIR / "giri" / g / "dashboard.json").unlink(missing_ok=True)
     from visibilita_pa.products.at import pec_beta as pec

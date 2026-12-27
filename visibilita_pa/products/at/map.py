@@ -59,7 +59,25 @@ RX_LABEL_CANONICAL = _re.compile(r"(amministrazione|societ[aà])\s+trasparente",
 
 
 def _host(u: str) -> str:
-    return (urlsplit(u or "").hostname or "").lower()
+    """Host in minuscolo; "" se manca o se l'URL è malformato (es. «https://[www.x.it/»: urlsplit solleva ValueError)."""
+    try:
+        return (urlsplit(u or "").hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def _norm_url(u: str) -> str:
+    """`locate.norm_url` che non si ferma sugli URL malformati delle fonti: restano come sono, per il solo confronto."""
+    try:
+        return locate.norm_url(u)
+    except ValueError:
+        return (u or "").strip().lower()
+
+
+def _header(intest: dict | None, name: str) -> str:
+    """Intestazione senza distinzione di maiuscole: checks.curl conserva la grafia del server («Last-Modified» in
+    HTTP/1.1, «last-modified» in HTTP/2). `name` in minuscolo."""
+    return next((v for k, v in (intest or {}).items() if k.lower() == name), "")
 
 
 # T-004 (8/12/2026): server che offrono solo DHE con chiave corta. OpenSSL 3 rifiuta l'handshake («dh key too
@@ -177,9 +195,9 @@ def fetch_robots_full(pacer: Pacer, host: str, cache: dict, origin_args: tuple =
     text = r.get("_html") if (r.get("status") == 200 and "text" in (intest.get("content-type") or "text")) else None
     sha = store_blob(text.encode()) if text else ""
     cache[host] = {"host": host, "text": text, "sha256": sha, "status": r.get("status"),
-                   "error": (r.get("errore") or "")[:300], "content_type": intest.get("content-type", ""),
+                   "error": (r.get("errore") or "")[:300], "content_type": _header(intest, "content-type"),
                    "state": robots_state(r, text), "trace_sha256": ensure_trace(r, f"https://{host}/robots.txt"),
-                   "last_modified": intest.get("last-modified", ""), "final_url": r.get("finale") or "",
+                   "last_modified": _header(intest, "last-modified"), "final_url": r.get("finale") or "",
                    "ts": now_utc()}
     return cache[host]
 
@@ -220,6 +238,16 @@ def default_changes_path(now=None) -> Path:
     """remeasure changes file of the current UTC month (was fixed to changes-2026-12.jsonl)."""
     from datetime import datetime, timezone
     return WORK / f"changes-{(now or datetime.now(timezone.utc)).strftime('%Y-%m')}.jsonl"
+
+
+def changes_path_for(label: str, now=None) -> Path:
+    """File dei cambi di un'etichetta: quello che contiene già le sue righe (una rimisura ripresa il mese dopo continua
+    lì e non si divide fra due file), altrimenti quello del mese UTC corrente."""
+    for p in sorted(WORK.glob("changes-*.jsonl")):
+        with p.open(encoding="utf-8") as f:
+            if any(json.loads(ln).get("label") == label for ln in f if ln.strip()):
+                return p
+    return default_changes_path(now)
 
 
 TUNNEL_JOB = "map-ladder"  # nome del lavoro in core/tunnel.PRIORITY (scala di map e coda residenziale del recheck)
@@ -429,6 +457,13 @@ def db(run: str):
     return c
 
 
+def failed_entities(c) -> set[str]:
+    """Enti la cui mappa è solo un errore dello strumento (`error` e nessuna risorsa: se cross-pvl ha poi aggiunto
+    sezioni la mappa si tiene)."""
+    return {x for (x,) in c.execute("SELECT entity_id FROM maps WHERE json_extract(data, '$.error') IS NOT NULL"
+                                    " AND COALESCE(json_array_length(data, '$.resources'), 0) = 0")}
+
+
 def cmd_build(a):
     c = db(a.run)
     ents = json.loads(Path(a.entities).read_text(encoding="utf-8")) if a.entities else []
@@ -436,7 +471,10 @@ def cmd_build(a):
         c.execute("INSERT OR IGNORE INTO entities VALUES(?,?)", (e["entity_id"], json.dumps(e, ensure_ascii=False)))
     c.commit()
     done = {x for (x,) in c.execute("SELECT entity_id FROM maps")}
-    todo = [json.loads(d) for eid, d in c.execute("SELECT entity_id, data FROM entities") if eid not in done]
+    failed = failed_entities(c)  # un errore dello strumento non è una misura: si riprova, una volta per avvio
+    ents = c.execute("SELECT entity_id, data FROM entities").fetchall()
+    todo = ([json.loads(d) for eid, d in ents if eid not in done]
+            + [json.loads(d) for eid, d in ents if eid in failed])  # in coda: con --limit non tolgono posto ai nuovi
     if a.limit:
         todo = todo[:a.limit]
     pacer, robots_cache = Pacer(), {}
@@ -511,7 +549,7 @@ def cmd_cross_pvl(a):
             cur = c.execute("SELECT data FROM maps WHERE entity_id=?", (eid,)).fetchone()
             m = json.loads(cur[0]) if cur else {"entity_id": eid, "updated": now_utc(), "anomalies": [], "resources": [],
                                                 "method_version": METHOD}
-            if any(locate.norm_url(r.get("url", "")) == locate.norm_url(url) for r in m["resources"]):
+            if any(_norm_url(r.get("url", "")) == _norm_url(url) for r in m["resources"]):
                 continue
             if c.execute("SELECT 1 FROM pairs_done WHERE entity_id=? AND url=?", (eid, url)).fetchone():
                 continue
@@ -603,7 +641,8 @@ def cmd_export(a):
 def cmd_status(a):
     c = db(a.run)
     print(json.dumps({"entities": c.execute("SELECT count(*) FROM entities").fetchone()[0],
-                      "mapped": c.execute("SELECT count(*) FROM maps").fetchone()[0]}))
+                      "mapped": c.execute("SELECT count(*) FROM maps").fetchone()[0],
+                      "errors": len(failed_entities(c))}))
 
 
 def cmd_cross_pvl_residential(a):
@@ -679,7 +718,7 @@ def cmd_cross_pvl_residential(a):
             cur = c.execute("SELECT data FROM maps WHERE entity_id=?", (eid,)).fetchone()
             m = json.loads(cur[0]) if cur else {"entity_id": eid, "updated": now_utc(), "anomalies": [],
                                                 "resources": [], "method_version": METHOD}
-            if any(locate.norm_url(r.get("url", "")) == locate.norm_url(final) for r in m["resources"]):
+            if any(_norm_url(r.get("url", "")) == _norm_url(final) for r in m["resources"]):
                 c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
                           ("duplicate_residential", now_utc(), eid, url))
                 c.commit()
@@ -755,7 +794,7 @@ def fetch_robots_meta(pacer: Pacer, host: str, cache: dict) -> tuple[str | None,
         ok = r.get("status") == 200 and "text" in (r.get("intest", {}).get("content-type") or "text")
         text = r.get("_html") if ok else None
         cache[host] = (text, hashlib.sha256(text.encode()).hexdigest() if text else "",
-                       (r.get("intest") or {}).get("last-modified", ""))
+                       _header(r.get("intest"), "last-modified"))
         print(f"{now_utc()} robots {host}: status={r.get('status')} sha256={cache[host][1][:12]} "
               f"last-modified={cache[host][2]!r}", flush=True)
     return cache[host]
@@ -777,6 +816,8 @@ def remeasure_url(url: str, pacer: Pacer, robots_cache: dict) -> dict:
     return {"ts": now_utc(), "final_url": final, "accessibility": acc, "active_block": act,
             "http_status": r.get("status"), "title": r.get("titolo") or "", "noindex": r.get("noindex") or [],
             "page_sha256": r.get("sha256_corpo") or "", "robots_sha256": sha, "robots_last_modified": lm,
+            # curl archivia sempre la traccia, salvo processo scaduto o curl assente (`errore`): lì si archivia l'esito
+            "trace_sha256": ensure_trace(r, url) if r.get("errore") else r.get("traccia_sha256") or "",
             "indexability": verdicts}
 
 
@@ -793,8 +834,10 @@ def change_cause(before: dict, after: dict, last_modified: str) -> str:
     return f"pagina cambiata ({before['outcome']} -> {after['outcome']})"
 
 
+# prove della singola misura: non passano alla misura successiva (resterebbero a provare quella sbagliata)
+PROOF_FIELDS = ("trace_sha256", "robots")
 HISTORY_FIELDS = ("accessibility", "indexability", "robots_section_sha256", "page_sha256", "evidence",
-                  "last_seen", "remeasured")
+                  "last_seen", "remeasured", *PROOF_FIELDS)
 
 
 def apply_remeasure(m: dict, url: str, meas: dict, label: str) -> list[dict]:
@@ -806,6 +849,10 @@ def apply_remeasure(m: dict, url: str, meas: dict, label: str) -> list[dict]:
             continue
         before = measurement_snapshot(r)
         r.setdefault("history", []).append({k: r[k] for k in HISTORY_FIELDS if k in r})
+        for k in PROOF_FIELDS:
+            r.pop(k, None)
+        if meas.get("trace_sha256"):
+            r["trace_sha256"] = meas["trace_sha256"]
         r.update(accessibility=meas["accessibility"], indexability=meas["indexability"],
                  robots_section_sha256=meas["robots_sha256"], page_sha256=meas["page_sha256"], last_seen=meas["ts"],
                  remeasured={"label": label, "ts": meas["ts"]},
@@ -846,13 +893,15 @@ def cmd_remeasure(a):
         for r in json.loads(d).get("resources", []):
             if r.get("kind") == "at_section" and rx.search(r.get("host") or "") and eid not in targets[r["url"]]:
                 targets[r["url"]].append(eid)
-    changes_path = Path(a.changes) if a.changes else default_changes_path()
+    changes_path = Path(a.changes) if a.changes else changes_path_for(a.label)
     others = []
     if changes_path.exists():  # lines of other labels stay; this label's lines come from the table
         others = [ln for ln in changes_path.read_text(encoding="utf-8").splitlines()
                   if ln.strip() and json.loads(ln).get("label") != a.label]
     mine = [d for (d,) in c.execute("SELECT data FROM remeasure_changes WHERE label=? ORDER BY rowid", (a.label,))]
-    changes_path.write_text("".join(x + "\n" for x in others + mine), encoding="utf-8")
+    part = changes_path.with_name(changes_path.name + ".part")  # mai un file a metà: le righe altrui stanno solo qui
+    part.write_text("".join(x + "\n" for x in others + mine), encoding="utf-8")
+    os.replace(part, changes_path)
     done = {u for (u,) in c.execute("SELECT url FROM remeasure_done WHERE label=?", (a.label,))}
     todo = sorted(u for u in targets if u not in done)
     total = len(todo)
@@ -916,7 +965,8 @@ def main(argv=None) -> int:
                     help="client ladder on rejected sections and browser discovery fallback (A3)")
     ap.add_argument("--host-re", default="", help="remeasure: regex on the resource host")
     ap.add_argument("--label", default="", help="remeasure: name of the pass (resume key)")
-    ap.add_argument("--changes", default="", help="remeasure: JSONL of the changes (default changes-<UTC month>.jsonl)")
+    ap.add_argument("--changes", default="", help="remeasure: JSONL of the changes (default: the file that already has this label, else "
+                         "changes-<UTC month>.jsonl)")
     ap.add_argument("--countercheck-db", default="",
                     help="cross-pvl-residential: countercheck DB with the home verdicts (default the 2026-11 one)")
     ap.add_argument("--verbose", action="store_true", help="remeasure: one log line per URL")
