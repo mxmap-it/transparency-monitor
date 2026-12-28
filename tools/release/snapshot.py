@@ -197,16 +197,31 @@ def write_pack(store: Path, entries: list[tuple[str, Path]], dry_run: bool) -> d
                 size += len(b)
 
         import threading
-        th = threading.Thread(target=pump)
+        # daemon: se qualcosa va storto il processo non resta appeso in attesa del thread all'uscita
+        th = threading.Thread(target=pump, daemon=True)
         th.start()
-        with tarfile.open(fileobj=z.stdin, mode="w|", format=tarfile.PAX_FORMAT) as tf:
-            for name, p in entries:
-                st = p.stat()
-                with p.open("rb") as f:
-                    tf.addfile(tarinfo(name, st.st_size, st.st_mode), f)
+        try:
+            with tarfile.open(fileobj=z.stdin, mode="w|", format=tarfile.PAX_FORMAT) as tf:
+                for name, p in entries:
+                    st = p.stat()
+                    with p.open("rb") as f:
+                        tf.addfile(tarinfo(name, st.st_size, st.st_mode), f)
+        except BaseException:
+            # un file cambiato o sparito durante la scrittura: si chiude zstd, si aspetta il thread e si toglie il
+            # .part, poi l'errore risale (prima lo stdin di zstd restava aperto e il processo non terminava mai)
+            try:
+                z.stdin.close()
+            except OSError:
+                pass
+            z.kill()
+            th.join()
+            z.wait()
+            os.unlink(tmp)
+            raise
         z.stdin.close()
         th.join()
         if z.wait():
+            os.unlink(tmp)
             raise SystemExit("zstd fallito")
     sha = h.hexdigest()
     final = store / "packs" / f"{sha}.tar.zst"
@@ -416,6 +431,10 @@ def cmd_gc(a, cfg: dict) -> int:
             p.unlink()
     for p in (store / "packs").glob("*.part"):
         p.unlink()
+    # cartelle di lavoro di build interrotte senza finally (processo ucciso, riavvio): copie intere dei sqlite
+    for p in store.glob("snapshot-*"):
+        if p.is_dir() and not p.is_symlink():
+            shutil.rmtree(p, ignore_errors=True)
     print(f"gc: tenute {keep}, tolte {drop}, liberati {freed / 1e9:.2f} GB")
     return 0
 
