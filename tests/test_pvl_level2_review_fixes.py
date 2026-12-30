@@ -115,7 +115,7 @@ def test_refresh_to_file_or_private_address_is_not_followed(monkeypatch):
     assert "--proto" in l2.page_args(FakePacer(), URL)
     calls = []
 
-    def fake_curl(url, ua, extra_args=()):
+    def fake_curl(url, ua, extra_args=(), solo_pubblici=False):
         calls.append(url)
         return {"status": 200, "codice_curl": 0, "byte": 100, "finale": url,
                 "_html": '<meta http-equiv="refresh" content="0;url=file:///etc/passwd">'}

@@ -763,13 +763,13 @@ def fetch_page(url: str, pacer: Pacer, busy: Busy) -> dict:
             return {"outcome": "page_error", "url": target, "final_url": target, "error": "non_public_target",
                     "meta_refresh": hops, "_html": ""}
         with pacer(host):
-            r = checks.curl(target, UA, extra_args=page_args(pacer, target))
+            r = checks.curl(target, UA, extra_args=page_args(pacer, target), solo_pubblici=True)
         dns_retry = False
         if dns_failure(r.get("codice_curl"), r.get("errore") or ""):
             # the local resolver (systemd-resolved) times out under load: one retry after a pause, recorded
             time.sleep(DNS_RETRY_PAUSE)
             with pacer(host):
-                r = checks.curl(target, UA, extra_args=page_args(pacer, target))
+                r = checks.curl(target, UA, extra_args=page_args(pacer, target), solo_pubblici=True)
             dns_retry = True
         html = r.pop("_html", "") or ""
         nxt = ""
@@ -820,7 +820,8 @@ def public_target(pacer: Pacer, url: str) -> bool:
     """The URL is http(s) and its host does not resolve to a private, loopback or link-local address (a link or a
     refresh written by the site never reaches services of the server). Unresolved hosts are left to curl.
     Limit: only IPv4 is checked. For IPv6 the Pacer key is a /64 network, not an address, and the check says True;
-    the risk is low because every request uses curl -4."""
+    the risk is low because every request uses curl -4. HTTP redirects are followed by curl, so they are checked on
+    the address that answered: the answer is dropped and nothing is archived."""
     p = urlsplit(url or "")
     if p.scheme.lower() not in ("http", "https"):
         return False
@@ -929,6 +930,9 @@ def fetch_document(url: str, pacer: Pacer, busy: Busy, spool: Path) -> tuple[dic
         m = json.loads(p.stdout.decode("utf-8", "replace"))
     except ValueError:
         m = {}
+    if checks.ip_non_pubblico(m.get("remote_ip", "")):   # a redirect ended on an internal address: nothing is kept
+        spool.unlink(missing_ok=True)
+        return {"url": url, "final_url": m.get("url_effective", ""), "failure": "non_public_target"}, None
     trace = p.stderr.decode("utf-8", "replace")
     status = m.get("http_code") or None
     head = checks._ultime_intestazioni(trace)
