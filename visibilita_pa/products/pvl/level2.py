@@ -136,10 +136,14 @@ RX_META_REFRESH = re.compile(r"""(?is)<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refres
 RX_REFRESH_CONTENT = re.compile(r"""(?is)^\s*(\d+)(?:\.\d*)?\s*[;,]\s*url\s*=\s*(.*?)\s*$""")
 RX_NOSCRIPT = re.compile(r"(?is)<noscript\b.*?</noscript\s*>")
 MAX_REFRESH_DELAY = 5        # a longer refresh is a session timeout, not a redirect (prossima versione)
-RX_CONTROL = re.compile(r"(?is)<a\b([^>]*)>(.*?)</a\s*>|<button\b([^>]*)>(.*?)</button\s*>|<input\b([^>]*)>")
+RX_BUTTON = re.compile(r"(?is)<button\b([^>]*\bonclick\b[^>]*)>(.*?)</button\s*>")
+RX_INPUT = re.compile(r"(?is)<input\b([^>]*\bonclick\b[^>]*)>")
 RX_VALUE = re.compile(r"""(?is)\bvalue\s*=\s*["']([^"']*)["']""")
-# items of one procedure that carry a number but are not acts of a register («Chiarimento n. 3», «Allegato n. 2»)
-NOT_ACT_ITEM = re.compile(r"allegat|chiariment|modell|\blott|quesit|verbal|\bfaq\b|rispost|elaborat|tavol", re.I)
+# script commands that open a tab, print or fold a block: not a document behind a script
+SCRIPT_NOT_DOC = re.compile(r"tab\w*\s*\(|window\.print|\bprint\w*\s*\(|toggle|collapse|accordion", re.I)
+# items of one procedure that carry a number but are not acts of a register («Chiarimento n. 3», «Allegato n. 2»):
+# only when the word comes before the number of the item («Determina n. 12 – lotto 3» stays an act)
+NOT_ACT_ITEM =re.compile(r"allegat|chiariment|modell|\blott|quesit|verbal|\bfaq\b|rispost|elaborat|tavol", re.I)
 BODY_CAP = 3_000_000         # body bytes kept by checks.curl in the trace
 TRUNCATION_SENSITIVE = {"shared_link_without_procedure", "section_page", "list_of_other_procedures"}
 RX_HEADER_CHARSET = re.compile(r"""charset\s*=\s*["']?([A-Za-z0-9_\-:.]+)""", re.I)
@@ -164,6 +168,9 @@ NOT_PROCEDURE_DOC = re.compile(r"(?<![a-z])manual[eiy]?(?![a-z])|(?<![a-z])guid[
                                r"(?<![a-z])logo(?![a-z])|(?<![a-z])banner(?![a-z])|favicon|regolamento\s+(?:della\s+|di\s+utilizzo\s+della\s+)?piattaforma|"
                                r"requisiti\s+(?:tecnici|di\s+sistema)|\.(?:png|jpe?g|gif|svg|ico|css|js)(?:$|[?#])",
                                re.I)
+PLATFORM_DOC_ALWAYS = re.compile(r"istruzion|privacy|cookie|informativa|accessibilit|condizioni\s+(?:generali\s+)?d.uso|"
+                                 r"termini\s+(?:e\s+condizioni|d.uso)|favicon|"
+                                 r"regolamento\s+(?:della\s+|di\s+utilizzo\s+della\s+)?piattaforma", re.I)
 # tabs of a procedure page that hold its documents, best first (Maggioli PortaleAppalti: «Documentazione di gara» on a
 # tender, «Altri atti e documenti» on an award)
 SUBPAGE_TEXTS = tuple(re.compile(rf"^\s*(?:{x})\s*$", re.I) for x in (
@@ -278,16 +285,22 @@ def title_parts(title: str) -> list[str]:
 
 
 def _controls(html: str):
-    """(attributes, inner HTML or label, is_anchor) of <a>, <button> and <input> with an onclick, in page order."""
-    for m in RX_CONTROL.finditer(html or ""):
-        if m.group(1) is not None:
-            yield m.group(1), m.group(2), True
-        elif m.group(3) is not None:
-            if RX_ONCLICK.search(m.group(3)):
-                yield m.group(3), m.group(4), False
-        elif RX_ONCLICK.search(m.group(5)):
-            v = RX_VALUE.search(m.group(5))
-            yield m.group(5), v.group(1) if v else "", False
+    """(attributes, inner HTML or label, is_anchor) of <a>, <button> and <input> with an onclick, in page order.
+    The <a> are read with RX_A as before and the buttons apart, so an <a> inside a <button> (Bootstrap) is kept."""
+    found = [(m.start(), m.group(1), m.group(2), True) for m in RX_A.finditer(html or "")]
+    for m in RX_BUTTON.finditer(html or ""):
+        found.append((m.start(), m.group(1), m.group(2), False))
+    for m in RX_INPUT.finditer(html or ""):
+        v = RX_VALUE.search(m.group(1))
+        found.append((m.start(), m.group(1), v.group(1) if v else "", False))
+    for _, attrs, inner, anchor in sorted(found, key=lambda x: x[0]):
+        yield attrs, inner, anchor
+
+
+def numbered_act(text: str) -> bool:
+    """A numbered act of a register: ACT_NUMBER, and no item word (allegato, chiarimento, lotto…) before that number."""
+    m = ACT_NUMBER.search(text or "")
+    return bool(m) and not NOT_ACT_ITEM.search(text[:m.start()])
 
 
 def script_url(attrs: str, href: str = "") -> str:
@@ -315,6 +328,11 @@ def script_only_documents(html: str) -> int:
             continue
         if not scripted or script_url(attrs, href):
             continue
+        oc = RX_ONCLICK.search(attrs)
+        handler = (href if href.lower().startswith("javascript:") else "") + " " + \
+            (unescape(next(g for g in oc.groups() if g is not None)) if oc else "")
+        if SCRIPT_NOT_DOC.search(handler):
+            continue   # a tab, a print or a folding block, not a document
         text = visible_text(inner)
         if DOC_EXT.search(text) or DOC_TEXT.search(text):
             n += 1
@@ -408,7 +426,9 @@ def document_links(html: str, base: str) -> list[dict]:
             continue
         # prossima versione: the file name (not the folders: «/catalogo/») and the text, unless the text names an act
         name = path.rsplit("/", 1)[-1]
-        if (NOT_PROCEDURE_DOC.search(text) and not KEY_ACT.search(text)) or NOT_PROCEDURE_DOC.search(name):
+        # privacy, cookie, istruzioni… exclude even when the text names an act («Avviso cookie»)
+        if PLATFORM_DOC_ALWAYS.search(text) or (NOT_PROCEDURE_DOC.search(text) and not KEY_ACT.search(text)) \
+                or NOT_PROCEDURE_DOC.search(name):
             continue
         key = u.split("#")[0]
         if key in seen:
@@ -503,7 +523,7 @@ def page_features(html: str, url: str, final_url: str, cigs: list[str], family: 
     host = (fu.hostname or "").lower()
     short = len(body_text) < 3000
     # prossima versione: «Chiarimento n. 3», «Allegato n. 2» are items of one procedure, not acts of a register
-    numbered = sum(1 for d in docs if ACT_NUMBER.search(d["text"]) and not NOT_ACT_ITEM.search(d["text"]))
+    numbered = sum(1 for d in docs if numbered_act(d["text"]))
     return {"text_chars": len(body_text), "cigs_found": sorted(found_ci), "foreign_cigs": len(foreign),
             "act_list": len(docs) >= ACT_LIST_MIN and numbered >= ACT_LIST_SHARE * len(docs),
             "script_doc_links": script_only_documents(html) if not doc_text else 0,
@@ -798,7 +818,9 @@ def page_outcome(status, curl_rc, signatures) -> str:
 
 def public_target(pacer: Pacer, url: str) -> bool:
     """The URL is http(s) and its host does not resolve to a private, loopback or link-local address (a link or a
-    refresh written by the site never reaches services of the server). Unresolved hosts are left to curl."""
+    refresh written by the site never reaches services of the server). Unresolved hosts are left to curl.
+    Limit: only IPv4 is checked. For IPv6 the Pacer key is a /64 network, not an address, and the check says True;
+    the risk is low because every request uses curl -4."""
     p = urlsplit(url or "")
     if p.scheme.lower() not in ("http", "https"):
         return False
@@ -1299,6 +1321,8 @@ def cmd_supplement(a):
     and the busy check on host and IP. Changes in `sample_changes` and in the manifest."""
     import duckdb
     c = db(a.run)
+    c.execute("CREATE TABLE IF NOT EXISTS supplement_rounds(round INTEGER PRIMARY KEY, ts TEXT)")
+    c.commit()
     mpath = WORK / f"{a.run}.manifest.json"
     manifest = json.loads(mpath.read_text(encoding="utf-8"))
     excluded = {u for (u,) in c.execute("SELECT url_id FROM sample_changes WHERE change='excluded_busy'")}
@@ -1321,18 +1345,33 @@ def cmd_supplement(a):
     rows = [r for r in rows if r["url_id"] not in in_sample]
     busy = busy_targets(manifest["inputs"].get("busy_entities") or "", WORK / f"{a.run}.busy-keys.json")
     chosen = choose(rows, manifest["seed"], alloc, Pacer(shared=False).key_for, busy, per_ip=per_ip)
-    # the round number comes from the DB: a round written in the manifest but never committed is dropped
-    round_no = 1 + c.execute("SELECT count(DISTINCT change) FROM sample_changes "
-                             "WHERE change LIKE 'added_supplement_%'").fetchone()[0]
+    round_no = 1 + committed_supplement_rounds(c, manifest)
     st = _store_chosen(a, d, c, chosen, by_uid, change=f"added_supplement_{round_no}",
                        excluded=[u for u, _ in skipped], commit=False)
+    c.execute("INSERT OR REPLACE INTO supplement_rounds VALUES(?,?)", (round_no, ts))
     manifest["supplements"] = [x for x in manifest.get("supplements") or [] if x.get("round", 0) < round_no]
     manifest["supplements"].append({
         "round": round_no, "created": ts, "excluded_busy": dict(alloc), "added": dict(Counter(r["stratum"] for r in chosen)),
-        "cigs": st["cigs"], "cigs_with_object": st["cigs_with_object"]})
+        "cigs": st["cigs"], "cigs_with_object": st["cigs_with_object"], "ledger": True})
     write_atomic(mpath, json.dumps(manifest, indent=1, ensure_ascii=False))
     c.commit()
     print(json.dumps(manifest["supplements"][-1]))
+
+
+def committed_supplement_rounds(c: sqlite3.Connection, manifest: dict) -> int:
+    """Number of the last supplement round committed: the round table (written in the same transaction as the
+    rows), the rounds still named in `sample_changes`, and the manifest rounds written by the code before the
+    table (without «ledger», written only after the commit). A round in the manifest with «ledger» but not in the
+    table was never committed and does not count. Rows of a round later excluded do not lower the count."""
+    n = c.execute("SELECT coalesce(max(round), 0) FROM supplement_rounds").fetchone()[0]
+    for (ch,) in c.execute("SELECT DISTINCT change FROM sample_changes WHERE change LIKE 'added_supplement_%'"):
+        tail = ch.rsplit("_", 1)[-1]
+        if tail.isdigit():
+            n = max(n, int(tail))
+    for x in manifest.get("supplements") or []:
+        if not x.get("ledger"):
+            n = max(n, int(x.get("round") or 0))
+    return n
 
 
 def cmd_measure(a):
@@ -1811,7 +1850,9 @@ def cmd_verify_warc(a):
               "evidence": dict(out), "not_ok": bad}
     (WORK / a.run / "warc-check.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("c6_present", "evidence")}))
-    return 0 if out.get("ok") == len(res) else 1
+    # «truncated» is reported in not_ok but is not a failure: the record matches the archived bytes (exit code as
+    # before for the callers; 1 only for missing or mismatching evidence)
+    return 0 if out.get("ok", 0) + out.get("truncated", 0) == len(res) else 1
 
 
 def cmd_status(a):
