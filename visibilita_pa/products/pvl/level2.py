@@ -502,12 +502,10 @@ def page_features(html: str, url: str, final_url: str, cigs: list[str], family: 
     fu = urlsplit(final_url or url)
     host = (fu.hostname or "").lower()
     short = len(body_text) < 3000
-    # prossima versione: «Chiarimento n. 3», «Allegato n. 2» are items of one procedure, not acts of a register;
-    # a page with our CIG and no foreign CIG is the procedure page, whatever its numbered items
+    # prossima versione: «Chiarimento n. 3», «Allegato n. 2» are items of one procedure, not acts of a register
     numbered = sum(1 for d in docs if ACT_NUMBER.search(d["text"]) and not NOT_ACT_ITEM.search(d["text"]))
     return {"text_chars": len(body_text), "cigs_found": sorted(found_ci), "foreign_cigs": len(foreign),
-            "act_list": len(docs) >= ACT_LIST_MIN and numbered >= ACT_LIST_SHARE * len(docs)
-                        and not (found_ci and not foreign),
+            "act_list": len(docs) >= ACT_LIST_MIN and numbered >= ACT_LIST_SHARE * len(docs),
             "script_doc_links": script_only_documents(html) if not doc_text else 0,
             "object_match": om, "doc_url": is_doc_url,
             "home": is_home_url(final_url or url) or any(HOME_TITLE.match(x) for x in parts),
@@ -588,7 +586,8 @@ def classify_c5(f: dict, n_procedures: int = 1, url: str = "") -> tuple[str, str
     if f["home"]:
         return ("generic", "home_page") if not (matched or weak) else ("not_decidable", "home_mentions_procedure")
     if f.get("text_chars", 1) == 0 and not matched:
-        return "not_decidable", "empty_page"      # prossima versione: nothing was read, no finding about the link
+        # prossima versione: nothing was read, no finding about the link (a script shell stays «js_rendered»)
+        return "not_decidable", "js_rendered" if f["js_shell"] else "empty_page"
     if f.get("act_list"):
         return "generic", "list_of_acts"   # a register of numbered acts, ours (if at all) one item among many
     if f["cigs_found"]:
@@ -1426,7 +1425,7 @@ def cmd_revisit(a):
         if not body or is_document_body(ct, body) or is_home_url(final):
             continue
         html = decode_html(body, ct)
-        tried ={d.get("url") for d in m.get("docs") or []}
+        tried = {d.get("url") for d in m.get("docs") or []}
         cands = [d["url"] for d in document_links(html, final)[:MAX_DOCS]]
         sub = m.get("subpage") or {}
         if not cands and sub.get("outcome") == "page_ok" and sub.get("trace_sha256"):

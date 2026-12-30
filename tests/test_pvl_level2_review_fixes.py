@@ -41,6 +41,13 @@ def test_numbered_attachments_are_not_a_register_of_acts():
         assert l2.classify_c5(feats(html), 1) == ("specific", "cig_on_page")
     reg = "".join(f'<a href="/d/{i}.pdf">Determina n. {i}</a>' for i in range(1, 7))
     assert l2.classify_c5(feats(reg), 3) == ("generic", "list_of_acts")
+    # a register of determinations that carries our CIG in one item stays a register
+    assert l2.classify_c5(feats(f"<p>CIG {CIG}</p>" + reg), 1) == ("generic", "list_of_acts")
+
+
+def test_empty_script_shell_stays_js_rendered():
+    f = feats('<html><body><div id="root"></div><script src="/app.js"></script></body></html>')
+    assert l2.classify_c5(f, 3) == ("not_decidable", "js_rendered")
 
 
 # 1 -------------------------------------------------------------------------------------------------------------------
