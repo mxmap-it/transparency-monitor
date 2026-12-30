@@ -198,7 +198,9 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
         if r.get("robots_sha256") and (r.get("robots_stato") or "").startswith("presente"):
             f = ARCHIVE_DIR / "blobs" / "sha256" / r["robots_sha256"][:2] / r["robots_sha256"][2:4] / r["robots_sha256"]
             testo_rb = f.read_text(encoding="utf-8", errors="replace") if f.exists() else None
-        tx = tassonomia.classifica(srv, dsk, tassonomia.robots_negati(testo_rb, _parti(r.get("at_url") or "/").path))
+        p_at = _parti(r.get("at_url") or "/")  # percorso con la query: le regole sui parametri («Disallow: /*?») contano
+        tx = tassonomia.classifica(srv, dsk, tassonomia.robots_negati(
+            testo_rb, (p_at.path or "/") + (f"?{p_at.query}" if p_at.query else "")))
         r["meccanismi_blocco"] = ";".join(tx["meccanismi"])
         r["identita_bloccate"] = tx["identita_bloccate"]
         r["robots_identita_negate"] = ";".join(tx["robots_negati"])
@@ -286,7 +288,7 @@ def arricchisci(c, run: str, righe: list[dict], pub: Path) -> list[dict]:
 
 def cambiamenti(righe: list[dict], pub: Path, data: str) -> list[dict]:
     """Confronto con il giro precedente pubblicato: cosa è cambiato per ente."""
-    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if p.name < data and (p / "enti.json.gz").exists()) if (PUBLIC_DIR / "giri").exists() else []
+    giri = sorted(p.name for p in (PUBLIC_DIR / "giri").iterdir() if p.name < data and _complete(p)) if (PUBLIC_DIR / "giri").exists() else []
     if not giri:
         return []
     prima = {e["cf"]: e for e in json.loads(gzip.decompress((PUBLIC_DIR / "giri" / giri[-1] / "enti.json.gz").read_bytes()))["enti"]}
@@ -429,8 +431,12 @@ def aggiorna_indici():
     # si prepara a parte e si scambia intera
     last = PUBLIC_DIR / "giri" / giri[-1]
     shutil.copytree(last, new, ignore=shutil.ignore_patterns("schede", "*.part"))
-    if not (new / "dashboard.json").exists():  # già spostata in «ultimo» da un'esecuzione precedente: si rifà dagli enti
-        (new / "dashboard.json").write_text(_dashboard(giri[-1], enti), encoding="utf-8")
+    if not (new / "dashboard.json").exists():  # già spostata in «ultimo» da un'esecuzione precedente
+        prev = ult / "dashboard.json"
+        if prev.exists() and json.loads(prev.read_text(encoding="utf-8")).get("giro") == giri[-1]:
+            shutil.copy2(prev, new / "dashboard.json")
+        else:  # si rifà dagli enti dell'ultimo giro
+            (new / "dashboard.json").write_text(_dashboard(giri[-1], enti), encoding="utf-8")
     (new / "GIRO").write_text(giri[-1] + "\n", encoding="utf-8")
     shutil.rmtree(old, ignore_errors=True)
     if ult.exists():

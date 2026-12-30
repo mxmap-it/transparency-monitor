@@ -11,7 +11,8 @@ def analizza(testo: str) -> dict[str, list[tuple[bool, str]]]:
     gruppi: dict[str, list[tuple[bool, str]]] = {}
     agenti: list[str] = []
     in_regole = False
-    for riga in testo.splitlines():
+    # BOM UTF-8 iniziale (ammesso da RFC 9309 e dai motori): senza toglierlo la prima «User-agent» non si riconosce
+    for riga in testo.removeprefix("﻿").splitlines():
         riga = riga.split("#", 1)[0].strip()
         if ":" not in riga:
             continue

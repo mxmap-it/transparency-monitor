@@ -45,7 +45,8 @@ def rete_host(ritmo, url: str) -> dict:
                         verifica=d.get("tls", {}).get("tipo", "valido") == "valido")
         testo = rb.pop("_html", "")
         d["robots"] = {k: rb.get(k) for k in ("status", "errore", "traccia_sha256", "sha256_corpo", "byte", "finale")}
-        ct = (rb.get("intest") or {}).get("Content-Type", "")
+        # senza distinzione di maiuscole: checks.curl conserva la grafia del server (minuscola in HTTP/2)
+        ct = next((v for k, v in (rb.get("intest") or {}).items() if k.lower() == "content-type"), "") or ""
         if rb.get("status") and rb["status"] < 300 and testo and "html" not in ct.lower():
             d["robots"]["stato"], d["robots"]["_testo"] = "presente", testo
         elif rb.get("status") and 400 <= rb["status"] < 500:

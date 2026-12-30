@@ -192,7 +192,7 @@ def fetch_robots_full(pacer: Pacer, host: str, cache: dict, origin_args: tuple =
     with pacer(host):
         r = checks.curl(f"https://{host}/robots.txt", UA_BOT, extra_args=tuple(origin_args))
     intest = r.get("intest") or {}
-    text = r.get("_html") if (r.get("status") == 200 and "text" in (intest.get("content-type") or "text")) else None
+    text = r.get("_html") if (r.get("status") == 200 and "text" in (_header(intest, "content-type") or "text")) else None
     sha = store_blob(text.encode()) if text else ""
     cache[host] = {"host": host, "text": text, "sha256": sha, "status": r.get("status"),
                    "error": (r.get("errore") or "")[:300], "content_type": _header(intest, "content-type"),
@@ -346,16 +346,23 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 defects.append("at_label_nonstandard")
     # candidate AT sections: home link + L.190 (deduplicated by final URL later)
     candidates: list[tuple[str, str]] = []
+    # vie scartate come doppioni (per norm_url dell'URL tenuto): finiscono in `also_via` della risorsa, così un URL
+    # L.190 uguale al link della home non risulta «superato» (anac_l190_stale)
+    also_via: dict[str, list[str]] = defaultdict(list)
     if at_link:
         candidates.append((at_link["url"], "home_link"))
     if l190 and locate.norm_url(l190) not in {locate.norm_url(u) for u, _ in candidates}:
         candidates.append((l190, "anac_l190"))
+    elif l190 and candidates:
+        also_via[locate.norm_url(l190)].append("anac_l190")
     # sezioni trovate dall'imbuto di scoperta (products/at/discovery.py, at-discovery-0.1): si misurano come le altre
     # e portano nella risorsa il livello, il metodo e il tipo di link che le hanno trovate
     disc_by_url: dict[str, dict] = {}
     for d in e.get("discovered") or []:
+        # discovery.py esporta «known_path» per le sezioni non raggiunte dalla home: qui (e in anomalies) è «known_url»
+        via_d = "known_url" if d.get("via") == "known_path" else d.get("via") or "home_link"
         if d.get("url") and locate.norm_url(d["url"]) not in {locate.norm_url(u) for u, _ in candidates}:
-            candidates.append((d["url"], d.get("via") or "home_link"))
+            candidates.append((d["url"], via_d))
         if d.get("url"):
             disc_by_url[locate.norm_url(d["url"])] = d.get("discovery") or {}
     home_acc = access_outcome(home_r) if home_url else "no_home_url"
@@ -372,11 +379,15 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                 and locate.norm_url(f["url"]) not in {locate.norm_url(u) for u, _ in candidates}):
             candidates.append((f["url"], f["via"]))
     seen_final: set[str] = set()
+    kept_by_final: dict[str, dict] = {}
     for url, via in candidates:
         with pacer(_host(url)):
             r = fetch_page(url)
         final = r.get("finale") or url
         if locate.norm_url(final) in seen_final:
+            kept = kept_by_final.get(locate.norm_url(final))
+            if kept is not None and via not in [kept["discovered_via"], *kept.get("also_via", [])]:
+                kept.setdefault("also_via", []).append(via)
             continue
         seen_final.add(locate.norm_url(final))
         acc = access_outcome(r)
@@ -398,20 +409,19 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
         rb_sec = rb_home if sec_host == home_host else fetch_robots_full(pacer, sec_host, robots_cache)
         robots_home, sha_home = (rb_home["text"], rb_home["sha256"]) if rb_home else (None, "")
         robots_sec, sha_sec = rb_sec["text"], rb_sec["sha256"]
-        home_link_path = (urlsplit(at_link["url"]).path or "/") if at_link else "/"
+        # il percorso del link conta solo se il link sta sull'host istituzionale: il percorso di un altro dominio non
+        # si giudica con il robots.txt del sito istituzionale (come recheck.py: «/»). Percorsi con la query (ix._path)
+        home_link_path = ix._path(at_link["url"]) if at_link and _host(at_link["url"]) == home_host else "/"
         ver_acc = "ok_reachable" if (lad and act in ix.ACTIVE_BLOCKS) else acc
         verdicts = ix.indexability(robots_home=robots_home, home_link_path=home_link_path,
-                                   robots_section=robots_sec, section_path=urlsplit(final).path or "/",
+                                   robots_section=robots_sec, section_path=ix._path(final),
                                    noindex_markers=r.get("noindex") or [], active_block=act,
                                    accessibility=ver_acc, same_host=sec_host == home_host)
         via_final = "redirect" if _host(url) != sec_host else via
         disc = disc_by_url.get(locate.norm_url(url)) or disc_by_url.get(locate.norm_url(final))
-        if disc:
-            extra_disc = {"discovery": disc}
-            if via == "known_url":
-                via_final = "known_url"  # sezione esistente non raggiunta dalla home: resta secondaria
-        else:
-            extra_disc = {}
+        extra_disc = {"discovery": disc} if disc else {}
+        if via == "known_url":
+            via_final = "known_url"  # sezione esistente non raggiunta dalla home: resta secondaria anche senza `discovery`
         extra = {"clients": lad["clients"], "accepted_by": lad["accepted_by"], "ladder_traces": lad["traces"]} if lad else {}
         if lad and lad.get("residential"):
             extra["residential"] = lad["residential"]
@@ -432,6 +442,9 @@ def map_entity(e: dict, pacer: Pacer, robots_cache: dict, pw=None, ladder: bool 
                                                 "link_accessible": at_link.get("accessibile", True)}
                                                if at_link and via == "home_link" else {}),
                                             **extra}, **extra_disc))
+        kept_by_final[locate.norm_url(final)] = resources[-1]
+        if also_via.get(locate.norm_url(url)):
+            resources[-1]["also_via"] = list(also_via[locate.norm_url(url)])
     anoms = ix.anomalies(l190, resources)
     defects += [a for a in ("anac_l190_stale", "section_not_linked_from_home") if a in anoms]
     return {"entity_id": e["entity_id"], "name": e.get("name", ""), "updated": now_utc(),
@@ -518,6 +531,13 @@ def cmd_build(a):
         list(ex.map(work, sorted(groups.values(), key=len, reverse=True)))
 
 
+def entity_l190(c, eid: str) -> str:
+    """URL L.190 dell'ente dalla tabella entities ("" se manca): le anomalie ricalcolate dopo cross-pvl non perdono
+    anac_l190_stale accertata dalla build."""
+    row = c.execute("SELECT data FROM entities WHERE entity_id=?", (eid,)).fetchone()
+    return (json.loads(row[0]).get("l190_url") or "") if row else ""
+
+
 def pair_url_problem(url: str) -> str:
     """'' if the PVL link can be fetched as is, otherwise why not (control chars, spaces, no host)."""
     if any(ord(ch) < 32 or ch == "\x7f" for ch in url):
@@ -575,11 +595,15 @@ def cmd_cross_pvl(a):
             if outcome != "ok_reachable" or not rx.search((r.get("titolo") or "") + (r.get("finale") or "")):
                 done(outcome if outcome != "ok_reachable" else "not_at_section")
                 continue
+            # due link PVL che rimandano alla stessa pagina sono una sezione sola (si salva l'URL finale)
+            if any(_norm_url(x.get("url", "")) == _norm_url(r.get("finale") or url) for x in m["resources"]):
+                done("duplicate")
+                continue
             sec_host = _host(r.get("finale") or url)
             rb_sec = fetch_robots_full(pacer, sec_host, robots_cache)
             robots_sec, sha_sec = rb_sec["text"], rb_sec["sha256"]
             verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_sec,
-                                       section_path=urlsplit(r.get("finale") or url).path or "/",
+                                       section_path=ix._path(r.get("finale") or url),
                                        noindex_markers=r.get("noindex") or [], active_block=active_block(r),
                                        accessibility="ok_reachable", same_host=True)
             m["resources"].append(resource("at_section", r.get("finale") or url, "pvl_link", "",
@@ -589,7 +613,7 @@ def cmd_cross_pvl(a):
                                            trace_sha256=ensure_trace(r, url),
                                            evidence={"origin_id": "server", "client": "bot", "ts": now_utc(),
                                                      "method_version": METHOD, "engines_blocked": ix.engines_blocked(verdicts)}))
-            m["anomalies"] = ix.anomalies("", m["resources"])
+            m["anomalies"] = ix.anomalies(entity_l190(c, eid), m["resources"])
             m["updated"] = now_utc()
             c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (eid, m["updated"], json.dumps(m, ensure_ascii=False)))
             done("at_section_added")
@@ -732,7 +756,7 @@ def cmd_cross_pvl_residential(a):
                 robots_cache[sec_host] = (text, hashlib.sha256(text.encode()).hexdigest() if text else "")
             robots_sec, sha_sec = robots_cache[sec_host]
             verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_sec,
-                                       section_path=urlsplit(final).path or "/", noindex_markers=[],
+                                       section_path=ix._path(final), noindex_markers=[],
                                        active_block="blocked_waf_ip", accessibility="ok_reachable",
                                        same_host=True)
             residential = s | {"origin_id": o.id, "access_scope": "datacenter_blocked", "ts": now_utc()}
@@ -743,7 +767,7 @@ def cmd_cross_pvl_residential(a):
                                                      "method_version": METHOD, "server_outcome": server_outcome,
                                                      "active_block": "blocked_waf_ip", "title": acc.get("titolo") or "",
                                                      "engines_blocked": ix.engines_blocked(verdicts)}))
-            m["anomalies"] = ix.anomalies("", m["resources"])
+            m["anomalies"] = ix.anomalies(entity_l190(c, eid), m["resources"])
             m["updated"] = now_utc()
             c.execute("INSERT OR REPLACE INTO maps VALUES(?,?,?)", (eid, m["updated"], json.dumps(m, ensure_ascii=False)))
             c.execute("UPDATE pairs_done SET outcome=?, ts=? WHERE entity_id=? AND url=?",
@@ -791,7 +815,7 @@ def fetch_robots_meta(pacer: Pacer, host: str, cache: dict) -> tuple[str | None,
     if host not in cache:
         with pacer(host):
             r = checks.curl(f"https://{host}/robots.txt", UA_BOT)
-        ok = r.get("status") == 200 and "text" in (r.get("intest", {}).get("content-type") or "text")
+        ok = r.get("status") == 200 and "text" in (_header(r.get("intest"), "content-type") or "text")
         text = r.get("_html") if ok else None
         cache[host] = (text, hashlib.sha256(text.encode()).hexdigest() if text else "",
                        _header(r.get("intest"), "last-modified"))
@@ -811,7 +835,7 @@ def remeasure_url(url: str, pacer: Pacer, robots_cache: dict) -> dict:
         acc = "not_at_section"
     text, sha, lm = fetch_robots_meta(pacer, _host(final), robots_cache)
     verdicts = ix.indexability(robots_home=None, home_link_path="/", robots_section=text,
-                               section_path=urlsplit(final).path or "/", noindex_markers=r.get("noindex") or [],
+                               section_path=ix._path(final), noindex_markers=r.get("noindex") or [],
                                active_block=act, accessibility=acc, same_host=True)
     return {"ts": now_utc(), "final_url": final, "accessibility": acc, "active_block": act,
             "http_status": r.get("status"), "title": r.get("titolo") or "", "noindex": r.get("noindex") or [],
@@ -836,8 +860,11 @@ def change_cause(before: dict, after: dict, last_modified: str) -> str:
 
 # prove della singola misura: non passano alla misura successiva (resterebbero a provare quella sbagliata)
 PROOF_FIELDS = ("trace_sha256", "robots")
+# esiti della scala e della controprova da casa della misura precedente: la rimisura è solo dal server, quindi se ora
+# la sezione risponde il vecchio blocco è cessato e non deve prevalere (section_status guarda prima `residential`)
+LADDER_FIELDS = ("residential", "clients", "accepted_by", "ladder_traces")
 HISTORY_FIELDS = ("accessibility", "indexability", "robots_section_sha256", "page_sha256", "evidence",
-                  "last_seen", "remeasured", *PROOF_FIELDS)
+                  "last_seen", "remeasured", *PROOF_FIELDS, *LADDER_FIELDS)
 
 
 def apply_remeasure(m: dict, url: str, meas: dict, label: str) -> list[dict]:
@@ -849,7 +876,7 @@ def apply_remeasure(m: dict, url: str, meas: dict, label: str) -> list[dict]:
             continue
         before = measurement_snapshot(r)
         r.setdefault("history", []).append({k: r[k] for k in HISTORY_FIELDS if k in r})
-        for k in PROOF_FIELDS:
+        for k in PROOF_FIELDS + (LADDER_FIELDS if meas["accessibility"] == "ok_reachable" else ()):
             r.pop(k, None)
         if meas.get("trace_sha256"):
             r["trace_sha256"] = meas["trace_sha256"]

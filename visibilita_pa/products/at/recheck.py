@@ -248,7 +248,7 @@ def section_verdicts(robots_section: str | None, final_url: str, noindex: list, 
     """Verdetti della sola sezione (robots dell'host della sezione, noindex, blocchi): gli stessi ingressi della misura
     di novembre (cross-pvl), per confrontare like with like; la catena con l'host istituzionale è a parte."""
     return ix.indexability(robots_home=None, home_link_path="/", robots_section=robots_section,
-                           section_path=urlsplit(final_url).path or "/", noindex_markers=noindex,
+                           section_path=ix._path(final_url), noindex_markers=noindex,
                            active_block=active_block, accessibility=accessibility, same_host=True)
 
 
@@ -544,7 +544,7 @@ def measure_url(url: str, targets: list[dict], pacer, robots: RobotsDay, day: st
         rb_home = rb_sec if same else (robots.get(hh, day) if hh else None)
         verdicts = ix.indexability(robots_home=(rb_home or {}).get("text"), home_link_path="/",
                                    robots_section=(rb_sec or {}).get("text"),
-                                   section_path=urlsplit(final).path or "/", noindex_markers=r.get("noindex") or [],
+                                   section_path=ix._path(final), noindex_markers=r.get("noindex") or [],
                                    active_block=act, accessibility=acc, same_host=same)
         status, outcome = section_state(acc, verdicts, t.get("residential_scope") or "")
         sv = section_verdicts((rb_sec or {}).get("text"), final, r.get("noindex") or [], act, acc)
