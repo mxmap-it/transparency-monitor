@@ -32,6 +32,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from visibilita_pa.core import netguard  # noqa: E402
+
 UA = "Mozilla/5.0 (compatible; visibilita-pa/1.0; +https://github.com/mxmap-it)"
 PATTERNS = [
     ("societa_trasparente", re.compile(
@@ -50,14 +54,20 @@ def fetch(url: str, socks: str = "") -> tuple[str, str]:
     if socks:
         import subprocess
         p = subprocess.run(
-            ["curl", "-sL", "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
+            ["curl", *netguard.PROTO_ARGS, "-sL", "-w", "\n%{url_effective}",
+             "-m", "25", "--socks5-hostname", socks, "-A", UA, url],
             capture_output=True)
-        if p.returncode == 0 and p.stdout:
-            return p.stdout[:400_000].decode("utf-8", "replace"), ""
+        body, _, final = p.stdout.rpartition(b"\n")
+        if netguard.url_interno(final.decode("utf-8", "replace")):
+            return "", netguard.NON_PUBLIC
+        if p.returncode == 0 and body:
+            return body[:400_000].decode("utf-8", "replace"), ""
         return "", f"curl_rc{p.returncode}"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
+            if netguard.url_interno(r.geturl()):
+                return "", netguard.NON_PUBLIC
             return r.read(400_000).decode("utf-8", "replace"), ""
     except Exception as e:  # noqa: BLE001 - every failure is a recorded outcome
         return "", f"{type(e).__name__}"[:60]

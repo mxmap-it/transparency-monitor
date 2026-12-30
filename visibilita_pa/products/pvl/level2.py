@@ -65,7 +65,7 @@ from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from visibilita_pa.core import origins, scanner, warc  # noqa: E402
+from visibilita_pa.core import netguard, origins, scanner, warc  # noqa: E402
 from visibilita_pa.core.common import ARCHIVE_DIR, ROOT, UA_BROWSER, now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
@@ -805,8 +805,7 @@ def page_args(pacer: Pacer, url: str) -> tuple[str, ...]:
     return (*pinned(pacer, url), *PROTO_ARGS, "--max-filesize", str(MAX_PAGE_BYTES))
 
 
-# http and https only, on the first request and on redirects: a link or a refresh never reads file: or other schemes
-PROTO_ARGS = ("--proto", "=http,https", "--proto-redir", "=http,https")
+PROTO_ARGS = netguard.PROTO_ARGS
 
 
 def page_outcome(status, curl_rc, signatures) -> str:

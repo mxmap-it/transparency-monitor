@@ -33,7 +33,7 @@ from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from visibilita_pa.core import clients  # noqa: E402
+from visibilita_pa.core import clients, netguard  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BOT, now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import checks  # noqa: E402
@@ -105,6 +105,8 @@ def access_outcome(r: dict) -> str:
     if not r or r.get("errore") == "curl non installato":
         return "tool_error"
     rc, status = r.get("codice_curl") or 0, r.get("status")
+    if r.get("errore") == netguard.NON_PUBLIC:  # il sito manda a un indirizzo interno: da Internet non si apre
+        return "connect_error"
     if rc in CURL_DNS:
         return "dns_error"
     if rc in CURL_CONNECT:

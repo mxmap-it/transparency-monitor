@@ -70,6 +70,13 @@ def pytest_runtest_makereport(item, call):
         rep.longrepr = f"VPA_REQUIRE_BROWSER=1: test del browser saltato ({rep.longrepr})"
 
 
+@pytest.fixture
+def local_site_allowed(monkeypatch):
+    """Per i test che misurano un sito finto su 127.0.0.1: senza, core/netguard.py ne scarta le risposte."""
+    from visibilita_pa.core import netguard
+    monkeypatch.setattr(netguard, "AMMESSI", {"127.0.0.1"})
+
+
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     auto = session.config.stash.get(_AUTO_KEY, None)
     if auto is not None and exitstatus == 0:

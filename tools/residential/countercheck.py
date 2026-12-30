@@ -74,7 +74,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from visibilita_pa.core import clients, origins, tunnel  # noqa: E402
+from visibilita_pa.core import clients, netguard, origins, tunnel  # noqa: E402
 from visibilita_pa.core.common import store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 
@@ -666,9 +666,13 @@ def capture(pw, url: str, proxy: str | None, overlay: str) -> dict:
         except Exception as exc:  # noqa: BLE001 (a failed navigation is what the screenshot documents)
             out["error"] = f"{type(exc).__name__}: {exc}"[:300]
         out["final_url"] = pg.url
-        if out["error"] and (pg.url.startswith("chrome-error://") or pg.url in ("", "about:blank")):
+        internal = netguard.url_interno(pg.url)  # a redirect to an internal address is never photographed
+        if internal:
+            out |= {"status": None, "error": netguard.NON_PUBLIC}
+        if internal or out["error"] and (pg.url.startswith("chrome-error://") or pg.url in ("", "about:blank")):
             # the headless shell has no error pages of its own: the same card for every failure, with Chromium's code
-            code = (re.search(r"net::(ERR_[A-Z_]+)", out["error"]) or re.search(r"(Timeout)", out["error"]) or [0, "?"])[1]
+            code = (re.search(r"net::(ERR_[A-Z_]+)", out["error"]) or
+                    re.search(r"(Timeout|non_public_target)", out["error"]) or [0, "?"])[1]
             pg.close()  # the error frame cannot be rewritten: a fresh page with the card
             pg = ctx.new_page()
             pg.set_content(ERROR_CARD.format(url=html.escape(url), code=html.escape(code)))

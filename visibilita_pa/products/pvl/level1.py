@@ -34,7 +34,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from visibilita_pa.core import confirmation as conf  # noqa: E402
-from visibilita_pa.core import origins  # noqa: E402
+from visibilita_pa.core import netguard, origins  # noqa: E402
 from visibilita_pa.core import ooni  # noqa: E402
 from visibilita_pa.core import scanner  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BROWSER, now_utc  # noqa: E402
@@ -107,7 +107,8 @@ def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool =
         return {"curl_rc": -1, "error": "curl not installed"}
     # --globoff (pvl-L1-0.4): «[ ]» e «{ }» sono caratteri dell'URL, non intervalli e insiemi di curl. Senza, curl
     # rifiutava l'URL (rc=3) o ne chiedeva un altro («{x}» diventava «x», «[349-2024]» un intervallo di 1.676 URL)
-    args = [exe, "-sS", "-g", "-L", "--max-redirs", "10", "-m", str(TIMEOUT), "--connect-timeout", str(CONNECT_TIMEOUT),
+    args = [exe, *netguard.PROTO_ARGS, "-sS", "-g", "-L", "--max-redirs", "10", "-m", str(TIMEOUT),
+            "--connect-timeout", str(CONNECT_TIMEOUT),
             "--compressed", "-A", ua, "-H", "Accept: text/html,application/xhtml+xml,*/*;q=0.8",
             "-H", "Accept-Language: it-IT,it;q=0.9", "-D", "-", "-o", "-", "-w", "\n@@CURL@@%{json}",
             *origin.curl_args]
@@ -125,6 +126,11 @@ def fetch(url: str, origin: origins.Origin, ua: str = UA_BROWSER, verify: bool =
         m = json.loads(meta.decode("utf-8", "replace"))
     except ValueError:
         m = {}
+    if netguard.risposta_interna(m.get("remote_ip", ""), m.get("url_effective", ""), origin.curl_args):
+        return {"status": None, "final_url": m.get("url_effective", ""), "redirects": m.get("num_redirects", 0),
+                "ip": m.get("remote_ip", ""), "seconds": m.get("time_total"), "curl_rc": p.returncode,
+                "error": netguard.NON_PUBLIC, "content_type": "", "bytes": 0, "verify": verify, "body_sha256": "",
+                "title": "", "has_password_field": False, "signatures": [], "headers": {}, "_text": ""}
     headers, body = _split_headers(out)
     body = body[:MAX_BODY]
     text = body.decode("utf-8", "replace")
@@ -210,6 +216,9 @@ def _classify_response(n: str, r: dict, r_noverify: dict | None, out: dict) -> d
     rc, status = r.get("curl_rc"), r.get("status")
     if r.get("tls_incomplete_chain"):
         out["signals"].append("tls_incomplete_chain")  # avviso tecnico, non una violazione (pvl-L1-0.3)
+    if r.get("error") == netguard.NON_PUBLIC:
+        return out | {"outcome": "connect_error", "detail": "il link porta a un indirizzo interno, non raggiungibile "
+                                                            "da Internet (non_public_target)"}
     if rc in CURL_TLS or (rc and "SSL" in (r.get("error") or "")):
         readable = bool(r_noverify and r_noverify.get("status") and 200 <= r_noverify["status"] < 300)
         sub = r.get("tls_subtype") or ""

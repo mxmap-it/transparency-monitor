@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from visibilita_pa.core import netguard  # noqa: E402
 
 METHOD = "llm-countersearch-0.1"
 SITE_METHOD = "llm-site-0.1"  # METODO «Sito istituzionale chiesto alle LLM»
@@ -351,12 +352,14 @@ def _home_fetch(url: str) -> tuple[str, str, int]:
     import subprocess
     if not HOME_ALLOWED:
         return "", url, 99
-    p = subprocess.run(["curl", "-s", "-L", "-m", "45", "--socks5-hostname", "127.0.0.1:1080", "-A",
+    p = subprocess.run(["curl", *netguard.PROTO_ARGS, "-s", "-L", "-m", "45", "--socks5-hostname", "127.0.0.1:1080", "-A",
                         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36",
                         "-w", "\n%{url_effective}", url], capture_output=True)
     if p.returncode != 0:
         return "", url, p.returncode
     body, _, final = p.stdout.decode("utf-8", "replace").rpartition("\n")
+    if netguard.url_interno(final.strip()):
+        return "", url, 7
     return body, final.strip() or url, 0
 
 
@@ -364,8 +367,11 @@ def _verify_foia(url: str) -> tuple[str, dict]:
     import subprocess
 
     from visibilita_pa.products.foia import rules as R
-    p = subprocess.run(["curl", "-s", "-L", "-m", "40", "-A", "Mozilla/5.0 (compatible; visibilita-pa)", url],
-                       capture_output=True)
+    p = subprocess.run(["curl", *netguard.PROTO_ARGS, "-s", "-L", "-m", "40", "-A",
+                        "Mozilla/5.0 (compatible; visibilita-pa)", "-w", "\n%{remote_ip}", url], capture_output=True)
+    body, _, ip = p.stdout.rpartition(b"\n")
+    if netguard.ip_non_pubblico(ip.decode("ascii", "replace")):
+        return "rejected", {"reasons": [netguard.NON_PUBLIC]}
     via = "datacenter"
     if p.returncode != 0:
         html, url2, rc = _home_fetch(url)  # bloccato dal datacenter: si riprova da casa
@@ -374,7 +380,7 @@ def _verify_foia(url: str) -> tuple[str, dict]:
                 "curl_rc": p.returncode, "home_curl_rc": rc}
         via, url = "home", url2
     else:
-        html = p.stdout.decode("utf-8", "replace")
+        html = body.decode("utf-8", "replace")
     facts = R.page_facts(html, url)
     out, missing = R.outcome(True, True, facts)
     suffix = "_from_home" if via == "home" else ""

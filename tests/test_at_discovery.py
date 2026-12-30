@@ -222,7 +222,7 @@ def server():
 
 
 @pytest.fixture()
-def env(tmp_path, monkeypatch):
+def env(tmp_path, monkeypatch, local_site_allowed):
     monkeypatch.setattr(d, "WORK", tmp_path)
     monkeypatch.setattr(common, "ARCHIVE_DIR", tmp_path / "archivio")
     return d.Store(tmp_path / "discovery.sqlite")

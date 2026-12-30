@@ -34,8 +34,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-import requests  # noqa: E402
-
+from visibilita_pa.core import netguard  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.common import now_utc, connect_db, json_dump  # noqa: E402
 
@@ -84,7 +83,7 @@ def cmd_sonda(a) -> int:
     t0 = time.monotonic()
 
     def lavora(gruppo):
-        sess = requests.Session()
+        sess = netguard.sessione()
         sess.max_redirects = 10
         for e in gruppo:
             try:
@@ -125,6 +124,7 @@ def cmd_browser(a) -> int:
             try:
                 resp = pg.goto(d["at_url"], timeout=45000, wait_until="domcontentloaded")
                 pg.wait_for_timeout(8000)  # lascia completare una JS-challenge non interattiva
+                netguard.verifica_pagina(pg)
                 html = pg.content()
                 r |= {"status": resp.status if resp else None, "finale": pg.url, "titolo": pg.title()[:160],
                       "firme": sonda.firme(resp.status if resp else 0, {}, html), "sha256": store_blob(html.encode())}

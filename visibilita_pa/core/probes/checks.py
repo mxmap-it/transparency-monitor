@@ -13,7 +13,6 @@ Nessun CAPTCHA risolto, nessuna rotazione di IP o proxy, nessun login. Il progre
 from __future__ import annotations
 
 import hashlib
-import ipaddress
 import json
 import os
 import re
@@ -25,6 +24,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from visibilita_pa.core import netguard
 from visibilita_pa.core.common import HOST_INTERVAL, UA_BOT, UA_BROWSER, now_utc, store_blob
 from visibilita_pa.core.probes import basic as sonda, locate as trova
 
@@ -154,17 +154,11 @@ def tls_completo(host: str, porta: int = 443) -> dict:
 
 # --- HTTP con curl, log completo ------------------------------------------------------------------
 
-def ip_non_pubblico(ip: str) -> bool:
-    """True se l'indirizzo che ha risposto (remote_ip di curl) è privato, di loopback o locale. Vuoto = False."""
-    try:
-        a = ipaddress.ip_address((ip or "").strip("[]"))
-    except ValueError:
-        return False
-    return not (getattr(a, "ipv4_mapped", None) or a).is_global
+ip_non_pubblico = netguard.ip_non_pubblico
 
 
 def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, extra_args: tuple = (),
-         cacert: str | None = None, solo_pubblici: bool = False) -> dict:
+         cacert: str | None = None, solo_pubblici: bool = True) -> dict:
     """extra_args: e.g. an origin's curl_args (("--proxy", "socks5h://127.0.0.1:1080") for residential).
 
     Catena TLS incompleta (decisions/tls-incomplete-chain-2026-12-01.md): se la verifica fallisce perché manca
@@ -173,11 +167,12 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
     risultato porta il sottotipo del difetto (`tls_subtype`, `tls_verify_code`).
 
     solo_pubblici: se un redirect del sito finisce su un indirizzo non pubblico la risposta si scarta e non si archivia
-    nulla (errore «non_public_target»). Da non usare con un proxy locale: l'indirizzo sarebbe quello del proxy."""
+    nulla (errore «non_public_target»). Vale sempre, anche con il proxy di casa (core/netguard.py)."""
     exe = shutil.which("curl")
     if not exe:
         return {"errore": "curl non installato"}
-    arg = [exe, *extra_args, "-sS", "-L", "--max-redirs", "10", "-m", str(TIMEOUT_TOTALE), "--connect-timeout", str(TIMEOUT_CONNESSIONE),
+    arg = [exe, *extra_args, *netguard.PROTO_ARGS, "-sS", "-L", "--max-redirs", "10",
+           "-m", str(TIMEOUT_TOTALE), "--connect-timeout", str(TIMEOUT_CONNESSIONE),
            "-v", "--compressed", "-A", ua, "-H", "Accept: text/html,application/xhtml+xml,*/*;q=0.8",
            "-H", "Accept-Language: it-IT,it;q=0.9", "-o", "-", "-w",
            "\n@@CURL@@%{json}"]
@@ -197,10 +192,12 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
         m = json.loads(meta.decode("utf-8", "replace"))
     except ValueError:
         m = {}
-    if solo_pubblici and ip_non_pubblico(m.get("remote_ip", "")):
-        return {"url": url, "ua": ua, "status": None, "finale": m.get("url_effective", ""), "ip": m.get("remote_ip", ""),
+    if solo_pubblici and netguard.risposta_interna(m.get("remote_ip", ""), m.get("url_effective", ""), extra_args):
+        return {"url": url, "ua": ua, "famiglia": famiglia, "verifica": verifica, "status": None, "intest": {}, "firme": [],
+                "noindex": [], "titolo": "", "sha256_corpo": "", "traccia_sha256": "",
+                "finale": m.get("url_effective", ""), "ip": m.get("remote_ip", ""),
                 "redirect": m.get("num_redirects", 0), "byte": 0, "codice_curl": p.returncode,
-                "errore": "non_public_target", "_html": ""}
+                "errore": netguard.NON_PUBLIC, "_html": ""}
     traccia = p.stderr.decode("utf-8", "replace")
     status = m.get("http_code") or None
     d = {"url": url, "ua": ua, "famiglia": famiglia, "verifica": verifica, "status": status,
@@ -271,6 +268,7 @@ def browser_playwright(pw, url: str, ua: str | None = None, ricerca: bool = Fals
         resp = pg.goto(url, timeout=45000, wait_until="domcontentloaded")
         from visibilita_pa.core.common import CHALLENGE_WAIT_MS
         pg.wait_for_timeout(CHALLENGE_WAIT_MS or 6000)
+        netguard.verifica_pagina(pg)
         html = pg.content()
         d |= {"status": resp.status if resp else None, "finale": pg.url, "titolo": pg.title()[:160],
               "byte": len(html), "sha256_corpo": hashlib.sha256(html.encode()).hexdigest(), "errore": "",
@@ -344,6 +342,8 @@ def browser_uc(url: str, suffisso_ua: str, ricerca: bool = False) -> dict:
         d["webdriver"] = drv.execute_script("return navigator.webdriver")
         drv.get(url)
         time.sleep(6)
+        if netguard.url_interno(drv.current_url):
+            raise netguard.NonPublicTarget(drv.current_url)
         html = drv.page_source
         # lo stato HTTP non è esposto da WebDriver: si legge dal Performance API (se il sito lo consente)
         st = drv.execute_script("try{return performance.getEntriesByType('navigation')[0].responseStatus||null}catch(e){return null}")

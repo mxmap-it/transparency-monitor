@@ -26,6 +26,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 import urllib3
 
+from visibilita_pa.core import netguard
 from visibilita_pa.core.probes import basic as sonda
 from visibilita_pa.core.common import WORK_DIR, UA_BOT, UA_BROWSER, now_utc, store_blob
 
@@ -163,7 +164,7 @@ def con_ritentativi(f, *a, **k) -> dict:
 
 def tentativo_http(url: str, ua: str | None, alias: list[str], verify=True, max_hop=10) -> dict:
     """Redirect seguiti a mano: per ogni passo stato e intestazioni complete. ua=None: User-Agent di default di requests."""
-    catena, t0, sess = [], time.monotonic(), requests.Session()
+    catena, t0, sess = [], time.monotonic(), netguard.sessione()
     u, r, err, corpo = url, None, "", b""
     ua = ua or requests.utils.default_user_agent()
     try:
@@ -214,8 +215,9 @@ def tentativo_curl(url: str, alias: list[str], verify=True) -> dict:
         return {"ts_locale": now_utc(), "client": "curl (assente)", "url": url, "status": None, "errore": "curl non installato", "secondi": 0}
     ver = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.split("\n")[0][:80]
     try:
-        p = subprocess.run([exe, "-sS", "-L"] + ([] if verify else ["-k"]) + [ "--max-redirs", "10", "-m", "40", "-D", "-", "-o", "-", "--compressed",
-                            "-w", "\n@@CURL@@%{http_code} %{url_effective}", url], capture_output=True, timeout=60)
+        p = subprocess.run([exe, *netguard.PROTO_ARGS, "-sS", "-L"] + ([] if verify else ["-k"]) + [
+                            "--max-redirs", "10", "-m", "40", "-D", "-", "-o", "-", "--compressed",
+                            "-w", "\n@@CURL@@%{http_code} %{url_effective} %{remote_ip}", url], capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
         return {"ts_locale": now_utc(), "client": ver, "user_agent": "curl (default)", "url": url, "status": None,
                 "errore": "timeout (60 s)", "secondi": round(time.monotonic() - t0, 2)}
@@ -223,6 +225,9 @@ def tentativo_curl(url: str, alias: list[str], verify=True) -> dict:
     testo = out.decode("utf-8", "replace")
     coda = testo.rsplit("@@CURL@@", 1)
     meta = coda[1].split() if len(coda) == 2 else ["000", url]
+    if netguard.ip_non_pubblico(meta[2] if len(meta) > 2 else ""):
+        return {"ts_locale": now_utc(), "client": ver, "user_agent": "curl (default)", "url": url, "status": None,
+                "url_finale": meta[1], "errore": netguard.NON_PUBLIC, "secondi": round(time.monotonic() - t0, 2)}
     blocchi = re.split(r"\r?\n\r?\n", coda[0])
     intest_blocchi = [b for b in blocchi if re.match(r"HTTP/\S+ \d{3}", b)]
     catena = []
@@ -260,6 +265,7 @@ def tentativo_browser(pw, url: str, headed: bool, canale: str | None = None) -> 
         ua_reale = pg.evaluate("navigator.userAgent")
         resp = pg.goto(url, timeout=45000, wait_until="domcontentloaded")
         pg.wait_for_timeout(8000)  # una JS-challenge non interattiva si completa da sola; nessun CAPTCHA si risolve
+        netguard.verifica_pagina(pg)
         html = pg.content()
         intest = resp.all_headers() if resp else {}
         d |= {"status": resp.status if resp else None, "url_finale": pg.url, "titolo": pg.title()[:160],
@@ -377,18 +383,21 @@ def caratterizza(pw, ente: dict, cig: str, headed=False) -> dict:
         if ente.get("sito_ipa"):
             pg.goto(ente["sito_ipa"], timeout=45000, wait_until="domcontentloaded")
             pg.wait_for_timeout(3000)
+            netguard.verifica_pagina(pg)
             out["percorso_home"].append(pg.url)
             link = sonda.link_at(pg.content(), pg.url)
             if link:
                 time.sleep(5)
                 pg.goto(link, timeout=45000, wait_until="domcontentloaded")
                 pg.wait_for_timeout(3000)
+                netguard.verifica_pagina(pg)
                 out["percorso_home"] += [link, pg.url]
                 out["via_home"] = pg.url
         if not out["via_home"] and out["via_anac"]:
             time.sleep(5)
             pg.goto(out["via_anac"], timeout=45000, wait_until="domcontentloaded")
             pg.wait_for_timeout(3000)
+        netguard.verifica_pagina(pg)
         out["coincidono"] = bool(out["via_anac"] and out["via_home"]) and _norm(out["via_anac"]) == _norm(out["via_home"])
         out["sezione_usata"] = pg.url
         base = pg.url

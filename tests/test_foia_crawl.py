@@ -65,7 +65,7 @@ class _Site(http.server.BaseHTTPRequestHandler):
 
 
 @pytest.fixture
-def site():
+def site(local_site_allowed):
     pages = {"/trasparenza/": AT, "/trasparenza/altri-contenuti": OTHER,
              "/trasparenza/altri-contenuti/accesso-civico": ACCESS,
              "/trasparenza/registro-degli-accessi": REGISTER, "/vecchia": ("redirect", "/trasparenza/")}

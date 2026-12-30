@@ -152,7 +152,7 @@ def cmd_sample(a):
 
 
 def cmd_fetch(a):
-    import requests
+    from visibilita_pa.core import netguard
     blobs = WORK / "blobs"
     blobs.mkdir(parents=True, exist_ok=True)
     done = set()
@@ -160,7 +160,7 @@ def cmd_fetch(a):
     if log.exists():
         done = {json.loads(l)["cig"] for l in log.open(encoding="utf-8")}
     last: dict[str, float] = {}
-    s = requests.Session()
+    s = netguard.sessione()
     s.headers["User-Agent"] = UA
     with log.open("a", encoding="utf-8") as lf:
         for line in (WORK / "sample.jsonl").open(encoding="utf-8"):
