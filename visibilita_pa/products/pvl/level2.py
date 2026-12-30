@@ -39,7 +39,9 @@ State on disk (SQLite in lavoro/pvl-level2/), restartable: `measure` only does w
 from __future__ import annotations
 
 import argparse
+import codecs
 import csv
+import ipaddress
 import gzip
 import hashlib
 import json
@@ -129,7 +131,19 @@ RX_QUOTED_URL = re.compile(r"""['"]((?:https?://|/)[^'"\s]+)['"]""")
 RX_TITLE = re.compile(r"(?is)<title[^>]*>(.*?)</title>")
 RX_H1 = re.compile(r"(?is)<h1\b[^>]*>(.*?)</h1\s*>")
 RX_PASSWORD = re.compile(r"<input[^>]+type=[\"']?password", re.I)
-RX_META_REFRESH = re.compile(r"<meta[^>]+http-equiv=[\"']?refresh[^>]+content=[\"']?\s*\d+\s*;\s*url=([^\"'>]+)", re.I)
+RX_META_REFRESH = re.compile(r"""(?is)<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b[^>]*\bcontent\s*=\s*"""
+                             r"""(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+RX_REFRESH_CONTENT = re.compile(r"""(?is)^\s*(\d+)(?:\.\d*)?\s*[;,]\s*url\s*=\s*(.*?)\s*$""")
+RX_NOSCRIPT = re.compile(r"(?is)<noscript\b.*?</noscript\s*>")
+MAX_REFRESH_DELAY = 5        # a longer refresh is a session timeout, not a redirect (prossima versione)
+RX_CONTROL = re.compile(r"(?is)<a\b([^>]*)>(.*?)</a\s*>|<button\b([^>]*)>(.*?)</button\s*>|<input\b([^>]*)>")
+RX_VALUE = re.compile(r"""(?is)\bvalue\s*=\s*["']([^"']*)["']""")
+# items of one procedure that carry a number but are not acts of a register («Chiarimento n. 3», «Allegato n. 2»)
+NOT_ACT_ITEM = re.compile(r"allegat|chiariment|modell|\blott|quesit|verbal|\bfaq\b|rispost|elaborat|tavol", re.I)
+BODY_CAP = 3_000_000         # body bytes kept by checks.curl in the trace
+TRUNCATION_SENSITIVE = {"shared_link_without_procedure", "section_page", "list_of_other_procedures"}
+RX_HEADER_CHARSET = re.compile(r"""charset\s*=\s*["']?([A-Za-z0-9_\-:.]+)""", re.I)
+RX_META_CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?([A-Za-z0-9_\-:.]+)""", re.I)
 RX_JS_APP = re.compile(r"""id=["'](?:root|app|__next|__nuxt)["']|ng-app|ng-version|data-reactroot|__NEXT_DATA__|"""
                        r"""window\.__INITIAL_STATE__|<app-root""", re.I)
 DOC_EXT = re.compile(r"\.(pdf|p7m|p7s|tsd|m7m|zip|rar|7z|docx?|xlsx?|odt|ods|rtf|dwg|dxf)(?:$|[?#;&])", re.I)
@@ -144,9 +158,10 @@ DOC_ENDPOINT = re.compile(r"downloaddocumento|download\.(?:php|asp|aspx|do|actio
                           r"downloadfile|filedownload|dl\.php|downplink|getattach|openfile|scaricafile", re.I)
 KEY_ACT = re.compile(r"determin|decret|delib|provvediment|bando|disciplinare|lettera|avviso|capitolato|"
                      r"aggiudic|affidament|contrarre|verbale", re.I)
-NOT_PROCEDURE_DOC = re.compile(r"manual|guida|istruzion|privacy|cookie|informativa|accessibilit|verifica|"
+NOT_PROCEDURE_DOC = re.compile(r"(?<![a-z])manual[eiy]?(?![a-z])|(?<![a-z])guid[ae](?![a-z])|istruzion|privacy|cookie|informativa|accessibilit|"
+                               r"verifica\s+(?:della\s+)?firm|"
                                r"condizioni\s+(?:generali\s+)?d.uso|termini\s+(?:e\s+condizioni|d.uso)|\bfaq\b|"
-                               r"logo|banner|favicon|regolamento\s+(?:della\s+|di\s+utilizzo\s+della\s+)?piattaforma|"
+                               r"(?<![a-z])logo(?![a-z])|(?<![a-z])banner(?![a-z])|favicon|regolamento\s+(?:della\s+|di\s+utilizzo\s+della\s+)?piattaforma|"
                                r"requisiti\s+(?:tecnici|di\s+sistema)|\.(?:png|jpe?g|gif|svg|ico|css|js)(?:$|[?#])",
                                re.I)
 # tabs of a procedure page that hold its documents, best first (Maggioli PortaleAppalti: «Documentazione di gara» on a
@@ -262,20 +277,110 @@ def title_parts(title: str) -> list[str]:
     return [x for x in TITLE_SEPARATORS.split(title or "") if x.strip()]
 
 
+def _controls(html: str):
+    """(attributes, inner HTML or label, is_anchor) of <a>, <button> and <input> with an onclick, in page order."""
+    for m in RX_CONTROL.finditer(html or ""):
+        if m.group(1) is not None:
+            yield m.group(1), m.group(2), True
+        elif m.group(3) is not None:
+            if RX_ONCLICK.search(m.group(3)):
+                yield m.group(3), m.group(4), False
+        elif RX_ONCLICK.search(m.group(5)):
+            v = RX_VALUE.search(m.group(5))
+            yield m.group(5), v.group(1) if v else "", False
+
+
+def script_url(attrs: str, href: str = "") -> str:
+    """The quoted URL handed to a script: in a «javascript:» href, else in the onclick handler; '' if none."""
+    sources = [href] if href.lower().startswith("javascript:") else []
+    oc = RX_ONCLICK.search(attrs)
+    if oc:
+        sources.append(unescape(next(g for g in oc.groups() if g is not None)))
+    for s in sources:
+        q = RX_QUOTED_URL.search(s)
+        if q:
+            return q.group(1)
+    return ""
+
+
+def script_only_documents(html: str) -> int:
+    """Script controls (a «javascript:» href or an onclick, <button>/<input> with onclick) whose text says document
+    and whose URL cannot be read (ASP.NET __doPostBack): the document may be there, the rules cannot see it."""
+    n = 0
+    for attrs, inner, anchor in _controls(html):
+        m = RX_HREF.search(attrs) if anchor else None
+        href = unescape(next(g for g in m.groups() if g is not None)).strip() if m else ""
+        scripted = href.lower().startswith("javascript:") or bool(RX_ONCLICK.search(attrs))
+        if anchor and href and not href.startswith("#") and not href.lower().startswith("javascript:"):
+            continue
+        if not scripted or script_url(attrs, href):
+            continue
+        text = visible_text(inner)
+        if DOC_EXT.search(text) or DOC_TEXT.search(text):
+            n += 1
+    return n
+
+
+def meta_refresh(html: str) -> str:
+    """URL of a meta refresh a reader is sent to at once (delay <= MAX_REFRESH_DELAY), outside comments and
+    <noscript>; HTML entities decoded and quotes around the URL removed. '' if none."""
+    h = RX_NOSCRIPT.sub(" ", RX_COMMENT.sub(" ", html or ""))
+    m = RX_META_REFRESH.search(h)
+    if not m:
+        return ""
+    c = RX_REFRESH_CONTENT.match(unescape(next(g for g in m.groups() if g is not None)))
+    if not c or int(c.group(1)) > MAX_REFRESH_DELAY:
+        return ""
+    return c.group(2).strip().strip("'\"").strip()
+
+
+def decode_html(body: bytes, content_type: str = "") -> str:
+    """Text of an HTML body: charset of the header, then of <meta charset>, then strict UTF-8, then cp1252
+    (latin-1 and ascii read as cp1252, as browsers do). A UTF-8 sequence cut at the end of the body is dropped."""
+    body = body or b""
+    names = []
+    h = RX_HEADER_CHARSET.search(content_type or "")
+    if h:
+        names.append(h.group(1))
+    m = RX_META_CHARSET.search(body[:4096])
+    if m:
+        names.append(m.group(1).decode("ascii", "replace"))
+    declared_utf8 = False
+    for name in names:
+        try:
+            enc = codecs.lookup(name).name
+        except LookupError:
+            continue
+        if enc in ("latin_1", "iso8859-1", "ascii"):
+            enc = "cp1252"
+        if enc != "utf-8":
+            return body.decode(enc, "replace")
+        declared_utf8 = True
+        break
+    try:
+        return body.decode("utf-8")
+    except UnicodeDecodeError as e:
+        if e.start >= len(body) - 3:
+            try:
+                return body[:e.start].decode("utf-8")
+            except UnicodeDecodeError:
+                pass
+        return body.decode("utf-8" if declared_utf8 else "cp1252", "replace")
+
+
 def links(html: str, base: str) -> list[tuple[str, str]]:
     """[(anchor text, absolute URL)] in document order (http/https only)."""
     out = []
-    for attrs, inner in RX_A.findall(html or ""):
-        m = RX_HREF.search(attrs)
+    for attrs, inner, anchor in _controls(html):
+        m = RX_HREF.search(attrs) if anchor else None
         href = unescape(next(g for g in m.groups() if g is not None)).strip() if m else ""
-        if not href or href.startswith(("#", "javascript:")):
+        if not href or href.startswith("#") or href.lower().startswith("javascript:"):
             # pvl-L2-0.2: a script link whose handler gets a quoted URL (Maggioli PortaleAppalti
-            # «onclick="onDownloadSignedDoc('…/downloadDocumentoPubblico.action&id=…')"» with href="#"): that URL
-            oc = RX_ONCLICK.search(attrs)
-            q = RX_QUOTED_URL.search(unescape(next(g for g in oc.groups() if g is not None))) if oc else None
-            if not q:
+            # «onclick="onDownloadSignedDoc('…/downloadDocumentoPubblico.action&id=…')"» with href="#"): that URL;
+            # prossima versione: also the URL in a «javascript:» href and in the onclick of <button> and <input>
+            href = script_url(attrs, href)
+            if not href:
                 continue
-            href = q.group(1)
         if href.startswith(("mailto:", "tel:", "data:")):
             continue
         try:
@@ -301,7 +406,9 @@ def document_links(html: str, base: str) -> list[dict]:
                                                                            or DOC_HREF.search(text)))
         if not (ext or endpoint):
             continue
-        if NOT_PROCEDURE_DOC.search(text) or NOT_PROCEDURE_DOC.search(path):
+        # prossima versione: the file name (not the folders: «/catalogo/») and the text, unless the text names an act
+        name = path.rsplit("/", 1)[-1]
+        if (NOT_PROCEDURE_DOC.search(text) and not KEY_ACT.search(text)) or NOT_PROCEDURE_DOC.search(name):
             continue
         key = u.split("#")[0]
         if key in seen:
@@ -337,19 +444,28 @@ def magic(data: bytes) -> str:
     for sig, name in MAGIC:
         if head.startswith(sig):
             return name
-    low = head.lstrip().lower()
+    low = (data or b"")[:2048].lstrip().lower()
     if low.startswith((b"<!doctype html", b"<html", b"<head", b"<body")):
         return "html"
     if low.startswith(b"<?xml"):
-        return "xml"
+        # XHTML (a login or error page) starts with an XML prolog too
+        return "html" if b"<!doctype html" in low or b"<html" in low else "xml"
     return ""
 
 
+COMPLETE_RC = (None, 0, 63)  # curl return codes of a complete answer (63: cut on purpose at the size cap)
+
+
 def is_document(d: dict) -> bool:
-    """A real document: 2xx and the bytes (or, when too large to keep, the type) say document, not an HTML page."""
+    """A real document: 2xx, complete (curl rc 0, or 63 when cut at the cap), and the bytes (or, when too large to
+    keep, the type) say document, not an HTML page; an XML signature served as text/html is a page."""
     if not d or not d.get("status") or not 200 <= d["status"] < 300:
         return False
+    if d.get("curl_rc") not in COMPLETE_RC:
+        return False
     m = d.get("magic") or ""
+    if m == "xml" and "html" in (d.get("content_type") or "").lower():
+        return False
     if m and m not in ("html",):
         return True
     ct = (d.get("content_type") or "").lower()
@@ -386,9 +502,13 @@ def page_features(html: str, url: str, final_url: str, cigs: list[str], family: 
     fu = urlsplit(final_url or url)
     host = (fu.hostname or "").lower()
     short = len(body_text) < 3000
-    numbered = sum(1 for d in docs if ACT_NUMBER.search(d["text"]))
+    # prossima versione: «Chiarimento n. 3», «Allegato n. 2» are items of one procedure, not acts of a register;
+    # a page with our CIG and no foreign CIG is the procedure page, whatever its numbered items
+    numbered = sum(1 for d in docs if ACT_NUMBER.search(d["text"]) and not NOT_ACT_ITEM.search(d["text"]))
     return {"text_chars": len(body_text), "cigs_found": sorted(found_ci), "foreign_cigs": len(foreign),
-            "act_list": len(docs) >= ACT_LIST_MIN and numbered >= ACT_LIST_SHARE * len(docs),
+            "act_list": len(docs) >= ACT_LIST_MIN and numbered >= ACT_LIST_SHARE * len(docs)
+                        and not (found_ci and not foreign),
+            "script_doc_links": script_only_documents(html) if not doc_text else 0,
             "object_match": om, "doc_url": is_doc_url,
             "home": is_home_url(final_url or url) or any(HOME_TITLE.match(x) for x in parts),
             "section_title": any(SECTION_TITLE.match(x) for x in parts),
@@ -451,13 +571,24 @@ def classify_c5(f: dict, n_procedures: int = 1, url: str = "") -> tuple[str, str
     if f.get("login") and not matched:
         return "not_decidable", "login_required"       # a C2 finding (credentials), not a C5 one
     if f["doc_url"]:
-        return ("specific", "document_with_procedure") if (matched or weak) else ("not_decidable", "document_without_match")
+        # prossima versione: a document that lists other procedures is a list, as a page is; tokens alone decide nothing
+        if f["cigs_found"] and f["foreign_cigs"] >= FOREIGN_MANY:
+            return ("generic", "document_list_with_procedure") if n_procedures >= SHARED_PROCEDURES \
+                else ("not_decidable", "document_list_with_procedure")
+        if matched and not f["cigs_found"] and f["foreign_cigs"] >= FOREIGN_LIST:
+            return ("generic", "document_list_with_object") if n_procedures >= SHARED_PROCEDURES \
+                else ("not_decidable", "document_list_with_object")
+        if matched:
+            return "specific", "document_with_procedure"
+        return "not_decidable", "document_object_tokens_only" if weak else "document_without_match"
     if f.get("search_engine") == "results" and not matched:
         return "generic", "search_engine_results"
     if f.get("search_engine") == "redirect" and not matched:
         return "not_decidable", "search_engine_redirect"
     if f["home"]:
         return ("generic", "home_page") if not (matched or weak) else ("not_decidable", "home_mentions_procedure")
+    if f.get("text_chars", 1) == 0 and not matched:
+        return "not_decidable", "empty_page"      # prossima versione: nothing was read, no finding about the link
     if f.get("act_list"):
         return "generic", "list_of_acts"   # a register of numbered acts, ours (if at all) one item among many
     if f["cigs_found"]:
@@ -507,6 +638,8 @@ def classify_c6(c5: str, f: dict, docs: list[dict], subpage: dict | None) -> tup
         return "not_decidable", "login_form_on_page"
     if subpage and subpage.get("outcome") != "page_ok":
         return "not_decidable", "subpage_" + (subpage.get("outcome") or "missing")
+    if f.get("script_doc_links"):
+        return "not_decidable", "script_only_document"   # a document behind a script without a readable URL
     return "absent", "no_documents_on_page" + ("_or_subpage" if subpage else "")
 
 
@@ -607,6 +740,9 @@ def fetch_page(url: str, pacer: Pacer, busy: Busy) -> dict:
         host = urlsplit(target).hostname or ""
         if busy.hit(pacer, host):
             return {"outcome": "skipped_busy_ip", "url": target, "meta_refresh": hops}
+        if not public_target(pacer, target):
+            return {"outcome": "page_error", "url": target, "final_url": target, "error": "non_public_target",
+                    "meta_refresh": hops, "_html": ""}
         with pacer(host):
             r = checks.curl(target, UA, extra_args=page_args(pacer, target))
         dns_retry = False
@@ -619,16 +755,21 @@ def fetch_page(url: str, pacer: Pacer, busy: Busy) -> dict:
         html = r.pop("_html", "") or ""
         nxt = ""
         if len(hops) < 3 and (r.get("byte") or 0) <= 20_000:
-            m = RX_META_REFRESH.search(html)
+            m = meta_refresh(html)
             if m:
-                nxt = urljoin(r.get("finale") or target, m.group(1).strip())
+                try:
+                    nxt = urljoin(r.get("finale") or target, m)
+                except ValueError:
+                    nxt = ""
+                if urlsplit(nxt).scheme.lower() not in ("http", "https"):
+                    nxt = ""  # file:, ftp:… are never followed
         if not nxt:
             break
         hops.append(nxt)
         target = nxt
     status = r.get("status") or 0
-    ok = 200 <= status < 300 and not r.get("firme")
-    return {"outcome": "page_ok" if ok else "page_error", "url": target, "final_url": r.get("finale") or target,
+    return {"outcome": page_outcome(status, r.get("codice_curl"), r.get("firme")), "url": target,
+            "final_url": r.get("finale") or target,
             "status": status or None, "curl_rc": r.get("codice_curl"), "error": (r.get("errore") or "")[:300],
             "content_type": header(r.get("intest"), "content-type"), "bytes": r.get("byte"),
             "title": r.get("titolo", ""), "signatures": r.get("firme") or [], "noindex": r.get("noindex") or [],
@@ -642,7 +783,31 @@ def page_args(pacer: Pacer, url: str) -> tuple[str, ...]:
     """Extra curl arguments for a page: the pinned IP and the size cap. A page link that is in fact an endless
     download (a Nextcloud share served as a zip on the fly) is cut at MAX_PAGE_BYTES (rc 63, `too_large`) instead of
     filling the memory for the whole curl timeout (OOM of 2/12, 10.7 GB)."""
-    return (*pinned(pacer, url), "--max-filesize", str(MAX_PAGE_BYTES))
+    return (*pinned(pacer, url), *PROTO_ARGS, "--max-filesize", str(MAX_PAGE_BYTES))
+
+
+# http and https only, on the first request and on redirects: a link or a refresh never reads file: or other schemes
+PROTO_ARGS = ("--proto", "=http,https", "--proto-redir", "=http,https")
+
+
+def page_outcome(status, curl_rc, signatures) -> str:
+    """page_ok: a 2xx answer read to the end (curl rc 0, or 63 when cut on purpose at MAX_PAGE_BYTES) and no
+    signature of an obstacle; an answer cut by a timeout or a broken connection is a page_error."""
+    ok = 200 <= (status or 0) < 300 and not signatures and curl_rc in COMPLETE_RC
+    return "page_ok" if ok else "page_error"
+
+
+def public_target(pacer: Pacer, url: str) -> bool:
+    """The URL is http(s) and its host does not resolve to a private, loopback or link-local address (a link or a
+    refresh written by the site never reaches services of the server). Unresolved hosts are left to curl."""
+    p = urlsplit(url or "")
+    if p.scheme.lower() not in ("http", "https"):
+        return False
+    key = pacer.key_for((p.hostname or "").lower()) if p.hostname else ""
+    try:
+        return ipaddress.ip_address(key).is_global
+    except ValueError:
+        return True
 
 
 def pinned(pacer: Pacer, url: str) -> tuple[str, ...]:
@@ -708,6 +873,11 @@ def body_from_trace(trace_sha: str) -> bytes:
     return body if sep else b""
 
 
+def body_truncated(page: dict, body: bytes) -> bool:
+    """The archived body is shorter than the answer (checks.curl keeps BODY_CAP bytes in the trace)."""
+    return bool(body) and (page.get("bytes") or 0) > len(body)
+
+
 def fetch_document(url: str, pacer: Pacer, busy: Busy, spool: Path) -> tuple[dict, Path | None]:
     """One document: GET with curl (same User-Agent), redirects, size limit. The trace (headers, no body) is archived;
     the body is written by curl to `spool` (a file under the run directory, never in memory) and goes from there to
@@ -715,9 +885,11 @@ def fetch_document(url: str, pacer: Pacer, busy: Busy, spool: Path) -> tuple[dic
     host = urlsplit(url).hostname or ""
     if busy.hit(pacer, host):
         return {"url": url, "failure": "skipped_busy_ip"}, None
+    if not public_target(pacer, url):
+        return {"url": url, "failure": "non_public_target"}, None
     spool.parent.mkdir(parents=True, exist_ok=True)
     exe = shutil.which("curl") or "curl"
-    args = [exe, "-4", *pinned(pacer, url), "-sS", "-v", "-L", "--max-redirs", "8", "-m", str(DOC_TIMEOUT),
+    args = [exe, "-4", *pinned(pacer, url), *PROTO_ARGS, "-sS", "-v", "-L", "--max-redirs", "8", "-m", str(DOC_TIMEOUT),
             "--connect-timeout", str(CONNECT_TIMEOUT), "--max-filesize", str(MAX_DOC_BYTES), "-A", UA, "-H",
             "Accept-Language: it-IT,it;q=0.9", "-o", str(spool), "-w", "%{json}", url]
     for attempt in (1, 2):
@@ -747,7 +919,7 @@ def fetch_document(url: str, pacer: Pacer, busy: Busy, spool: Path) -> tuple[dic
         with open(spool, "rb") as f:
             while b := f.read(1 << 20):
                 if not first:
-                    first = b[:16]
+                    first = b[:2048]
                 h.update(b)
                 size += len(b)
     rec = {"url": url, "final_url": m.get("url_effective", ""), "status": status, "content_type": ct,
@@ -760,7 +932,9 @@ def fetch_document(url: str, pacer: Pacer, busy: Busy, spool: Path) -> tuple[dic
         rec["failure"] = f"curl_{p.returncode}"
     elif not 200 <= status < 300:
         rec["failure"] = f"http_{status}"
-    elif rec["magic"] == "html" or (not rec["magic"] and "html" in ct.lower() and not rec.get("too_large")):
+    elif p.returncode not in COMPLETE_RC:
+        rec["failure"] = f"curl_{p.returncode}"   # partial body (timeout, broken connection): not a document
+    elif rec["magic"] == "html" or (rec["magic"] in ("", "xml") and "html" in ct.lower() and not rec.get("too_large")):
         rec["failure"] = "html_instead_of_document"
     if status and 200 <= status < 300 and size:
         return rec, spool
@@ -824,9 +998,13 @@ class Measurer:
             return out | {"page": {k: v for k, v in page.items() if not k.startswith("_")}}
         html = page.pop("_html", "")
         body = body_from_trace(page.get("trace_sha256", ""))
+        if body_truncated(page, body):
+            page["body_truncated"] = True   # in the WARC metadata too: the archived body is the first BODY_CAP bytes
+        ct = page.get("content_type") or ""
+        if body and not page.get("body_truncated") and not is_document_body(ct, body):
+            html = decode_html(body, ct)    # the declared charset, not always UTF-8
         page["warc"] = self._warc_page(page, body)
         doc_text = ""
-        ct = page.get("content_type") or ""
         if page["outcome"] == "page_ok" and is_document_body(ct, body):
             doc_text = pdf_text(body)
             page["doc_text_chars"] = len(doc_text)
@@ -853,7 +1031,7 @@ class Measurer:
         html = ""
         try:
             if body and rec.get("failure") == "html_instead_of_document" and body.stat().st_size <= 2_000_000:
-                html = body.read_bytes().decode("utf-8", "replace")
+                html = decode_html(body.read_bytes(), rec.get("content_type") or "")
             if body or rec.get("status"):
                 ref = self.writer.resource_file(rec.get("final_url") or d["url"], body,
                                                 rec.get("content_type") or "application/octet-stream",
@@ -878,7 +1056,7 @@ class Measurer:
             if known_subpage and known_subpage.get("trace_sha256"):
                 sp = dict(known_subpage)
                 sp_url = sp.get("url") or sp_url
-                sp_html = body_from_trace(sp["trace_sha256"]).decode("utf-8", "replace")
+                sp_html = decode_html(body_from_trace(sp["trace_sha256"]), sp.get("content_type") or "")
             elif sp_url:
                 sp = fetch_page(sp_url, pacer, self.busy)
                 sp_html = sp.pop("_html", "")
@@ -1006,8 +1184,17 @@ def _pvl(a) -> str:
     return f"read_csv('{a.pvl}', header=true, all_varchar=true)"
 
 
-def _store_chosen(a, d, c: sqlite3.Connection, chosen: list[dict], by_uid: dict, change: str = "") -> dict:
-    """CIGs, procedures, lots of the same procedures and CIG objects of the chosen URLs, written to the run DB."""
+def write_atomic(path: Path, text: str) -> None:
+    """A file replaced in one step (temporary file, then os.replace): never half written."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _store_chosen(a, d, c: sqlite3.Connection, chosen: list[dict], by_uid: dict, change: str = "",
+                  excluded: list[str] = (), commit: bool = True) -> dict:
+    """CIGs, procedures, lots of the same procedures and CIG objects of the chosen URLs, written to the run DB
+    together with the URLs `excluded` from the sample (one transaction, committed only with `commit`)."""
     pvl = _pvl(a)
     d.execute("CREATE OR REPLACE TEMP TABLE chosen_links(link VARCHAR, url_id VARCHAR)")
     d.executemany("INSERT INTO chosen_links VALUES (?, ?)",
@@ -1053,6 +1240,8 @@ def _store_chosen(a, d, c: sqlite3.Connection, chosen: list[dict], by_uid: dict,
         if cig not in objs or rank.get(fn, -1) >= objs[cig][3]:
             objs[cig] = (og or "", ol or "", tipo or "", rank.get(fn, -1))
     ts = now_utc()
+    for u in excluded:
+        c.execute("INSERT OR REPLACE INTO sample_changes VALUES(?,?,?)", (u, "excluded_busy", ts))
     for r in chosen:
         c.execute("INSERT INTO urls VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                   (r["url_id"], r["url"], r["host"], r["ip_key"], r["model"], r["stratum"], r["n_cigs"],
@@ -1065,7 +1254,8 @@ def _store_chosen(a, d, c: sqlite3.Connection, chosen: list[dict], by_uid: dict,
             c.execute("INSERT OR IGNORE INTO cigs VALUES(?,?,?,?,?,?)",
                       (r["url_id"], cg, json.dumps(r["family"] if cg == r["cigs"][0] else []),
                        json.dumps(sorted({x for x in (og, ol) if x})), tipo or kind, pub))
-    c.commit()
+    if commit:
+        c.commit()
     return {"cig_files": files, "cigs": len(want), "cigs_with_object": sum(1 for x in want if x in objs)}
 
 
@@ -1083,7 +1273,8 @@ def cmd_sample(a):
     alloc = {s: round(ALLOCATION[s] * a.size / sum(ALLOCATION.values())) for s in STRATA}
     chosen = choose(rows, a.seed, alloc, Pacer(shared=False).key_for, busy)
     skipped_busy = Counter(r["stratum"] for r in rows if r.get("skip") == "busy_ip")
-    st = _store_chosen(a, d, c, chosen, by_uid)
+    # restartable: the rows are committed only after the manifest is on disk (an interrupted sample leaves no URL)
+    st = _store_chosen(a, d, c, chosen, by_uid, commit=False)
     files = st["cig_files"]
     manifest = {
         "run": a.run, "schema": SCHEMA, "method_version": METHOD, "seed": a.seed, "size": a.size, "created": now_utc(),
@@ -1097,7 +1288,8 @@ def cmd_sample(a):
         "strata": {s: {"population": population.get(s, 0), "sample": sum(1 for r in chosen if r["stratum"] == s),
                        "skipped_busy_ip": skipped_busy.get(s, 0)} for s in STRATA},
         "urls": len(chosen), "cigs_with_object": st["cigs_with_object"], "cigs": st["cigs"]}
-    (WORK / f"{a.run}.manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_atomic(WORK / f"{a.run}.manifest.json", json.dumps(manifest, indent=1, ensure_ascii=False))
+    c.commit()
     print(json.dumps(manifest["strata"], indent=1))
 
 
@@ -1117,10 +1309,9 @@ def cmd_supplement(a):
     if not skipped:
         print(json.dumps({"skipped": 0}))
         return 0
+    # restartable (prossima versione): exclusions, substitutes and their rows are written in one transaction at the
+    # end, after the manifest; an interruption before leaves the DB as it was and the next run does it all again
     ts = now_utc()
-    for u, _ in skipped:
-        c.execute("INSERT OR REPLACE INTO sample_changes VALUES(?,?,?)", (u, "excluded_busy", ts))
-    c.commit()
     alloc = dict(Counter(s for _, s in skipped))
     in_sample = {u for (u,) in c.execute("SELECT url_id FROM urls")}
     excluded |= {u for u, _ in skipped}
@@ -1131,12 +1322,17 @@ def cmd_supplement(a):
     rows = [r for r in rows if r["url_id"] not in in_sample]
     busy = busy_targets(manifest["inputs"].get("busy_entities") or "", WORK / f"{a.run}.busy-keys.json")
     chosen = choose(rows, manifest["seed"], alloc, Pacer(shared=False).key_for, busy, per_ip=per_ip)
-    round_no = 1 + len(manifest.get("supplements") or [])
-    st = _store_chosen(a, d, c, chosen, by_uid, change=f"added_supplement_{round_no}")
-    manifest.setdefault("supplements", []).append({
+    # the round number comes from the DB: a round written in the manifest but never committed is dropped
+    round_no = 1 + c.execute("SELECT count(DISTINCT change) FROM sample_changes "
+                             "WHERE change LIKE 'added_supplement_%'").fetchone()[0]
+    st = _store_chosen(a, d, c, chosen, by_uid, change=f"added_supplement_{round_no}",
+                       excluded=[u for u, _ in skipped], commit=False)
+    manifest["supplements"] = [x for x in manifest.get("supplements") or [] if x.get("round", 0) < round_no]
+    manifest["supplements"].append({
         "round": round_no, "created": ts, "excluded_busy": dict(alloc), "added": dict(Counter(r["stratum"] for r in chosen)),
         "cigs": st["cigs"], "cigs_with_object": st["cigs_with_object"]})
-    mpath.write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_atomic(mpath, json.dumps(manifest, indent=1, ensure_ascii=False))
+    c.commit()
     print(json.dumps(manifest["supplements"][-1]))
 
 
@@ -1177,22 +1373,33 @@ def _load(c: sqlite3.Connection) -> tuple[dict, dict, dict, dict]:
 def classify_measure(m: dict, u: dict, cigs: list, fam: set, objs: list) -> dict:
     """Offline C5/C6 for one stored measure: the page body comes back from the archive (trace blob)."""
     page = m.get("page") or {}
-    out = {"page_outcome": m.get("outcome")}
+    outcome = m.get("outcome")
+    if outcome == "page_ok" and page.get("curl_rc") not in COMPLETE_RC:
+        outcome = "page_error"   # prossima versione: an answer cut by a timeout is not a page read
+    out = {"page_outcome": outcome}
     html, doc_text = "", ""
     ct = page.get("content_type") or header(trace_headers(page.get("trace_sha256", "")), "content-type")
-    is_doc = False
+    is_doc, truncated = False, False
     if page.get("trace_sha256"):
         body = body_from_trace(page["trace_sha256"])
+        truncated = body_truncated(page, body)
         is_doc = is_document_body(ct, body)
         if is_doc:
             doc_text = pdf_text(body)
         else:
-            html = body.decode("utf-8", "replace")
+            html = decode_html(body, ct)
     f = page_features(html, u["url"], page.get("final_url") or u["url"], cigs, fam, objs, ct, doc_text)
     f |= out
     f["doc_url"] = f["doc_url"] or is_doc
+    f["body_truncated"] = truncated
     c5, r5 = classify_c5(f, u.get("n_procedures") or 1, u["url"])
     c6, r6 = classify_c6(c5, f, m.get("docs") or [], m.get("subpage"))
+    if truncated and not f["doc_url"]:
+        # prossima versione: what is beyond the archived bytes is unknown, so no finding rests on an absence
+        if c5 == "generic" and r5 in TRUNCATION_SENSITIVE:
+            c5, r5, c6, r6 = "not_decidable", "body_truncated", "not_assessed", "c5_not_decidable"
+        elif c6 == "absent":
+            c6, r6 = "not_decidable", "body_truncated"
     f["docs_downloaded"] = sum(1 for d in m.get("docs") or [] if is_document(d))
     f["docs_tried"] = len(m.get("docs") or [])
     return {"c5": c5, "c5_reason": r5, "c6": c6, "c6_reason": r6, "features": f}
@@ -1218,13 +1425,14 @@ def cmd_revisit(a):
         final = page.get("final_url") or ""
         if not body or is_document_body(ct, body) or is_home_url(final):
             continue
-        html = body.decode("utf-8", "replace")
-        tried = {d.get("url") for d in m.get("docs") or []}
+        html = decode_html(body, ct)
+        tried ={d.get("url") for d in m.get("docs") or []}
         cands = [d["url"] for d in document_links(html, final)[:MAX_DOCS]]
         sub = m.get("subpage") or {}
         if not cands and sub.get("outcome") == "page_ok" and sub.get("trace_sha256"):
             # the tab already read: its document links by today's rules (script links since pvl-L2-0.2)
-            cands = [d["url"] for d in document_links(body_from_trace(sub["trace_sha256"]).decode("utf-8", "replace"),
+            cands = [d["url"] for d in document_links(decode_html(body_from_trace(sub["trace_sha256"]),
+                                                                  sub.get("content_type") or ""),
                                                       sub.get("final_url") or sub.get("url") or "")[:MAX_DOCS]]
         unfollowed = any(d.get("failure") == "html_instead_of_document" and "followed" not in d
                          for d in m.get("docs") or [])
@@ -1313,8 +1521,10 @@ def cmd_export(a):
     dest = WORK / a.run
     dest.mkdir(parents=True, exist_ok=True)
     rows = []
-    for uid, c5, r5, c6, r6, feat, ts in c.execute(
-            "SELECT url_id, c5, c5_reason, c6, c6_reason, features, ts FROM results ORDER BY url_id"):
+    versions = Counter()
+    for uid, c5, r5, c6, r6, feat, ts, version in c.execute(
+            "SELECT url_id, c5, c5_reason, c6, c6_reason, features, ts, method_version FROM results ORDER BY url_id"):
+        versions[version or ""] += 1
         f, m, u = json.loads(feat), meas.get(uid, {}), urls[uid]
         p = m.get("page") or {}
         rows.append({"url_id": uid, "url": u[1], "host": u[2], "stratum": u[3], "n_cigs": u[4], "n_procedures": u[5],
@@ -1329,13 +1539,17 @@ def cmd_export(a):
                      "doc_sha256": ";".join(d.get("sha256", "") for d in m.get("docs") or [] if is_document(d)),
                      "page_trace_sha256": p.get("trace_sha256", ""), "page_body_sha256": p.get("body_sha256", ""),
                      "warc_file": ((p.get("warc") or {}).get("metadata") or {}).get("file", ""),
-                     "ts": m.get("ts", ""), "method_version": METHOD})
+                     "ts": m.get("ts", ""), "method_version": version or ""})  # the version that classified it
+    if set(versions) != {METHOD}:
+        print(f"warning: results classified with {dict(versions)}, code at {METHOD}: run `classify` first",
+              file=sys.stderr)
     with (dest / "level2.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=EXPORT_FIELDS)
         w.writeheader()
         w.writerows(rows)
     warcs = sorted((dest / "warc").glob("*.warc.gz"))
-    summary = {"schema": SCHEMA, "run": a.run, "method_version": METHOD, "generated": now_utc(), **_summary(c),
+    summary = {"schema": SCHEMA, "run": a.run, "method_version": METHOD, "generated": now_utc(),
+               "results_method_versions": dict(versions), **_summary(c),
                "warc": [{"file": p.name, "bytes": p.stat().st_size, "sha256": sha256_file(p)} for p in warcs],
                "manifest": json.loads((WORK / f"{a.run}.manifest.json").read_text(encoding="utf-8"))}
     (dest / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -1391,7 +1605,12 @@ def cmd_review(a):
     plan = (REVIEW_PLAN_EVAL if a.set.startswith("eval") else REVIEW_PLAN)[ch]
     drawn = review_draw(res, plan, f"{a.run}:{ch}:{a.set}", exclude, a.n)
     urls = dict(c.execute("SELECT url_id, url FROM urls"))
-    with (dest / f"review-{ch}-{a.set}.csv").open("w", newline="", encoding="utf-8") as fh:
+    target = dest / f"review-{ch}-{a.set}.csv"
+    if target.exists() and not getattr(a, "force", False):
+        with target.open(encoding="utf-8") as fh:
+            if any((r.get("label") or "").strip() for r in csv.DictReader(fh)):
+                raise SystemExit(f"{target.name} has hand labels: not rewritten (use --force to draw it again)")
+    with target.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["url_id", "url", "label", "note"])
         for uid, _ in sorted(drawn, key=lambda x: sample_key(x[0], "order")):
@@ -1475,7 +1694,8 @@ def cmd_evaluate(a):
         ev["population"] = dict(population)
         ev["unlabelled"] = sum(1 for u in pred if not labels.get(u))
         ok = [ev["by_predicted"].get(p, {}).get("precision") for p in (pos, neg)]
-        ev["meets_threshold"] = all(x is not None and x >= 0.90 for x in ok)
+        # a key that no longer matches the results measures an older rule: it never meets the threshold
+        ev["meets_threshold"] = not stale and all(x is not None and x >= 0.90 for x in ok)
         report[ch] = ev
     out = dest / f"evaluation-{a.set}.json"
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -1494,7 +1714,7 @@ def evidence_card(m: dict, u: dict, cigs: list, objs: list, chars: int = 700) ->
     body = body_from_trace(page.get("trace_sha256", ""))
     ct = page.get("content_type") or header(trace_headers(page.get("trace_sha256", "")), "content-type")
     is_doc = is_document_body(ct, body)
-    html = "" if is_doc else RX_COMMENT.sub(" ", body.decode("utf-8", "replace"))
+    html = "" if is_doc else RX_COMMENT.sub(" ", decode_html(body, ct))
     text = pdf_text(body) if is_doc else visible_text(html)
     t_norm = text.upper()
     hit = next((t_norm.find(c.upper()) for c in cigs if c.upper() in t_norm), -1)
@@ -1522,7 +1742,8 @@ def evidence_card(m: dict, u: dict, cigs: list, objs: list, chars: int = 700) ->
     loose = []
     sub = m.get("subpage") or {}
     for h, base in ((html, page.get("final_url") or u["url"]),
-                    (body_from_trace(sub.get("trace_sha256", "")).decode("utf-8", "replace") if sub else "",
+                    (decode_html(body_from_trace(sub.get("trace_sha256", "")), sub.get("content_type") or "")
+                     if sub else "",
                      sub.get("final_url") or "")):
         for t, link in links(h, base):
             if LOOSE_FILE.search(t) or LOOSE_FILE.search(urlsplit(link).path + "?" + urlsplit(link).query):
@@ -1578,6 +1799,8 @@ def cmd_verify_warc(a):
             p = m.get("page") or {}
             body = body_from_trace(p.get("trace_sha256", ""))
             st = warc_check((p.get("warc") or {}).get("resource") or {}, hashlib.sha256(body).hexdigest(), wd)
+            if st == "ok" and body_truncated(p, body):
+                st = "truncated"   # the record holds only the first BODY_CAP bytes of the document
         else:
             sts = [warc_check((d.get("warc") or {}).get("resource") or {}, d.get("sha256", ""), wd)
                    for d in m.get("docs") or [] if is_document(d)]
@@ -1617,6 +1840,7 @@ def main(argv=None) -> int:
     ap.add_argument("--review", default="", help="show: a review CSV (cards of its rows)")
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--chars", type=int, default=700)
+    ap.add_argument("--force", action="store_true", help="review: draw again a set that already has hand labels")
     ap.add_argument("--level1", default=str(LEVEL1))
     ap.add_argument("--pvl", default=str(LINK_CIG))
     a = ap.parse_args(argv)
