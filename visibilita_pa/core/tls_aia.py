@@ -138,9 +138,12 @@ def fetch_issuer(url: str, cache: Path = CACHE) -> dict | None:
         if url in idx and (cache / idx[url]["file"]).exists():
             return idx[url]
     from urllib.parse import urlsplit
+    from visibilita_pa.core import netguard
+    if netguard.url_interno(url):  # l'indirizzo lo scrive il certificato del sito
+        return None
     _pace(urlsplit(url).hostname or url)
     try:
-        p = subprocess.run(["curl", "-sS", "-L", "--max-time", "30", "-A", "visibilita-pa/1.2 (AIA)", url],
+        p = subprocess.run(["curl", *netguard.PROTO_ARGS, "-sS", "-L", "--max-time", "30", "-A", "visibilita-pa/1.2 (AIA)", url],
                            capture_output=True, timeout=45)
     except subprocess.TimeoutExpired:
         return None

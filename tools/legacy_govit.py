@@ -39,6 +39,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from visibilita_pa.core import netguard  # noqa: E402
 from visibilita_pa.core.common import UA_BOT  # noqa: E402
 from visibilita_pa.registry import ipa_offices  # noqa: E402
 from visibilita_pa.registry import legacy_govit as lg  # noqa: E402
@@ -119,7 +120,7 @@ def fetch_home(host: str) -> tuple[str, str]:
             time.sleep(wait)
         _last[host] = time.monotonic()
         try:
-            r = requests.get(f"{scheme}://{host}/", headers={"User-Agent": UA_BOT}, timeout=25, allow_redirects=True)
+            r = netguard.sessione().get(f"{scheme}://{host}/", headers={"User-Agent": UA_BOT}, timeout=25, allow_redirects=True)
             if r.status_code < 400 and r.text:
                 return r.url, r.text[:2_000_000]
         except requests.RequestException:

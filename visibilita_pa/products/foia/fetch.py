@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from visibilita_pa.core import common
+from visibilita_pa.core import common, netguard
 from visibilita_pa.core.common import UA_BOT, store_blob
 from visibilita_pa.core.probes import basic as probe_basic, checks
 
@@ -314,7 +314,7 @@ def curl_file(url: str, ua: str, max_bytes: int) -> dict:
     """Scarica un documento con verifica TLS (radici di sistema + intermedi AIA): corpo, status, content-type,
     traccia. Il corpo si archivia a parte (`store_blob`), la traccia senza corpo."""
     from visibilita_pa.core import tls_aia
-    arg = ["curl", "-4", "-sS", "-v", "-L", "--max-redirs", "8", "-m", str(FILE_TIMEOUT),
+    arg = ["curl", "-4", *netguard.PROTO_ARGS, "-sS", "-v", "-L", "--max-redirs", "8", "-m", str(FILE_TIMEOUT),
            "--max-filesize", str(max(1, max_bytes)), "--cacert", str(tls_aia.bundle()), "-A", ua, "-o", "-",
            "-w", "\n@@CURL@@%{json}", url]
     try:
@@ -326,6 +326,10 @@ def curl_file(url: str, ua: str, max_bytes: int) -> dict:
         m = json.loads(meta.decode("utf-8", "replace"))
     except ValueError:
         m = {}
+    if netguard.ip_non_pubblico(m.get("remote_ip", "")):
+        return {"url": url, "status": None, "finale": m.get("url_effective", ""), "codice_curl": p.returncode,
+                "errore": netguard.NON_PUBLIC, "byte": 0, "intest": {}, "traccia_sha256": "", "sha256_corpo": "",
+                "_data": b""}
     trace = p.stderr.decode("utf-8", "replace")
     status = m.get("http_code") or None
     data = body if p.returncode == 0 and status and 200 <= status < 300 else b""

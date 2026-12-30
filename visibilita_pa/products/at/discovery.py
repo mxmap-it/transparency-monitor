@@ -55,6 +55,7 @@ from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from visibilita_pa.core import netguard  # noqa: E402
 from visibilita_pa.core.common import ROOT, UA_BOT, now_utc  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.core.probes import locate  # noqa: E402
@@ -1210,6 +1211,7 @@ class Browser:
             self.page.wait_for_load_state("networkidle", timeout=12000)
         except Exception:  # noqa: BLE001  (siti con richieste continue: si va avanti dopo 12 s)
             pass
+        netguard.verifica_pagina(self.page)
         return resp
 
     def settle_challenge(self) -> str:
@@ -1225,7 +1227,7 @@ class Browser:
     def safe_content(self) -> str:
         for _ in range(3):
             try:
-                return self.page.content()
+                return "" if netguard.url_interno(self.page.url) else self.page.content()
             except Exception:  # noqa: BLE001  (navigazione in corso)
                 self.page.wait_for_timeout(1000)
         return ""
@@ -1507,6 +1509,10 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
                 target.wait_for_load_state("networkidle", timeout=10000)
             except Exception:  # noqa: BLE001
                 pass
+    if netguard.url_interno(target.url):  # il clic porta a un indirizzo interno: nulla si legge né si fotografa
+        if target is not page:
+            target.close()
+        return out | {"error": netguard.NON_PUBLIC, "restore": True}
     html = ""
     for _ in range(3):
         try:
@@ -1519,7 +1525,8 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
     if not v["valid"] and not v["is_home"]:
         # sezione incorporata in un iframe di una piattaforma esterna: vale il contenuto dell'iframe (0.2)
         for fr in target.frames[1:]:
-            if not (re.search(r"trasparen|transparen", fr.url or "", re.I) or RX_PLATFORM_HOST.search(_host(fr.url))):
+            if not (re.search(r"trasparen|transparen", fr.url or "", re.I) or RX_PLATFORM_HOST.search(_host(fr.url))) \
+                    or netguard.url_interno(fr.url):
                 continue
             try:
                 fh = fr.content()
@@ -1543,6 +1550,7 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
                     target.wait_for_load_state("networkidle", timeout=10000)
                 except Exception:  # noqa: BLE001
                     pass
+                netguard.verifica_pagina(target)
                 h2 = target.content()
             except Exception:  # noqa: BLE001
                 continue
@@ -1553,7 +1561,7 @@ def _follow(b: Browser, ctx: Ctx, level: str, l: dict, interact: bool, home_fina
                 break
     png = None
     try:
-        png = target.screenshot()
+        png = None if netguard.url_interno(target.url) else target.screenshot()
     except Exception:  # noqa: BLE001
         pass
     restore = True

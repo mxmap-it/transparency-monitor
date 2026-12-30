@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
+from visibilita_pa.core import netguard
 from visibilita_pa.core.common import UA_BOT, UA_BROWSER
 from visibilita_pa.core.probes import checks
 
@@ -243,6 +244,7 @@ def find_section_browser(pw, home_url: str, pacer, ignore_https: bool = False) -
             pg.goto(home_url, wait_until="domcontentloaded")
         from visibilita_pa.core.common import CHALLENGE_WAIT_MS
         pg.wait_for_timeout(CHALLENGE_WAIT_MS or 4000)
+        netguard.verifica_pagina(pg)
         html = pg.content()
         out |= {"final_url": pg.url, "title": pg.title()[:160], "bytes": len(html),
                 "trasparen_occurrences": len(re.findall(r"trasparen", html, re.I)),
@@ -261,6 +263,7 @@ def find_section_browser(pw, home_url: str, pacer, ignore_https: bool = False) -
                 except Exception:  # noqa: BLE001
                     pass
                 pg.wait_for_timeout(3000)
+                netguard.verifica_pagina(pg)
                 for m in re.finditer(r'href=["\']([^"\']+)["\']', pg.content()):
                     if RX_AT.search(m.group(1)):
                         return out | {"found": True, "url": urljoin(pg.url, m.group(1)),

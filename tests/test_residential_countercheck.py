@@ -445,7 +445,7 @@ def test_webp_smaller_or_refused(monkeypatch):
 
 
 @pytest.fixture
-def local_site(tmp_path):
+def local_site(tmp_path, local_site_allowed):
     import http.server
     import threading
     (tmp_path / "www").mkdir()
