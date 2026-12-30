@@ -13,6 +13,7 @@ Nessun CAPTCHA risolto, nessuna rotazione di IP o proxy, nessun login. Il progre
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -153,14 +154,26 @@ def tls_completo(host: str, porta: int = 443) -> dict:
 
 # --- HTTP con curl, log completo ------------------------------------------------------------------
 
+def ip_non_pubblico(ip: str) -> bool:
+    """True se l'indirizzo che ha risposto (remote_ip di curl) è privato, di loopback o locale. Vuoto = False."""
+    try:
+        a = ipaddress.ip_address((ip or "").strip("[]"))
+    except ValueError:
+        return False
+    return not (getattr(a, "ipv4_mapped", None) or a).is_global
+
+
 def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, extra_args: tuple = (),
-         cacert: str | None = None) -> dict:
+         cacert: str | None = None, solo_pubblici: bool = False) -> dict:
     """extra_args: e.g. an origin's curl_args (("--proxy", "socks5h://127.0.0.1:1080") for residential).
 
     Catena TLS incompleta (decisions/tls-incomplete-chain-2026-12-01.md): se la verifica fallisce perché manca
     l'intermedio (rc 60) e l'intermedio si ottiene via AIA (core/tls_aia.py), la richiesta si ripete con le radici di
     sistema più l'intermedio (verifica completa) e il risultato porta `tls_incomplete_chain`. Altrimenti il
-    risultato porta il sottotipo del difetto (`tls_subtype`, `tls_verify_code`)."""
+    risultato porta il sottotipo del difetto (`tls_subtype`, `tls_verify_code`).
+
+    solo_pubblici: se un redirect del sito finisce su un indirizzo non pubblico la risposta si scarta e non si archivia
+    nulla (errore «non_public_target»). Da non usare con un proxy locale: l'indirizzo sarebbe quello del proxy."""
     exe = shutil.which("curl")
     if not exe:
         return {"errore": "curl non installato"}
@@ -184,6 +197,10 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
         m = json.loads(meta.decode("utf-8", "replace"))
     except ValueError:
         m = {}
+    if solo_pubblici and ip_non_pubblico(m.get("remote_ip", "")):
+        return {"url": url, "ua": ua, "status": None, "finale": m.get("url_effective", ""), "ip": m.get("remote_ip", ""),
+                "redirect": m.get("num_redirects", 0), "byte": 0, "codice_curl": p.returncode,
+                "errore": "non_public_target", "_html": ""}
     traccia = p.stderr.decode("utf-8", "replace")
     status = m.get("http_code") or None
     d = {"url": url, "ua": ua, "famiglia": famiglia, "verifica": verifica, "status": status,
@@ -202,7 +219,7 @@ def curl(url: str, ua: str, famiglia: int | None = 4, verifica: bool = True, ext
     d["traccia_sha256"] = store_blob((traccia + "\n\n@@CORPO@@\n").encode() + corpo[:3_000_000])
     d["_html"] = testo
     if verifica and not cacert and p.returncode in CURL_TLS_RC:
-        d.update(tls_retry(url, d, lambda bundle: curl(url, ua, famiglia, True, extra_args, bundle)))
+        d.update(tls_retry(url, d, lambda bundle: curl(url, ua, famiglia, True, extra_args, bundle, solo_pubblici)))
     return d
 
 
