@@ -159,7 +159,9 @@ def anomalies(l190_url: str, resources: list[dict]) -> list[str]:
     sections = [r for r in resources if r.get("kind") == "at_section"]
     live = [r for r in sections if (r.get("accessibility") or "ok_reachable") == "ok_reachable"]
     vias = {r.get("discovered_via") for r in sections}
-    if l190_url and sections and not any(r.get("discovered_via") == "anac_l190" for r in live):
+    # `also_via`: vie scartate come doppioni della stessa sezione (map.py), es. l'URL L.190 uguale al link della home
+    if l190_url and sections and not any("anac_l190" in (r.get("discovered_via"), *(r.get("also_via") or []))
+                                         for r in live):
         out.append("anac_l190_stale")
     if live and all(r.get("discovered_via") in ("pvl_link", "known_url") for r in live):
         out.append("section_not_linked_from_home")

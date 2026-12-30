@@ -460,6 +460,22 @@ le prove. Vale per le nuove misure della mappa (`build`, `cross-pvl`, `remeasure
   - Verifica: `recheck verify` (criteri di chiusura di W1-2, campione di 100 tracce ritrovate nell'archivio).
   - `select count(*) from rechecks where trace_sha256=''` deve dare 0. Nel piano la colonna si chiamava
     `traccia_sha256`: il nome è inglese per AGENTS.md.
+- **Correzioni della revisione #6 (versione «prossima», valgono dal giro successivo; i giri pubblicati non si
+  riscrivono).**
+  - Percorsi con la query: le regole del robots.txt si confrontano con percorso **e** query
+    (`indexability._path`), in mappa, cross-pvl, rimisura, ricontrollo e beta; `Disallow: /*?` ora vale.
+  - Link AT della home su un altro host: il robots.txt del sito istituzionale si applica a «/», non al percorso
+    del link (come il ricontrollo, AT-02).
+  - BOM UTF-8 in testa al robots.txt tolto prima della lettura (`core/robots.analizza`); lo sha256 non cambia.
+  - Intestazioni HTTP lette senza distinzione di maiuscole (`Content-Type`, `Last-Modified`), in mappa e beta.
+  - Via dell'imbuto `known_path` letta come `known_url` (sezione non raggiunta dalla home, ruolo secondario).
+  - `anac_l190_stale`: non scatta se l'URL L.190 coincide con una sezione viva già trovata (stesso URL o stesso
+    URL finale); la via scartata come doppione resta in `also_via`. Cross-pvl ricalcola le anomalie con l'URL
+    L.190 dell'ente.
+  - Cross-pvl: due link PVL che arrivano alla stessa pagina finale danno una sezione sola (`duplicate`).
+  - Rimisura: trace, robots, scala e controprova da casa della misura precedente passano in `history`; se la
+    sezione ora risponde dal server l'esito della controprova non prevale più (`at_datacenter_blocked` cessa).
+  - Mappa: un ente finito in errore dello strumento si riprova al build successivo (`status` conta `errors`).
 - **Correzioni della verifica (2/12, at-map-0.4, regola `recheck-confirm-2`).** Prima che il ricontrollo arrivasse
   al secondo giorno; le conferme già scritte si ricalcolano dalle misure salvate.
   - **Conferme aperte oltre i 3 giorni.** Fino a ieri un URL non si misurava più dopo 3 giorni: un esito di rete
@@ -3006,3 +3022,4 @@ misura tutto.
 | pvl-home-check-0.2 | 2026-12-02 | D15, proposta A (decisione di Fabio): gli esiti HTTP «indipendenti dall'origine» sono confermati solo da casa (URL o campione dell'host nella lista `pvl-level1-http*`), prima candidati, anche se «non riprodotti» dal server; risposte di accesso confermate solo con l'URL stesso KO da casa, senza inferenza dall'host; fonti `pvl-level1-tls-waf` e `pvl-level1-http*` lette; nel Monitor al 2/12 C2/C3 confermati 93.758 CIG, candidati 121.955 |
 | pvl-L2-0.3 | 2026-12-02 | D5, proposta A (decisione di Fabio): regola «C5 statica» (`static_c5`: link di ≥ 2 procedure alla dashboard generica degli open data ANAC o al dettaglio del CIG con un segnaposto → `generic`, motivo `anac_generic_dashboard`, nessuna richiesta); passaggio con modello linguistico sul residuo approvato ma non ancora fatto; soglia di pubblicazione (`publishable`: ≥ 95% di precisione su un campione umano stratificato di ≥ 200 casi); nessun esito del campione riclassificato, nessun C5/C6 pubblico |
 | pvl-L3-0.1 | 2026-12-02 | PVL livello 3, solo campione (W1-6): indicatore C8 per URL (robots.txt per origine col bot del progetto, meta robots e X-Robots-Tag dal corpo del livello 2), valore `blocked_robots_generic` per il solo gruppo «*» con Googlebot e Bingbot ammessi, `robots_unreachable` a sé, crawler di IA a parte; indicatore per 1.003 host su 1.112 |
+| at-map prossima | 2026-12-30 | #6: robots con query string, link su altro host giudicato su «/», BOM del robots.txt, intestazioni senza distinzione di maiuscole, `known_path` = `known_url`, `anac_l190_stale` con `also_via`, doppioni cross-pvl per URL finale, rimisura che sposta in `history` prove e controprova, ripresa degli enti in errore (sezione «Correzioni della revisione #6» del ricontrollo); dal giro successivo, nessun giro pubblicato riscritto |
