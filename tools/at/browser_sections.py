@@ -33,7 +33,9 @@ sys.path.insert(0, str(ROOT / "tools" / "at"))
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.core.common import now_utc  # noqa: E402
 
-METHOD = "at-browser-0.3"  # 0.3 (9/12): controprova da casa delle sezioni KO dal server degli enti non misurati
+# 0.3 (9/12): controprova da casa delle sezioni KO dal server degli enti non misurati; 0.3.1 (28/12): per ente si
+# guardano tutte le sezioni KO e tutte le mappe, non solo la prima
+METHOD = "at-browser-0.3.1"
 HOMECC_LABEL = "at-homecc-2026-12"
 HOMECC_CAUSE = ("sezione KO dal server (WAF, timeout, connessione chiusa) letta dalla linea di casa: bloccata ai datacenter, "
                 "confermata dalla controprova residenziale (at-browser-0.3, 9/12/2026)")
@@ -71,25 +73,28 @@ def candidates(run_json: Path, disc_db: Path, maps=MAPS) -> list[dict]:
     run = json.load(open(run_json, encoding="utf-8"))
     nm = {e["entity_id"] for e in run["entities"] if (e.get("at") or {}).get("status") == "at_not_measured"}
     proofs = browser_proofs(disc_db)
-    out, seen = [], set()
+    # 28/12: si guardano tutte le sezioni waf_blocked dell'ente in tutte le mappe e si tiene la prima con la prova
+    # del browser; solo se nessuna ce l'ha si registra la prima senza prova
+    best: dict[str, dict] = {}
     for m in maps:
         db = L / "at-map" / f"{m}.sqlite"
         if not db.exists():
             continue
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         for eid, data in con.execute("SELECT entity_id, data FROM maps ORDER BY entity_id"):
-            if eid not in nm or eid in seen:
+            if eid not in nm or (best.get(eid) or {}).get("proof"):
                 continue
             for r in json.loads(data).get("resources", []):
                 ev = r.get("evidence") or {}
                 if r.get("kind") != "at_section" or r.get("accessibility") != "waf_blocked" or ev.get("accepted_by"):
                     continue
                 p = matching_proof(r["url"], proofs.get(eid, []))
-                out.append({"entity_id": eid, "map": m, "url": r["url"], "proof": p, "resource": r})
-                seen.add(eid)
-                break
+                if p or eid not in best:
+                    best[eid] = {"entity_id": eid, "map": m, "url": r["url"], "proof": p, "resource": r}
+                if p:
+                    break
         con.close()
-    return out
+    return [best[k] for k in sorted(best)]
 
 
 def addition_records(cands: list[dict]) -> list[dict]:
@@ -140,9 +145,9 @@ def l5_candidates(map_run: str, disc_db: Path) -> list[dict]:
             if r.get("kind") != "at_section" or r.get("accessibility") not in SERVER_FAIL:
                 continue
             p = matching_proof(r["url"], proofs.get(eid, []))
-            if p:
+            if p:  # 28/12: la prima sezione KO con prova, non la prima KO
                 out.append({"entity_id": eid, "map": map_run, "url": r["url"], "proof": p, "resource": r})
-            break
+                break
     m.close()
     return out
 

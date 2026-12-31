@@ -23,7 +23,12 @@ Esiti per ente:
 - (0.1.2) per ogni pagina provata si registrano intestazione AT, numero di sottosezioni, prova del titolare e titolo:
   servono allo stato «sezione presente senza struttura» (decisione di Fabio, 8/12);
 - `confirmed_negative`: nulla → il negativo è confermato (resta la soglia di persistenza di D7);
-- `home_unreachable`, `captcha`, `error`.
+- `home_unreachable`, `captcha`, `error`;
+- (0.1.5) `home_unreachable` anche per una home con status ≥ 400 o senza risposta; `home_empty` per una home senza
+  link; `text_hit` anche per un candidato con «trasparen/transparen» in testo, attributi o indirizzo;
+  `candidate_unreachable` se un candidato è finito in errore o con status ≥ 400; `check_incomplete` se screenshot o
+  OCR non sono riusciti. Un errore su una voce di menu non salta le altre. La ripresa rifà gli `error`
+  (al più 3 tentativi, `resume.load_done`).
 
     .venv/bin/python tools/at/confirm_negatives.py --out lavoro/at-confirm/confirm-2026-12.jsonl [--parallel 3]
 """
@@ -47,7 +52,7 @@ from visibilita_pa.core.common import now_utc, store_blob  # noqa: E402
 from visibilita_pa.core.pacing import Pacer  # noqa: E402
 from visibilita_pa.products.at import discovery as D  # noqa: E402
 
-METHOD = "at-confirm-0.1.4"
+METHOD = "at-confirm-0.1.5"
 L = ROOT / "lavoro"
 # più larga della regola dell'imbuto (`trasparen|transparen`): abbreviazioni nei nomi di file e negli indirizzi,
 # anticorruzione, il decreto
@@ -146,45 +151,83 @@ def names_entity(html: str, name: str) -> bool:
     return sum(1 for w in words if w in txt) * 2 >= len(words)
 
 
-def ocr_hits(png: bytes) -> list[str]:
+RX_WORD = re.compile(r"\w*(?:trasparen|transparen)\w*", re.I)
+
+
+def text_hits(txt: str) -> list[str]:
+    """Parole «trasparen…»/«transparen…» del testo (0.1.5: anche «Transparente Verwaltung» nel testo visibile)."""
+    return sorted({m.group(0).lower() for m in RX_WORD.finditer(txt or "")})[:10]
+
+
+def ocr_hits(png: bytes) -> tuple[str, list[str]]:
+    """(stato, parole) dell'OCR: stato `ok` solo se tesseract è partito ed è uscito con codice 0 (0.1.5)."""
     try:
         p = subprocess.run(["tesseract", "stdin", "stdout", "-l", "ita+eng"], input=png, capture_output=True,
                            timeout=120)
     except Exception:  # noqa: BLE001
-        return []
-    txt = p.stdout.decode("utf-8", "replace")
-    return sorted({m.group(0).lower() for m in re.finditer(r"\w*trasparen\w*|\w*transparen\w*", txt, re.I)})[:10]
+        return "error", []
+    if p.returncode != 0:
+        return "error", []
+    return "ok", text_hits(p.stdout.decode("utf-8", "replace"))
 
 
 def exhaustive_menus(b) -> list[dict]:
+    """Un errore su un elemento non salta gli altri (0.1.5): si contano i falliti nel passo."""
     steps = []
     for sel in D.MENU_SELECTORS:
         try:
             loc = b.page.locator(sel)
-            for i in range(min(loc.count(), 6)):
+            count = min(loc.count(), 6)
+        except Exception:  # noqa: BLE001
+            continue
+        for i in range(count):
+            try:
                 el = loc.nth(i)
                 if el.is_visible():
                     el.click(timeout=2500)
                     b.page.wait_for_timeout(500)
                     steps.append({"action": "open_menu", "selector": sel, "nth": i})
-                if len(steps) >= MAX_TOGGLES:
-                    return steps
-        except Exception:  # noqa: BLE001
-            continue
+            except Exception:  # noqa: BLE001
+                steps.append({"action": "open_menu", "selector": sel, "nth": i, "failed": True})
+            if len(steps) >= MAX_TOGGLES:
+                return steps
+    n, failed = 0, 0
     try:
         items = b.page.locator("nav li > a, nav li > button, header li > a, [role=menubar] > li > a, "
                                "[role=menubar] [role=menuitem]")
-        n = 0
-        for i in range(min(items.count(), MAX_HOVER)):
+        count = min(items.count(), MAX_HOVER)
+    except Exception:  # noqa: BLE001
+        count, failed = 0, 1
+    for i in range(count):
+        try:
             el = items.nth(i)
             if el.is_visible():
                 el.hover(timeout=1500)
                 b.page.wait_for_timeout(200)
                 n += 1
-        steps.append({"action": "hover_all", "n": n})
-    except Exception:  # noqa: BLE001
-        pass
+        except Exception:  # noqa: BLE001
+            failed += 1
+    steps.append({"action": "hover_all", "n": n, "failed": failed})
     return steps
+
+
+def final_outcome(rec: dict) -> str:
+    """Esito di un ente arrivato in fondo all'imbuto senza sezione valida (0.1.5).
+
+    `confirmed_negative` solo se la home aveva link, nessun indizio di trasparenza c'è nel testo visibile, nell'OCR o
+    nei candidati (testo, attributi, indirizzo), ogni candidato si è aperto senza errori né status ≥ 400, e
+    screenshot e OCR sono riusciti."""
+    cand_hit = any(RX_TEXT.search(" ".join(str(c.get(k) or "") for k in ("text", "attr", "abs")))
+                   for c in rec.get("candidates") or [])
+    if rec.get("visible_hits") or rec.get("ocr_hits") or cand_hit:
+        return "text_hit"
+    if not rec.get("n_links"):
+        return "home_empty"
+    if any(t.get("error") or (t.get("status") or 0) >= 400 for t in rec.get("tried") or []):
+        return "candidate_unreachable"
+    if not rec.get("screenshot_sha256") or rec.get("ocr_status") != "ok":
+        return "check_incomplete"
+    return "confirmed_negative"
 
 
 def confirm(t: dict, pw, pacer: Pacer) -> dict:
@@ -203,6 +246,8 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
         kind = b.settle_challenge()
         if kind == "captcha":
             return rec | {"outcome": "captcha"}
+        if rec["home_status"] is None or rec["home_status"] >= 400:  # 0.1.5: pagina di errore o di blocco
+            return rec | {"outcome": "home_unreachable"}
         b.accept_consent()
         steps = exhaustive_menus(b)
         b.scroll_to_bottom()
@@ -225,8 +270,8 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
         except Exception:  # noqa: BLE001
             pass
         rec["screenshot_sha256"] = store_blob(png) if png else ""
-        rec["visible_hits"] = sorted({m.group(0).lower() for m in re.finditer(r"\w*trasparen\w*", visible, re.I)})[:10]
-        rec["ocr_hits"] = ocr_hits(png) if png else []
+        rec["visible_hits"] = text_hits(visible)
+        rec["ocr_status"], rec["ocr_hits"] = ocr_hits(png) if png else ("no_screenshot", [])
         cands = candidates(links)
         rec["candidates"] = [{k: c.get(k, "") for k in ("abs", "text", "attr", "img_src")} for c in cands]
         tried = []
@@ -256,8 +301,7 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
             except Exception as exc:  # noqa: BLE001
                 tried.append({"url": c["abs"], "error": str(exc).split("\n")[0][:160]})
         rec["tried"] = tried
-        hit = rec["visible_hits"] or rec["ocr_hits"]
-        return rec | {"outcome": "text_hit" if hit else "confirmed_negative"}
+        return rec | {"outcome": final_outcome(rec)}
     except Exception as exc:  # noqa: BLE001
         return rec | {"outcome": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
     finally:
@@ -287,9 +331,9 @@ def main(argv=None) -> int:
         ts_all = None
     a.out.parent.mkdir(parents=True, exist_ok=True)
     ts = ts_all if ts_all is not None else targets(a.run_json, a.discovery_db)
-    done = set()
-    if a.out.exists():
-        done = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if x.strip()}
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import resume
+    done = resume.load_done(a.out, "entity_id", lambda d: d.get("outcome") != "error")
     ts = [t for t in ts if t["entity_id"] not in done][: a.limit or None]
     print(f"{now_utc()} confirm-negatives: {len(ts)} enti (già fatti {len(done)})", flush=True)
     pacer = Pacer(job="at-confirm-negatives")

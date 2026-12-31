@@ -31,6 +31,7 @@ from visibilita_pa.products.at import map as M  # noqa: E402
 
 LABEL = "at-l5home-2026-12"
 ADDITIONS = ROOT / "lavoro" / "at-map" / "additions-2026-12.jsonl"
+MAX_ERRORS_IN_ROW = 10
 
 
 def urls(additions: Path, label: str = LABEL) -> list[str]:
@@ -52,10 +53,12 @@ def main(argv=None) -> int:
         todo = list(dict.fromkeys(json.loads(x)["url"] for x in open(a.targets, encoding="utf-8") if x.strip()))
     else:
         todo = urls(a.additions)
-    done = set()
-    if a.out.exists():
-        done = {json.loads(x)["url"] for x in open(a.out, encoding="utf-8") if x.strip()}
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import resume
+    # gli URL finiti in errore si rifanno (al più resume.MAX_ATTEMPTS volte); riga finale troncata saltata
+    done = resume.load_done(a.out, "url", lambda d: "error" not in (d.get("result") or {}))
     todo = [u for u in todo if u not in done]
+    errors_in_row = 0
     print(f"{now_utc()} l5-countercheck: {len(todo)} URL (già fatti {len(done)})", flush=True)
     pacer = Pacer(job="at-l5-countercheck")
     from playwright.sync_api import sync_playwright
@@ -77,6 +80,10 @@ def main(argv=None) -> int:
             with open(a.out, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"url": url, "ts": now_utc(), "result": res}, ensure_ascii=False) + "\n")
             print(f"{now_utc()} {url[:90]} {res.get('access_scope', res.get('error', ''))}", flush=True)
+            errors_in_row = errors_in_row + 1 if "error" in res else 0
+            if errors_in_row >= MAX_ERRORS_IN_ROW:  # driver caduto: ci si ferma senza segnare finito
+                print(f"{now_utc()} {errors_in_row} errori di fila: fermo, da rilanciare", flush=True)
+                return 1
     finally:
         pw.stop()
     (a.out.with_suffix(".finished")).write_text(now_utc() + "\n")

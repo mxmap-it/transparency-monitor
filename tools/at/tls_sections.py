@@ -37,7 +37,7 @@ from visibilita_pa.products.at import discovery as D  # noqa: E402
 from visibilita_pa.products.at import indexability as ix  # noqa: E402
 from visibilita_pa.products.at import map as M  # noqa: E402
 
-METHOD = "at-tls-0.1"
+METHOD = "at-tls-0.1.1"  # 0.1.1 (28/12): Chrome anche sull'host del link di partenza
 L = ROOT / "lavoro"
 # robots.txt letti oltre il certificato e anche con handshake deboli
 ROBOTS_ARGS = ("-k", "--ciphers", "DEFAULT@SECLEVEL=0")
@@ -120,15 +120,27 @@ LABEL = "at-tls-2026-12"
 CAUSE = "sezione letta oltre il certificato TLS non valido (at-tls-0.1, decisione di Fabio 7/12/2026)"
 
 
+CERT_ERRORS = ("net::ERR_CERT", "net::ERR_SSL", "net::ERR_BAD_SSL")
+
+
+def chrome_entry(rec: dict, chrome: dict[str, dict] | None) -> dict:
+    """Prova di Chrome per la sezione: prima l'host di partenza, poi quello d'arrivo; vince quella con un errore di
+    certificato, se c'è."""
+    found = [c for h in dict.fromkeys((M._host(rec["url"]), M._host(rec.get("final_url") or rec["url"])))
+             if (c := (chrome or {}).get(h))]
+    return next((c for c in found if c.get("error", "").startswith(CERT_ERRORS)), found[0] if found else {})
+
+
 def tls_defect(rec: dict, chrome: dict[str, dict] | None = None) -> str:
     """Difetto TLS che il Monitor segnala per la sezione; '' se è solo un avviso tecnico.
 
     Decide Chrome vero (`chrome_check`): il difetto si segnala solo se il browser rifiuta la pagina con un errore
     di certificato o di connessione TLS, cioè se chi visita vede l'avviso. Verifica del 7/12: Gazzetta Amministrativa
     offre solo DHE con chiave corta e curl/OpenSSL rifiutano, ma Chrome apre la pagina (200): non è un difetto per
-    l'utente. Senza la prova di Chrome per l'host il difetto non si segnala."""
-    c = (chrome or {}).get(M._host(rec.get("final_url") or rec["url"])) or (chrome or {}).get(M._host(rec["url"]))
-    if not c or not c.get("error", "").startswith(("net::ERR_CERT", "net::ERR_SSL", "net::ERR_BAD_SSL")):
+    l'utente. Senza la prova di Chrome per l'host il difetto non si segnala. Si guardano l'host del link di partenza
+    e quello d'arrivo dopo i redirect: basta che uno dei due dia un errore di certificato."""
+    c = chrome_entry(rec, chrome)
+    if not c or not c.get("error", "").startswith(CERT_ERRORS):
         return ""
     sub = rec.get("tls_subtype") or "tls_invalid"
     return sub if sub not in NOTICE_ONLY else "tls_invalid"
@@ -139,12 +151,14 @@ def chrome_check(recs: list[dict], out: Path) -> dict[str, dict]:
     status, ts}}. Riprende dal file `out` (JSONL)."""
     import time
     from playwright.sync_api import sync_playwright
-    done = {}
-    if out.exists():
-        done = {d["host"]: d for d in map(json.loads, open(out, encoding="utf-8")) if d.get("host")}
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import resume
+    done = {d["host"]: d for d in resume.read_jsonl(out) if d.get("host")}
     todo = {}
     for r in recs:
         if r.get("outcome") == "section_present":
+            # l'URL di partenza (Chrome segue i redirect) per il suo host, e l'URL d'arrivo per il proprio
+            todo.setdefault(M._host(r["url"]), r["url"])
             todo.setdefault(M._host(r.get("final_url") or r["url"]), r.get("final_url") or r["url"])
     with sync_playwright() as pw, open(out, "a", encoding="utf-8") as f:
         ctx = pw.chromium.connect_over_cdp("http://127.0.0.1:9223").contexts[0]
@@ -183,7 +197,7 @@ def addition_records(recs: list[dict], chrome: dict[str, dict] | None = None) ->
         con.close()
         base = next((r for r in json.loads(row[0]).get("resources", []) if r.get("url") == rec["url"]), {}) if row else {}
         defect = tls_defect(rec, chrome)
-        cc = (chrome or {}).get(M._host(rec.get("final_url") or rec["url"])) or {}
+        cc = chrome_entry(rec, chrome)
         ev = {**(base.get("evidence") or {}), "ts": rec["ts"], "method_version": METHOD, "status": rec.get("status"),
               "engines_blocked": rec.get("engines_blocked") or [],
               **({"tls_defect": defect} if defect else {"tls_notice": rec.get("tls_subtype") or "tls_invalid"}),
@@ -226,9 +240,9 @@ def main(argv=None) -> int:
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
         return 0
     ts = targets(a.run_json)
-    done = set()
-    if a.out.exists():
-        done = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if x.strip()}
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import resume
+    done = resume.load_done(a.out, "entity_id", lambda d: d.get("outcome") != "error")
     ts = [t for t in ts if t["entity_id"] not in done][: a.limit or None]
     sub = subtypes(a.diagnosis)
     print(f"{now()} tls-sections: {len(ts)} enti (già fatti {len(done)})", flush=True)

@@ -15,12 +15,15 @@ altre si contano nel resoconto (`not_live`), non diventano risorse.
         --label difesa-2026-12-01 [--out lavoro/at-map/additions-2026-12.jsonl]
 
 Deterministico: con gli stessi DB di misura il file non cambia (righe ordinate, chiavi ordinate). Per lo stesso
-(ente, URL, label) la riga si sostituisce, le altre righe del file restano.
+(ente, URL, label) la riga si sostituisce, le altre righe del file restano (dal 28/12 anche le altre righe della
+stessa label: per toglierle tutte serve `--replace-label`). Scrittura atomica sotto lucchetto `<file>.lock`.
 """
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
@@ -65,19 +68,38 @@ def records(run_db: Path, label: str, attach: dict | None = None, structure: str
     return out, not_live
 
 
-def write(out_path: Path, recs: list[dict], label: str) -> int:
-    keep = []
-    if out_path.exists():
-        for ln in out_path.read_text(encoding="utf-8").splitlines():
-            try:
-                rec = json.loads(ln)
-            except ValueError:
-                continue
-            if rec.get("label") != label:
-                keep.append(rec)
-    allr = sorted(keep + recs, key=lambda r: (r.get("label", ""), r["entity_id"], r["url"]))
-    out_path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in allr),
-                        encoding="utf-8")
+def _key(r: dict) -> tuple:
+    return (r.get("entity_id", ""), r.get("url", ""), r.get("label", ""))
+
+
+def write(out_path: Path, recs: list[dict], label: str, replace_label: bool = False) -> int:
+    """Sostituisce le righe con la stessa chiave (ente, URL, label); le altre restano. Con `replace_label` toglie prima
+    tutte le righe della label, ma rifiuta di farlo con zero record nuovi. Lettura e scrittura sotto lucchetto
+    (`<file>.lock`), scrittura in un file temporaneo e `os.replace`; una riga illeggibile ferma la scrittura."""
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path.with_name(out_path.name + ".lock"), "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        old = []
+        if out_path.exists():
+            for i, ln in enumerate(out_path.read_text(encoding="utf-8").splitlines(), 1):
+                if not ln.strip():
+                    continue
+                try:
+                    old.append(json.loads(ln))
+                except ValueError:
+                    raise ValueError(f"{out_path}: riga {i} illeggibile, scrittura rifiutata") from None
+        if replace_label and not recs and any(r.get("label") == label for r in old):
+            raise ValueError(f"{out_path}: nessun record nuovo per {label}, le righe esistenti non si cancellano")
+        new = {_key(r) for r in recs}
+        keep = [r for r in old if _key(r) not in new and not (replace_label and r.get("label") == label)]
+        allr = sorted(keep + recs, key=lambda r: (r.get("label", ""), r["entity_id"], r["url"]))
+        tmp = out_path.with_name(out_path.name + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in allr))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, out_path)
     return len(allr)
 
 
@@ -89,6 +111,8 @@ def main(argv=None) -> int:
     ap.add_argument("--attach", action="append", default=[], help="ID_di_misura=CF a cui attaccare le sezioni")
     ap.add_argument("--structure", default="", choices=["", "unstructured"],
                     help="marca le sezioni del run (unstructured: pagina AT senza struttura, stato at_unstructured)")
+    ap.add_argument("--replace-label", action="store_true",
+                    help="toglie tutte le righe della label prima di scrivere (rifiutato con zero sezioni nuove)")
     a = ap.parse_args(argv)
     attach = dict(x.split("=", 1) for x in a.attach)
     recs, not_live = [], []
@@ -97,7 +121,7 @@ def main(argv=None) -> int:
         r, n = records(db, a.label, attach, a.structure)
         recs += r
         not_live += n
-    n = write(a.out, recs, a.label)
+    n = write(a.out, recs, a.label, replace_label=a.replace_label)
     print(f"{a.out}: {len(recs)} sezioni aggiunte con label {a.label} ({n} righe nel file)")
     for r in recs:
         print(f"  + {r['entity_id']:12} {r['after']['status']:22} {r['url']}")
