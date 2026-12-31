@@ -184,10 +184,25 @@ def main(argv=None) -> int:
         n = join(run_dir, a.table, Path(a.out))
         print(f"{a.table}: {n} righe in {a.out} (manifest: {expected})")
         return 0 if n == expected else 1
+    available = tables(run_dir)
+    unknown = sorted(set(a.table or []) - set(available))
+    if unknown:
+        print(f"tabelle non nel manifest: {', '.join(unknown)}; disponibili: {', '.join(sorted(available))}",
+              file=sys.stderr)
+        return 2
+    for t in a.table or []:
+        if available[t][0].endswith(".parquet"):
+            print(f"{t}: parquet, non caricata; con DuckDB: SELECT * FROM read_parquet('{t}-part*.parquet')",
+                  file=sys.stderr)
     counts = to_sqlite(run_dir, Path(a.out), a.table)
+    files = load_manifest(run_dir)["files"]
+    wrong = 0
     for t, n in counts.items():
-        print(f"{t}: {n} righe")
-    return 0
+        rows = [files[f].get("rows") for f in available[t]]
+        expected = sum(rows) if all(r is not None for r in rows) else None
+        print(f"{t}: {n} righe" + (f" (manifest: {expected})" if expected is not None else ""))
+        wrong += expected is not None and n != expected
+    return 1 if wrong else 0
 
 
 if __name__ == "__main__":
