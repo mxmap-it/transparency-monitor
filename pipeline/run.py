@@ -80,12 +80,16 @@ def log_run(row: dict) -> None:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def run_stage(stage: dict, values: dict[str, str], network: bool, dry_run: bool) -> int:
+def run_stage(stage: dict, values: dict[str, str], network: bool, dry_run: bool,
+              produced: frozenset[str] = frozenset()) -> int:
+    """`produced`: uscite degli stadi precedenti dello stesso gruppo; in prova a secco contano come presenti."""
     sid = stage["id"]
     if stage.get("network") and not network:
         print(f"[{sid}] stadio di rete: serve --network (e il rispetto di AGENTS.md: 5 s per host, niente CAPTCHA)")
         return 2
     miss = missing_inputs(stage, values)
+    if dry_run:
+        miss = [p for p in miss if p not in produced]
     if miss:
         hint = "" if stage.get("inputs_public", True) else " (ingressi del server, non pubblici: vedi pipeline/PIPELINE.md)"
         print(f"[{sid}] ingressi mancanti: {', '.join(miss)}{hint}")
@@ -133,10 +137,12 @@ def main(argv: list[str] | None = None) -> int:
     for kv in a.set:
         k, _, v = kv.partition("=")
         values[k] = v
+    produced: frozenset[str] = frozenset()
     for st in resolve(spec, a.name):
-        rc = run_stage(st, values, a.network, a.dry_run)
+        rc = run_stage(st, values, a.network, a.dry_run, produced)
         if rc:
             return rc
+        produced |= set(fill(st.get("outputs", []), values))
     return 0
 
 
