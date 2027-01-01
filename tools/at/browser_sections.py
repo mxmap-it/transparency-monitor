@@ -154,10 +154,10 @@ def l5_candidates(map_run: str, disc_db: Path) -> list[dict]:
 
 def load_countercheck(path: Path | None) -> dict[str, dict]:
     """{url: risultato} di tools/at/l5_countercheck.py (l'ultimo per URL)."""
+    import resume  # 28/12: un'ultima riga troncata (l5_countercheck ucciso) non ferma la lettura
     out = {}
     if path and Path(path).exists():
-        for ln in open(path, encoding="utf-8"):
-            d = json.loads(ln)
+        for d in resume.read_jsonl(path):
             out[d["url"]] = d.get("result") or {}
     return out
 
@@ -254,7 +254,8 @@ def main(argv=None) -> int:
               f"{dict(Counter(r['after']['status'] for r in recs))}")
         if a.additions:
             import additions as add
-            n = add.write(a.additions, recs, HOMECC_LABEL)
+            # i bersagli sono l'insieme completo della label: si sostituisce tutta (sezioni smentite tolte)
+            n = add.write(a.additions, recs, HOMECC_LABEL, replace_label=True)
             print(f"{a.additions}: {len(recs)} sezioni con label {HOMECC_LABEL} ({n} righe nel file)")
         return 0
     if a.l5_map:
@@ -264,7 +265,8 @@ def main(argv=None) -> int:
               f"{dict(Counter(r['after']['status'] for r in recs))}")
         if a.additions:
             import additions as add
-            n = add.write(a.additions, recs, L5_LABEL)
+            # la mappa L5 è l'insieme completo della label: si sostituisce tutta
+            n = add.write(a.additions, recs, L5_LABEL, replace_label=True)
             print(f"{a.additions}: {len(recs)} sezioni con label {L5_LABEL} ({n} righe nel file)")
         return 0
     cands = candidates(a.run_json, a.discovery_db)
@@ -278,6 +280,8 @@ def main(argv=None) -> int:
           f"stati {dict(Counter(r['after']['status'] for r in recs))}")
     if a.additions:
         import additions as add
+        # qui no: `candidates` vede solo gli enti ancora non misurati in run.json, quindi non è l'insieme completo
+        # della label e si sostituisce per (ente, URL, label); le righe degli enti già integrati restano
         n = add.write(a.additions, recs, LABEL)
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
     return 0

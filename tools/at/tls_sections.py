@@ -233,10 +233,12 @@ def main(argv=None) -> int:
     if a.additions:
         sys.path.insert(0, str(ROOT / "tools" / "at"))
         import additions as add
-        all_recs = [json.loads(x) for x in open(a.out, encoding="utf-8") if x.strip()]
+        import resume
+        all_recs = resume.read_jsonl(a.out)
         chrome = chrome_check(all_recs, a.out.with_suffix(".chrome.jsonl"))
         recs = addition_records(all_recs, chrome)
-        n = add.write(a.additions, recs, LABEL)
+        # il file delle misure è l'insieme completo della label: si sostituisce tutta (difetti rientrati tolti)
+        n = add.write(a.additions, recs, LABEL, replace_label=True)
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
         return 0
     ts = targets(a.run_json)

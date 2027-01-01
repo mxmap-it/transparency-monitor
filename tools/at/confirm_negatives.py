@@ -321,9 +321,11 @@ def main(argv=None) -> int:
     ap.add_argument("--redo-outcomes", default="", help="rifà gli enti con questi esiti (virgole), nel file --redo-out")
     ap.add_argument("--redo-out", type=Path, default=None)
     a = ap.parse_args(argv)
+    sys.path.insert(0, str(ROOT / "tools" / "at"))
+    import resume
     if a.redo_outcomes:
         want = set(a.redo_outcomes.split(","))
-        redo = {json.loads(x)["entity_id"] for x in open(a.out, encoding="utf-8") if json.loads(x)["outcome"] in want}
+        redo = {d["entity_id"] for d in resume.read_jsonl(a.out) if d.get("outcome") in want}
         a.out = a.redo_out
         a.out.parent.mkdir(parents=True, exist_ok=True)
         ts_all = [t for t in targets(a.run_json, a.discovery_db) if t["entity_id"] in redo]
@@ -331,8 +333,6 @@ def main(argv=None) -> int:
         ts_all = None
     a.out.parent.mkdir(parents=True, exist_ok=True)
     ts = ts_all if ts_all is not None else targets(a.run_json, a.discovery_db)
-    sys.path.insert(0, str(ROOT / "tools" / "at"))
-    import resume
     done = resume.load_done(a.out, "entity_id", lambda d: d.get("outcome") != "error")
     ts = [t for t in ts if t["entity_id"] not in done][: a.limit or None]
     print(f"{now_utc()} confirm-negatives: {len(ts)} enti (già fatti {len(done)})", flush=True)
