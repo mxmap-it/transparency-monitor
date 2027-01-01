@@ -24,7 +24,8 @@ Esiti per ente:
   servono allo stato «sezione presente senza struttura» (decisione di Fabio, 8/12);
 - `confirmed_negative`: nulla → il negativo è confermato (resta la soglia di persistenza di D7);
 - `home_unreachable`, `captcha`, `error`;
-- (0.1.5) `home_unreachable` anche per una home con status ≥ 400 o senza risposta; `home_empty` per una home senza
+- (0.1.5) `home_unreachable` anche per una home con status ≥ 400 o senza risposta, ma solo al posto del negativo
+  confermato: l'esplorazione si fa comunque (challenge risolte) e può dare `found_section`; `home_empty` per una home senza
   link; `text_hit` anche per un candidato con «trasparen/transparen» in testo, attributi o indirizzo;
   `candidate_unreachable` se un candidato è finito in errore o con status ≥ 400; `check_incomplete` se screenshot o
   OCR non sono riusciti. Un errore su una voce di menu non salta le altre. La ripresa rifà gli `error`
@@ -189,7 +190,7 @@ def exhaustive_menus(b) -> list[dict]:
                     steps.append({"action": "open_menu", "selector": sel, "nth": i})
             except Exception:  # noqa: BLE001
                 steps.append({"action": "open_menu", "selector": sel, "nth": i, "failed": True})
-            if len(steps) >= MAX_TOGGLES:
+            if sum(1 for s in steps if not s.get("failed")) >= MAX_TOGGLES:  # contano solo i menu aperti
                 return steps
     n, failed = 0, 0
     try:
@@ -214,13 +215,15 @@ def exhaustive_menus(b) -> list[dict]:
 def final_outcome(rec: dict) -> str:
     """Esito di un ente arrivato in fondo all'imbuto senza sezione valida (0.1.5).
 
-    `confirmed_negative` solo se la home aveva link, nessun indizio di trasparenza c'è nel testo visibile, nell'OCR o
+    `confirmed_negative` solo se la home ha risposto con status < 400, aveva link, nessun indizio di trasparenza c'è nel testo visibile, nell'OCR o
     nei candidati (testo, attributi, indirizzo), ogni candidato si è aperto senza errori né status ≥ 400, e
     screenshot e OCR sono riusciti."""
     cand_hit = any(RX_TEXT.search(" ".join(str(c.get(k) or "") for k in ("text", "attr", "abs")))
                    for c in rec.get("candidates") or [])
     if rec.get("visible_hits") or rec.get("ocr_hits") or cand_hit:
         return "text_hit"
+    if rec.get("home_status") is None or rec["home_status"] >= 400:  # pagina di errore o di blocco, o nessuna risposta
+        return "home_unreachable"
     if not rec.get("n_links"):
         return "home_empty"
     if any(t.get("error") or (t.get("status") or 0) >= 400 for t in rec.get("tried") or []):
@@ -246,8 +249,8 @@ def confirm(t: dict, pw, pacer: Pacer) -> dict:
         kind = b.settle_challenge()
         if kind == "captcha":
             return rec | {"outcome": "captcha"}
-        if rec["home_status"] is None or rec["home_status"] >= 400:  # 0.1.5: pagina di errore o di blocco
-            return rec | {"outcome": "home_unreachable"}
+        # lo status della home (letto prima di settle_challenge) non ferma l'esplorazione: una challenge risolta o una
+        # home 404 con la pagina vera possono dare `found_section`; lo status impedisce solo il negativo confermato
         b.accept_consent()
         steps = exhaustive_menus(b)
         b.scroll_to_bottom()

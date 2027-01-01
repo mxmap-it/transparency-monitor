@@ -148,7 +148,8 @@ def tls_defect(rec: dict, chrome: dict[str, dict] | None = None) -> str:
 
 def chrome_check(recs: list[dict], out: Path) -> dict[str, dict]:
     """Un URL per host, aperto nel Chrome condiviso (scheda propria, CDP), ≥5 s fra due host: {host: {url, error,
-    status, ts}}. Riprende dal file `out` (JSONL)."""
+    status, ts}}. Riprende dal file `out` (JSONL): un host già scritto non si riapre, nemmeno se in errore (l'errore
+    di Chrome è la misura stessa); si salta solo un'ultima riga troncata."""
     import time
     from playwright.sync_api import sync_playwright
     sys.path.insert(0, str(ROOT / "tools" / "at"))
@@ -238,7 +239,11 @@ def main(argv=None) -> int:
         chrome = chrome_check(all_recs, a.out.with_suffix(".chrome.jsonl"))
         recs = addition_records(all_recs, chrome)
         # il file delle misure è l'insieme completo della label: si sostituisce tutta (difetti rientrati tolti)
-        n = add.write(a.additions, recs, LABEL, replace_label=True)
+        try:
+            n = add.write(a.additions, recs, LABEL, replace_label=True)
+        except ValueError as exc:  # zero sezioni con righe già presenti, o riga illeggibile: niente scritto
+            print(f"{a.additions}: {exc}", file=sys.stderr)
+            return 1
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
         return 0
     ts = targets(a.run_json)

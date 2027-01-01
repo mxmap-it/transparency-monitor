@@ -48,6 +48,23 @@ def test_homecc_sostituisce_la_label(tmp_path, monkeypatch):
     assert rows(addp) == [("E1", bs.HOMECC_LABEL), ("X", "altra")]
 
 
+def test_zero_record_esce_con_codice_1(tmp_path, monkeypatch):
+    addp = _additions(tmp_path, bs.HOMECC_LABEL)
+    before = addp.read_text(encoding="utf-8")
+    t = tmp_path / "targets.jsonl"
+    t.write_text("", encoding="utf-8")
+    monkeypatch.setattr(bs, "load_countercheck", lambda p: {})
+    monkeypatch.setattr(bs, "homecc_addition_records", lambda targets, cc: [])
+    assert bs.main(["--out", str(tmp_path / "o.jsonl"), "--homecc-targets", str(t), "--additions", str(addp)]) == 1
+    assert addp.read_text(encoding="utf-8") == before
+    out = tmp_path / "tls.jsonl"
+    out.write_text("", encoding="utf-8")
+    addt = _additions(tmp_path, ts.LABEL)
+    monkeypatch.setattr(ts, "chrome_check", lambda recs, path: {})
+    monkeypatch.setattr(ts, "addition_records", lambda recs, chrome: [])
+    assert ts.main(["--out", str(out), "--additions", str(addt)]) == 1
+
+
 def test_browser_resta_per_chiave(tmp_path, monkeypatch):
     addp = _additions(tmp_path, bs.LABEL)
     monkeypatch.setattr(bs, "candidates", lambda run, disc: [])

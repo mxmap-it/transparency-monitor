@@ -11,12 +11,75 @@ spec = importlib.util.spec_from_file_location("confirm_negatives", ROOT / "tools
 cn = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cn)
 
-OK = {"n_links": 30, "screenshot_sha256": "ab", "ocr_status": "ok", "visible_hits": [], "ocr_hits": [],
+OK = {"home_status": 200, "n_links": 30, "screenshot_sha256": "ab", "ocr_status": "ok", "visible_hits": [], "ocr_hits": [],
       "candidates": [], "tried": []}
 
 
 def test_negativo_pulito_resta_confermato():
     assert cn.final_outcome(OK) == "confirmed_negative"
+
+
+def test_home_in_errore_blocca_solo_il_negativo():
+    assert cn.final_outcome({**OK, "home_status": 403}) == "home_unreachable"
+    assert cn.final_outcome({**OK, "home_status": None}) == "home_unreachable"
+    # una home 403 (challenge risolta) con indizi resta un text_hit, non si perde
+    assert cn.final_outcome({**OK, "home_status": 403, "visible_hits": ["trasparente"]}) == "text_hit"
+
+
+class _Resp:
+    status = 403
+
+
+class _Page:
+    url = "https://ente.it/"
+    frames = []
+    main_frame = None
+
+    def evaluate(self, js):
+        return ""
+
+    def screenshot(self, **k):
+        return b""
+
+
+class _Browser:
+    """Home 403 (challenge risolta): l'imbuto deve comunque aprire i candidati e trovare la sezione."""
+
+    def __init__(self, *a, **k):
+        self.page = _Page()
+
+    def goto(self, url, pacer):
+        if url.endswith("/at"):
+            self.page.url = url
+            return SimpleNamespace(status=200)
+        return _Resp()
+
+    def settle_challenge(self):
+        return "js"
+
+    def accept_consent(self):
+        pass
+
+    def scroll_to_bottom(self):
+        pass
+
+    def safe_content(self):
+        return "<h1>Amministrazione trasparente</h1> Comune di Prova"
+
+    def close(self):
+        pass
+
+
+def test_home_403_esplora_e_trova(monkeypatch):
+    monkeypatch.setattr(cn.D, "Browser", _Browser)
+    monkeypatch.setattr(cn, "exhaustive_menus", lambda b: [])
+    monkeypatch.setattr(cn, "candidates", lambda links: [{"abs": "https://ente.it/at", "text": "AT"}])
+    monkeypatch.setattr(cn.D, "validate_landing", lambda *a, **k: {"valid": True})
+    monkeypatch.setattr(cn, "names_entity", lambda html, name: True)
+    monkeypatch.setattr(cn, "store_blob", lambda b: "")
+    t = {"entity_id": "E1", "home_url": "https://ente.it/", "name": "Comune di Prova"}
+    rec = cn.confirm(t, None, None)
+    assert rec["home_status"] == 403 and rec["outcome"] == "found_section"
 
 
 def test_home_senza_link():
@@ -72,6 +135,15 @@ class Loc:
 
     def nth(self, i):
         return El(i == 0)
+
+
+def test_menu_falliti_non_contano_nel_limite(monkeypatch):
+    monkeypatch.setattr(cn, "MAX_TOGGLES", 2)
+    monkeypatch.setattr(cn.D, "MENU_SELECTORS", ["button.menu"])
+    page = SimpleNamespace(locator=lambda sel: Loc(3), wait_for_timeout=lambda ms: None)
+    steps = cn.exhaustive_menus(SimpleNamespace(page=page))
+    # il primo fallisce: si aprono comunque 2 menu (nth 1 e 2), non uno solo
+    assert [s["nth"] for s in steps if s["action"] == "open_menu" and not s.get("failed")] == [1, 2]
 
 
 def test_menu_un_errore_non_salta_gli_altri(monkeypatch):

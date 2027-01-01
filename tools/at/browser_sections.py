@@ -255,7 +255,11 @@ def main(argv=None) -> int:
         if a.additions:
             import additions as add
             # i bersagli sono l'insieme completo della label: si sostituisce tutta (sezioni smentite tolte)
-            n = add.write(a.additions, recs, HOMECC_LABEL, replace_label=True)
+            try:
+                n = add.write(a.additions, recs, HOMECC_LABEL, replace_label=True)
+            except ValueError as exc:  # zero sezioni con righe già presenti, o riga illeggibile: niente scritto
+                print(f"{a.additions}: {exc}", file=sys.stderr)
+                return 1
             print(f"{a.additions}: {len(recs)} sezioni con label {HOMECC_LABEL} ({n} righe nel file)")
         return 0
     if a.l5_map:
@@ -266,7 +270,11 @@ def main(argv=None) -> int:
         if a.additions:
             import additions as add
             # la mappa L5 è l'insieme completo della label: si sostituisce tutta
-            n = add.write(a.additions, recs, L5_LABEL, replace_label=True)
+            try:
+                n = add.write(a.additions, recs, L5_LABEL, replace_label=True)
+            except ValueError as exc:  # zero sezioni con righe già presenti, o riga illeggibile: niente scritto
+                print(f"{a.additions}: {exc}", file=sys.stderr)
+                return 1
             print(f"{a.additions}: {len(recs)} sezioni con label {L5_LABEL} ({n} righe nel file)")
         return 0
     cands = candidates(a.run_json, a.discovery_db)
@@ -282,7 +290,11 @@ def main(argv=None) -> int:
         import additions as add
         # qui no: `candidates` vede solo gli enti ancora non misurati in run.json, quindi non è l'insieme completo
         # della label e si sostituisce per (ente, URL, label); le righe degli enti già integrati restano
-        n = add.write(a.additions, recs, LABEL)
+        try:
+            n = add.write(a.additions, recs, LABEL)
+        except ValueError as exc:  # riga illeggibile nel file: niente scritto
+            print(f"{a.additions}: {exc}", file=sys.stderr)
+            return 1
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
     return 0
 
