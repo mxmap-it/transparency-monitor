@@ -33,7 +33,9 @@ sys.path.insert(0, str(ROOT / "tools" / "at"))
 from visibilita_pa.core.probes import locate  # noqa: E402
 from visibilita_pa.core.common import now_utc  # noqa: E402
 
-METHOD = "at-browser-0.3"  # 0.3 (9/12): controprova da casa delle sezioni KO dal server degli enti non misurati
+# 0.3 (9/12): controprova da casa delle sezioni KO dal server degli enti non misurati; 0.3.1 (28/12): per ente si
+# guardano tutte le sezioni KO e tutte le mappe, non solo la prima
+METHOD = "at-browser-0.3.1"
 HOMECC_LABEL = "at-homecc-2026-12"
 HOMECC_CAUSE = ("sezione KO dal server (WAF, timeout, connessione chiusa) letta dalla linea di casa: bloccata ai datacenter, "
                 "confermata dalla controprova residenziale (at-browser-0.3, 9/12/2026)")
@@ -71,25 +73,28 @@ def candidates(run_json: Path, disc_db: Path, maps=MAPS) -> list[dict]:
     run = json.load(open(run_json, encoding="utf-8"))
     nm = {e["entity_id"] for e in run["entities"] if (e.get("at") or {}).get("status") == "at_not_measured"}
     proofs = browser_proofs(disc_db)
-    out, seen = [], set()
+    # 28/12: si guardano tutte le sezioni waf_blocked dell'ente in tutte le mappe e si tiene la prima con la prova
+    # del browser; solo se nessuna ce l'ha si registra la prima senza prova
+    best: dict[str, dict] = {}
     for m in maps:
         db = L / "at-map" / f"{m}.sqlite"
         if not db.exists():
             continue
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         for eid, data in con.execute("SELECT entity_id, data FROM maps ORDER BY entity_id"):
-            if eid not in nm or eid in seen:
+            if eid not in nm or (best.get(eid) or {}).get("proof"):
                 continue
             for r in json.loads(data).get("resources", []):
                 ev = r.get("evidence") or {}
                 if r.get("kind") != "at_section" or r.get("accessibility") != "waf_blocked" or ev.get("accepted_by"):
                     continue
                 p = matching_proof(r["url"], proofs.get(eid, []))
-                out.append({"entity_id": eid, "map": m, "url": r["url"], "proof": p, "resource": r})
-                seen.add(eid)
-                break
+                if p or eid not in best:
+                    best[eid] = {"entity_id": eid, "map": m, "url": r["url"], "proof": p, "resource": r}
+                if p:
+                    break
         con.close()
-    return out
+    return [best[k] for k in sorted(best)]
 
 
 def addition_records(cands: list[dict]) -> list[dict]:
@@ -140,19 +145,19 @@ def l5_candidates(map_run: str, disc_db: Path) -> list[dict]:
             if r.get("kind") != "at_section" or r.get("accessibility") not in SERVER_FAIL:
                 continue
             p = matching_proof(r["url"], proofs.get(eid, []))
-            if p:
+            if p:  # 28/12: la prima sezione KO con prova, non la prima KO
                 out.append({"entity_id": eid, "map": map_run, "url": r["url"], "proof": p, "resource": r})
-            break
+                break
     m.close()
     return out
 
 
 def load_countercheck(path: Path | None) -> dict[str, dict]:
     """{url: risultato} di tools/at/l5_countercheck.py (l'ultimo per URL)."""
+    import resume  # 28/12: un'ultima riga troncata (l5_countercheck ucciso) non ferma la lettura
     out = {}
     if path and Path(path).exists():
-        for ln in open(path, encoding="utf-8"):
-            d = json.loads(ln)
+        for d in resume.read_jsonl(path):
             out[d["url"]] = d.get("result") or {}
     return out
 
@@ -249,7 +254,12 @@ def main(argv=None) -> int:
               f"{dict(Counter(r['after']['status'] for r in recs))}")
         if a.additions:
             import additions as add
-            n = add.write(a.additions, recs, HOMECC_LABEL)
+            # i bersagli sono l'insieme completo della label: si sostituisce tutta (sezioni smentite tolte)
+            try:
+                n = add.write(a.additions, recs, HOMECC_LABEL, replace_label=True)
+            except ValueError as exc:  # zero sezioni con righe già presenti, o riga illeggibile: niente scritto
+                print(f"{a.additions}: {exc}", file=sys.stderr)
+                return 1
             print(f"{a.additions}: {len(recs)} sezioni con label {HOMECC_LABEL} ({n} righe nel file)")
         return 0
     if a.l5_map:
@@ -259,7 +269,12 @@ def main(argv=None) -> int:
               f"{dict(Counter(r['after']['status'] for r in recs))}")
         if a.additions:
             import additions as add
-            n = add.write(a.additions, recs, L5_LABEL)
+            # la mappa L5 è l'insieme completo della label: si sostituisce tutta
+            try:
+                n = add.write(a.additions, recs, L5_LABEL, replace_label=True)
+            except ValueError as exc:  # zero sezioni con righe già presenti, o riga illeggibile: niente scritto
+                print(f"{a.additions}: {exc}", file=sys.stderr)
+                return 1
             print(f"{a.additions}: {len(recs)} sezioni con label {L5_LABEL} ({n} righe nel file)")
         return 0
     cands = candidates(a.run_json, a.discovery_db)
@@ -273,7 +288,13 @@ def main(argv=None) -> int:
           f"stati {dict(Counter(r['after']['status'] for r in recs))}")
     if a.additions:
         import additions as add
-        n = add.write(a.additions, recs, LABEL)
+        # qui no: `candidates` vede solo gli enti ancora non misurati in run.json, quindi non è l'insieme completo
+        # della label e si sostituisce per (ente, URL, label); le righe degli enti già integrati restano
+        try:
+            n = add.write(a.additions, recs, LABEL)
+        except ValueError as exc:  # riga illeggibile nel file: niente scritto
+            print(f"{a.additions}: {exc}", file=sys.stderr)
+            return 1
         print(f"{a.additions}: {len(recs)} sezioni con label {LABEL} ({n} righe nel file)")
     return 0
 
